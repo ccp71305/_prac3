@@ -17,6 +17,7 @@ import java.util.Date;
 public class GLVParticipantModule {
     private int id;
     private String inttraCompanyId;
+    private String name;
     private boolean active;
     private Date lastModifiedDate;
     private String lastModifiedBy;

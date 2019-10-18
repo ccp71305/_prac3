@@ -20,11 +20,18 @@ public interface GLVParticipantMapper {
             " from GLVParticipant gp")
     List<GLVParticipantModule> getAllGlvParticipants();
 
-    @Select("select gp.inttraCompanyId from GLVParticipant gp where gp.active = 1 ")
-    List<String> getAllActiveGlvParticipants();
+    @Select("select gp.id, gp.inttraCompanyId, np.name, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
+            "from GLVParticipant gp " +
+            "inner join NetworkParticipant np " +
+            "on gp.inttraCompanyId = np.inttraCompanyId " +
+            "where gp.active = 1 ")
+    List<GLVParticipantModule> getAllActiveGlvParticipants();
 
-    @Select("SELECT gp.id, gp.inttraCompanyId, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
-            " from GLVParticipant gp where gp.inttraCompanyId = #{inttraCompanyId}")
+    @Select("select gp.id, gp.inttraCompanyId, np.name, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
+            "from GLVParticipant gp " +
+            "inner join NetworkParticipant np " +
+            "on gp.inttraCompanyId = np.inttraCompanyId where gp.inttraCompanyId = #{inttraCompanyId} " +
+            "LIMIT 1")
     GLVParticipantModule getGLVParticipant(String inttraCompanyId);
 
     @Delete("DELETE FROM GLVParticipant WHERE inttraCompanyId = #{inttraCompanyId}")
