@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -84,12 +85,12 @@ public class NetworkParticipantServiceTest {
 
     @Test
     public void getAllActiveGLVParticipants() {
-        List<String> glvparticipantList = Arrays.asList("800000", "10000");
+        List<GLVParticipantModule> glvparticipantList = Arrays.asList(GLVParticipantModule.builder().inttraCompanyId("800000").build());
         when(glvParticipantDao.getAllActiveGLVParticipants()).thenReturn(glvparticipantList);
-        List<String> resultList = networkParticipantService.getAllActiveGLVParticipants();
+        List<GLVParticipantModule> resultList = networkParticipantService.getAllActiveGLVParticipants();
         Assert.assertNotNull(resultList);
         Assert.assertFalse(resultList.isEmpty());
-        Assert.assertTrue(resultList.contains("800000"));
+        Assert.assertEquals(resultList.get(0).getInttraCompanyId(), "800000");
 
     }
 
