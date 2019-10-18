@@ -147,7 +147,7 @@ public class MaerskApiClient implements ApiClient {
     }
 
     private WebTarget prepareWebTarget(final String url) {
-        // override default timeout value for all requests to 2 secs
+        // override default timeout value for all requests to config values
         this.client.property(ClientProperties.CONNECT_TIMEOUT, this.spotRateConfig.getConnectTimeout());
         this.client.property(ClientProperties.READ_TIMEOUT, this.spotRateConfig.getReadTimeout());
         return this.client.target(url);
