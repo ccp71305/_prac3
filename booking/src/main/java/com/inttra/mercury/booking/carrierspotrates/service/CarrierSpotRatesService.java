@@ -74,7 +74,7 @@ public class CarrierSpotRatesService {
             Audit audit = new Audit(actor);
             Map<String, String> carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
             if (carrierConfig != null) {
-               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, audit, carrierConfig);
+               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, audit);
             } else {
                 log.error("Carrier Config not found for inttraCompanyId :" + inttraCompanyId);
             }
@@ -89,12 +89,11 @@ public class CarrierSpotRatesService {
                                         List<Container> containers,
                                         String originUnloc,
                                         String destinationUnloc,
-                                        Audit audit,
-                                        Map<String, String> carrierConfig) {
+                                        Audit audit) {
         switch (scac.toUpperCase()) {
             case "MAEU":
             case "SAFM":
-                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, audit, carrierConfig);
+                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, audit);
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
         }

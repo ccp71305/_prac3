@@ -5,7 +5,6 @@ import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.dynamodb.Audit;
 
 import java.util.List;
-import java.util.Map;
 
 public interface ApiClient {
 
@@ -15,6 +14,5 @@ public interface ApiClient {
                            List<Container> containers,
                            String originUnloc,
                            String destinationUnloc,
-                           Audit audit,
-                           Map<String, String> carrierConfig);
+                           Audit audit);
 }

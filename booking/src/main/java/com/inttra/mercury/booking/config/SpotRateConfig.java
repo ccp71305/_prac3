@@ -20,6 +20,14 @@ public class SpotRateConfig {
 
     @Valid
     @NotNull
+    private int connectTimeout;
+
+    @Valid
+    @NotNull
+    private int readTimeout;
+
+    @Valid
+    @NotNull
     private Map<Integer, Map<String, String>> carrierConfig;
 
     public boolean isSpotRatesEnabled(){

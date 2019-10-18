@@ -6,6 +6,8 @@ import com.inttra.mercury.booking.carrierspotrates.mapping.MaerskResponseToCanon
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
+import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
@@ -35,21 +37,24 @@ public class MaerskApiClient implements ApiClient {
     private static final String SPOT_RATES_URL = "spotRatesURL";
     private static final String AUTH_TOKEN = "authToken";
     private static final String AUTHORIZATION = "Authorization";
-    public static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
+    private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
-    private  IdGenerator idGenerator;
+    private IdGenerator idGenerator;
+    private SpotRateConfig spotRateConfig;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
                             SpotRatesDao spotRatesDao,
                             Client client,
-                            IdGenerator idGenerator){
+                            IdGenerator idGenerator,
+                            BookingConfig bookingConfig){
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.spotRatesDao = spotRatesDao;
         this.client = client;
         this.idGenerator = idGenerator;
+        this.spotRateConfig = bookingConfig.getSpotRatesConfig();
     }
 
 
@@ -60,9 +65,8 @@ public class MaerskApiClient implements ApiClient {
                                   List<Container> containers,
                                   String originUnloc,
                                   String destinationUnloc,
-                                  Audit audit,
-                                  Map<String, String> carrierConfig) {
-
+                                  Audit audit) {
+        Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
         String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format("/brand/%s/departuredate/%s?", carrierScac, departureDate);
         String authToken = carrierConfig.get(AUTH_TOKEN);
         String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
@@ -143,9 +147,9 @@ public class MaerskApiClient implements ApiClient {
     }
 
     private WebTarget prepareWebTarget(final String url) {
-        // override default timeout value for all requests to 5 secs
-        this.client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
-        this.client.property(ClientProperties.READ_TIMEOUT, 15000);
+        // override default timeout value for all requests to 2 secs
+        this.client.property(ClientProperties.CONNECT_TIMEOUT, this.spotRateConfig.getConnectTimeout());
+        this.client.property(ClientProperties.READ_TIMEOUT, this.spotRateConfig.getReadTimeout());
         return this.client.target(url);
     }
 }
