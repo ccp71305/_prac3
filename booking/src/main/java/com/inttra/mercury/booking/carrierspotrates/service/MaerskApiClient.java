@@ -6,7 +6,10 @@ import com.inttra.mercury.booking.carrierspotrates.mapping.MaerskResponseToCanon
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
+import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -19,6 +22,7 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,18 +37,24 @@ public class MaerskApiClient implements ApiClient {
     private static final String SPOT_RATES_URL = "spotRatesURL";
     private static final String AUTH_TOKEN = "authToken";
     private static final String AUTHORIZATION = "Authorization";
-    public static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
+    private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
+    private IdGenerator idGenerator;
+    private SpotRateConfig spotRateConfig;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
                             SpotRatesDao spotRatesDao,
-                            Client client){
+                            Client client,
+                            IdGenerator idGenerator,
+                            BookingConfig bookingConfig){
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.spotRatesDao = spotRatesDao;
         this.client = client;
+        this.idGenerator = idGenerator;
+        this.spotRateConfig = bookingConfig.getSpotRatesConfig();
     }
 
 
@@ -55,9 +65,8 @@ public class MaerskApiClient implements ApiClient {
                                   List<Container> containers,
                                   String originUnloc,
                                   String destinationUnloc,
-                                  Audit audit,
-                                  Map<String, String> carrierConfig) {
-
+                                  Audit audit) {
+        Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
         String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format("/brand/%s/departuredate/%s?", carrierScac, departureDate);
         String authToken = carrierConfig.get(AUTH_TOKEN);
         String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
@@ -87,10 +96,11 @@ public class MaerskApiClient implements ApiClient {
         SpotRates spotRates;
         if (response.isPresent()) {
             try {
-                spotRates = this.maerskResponseToCanonical.map(response.get());
+                String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
+                spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get());
                 if (spotRates != null) {
                     try {
-                        spotRates.setSpotRateId(this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates));
+                        this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
                         spotRates.setTermsAndConditionsUrl(termsAndConditionsURL);
                         return spotRates;
                     } catch (Exception ex) {
@@ -137,9 +147,9 @@ public class MaerskApiClient implements ApiClient {
     }
 
     private WebTarget prepareWebTarget(final String url) {
-        // override default timeout value for all requests to 5 secs
-        this.client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
-        this.client.property(ClientProperties.READ_TIMEOUT, 15000);
+        // override default timeout value for all requests to config values
+        this.client.property(ClientProperties.CONNECT_TIMEOUT, this.spotRateConfig.getConnectTimeout());
+        this.client.property(ClientProperties.READ_TIMEOUT, this.spotRateConfig.getReadTimeout());
         return this.client.target(url);
     }
 }
