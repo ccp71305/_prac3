@@ -218,4 +218,11 @@ public interface UserMapper {
     @Update("Update Network.User set userStatus='DELETED', lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
     void softDeleteUser(User user);
 
+    @Select("select gp.id, gp.inttraCompanyId, np.name, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
+            "from GLVParticipant gp " +
+            "inner join NetworkParticipant np " +
+            "on gp.inttraCompanyId = np.inttraCompanyId where gp.inttraCompanyId = #{inttraCompanyId} " +
+            "LIMIT 1")
+    GLVParticipantModule getGLVParticipant(int inttraCompanyId);
+
 }

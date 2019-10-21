@@ -26,4 +26,5 @@ public class MenuConfig {
     private Boolean showSwitchCompanyLink;
     private Boolean switchedContext;
     private Boolean showShipmentExecutionLink;
+    private String shipmentExecutionLink;
 }

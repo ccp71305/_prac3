@@ -153,7 +153,7 @@
     <#if showShipmentExecutionLink>
           - itemName: shipmentexecution
             itemLabel: ${langBundle['header.label.shipmentexecution']}
-            itemLinkUrl: ${environmentConfig.authApiURL}/saml/idp/singlesignonservice?serviceName=shipmentexecution
+            itemLinkUrl: ${shipmentExecutionLink}
     </#if>
 <#if roles?contains("3020")>
   - itemName: analyze
