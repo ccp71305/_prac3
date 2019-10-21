@@ -18,7 +18,7 @@ public class ErrorResponse {
 
     @JsonIgnore
     public void addError(String errorMessage) {
-        if(errors == null) {
+        if (errors == null) {
             errors = new ArrayList<>();
         }
         errors.add(errorMessage);
