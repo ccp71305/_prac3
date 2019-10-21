@@ -121,9 +121,6 @@ public class RequestAmendContractTransformer implements ContractTransformer {
                     // set inttrareferencenumber
                     setInttraReferenceNumber(bookingRequestContract, details.getReferences());
 
-                    // setShipmentId
-                    //setShipmentId(bookingRequestContract, details.getReferences());
-
                     // set carrier reference number
                     setCarrierReferenceNumber(bookingRequestContract, details.getReferences());
 

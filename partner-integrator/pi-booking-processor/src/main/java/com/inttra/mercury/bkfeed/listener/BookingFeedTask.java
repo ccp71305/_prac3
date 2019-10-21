@@ -22,7 +22,6 @@ public class BookingFeedTask extends CPartnerIntegratorListener {
     }
 
     protected CMessageContext process(String message, CMessageContext msgcontext) throws EException {
-		log.info("Message ->" + message);
         IFeedHandler handler = bookingFeedHandler;
         handler.process(msgcontext);
         return msgcontext;
