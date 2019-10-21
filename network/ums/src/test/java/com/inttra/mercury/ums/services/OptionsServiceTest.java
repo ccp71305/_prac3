@@ -2,9 +2,6 @@ package com.inttra.mercury.ums.services;
 
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.ums.model.Format;
-import com.inttra.mercury.ums.model.Options.Option;
-import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.services.client.user.UserClient;
 import com.inttra.mercury.ums.services.options.OptionsBuilder;

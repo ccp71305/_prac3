@@ -1,7 +1,5 @@
 package com.inttra.mercury.ums.services.options;
 
-import com.inttra.mercury.ums.model.Format;
-import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.attribute.AttributeSelection;
 import com.inttra.mercury.ums.model.selections.Selection;

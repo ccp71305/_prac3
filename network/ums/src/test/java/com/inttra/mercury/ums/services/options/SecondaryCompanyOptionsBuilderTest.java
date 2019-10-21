@@ -3,8 +3,6 @@ package com.inttra.mercury.ums.services.options;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.ums.model.Format;
-import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.attribute.AttributeSelection;
 import com.inttra.mercury.ums.model.selections.Selection;
