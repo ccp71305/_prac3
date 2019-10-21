@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,5 +17,5 @@ public class AttributeSelection {
 
     private String attributeId;
 
-    private List<String> options;
+    private Set<String> options;
 }

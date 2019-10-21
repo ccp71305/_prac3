@@ -12,7 +12,6 @@
     <artifactId>ums</artifactId>
     <groupId>com.inttra.mercury</groupId>
     <version>1.0</version>
-
     <dependencies>
         <dependency>
             <groupId>io.dropwizard</groupId>
@@ -126,6 +125,4 @@
             <url>http://projectlombok.org/mavenrepo</url>
         </repository>
     </repositories>
-
-
 </project>

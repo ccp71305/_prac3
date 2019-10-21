@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import javax.validation.Valid;
-import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -28,5 +28,5 @@ public class Selection {
 
     @NonNull
     @Valid
-    private List<AttributeSelection> attributes;
+    private Set<AttributeSelection> attributes;
 }

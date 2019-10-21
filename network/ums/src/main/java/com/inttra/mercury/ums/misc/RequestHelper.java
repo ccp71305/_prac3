@@ -11,43 +11,81 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Helper class to  parse/fetch values from API requests.
+ */
 public class RequestHelper {
     private static final ObjectMapper om = new ObjectMapper();
-    public static Selections getSelectionsFromEncodedString(String encodeSelectionsString) {
-        if (Strings.isNullOrEmpty(encodeSelectionsString)) {
+
+    /**
+     * Decode the Base64 encoded Selection Json string.
+     * @param encodedSelectionsString
+     * @return Selections object
+     */
+    public static Selections getSelectionsFromEncodedString(String encodedSelectionsString) {
+        if (Strings.isNullOrEmpty(encodedSelectionsString)) {
             return null;
         }
         try {
-            String jsonString = String.valueOf(Base64.getDecoder().decode(encodeSelectionsString.getBytes()));
+            String jsonString = String.valueOf(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
             return om.readValue(jsonString, Selections.class);
         } catch (Exception ex) {
-            throw new RuntimeException("Exception while reading enodedSelectedString", ex);
+            throw new RuntimeException("Exception while reading enodedSelectedString : " + encodedSelectionsString, ex);
         }
-
     }
 
+    /**
+     * Fetch the AttributeValues for the given AttributeID
+     * @param selections
+     * @param attributeIdValues
+     * @return  Selection AttributeValues.
+     */
     public static List<String> parseSelectionsForAttributeId(Selections selections, AttributeIdValues attributeIdValues) {
-        if(selections != null) {
-            return selections.stream().filter(Objects::nonNull).map(Selection::getAttributes)
-                    .filter(Objects::nonNull).flatMap(List::stream).filter(Objects::nonNull)
+        if (attributeIdValues == null) {
+            throw new RuntimeException("AttributeIdValues cannot be null");
+        }
+        if (selections != null) {
+            return selections.stream()
+                    .filter(Objects::nonNull)
+                    .map(Selection::getAttributes)
+                    .filter(Objects::nonNull)
+                    .flatMap(Set::stream).filter(Objects::nonNull)
                     .filter(attributeSelection -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
-                    .map(AttributeSelection::getOptions).filter(Objects::nonNull)
-                    .flatMap(List::stream).collect(Collectors.toList());
+                    .map(AttributeSelection::getOptions)
+                    .filter(Objects::nonNull)
+                    .flatMap(Set::stream)
+                    .collect(Collectors.toList());
         }
         return Collections.emptyList();
     }
 
+    /**
+     * Get primaryCompanyid from Selections
+     * @param selections
+     * @return primarycompanyid
+     */
     public static String getSelectionValueForPrimaryCompany(Selections selections) {
         List<String> resultList = parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
         return resultList.isEmpty() ? null : resultList.get(0);
     }
 
-    public static List<String> getSelectionValuesForSecondayCompany(Selections selections) {
+    /**
+     * Get SecondaryCompanyIds from selections
+     * @param selections
+     * @return SecondaryCompanyIds
+     */
+    public static List<String> getSelectionValuesForSecondaryCompany(Selections selections) {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.SecondaryCompany);
     }
 
+    /**
+     * Get Roles from the selections
+     * @param selections
+     * @return Roles
+     */
     public static List<String> getSelectionValuesForRoles(Selections selections) {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
     }
