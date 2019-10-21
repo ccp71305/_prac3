@@ -97,11 +97,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
             StringAttributeTypeType msgIdentifier = getMessageIdentifier(harmObj);
             if(msgIdentifier != null && "CustomerReference".equalsIgnoreCase(msgIdentifier.getType())) {
-                BRReference reference = BRReference.builder()
-                        .referenceType(BRReferenceType.valueOf("ShipmentID"))
-                        .referenceValue(msgIdentifier.getValue())
-                        .build();
-                bookingRequestContract.addReference(reference);
+				bookingRequestContract.setShipmentId(msgIdentifier.getValue());
             }
 
             ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
@@ -124,9 +120,6 @@ public class RequestAmendContractTransformer implements ContractTransformer {
 
                     // set inttrareferencenumber
                     setInttraReferenceNumber(bookingRequestContract, details.getReferences());
-
-                    // setShipmentId
-                    setShipmentId(bookingRequestContract, details.getReferences());
 
                     // set carrier reference number
                     setCarrierReferenceNumber(bookingRequestContract, details.getReferences());
