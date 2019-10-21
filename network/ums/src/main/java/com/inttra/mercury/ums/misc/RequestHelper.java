@@ -53,7 +53,7 @@ public class RequestHelper {
                     .map(Selection::getAttributes)
                     .filter(Objects::nonNull)
                     .flatMap(Set::stream).filter(Objects::nonNull)
-                    .filter(attributeSelection -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
+                    .filter((AttributeSelection attributeSelection) -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
                     .map(AttributeSelection::getOptions)
                     .filter(Objects::nonNull)
                     .flatMap(Set::stream)
