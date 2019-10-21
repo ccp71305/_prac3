@@ -5,7 +5,6 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
 import com.inttra.mercury.booking.carrierspotrates.resource.CarrierSpotRatesResource;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.support.ListenerManager;

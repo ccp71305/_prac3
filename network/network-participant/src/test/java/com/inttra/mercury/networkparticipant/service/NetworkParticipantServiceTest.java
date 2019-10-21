@@ -2,9 +2,12 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -13,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -22,12 +26,16 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NetworkParticipantServiceTest {
     private static final int INTTRA_COMPANY_ID = 100;
     @Mock
     private NetworkParticipantDao networkParticipantDao;
+
+    @Mock
+    private GLVParticipantDao glvParticipantDao;
 
     @InjectMocks
     private NetworkParticipantService networkParticipantService;
@@ -73,5 +81,23 @@ public class NetworkParticipantServiceTest {
         final Identifier<NetworkParticipantIdentifierType> identifier = identifiers.get(0);
         assertThat(identifier.getType()).isEqualTo(NetworkParticipantIdentifierType.inttraCompanyId);
         assertThat(identifier.getValue()).isEqualTo(String.valueOf(INTTRA_COMPANY_ID));
+    }
+
+    @Test
+    public void getAllActiveGLVParticipants() {
+        List<GLVParticipantModule> glvparticipantList = Arrays.asList(GLVParticipantModule.builder().inttraCompanyId("800000").build());
+        when(glvParticipantDao.getAllActiveGLVParticipants()).thenReturn(glvparticipantList);
+        List<GLVParticipantModule> resultList = networkParticipantService.getAllActiveGLVParticipants();
+        Assert.assertNotNull(resultList);
+        Assert.assertFalse(resultList.isEmpty());
+        Assert.assertEquals(resultList.get(0).getInttraCompanyId(), "800000");
+
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void addToGlvParticipant() {
+        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
+                .willReturn(Collections.emptyList());
+        networkParticipantService.addToGlvParticipant("8000", "TestUser");
     }
 }

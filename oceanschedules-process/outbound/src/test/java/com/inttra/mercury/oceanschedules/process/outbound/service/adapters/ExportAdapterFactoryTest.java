@@ -6,12 +6,14 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.outbound.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.outbound.service.CSVWrite;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.glv.ExportAdapterForGLV;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -30,6 +32,9 @@ public class ExportAdapterFactoryTest {
 
     @Mocked
     IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
+
+    @Mocked
+    NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
     @Mocked
     InformationLogger informationLogger;
@@ -52,6 +57,7 @@ public class ExportAdapterFactoryTest {
     DefaultExportAdapter defaultExportAdapter;
     ExportAdapterForAgility adapterForAgility;
     ExportAdapterForCng adapterForCng;
+    ExportAdapterForGLV adapterForGLV;
 
 
     @Before
@@ -60,6 +66,7 @@ public class ExportAdapterFactoryTest {
         defaultExportAdapter = new DefaultExportAdapter(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator, tokenResolver);
         adapterForAgility = new ExportAdapterForAgility(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator, tokenResolver);
         adapterForCng = new ExportAdapterForCng(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, csvWrite, edifactControlNumGenerator, tokenResolver);
+        adapterForGLV = new ExportAdapterForGLV(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator, tokenResolver, networkParticipantServiceImpl);
     }
 
     private OceanSchedulesOutboundProcessorConfiguration createConfig() {
@@ -138,14 +145,14 @@ public class ExportAdapterFactoryTest {
 
     @Test
     public void testUnknownAdapter() {
-        ExportAdapterFactory exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, adapterForAgility, adapterForCng);
+        ExportAdapterFactory exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, adapterForAgility, adapterForCng, adapterForGLV);
         ExportAdapter exportAdapter = exportAdapterFactory.getAdapter("UNKNOWN");
         Assert.assertEquals(exportAdapter, defaultExportAdapter);
     }
 
     @Test
     public void testKnownAdapter() {
-        ExportAdapterFactory exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, adapterForAgility, adapterForCng);
+        ExportAdapterFactory exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, adapterForAgility, adapterForCng, adapterForGLV);
         ExportAdapter exportAdapter = exportAdapterFactory.getAdapter("ExportAdapterForAgility");
         Assert.assertEquals(exportAdapter, adapterForAgility);
     }

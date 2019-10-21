@@ -15,7 +15,7 @@ public interface UserMapper {
             "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
             "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
             "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
-            "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage " +
+            "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage, u.idpProvider " +
             "FROM `User` u " +
             "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
             "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' " +
@@ -32,7 +32,7 @@ public interface UserMapper {
     User validateUserLoginName(String loginName);
 
     @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
-            "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage " +
+            "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage, u.idpProvider " +
             "FROM `User` u " +
             "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
             "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' " +
@@ -65,11 +65,11 @@ public interface UserMapper {
     @Insert("INSERT INTO `User` " +
             "(userId, login, password, networkParticipantId, firstName, middleName, surName, companyName, " +
             "emailAddress, secondaryEmailAddress, primaryPhone, mobilePhone, fax, " +
-            "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure, userType) " +
+            "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure, userType, idpProvider) " +
             "VALUES(null, #{loginName}, #{password}, (Select Id from NetworkParticipant where inttraCompanyId=#{companyId} AND status='Active')," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
-            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0, #{userType})")
+            "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0, #{userType}, #{idpProvider})")
     @Options(useGeneratedKeys = true, keyProperty = "userId")
     int addUser(User user);
 

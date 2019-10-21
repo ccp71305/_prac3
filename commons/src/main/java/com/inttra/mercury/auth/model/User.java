@@ -93,6 +93,8 @@ public class User extends InttraPrincipal {
 
     private boolean forceSecurityUpgrade;
 
+    private String idpProvider;
+
     public User(Integer userId, Integer legacyUserId, String firstName, String surName, String middleName,
                 String companyName, Integer networkParticipantId, Integer companyId, String loginName, String password,
                 String primaryPhone, String mobilePhone, String fax, String emailAddress, String secondaryEmailAddress,
@@ -101,7 +103,7 @@ public class User extends InttraPrincipal {
                 int lastLegalAgreementId, Date lastLegalAgreementDate,
                 Date lastLogin, Integer loginFailure, Date firstFailure, String userStatus, String userOfacStatus, boolean legacyUser,
                 String createdBy, Date createdDateUtc, String lastModifiedBy, Date lastModifiedDateUtc, Boolean migrated, String userType,
-                boolean legacyAdmin, boolean forceSecurityUpgrade) {
+                boolean legacyAdmin, boolean forceSecurityUpgrade, String idpProvider) {
         this.userId = userId;
         if (userId != null && (!userId.equals(0))) {
             this.setId(String.valueOf(userId));
@@ -146,6 +148,7 @@ public class User extends InttraPrincipal {
         this.userType = userType;
         this.legacyAdmin = legacyAdmin;
         this.forceSecurityUpgrade = forceSecurityUpgrade;
+        this.idpProvider = idpProvider;
     }
 
     public User() {

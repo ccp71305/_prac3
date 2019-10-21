@@ -2,13 +2,12 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.config.BookingConfig;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 
 /**
  * @author Prabhdeep Gill, Xin Wang
@@ -51,7 +50,7 @@ public class IdGenerator {
         return getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
     }
 
-    String getUniqueId(long currentTimestamp, String inttraCompanyId) {
+    public String getUniqueId(long currentTimestamp, String inttraCompanyId) {
         long c = counter.updateAndGet(x -> {
             if (x > COUNTER_UPPERBOUND) {
                 return 0L;

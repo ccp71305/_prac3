@@ -40,6 +40,7 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -251,7 +252,7 @@ public class ExportService implements Serializable {
         if (inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
             subscriptions = subscriptionServiceImpl.getAllSubscriptions()
                     .stream()
-                    .filter(subscription -> subscription.getActiveFlag())
+                    .filter(Subscription::getActiveFlag)
                     .collect(Collectors.toSet());
         } else {
             subscriptions = inttraCompanyIds.stream()
@@ -259,11 +260,11 @@ public class ExportService implements Serializable {
                         return subscriptionServiceImpl.getIndividualSubscription(inttraCompanyId.trim());
                     })
                     .filter(Objects::nonNull)
-                    .flatMap((Set<Subscription> subscriptionSets) -> subscriptionSets.stream())
-                    .filter(subscription -> subscription.getActiveFlag())
+                    .flatMap(Collection::stream)
+                    .filter(Subscription::getActiveFlag)
                     .collect(Collectors.toSet());
         }
-        if (subscriptions == null || subscriptions.isEmpty()) {
+        if (subscriptions.isEmpty()) {
             throw new IllegalArgumentException("OS Subscriptions could not be found");
         }
         return subscriptions;

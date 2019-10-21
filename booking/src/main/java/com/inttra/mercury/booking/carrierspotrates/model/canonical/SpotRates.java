@@ -18,16 +18,25 @@ import java.util.List;
 public class SpotRates {
 
     @JsonProperty
-    private long spotRateId;
+    private String spotRateId;
 
     @JsonProperty
     private String carrierScac;
 
     @JsonProperty
+    private String carrierName;
+
+    @JsonProperty
     private String originUnloc;
 
     @JsonProperty
+    private String originDisplayName;
+
+    @JsonProperty
     private String destinationUnloc;
+
+    @JsonProperty
+    private String destinationDisplayName;
 
     @JsonProperty
     private Date validFromDate;
@@ -40,5 +49,8 @@ public class SpotRates {
 
     @JsonProperty
     private String termsAndConditionsUrl;
+
+    @JsonProperty
+    private String customerSupportUrl;
 
 }

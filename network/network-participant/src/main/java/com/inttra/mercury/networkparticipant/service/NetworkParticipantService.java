@@ -2,18 +2,23 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
+import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,12 +30,15 @@ public class NetworkParticipantService {
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
+    private final GLVParticipantDao glvParticipantDao;
 
 
     @Inject
-    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao) {
+    public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
+                                     GLVParticipantDao glvParticipantDao) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
+        this.glvParticipantDao = glvParticipantDao;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -153,4 +161,74 @@ public class NetworkParticipantService {
     public void unmigrateModule(int id, String module) {
         networkParticipantDao.unmigrateModule(id, module);
     }
+
+    // GLV entitlement methods --Start
+
+    /**
+     * get all active GLV enabled inttracompanyid.
+     * @return List of inttraCompanyIds (String)
+     */
+    public List<GLVParticipantModule> getAllActiveGLVParticipants() {
+        return glvParticipantDao.getAllActiveGLVParticipants();
+    }
+
+    /**
+     * Add new InttraCompanyId as GLVParticipant
+     * @param inttraCompanyId InttraCompanyid as String
+     * @param lastModifiedBy LastModified Id as String
+     */
+    public void addToGlvParticipant(String inttraCompanyId, String lastModifiedBy) {
+        try{
+            Integer inttraCompanyIdInt = Integer.parseInt(inttraCompanyId);
+            Optional<NetworkParticipant> networkParticipant = findNetworkParticipant(inttraCompanyIdInt);
+            if(!networkParticipant.isPresent()) {
+                throw new RuntimeException("InttraCompanyId does not exists: " + inttraCompanyId);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Invalid inttraCompanyId " + inttraCompanyId, e);
+        }
+
+        if (glvParticipantDao.getGLVParticipant(inttraCompanyId).isPresent()) {
+           throw new RuntimeException("GLVParticipant in already present.");
+        }
+
+        glvParticipantDao.addGLVParticipant(GLVParticipantModule.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .active(true)
+                .lastModifiedDate(new Date())
+                .lastModifiedBy(lastModifiedBy).build());
+    }
+
+    /**
+     * Update active flag on GLVParticipant
+     * @param inttraCompanyId InttraCompanyId as String
+     * @param active Boolean flag
+     * @param lastModifiedBy LastModified Id as String
+     */
+    public void updateGLVStatus(String inttraCompanyId, boolean active, String lastModifiedBy) {
+        Optional<GLVParticipantModule> glvParticipantModule = glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        if(!glvParticipantModule.isPresent()) {
+            throw new RuntimeException("GLVParticipant not found: "+ inttraCompanyId);
+        }
+        GLVParticipantModule glvModule = glvParticipantModule.get();
+        glvModule.setActive(active);
+        glvModule.setLastModifiedDate(new Date());
+        glvModule.setLastModifiedBy(lastModifiedBy);
+        glvParticipantDao.updateGLVParticipant(glvModule);
+    }
+
+    /**
+     * Delete GLV participant.
+     * @param inttraCompanyId InttraCompanyId as String
+     */
+    public void deleteGLVParticipant(String inttraCompanyId) {
+        glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
+    }
+
+    public boolean isValidGLVInttraCompanyId(String inttraCompanyId) {
+        Optional<GLVParticipantModule> result =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        return result.isPresent() ? result.get().isActive() : false;
+    }
+
+    // GLV entitlement methods --End
 }

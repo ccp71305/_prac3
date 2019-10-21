@@ -79,8 +79,6 @@ serviceDefinitions:
   uri: https://api-alpha.inttra.com/network/blacklist-email
 - name: integration-profile-format
   uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
-- name: spot-rates
-  uri: https://offers.api-cdt.maersk.com/offers/v2/offers
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -172,7 +170,6 @@ containerEventsConfig:
   queryResultsBucket: inttra-int-s3-booking-container-tracking-query-results
 
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
-spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
 customizationConfig:
@@ -504,7 +501,16 @@ inttraRefConfig:
     ["850803", "900395"]
 
 spotRatesConfig:
-  carrierCompanyIds:
-    ["800000", "800100"]
-
-maerskAPIToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+  spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
+  carrierCompanyIds: ["800000", "800100"]
+  carrierConfig:
+    800000:
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/containers
+      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+    800100:
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/containers
+      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
