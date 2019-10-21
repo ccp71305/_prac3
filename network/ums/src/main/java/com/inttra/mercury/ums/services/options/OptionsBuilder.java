@@ -15,16 +15,16 @@ public abstract class OptionsBuilder {
 
     protected abstract String getFormat();
 
-    public abstract List<Option> buildOptionList(Selections adminSelections, Selections previousSelections, boolean isAdmin);
+    public abstract List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin);
 
-    public abstract List<Option> getOptionForUser(User user);
+    public abstract List<Option> getOptionForUser(String token, User user);
 
-    public Options getOptions(String adminSelectionsEncoded, String previousSelectionsEncoded,
+    public Options getOptions(String token, String adminSelectionsEncoded, String previousSelectionsEncoded,
                                        Integer limit, Integer offSet, String searchText, boolean isAdmin) {
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
         Selections previousSelections = getSelectionsFromEncodedString(previousSelectionsEncoded);
         searchText = !Strings.isNullOrEmpty(searchText) ? searchText.toLowerCase() : null;
-        List<Option> resultOptionList = buildOptionList(adminSelections, previousSelections, isAdmin);
+        List<Option> resultOptionList = buildOptionList(token, adminSelections, previousSelections, isAdmin);
         resultOptionList = searchInOptions(resultOptionList, searchText).stream()
                                         .skip(offSet)
                                         .limit(limit)

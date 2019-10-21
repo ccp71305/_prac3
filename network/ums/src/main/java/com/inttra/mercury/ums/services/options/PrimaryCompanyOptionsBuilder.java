@@ -35,7 +35,7 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> buildOptionList(Selections adminSelections, Selections previousSelections, boolean isAdmin) {
+    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
         List<String> adminSelectionCompanyIdList = new ArrayList<>();
         if(isAdmin) {
             adminSelectionCompanyIdList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
@@ -59,7 +59,7 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> getOptionForUser(User user) {
+    public List<Option> getOptionForUser(String token, User user) {
        Optional<NetworkParticipant> networkParticipant =  networkParticipantService.findNetworkParticipant(user.getCompanyId());
        if(!networkParticipant.isPresent()) {
            throw new RuntimeException("Company not found: "+ user.getCompanyId());

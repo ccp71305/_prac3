@@ -31,7 +31,7 @@ import java.util.stream.Stream;
 
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValueForPrimaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
-import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondayCompany;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
 import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
 import static com.inttra.mercury.ums.misc.Utils.getAdminWorkFlowId;
@@ -98,7 +98,7 @@ public class UserService {
         User user = validateAndGetUser(token, userId);
         List<UserCompany> companiesTobeLinked = new ArrayList<>();
         String primaryCompany = getSelectionValueForPrimaryCompany(provisioningRequest.getSelections());
-        List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(provisioningRequest.getSelections());
+        List<String> secondaryCompanyList = getSelectionValuesForSecondaryCompany(provisioningRequest.getSelections());
         List<String> roleList = getSelectionValuesForRoles(provisioningRequest.getSelections());
         if (!Strings.isNullOrEmpty(primaryCompany)) {
             /**
@@ -140,7 +140,7 @@ public class UserService {
         if (!Strings.isNullOrEmpty(primaryCompany)) {
             throw new RuntimeException("Primary company cannot be removed, instead try updating. : " + primaryCompany);
         }
-        List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(deprovisioningRequest.getSelections());
+        List<String> secondaryCompanyList = getSelectionValuesForSecondaryCompany(deprovisioningRequest.getSelections());
 
         List<UserCompany> existingCompanies = userClient.getLinkedCompaniesForUser(token, user);
         existingCompanies.removeIf(usercompany -> secondaryCompanyList.contains(usercompany.getInttraCompanyId()));
@@ -151,7 +151,7 @@ public class UserService {
         validateAndGetUser(token, currentUser);
         User user = validateAndGetUser(token, userId);
         String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
-        UserSelection selection = UserSelection.builder().appRefId(appRefId).workflowId(workflowId).attributes(optionsService.getUserAttributeSelectionsForUser(user)).build();
+        UserSelection selection = UserSelection.builder().appRefId(appRefId).workflowId(workflowId).attributes(optionsService.getUserAttributeSelectionsForUser(token, user)).build();
         return UserSelections.builder().selections(Collections.singletonList(selection)).build();
     }
 
@@ -205,10 +205,10 @@ public class UserService {
     private Set<String> getAttributeValues(Selections selections, AttributeIdValues attributeIdValue) {
         if (selections != null) {
             return selections.stream().map(selection -> selection.getAttributes())
-                    .flatMap(List::stream).filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
+                    .flatMap(Set::stream).filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                     .filter(Objects::nonNull)
                     .map(AttributeSelection::getOptions)
-                    .flatMap(List::stream)
+                    .flatMap(Set::stream)
                     .collect(Collectors.toSet());
         }
         return Collections.emptySet();

@@ -2,7 +2,7 @@ package com.inttra.mercury.ums.services;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.ums.misc.ResourceHelper;
-import com.inttra.mercury.ums.model.Workflows;
+import com.inttra.mercury.ums.model.workflows.Workflows;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

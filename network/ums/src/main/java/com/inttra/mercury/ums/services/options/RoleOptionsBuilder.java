@@ -1,9 +1,9 @@
 package com.inttra.mercury.ums.services.options;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.user.UserClient;
@@ -33,7 +33,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> buildOptionList(Selections adminSelections, Selections previousSelections, boolean isAdmin) {
+    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
         List<String> adminSelectionList = new ArrayList<>();
         if(isAdmin) {
             adminSelectionList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.Role));
@@ -41,7 +41,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
         List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(previousSelections, AttributeIdValues.PrimaryCompany);
         Set<UserRole> userRoleSet = new HashSet<>();
         for (String primaryCompanyId : previousSelectionCompanyList) {
-            userRoleSet.addAll(userClient.getUserRolesForCompany(primaryCompanyId));
+            userRoleSet.addAll(userClient.getUserRolesForCompany(token, primaryCompanyId));
         }
         List<UserRole> filteredUserRoles = new ArrayList<>();
         if(adminSelectionList.isEmpty()) {
@@ -62,8 +62,8 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> getOptionForUser(User user) {
-        List<UserRole> companyRoles = userClient.getUserRolesForCompany(user.getCompanyId().toString());
+    public List<Option> getOptionForUser(String token, User user) {
+        List<UserRole> companyRoles = userClient.getUserRolesForCompany(token, user.getCompanyId().toString());
         Set<String> roles = user.getRoles();
         roles.addAll(user.getLegacyRoles());
         Set<UserRole> userRoles = companyRoles.stream().filter(role -> roles.contains(role.getRole())).collect(Collectors.toSet());

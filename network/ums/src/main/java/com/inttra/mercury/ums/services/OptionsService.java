@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
@@ -50,7 +51,7 @@ public class OptionsService {
         this.userClient = userClient;
     }
 
-    public Options getOptions(String workflowId, String attributeId, String adminSelectionsEncoded,
+    public Options getOptions(String token, String workflowId, String attributeId, String adminSelectionsEncoded,
                               String appRefId, Integer limit, Integer offSet, String searchText,
                               String locale, String previousSelectionsEncoded) {
 
@@ -61,7 +62,7 @@ public class OptionsService {
         validateWorkFlow(workflowId, attributeId);
         boolean isAdmin = Utils.getWorkFlow(workflows, workflowId).isAdmin();
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeId);
-        return optionsBuilder.getOptions(adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText, isAdmin);
+        return optionsBuilder.getOptions(token, adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText, isAdmin);
     }
 
     public void validateSelections(String token, String currentUser, String adminSelectionsEncoded, String appRefId, boolean useOptionsName, ValidationRequest validationRequest) {
@@ -71,35 +72,35 @@ public class OptionsService {
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
 
         // AttributeId - PrimaryCompany
-        validateOptions(AttributeIdValues.PrimaryCompany, adminSelections, null, useOptionsName, workflow.isAdmin(), validationRequest);
+        validateOptions(token, AttributeIdValues.PrimaryCompany, adminSelections, null, useOptionsName, workflow.isAdmin(), validationRequest);
 
         // AttributeId - SecondaryCompany
         Selections previousSelections = getSelectionsForAttributeId(validationRequest, AttributeIdValues.PrimaryCompany);
-        validateOptions(AttributeIdValues.SecondaryCompany, adminSelections, previousSelections, useOptionsName, workflow.isAdmin(), validationRequest);
+        validateOptions(token, AttributeIdValues.SecondaryCompany, adminSelections, previousSelections, useOptionsName, workflow.isAdmin(), validationRequest);
 
         // AttributeId - Roles
-        validateOptions(AttributeIdValues.Role, adminSelections, previousSelections, useOptionsName, workflow.isAdmin(), validationRequest);
+        validateOptions(token, AttributeIdValues.Role, adminSelections, previousSelections, useOptionsName, workflow.isAdmin(), validationRequest);
 
     }
 
-    public List<UserAttributeSelection> getUserAttributeSelectionsForUser(User user) {
+    public List<UserAttributeSelection> getUserAttributeSelectionsForUser(String token, User user) {
         List<UserAttributeSelection> attributeSelectionList = new ArrayList<>();
-        attributeSelectionList.add(getUserAttributeSelectionForUser(AttributeIdValues.PrimaryCompany, user));
-        attributeSelectionList.add(getUserAttributeSelectionForUser(AttributeIdValues.SecondaryCompany, user));
-        attributeSelectionList.add(getUserAttributeSelectionForUser(AttributeIdValues.Role, user));
+        attributeSelectionList.add(getUserAttributeSelectionForUser(token, AttributeIdValues.PrimaryCompany, user));
+        attributeSelectionList.add(getUserAttributeSelectionForUser(token, AttributeIdValues.SecondaryCompany, user));
+        attributeSelectionList.add(getUserAttributeSelectionForUser(token, AttributeIdValues.Role, user));
         return attributeSelectionList;
     }
 
-    private UserAttributeSelection getUserAttributeSelectionForUser(AttributeIdValues attributeIdValues, User user) {
+    private UserAttributeSelection getUserAttributeSelectionForUser(String token, AttributeIdValues attributeIdValues, User user) {
         return UserAttributeSelection.builder()
                 .attributeId(attributeIdValues.getIdValue())
-                .options(optionsBuilderFactory.getOptionsBuilder(attributeIdValues.getIdValue()).getOptionForUser(user))
+                .options(optionsBuilderFactory.getOptionsBuilder(attributeIdValues.getIdValue()).getOptionForUser(token, user))
                 .build();
     }
 
-    private void validateOptions(AttributeIdValues attributeIdValue, Selections adminSelections, Selections previousSelections, boolean useOptionsName, boolean isAdmin,  ValidationRequest validationRequest) {
+    private void validateOptions(String token, AttributeIdValues attributeIdValue, Selections adminSelections, Selections previousSelections, boolean useOptionsName, boolean isAdmin,  ValidationRequest validationRequest) {
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeIdValue.getIdValue());
-        List<Option> optionsFromService = optionsBuilder.buildOptionList(adminSelections, previousSelections, isAdmin);
+        List<Option> optionsFromService = optionsBuilder.buildOptionList(token, adminSelections, previousSelections, isAdmin);
         List<String> optionFromRequest = getOptionValuesForAttributeId(validationRequest, attributeIdValue);
 
         List<String> optionValuesFromService = useOptionsName ? optionsFromService.stream().map(Option::getName).collect(Collectors.toList()) :
@@ -128,7 +129,7 @@ public class OptionsService {
                         .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                         .map(ValidationRequestAttributeSelection::getOptions)
                         .filter(Objects::nonNull)
-                        .flatMap(List::stream).collect(Collectors.toList());
+                        .flatMap(Set::stream).collect(Collectors.toList());
         }
         return Collections.emptyList();
     }
@@ -136,13 +137,13 @@ public class OptionsService {
 
     private Selections getSelectionsForAttributeId(ValidationRequest validationRequest, AttributeIdValues attributeIdValue) {
         if(validationRequest != null && validationRequest.getSelection() != null && validationRequest.getSelection().getAttributes() != null) {
-            List<AttributeSelection> attributeSelectionList =  validationRequest.getSelection().getAttributes().stream()
+            Set<AttributeSelection> attributeSelectionSet =  validationRequest.getSelection().getAttributes().stream()
                     .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                     .map(reqAttributeSelection -> AttributeSelection.builder().attributeId(reqAttributeSelection.getAttributeId()).options(reqAttributeSelection.getOptions()).build())
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toSet());
             Selection selection = Selection.builder().appRefId(validationRequest.getSelection().getAppRefId())
                     .workflowId(validationRequest.getSelection().getWorkflowId())
-                    .attributes(attributeSelectionList).build();
+                    .attributes(attributeSelectionSet).build();
 
             Selections selections = new Selections();
             selections.add(selection);

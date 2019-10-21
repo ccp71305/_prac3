@@ -1,6 +1,6 @@
 package com.inttra.mercury.ums.services.options;
 
-import com.inttra.mercury.ums.model.AttributeIdValues;
+import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

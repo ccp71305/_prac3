@@ -33,7 +33,7 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> buildOptionList(Selections adminSelections, Selections previousSelections, boolean isAdmin) {
+    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
         List<String> adminSelectionParticipantList = new ArrayList<>();
         List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(previousSelections, AttributeIdValues.PrimaryCompany);
         if(previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {
@@ -87,7 +87,7 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
     }
 
     @Override
-    public List<Option> getOptionForUser(User user) {
+    public List<Option> getOptionForUser(String token, User user) {
         Set<Integer> linkedCompanies = user.getLinkedCompanies();
         return linkedCompanies.stream()
                 .map(inttraCompanyID -> networkParticipantService.findNetworkParticipant(inttraCompanyID).orElse(null))

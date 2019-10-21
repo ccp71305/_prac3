@@ -63,7 +63,9 @@ public class UMSServiceResource {
     @GET
     @Path("/workflows/{workflowId}/attributes/{attributeId}/options")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Options getOptions(@PathParam("workflowId") String workflowId, @PathParam("attributeId") String attributeId ,
+    public Options getOptions(@Context HttpServletRequest request,
+                              @PathParam("workflowId") String workflowId,
+                              @PathParam("attributeId") String attributeId ,
                               @QueryParam("appRefId") String appRefId,
                               @QueryParam("limit") Integer limit,
                               @QueryParam("offset") Integer offset,
@@ -72,7 +74,8 @@ public class UMSServiceResource {
                               @QueryParam("previousSelections") String previousSelections,
                               @QueryParam("adminSelections") String adminSelections) {
 
-        return optionsService.getOptions(workflowId,
+        return optionsService.getOptions(Utils.getToken(request),
+                workflowId,
                 attributeId,
                 adminSelections,
                 appRefId,
