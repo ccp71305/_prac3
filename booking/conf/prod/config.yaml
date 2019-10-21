@@ -130,6 +130,7 @@ appianWayConfig:
   s3WorkSpaceLocation: inttra2-pr-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_transformer_inbound
   inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_bk_inbound
+  distributorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_file_delivery
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
