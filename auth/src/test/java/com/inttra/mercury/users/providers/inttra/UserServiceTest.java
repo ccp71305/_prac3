@@ -8,6 +8,7 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
@@ -23,6 +24,7 @@ import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -53,6 +55,7 @@ public class UserServiceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
+        when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().build());
 
         userService = new UserService(applicationConfiguration, userDao,
                 mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class),
@@ -77,5 +80,10 @@ public class UserServiceTest {
         ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress3);
         Assert.assertNotNull(response);
         Assert.assertTrue(response.isValid());
+    }
+
+    @Test
+    public void isGLVEnabled() {
+        Assert.assertEquals(true, userService.isGLVEnabled(User.builder().companyId(1000).build()));
     }
 }

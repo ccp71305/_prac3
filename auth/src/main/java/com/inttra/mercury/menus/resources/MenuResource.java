@@ -11,6 +11,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
@@ -40,6 +41,8 @@ import java.util.concurrent.TimeUnit;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class MenuResource {
+    private static String SERVICE_NAME_SHIPMENT_EXECUTION = "shipmentexecution";
+
     private List<Menu> moduleItemsResponse;
     private final String COMMON_MODULE_ENTITLEMENTS = " Administration Profile Shipment Shop";
 
@@ -100,6 +103,17 @@ public class MenuResource {
 
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
+            boolean enableShipmentExecution = userService.isGLVEnabled(loggedInUser);
+            /**
+             * Shipment execution link in stored in saml configuration.
+             */
+            String shipmentExecutionLink = enableShipmentExecution ?
+                                                samlConfig.getConsumerServiceConfigs().stream()
+                                                        .filter(csConfig -> SERVICE_NAME_SHIPMENT_EXECUTION.equalsIgnoreCase(csConfig.getServiceName()))
+                                                        .map(ConsumerServiceConfig::getServiceUrl)
+                                                        .findFirst()
+                                                        .orElse(null)
+                                                : null;
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
                     .roles(Joiner.on(" ").join(userService.getConsolidatedRoles(loggedInUser)))
@@ -107,7 +121,8 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
-                    .showShipmentExecutionLink(samlConfig.isEnableShipmentExecutionMenu())
+                    .showShipmentExecutionLink(enableShipmentExecution)
+                    .shipmentExecutionLink(shipmentExecutionLink)
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
