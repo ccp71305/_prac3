@@ -753,4 +753,13 @@ public class UserService {
     public void softDeleteUser(Integer userId, String requestingPrincipal) {
         userDao.softDeleteUser(userId, requestingPrincipal);
     }
+
+    /**
+     * Check if user companyId is part of GVL participants.
+     * @param user
+     * @return boolean
+     */
+    public boolean isGLVEnabled(User user) {
+        return userDao.getGLVParticipant(user.getCompanyId()) != null;
+    }
 }

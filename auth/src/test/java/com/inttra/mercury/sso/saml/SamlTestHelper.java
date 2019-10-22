@@ -81,7 +81,6 @@ public class SamlTestHelper {
 
     public static SamlConfig getSamlConfig() throws Exception {
         return SamlConfig.builder()
-                .enableShipmentExecutionMenu(true)
                 .keyStorePassPhrase(PASS_PHRASE)
                 .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
                 .idp(getIdpConfig())

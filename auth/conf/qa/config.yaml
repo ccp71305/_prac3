@@ -138,7 +138,6 @@ xlogConfig:
   webServiceID: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/xlogservice/webserviceid}
 
 samlConfig:
-  enableShipmentExecutionMenu: true
   loginServiceUrl: https://login-beta.inttra.com
   idp:
     entityId: https://api-beta.inttra.com/saml/idp

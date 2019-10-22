@@ -61,7 +61,7 @@ public class MenuResourceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().enableShipmentExecutionMenu(true).build());
+        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().build());
 
         EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").cfastPortalURL("https://cfast.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").authApiURL("https://api.inttra.com").build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
