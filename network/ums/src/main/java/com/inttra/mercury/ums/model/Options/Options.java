@@ -11,7 +11,7 @@ import lombok.NonNull;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Pattern;
-import java.util.List;
+import java.util.Set;
 
 @Data
 @AllArgsConstructor
@@ -31,5 +31,5 @@ public class Options {
 
     @NonNull
     @Valid
-    private List<Option> options;
+    private Set<Option> options;
 }

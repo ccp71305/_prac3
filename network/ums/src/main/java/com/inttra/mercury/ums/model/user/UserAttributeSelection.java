@@ -19,7 +19,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Set;
 
 /**
  * UserAttributeSelection
@@ -32,5 +32,5 @@ import java.util.List;
 @EqualsAndHashCode
 public class UserAttributeSelection {
   private String attributeId;
-  private List<Option> options;
+  private Set<Option> options;
 }
