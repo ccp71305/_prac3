@@ -30,16 +30,19 @@ public class Option implements Searchable {
 
     private String description;
 
+    /**
+     * Search for the given text in multiple fields.
+     * @param searchText
+     * @return
+     */
     @Override
     @JsonIgnore
     public boolean containsSearchText(String searchText) {
-        if(Strings.isNullOrEmpty(searchText)) {
+        if (Strings.isNullOrEmpty(searchText)) {
             return true;
-        } else {
-            searchText = searchText.toLowerCase();
         }
-        return id.toLowerCase().contains(searchText)
-                || name.toLowerCase().contains(searchText)
-                || !Strings.isNullOrEmpty(description) && description.toLowerCase().contains(searchText);
+        return id.toLowerCase().contains(searchText.toLowerCase())
+                || name.toLowerCase().contains(searchText.toLowerCase())
+                || !Strings.isNullOrEmpty(description) && description.toLowerCase().contains(searchText.toLowerCase());
     }
 }
