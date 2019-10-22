@@ -747,7 +747,8 @@ public class BookingService {
             Optional<TransactionReference> contractNumber = bookingDetail.getPayload().calcTransactionReferences().stream()
                     .filter(Objects::nonNull)
                     .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType())
-                            && StringUtils.isNotBlank(reference.getReferenceValue()))
+                            && StringUtils.isNotBlank(reference.getReferenceValue())
+                            && reference.getReferenceValue().contains("-"))
                     .findFirst();
 
             contractNumber.ifPresent(transactionReference -> this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), bookingDetail.getInttraReferenceNumber(), transactionReference.getReferenceValue()));

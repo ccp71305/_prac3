@@ -4,6 +4,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Price;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
@@ -18,6 +20,7 @@ import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -103,10 +106,13 @@ public class CarrierSpotRatesService {
                                                      String inttraReference,
                                                      String contractNumber) {
         try {
-            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(contractNumber);
-            if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-                this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, contractNumber, spotRatesDetails.get(0).getCarrierId());
-                return true;
+            if(contractNumber.contains("-")) {
+                String[] spotRateAndPriceId = contractNumber.split("-");
+                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateAndPriceId[0]);
+                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                    this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, spotRateAndPriceId[0], spotRatesDetails.get(0).getCarrierId(), spotRateAndPriceId[1]);
+                    return true;
+                }
             }
         } catch (Exception ex) {
             log.error("Error Saving Spot rate to Inttra ref : " + inttraReference , ex);
@@ -120,7 +126,20 @@ public class CarrierSpotRatesService {
             if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
                 List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
                 if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-                    return spotRatesDetails.get(0).getSpotRates();
+                    SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
+
+                    for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
+                        for (Price price : scheduleRate.getPrices()) {
+                            if (price.getPriceId().equalsIgnoreCase(String.format("%s-%s", spotRatesToInttraRefDetails.get(0).getSpotRateId(),spotRatesToInttraRefDetails.get(0).getPriceId()))) {
+                                spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
+                                        .builder()
+                                        .schedule(scheduleRate.getSchedule())
+                                        .prices(Collections.singletonList(price))
+                                        .build()));
+                                return spotRates;
+                            }
+                        }
+                    }
                 }
             }
         } catch (Exception ex) {
