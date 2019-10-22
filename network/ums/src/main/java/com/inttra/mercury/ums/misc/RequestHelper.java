@@ -67,9 +67,8 @@ public class RequestHelper {
      * @param selections
      * @return primarycompanyid
      */
-    public static String getSelectionValueForPrimaryCompany(Selections selections) {
-        List<String> resultList = parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
-        return resultList.isEmpty() ? null : resultList.get(0);
+    public static List<String> getSelectionValuesForPrimaryCompany(Selections selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
     }
 
     /**
