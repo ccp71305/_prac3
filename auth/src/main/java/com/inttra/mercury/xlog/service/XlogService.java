@@ -11,11 +11,22 @@ import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.w3c.dom.NodeList;
 
-import javax.xml.soap.*;
+import javax.xml.soap.MessageFactory;
+import javax.xml.soap.MimeHeaders;
+import javax.xml.soap.Node;
+import javax.xml.soap.SOAPConnection;
+import javax.xml.soap.SOAPConnectionFactory;
+import javax.xml.soap.SOAPException;
+import javax.xml.soap.SOAPFault;
+import javax.xml.soap.SOAPMessage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.InvalidParameterException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Slf4j
 public class XlogService {
@@ -81,7 +92,7 @@ public class XlogService {
     private String buildMessage(String requestMessageKey, Map<String, String> params) {
         String requestMessage = getXlogSoapRequest(requestMessageKey);
         if(params != null) {
-            for (var entry : params.entrySet()) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
                 requestMessage = requestMessage.replace(entry.getKey(), entry.getValue());
             }
         }
@@ -134,7 +145,7 @@ public class XlogService {
 
     private CreateXlogEntryResponse getResponse(SOAPMessage responseMessage) throws SOAPException {
         if(responseMessage != null && responseMessage.getSOAPBody() != null) {
-            var faultNode = responseMessage.getSOAPBody().getFault();
+            SOAPFault faultNode = responseMessage.getSOAPBody().getFault();
             if(faultNode != null) {
                 return CreateXlogEntryResponse.builder().responseStatus(ResponseStatusTypeValues.XlogFailure)
                         .errorText(faultNode.getFaultString()).build();
@@ -159,7 +170,7 @@ public class XlogService {
                       </ns3:CreateLogEntryResponse>
                    </env:Body>
                 * */
-                var childNodeList = getListOfNodes(responseMessage.getSOAPBody().getChildNodes());
+                List<Node> childNodeList = getListOfNodes(responseMessage.getSOAPBody().getChildNodes());
                 ResponseStatusTypeValues responseStatus = childNodeList.stream().filter(Objects::nonNull)
                         .filter(xNode ->  NODE_NAME_RESPONSE_STATUS.equalsIgnoreCase(xNode.getLocalName()))
                         .map(xNode -> ResponseStatusTypeValues.valueOf(xNode.getValue()))
