@@ -106,3 +106,7 @@ metrics:
 reprocessConfig:
   queues: inttra2_qa_sqs_dispatcher_pu,inttra2_qa_sqs_ident_sec_pu,inttra2_qa_sqs_splitter_pu,inttra2_qa_sqs_router,inttra2_qa_sqs_transformer_inbound,inttra2_qa_sqs_transformer_os_inbound,inttra2_qa_sqs_subscription_errors,inttra2_qa_sqs_email_outbound,inttra2_qa_sqs_file_delivery,inttra2_qa_sqs_bridgeob_pu,inttra2_qa_sqs_event,inttra2_qa_sqs_ingest
   baseSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/
+
+serviceDefinitions:
+  - name: users
+    uri: https://api-beta.inttra.com/auth/users

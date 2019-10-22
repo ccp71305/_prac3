@@ -1,18 +1,26 @@
 package com.inttra.mercury.booking.carrierspotrates.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Price;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.preferences.SpotRatePreference;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,14 +31,23 @@ public class CarrierSpotRatesService {
     private SpotRateConfig spotRatesConfig;
     private NetworkParticipantService networkParticipantService;
     private MaerskApiClient maerskApiClient;
+    private SpotRatesToInttraRefDao spotRatesToInttraRefDao;
+    private SpotRatesDao spotRatesDao;
+    private SpotRatePreference spotRatePreference;
 
     @Inject
     public CarrierSpotRatesService(BookingConfig bookingConfig,
                                    NetworkParticipantService networkParticipantService,
-                                   MaerskApiClient maerskApiClient) {
+                                   MaerskApiClient maerskApiClient,
+                                   SpotRatesToInttraRefDao spotRatesToInttraRefDao,
+                                   SpotRatesDao spotRatesDao,
+                                   SpotRatePreference spotRatePreference) {
         this.spotRatesConfig = bookingConfig.getSpotRatesConfig();
         this.networkParticipantService = networkParticipantService;
         this.maerskApiClient = maerskApiClient;
+        this.spotRatesToInttraRefDao = spotRatesToInttraRefDao;
+        this.spotRatesDao = spotRatesDao;
+        this.spotRatePreference = spotRatePreference;
     }
 
     public SpotRates getSpotRateOffersForInttraCompanyId(InttraPrincipal actor,
@@ -45,7 +62,8 @@ public class CarrierSpotRatesService {
         if (spotRatesConfig.isSpotRatesEnabled()
                 && inttraCompanyId != null
                 && spotRatesConfig.getCarrierCompanyIds().size() > 0
-                && spotRatesConfig.getCarrierCompanyIds().contains(inttraCompanyId)) {
+                && spotRatesConfig.getCarrierCompanyIds().contains(inttraCompanyId)
+                && spotRatePreference.spotRateBookingAllowedForBooker(inttraCompanyId , String.valueOf(actor.getCompanyId()))) {
 
             if (StringUtils.isBlank(carrierScac)) {
                 Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
@@ -59,7 +77,7 @@ public class CarrierSpotRatesService {
             Audit audit = new Audit(actor);
             Map<String, String> carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
             if (carrierConfig != null) {
-               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, audit, carrierConfig);
+               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, audit);
             } else {
                 log.error("Carrier Config not found for inttraCompanyId :" + inttraCompanyId);
             }
@@ -74,16 +92,63 @@ public class CarrierSpotRatesService {
                                         List<Container> containers,
                                         String originUnloc,
                                         String destinationUnloc,
-                                        Audit audit,
-                                        Map<String, String> carrierConfig) {
+                                        Audit audit) {
         switch (scac.toUpperCase()) {
             case "MAEU":
             case "SAFM":
-                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, audit, carrierConfig);
+                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, audit);
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
         }
     }
 
+    public boolean saveSpotRateLinkToInttraReference(Audit audit,
+                                                     String inttraReference,
+                                                     String contractNumber) {
+        try {
+            if (contractNumber.contains("-")) {
+                String[] spotRateAndPriceId = contractNumber.split("-");
+                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateAndPriceId[0]);
+                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                    this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, spotRateAndPriceId[0], spotRatesDetails.get(0).getCarrierId(), spotRateAndPriceId[1]);
+                    return true;
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error Saving Spot rate to Inttra ref : " + inttraReference, ex);
+        }
+        return false;
+    }
 
+    public SpotRates isSpotRateBooking(String inttraReference) {
+        try {
+            List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
+            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
+                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
+                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                    SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
+
+                    for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
+                        for (Price price : scheduleRate.getPrices()) {
+                            if (price.getPriceId().equalsIgnoreCase(returnContractNumber(spotRates.getSpotRateId(), spotRatesToInttraRefDetails.get(0).getPriceId()))) {
+                                spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
+                                        .builder()
+                                        .schedule(scheduleRate.getSchedule())
+                                        .prices(Collections.singletonList(price))
+                                        .build()));
+                                return spotRates;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
+        }
+        return null;
+    }
+
+    private String returnContractNumber(String spotRateId, String priceId) {
+        return String.format("%s-%s", spotRateId, priceId);
+    }
 }

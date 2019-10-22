@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
@@ -252,5 +253,14 @@ public class UserDao {
 
     public void softDeleteUser(Integer userId, String requestingPrincipal) {
         mapper.softDeleteUser(User.builder().userId(userId).lastModifiedBy(requestingPrincipal).build());
+    }
+
+    /**
+     * Get GLV participants
+     * @param inttraCompanyId
+     * @return GLVParticipantModule
+     */
+    public GLVParticipantModule getGLVParticipant(int inttraCompanyId) {
+        return mapper.getGLVParticipant(inttraCompanyId);
     }
 }

@@ -22,7 +22,7 @@ public class GLVParticipantDao {
         return mapper.getAllGlvParticipants();
     }
 
-    public List<String> getAllActiveGLVParticipants() {
+    public List<GLVParticipantModule> getAllActiveGLVParticipants() {
         return mapper.getAllActiveGlvParticipants();
     }
 

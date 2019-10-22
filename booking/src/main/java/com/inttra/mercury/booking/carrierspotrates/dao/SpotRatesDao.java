@@ -5,7 +5,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -13,7 +12,6 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -24,20 +22,17 @@ import java.util.UUID;
 public class SpotRatesDao extends DynamoDBCrudRepository<SpotRatesDetail, DynamoHashAndSortKey<String, String>> {
 
     private static final int DAYS_TO_EXPIRE = 400;
-    private IdGenerator idGenerator;
 
     @Inject
     public SpotRatesDao(DynamoDBMapper dynamoDBMapper,
-                        DynamoDBMapperConfig dynamoDBMapperConfig,
-                        IdGenerator idGenerator) {
+                        DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(SpotRates.class)
+                        .domainType(SpotRatesDetail.class)
                         .build()
         );
-        this.idGenerator = idGenerator;
     }
 
     // find using hashkey
@@ -48,7 +43,7 @@ public class SpotRatesDao extends DynamoDBCrudRepository<SpotRatesDetail, Dynamo
     // find by offer Id from external API
     public List<SpotRatesDetail> findBySpotRateId(String spotRateId) {
         List<SpotRatesDetail> spotRatesDetails = query(SpotRatesDetail.SPOT_RATE_ID_INDEX, spotRateId,
-                null, "spotRateId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+                null, "spotRateId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         // take key from first matching offers detail
         if (!spotRatesDetails.isEmpty()) {
             return findByOfferKey(spotRatesDetails.get(0).getSpotRateKey());
@@ -57,11 +52,10 @@ public class SpotRatesDao extends DynamoDBCrudRepository<SpotRatesDetail, Dynamo
         }
     }
 
-    public String saveSpotRates(String inttraCompanyId, Audit audit, String carrierResponse, SpotRates spotRates) {
-        String uniqueId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
+    public void saveSpotRates(String inttraCompanyId, Audit audit, String carrierResponse, SpotRates spotRates, String spotRateId) {
         SpotRatesDetail spotRatesDetail = new SpotRatesDetail(
                 calcRandomUUID(),
-                uniqueId,
+                spotRateId,
                 calcExpiresOn(audit.getCreatedDateUtc())
         );
         spotRatesDetail.setAudit(audit);
@@ -69,7 +63,6 @@ public class SpotRatesDao extends DynamoDBCrudRepository<SpotRatesDetail, Dynamo
         spotRatesDetail.setSpotRates(spotRates);
         spotRatesDetail.setCarrierResponse(carrierResponse);
         this.save(spotRatesDetail);
-        return uniqueId;
     }
 
     private String calcRandomUUID() {

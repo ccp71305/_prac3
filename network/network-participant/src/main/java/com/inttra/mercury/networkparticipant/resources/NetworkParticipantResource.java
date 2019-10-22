@@ -7,6 +7,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -261,7 +262,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/glv")
-    public List<String> getAllActiveGLVParticipants() {
+    public List<GLVParticipantModule> getAllActiveGLVParticipants() {
         return networkParticipantService.getAllActiveGLVParticipants();
     }
 

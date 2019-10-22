@@ -13,19 +13,16 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.time.Clock;
-import java.util.List;
-import java.util.Set;
-
-import javax.validation.constraints.NotNull;
-
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import javax.validation.constraints.NotNull;
+import java.time.Clock;
+import java.util.List;
+import java.util.Set;
 
 public class ValidationPlanFactoryTest {
 
@@ -127,7 +124,7 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 17);
+    	Assert.assertEquals(ruleNames.size(), 18);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
     	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
@@ -145,6 +142,7 @@ public class ValidationPlanFactoryTest {
         Assert.assertTrue(ruleNames.contains("contractPartyRequired"));
         Assert.assertTrue(ruleNames.contains("specificChargeTypesRequired"));
 		Assert.assertTrue(ruleNames.contains("dangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking"));
+		Assert.assertTrue(ruleNames.contains(OptionalValidations.SPOT_RATE_BOOKING_ALLOWED));
     }
     
     @Test

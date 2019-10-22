@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
+import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -194,6 +195,9 @@ public class BookingServiceTest {
     @Mock
     private ReferenceDataService referenceDataService;
 
+    @Mock
+    private CarrierSpotRatesService carrierSpotRatesService;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
@@ -219,7 +223,8 @@ public class BookingServiceTest {
                 eventLogger,
                 s3ArchiveHandler,
                 rapidReservationService,
-                migrationLogic);
+                migrationLogic,
+                carrierSpotRatesService);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class)

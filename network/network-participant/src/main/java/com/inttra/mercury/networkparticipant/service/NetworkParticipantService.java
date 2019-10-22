@@ -168,7 +168,7 @@ public class NetworkParticipantService {
      * get all active GLV enabled inttracompanyid.
      * @return List of inttraCompanyIds (String)
      */
-    public List<String> getAllActiveGLVParticipants() {
+    public List<GLVParticipantModule> getAllActiveGLVParticipants() {
         return glvParticipantDao.getAllActiveGLVParticipants();
     }
 
@@ -223,6 +223,11 @@ public class NetworkParticipantService {
      */
     public void deleteGLVParticipant(String inttraCompanyId) {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
+    }
+
+    public boolean isValidGLVInttraCompanyId(String inttraCompanyId) {
+        Optional<GLVParticipantModule> result =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        return result.isPresent() ? result.get().isActive() : false;
     }
 
     // GLV entitlement methods --End

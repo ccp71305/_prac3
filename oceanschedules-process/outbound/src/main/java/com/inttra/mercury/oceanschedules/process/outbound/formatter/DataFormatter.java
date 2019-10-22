@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -57,6 +58,11 @@ public class DataFormatter {
             }
         }
         return values;
+    }
+
+    public static Set<String> stringToSet(Map<String, String> map, String key) {
+        final Set<String> values = extractCommaSeparatedValueFromMap(map, key);
+        return (values == null) ? new HashSet<>() : values;
     }
 
     public static Set<PortCombination> extractCommaSeparatedPortCombinations(List<String> combinations) {

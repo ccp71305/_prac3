@@ -61,3 +61,14 @@ sqsDestinationConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_pi_statusevents_pu
 
 enableSEProcessing : ${awsps:/inttra2/prod/mercuryservices/partner-integration/pise-poller/enableSEProcessing}
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - pise_poller:prod                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

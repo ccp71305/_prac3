@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.service;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -16,6 +17,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -31,6 +33,7 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -59,6 +62,7 @@ public class BookingService {
     private S3ArchiveHandler s3ArchiveHandler;
     private RapidReservationService rapidReservationService;
     private MigrationLogic migrationLogic;
+    private CarrierSpotRatesService spotRatesService;
     private static final int MAX_RR_ATTEMPTS = 3;
 
     @Inject
@@ -72,7 +76,8 @@ public class BookingService {
             EventLogger eventLogger,
             S3ArchiveHandler s3ArchiveHandler,
             RapidReservationService rapidReservationService,
-            MigrationLogic migrationLogic) {
+            MigrationLogic migrationLogic,
+            CarrierSpotRatesService spotRatesService) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -83,6 +88,7 @@ public class BookingService {
         this.s3ArchiveHandler = s3ArchiveHandler;
         this.rapidReservationService = rapidReservationService;
         this.migrationLogic = migrationLogic;
+        this.spotRatesService = spotRatesService;
     }
 
     /**
@@ -633,6 +639,7 @@ public class BookingService {
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
     }
@@ -732,5 +739,21 @@ public class BookingService {
                     bookingDetail.getBookingId(), bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
         }
         return new BookingResult(booking, Collections.emptyList(), BookingDisposition.DELETED);
+    }
+
+    private void saveContractNumberIfSpotRateBooking(BookingResult bookingResult) {
+        BookingDetail bookingDetail = bookingResult.getBookingDetails().get(0);
+        try {
+            Optional<TransactionReference> contractNumber = bookingDetail.getPayload().calcTransactionReferences().stream()
+                    .filter(Objects::nonNull)
+                    .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType())
+                            && StringUtils.isNotBlank(reference.getReferenceValue())
+                            && reference.getReferenceValue().contains("-"))
+                    .findFirst();
+
+            contractNumber.ifPresent(transactionReference -> this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), bookingDetail.getInttraReferenceNumber(), transactionReference.getReferenceValue()));
+        } catch (Exception ex) {
+            log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber() , ex);
+        }
     }
 }
