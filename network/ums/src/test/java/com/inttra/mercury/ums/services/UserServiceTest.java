@@ -29,18 +29,16 @@ public class UserServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        when(userClient.getInttraUser(Mockito.anyString(), testUserLogin)).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
+        when(userClient.getInttraUser(Mockito.anyString(), Mockito.eq(testUserLogin))).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
         List<User> managedTestUsers = ResourceHelper.getResourceAsObject(userResourcePath, new TypeReference<List<User>>(){});
-        when(userClient.getAllUsersForCompanyId(Mockito.anyString(), testInttraCompanyId)).thenReturn(managedTestUsers);
+        when(userClient.getAllUsersForCompanyId(Mockito.anyString(), Mockito.eq(testInttraCompanyId))).thenReturn(managedTestUsers);
         userService = new UserService(userClient, workflowService, optionsService);
-
-
     }
 
     @Test
     public void getAllManagedUsers() {
         String token = UUID.randomUUID().toString();
-        Users users = userService.getAllManagedUsers(token,"ivUser", testUserLogin);
+        Users users = userService.getAllManagedUsers(token, testUserLogin, null);
         Assert.assertNotNull(users);
         Assert.assertEquals(4, users.getUsers().size());
         Assert.assertTrue(users.getUsers().contains("2@2.co"));

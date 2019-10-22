@@ -66,16 +66,16 @@ public class SecondaryCompanyOptionsBuilderTest {
     @Test
     public void buildOptionList() {
         String token = UUID.randomUUID().toString();
-        Set<Option> resultOptions = builder.buildOptionList(token, adminSelections, previousSelections);
+        Set<Option> resultOptions = builder.buildOptionList(token, null, previousSelections);
         Assert.assertNotNull(resultOptions);
         Assert.assertEquals(2, resultOptions.size());
-        Assert.assertEquals(inttraCompanyId1, Iterables.get(resultOptions, 0).getId());
-        Assert.assertEquals(inttraCompanyId2, Iterables.get(resultOptions, 1).getId());
+        Assert.assertTrue(resultOptions.stream().anyMatch(option -> option.getId().equals(inttraCompanyId1)));
+        Assert.assertTrue(resultOptions.stream().anyMatch(option -> option.getId().equals(inttraCompanyId2)));
 
         Set<Option> resultOptionsAdmin = builder.buildOptionList(token, adminSelections, previousSelections);
         Assert.assertNotNull(resultOptionsAdmin);
         Assert.assertEquals(1, resultOptionsAdmin.size());
-        Assert.assertEquals(inttraCompanyId1, Iterables.get(resultOptions, 0).getId());
+        Assert.assertEquals(inttraCompanyId1, Iterables.get(resultOptionsAdmin, 0).getId());
 
     }
 

@@ -58,7 +58,7 @@ public class RoleOptionsBuilderTest {
     @Test
     public void buildOptionList() {
         String dummyToken = UUID.randomUUID().toString();
-        Set<Option> userOptions = builder.buildOptionList(dummyToken, adminSelections, previousSelections);
+        Set<Option> userOptions = builder.buildOptionList(dummyToken, null, previousSelections);
         Assert.assertNotNull(userOptions);
         Assert.assertEquals(2, userOptions.size());
         Assert.assertTrue(userOptions.stream().anyMatch(ur -> ur.getId() == TESTROLE1));

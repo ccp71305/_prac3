@@ -1,6 +1,5 @@
 package com.inttra.mercury.ums.services;
 
-import com.google.common.collect.Iterables;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
@@ -15,9 +14,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -28,6 +29,7 @@ public class OptionsServiceTest {
     OptionsBuilderFactory optionsBuilderFactory = mock(OptionsBuilderFactory.class);
     UserClient userClient = mock(UserClient.class);
     OptionsBuilder builder;
+    private final String token = UUID.randomUUID().toString();
 
     private OptionsService optionsService;
 
@@ -44,22 +46,22 @@ public class OptionsServiceTest {
 
     @Test
     public void getOptions() {
-        Options resultOptions = optionsService.getOptions("E2open-to-INTTRA-user-workflow", AttributeIdValues.PrimaryCompany.getIdValue(),
+        Options resultOptions = optionsService.getOptions(token,"E2open-to-INTTRA-user-workflow", AttributeIdValues.PrimaryCompany.getIdValue(),
                 null, null, null, null, null,
-                null, null);
+                null);
         assertNotNull(resultOptions);
         assertNotNull(resultOptions.getOptions());
-        assertEquals(Format.MultiValued.getIdValue(), resultOptions.getFormat());
+        assertEquals(Format.SingleValued.getIdValue(), resultOptions.getFormat());
         assertEquals((Integer)2, resultOptions.getTotalSize());
-        assertEquals("1000", Iterables.get(resultOptions.getOptions(), 0).getId());
-        assertEquals("1001", Iterables.get(resultOptions.getOptions(), 1).getId());
+        assertTrue(resultOptions.getOptions().stream().anyMatch(option -> option.getId().equals("1000")));
+        assertTrue(resultOptions.getOptions().stream().anyMatch(option -> option.getId().equals("1001")));
     }
 
     @Test
     public void validateSelections() {
-        Options resultOptions = optionsService.getOptions("E2open-to-INTTRA-user-workflow", AttributeIdValues.PrimaryCompany.getIdValue(),
+        Options resultOptions = optionsService.getOptions(token, "E2open-to-INTTRA-user-workflow", AttributeIdValues.PrimaryCompany.getIdValue(),
                 null, null, null, null, null,
-                null, null);
+                null);
     }
 
     @Test(expected = RuntimeException.class)
