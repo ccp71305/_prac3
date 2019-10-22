@@ -48,6 +48,7 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -110,11 +111,13 @@ public class SpService extends SamlService {
     }
 
     public void sendAuthNRequest(@Context HttpServletResponse response,
-                                 String referrer,
-                                 String destinationUrl) throws Exception {
-        String referrerEntityId =  getEntityIDFromReferrer(referrer);
+                                 String referrerUrlBase64Encoded,
+                                 String destinationUrlBase64Encoded) throws Exception {
+        String referrerUrl = new String(Base64.getDecoder().decode(referrerUrlBase64Encoded));
+        String destinationUrl = new String(Base64.getDecoder().decode(destinationUrlBase64Encoded));
+        String referrerEntityId =  getEntityIDFromReferrer(referrerUrl);
         if(StringUtils.isNotEmpty(referrerEntityId)) {
-            throw new RuntimeException("No mapping found for given refferrer url : " + referrer);
+            throw new RuntimeException("No mapping found for given refferrer url : " + referrerUrl);
         }
 
         String messageId = randomSAMLId();
@@ -149,6 +152,15 @@ public class SpService extends SamlService {
         Token userToken = getToken(samlUser);
         httpResponse.addCookie(getCookie(userToken.getAccessToken()));
         httpResponse.sendRedirect(messageContext.getRelayState());
+    }
+
+    public void doSingleLogout(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            log.debug("Process logout request");
+            processLogout(request, response);
+        } catch (Exception e) {
+            throw new RuntimeException("Error while processing logout request. ", e);
+        }
     }
 
     private Cookie getCookie(String authToken) {

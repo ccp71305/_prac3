@@ -15,6 +15,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
 
 @Singleton
 @Path("/saml/sp")
@@ -31,6 +32,11 @@ public class SpServiceResource {
     public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
     public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
 
+    private static final String METADATA_PATH = "/metadata";
+    private static final String SEND_AUTHENTICATION_REQUEST = "/sendauthnrequest";
+    private static final String PROCESS_RESPONSE_POST = "/post/processresponse";
+    private static final String PROCESS_RESPONSE_REDIRECT = "/redirect/processresponse";
+
 
     @Inject
     public SpServiceResource(SpService spService) {
@@ -38,11 +44,15 @@ public class SpServiceResource {
     }
 
 
+    /**
+     * Get SP Metadata
+     * @return Xml Metadata
+     */
     @GET
     @Timed
-    @Path("/metadata")
+    @Path(METADATA_PATH)
     @Produces(MediaType.APPLICATION_XML)
-    public String getIdpMetadata() {
+    public String getSpMetadata() {
         try {
             log.debug("Get SP metadata");
             return spService.getMetaData();
@@ -51,25 +61,37 @@ public class SpServiceResource {
         }
     }
 
+    /**
+     * Post request to send Saml AuthnRequest.
+     * @param request
+     * @param response
+     * @param referrerUrlBase64Encoded
+     * @param destinationUrlBase64Encoded
+     */
     @POST
     @Timed
-    @Path("/sendauthnrequest")
+    @Path(SEND_AUTHENTICATION_REQUEST)
     public void sendAuthNRequest(@Context HttpServletRequest request,
                                  @Context HttpServletResponse response,
-                                 @QueryParam("referrer") String referrerUrl,
-                                 @QueryParam("destinationUrl") String destinationUrl) {
+                                 @QueryParam("referrer") String referrerUrlBase64Encoded,
+                                 @QueryParam("destinationUrl") String destinationUrlBase64Encoded) {
         try {
             log.debug("Post AuthNRequest");
-            spService.sendAuthNRequest(response, referrerUrl, destinationUrl);
+            spService.sendAuthNRequest(response, referrerUrlBase64Encoded, destinationUrlBase64Encoded);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
     }
 
 
+    /**
+     * Process Response (for AuthNRequest).
+     * @param request
+     * @param response
+     */
     @POST
     @Timed
-    @Path("/post/processresponse")
+    @Path(PROCESS_RESPONSE_POST)
     public void processResponsePost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             log.debug("Process Response - Post");
@@ -79,13 +101,50 @@ public class SpServiceResource {
         }
     }
 
+    /**
+     * Process Response (for AuthNRequest).
+     * @param request
+     * @param response
+     */
     @GET
     @Timed
-    @Path("/redirect/processresponse")
+    @Path(PROCESS_RESPONSE_REDIRECT)
     public void processResponseRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             log.debug("Process Response - Redirect");
             spService.processResponseMessage(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /**
+     * Single LogOut
+     * @param request
+     * @param response
+     */
+    @POST
+    @Timed
+    @Path(SINGLE_LOGOUT_POST_PATH)
+    public void singleLogoutPost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            spService.doSingleLogout(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /**
+     * Single LogOut
+     * @param request
+     * @param response
+     */
+    @GET
+    @Timed
+    @Path(SINGLE_LOGOUT_REDIRECT_PATH)
+    public void singleLogoutRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            spService.doSingleLogout(request, response);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
