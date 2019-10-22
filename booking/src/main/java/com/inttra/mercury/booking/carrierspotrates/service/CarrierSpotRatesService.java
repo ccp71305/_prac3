@@ -106,7 +106,7 @@ public class CarrierSpotRatesService {
                                                      String inttraReference,
                                                      String contractNumber) {
         try {
-            if(contractNumber.contains("-")) {
+            if (contractNumber.contains("-")) {
                 String[] spotRateAndPriceId = contractNumber.split("-");
                 List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateAndPriceId[0]);
                 if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
@@ -115,7 +115,7 @@ public class CarrierSpotRatesService {
                 }
             }
         } catch (Exception ex) {
-            log.error("Error Saving Spot rate to Inttra ref : " + inttraReference , ex);
+            log.error("Error Saving Spot rate to Inttra ref : " + inttraReference, ex);
         }
         return false;
     }
@@ -130,7 +130,7 @@ public class CarrierSpotRatesService {
 
                     for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
                         for (Price price : scheduleRate.getPrices()) {
-                            if (price.getPriceId().equalsIgnoreCase(String.format("%s-%s", spotRatesToInttraRefDetails.get(0).getSpotRateId(),spotRatesToInttraRefDetails.get(0).getPriceId()))) {
+                            if (price.getPriceId().equalsIgnoreCase(returnContractNumber(spotRates.getSpotRateId(), spotRatesToInttraRefDetails.get(0).getPriceId()))) {
                                 spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
                                         .builder()
                                         .schedule(scheduleRate.getSchedule())
@@ -146,5 +146,9 @@ public class CarrierSpotRatesService {
             log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
         }
         return null;
+    }
+
+    private String returnContractNumber(String spotRateId, String priceId) {
+        return String.format("%s-%s", spotRateId, priceId);
     }
 }
