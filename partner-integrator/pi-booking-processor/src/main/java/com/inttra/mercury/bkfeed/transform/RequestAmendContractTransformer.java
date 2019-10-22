@@ -101,7 +101,6 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             }
 
             ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
-
             if (exportBRPartInt.getHeader() != null) {
                 setHeaderValues(bookingRequestContract, exportBRPartInt.getHeader());
             }
