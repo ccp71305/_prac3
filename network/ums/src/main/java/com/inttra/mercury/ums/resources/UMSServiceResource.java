@@ -78,7 +78,6 @@ public class UMSServiceResource {
                 workflowId,
                 attributeId,
                 adminSelections,
-                appRefId,
                 limit,
                 offset,
                 searchText,
@@ -97,7 +96,7 @@ public class UMSServiceResource {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
-                    adminSelections, appRefId, useOptName, validationRequest);
+                    adminSelections, useOptName, validationRequest);
         } catch (Exception ex) {
             log.debug("Error during validation.", ex);
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
@@ -111,7 +110,7 @@ public class UMSServiceResource {
                                  @QueryParam("adminSelections") String adminSelections,
                                  @QueryParam("appRefId") String appRefId) {
         try {
-            return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId);
+            return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
         } catch (Exception ex) {
             log.debug("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -147,6 +146,7 @@ public class UMSServiceResource {
 
     @POST
     @Path("/users/{userId}")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void createUserOrUpdateUserProfile(@Context HttpServletRequest request,
                                               @QueryParam("useOptionName") Boolean useOptionName,
                                               @QueryParam("adminSelections") String adminSelections,
@@ -157,11 +157,11 @@ public class UMSServiceResource {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             if(userProvisioningRequest.getSelections() != null) {
                 userService.addUser(Utils.getToken(request), Utils.getCurrentUser(request),
-                        adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
+                        adminSelections, useOptName, userId, userProvisioningRequest);
             }
             else {
                 userService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
-                        adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
+                        adminSelections, useOptName, userId, userProvisioningRequest);
             }
         } catch (Exception ex) {
             log.debug("Error during user upsert.", ex);
@@ -175,6 +175,7 @@ public class UMSServiceResource {
     @PUT
     @Path("/users/{userId}/selections")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void addSelectionsToUser(@Context HttpServletRequest request,
                                     @QueryParam("useOptionName") Boolean useOptionName,
                                     @QueryParam("adminSelections") String adminSelections,
@@ -195,6 +196,7 @@ public class UMSServiceResource {
     @DELETE
     @Path("/users/{userId}/selections")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteSelections(@Context HttpServletRequest request,
                                  @QueryParam("useOptionName") Boolean useOptionName,
                                  @QueryParam("adminSelections") String adminSelections,
