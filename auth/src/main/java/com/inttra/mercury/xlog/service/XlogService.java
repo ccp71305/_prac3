@@ -8,7 +8,6 @@ import com.inttra.mercury.utils.misc.ResourceHelper;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.model.ResponseStatusTypeValues;
 import lombok.extern.slf4j.Slf4j;
-import lombok.var;
 import org.joda.time.DateTime;
 import org.w3c.dom.NodeList;
 
@@ -18,6 +17,7 @@ import javax.xml.soap.Node;
 import javax.xml.soap.SOAPConnection;
 import javax.xml.soap.SOAPConnectionFactory;
 import javax.xml.soap.SOAPException;
+import javax.xml.soap.SOAPFault;
 import javax.xml.soap.SOAPMessage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -92,7 +92,7 @@ public class XlogService {
     private String buildMessage(String requestMessageKey, Map<String, String> params) {
         String requestMessage = getXlogSoapRequest(requestMessageKey);
         if(params != null) {
-            for (var entry : params.entrySet()) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
                 requestMessage = requestMessage.replace(entry.getKey(), entry.getValue());
             }
         }
@@ -145,7 +145,7 @@ public class XlogService {
 
     private CreateXlogEntryResponse getResponse(SOAPMessage responseMessage) throws SOAPException {
         if(responseMessage != null && responseMessage.getSOAPBody() != null) {
-            var faultNode = responseMessage.getSOAPBody().getFault();
+            SOAPFault faultNode = responseMessage.getSOAPBody().getFault();
             if(faultNode != null) {
                 return CreateXlogEntryResponse.builder().responseStatus(ResponseStatusTypeValues.XlogFailure)
                         .errorText(faultNode.getFaultString()).build();
@@ -170,7 +170,7 @@ public class XlogService {
                       </ns3:CreateLogEntryResponse>
                    </env:Body>
                 * */
-                var childNodeList = getListOfNodes(responseMessage.getSOAPBody().getChildNodes());
+                List<Node> childNodeList = getListOfNodes(responseMessage.getSOAPBody().getChildNodes());
                 ResponseStatusTypeValues responseStatus = childNodeList.stream().filter(Objects::nonNull)
                         .filter(xNode ->  NODE_NAME_RESPONSE_STATUS.equalsIgnoreCase(xNode.getLocalName()))
                         .map(xNode -> ResponseStatusTypeValues.valueOf(xNode.getValue()))
