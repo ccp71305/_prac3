@@ -130,11 +130,15 @@ public class SSOModule extends AbstractModule {
         }
     }
 
+    /**
+     * Add all the external metadata from the resources.
+     * @param metadataProviders
+     * @throws IOException
+     */
     private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
         List<String> resourceMetadataFiles = new ArrayList<>();
         resourceMetadataFiles.addAll(ResourceHelper.getAllFileNames(RESOURCE_PATH_FOR_EXTERNAL_SP));
         resourceMetadataFiles.addAll(ResourceHelper.getAllFileNames(RESOURCE_PATH_FOR_EXTERNAL_IDP));
-
         for (String metadataFileName : resourceMetadataFiles) {
             metadataProviders.add(new ResourceMetadataProvider(metadataFileName, parserPool));
         }

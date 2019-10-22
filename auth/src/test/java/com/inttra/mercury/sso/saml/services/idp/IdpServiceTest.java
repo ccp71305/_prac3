@@ -2,7 +2,6 @@ package com.inttra.mercury.sso.saml.services.idp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.converter.SamlXMLObjectConverter;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
@@ -28,7 +27,6 @@ import org.opensaml.common.SAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
-import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.security.SecurityException;
@@ -124,11 +122,6 @@ public class IdpServiceTest {
             messageContext.setRelayState("testRelayState");
             messageContext.setInboundMessage(testLogoutRequest);
             messageContext.setInboundSAMLMessage(testLogoutRequest);
-
-            SamlXMLObjectConverter samlXMLObjectConverter = new SamlXMLObjectConverter();
-            String str = samlXMLObjectConverter.convert((XMLObject)messageContext);
-            System.out.println(str);
-
             return messageContext;
         }).when(mockMessageDecoder).decode(any(SAMLMessageContext.class));
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);

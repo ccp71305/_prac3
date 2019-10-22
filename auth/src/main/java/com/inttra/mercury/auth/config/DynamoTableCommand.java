@@ -59,10 +59,9 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                     createTableAndWaitUntilActive(client, dynamoDBMapper, TokenWrapper.class, config.getDynamoDbConfig().isSseEnabled());
                     addGsiIfNotExists(TokenWrapper.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
+                    // Add new Table SamlMessageDetail , also enable TTL
                     createTableAndWaitUntilActive(client, dynamoDBMapper, SamlMessageDetail.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
                     updateTimeToLiveIfNotExists(SamlMessageDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
-
-
                 },
                 config.getDynamoDbConfig()
         );
@@ -85,17 +84,31 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
         return null;
     }
 
-    private <T> void updateTimeToLiveIfNotExists(Class<T> entityClass, DynamoDBMapper mapper,
-            DynamoDBMapperConfig dynamoDBMapperConfig, AmazonDynamoDB client) {
+    /**
+     * Method to enable the TTL properties for a given DynamoTable
+     * @param entityClass
+     * @param mapper
+     * @param dynamoDBMapperConfig
+     * @param client
+     * @param <T>
+     */
+    private <T> void updateTimeToLiveIfNotExists(Class<T> entityClass,
+                                                 DynamoDBMapper mapper,
+                                                 DynamoDBMapperConfig dynamoDBMapperConfig,
+                                                 AmazonDynamoDB client) {
         final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
-
+        // Check if table has TTL
         if(!Arrays.asList(entityClass.getInterfaces()).contains(DynamoTTL.class)) {
             return;
         }
+
+        // Check if TTL is already enabled on the table.
         if(isTTLEnabled(tableName, client)) {
             log.info(String.format("TTL already enabled on the table : %s",tableName));
             return;
         }
+
+        // UpdateTimeToLive Request.
         UpdateTimeToLiveRequest req = new UpdateTimeToLiveRequest();
         req.setTableName(tableName);
         TimeToLiveSpecification ttlSpec = new TimeToLiveSpecification();
