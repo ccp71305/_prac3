@@ -7,6 +7,11 @@ public class JsonHelper {
 
     private static final ObjectMapper om = new ObjectMapper();
 
+    /**
+     * Converts the given object to Json String
+     * @param o
+     * @return
+     */
     public static final String toJson(Object o) {
         try {
             return om.writeValueAsString(o);
