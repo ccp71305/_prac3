@@ -95,3 +95,14 @@ dynamoDbConfig:
 
   # set this to enable encryption at rest
   sseEnabled: false
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - pisi_in:gamma                     # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
