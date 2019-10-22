@@ -4,12 +4,14 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.misc.ResourceHelper;
 import com.inttra.mercury.ums.model.user.Users;
-import com.inttra.mercury.ums.services.client.user.UserClient;
+import com.inttra.mercury.ums.services.client.UserClient;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -27,9 +29,9 @@ public class UserServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        when(userClient.getInttraUser(testUserLogin)).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
+        when(userClient.getInttraUser(Mockito.anyString(), testUserLogin)).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
         List<User> managedTestUsers = ResourceHelper.getResourceAsObject(userResourcePath, new TypeReference<List<User>>(){});
-        when(userClient.getAllUsersForCompanyId(testInttraCompanyId)).thenReturn(managedTestUsers);
+        when(userClient.getAllUsersForCompanyId(Mockito.anyString(), testInttraCompanyId)).thenReturn(managedTestUsers);
         userService = new UserService(userClient, workflowService, optionsService);
 
 
@@ -37,7 +39,8 @@ public class UserServiceTest {
 
     @Test
     public void getAllManagedUsers() {
-        Users users = userService.getAllManagedUsers("ivUser", testUserLogin, null, null);
+        String token = UUID.randomUUID().toString();
+        Users users = userService.getAllManagedUsers(token,"ivUser", testUserLogin);
         Assert.assertNotNull(users);
         Assert.assertEquals(4, users.getUsers().size());
         Assert.assertTrue(users.getUsers().contains("2@2.co"));

@@ -6,7 +6,6 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
-import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import java.util.ArrayList;
@@ -16,8 +15,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
 
+/**
+ * Options builder for Secondary Company.
+ */
 public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
 
     private NetworkParticipantService networkParticipantService;
@@ -27,32 +30,36 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
         this.networkParticipantService = networkParticipantService;
     }
 
+    /**
+     *  Get Format for SecondaryCompany Option
+     * @return
+     */
     @Override
     protected String getFormat() {
         return Format.MultiValued.getIdValue();
     }
 
+    /**
+     * Build OptionList
+     * @param token
+     * @param adminSelections
+     * @param previousSelections
+     * @return List of Options
+     */
     @Override
-    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
-        List<String> adminSelectionParticipantList = new ArrayList<>();
-        List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(previousSelections, AttributeIdValues.PrimaryCompany);
+    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+        List<String> adminSelectionParticipantList = getSelectionValuesForSecondaryCompany(adminSelections);
+        List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
         if(previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {
             throw new RuntimeException("PrimaryCompanyId(s) is required.");
         }
-        if(isAdmin) {
-            adminSelectionParticipantList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
-        }
-
         List<NetworkParticipant> allRelatedParticipants = getRelatedNetworkParticipantList(previousSelectionCompanyList);
+        // filter admin selections.
         if(!adminSelectionParticipantList.isEmpty()) {
-            List<NetworkParticipant> filteredList = new ArrayList<>();
-            for (String secondaryCompanyId : adminSelectionParticipantList) {
-                filteredList.addAll(allRelatedParticipants.stream().filter(networkParticipant -> secondaryCompanyId.equals(networkParticipant.getInttraCompanyId().toString()))
-                        .collect(Collectors.toList()));
-            }
-            allRelatedParticipants = filteredList;
+            allRelatedParticipants = allRelatedParticipants.stream()
+                    .filter(networkParticipant -> adminSelectionParticipantList.contains(networkParticipant.getInttraCompanyId().toString()))
+                    .collect(Collectors.toList());
         }
-
         return allRelatedParticipants.stream()
                 .filter(Objects::nonNull)
                 .map(networkParticipant ->
@@ -61,10 +68,14 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                                 .name(networkParticipant.getInttraCompanyId().toString())
                                 .description(networkParticipant.getName())
                                 .build()
-                ).collect(Collectors.toList());
-
+                ).collect(Collectors.toSet());
     }
 
+    /**
+     * Get related companies.
+     * @param primaryCompanyIdList
+     * @return List of NetworkParticipant
+     */
     private List<NetworkParticipant> getRelatedNetworkParticipantList(List<String> primaryCompanyIdList) {
         List<NetworkParticipant> allRelatedParticipants = new ArrayList<>();
         for (String inttraCompanyId : primaryCompanyIdList) {
@@ -86,8 +97,14 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
         return allRelatedParticipants;
     }
 
+    /**
+     * Get Options for User.
+     * @param token
+     * @param user
+     * @return Set of Options
+     */
     @Override
-    public List<Option> getOptionForUser(String token, User user) {
+    public Set<Option> getOptionForUser(String token, User user) {
         Set<Integer> linkedCompanies = user.getLinkedCompanies();
         return linkedCompanies.stream()
                 .map(inttraCompanyID -> networkParticipantService.findNetworkParticipant(inttraCompanyID).orElse(null))
@@ -98,6 +115,6 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                                         .name(networkParticipant.getInttraCompanyId().toString())
                                         .description(networkParticipant.getName())
                                         .build()
-                        ).collect(Collectors.toList());
+                        ).collect(Collectors.toSet());
     }
 }

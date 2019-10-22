@@ -1,9 +1,13 @@
 package com.inttra.mercury.ums.services;
 
+import com.google.common.collect.Iterables;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.ums.model.Format;
+import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
-import com.inttra.mercury.ums.services.client.user.UserClient;
+import com.inttra.mercury.ums.services.client.UserClient;
 import com.inttra.mercury.ums.services.options.OptionsBuilder;
 import com.inttra.mercury.ums.services.options.OptionsBuilderFactory;
 import com.inttra.mercury.ums.services.options.PrimaryCompanyOptionsBuilder;
@@ -47,8 +51,8 @@ public class OptionsServiceTest {
         assertNotNull(resultOptions.getOptions());
         assertEquals(Format.MultiValued.getIdValue(), resultOptions.getFormat());
         assertEquals((Integer)2, resultOptions.getTotalSize());
-        assertEquals("1000", resultOptions.getOptions().get(0).getId());
-        assertEquals("1001", resultOptions.getOptions().get(1).getId());
+        assertEquals("1000", Iterables.get(resultOptions.getOptions(), 0).getId());
+        assertEquals("1001", Iterables.get(resultOptions.getOptions(), 1).getId());
     }
 
     @Test

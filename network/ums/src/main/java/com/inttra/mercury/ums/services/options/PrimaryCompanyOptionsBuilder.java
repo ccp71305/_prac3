@@ -1,24 +1,26 @@
 package com.inttra.mercury.ums.services.options;
 
+import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
-import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 
+/**
+ *  Options Builder for PrimaryCompany
+ */
 public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
 
     private NetworkParticipantService networkParticipantService;
@@ -29,24 +31,32 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     }
 
 
+    /**
+     *  Get Format for Primary Company Option
+     * @return
+     */
     @Override
     protected String getFormat() {
-        return Format.MultiValued.getIdValue();
+        return Format.SingleValued.getIdValue();
     }
 
+
+    /**
+     * Build OptionList
+     * @param token
+     * @param adminSelections
+     * @param previousSelections
+     * @return List of Options
+     */
     @Override
-    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
-        List<String> adminSelectionCompanyIdList = new ArrayList<>();
-        if(isAdmin) {
-            adminSelectionCompanyIdList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
-        }
+    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+        List<String> adminSelectionCompanyIdList = getSelectionValuesForPrimaryCompany(adminSelections);
         List<GLVParticipantModule> resultInttraCompanyIdList = networkParticipantService.getAllActiveGLVParticipants();
         if(!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL)) {
             resultInttraCompanyIdList = resultInttraCompanyIdList.stream()
                     .filter(glvParticipantModule -> adminSelectionCompanyIdList.contains(glvParticipantModule.getInttraCompanyId()))
                     .collect(Collectors.toList());
         }
-
         return resultInttraCompanyIdList.stream()
                 .filter(Objects::nonNull)
                 .map(glvParticipantModule ->
@@ -55,18 +65,24 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
                                         .name(glvParticipantModule.getInttraCompanyId())
                                         .description(glvParticipantModule.getName())
                                         .build()
-                ).collect(Collectors.toList());
+                ).collect(Collectors.toSet());
     }
 
+    /**
+     * Get Options for User.
+     * @param token
+     * @param user
+     * @return Set of Options
+     */
     @Override
-    public List<Option> getOptionForUser(String token, User user) {
+    public Set<Option> getOptionForUser(String token, User user) {
        Optional<NetworkParticipant> networkParticipant =  networkParticipantService.findNetworkParticipant(user.getCompanyId());
        if(!networkParticipant.isPresent()) {
-           throw new RuntimeException("Company not found: "+ user.getCompanyId());
+           throw new RuntimeException("Error while fetching options for User. Error: Company not found: "+ user.getCompanyId());
        }
-       return Collections.singletonList(Option.builder()
-                                                .id(networkParticipant.get().getInttraCompanyId().toString())
-                                                .name(networkParticipant.get().getInttraCompanyId().toString())
-                                                .description(networkParticipant.get().getName()).build());
+       return ImmutableSet.of(Option.builder()
+               .id(networkParticipant.get().getInttraCompanyId().toString())
+               .name(networkParticipant.get().getInttraCompanyId().toString())
+               .description(networkParticipant.get().getName()).build());
     }
 }

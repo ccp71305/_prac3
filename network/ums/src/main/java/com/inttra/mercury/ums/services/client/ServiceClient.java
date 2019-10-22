@@ -1,9 +1,8 @@
 package com.inttra.mercury.ums.services.client;
 
 import com.codahale.metrics.annotation.Timed;
-import jdk.internal.joptsimple.internal.Strings;
+import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
-
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
@@ -20,11 +19,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+/**
+ * Service client. Helper class to make rest api calls.
+ */
 @Slf4j
 public class ServiceClient {
+    private static final String AUTHORIZATION_STR = "Authorization";
     private final Client client;
 
     @Inject
@@ -32,43 +34,85 @@ public class ServiceClient {
         this.client = client;
     }
 
+    /**
+     * REST API POST
+     * @param token
+     * @param url
+     * @param payload
+     * @param response
+     * @param <T>
+     * @param <U>
+     * @return
+     */
     public  <T, U> T post(final String token, final String url, final U payload, final Class<T> response) {
         return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
+    /**
+     * REST API POST
+     * @param token
+     * @param url
+     * @param payload
+     * @param response
+     * @param <T>
+     * @param <U>
+     * @return
+     */
     public  <T, U> T post(final String token, final String url, final U payload, final GenericType<T> response) {
         return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
+    /**
+     * REST API GET
+     * @param token
+     * @param url
+     * @param params
+     * @param response
+     * @param <T>
+     * @param <P>
+     * @return
+     */
     public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
         return getInternal(token, url, params, (request) -> request.get(response));
     }
 
+    /**
+     * REST API GET
+     * @param token
+     * @param url
+     * @param params
+     * @param response
+     * @param <T>
+     * @param <P>
+     * @return
+     */
     public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
         return getInternal(token, url, params, (request) -> request.get(response));
     }
 
+
+    /*
+     Add headers to WebTarget
+     */
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget, String token) {
         if(Strings.isNullOrEmpty(token)) {
             throw new RuntimeException("Token is missing");
         }
         return webTarget
                 .request()
-                .header("Authorization", " " + token)
+                .header(AUTHORIZATION_STR, " " + token)
                 .accept(APPLICATION_JSON);
     }
 
+    /*
+    Create webtarget object and add query params(if any)
+     */
     private <P> WebTarget prepareWebTarget(final String url,
                                            final MultivaluedMap<String, P> params) {
         WebTarget target = client.target(url);
-
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
-                if (entry.getKey() == null || entry.getValue() == null || entry.getValue().size() == 0) {
-                    continue;
-                } else if (entry.getValue().size() == 1) {
-                    target = target.queryParam(entry.getKey(), entry.getValue().get(0));
-                } else {
+                if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
                     for (P value : entry.getValue()) {
                         target = target.queryParam(entry.getKey(), value);
                     }
@@ -78,15 +122,18 @@ public class ServiceClient {
         return target;
     }
 
+    /*
+    Rest API Call  GET
+     */
     @Timed
     private <T, P> Optional<T> getInternal(final String token, final String path,
                                            final MultivaluedMap<String, P> params,
                                            final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
+        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
         Exception lastException = null;
         for (int i = 0; i < 3; i++) {
             try {
-                final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
@@ -113,13 +160,15 @@ public class ServiceClient {
         throw new RuntimeException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException);
     }
 
+    /*
+    Rest API Call POST
+     */
     @Timed
     private <T> T postInternal(final String token, final String url, final Function<Invocation.Builder, T> function) {
         //college retry
         final WebTarget webTarget = prepareWebTarget(url, null);
         final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
-        Exception lastException;
-
+        Exception lastException = null;
         for (int i = 0; i < 3; i++) {
             try {
                 T response = function.apply(preparedRequest);
@@ -146,7 +195,7 @@ public class ServiceClient {
 
 
         //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + url  + " from network after 3 retries.");
+        throw new RuntimeException("Could not connect / retrieve " + url  + " from network after 3 retries.for service : ", lastException);
     }
 
 }

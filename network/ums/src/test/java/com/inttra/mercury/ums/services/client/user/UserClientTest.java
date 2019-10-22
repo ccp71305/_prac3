@@ -5,6 +5,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.ums.model.user.UserCompany;
 import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.ServiceClient;
+import com.inttra.mercury.ums.services.client.UserClient;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

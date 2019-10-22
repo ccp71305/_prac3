@@ -3,20 +3,18 @@ package com.inttra.mercury.ums.services.options;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
-import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserRole;
-import com.inttra.mercury.ums.services.client.user.UserClient;
+import com.inttra.mercury.ums.services.client.UserClient;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
 
 public class RoleOptionsBuilder extends OptionsBuilder {
 
@@ -27,42 +25,54 @@ public class RoleOptionsBuilder extends OptionsBuilder {
         this.userClient = userClient;
     }
 
+    /**
+     *  Get Format for Role Option
+     * @return
+     */
     @Override
     protected String getFormat() {
         return Format.MultiValued.getIdValue();
     }
 
+    /**
+     * Build OptionList
+     * @param token
+     * @param adminSelections
+     * @param previousSelections
+     * @return List of Options
+     */
     @Override
-    public List<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections, boolean isAdmin) {
-        List<String> adminSelectionList = new ArrayList<>();
-        if(isAdmin) {
-            adminSelectionList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.Role));
+    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+        List<String> adminSelectionList = getSelectionValuesForRoles(adminSelections);
+        List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
+        Set<UserRole> userRoleSet =previousSelectionCompanyList.stream()
+                .map(primartCompanyId -> userClient.getUserRolesForCompany(token, primartCompanyId))
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if(!adminSelectionList.isEmpty()) {
+            userRoleSet = userRoleSet.stream()
+                    .filter(userRole -> adminSelectionList.contains(userRole.getRole()))
+                    .collect(Collectors.toSet());
         }
-        List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(previousSelections, AttributeIdValues.PrimaryCompany);
-        Set<UserRole> userRoleSet = new HashSet<>();
-        for (String primaryCompanyId : previousSelectionCompanyList) {
-            userRoleSet.addAll(userClient.getUserRolesForCompany(token, primaryCompanyId));
-        }
-        List<UserRole> filteredUserRoles = new ArrayList<>();
-        if(adminSelectionList.isEmpty()) {
-            filteredUserRoles.addAll(userRoleSet);
-        } else {
-            filteredUserRoles.addAll(userRoleSet.stream()
-                    .filter(userRole ->  adminSelectionList.contains(userRole.getRole()))
-                    .collect(Collectors.toList()));
-        }
-        return filteredUserRoles.stream()
+        return userRoleSet.stream()
                 .filter(Objects::nonNull)
                 .map(userRole -> Option.builder()
                         .id(userRole.getRole())
                         .name(userRole.getName())
                         .description(userRole.getDescription())
                         .build())
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
     }
 
+    /**
+     * Get Options for User.
+     * @param token
+     * @param user
+     * @return Set of Options
+     */
     @Override
-    public List<Option> getOptionForUser(String token, User user) {
+    public Set<Option> getOptionForUser(String token, User user) {
         List<UserRole> companyRoles = userClient.getUserRolesForCompany(token, user.getCompanyId().toString());
         Set<String> roles = user.getRoles();
         roles.addAll(user.getLegacyRoles());
@@ -73,6 +83,6 @@ public class RoleOptionsBuilder extends OptionsBuilder {
                         .name(userRole.getName())
                         .description(userRole.getDescription())
                         .build())
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
     }
 }

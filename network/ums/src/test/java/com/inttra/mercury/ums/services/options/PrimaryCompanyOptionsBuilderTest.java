@@ -1,5 +1,6 @@
 package com.inttra.mercury.ums.services.options;
 
+import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -15,7 +16,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -43,36 +43,36 @@ public class PrimaryCompanyOptionsBuilderTest {
     @Test
     public void getFormat() {
         String format = builder.getFormat();
-        Assert.assertEquals(Format.MultiValued.getIdValue(), format);
+        Assert.assertEquals(Format.SingleValued.getIdValue(), format);
     }
 
     @Test
     public void buildOptionList() {
         String dummyToken = UUID.randomUUID().toString();
         Selections adminSelections = new Selections();
-        AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(Set.of(inttraCompanyId1)).build();
-        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(Set.of(attributeSelection)).build());
+        AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
+        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build());
 
-        List<Option> optionList = builder.buildOptionList(dummyToken, adminSelections, null, false);
-        Assert.assertNotNull(optionList);
-        Assert.assertEquals(2, optionList.size());
-        Assert.assertTrue(optionList.stream().anyMatch(op -> op.getId() == inttraCompanyId1));
-        Assert.assertTrue(optionList.stream().anyMatch(op -> op.getId() == inttraCompanyId2));
+        Set<Option> optionSet = builder.buildOptionList(dummyToken, null, null);
+        Assert.assertNotNull(optionSet);
+        Assert.assertEquals(2, optionSet.size());
+        Assert.assertTrue(optionSet.stream().anyMatch(op -> op.getId() == inttraCompanyId1));
+        Assert.assertTrue(optionSet.stream().anyMatch(op -> op.getId() == inttraCompanyId2));
 
-        List<Option> optionAdminList = builder.buildOptionList(dummyToken, adminSelections, null, true);
-        Assert.assertNotNull(optionAdminList);
-        Assert.assertEquals(1, optionAdminList.size());
-        Assert.assertTrue(optionAdminList.stream().anyMatch(op -> op.getId() == inttraCompanyId1));
-        Assert.assertFalse(optionAdminList.stream().anyMatch(op -> op.getId() == inttraCompanyId2));
+        Set<Option> optionAdminSet = builder.buildOptionList(dummyToken, adminSelections, null);
+        Assert.assertNotNull(optionAdminSet);
+        Assert.assertEquals(1, optionAdminSet.size());
+        Assert.assertTrue(optionAdminSet.stream().anyMatch(op -> op.getId() == inttraCompanyId1));
+        Assert.assertFalse(optionAdminSet.stream().anyMatch(op -> op.getId() == inttraCompanyId2));
     }
 
     @Test
     public void getOptionForUser() {
         String dummyToken = UUID.randomUUID().toString();
         User user = User.builder().companyId(Integer.parseInt(inttraCompanyId1)).build();
-        List<Option> optionListForUser = builder.getOptionForUser(dummyToken, user);
-        Assert.assertNotNull(optionListForUser);
-        Assert.assertEquals(1, optionListForUser.size());
-        Assert.assertEquals(inttraCompanyId1, optionListForUser.get(0).getId());
+        Set<Option> optionSetForUser = builder.getOptionForUser(dummyToken, user);
+        Assert.assertNotNull(optionSetForUser);
+        Assert.assertEquals(1, optionSetForUser.size());
+        Assert.assertEquals(inttraCompanyId1, optionSetForUser.iterator().next().getId());
     }
 }
