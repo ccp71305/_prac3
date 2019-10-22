@@ -54,7 +54,10 @@ public class SpServiceResource {
     @POST
     @Timed
     @Path("/sendauthnrequest")
-    public void sendAuthNRequest(@Context HttpServletRequest request, @Context HttpServletResponse response, @QueryParam("referrer") String referrerUrl, @QueryParam("destinationUrl") String destinationUrl) {
+    public void sendAuthNRequest(@Context HttpServletRequest request,
+                                 @Context HttpServletResponse response,
+                                 @QueryParam("referrer") String referrerUrl,
+                                 @QueryParam("destinationUrl") String destinationUrl) {
         try {
             log.debug("Post AuthNRequest");
             spService.sendAuthNRequest(response, referrerUrl, destinationUrl);

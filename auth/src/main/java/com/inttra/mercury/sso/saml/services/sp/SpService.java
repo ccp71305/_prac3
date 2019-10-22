@@ -31,7 +31,6 @@ import org.opensaml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.saml2.metadata.SingleSignOnService;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
-import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.security.SecurityException;
@@ -110,11 +109,12 @@ public class SpService extends SamlService {
         }
     }
 
-    public void sendAuthNRequest(@Context HttpServletResponse response, String referrer, String destinationUrl) throws MetadataProviderException,
-            MarshallingException, SignatureException, MessageEncodingException, IOException, URISyntaxException {
+    public void sendAuthNRequest(@Context HttpServletResponse response,
+                                 String referrer,
+                                 String destinationUrl) throws Exception {
         String referrerEntityId =  getEntityIDFromReferrer(referrer);
         if(StringUtils.isNotEmpty(referrerEntityId)) {
-            throw new RuntimeException("No mapping found for given refferrer url domain and entityId : " + referrer);
+            throw new RuntimeException("No mapping found for given refferrer url : " + referrer);
         }
 
         String messageId = randomSAMLId();
@@ -160,8 +160,7 @@ public class SpService extends SamlService {
     }
 
     private String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
-        URI uri = new URI(referrer);
-        String hostname = uri.getHost();
+        String hostname = new URI(referrer).getHost();
         if (hostname != null) {
             return hostname.startsWith("www.") ? hostname.substring(4) : hostname;
         }
