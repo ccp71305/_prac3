@@ -39,13 +39,12 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -77,8 +76,8 @@ public class IdpServiceTest {
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
                 mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao);
-        Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
-        Mockito.when(mockMetadataManager.getEntityDescriptor(SamlTestHelper.TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
+        Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata(SamlTestHelper.INTTRA_IDP_METADATA_FILE));
+        //Mockito.when(mockMetadataManager.getEntityDescriptor(SamlTestHelper.TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
     }
 
     @Test
@@ -128,19 +127,6 @@ public class IdpServiceTest {
         when(response.getOutputStream()).thenReturn(testServletStream);
 
         idpService.doSingleLogout(request, response);
-    }
-
-    private void validateSamlRedirect(String url) throws MalformedURLException {
-        URL urlObj = new URL(url);
-        Map<String, String> samlMap = new HashMap<>();
-        for (String query : urlObj.getQuery().split("&")) {
-            String[] samlParam = query.split("=");
-            samlMap.put(samlParam[0], samlParam[1]);
-        }
-        Assert.assertNotNull(samlMap.getOrDefault("SAMLResponse", null));
-        Assert.assertNotNull(samlMap.getOrDefault("Signature", null));
-        Assert.assertNotNull(samlMap.getOrDefault("SigAlg", null));
-        Assert.assertNotNull(samlMap.getOrDefault("RelayState", null));
     }
 
     private void validaSamlMessage(String samlHtmlMessage) {

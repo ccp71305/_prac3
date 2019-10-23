@@ -1,30 +1,68 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
+import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.misc.Constants;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+import org.mockito.stubbing.Answer;
 import org.opensaml.DefaultBootstrap;
+import org.opensaml.common.SAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.metadata.EntityDescriptor;
+import org.opensaml.saml2.metadata.provider.MetadataProviderException;
+import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.io.UnmarshallingException;
 import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.parse.XMLParserException;
+import org.opensaml.xml.security.SecurityException;
+import org.opensaml.xml.validation.ValidationException;
+import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
-import static com.inttra.mercury.sso.saml.SamlTestHelper.TEST_SP_ENTITTY_ID;
+
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.UUID;
+
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_SP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_SP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_IDP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_IDP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.getIdpMetadata;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.getSpMetadata;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class SpServiceTest {
 
@@ -48,10 +86,17 @@ public class SpServiceTest {
         DefaultBootstrap.bootstrap();
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(INTTRA_IDP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(E2OPEN_IDP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_SP_ENTITY_ID))).thenReturn(getSpMetadata(INTTRA_SP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_SP_ENTITY_ID))).thenReturn(getSpMetadata(E2OPEN_SP_METADATA_FILE));
+
+        User user = User.builder().emailAddress("test@test.com").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
+        when(userService.getSamlUserByEmail(Mockito.anyString())).thenReturn(user);
+        Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
+        when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
                 mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao, userService);
-        Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
-        Mockito.when(mockMetadataManager.getEntityDescriptor(TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
     }
 
     @Test
@@ -60,7 +105,64 @@ public class SpServiceTest {
         Assert.assertTrue(StringUtils.isNotEmpty(metadata));
         XMLObject xmlObject = SAMLMessageBuilder.unmarshallToXmlObject(parserPool, metadata);
         EntityDescriptor entityDescriptor = (EntityDescriptor) xmlObject;
-        Assert.assertNotNull(entityDescriptor);
-        Assert.assertEquals(entityDescriptor.getEntityID(), TEST_SP_ENTITTY_ID);
+        assertNotNull(entityDescriptor);
+        Assert.assertEquals(entityDescriptor.getEntityID(), INTTRA_SP_ENTITY_ID);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void sendAuthNRequestNoEntityIdFound() throws Exception {
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        String refererUrl = Base64.getEncoder().encodeToString("https://www.test.e2open.com".getBytes());
+        String requestUrl = Base64.getEncoder().encodeToString("https://ship.inttra.com".getBytes());
+        spService.sendAuthNRequest(response, refererUrl, requestUrl);
+    }
+
+    @Test
+    public void sendAuthNRequest() throws Exception {
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        doNothing().when(samlMessageDetailDao).saveSamlMessage(anyString(), anyString(), anyMap());
+        Mockito.doNothing().when(response).setHeader(anyString(), anyString());
+
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        String refererUrl = Base64.getEncoder().encodeToString("https://www.staging.e2open.com".getBytes());
+        String requestUrl = Base64.getEncoder().encodeToString("https://ship.inttra.com".getBytes());
+
+        doAnswer((Answer) invocation -> {
+            String redirectUrl = invocation.getArgument(0);
+            validateSamlRedirect(redirectUrl);
+            return redirectUrl;
+        }).when(response).sendRedirect(anyString());
+        spService.sendAuthNRequest(response, refererUrl, requestUrl);
+    }
+
+    @Test
+    public void processResponseMessage() throws IOException, SecurityException, MessageDecodingException, MetadataProviderException, ValidationException {
+        SAMLObject testResponseMessage = SamlTestHelper.getTestResponseMessage();
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+        String relayState = "http://ship.inttra.com";
+
+        // mock methods
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        when(request.getCookies()).thenReturn(new Cookie[] { SamlTestHelper.getAuthCookie()});
+        doAnswer((Answer) invocation -> {
+            String redirectUrl = invocation.getArgument(0);
+            Assert.assertNotNull(redirectUrl);
+            Assert.assertEquals(relayState, redirectUrl);
+            return redirectUrl;
+        }).when(response).sendRedirect(anyString());
+        doAnswer((Answer) invocation -> {
+            SAMLMessageContext messageContext = invocation.getArgument(0);
+            messageContext.setRelayState(relayState);
+            messageContext.setInboundMessage(testResponseMessage);
+            messageContext.setInboundSAMLMessage(testResponseMessage);
+            return messageContext;
+        }).when(mockMessageDecoder).decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        spService.processResponseMessage(request, response);
+
     }
 }

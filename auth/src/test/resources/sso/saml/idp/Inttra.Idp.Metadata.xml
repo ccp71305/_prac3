@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" ID="_dca7d1ba-105c-4ca6-82a4-ac28b8f71297" entityID="https://api-alpha.inttra.com/idp/sso" validUntil="2020-09-27T12:37:16.000Z">
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" ID="_dca7d1ba-105c-4ca6-82a4-ac28b8f71297" entityID="https://api-alpha.inttra.com/saml/idp" validUntil="2020-09-27T12:37:16.000Z">
     <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
         <ds:SignedInfo>
             <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>

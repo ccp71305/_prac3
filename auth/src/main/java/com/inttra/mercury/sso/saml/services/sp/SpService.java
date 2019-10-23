@@ -116,7 +116,7 @@ public class SpService extends SamlService {
         String referrerUrl = new String(Base64.getDecoder().decode(referrerUrlBase64Encoded));
         String destinationUrl = new String(Base64.getDecoder().decode(destinationUrlBase64Encoded));
         String referrerEntityId =  getEntityIDFromReferrer(referrerUrl);
-        if(StringUtils.isNotEmpty(referrerEntityId)) {
+        if(!StringUtils.isNotEmpty(referrerEntityId)) {
             throw new RuntimeException("No mapping found for given refferrer url : " + referrerUrl);
         }
 
@@ -174,7 +174,7 @@ public class SpService extends SamlService {
     private String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
         String hostname = new URI(referrer).getHost();
         if (hostname != null) {
-            return hostname.startsWith("www.") ? hostname.substring(4) : hostname;
+            hostname = hostname.startsWith("www.") ? hostname.substring(4) : hostname;
         }
         return referrerEntityMap.getOrDefault(hostname, null);
     }
