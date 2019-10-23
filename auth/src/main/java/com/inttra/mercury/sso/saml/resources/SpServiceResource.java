@@ -73,7 +73,7 @@ public class SpServiceResource {
     @Path(SEND_AUTHENTICATION_REQUEST)
     public void sendAuthNRequest(@Context HttpServletRequest request,
                                  @Context HttpServletResponse response,
-                                 @QueryParam("referrer") String referrerUrlBase64Encoded,
+                                 @QueryParam("referer") String referrerUrlBase64Encoded,
                                  @QueryParam("destinationUrl") String destinationUrlBase64Encoded) {
         try {
             log.debug("Post AuthNRequest");
