@@ -58,6 +58,7 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
+import com.inttra.mercury.ums.resources.UMSServiceResource;
 import io.dropwizard.servlets.tasks.Task;
 
 import java.util.ArrayList;
@@ -126,7 +127,8 @@ public class NetworkServices {
                 HSCodeResource.class,
                 BlacklistEmailResource.class,
                 SubscriptionIPFResource.class,
-                OptionalValidationResource.class));
+                OptionalValidationResource.class,
+                UMSServiceResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -143,6 +145,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))
+                .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 

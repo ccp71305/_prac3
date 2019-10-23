@@ -1,0 +1,92 @@
+package com.inttra.mercury.ums.services.options;
+
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Iterables;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.ums.model.Format;
+import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
+import com.inttra.mercury.ums.model.attribute.AttributeSelection;
+import com.inttra.mercury.ums.model.selections.Selection;
+import com.inttra.mercury.ums.model.selections.Selections;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class SecondaryCompanyOptionsBuilderTest {
+
+    private NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
+    private SecondaryCompanyOptionsBuilder builder;
+    private String inttraCompanyId1 = "80000";
+    private String inttraCompanyId2 = "90000";
+    private String primaryCompanyId = "888888";
+    private Selections previousSelections;
+    private Selections adminSelections;
+    private Integer primaryCompanyGlobalId = 100;
+
+    @Before
+    public void setUp() throws Exception {
+        builder = new SecondaryCompanyOptionsBuilder(networkParticipantService);
+
+        previousSelections = new Selections();
+        AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(primaryCompanyId)).build();
+        previousSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build());
+
+        adminSelections = new Selections();
+        AttributeSelection roleAttributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.SecondaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
+        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build());
+
+        NetworkParticipant networkParticipantPrimaryCompany = NetworkParticipant.builder().id(primaryCompanyGlobalId).inttraCompanyId(Integer.parseInt(primaryCompanyId)).build();
+        when(networkParticipantService.findNetworkParticipant(Mockito.eq(Integer.parseInt(primaryCompanyId)))).thenReturn(Optional.ofNullable(networkParticipantPrimaryCompany));
+
+        NetworkParticipant relatedCompany1 = NetworkParticipant.builder().inttraCompanyId(Integer.parseInt(inttraCompanyId1)).build();
+        NetworkParticipant relatedCompany2 = NetworkParticipant.builder().inttraCompanyId(Integer.parseInt(inttraCompanyId2)).build();
+        when(networkParticipantService.searchNetworkParticipant(any(), any(), any(), any(), any(), any(), Mockito.eq(primaryCompanyGlobalId), Mockito.eq(false)))
+                .thenReturn(Arrays.asList(relatedCompany1, relatedCompany2));
+    }
+
+    @Test
+    public void getFormat() {
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat());
+    }
+
+    @Test
+    public void buildOptionList() {
+        String token = UUID.randomUUID().toString();
+        Set<Option> resultOptions = builder.buildOptionList(token, null, previousSelections);
+        Assert.assertNotNull(resultOptions);
+        Assert.assertEquals(2, resultOptions.size());
+        Assert.assertTrue(resultOptions.stream().anyMatch(option -> option.getId().equals(inttraCompanyId1)));
+        Assert.assertTrue(resultOptions.stream().anyMatch(option -> option.getId().equals(inttraCompanyId2)));
+
+        Set<Option> resultOptionsAdmin = builder.buildOptionList(token, adminSelections, previousSelections);
+        Assert.assertNotNull(resultOptionsAdmin);
+        Assert.assertEquals(1, resultOptionsAdmin.size());
+        Assert.assertEquals(inttraCompanyId1, Iterables.get(resultOptionsAdmin, 0).getId());
+
+    }
+
+    @Test
+    public void getOptionForUser() {
+        String token = UUID.randomUUID().toString();
+        Set<Integer> relatedCompanies = new HashSet<>();
+        relatedCompanies.add(Integer.parseInt(primaryCompanyId));
+        Set<Option> resultOptions = builder.getOptionForUser(token, User.builder().linkedCompanies(relatedCompanies).build());
+        Assert.assertNotNull(resultOptions);
+        Assert.assertEquals(1, resultOptions.size());
+        Assert.assertEquals(primaryCompanyId, Iterables.get(resultOptions, 0).getId());
+    }
+}
