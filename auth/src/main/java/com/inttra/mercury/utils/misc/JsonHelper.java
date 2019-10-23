@@ -9,12 +9,12 @@ public class JsonHelper {
 
     /**
      * Converts the given object to Json String
-     * @param o
-     * @return
+     * @param object to be converted
+     * @return Json string
      */
-    public static final String toJson(Object o) {
+    public static final String toJson(Object object) {
         try {
-            return om.writeValueAsString(o);
+            return om.writeValueAsString(object);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }

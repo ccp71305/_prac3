@@ -91,7 +91,7 @@ public class IdpService extends SamlService {
     }
 
     public void validateSecurityContext(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
-        if(securityContext == null || securityContext.getUserPrincipal() == null) {
+        if (securityContext == null || securityContext.getUserPrincipal() == null) {
             String redirectUrl = Base64.getEncoder().encodeToString(getFullURL(request).getBytes());
             String loginServiceUrl = samlConfig.getLoginServiceUrl() + String.format(REDIRECT_PARAM , redirectUrl);
             try {
@@ -149,7 +149,7 @@ public class IdpService extends SamlService {
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
 
-        if(assertionConsumerService == null) {
+        if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + consumerServiceConfig.getEntityId());
         }
 
@@ -185,7 +185,7 @@ public class IdpService extends SamlService {
         String recipientEntityId = authnRequest.getIssuer().getValue();
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(recipientEntityId);
 
-        if(assertionConsumerService == null) {
+        if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + recipientEntityId);
         }
 

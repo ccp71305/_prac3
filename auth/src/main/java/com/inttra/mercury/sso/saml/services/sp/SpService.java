@@ -116,7 +116,7 @@ public class SpService extends SamlService {
         String referrerUrl = new String(Base64.getDecoder().decode(referrerUrlBase64Encoded));
         String destinationUrl = new String(Base64.getDecoder().decode(destinationUrlBase64Encoded));
         String referrerEntityId =  getEntityIDFromReferrer(referrerUrl);
-        if(!StringUtils.isNotEmpty(referrerEntityId)) {
+        if (!StringUtils.isNotEmpty(referrerEntityId)) {
             throw new RuntimeException("No mapping found for given refferrer url : " + referrerUrl);
         }
 
@@ -142,11 +142,11 @@ public class SpService extends SamlService {
         String userEmailAddress = samlResponse.getAssertions().stream().filter(Objects::nonNull).map(Assertion::getSubject)
                 .filter(Objects::nonNull).map(Subject::getNameID).filter(Objects::nonNull).findFirst().map(NameIDType::getValue).get();
 
-        if(StringUtils.isEmpty(userEmailAddress)) {
+        if (StringUtils.isEmpty(userEmailAddress)) {
             throw new ValidationException("EmailAddress is missing in nameId element");
         }
         User samlUser = userService.getSamlUserByEmail(userEmailAddress);
-        if(samlUser == null) {
+        if (samlUser == null) {
             throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
         }
         Token userToken = getToken(samlUser);

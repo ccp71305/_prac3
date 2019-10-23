@@ -41,7 +41,7 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
 
     @Override
     public void evaluate(MessageContext messageContext) throws SecurityPolicyException {
-        if(!isRuleRequired) {
+        if (!isRuleRequired) {
             log.debug("AuthNResponseValidationRule is turned off");
             return;
         }
@@ -50,10 +50,10 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
             this.log.debug("Invalid message context type, this policy rule only supports SAMLMessageContext");
         } else {
             SAMLMessageContext samlMsgCtx = (SAMLMessageContext)messageContext;
-            if(samlMsgCtx.getInboundSAMLMessage() != null && samlMsgCtx.getInboundSAMLMessage() instanceof Response ) {
+            if (samlMsgCtx.getInboundSAMLMessage() != null && samlMsgCtx.getInboundSAMLMessage() instanceof Response ) {
                 String relayState = samlMsgCtx.getRelayState();
                 Response response = (Response) samlMsgCtx.getInboundSAMLMessage();
-                if(StatusCode.SUCCESS_URI.equalsIgnoreCase(response.getStatus().getStatusCode().getValue())) {
+                if (StatusCode.SUCCESS_URI.equalsIgnoreCase(response.getStatus().getStatusCode().getValue())) {
                     List<String> inResponseToIdList = response.getAssertions().stream()
                             .filter(Objects::nonNull)
                             .map(Assertion::getSubject).filter(Objects::nonNull)
@@ -65,17 +65,17 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
 
                     for (String inResponseToId: inResponseToIdList) {
                         SamlMessageDetail messageDetail = samlMessageDetailDao.getSamlMessageDetail(inResponseToId);
-                        if(messageDetail == null || !AuthnRequest.DEFAULT_ELEMENT_NAME.equals(messageDetail.messageType)) {
+                        if (messageDetail == null || !AuthnRequest.DEFAULT_ELEMENT_NAME.equals(messageDetail.messageType)) {
                             throw new SecurityPolicyException(String.format("Message was rejected because 'inResponseTo' Id %s did not match any AuthNRequest id.", inResponseToId));
                         }
 
                         String relayStateFromAuthNRequest = messageDetail.details.getOrDefault(SpService.KEY_RELAY_STATE, null);
-                        if(StringUtils.isNotEmpty(relayStateFromAuthNRequest) && !relayStateFromAuthNRequest.equalsIgnoreCase(relayState)) {
+                        if (StringUtils.isNotEmpty(relayStateFromAuthNRequest) && !relayStateFromAuthNRequest.equalsIgnoreCase(relayState)) {
                             throw new SecurityPolicyException(String.format("Message was rejected because the given relaystate did not match from the AuthNRequest. RelayState provided: %s " , relayState));
                         }
 
                         String destinationUrlFromRequest = messageDetail.details.getOrDefault(SpService.KEY_DESTINATION_URL, null);
-                        if(StringUtils.isNotEmpty(destinationUrlFromRequest)) {
+                        if (StringUtils.isNotEmpty(destinationUrlFromRequest)) {
                             samlMsgCtx.setRelayState(destinationUrlFromRequest);
                         }
                     }

@@ -53,7 +53,7 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
     }
 
     public EntityDescriptor getEntityDescriptor() throws MetadataProviderException {
-        if(this.entityDescriptor == null) {
+        if (this.entityDescriptor == null) {
             try {
                 this.entityDescriptor = (EntityDescriptor)doGetMetadata();
             } catch (Exception e) {

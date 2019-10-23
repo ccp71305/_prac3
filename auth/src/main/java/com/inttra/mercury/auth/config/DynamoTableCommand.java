@@ -86,11 +86,11 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
 
     /**
      * Method to enable the TTL properties for a given DynamoTable
-     * @param entityClass
-     * @param mapper
-     * @param dynamoDBMapperConfig
-     * @param client
-     * @param <T>
+     * @param entityClass DynamoTable class.
+     * @param mapper DynamoDBMapper
+     * @param dynamoDBMapperConfig DynamoDBMapperConfig
+     * @param client AmazonDynamoDB
+     * @param <T> DynamoTable Class
      */
     private <T> void updateTimeToLiveIfNotExists(Class<T> entityClass,
                                                  DynamoDBMapper mapper,
@@ -98,12 +98,12 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                                                  AmazonDynamoDB client) {
         final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
         // Check if table has TTL
-        if(!Arrays.asList(entityClass.getInterfaces()).contains(DynamoTTL.class)) {
+        if (!Arrays.asList(entityClass.getInterfaces()).contains(DynamoTTL.class)) {
             return;
         }
 
         // Check if TTL is already enabled on the table.
-        if(isTTLEnabled(tableName, client)) {
+        if (isTTLEnabled(tableName, client)) {
             log.info(String.format("TTL already enabled on the table : %s",tableName));
             return;
         }
@@ -237,7 +237,6 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
     private static boolean isTTLEnabled(String tableName, AmazonDynamoDB client) {
         DescribeTimeToLiveRequest request = new DescribeTimeToLiveRequest();
         request.setTableName(tableName);
-
         DescribeTimeToLiveResult result = client.describeTimeToLive(request);
         return result.getTimeToLiveDescription().getTimeToLiveStatus().equalsIgnoreCase("ENABLED");
     }

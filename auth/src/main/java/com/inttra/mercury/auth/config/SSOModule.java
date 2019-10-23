@@ -132,7 +132,7 @@ public class SSOModule extends AbstractModule {
 
     /**
      * Add all the external metadata from the resources.
-     * @param metadataProviders
+     * @param metadataProviders List of Metadataproviders
      * @throws IOException
      */
     private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
@@ -170,14 +170,14 @@ public class SSOModule extends AbstractModule {
     private List<Credential> getAllCredentials() {
         List<Credential> credentialList = new ArrayList<>();
 
-        if(metadataManager == null || metadataManager.getAvailableProviders() == null || metadataManager.getAvailableProviders().isEmpty()) {
+        if (metadataManager == null || metadataManager.getAvailableProviders() == null || metadataManager.getAvailableProviders().isEmpty()) {
             throw new RuntimeException("Metadata manager is not initialized.");
         }
         try {
             metadataManager.getAvailableProviders().forEach(provider -> {
                 try {
                     XMLObject metadata = provider.getMetadata();
-                    if(metadata instanceof EntityDescriptor) {
+                    if (metadata instanceof EntityDescriptor) {
                         EntityDescriptor entityDescriptor = (EntityDescriptor) metadata;
                         List<X509Certificate> certificates = getCerificatesFromMetadata(provider.getMetadata());
                         credentialList.addAll(certificates.stream().filter(Objects::nonNull).map(cert ->

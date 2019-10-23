@@ -15,7 +15,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.SecurityContext;
 
 @Singleton
 @Path("/saml/sp")
@@ -27,11 +26,9 @@ import javax.ws.rs.core.SecurityContext;
 public class SpServiceResource {
 
     private SpService spService;
-
     public static final String ASSERTION_CONSUMER_SERVICE_POST_PATH = "post/assertionconsumerservice";
     public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
     public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
-
     private static final String METADATA_PATH = "/metadata";
     private static final String SEND_AUTHENTICATION_REQUEST = "/sendauthnrequest";
     private static final String PROCESS_RESPONSE_POST = "/post/processresponse";
@@ -63,10 +60,10 @@ public class SpServiceResource {
 
     /**
      * Post request to send Saml AuthnRequest.
-     * @param request
-     * @param response
-     * @param referrerUrlBase64Encoded
-     * @param destinationUrlBase64Encoded
+     * @param request HttpServletRequest
+     * @param response HttpServletResponse
+     * @param referrerUrlBase64Encoded referer url in base64 encoded format
+     * @param destinationUrlBase64Encoded destination url in base64 encoded format
      */
     @POST
     @Timed
@@ -86,8 +83,8 @@ public class SpServiceResource {
 
     /**
      * Process Response (for AuthNRequest).
-     * @param request
-     * @param response
+     * @param request HttpServletRequest
+     * @param response HttpServletResponse
      */
     @POST
     @Timed
@@ -103,8 +100,8 @@ public class SpServiceResource {
 
     /**
      * Process Response (for AuthNRequest).
-     * @param request
-     * @param response
+     * @param request HttpServletRequest
+     * @param response HttpServletResponse
      */
     @GET
     @Timed
@@ -120,8 +117,8 @@ public class SpServiceResource {
 
     /**
      * Single LogOut
-     * @param request
-     * @param response
+     * @param request HttpServletRequest
+     * @param response HttpServletResponse
      */
     @POST
     @Timed
@@ -136,13 +133,13 @@ public class SpServiceResource {
 
     /**
      * Single LogOut
-     * @param request
-     * @param response
+     * @param request HttpServletRequest
+     * @param response HttpServletResponse
      */
     @GET
     @Timed
     @Path(SINGLE_LOGOUT_REDIRECT_PATH)
-    public void singleLogoutRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+    public void singleLogoutRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             spService.doSingleLogout(request, response);
         } catch (Exception ex) {

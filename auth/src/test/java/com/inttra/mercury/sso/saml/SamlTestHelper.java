@@ -51,13 +51,11 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.math.BigInteger;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.charset.Charset;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
@@ -73,7 +71,6 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Scanner;
 import java.util.UUID;
 
 public class SamlTestHelper {
@@ -201,14 +198,6 @@ public class SamlTestHelper {
         return new ResourceMetadataProvider("sso/saml/sp/" + fileName, parserPool).getEntityDescriptor();
     }
 
-    public static final String getResourceAsString(String resource) throws IOException {
-        Charset charset =  Charset.forName("UTF-8");
-        try (InputStream inputStream = SamlTestHelper.class.getClassLoader().getResourceAsStream(resource);
-             Scanner scanner = new Scanner(inputStream, charset.name()).useDelimiter("\\A")) {
-            return scanner.hasNext() ? scanner.next() : "";
-        }
-    }
-
     public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
 
         Map<String, String> entityIdPasswordMap = new HashMap<>();
@@ -287,7 +276,7 @@ public class SamlTestHelper {
             String[] samlParam = query.split("=");
             samlMap.put(samlParam[0], samlParam[1]);
         }
-        if(samlMap.containsKey("SAMLRequest")) {
+        if (samlMap.containsKey("SAMLRequest")) {
             Assert.assertNotNull(samlMap.getOrDefault("SAMLRequest", null));
         } else {
             Assert.assertNotNull(samlMap.getOrDefault("SAMLResponse", null));

@@ -250,8 +250,8 @@ public class UserService {
 
     /**
      * This method return users created for Saml Authentication.
-     * @param emailAddress
-     * @return
+     * @param emailAddress user emailaddress
+     * @return User
      */
     public User getSamlUserByEmail(String emailAddress) {
         User user = userDao.getUserbyLogin(emailAddress);
