@@ -5,6 +5,7 @@ import com.inttra.mercury.ums.misc.Utils;
 import com.inttra.mercury.ums.model.ErrorResponse;
 import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
+import com.inttra.mercury.ums.model.user.DeprovisioningResponse;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserSelections;
@@ -198,14 +199,15 @@ public class UMSServiceResource {
     @Path("/users/{userId}/selections")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void deleteSelections(@Context HttpServletRequest request,
-                                 @QueryParam("useOptionName") Boolean useOptionName,
-                                 @QueryParam("adminSelections") String adminSelections,
-                                 @PathParam("userId") String userId,
-                                 DeprovisioningRequest deprovisioningRequest) {
+    public DeprovisioningResponse deleteSelections(@Context HttpServletRequest request,
+                                                   @QueryParam("useOptionName") Boolean useOptionName,
+                                                   @QueryParam("adminSelections") String adminSelections,
+                                                   @PathParam("userId") String userId,
+                                                   DeprovisioningRequest deprovisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
+            return DeprovisioningResponse.builder().userDeprovisioned(false).build();
         } catch (Exception ex) {
             log.debug("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
