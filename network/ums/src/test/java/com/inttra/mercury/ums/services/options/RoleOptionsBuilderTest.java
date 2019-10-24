@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -35,14 +36,13 @@ public class RoleOptionsBuilderTest {
     @Before
     public void setUp() throws Exception {
         builder = new RoleOptionsBuilder(userClient);
-
-        previousSelections = new Selections();
         AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
-        previousSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build());
+        Selection previousSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build();
+        previousSelections = Selections.builder().selections(Collections.singletonList(previousSelection)).build();
 
-        adminSelections = new Selections();
         AttributeSelection roleAttributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.Role.getIdValue()).options(ImmutableSet.of(TESTROLE2)).build();
-        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build());
+        Selection adminSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
+        adminSelections = Selections.builder().selections(Collections.singletonList(adminSelection)).build();
 
         List<UserRole> userRoles = new ArrayList<>();
         userRoles.add(UserRole.builder().role(TESTROLE1).name(TESTROLE1).build());

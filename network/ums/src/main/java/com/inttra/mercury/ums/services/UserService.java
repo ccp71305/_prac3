@@ -3,7 +3,6 @@ package com.inttra.mercury.ums.services;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
-import com.inttra.mercury.ums.model.attribute.AttributeSelection;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
@@ -17,6 +16,7 @@ import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.client.UserClient;
 import lombok.extern.slf4j.Slf4j;
+
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
@@ -36,6 +36,7 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncoded
 import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
 import static com.inttra.mercury.ums.misc.Utils.getAdminWorkFlowId;
 import static com.inttra.mercury.ums.misc.Utils.getUserWorkFlowId;
+import static com.inttra.mercury.ums.misc.Utils.tryIntParse;
 
 /**
  * Service for Users.
@@ -286,12 +287,29 @@ public class UserService {
      */
     private User getInttraUser(UserProvisioningRequest userProvisioningRequest) {
         UmsUser umsUser = userProvisioningRequest.getUser();
+        // Get primary Company
         // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
-        Integer primaryCompanyId = userProvisioningRequest.getSelections() == null ? null :
-                Integer.parseInt(getSingleAttributeValue(userProvisioningRequest.getSelections(), AttributeIdValues.PrimaryCompany));
-        Set<String> secondaryCompanies = getAttributeValues(userProvisioningRequest.getSelections(), AttributeIdValues.SecondaryCompany);
+        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(userProvisioningRequest.getSelections());
+        if (primaryCompanies == null && primaryCompanies.isEmpty() && !tryIntParse(primaryCompanies.get(0))) {
+            throw new RuntimeException("Primary companies in required for user creation.");
+        }
+        Integer primaryCompanyId = Integer.parseInt(primaryCompanies.get(0));
+
+        // Get Secondary company
+        List<String> secondaryCompanies = getSelectionValuesForSecondaryCompany(userProvisioningRequest.getSelections());
+
+        if (secondaryCompanies.stream().filter(Objects::nonNull).anyMatch(companyId -> !tryIntParse(companyId))) {
+            throw new RuntimeException("Invalid format for secondary company id");
+        }
         Set<Integer> linkedCompanies = secondaryCompanies.stream().filter(Objects::nonNull)
                 .map(Integer::parseInt).collect(Collectors.toSet());
+
+        // Get Roles
+        List<String> roles = getSelectionValuesForRoles(userProvisioningRequest.getSelections());
+        if(roles.isEmpty()) {
+            throw new RuntimeException("Roles cannot be empty for User creation.");
+        }
+
         return User.builder()
                 .firstName(umsUser.getFirstName())
                 .surName(umsUser.getLastName())
@@ -299,40 +317,9 @@ public class UserService {
                 .loginName(umsUser.getEmail())
                 .companyId(primaryCompanyId)
                 .linkedCompanies(linkedCompanies)
-                .roles(getAttributeValues(userProvisioningRequest.getSelections(), AttributeIdValues.Role))
+                .roles(roles.stream().collect(Collectors.toSet()))
                 .preferredLanguage(umsUser.getPreferredLocale())
                 .idpProvider(IDP_PROVIDER)
                 .build();
-    }
-
-    /**
-     * Get first available value in Selections for a give attributevalue
-     * @param selections
-     * @param attributeIdValue
-     * @return
-     */
-    private String getSingleAttributeValue(Selections selections, AttributeIdValues attributeIdValue) {
-        Set<String> selectionAttributeValues = getAttributeValues(selections, attributeIdValue);
-        return !selectionAttributeValues.isEmpty() ? selectionAttributeValues.toArray()[0].toString() : null;
-    }
-
-    /**
-     * Get Attribute values.
-     * @param selections
-     * @param attributeIdValue
-     * @return
-     */
-    private Set<String> getAttributeValues(Selections selections, AttributeIdValues attributeIdValue) {
-        if (selections != null) {
-            return selections.stream()
-                    .map(selection -> selection.getAttributes())
-                    .flatMap(Set::stream)
-                    .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
-                    .filter(Objects::nonNull)
-                    .map(AttributeSelection::getOptions)
-                    .flatMap(Set::stream)
-                    .collect(Collectors.toSet());
-        }
-        return Collections.emptySet();
     }
 }
