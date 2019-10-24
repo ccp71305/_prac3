@@ -141,11 +141,20 @@ samlConfig:
     entityId: https://api.inttra.com/saml/idp
     privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/idp/privatekey}
     certificate: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/idp/certificate}
+    keyStorePassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/idp/keyStorePassword}
+    baseUrl: https://api.inttra.com/auth
+    clockSkew: 300
+    expiresAfter: 300
+  sp:
+    entityId: https://api.inttra.com/saml/sp
+    privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}
+    certificate: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/certificate}
+    keyStorePassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/keyStorePassword}
     baseUrl: https://api.inttra.com/auth
     clockSkew: 300
     expiresAfter: 300
   keyStorePassPhrase: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
     - serviceName: shipmentexecution
-      serviceUrl: https://logisticssolution.staging.e2open.com
-      entityId: https://logisticssolution.staging.e2open.com
+      serviceUrl: https://logisticssolution.staging.e2open.com #Needs Prod details
+      entityId: https://logisticssolution.staging.e2open.com #Needs Prod details
