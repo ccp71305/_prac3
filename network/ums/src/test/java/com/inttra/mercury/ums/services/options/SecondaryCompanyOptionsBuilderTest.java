@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -41,13 +42,13 @@ public class SecondaryCompanyOptionsBuilderTest {
     public void setUp() throws Exception {
         builder = new SecondaryCompanyOptionsBuilder(networkParticipantService);
 
-        previousSelections = new Selections();
         AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(primaryCompanyId)).build();
-        previousSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build());
+        Selection previousSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build();
+        previousSelections = Selections.builder().selections(Collections.singletonList(previousSelection)).build();
 
-        adminSelections = new Selections();
         AttributeSelection roleAttributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.SecondaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
-        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build());
+        Selection adminSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
+        adminSelections = Selections.builder().selections(Collections.singletonList(adminSelection)).build();
 
         NetworkParticipant networkParticipantPrimaryCompany = NetworkParticipant.builder().id(primaryCompanyGlobalId).inttraCompanyId(Integer.parseInt(primaryCompanyId)).build();
         when(networkParticipantService.findNetworkParticipant(Mockito.eq(Integer.parseInt(primaryCompanyId)))).thenReturn(Optional.ofNullable(networkParticipantPrimaryCompany));

@@ -30,7 +30,7 @@ public class RequestHelper {
             return null;
         }
         try {
-            String jsonString = String.valueOf(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
+            String jsonString = new String(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
             return om.readValue(jsonString, Selections.class);
         } catch (Exception ex) {
             throw new RuntimeException("Exception while reading enodedSelectedString : " + encodedSelectionsString, ex);
@@ -39,16 +39,18 @@ public class RequestHelper {
 
     /**
      * Fetch the AttributeValues for the given AttributeID
-     * @param selections
+     * @param selectionsObj
      * @param attributeIdValues
      * @return  Selection AttributeValues.
      */
-    public static List<String> parseSelectionsForAttributeId(Selections selections, AttributeIdValues attributeIdValues) {
+    public static List<String> parseSelectionsForAttributeId(Selections selectionsObj, AttributeIdValues attributeIdValues) {
         if (attributeIdValues == null) {
             throw new RuntimeException("AttributeIdValues cannot be null");
         }
-        if (selections != null) {
-            return selections.stream()
+        if (selectionsObj != null && selectionsObj.getSelections() != null) {
+            return selectionsObj
+                    .getSelections()
+                    .stream()
                     .filter(Objects::nonNull)
                     .map(Selection::getAttributes)
                     .filter(Objects::nonNull)

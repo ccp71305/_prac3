@@ -227,9 +227,9 @@ public class OptionsService {
                     .workflowId(validationRequest.getSelection().getWorkflowId())
                     .attributes(attributeSelectionSet)
                     .build();
-            Selections selections = new Selections();
-            selections.add(selection);
-            return selections;
+            return Selections.builder()
+                    .selections(Collections.singletonList(selection))
+                    .build();
         }
         throw new RuntimeException("Invalid validation request");
     }

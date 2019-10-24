@@ -16,6 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -49,9 +50,9 @@ public class PrimaryCompanyOptionsBuilderTest {
     @Test
     public void buildOptionList() {
         String dummyToken = UUID.randomUUID().toString();
-        Selections adminSelections = new Selections();
         AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
-        adminSelections.add(Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build());
+        Selection selection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build();
+        Selections adminSelections = Selections.builder().selections(Collections.singletonList(selection)).build();
 
         Set<Option> optionSet = builder.buildOptionList(dummyToken, null, null);
         Assert.assertNotNull(optionSet);

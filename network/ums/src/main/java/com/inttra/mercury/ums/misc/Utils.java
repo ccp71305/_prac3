@@ -65,4 +65,13 @@ public class Utils {
                 .filter(wf -> workflowId.equalsIgnoreCase(wf.getId()))
                 .findFirst().orElse(null);
     }
+
+    public static boolean tryIntParse(String valueToParse) {
+        try {
+            Integer.parseInt(valueToParse);
+            return true;
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
 }
