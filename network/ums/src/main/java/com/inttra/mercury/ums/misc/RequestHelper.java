@@ -8,6 +8,7 @@ import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -44,22 +45,8 @@ public class RequestHelper {
      * @return  Selection AttributeValues.
      */
     public static List<String> parseSelectionsForAttributeId(Selections selectionsObj, AttributeIdValues attributeIdValues) {
-        if (attributeIdValues == null) {
-            throw new RuntimeException("AttributeIdValues cannot be null");
-        }
-        if (selectionsObj != null && selectionsObj.getSelections() != null) {
-            return selectionsObj
-                    .getSelections()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(Selection::getAttributes)
-                    .filter(Objects::nonNull)
-                    .flatMap(Set::stream).filter(Objects::nonNull)
-                    .filter((AttributeSelection attributeSelection) -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
-                    .map(AttributeSelection::getOptions)
-                    .filter(Objects::nonNull)
-                    .flatMap(Set::stream)
-                    .collect(Collectors.toList());
+        if(selectionsObj != null) {
+            return parseSelectionsForAttributeId(selectionsObj.getSelections(), attributeIdValues);
         }
         return Collections.emptyList();
     }
@@ -73,12 +60,20 @@ public class RequestHelper {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
     }
 
+    public static List<String> getSelectionValuesForPrimaryCompany(Collection<Selection> selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
+    }
+
     /**
      * Get SecondaryCompanyIds from selections
      * @param selections
      * @return SecondaryCompanyIds
      */
     public static List<String> getSelectionValuesForSecondaryCompany(Selections selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.SecondaryCompany);
+    }
+
+    public static List<String> getSelectionValuesForSecondaryCompany(Collection<Selection> selections) {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.SecondaryCompany);
     }
 
@@ -89,5 +84,29 @@ public class RequestHelper {
      */
     public static List<String> getSelectionValuesForRoles(Selections selections) {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
+    }
+
+    public static List<String> getSelectionValuesForRoles(Collection<Selection> selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
+    }
+
+    private static List<String> parseSelectionsForAttributeId(Collection<Selection> selections, AttributeIdValues attributeIdValues) {
+        if (attributeIdValues == null) {
+            throw new RuntimeException("AttributeIdValues cannot be null");
+        }
+        if (selections != null && !selections.isEmpty()) {
+            return selections
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(Selection::getAttributes)
+                    .filter(Objects::nonNull)
+                    .flatMap(Set::stream).filter(Objects::nonNull)
+                    .filter((AttributeSelection attributeSelection) -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
+                    .map(AttributeSelection::getOptions)
+                    .filter(Objects::nonNull)
+                    .flatMap(Set::stream)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }
