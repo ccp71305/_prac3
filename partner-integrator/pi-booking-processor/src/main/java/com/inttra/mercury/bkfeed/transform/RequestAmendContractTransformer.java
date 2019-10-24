@@ -77,6 +77,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             SOBookingRequestContract soBookingRequestContract = new SOBookingRequestContract(requestAmendContract);
             soBookingRequestContract.setShipmentId(requestAmendContract.getShipmentId());
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
+            soBookingRequestContract.setInttraReference(requestAmendContract.getInttraReference());
 
             return Utils.getBookingDetail(soBookingRequestContract,
                     enrichmentService.getEnrichedAttributes(requestAmendContract), false);
