@@ -325,7 +325,9 @@ public class OutboundServiceImpl implements OutboundService {
     private Booking getBookingWithAllVersions(String bookingId) {
         List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
         if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
-            bookingDetailList = bookingDetailDao.findByInttraReferenceNumber(bookingDetailList.get(0).getInttraReferenceNumber());
+            String inttraReferenceNum = bookingDetailList.get(0).getInttraReferenceNumber();
+            if(inttraReferenceNum != null)
+                bookingDetailList = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNum);
         }
 
         if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
