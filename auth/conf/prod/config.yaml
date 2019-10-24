@@ -147,8 +147,8 @@ samlConfig:
     expiresAfter: 300
   sp:
     entityId: https://api.inttra.com/saml/sp
-    privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/sso/idp/privatekey}
-    certificate: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/sso/idp/certificate}
+    privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}
+    certificate: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/certificate}
     keyStorePassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/keyStorePassword}
     baseUrl: https://api.inttra.com/auth
     clockSkew: 300
