@@ -8,15 +8,24 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import javax.validation.Valid;
+import java.util.List;
 
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Data
 @Builder
 @EqualsAndHashCode
 public class ValidationRequest {
 
     @Valid
     @NonNull
-    private ValidationRequestSelection selection;
+    private String appRefId;
+
+    @Valid
+    @NonNull
+    private String workflowId;
+
+    @Valid
+    @NonNull
+    private List<ValidationRequestAttributeSelection> attributes;
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.validation.ValidationRequest;
+import com.inttra.mercury.ums.model.validation.ValidationResponse;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.OptionsService;
 import com.inttra.mercury.ums.services.UserService;
@@ -88,14 +89,14 @@ public class UMSServiceResource {
 
     @POST
     @Path("/validateSelection")
-    public void validateSelection(@Context HttpServletRequest request,
-                                  @QueryParam("adminSelections") String adminSelections,
-                                  @QueryParam("appRefId") String appRefId,
-                                  @QueryParam("useOptionName") Boolean useOptionName,
-                                  ValidationRequest validationRequest) {
+    public ValidationResponse validateSelection(@Context HttpServletRequest request,
+                                                @QueryParam("adminSelections") String adminSelections,
+                                                @QueryParam("appRefId") String appRefId,
+                                                @QueryParam("useOptionName") Boolean useOptionName,
+                                                ValidationRequest validationRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
+            return optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, useOptName, validationRequest);
         } catch (Exception ex) {
             log.debug("Error during validation.", ex);
