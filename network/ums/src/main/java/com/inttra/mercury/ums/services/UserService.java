@@ -106,7 +106,6 @@ public class UserService {
                         boolean useOptionsName,
                         String userId,
                         UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetUser(token, currentUser);
         validateAndGetUser(token, userId);
         userClient.createUser(token, getInttraUser(userProvisioningRequest));
     }
