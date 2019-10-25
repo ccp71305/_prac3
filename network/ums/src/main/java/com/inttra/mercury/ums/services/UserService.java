@@ -1,7 +1,8 @@
 package com.inttra.mercury.ums.services;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
@@ -29,6 +30,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getFirstPrimaryCompanyFromSelections;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
@@ -46,15 +48,19 @@ public class UserService {
 
     private final String IDP_PROVIDER = "E2OPEN";
     private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
+    private final String ALL_ENTITIES = "ALL_ENTITIES";
     private UserClient userClient;
     private Workflows workflows;
     private OptionsService optionsService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public UserService(UserClient userClient, WorkflowService workflowService, OptionsService optionsService) {
+    public UserService(UserClient userClient, WorkflowService workflowService,
+                       OptionsService optionsService, NetworkParticipantService networkParticipantService) {
         this.userClient = userClient;
         this.workflows = workflowService.getWorkflows();
         this.optionsService = optionsService;
+        this.networkParticipantService = networkParticipantService;
     }
 
 
@@ -68,15 +74,23 @@ public class UserService {
     public Users getAllManagedUsers(String token,
                                     String currentUser,
                                     String adminSelectionsEncoded) {
-        User adminUser = validateAndGetUser(token, currentUser);
-        List<User> managedUsers = userClient.getAllUsersForCompanyId(token, adminUser.getCompanyId());
-        List<String> adminselectionCompanyIds = new ArrayList<>();
-
-        if (!Strings.isNullOrEmpty(adminSelectionsEncoded)) {
-            Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
-            adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
-            adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
+        Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
+        String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
+        List<User> managedUsers = new ArrayList<>();
+        if (primaryCompanyId != null) {
+            if (primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
+                for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
+                    managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
+                }
+            }
+            else {
+                managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(primaryCompanyId)));
+            }
         }
+        List<String> adminselectionCompanyIds = new ArrayList<>();
+        adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
+        adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
+
         Stream<User> resultUsersStream = managedUsers.stream();
         if (!adminselectionCompanyIds.isEmpty()) {
             resultUsersStream.filter(Objects::nonNull)
@@ -106,7 +120,6 @@ public class UserService {
                         boolean useOptionsName,
                         String userId,
                         UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetUser(token, userId);
         userClient.createUser(token, getInttraUser(userProvisioningRequest));
     }
 
@@ -125,7 +138,6 @@ public class UserService {
                                   boolean useOptionsName,
                                   String userId,
                                   UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetUser(token, currentUser);
         validateAndGetUser(token, userId);
         userClient.updateUser(token, getInttraUser(userProvisioningRequest));
     }
@@ -145,7 +157,6 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  ProvisioningRequest provisioningRequest) {
-        validateAndGetUser(token, currentUser);
         User user = validateAndGetUser(token, userId);
         Set<UserCompany> companiesTobeLinked = new HashSet<>();
         List<String> primaryCompanyies = getSelectionValuesForPrimaryCompany(provisioningRequest.getSelections());
@@ -192,7 +203,6 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  DeprovisioningRequest deprovisioningRequest) {
-        validateAndGetUser(token, currentUser);
         User user = validateAndGetUser(token, userId);
         List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
 
@@ -225,7 +235,6 @@ public class UserService {
                                             String adminSelections,
                                             String appRefId,
                                             String userId) throws NotFoundException {
-        validateAndGetUser(token, currentUser);
         User user = validateAndGetUser(token, userId);
         String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
         UserSelection selection = UserSelection.builder()
@@ -320,5 +329,12 @@ public class UserService {
                 .preferredLanguage(umsUser.getPreferredLocale())
                 .idpProvider(IDP_PROVIDER)
                 .build();
+    }
+
+    private List<String> getAllGlvParticipantCompanyId() {
+        List<GLVParticipantModule> glvEnabledParticipantList = networkParticipantService.getAllActiveGLVParticipants();
+        return glvEnabledParticipantList.stream()
+                .map(GLVParticipantModule::getInttraCompanyId)
+                .collect(Collectors.toList());
     }
 }

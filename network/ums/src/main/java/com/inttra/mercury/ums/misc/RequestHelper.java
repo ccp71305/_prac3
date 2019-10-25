@@ -64,6 +64,11 @@ public class RequestHelper {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
     }
 
+    public static String getFirstPrimaryCompanyFromSelections(Selections selections) {
+        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(selections);
+        return primaryCompanies != null && !primaryCompanies.isEmpty() ? primaryCompanies.get(0) : null;
+    }
+
     /**
      * Get SecondaryCompanyIds from selections
      * @param selections

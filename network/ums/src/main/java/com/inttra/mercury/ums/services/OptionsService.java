@@ -102,7 +102,7 @@ public class OptionsService {
                                    String adminSelectionsEncoded,
                                    boolean useOptionsName,
                                    ValidationRequest validationRequest) {
-        User adminUser = validateAndGetCurrentUser(token, currentUser);
+        //User adminUser = validateAndGetCurrentUser(token, currentUser);
         Workflow workflow = getWorkflowForId(validationRequest.getWorkflowId());
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
 
