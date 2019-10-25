@@ -751,17 +751,18 @@ public class BookingService {
                             && StringUtils.isNotBlank(reference.getReferenceValue()))
                     .findFirst();
 
-             if(contractNumber.isPresent()){
+            String spotRateId = bookingDetail.getPayload().getSpotRateId();
+            if (contractNumber.isPresent() && StringUtils.isNotBlank(spotRateId)) {
                 SaveSpotRateRef saveSpotRateRef = SaveSpotRateRef
                         .builder()
                         .inttraReference(bookingDetail.getInttraReferenceNumber())
                         .priceId(contractNumber.get().getReferenceValue())
-                        .spotRateId(bookingDetail.getPayload().getSpotRateId())
+                        .spotRateId(spotRateId)
                         .build();
                 this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), saveSpotRateRef);
             }
         } catch (Exception ex) {
-            log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber() , ex);
+            log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber(), ex);
         }
     }
 }
