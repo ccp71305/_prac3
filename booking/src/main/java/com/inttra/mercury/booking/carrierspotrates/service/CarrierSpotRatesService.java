@@ -128,7 +128,7 @@ public class CarrierSpotRatesService {
 
                     for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
                         for (Price price : scheduleRate.getPrices()) {
-                            if (price.getPriceId().equalsIgnoreCase(returnContractNumber(spotRates.getSpotRateId(), spotRatesToInttraRefDetails.get(0).getPriceId()))) {
+                            if (price.getPriceId().equalsIgnoreCase(spotRatesToInttraRefDetails.get(0).getPriceId())) {
                                 spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
                                         .builder()
                                         .schedule(scheduleRate.getSchedule())
@@ -144,9 +144,5 @@ public class CarrierSpotRatesService {
             log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
         }
         return null;
-    }
-
-    private String returnContractNumber(String spotRateId, String priceId) {
-        return String.format("%s-%s", spotRateId, priceId);
     }
 }
