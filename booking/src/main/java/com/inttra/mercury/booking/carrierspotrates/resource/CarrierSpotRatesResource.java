@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -73,13 +74,12 @@ public class CarrierSpotRatesResource {
 
     @Timed
     @POST
-    @Path("/saveLinkToInttraRef/{inttraReferenceId}/{contractNumber}")
+    @Path("/saveLinkToInttraRef")
     @ApiOperation("saves inttraReference and spot rate contract Number to dynamo")
     public boolean saveSpotRateLinkToInttraReference(@Context SecurityContext securityContext,
-                                                  @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                                  @NotEmpty @PathParam("contractNumber") String contractNumber) {
+                                                     SaveSpotRateRef saveSpotRateRef) {
         final InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
-        return carrierSpotRatesService.saveSpotRateLinkToInttraReference(new Audit(actor), inttraReference, contractNumber);
+        return carrierSpotRatesService.saveSpotRateLinkToInttraReference(new Audit(actor), saveSpotRateRef);
     }
 
     @Timed

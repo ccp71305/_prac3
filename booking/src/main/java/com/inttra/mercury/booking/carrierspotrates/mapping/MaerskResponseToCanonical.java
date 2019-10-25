@@ -131,7 +131,7 @@ public class MaerskResponseToCanonical {
         com.inttra.mercury.booking.carrierspotrates.model.canonical.Price price;
         for (Price_Per_Container pricePerContainer : maerskPrice.getPrices_per_container()) {
             price = new com.inttra.mercury.booking.carrierspotrates.model.canonical.Price();
-            price.setPriceId(spotRateId.concat("-").concat(pricePerContainer.getPriceid()));
+            price.setPriceId(pricePerContainer.getPriceid());
             price.setContainerType(pricePerContainer.getContainersizetype());
 
             try {

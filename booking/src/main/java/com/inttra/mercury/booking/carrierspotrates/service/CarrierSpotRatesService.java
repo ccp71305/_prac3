@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Price;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
@@ -103,19 +104,16 @@ public class CarrierSpotRatesService {
     }
 
     public boolean saveSpotRateLinkToInttraReference(Audit audit,
-                                                     String inttraReference,
-                                                     String contractNumber) {
+                                                     SaveSpotRateRef spotRateRef) {
         try {
-            if (contractNumber.contains("-")) {
-                String[] spotRateAndPriceId = contractNumber.split("-");
-                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateAndPriceId[0]);
-                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-                    this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, spotRateAndPriceId[0], spotRatesDetails.get(0).getCarrierId(), spotRateAndPriceId[1]);
-                    return true;
-                }
+            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateRef.getSpotRateId());
+            if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(spotRateRef.getInttraReference(), audit, spotRateRef.getSpotRateId(), spotRatesDetails.get(0).getCarrierId(), spotRateRef.getPriceId());
+                return true;
             }
+
         } catch (Exception ex) {
-            log.error("Error Saving Spot rate to Inttra ref : " + inttraReference, ex);
+            log.error("Error Saving Spot rate to Inttra ref : " + spotRateRef.getInttraReference(), ex);
         }
         return false;
     }

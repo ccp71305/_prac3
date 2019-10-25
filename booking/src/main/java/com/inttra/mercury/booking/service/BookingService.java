@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.service;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -747,11 +748,18 @@ public class BookingService {
             Optional<TransactionReference> contractNumber = bookingDetail.getPayload().calcTransactionReferences().stream()
                     .filter(Objects::nonNull)
                     .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType())
-                            && StringUtils.isNotBlank(reference.getReferenceValue())
-                            && reference.getReferenceValue().contains("-"))
+                            && StringUtils.isNotBlank(reference.getReferenceValue()))
                     .findFirst();
 
-            contractNumber.ifPresent(transactionReference -> this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), bookingDetail.getInttraReferenceNumber(), transactionReference.getReferenceValue()));
+             if(contractNumber.isPresent()){
+                SaveSpotRateRef saveSpotRateRef = SaveSpotRateRef
+                        .builder()
+                        .inttraReference(bookingDetail.getInttraReferenceNumber())
+                        .priceId(contractNumber.get().getReferenceValue())
+                        .spotRateId(bookingDetail.getPayload().getSpotRateId())
+                        .build();
+                this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), saveSpotRateRef);
+            }
         } catch (Exception ex) {
             log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber() , ex);
         }
