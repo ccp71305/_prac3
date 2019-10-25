@@ -35,6 +35,7 @@ public class PTUIUserMgmtService {
     public static final String LEGACY_ROLE_TYPE = "legacy";
     public static final String PTUI_STATUS_SUCCESS = "OK";
     public static final String APPLICATION_JSON_CHARSET_UTF_8 = "application/json; charset=UTF-8";
+    private static final String DUMMY_PHONE_NUMBER = "9999999999";
     private AuthServiceConfig authServiceConfig;
     private Client jerseyClient;
     private String accessToken;
@@ -78,8 +79,15 @@ public class PTUIUserMgmtService {
             user.getLegacyRoles().forEach(userRole -> ptuiRoles.add(PTUIRole.builder().id(userRole).build()));
         }
 
-        ContactDetails contactDetails = ContactDetails.builder().firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
-                .primaryPhone(user.getPrimaryPhone()).mobilePhone(user.getMobilePhone()).fax(user.getFax()).emailAddress(user.getEmailAddress()).build();
+        ContactDetails contactDetails = ContactDetails.builder()
+                .firstName(user.getFirstName())
+                .middleName(user.getMiddleName())
+                .surName(user.getSurName())
+                .primaryPhone(Strings.isNullOrEmpty(user.getPrimaryPhone()) ? DUMMY_PHONE_NUMBER : user.getPrimaryPhone())
+                .mobilePhone(user.getMobilePhone())
+                .fax(user.getFax())
+                .emailAddress(user.getEmailAddress())
+                .build();
 
         String loginName = user.getCompanyId() + "_" + user.getLoginName();
         if (loginName.length() > 59) {
