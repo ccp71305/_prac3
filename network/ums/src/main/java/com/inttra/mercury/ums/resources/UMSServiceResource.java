@@ -100,7 +100,7 @@ public class UMSServiceResource {
             return optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, useOptName, validationRequest);
         } catch (Exception ex) {
-            log.debug("Error during validation.", ex);
+            log.error("Error during validation.", ex);
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
         }
 
@@ -114,7 +114,7 @@ public class UMSServiceResource {
         try {
             return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
         } catch (Exception ex) {
-            log.debug("Error during validation.", ex);
+            log.error("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
@@ -132,13 +132,13 @@ public class UMSServiceResource {
         try {
              return userService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
         } catch (NotFoundException ex) {
-            log.debug("User not found error.", ex);
+            log.error("User not found error.", ex);
             errorResponse = Response.status(Response.Status.NOT_FOUND)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
             throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {
-            log.debug("Bad request error while getting user selections.", ex);
+            log.error("Bad request error while getting user selections.", ex);
             errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
@@ -166,7 +166,7 @@ public class UMSServiceResource {
                         adminSelections, useOptName, userId, userProvisioningRequest);
             }
         } catch (Exception ex) {
-            log.debug("Error during user upsert.", ex);
+            log.error("Error during user upsert.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), userProvisioningRequest)).build())
                     .build();
@@ -187,7 +187,7 @@ public class UMSServiceResource {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
         } catch (Exception ex) {
-            log.debug("Error while adding selections to user.", ex);
+            log.error("Error while adding selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
                     .build();
@@ -209,7 +209,7 @@ public class UMSServiceResource {
             userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
             return DeprovisioningResponse.builder().userDeprovisioned(false).build();
         } catch (Exception ex) {
-            log.debug("Error while deleting selections to user.", ex);
+            log.error("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), deprovisioningRequest)).build())
                     .build();
