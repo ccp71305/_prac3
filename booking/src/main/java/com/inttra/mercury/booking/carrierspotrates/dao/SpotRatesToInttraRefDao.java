@@ -34,7 +34,7 @@ public class SpotRatesToInttraRefDao extends DynamoDBCrudRepository<SpotRatesToI
 
     }
 
-    public void saveSpotRatesToInttraRef(String inttraReferenceNumber, Audit audit, String contractNumber, String carrierId, String priceId) {
+    public void saveSpotRatesToInttraRef(String inttraReferenceNumber, Audit audit, String spotRateId, String carrierId, String priceId) {
 
         SpotRatesToInttraRefDetail spotRatesToInttraRefDetail = new SpotRatesToInttraRefDetail(
                 calcRandomUUID(),
@@ -43,7 +43,7 @@ public class SpotRatesToInttraRefDao extends DynamoDBCrudRepository<SpotRatesToI
         spotRatesToInttraRefDetail.setAudit(audit);
         spotRatesToInttraRefDetail.setCarrierId(carrierId);
         spotRatesToInttraRefDetail.setInttraReference(inttraReferenceNumber);
-        spotRatesToInttraRefDetail.setSpotRateId(contractNumber);
+        spotRatesToInttraRefDetail.setSpotRateId(spotRateId);
         spotRatesToInttraRefDetail.setPriceId(priceId);
         this.save(spotRatesToInttraRefDetail);
     }

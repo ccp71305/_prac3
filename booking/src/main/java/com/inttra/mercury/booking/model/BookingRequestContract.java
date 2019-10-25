@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
@@ -182,6 +181,9 @@ public class BookingRequestContract implements Contract {
     
     @JsonProperty
     private String globalId;
+
+    @JsonProperty
+    private String spotRateId;
 
     public void setCargoLines(List<CargoLine> cargoLines) {
         if (cargoLines != null) {

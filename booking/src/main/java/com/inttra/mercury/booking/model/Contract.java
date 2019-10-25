@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 
 import java.util.Collections;
 import java.util.List;
@@ -143,4 +142,7 @@ public interface Contract {
     Channel getChannel();
     
     void setChannel(Channel channel);
+
+    @JsonIgnore
+    default String getSpotRateId() { return null; }
 }
