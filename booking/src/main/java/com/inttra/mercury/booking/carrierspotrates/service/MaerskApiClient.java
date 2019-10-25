@@ -38,11 +38,14 @@ public class MaerskApiClient implements ApiClient {
     private static final String AUTH_TOKEN = "authToken";
     private static final String AUTHORIZATION = "Authorization";
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
+    private static final String CONTAINER_TYPES_URL = "containerTypesURL";
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
     private IdGenerator idGenerator;
     private SpotRateConfig spotRateConfig;
+    private String authToken;
+    private String containerTypeUrl;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
@@ -68,8 +71,10 @@ public class MaerskApiClient implements ApiClient {
                                   Audit audit) {
         Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
         String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format("/brand/%s/departuredate/%s?", carrierScac, departureDate);
-        String authToken = carrierConfig.get(AUTH_TOKEN);
+        this.authToken = carrierConfig.get(AUTH_TOKEN);
         String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
+        this.containerTypeUrl = carrierConfig.get(CONTAINER_TYPES_URL);
+
 
         if(StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)){
             log.error("Maersk Spot ScheduleRate API Auth URl/Token is not Configured");
@@ -91,7 +96,7 @@ public class MaerskApiClient implements ApiClient {
         serviceUri = serviceUri + params;
 
         Optional<Offers> response = get(serviceUri, new GenericType<Offers>() {
-        }, authToken);
+        });
 
         SpotRates spotRates;
         if (response.isPresent()) {
@@ -114,12 +119,12 @@ public class MaerskApiClient implements ApiClient {
         return  null;
     }
 
-    public <T> Optional<T> get(final String url, final GenericType<T> response, String authToken) {
-        return getInternal(url, (request) -> request.get(response), authToken);
+    public <T> Optional<T> get(final String url, final GenericType<T> response) {
+        return getInternal(url, (request) -> request.get(response));
     }
 
     @Timed
-    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function, String authToken)  {
+    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function)  {
         final WebTarget webTarget = prepareWebTarget(path);
         //retry
         int i = 0;
@@ -127,7 +132,7 @@ public class MaerskApiClient implements ApiClient {
             try {
                 final Invocation.Builder preparedRequest = webTarget
                         .request()
-                        .header(AUTHORIZATION, authToken)
+                        .header(AUTHORIZATION, this.authToken)
                         .accept(APPLICATION_JSON);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
@@ -151,5 +156,20 @@ public class MaerskApiClient implements ApiClient {
         this.client.property(ClientProperties.CONNECT_TIMEOUT, this.spotRateConfig.getConnectTimeout());
         this.client.property(ClientProperties.READ_TIMEOUT, this.spotRateConfig.getReadTimeout());
         return this.client.target(url);
+    }
+
+    private String getContainerNameFromIsoCode(String isoCode){
+
+    }
+
+    private List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container> callContainerTypeService(){
+        try {
+            Optional<List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container>> response = get(this.containerTypeUrl, new GenericType<List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container>>() {
+            });
+
+
+        }catch (Exception ex){
+
+        }
     }
 }
