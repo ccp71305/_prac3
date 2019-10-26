@@ -54,6 +54,8 @@ public class UserService {
     private Workflows workflows;
     private OptionsService optionsService;
     private NetworkParticipantService networkParticipantService;
+    private static final String NETWORK_ROLE_TYPE = "new";
+    private static final String LEGACY_ROLE_TYPE = "legacy";
 
     @Inject
     public UserService(UserClient userClient, WorkflowService workflowService,
@@ -127,7 +129,7 @@ public class UserService {
         log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
-        userClient.createUser(token, getInttraUser(userProvisioningRequest));
+        userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
     }
 
     /**
@@ -149,7 +151,7 @@ public class UserService {
                         "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         validateAndGetUser(token, userId);
-        userClient.updateUser(token, getInttraUser(userProvisioningRequest));
+        userClient.updateUser(token, getInttraUser(token, userProvisioningRequest));
     }
 
     /**
@@ -314,7 +316,7 @@ public class UserService {
      * @param userProvisioningRequest
      * @return
      */
-    private User getInttraUser(UserProvisioningRequest userProvisioningRequest) {
+    private User getInttraUser(String token, UserProvisioningRequest userProvisioningRequest) {
         UmsUser umsUser = userProvisioningRequest.getUser();
         // Get primary Company
         // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
@@ -334,10 +336,26 @@ public class UserService {
                 .map(Integer::parseInt).collect(Collectors.toSet());
 
         // Get Roles
-        List<String> roles = getSelectionValuesForRoles(userProvisioningRequest.getSelections());
-        if(roles.isEmpty()) {
+        List<String> rolesFromRequest = getSelectionValuesForRoles(userProvisioningRequest.getSelections());
+        if(rolesFromRequest.isEmpty()) {
             throw new RuntimeException("Roles cannot be empty for User creation.");
         }
+
+        List<UserRole> userRoleList = userClient.getUserRolesForCompany(token, primaryCompanyId.toString());
+        Set<String> networkRoles = userRoleList.stream()
+                .filter(Objects::nonNull)
+                .filter(userRole -> NETWORK_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
+                .filter(userRole -> rolesFromRequest.contains(userRole.getRole()))
+                .map(UserRole::getRole)
+                .collect(Collectors.toSet());
+
+        Set<String> legacyRoles = userRoleList.stream()
+                .filter(Objects::nonNull)
+                .filter(userRole -> LEGACY_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
+                .filter(userRole -> rolesFromRequest.contains(userRole.getRole()))
+                .map(UserRole::getRole)
+                .collect(Collectors.toSet());
+
 
         return User.builder()
                 .firstName(umsUser.getFirstName())
@@ -346,7 +364,8 @@ public class UserService {
                 .loginName(umsUser.getEmail())
                 .companyId(primaryCompanyId)
                 .linkedCompanies(linkedCompanies)
-                .roles(roles.stream().collect(Collectors.toSet()))
+                .roles(networkRoles)
+                .legacyRoles(legacyRoles)
                 .preferredLanguage(umsUser.getPreferredLocale())
                 .idpProvider(IDP_PROVIDER)
                 .build();
