@@ -129,7 +129,8 @@ public class UserService {
         log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
-        userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
+        User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
+        userClient.unlockUser(token, newUser);
     }
 
     /**
