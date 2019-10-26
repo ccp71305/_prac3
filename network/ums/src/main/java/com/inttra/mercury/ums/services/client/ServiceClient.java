@@ -3,6 +3,8 @@ package com.inttra.mercury.ums.services.client;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.client.ClientProperties;
+
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
@@ -32,6 +34,7 @@ public class ServiceClient {
     @Inject
     public ServiceClient(Client client) {
         this.client = client;
+        this.client.property(ClientProperties.READ_TIMEOUT, 5000); // Set the timeout property to 5sec
     }
 
     /**
