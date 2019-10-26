@@ -31,6 +31,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
 
 /**
@@ -79,7 +80,10 @@ public class OptionsService {
                               String locale,
                               String previousSelectionsEncoded) {
 
-        log.debug("getoptions for workflowId: " + workflowId);
+        log.info(String.format("GetOptions using parameters:  workflowId: '%s' ,attributeid: '%s', " +
+                "adminSelectionEncoded: '%s', limit: '%s', offset: '%s', searchText : '%s', " +
+                "locale: '%s', previousSelectionsEncoded: '%s' ", workflowId, attributeId, adminSelectionsEncoded,
+                limit, offSet, searchText, locale, previousSelectionsEncoded));
 
         // check for defaults
         limit = limit == null ? DEFAULT_LIMIT : limit;
@@ -102,7 +106,9 @@ public class OptionsService {
                                    String adminSelectionsEncoded,
                                    boolean useOptionsName,
                                    ValidationRequest validationRequest) {
-        //User adminUser = validateAndGetCurrentUser(token, currentUser);
+        log.info(String.format("ValidateSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
+                "useOptionsName: '%s', validateRequest: '%s',", currentUser, adminSelectionsEncoded, useOptionsName,
+                getJsonString(validationRequest)));
         Workflow workflow = getWorkflowForId(validationRequest.getWorkflowId());
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
 

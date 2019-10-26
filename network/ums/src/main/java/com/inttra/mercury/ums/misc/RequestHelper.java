@@ -114,4 +114,13 @@ public class RequestHelper {
         }
         return Collections.emptyList();
     }
+
+    public static String getJsonString(Object object) {
+        try {
+            return om.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+
+    }
 }

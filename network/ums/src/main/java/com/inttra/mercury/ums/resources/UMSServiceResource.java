@@ -58,6 +58,7 @@ public class UMSServiceResource {
         try {
             return workflowService.getWorkflows();
         } catch (Exception e) {
+            log.error("Error during get workflows", e);
             throw new WebApplicationException(e);
         }
     }

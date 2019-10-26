@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.inttra.mercury.ums.misc.RequestHelper.getFirstPrimaryCompanyFromSelections;
+import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
@@ -74,10 +75,13 @@ public class UserService {
     public Users getAllManagedUsers(String token,
                                     String currentUser,
                                     String adminSelectionsEncoded) {
+        log.info(String.format("GetManagedUsers using paramters: currentUser: '%s', " +
+                "adminSelectionEncoded: '%s',", currentUser, adminSelectionsEncoded));
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
         String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
         List<User> managedUsers = new ArrayList<>();
         if (primaryCompanyId != null) {
+            // if adminselections indicate ALL_ENTITIES, add all the GLV Enabled Companies.
             if (primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
                 for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
                     managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
@@ -120,6 +124,9 @@ public class UserService {
                         boolean useOptionsName,
                         String userId,
                         UserProvisioningRequest userProvisioningRequest) {
+        log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+                "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
+                adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         userClient.createUser(token, getInttraUser(userProvisioningRequest));
     }
 
@@ -138,6 +145,9 @@ public class UserService {
                                   boolean useOptionsName,
                                   String userId,
                                   UserProvisioningRequest userProvisioningRequest) {
+        log.info(String.format("Update userprofile using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+                        "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
+                adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         validateAndGetUser(token, userId);
         userClient.updateUser(token, getInttraUser(userProvisioningRequest));
     }
@@ -157,6 +167,11 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  ProvisioningRequest provisioningRequest) {
+
+        log.info(String.format("Add new UserSelections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+                        "useOptionsName: '%s', userId: '%s', provisioningRequest: '%s',", currentUser,
+                adminSelectionsEncoded, useOptionsName, userId, getJsonString(provisioningRequest)));
+
         User user = validateAndGetUser(token, userId);
         Set<UserCompany> companiesTobeLinked = new HashSet<>();
         List<String> primaryCompanyies = getSelectionValuesForPrimaryCompany(provisioningRequest.getSelections());
@@ -203,6 +218,10 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  DeprovisioningRequest deprovisioningRequest) {
+        log.info(String.format("Delete User Selections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+                        "useOptionsName: '%s', userId: '%s', deprovisioningRequest: '%s',", currentUser,
+                adminSelectionsEncoded, useOptionsName, userId, getJsonString(deprovisioningRequest)));
+
         User user = validateAndGetUser(token, userId);
         List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
 
@@ -235,6 +254,8 @@ public class UserService {
                                             String adminSelections,
                                             String appRefId,
                                             String userId) throws NotFoundException {
+        log.info(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
+                "appRefId: '%s', userId: '%s',", currentUser, adminSelections, appRefId, userId));
         User user = validateAndGetUser(token, userId);
         String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
         UserSelection selection = UserSelection.builder()
