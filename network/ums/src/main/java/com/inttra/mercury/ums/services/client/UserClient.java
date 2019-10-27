@@ -78,7 +78,7 @@ public class UserClient {
     }
 
     public void unlockUser(String token, User user) {
-        serviceClient.post(token, String.format(PATH_UNLOCK_USER, definition.getUri()), user, (Class<Object>) null);
+        serviceClient.post(token, String.format(PATH_UNLOCK_USER, definition.getUri()), user);
     }
 
     /**
@@ -148,7 +148,6 @@ public class UserClient {
      * @param userRoles
      */
     public void addRoles(String token, int userId, Set<UserRole> userRoles) {
-        serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId),
-                userRoles, (Class<Object>) null);
+        serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), userRoles);
     }
 }

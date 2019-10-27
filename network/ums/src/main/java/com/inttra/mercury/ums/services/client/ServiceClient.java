@@ -65,6 +65,10 @@ public class ServiceClient {
         return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
+    public void post(final String token, final String url, final Object payload) {
+        postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON)));
+    }
+
     /**
      * REST API GET
      * @param token
