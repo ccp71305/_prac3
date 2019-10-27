@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
@@ -61,11 +62,12 @@ public class IdpService extends SamlService {
     private MetadataManager metadataManager;
     private static final QName peerEntityRole = SPSSODescriptor.DEFAULT_ELEMENT_NAME; //SP is always peer for IDP
     private static final String REDIRECT_PARAM = "?redirect_url=%s";
+    private SamlMessageDetailDao samlMessageDetailDao;
 
     @Inject
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
-                      MetadataManager metadataManager, TokenService tokenService) throws URISyntaxException {
+                      MetadataManager metadataManager, TokenService tokenService, SamlMessageDetailDao samlMessageDetailDao) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getIdp().getEntityId());
         this.samlConfig = samlConfig;
@@ -89,7 +91,7 @@ public class IdpService extends SamlService {
     }
 
     public void validateSecurityContext(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
-        if(securityContext == null || securityContext.getUserPrincipal() == null) {
+        if (securityContext == null || securityContext.getUserPrincipal() == null) {
             String redirectUrl = Base64.getEncoder().encodeToString(getFullURL(request).getBytes());
             String loginServiceUrl = samlConfig.getLoginServiceUrl() + String.format(REDIRECT_PARAM , redirectUrl);
             try {
@@ -107,7 +109,8 @@ public class IdpService extends SamlService {
         validateSAMLMessage(authnRequest);
         Response samlResponse = generateSolicitSamlResponse(loggedInUser, authnRequest);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
-        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
+        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
+                requestMessageContext.getRelayState());
     }
 
 
@@ -115,7 +118,8 @@ public class IdpService extends SamlService {
         Response samlResponse = generateUnSolicitSamlResponse(loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
-        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, consumerServiceConfig.getServiceUrl());
+        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
+                consumerServiceConfig.getServiceUrl());
     }
 
 
@@ -145,7 +149,7 @@ public class IdpService extends SamlService {
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
 
-        if(assertionConsumerService == null) {
+        if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + consumerServiceConfig.getEntityId());
         }
 
@@ -181,7 +185,7 @@ public class IdpService extends SamlService {
         String recipientEntityId = authnRequest.getIssuer().getValue();
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(recipientEntityId);
 
-        if(assertionConsumerService == null) {
+        if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + recipientEntityId);
         }
 

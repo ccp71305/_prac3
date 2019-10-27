@@ -8,6 +8,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
@@ -16,19 +18,23 @@ import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
 import com.amazonaws.services.dynamodbv2.model.TableDescription;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
+import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.DynamoTTL;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +58,10 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                     // TODO : Add more command below such as index, tables etc.
                     createTableAndWaitUntilActive(client, dynamoDBMapper, TokenWrapper.class, config.getDynamoDbConfig().isSseEnabled());
                     addGsiIfNotExists(TokenWrapper.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+
+                    // Add new Table SamlMessageDetail , also enable TTL
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, SamlMessageDetail.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+                    updateTimeToLiveIfNotExists(SamlMessageDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
                 },
                 config.getDynamoDbConfig()
         );
@@ -72,6 +82,41 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
             return (annotation != null) ? Pair.of(annotation.globalSecondaryIndexName(), fieldName) : null;
         }
         return null;
+    }
+
+    /**
+     * Method to enable the TTL properties for a given DynamoTable
+     * @param entityClass DynamoTable class.
+     * @param mapper DynamoDBMapper
+     * @param dynamoDBMapperConfig DynamoDBMapperConfig
+     * @param client AmazonDynamoDB
+     * @param <T> DynamoTable Class
+     */
+    private <T> void updateTimeToLiveIfNotExists(Class<T> entityClass,
+                                                 DynamoDBMapper mapper,
+                                                 DynamoDBMapperConfig dynamoDBMapperConfig,
+                                                 AmazonDynamoDB client) {
+        final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
+        // Check if table has TTL
+        if (!Arrays.asList(entityClass.getInterfaces()).contains(DynamoTTL.class)) {
+            return;
+        }
+
+        // Check if TTL is already enabled on the table.
+        if (isTTLEnabled(tableName, client)) {
+            log.info(String.format("TTL already enabled on the table : %s", tableName));
+            return;
+        }
+
+        // UpdateTimeToLive Request.
+        UpdateTimeToLiveRequest req = new UpdateTimeToLiveRequest();
+        req.setTableName(tableName);
+        TimeToLiveSpecification ttlSpec = new TimeToLiveSpecification();
+        ttlSpec.setAttributeName(DynamoTTL.TTL_ON_ATTRIBUTE_NAME);
+        ttlSpec.setEnabled(true);
+        req.withTimeToLiveSpecification(ttlSpec);
+        client.updateTimeToLive(req);
+        log.info(String.format("TTL enabled on the table : %s", tableName));
     }
 
     private <T> void addGsiIfNotExists(Class<T> entityClass, DynamoDBMapper mapper,
@@ -187,5 +232,12 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
             return describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsiName.equals(index.getIndexName())).findFirst();
         }
         return Optional.empty();
+    }
+
+    private static boolean isTTLEnabled(String tableName, AmazonDynamoDB client) {
+        DescribeTimeToLiveRequest request = new DescribeTimeToLiveRequest();
+        request.setTableName(tableName);
+        DescribeTimeToLiveResult result = client.describeTimeToLive(request);
+        return result.getTimeToLiveDescription().getTimeToLiveStatus().equalsIgnoreCase("ENABLED");
     }
 }

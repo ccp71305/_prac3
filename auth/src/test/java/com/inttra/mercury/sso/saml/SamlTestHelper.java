@@ -25,9 +25,13 @@ import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
 import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator;
 import org.bouncycastle.util.io.pem.PemObject;
 import org.joda.time.DateTime;
+import org.junit.Assert;
+import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.LogoutRequest;
 import org.opensaml.saml2.core.NameID;
 import org.opensaml.saml2.core.NameIDType;
+import org.opensaml.saml2.core.Response;
+import org.opensaml.saml2.core.Subject;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.xml.Configuration;
@@ -47,11 +51,11 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.math.BigInteger;
-import java.nio.charset.Charset;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
@@ -67,17 +71,23 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Scanner;
 import java.util.UUID;
 
 public class SamlTestHelper {
 
     public static final String PASS_PHRASE = "testKeyStorePhase";
     public static final String TEST_SERVICE_NAME = "testServiceName";
-    public static final String TEST_SP_ENTITTY_ID = "testspEntityId";
     public static final String TEST_IDP_KSPASSWORD = "IDPKeyStorePassword";
     public static final String TEST_SP_KSPASSWORD = "SPKeyStorePassword";
     public static final String TEST_BASE_URL = "https://localhost:8080/auth";
+    public static final String INTTRA_IDP_METADATA_FILE = "Inttra.Idp.Metadata.xml";
+    public static final String E2OPEN_IDP_METADATA_FILE = "E2open.Idp.Metadata.xml";
+    public static final String INTTRA_SP_METADATA_FILE = "Inttra.Sp.Metadata.xml";
+    public static final String E2OPEN_SP_METADATA_FILE = "E2open.Sp.Metadata.xml";
+    public static final String E2OPEN_IDP_ENTITY_ID = "staging-idp.staging.e2open.com";
+    public static final String INTTRA_IDP_ENTITY_ID = "https://api-alpha.inttra.com/saml/idp";
+    public static final String INTTRA_SP_ENTITY_ID = "https://api-alpha.inttra.com/saml/sp";
+    public static final String E2OPEN_SP_ENTITY_ID = "https://logisticssolution.staging.e2open.com";
 
     public static SamlConfig getSamlConfig() throws Exception {
         return SamlConfig.builder()
@@ -90,7 +100,7 @@ public class SamlTestHelper {
 
     public static ConsumerServiceConfig getConsumerServiceConfig() {
         return ConsumerServiceConfig.builder()
-                .entityId(TEST_SP_ENTITTY_ID)
+                .entityId(E2OPEN_SP_ENTITY_ID)
                 .serviceName(TEST_SERVICE_NAME)
                 .serviceUrl("http://testserviceurl.com")
                 .build();
@@ -103,7 +113,7 @@ public class SamlTestHelper {
                 .certificate(getEncodedCertificate(keyPair))
                 .clockSkew(300)
                 .expiresAfter(300)
-                .entityId("idpEntityId")
+                .entityId(INTTRA_IDP_ENTITY_ID)
                 .baseUrl(TEST_BASE_URL)
                 .keyStorePassword(TEST_SP_KSPASSWORD)
                 .build();
@@ -116,7 +126,7 @@ public class SamlTestHelper {
                 .certificate(getEncodedCertificate(keyPair))
                 .clockSkew(300)
                 .expiresAfter(300)
-                .entityId(TEST_SP_ENTITTY_ID)
+                .entityId(INTTRA_SP_ENTITY_ID)
                 .baseUrl(TEST_BASE_URL)
                 .keyStorePassword(TEST_IDP_KSPASSWORD)
                 .build();
@@ -176,24 +186,16 @@ public class SamlTestHelper {
                 .generateCertificate(new ByteArrayInputStream(new DERSequence(v).getEncoded(ASN1Encoding.DER)));
     }
 
-    public static EntityDescriptor getIdpMetadata() throws IOException, XMLParserException, MetadataProviderException {
+    public static EntityDescriptor getIdpMetadata(String fileName) throws IOException, XMLParserException, MetadataProviderException {
         StaticBasicParserPool parserPool =  new StaticBasicParserPool();
         parserPool.initialize();
-        return new ResourceMetadataProvider("sso/saml/idp/idpMetadata.xml", parserPool).getEntityDescriptor();
+        return new ResourceMetadataProvider("sso/saml/idp/" + fileName, parserPool).getEntityDescriptor();
     }
 
-    public static EntityDescriptor getSpMetadata() throws IOException, XMLParserException, MetadataProviderException {
+    public static EntityDescriptor getSpMetadata(String fileName) throws IOException, XMLParserException, MetadataProviderException {
         StaticBasicParserPool parserPool =  new StaticBasicParserPool();
         parserPool.initialize();
-        return new ResourceMetadataProvider("sso/saml/idp/spMetadata.xml", parserPool).getEntityDescriptor();
-    }
-
-    public static final String getResourceAsString(String resource) throws IOException {
-        Charset charset =  Charset.forName("UTF-8");
-        try (InputStream inputStream = SamlTestHelper.class.getClassLoader().getResourceAsStream(resource);
-             Scanner scanner = new Scanner(inputStream, charset.name()).useDelimiter("\\A")) {
-            return scanner.hasNext() ? scanner.next() : "";
-        }
+        return new ResourceMetadataProvider("sso/saml/sp/" + fileName, parserPool).getEntityDescriptor();
     }
 
     public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
@@ -229,7 +231,7 @@ public class SamlTestHelper {
 
     public static LogoutRequest getTestLogoutRequest() {
         LogoutRequest logoutRequest = SAMLMessageBuilder.buildSAMLObject(LogoutRequest.class, LogoutRequest.DEFAULT_ELEMENT_NAME);
-        logoutRequest.setIssuer(SAMLMessageBuilder.buildIssuer(TEST_SP_ENTITTY_ID));
+        logoutRequest.setIssuer(SAMLMessageBuilder.buildIssuer(E2OPEN_SP_ENTITY_ID));
         logoutRequest.setID(UUID.randomUUID().toString());
         logoutRequest.setIssueInstant(DateTime.now());
         logoutRequest.setDestination("testDestination");
@@ -240,8 +242,48 @@ public class SamlTestHelper {
         return logoutRequest;
     }
 
+    public static Response getTestResponseMessage() {
+        Response response = SAMLMessageBuilder.buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
+        response.setIssuer(SAMLMessageBuilder.buildIssuer(E2OPEN_SP_ENTITY_ID));
+        response.setID(UUID.randomUUID().toString());
+        response.setIssueInstant(DateTime.now());
+        response.setDestination("testDestination");
+
+        response.setStatus(SAMLMessageBuilder.buildStatus("Success"));
+
+        Subject subject = SAMLMessageBuilder.buildSAMLObject(Subject.class, Subject.DEFAULT_ELEMENT_NAME);
+        NameID nameID = SAMLMessageBuilder.buildSAMLObject(NameID.class, NameID.DEFAULT_ELEMENT_NAME);
+        nameID.setValue("testuser@inttra.com");
+        nameID.setFormat(NameIDType.UNSPECIFIED);
+        subject.setNameID(nameID);
+        Assertion assertion = SAMLMessageBuilder.buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
+        assertion.setSubject(subject);
+        assertion.setIssuer(SAMLMessageBuilder.buildIssuer(E2OPEN_SP_ENTITY_ID));
+        assertion.setID(UUID.randomUUID().toString());
+        assertion.setIssueInstant(DateTime.now());
+        response.getAssertions().add(assertion);
+        return response;
+    }
+
     public static Cookie getAuthCookie() {
         return new Cookie("TOKEN", UUID.randomUUID().toString());
+    }
+
+    public static void validateSamlRedirect(String url) throws MalformedURLException {
+        URL urlObj = new URL(url);
+        Map<String, String> samlMap = new HashMap<>();
+        for (String query : urlObj.getQuery().split("&")) {
+            String[] samlParam = query.split("=");
+            samlMap.put(samlParam[0], samlParam[1]);
+        }
+        if (samlMap.containsKey("SAMLRequest")) {
+            Assert.assertNotNull(samlMap.getOrDefault("SAMLRequest", null));
+        } else {
+            Assert.assertNotNull(samlMap.getOrDefault("SAMLResponse", null));
+        }
+        Assert.assertNotNull(samlMap.getOrDefault("Signature", null));
+        Assert.assertNotNull(samlMap.getOrDefault("SigAlg", null));
+        Assert.assertNotNull(samlMap.getOrDefault("RelayState", null));
     }
 
 }

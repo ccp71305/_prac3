@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.saml.services.idp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
@@ -38,13 +39,22 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_SP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_SP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_IDP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_IDP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_ENTITY_ID;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_METADATA_FILE;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.getIdpMetadata;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.getSpMetadata;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -64,6 +74,7 @@ public class IdpServiceTest {
     private TokenService mockTokenService = mock(TokenService.class);
     private StaticBasicParserPool parserPool;
     private static final String baseResourseFilePath = "sso/saml/idp";
+    private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
 
 
     @Before
@@ -74,9 +85,11 @@ public class IdpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService);
-        Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
-        Mockito.when(mockMetadataManager.getEntityDescriptor(SamlTestHelper.TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao);
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(INTTRA_IDP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(E2OPEN_IDP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_SP_ENTITY_ID))).thenReturn(getSpMetadata(INTTRA_SP_METADATA_FILE));
+        when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_SP_ENTITY_ID))).thenReturn(getSpMetadata(E2OPEN_SP_METADATA_FILE));
     }
 
     @Test
@@ -89,14 +102,11 @@ public class IdpServiceTest {
     public void doSSOWithServiceName() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
-
         ServletOutputStream testServletStream = new TestServletOutputStream();
         when(response.getOutputStream()).thenReturn(testServletStream);
-
         InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
         idpService.doSSOWithServiceName(response, loggedInUser, SamlTestHelper.TEST_SERVICE_NAME);
-        validaSamlMessage(testServletStream.toString());
-
+        validateSamlMessage(testServletStream.toString());
     }
 
     @Test
@@ -124,28 +134,13 @@ public class IdpServiceTest {
         }).when(mockMessageDecoder).decode(any(SAMLMessageContext.class));
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
         when(response.getOutputStream()).thenReturn(testServletStream);
-
         idpService.doSingleLogout(request, response);
     }
 
-    private void validateSamlRedirect(String url) throws MalformedURLException {
-        URL urlObj = new URL(url);
-        Map<String, String> samlMap = new HashMap<>();
-        for (String query : urlObj.getQuery().split("&")) {
-            String[] samlParam = query.split("=");
-            samlMap.put(samlParam[0], samlParam[1]);
-        }
-        Assert.assertNotNull(samlMap.getOrDefault("SAMLResponse", null));
-        Assert.assertNotNull(samlMap.getOrDefault("Signature", null));
-        Assert.assertNotNull(samlMap.getOrDefault("SigAlg", null));
-        Assert.assertNotNull(samlMap.getOrDefault("RelayState", null));
-    }
-
-    private void validaSamlMessage(String samlHtmlMessage) {
+    private void validateSamlMessage(String samlHtmlMessage) {
         Assert.assertNotNull(samlHtmlMessage);
         Document htmlDoc = Jsoup.parse(samlHtmlMessage);
         Assert.assertNotNull(htmlDoc);
-
         FormElement formElement = htmlDoc.body().children().forms().get(0);
         Assert.assertNotNull(formElement);
         Map<String, String> elementNameValueMap = new HashMap<>();
@@ -154,17 +149,14 @@ public class IdpServiceTest {
         inputNodeList.stream().forEach(node ->{
             elementNameValueMap.put(getAttributeValue("Name", node.attributes()), getAttributeValue("value", node.attributes()));
         });
-
         Assert.assertNotNull(elementNameValueMap.getOrDefault("SAMLResponse", null));
         Assert.assertNotNull(elementNameValueMap.getOrDefault("Signature", null));
         Assert.assertNotNull(elementNameValueMap.getOrDefault("SigAlg", null));
         Assert.assertNotNull(elementNameValueMap.getOrDefault("KeyInfo", null));
-
     }
 
-
     private String getAttributeValue(String attributeName, Attributes attributes) {
-        if(attributes != null) {
+        if (attributes != null) {
             return attributes.asList().stream().filter(att -> attributeName.equalsIgnoreCase(att.getKey())).map(Attribute::getValue).findFirst().orElse(null);
         }
         return null;
