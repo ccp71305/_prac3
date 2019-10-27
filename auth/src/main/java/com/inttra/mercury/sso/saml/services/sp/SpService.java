@@ -60,22 +60,27 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.sig
 
 @Slf4j
 public class SpService extends SamlService {
+
+    public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
+    public static final String KEY_RELAY_STATE = "RELAY_STATE";
+
+    private static final String SAML_GRANT_TYPE = "SAML_AUTHENTICATION";
+    private static final String COOKIE_NAME_TOKEN = "TOKEN";
+    private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
+    private static final String COOKIE_DOMAIN = ".inttra.com";
+    private static final String COOKIE_PATH = "/";
+    private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
+    private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
+
     private SamlConfig samlConfig;
     private KeyManager keyManager;
     private MetadataManager metadataManager;
     private SamlMessageDetailDao samlMessageDetailDao;
-    private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
-    public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
-    public static final String KEY_RELAY_STATE = "RELAY_STATE";
-    private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
     private Map<String, String> referrerEntityMap;
     private UserService userService;
     private TokenService tokenService;
-    private static final String SAML_GRANT_TYPE = "SAML_AUTHENTICATION";
-    private static final String COOKIE_NAME_TOKEN = "TOKEN";
-    private static final int COOKIER_EXPIRY = 6 * 60 * 60; // 6 hrs
-    private static final String COOKIE_DOMAIN = ".inttra.com";
-    private static final String COOKIE_PATH = "/";
+    private Base64.Decoder base64Decoder;
+
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
@@ -92,6 +97,7 @@ public class SpService extends SamlService {
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
         this.userService = userService;
         this.tokenService = tokenService;
+        this.base64Decoder = Base64.getDecoder();
     }
 
     /**
@@ -113,8 +119,8 @@ public class SpService extends SamlService {
     public void sendAuthNRequest(@Context HttpServletResponse response,
                                  String referrerUrlBase64Encoded,
                                  String destinationUrlBase64Encoded) throws Exception {
-        String referrerUrl = new String(Base64.getDecoder().decode(referrerUrlBase64Encoded));
-        String destinationUrl = new String(Base64.getDecoder().decode(destinationUrlBase64Encoded));
+        String referrerUrl = new String(base64Decoder.decode(referrerUrlBase64Encoded));
+        String destinationUrl = new String(base64Decoder.decode(destinationUrlBase64Encoded));
         String referrerEntityId =  getEntityIDFromReferrer(referrerUrl);
         if (!StringUtils.isNotEmpty(referrerEntityId)) {
             throw new RuntimeException("No mapping found for given refferrer url : " + referrerUrl);
@@ -150,7 +156,7 @@ public class SpService extends SamlService {
             throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
         }
         Token userToken = getToken(samlUser);
-        httpResponse.addCookie(getCookie(userToken.getAccessToken()));
+        httpResponse.addCookie(CreateCookie(userToken.getAccessToken()));
         httpResponse.sendRedirect(messageContext.getRelayState());
     }
 
@@ -163,11 +169,11 @@ public class SpService extends SamlService {
         }
     }
 
-    private Cookie getCookie(String authToken) {
+    private Cookie CreateCookie(String authToken) {
         Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, authToken);
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIER_EXPIRY);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
         return cookie;
     }
 

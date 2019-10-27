@@ -106,7 +106,7 @@ public class IdpServiceTest {
         when(response.getOutputStream()).thenReturn(testServletStream);
         InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
         idpService.doSSOWithServiceName(response, loggedInUser, SamlTestHelper.TEST_SERVICE_NAME);
-        validaSamlMessage(testServletStream.toString());
+        validateSamlMessage(testServletStream.toString());
     }
 
     @Test
@@ -137,7 +137,7 @@ public class IdpServiceTest {
         idpService.doSingleLogout(request, response);
     }
 
-    private void validaSamlMessage(String samlHtmlMessage) {
+    private void validateSamlMessage(String samlHtmlMessage) {
         Assert.assertNotNull(samlHtmlMessage);
         Document htmlDoc = Jsoup.parse(samlHtmlMessage);
         Assert.assertNotNull(htmlDoc);

@@ -255,7 +255,7 @@ public class UserService {
      */
     public User getSamlUserByEmail(String emailAddress) {
         User user = userDao.getUserbyLogin(emailAddress);
-        if(user != null) {
+        if (user != null) {
             return prepareUser(user);
         }
         return null;

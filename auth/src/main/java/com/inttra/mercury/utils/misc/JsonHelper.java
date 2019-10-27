@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class JsonHelper {
 
-    private static final ObjectMapper om = new ObjectMapper();
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Converts the given object to Json String
@@ -14,7 +14,7 @@ public class JsonHelper {
      */
     public static final String toJson(Object object) {
         try {
-            return om.writeValueAsString(object);
+            return objectMapper.writeValueAsString(object);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }

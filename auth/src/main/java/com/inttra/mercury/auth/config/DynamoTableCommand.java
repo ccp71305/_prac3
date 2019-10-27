@@ -104,7 +104,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
 
         // Check if TTL is already enabled on the table.
         if (isTTLEnabled(tableName, client)) {
-            log.info(String.format("TTL already enabled on the table : %s",tableName));
+            log.info(String.format("TTL already enabled on the table : %s", tableName));
             return;
         }
 
@@ -116,7 +116,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
         ttlSpec.setEnabled(true);
         req.withTimeToLiveSpecification(ttlSpec);
         client.updateTimeToLive(req);
-        log.info(String.format("TTL enabled on the table : %s",tableName));
+        log.info(String.format("TTL enabled on the table : %s", tableName));
     }
 
     private <T> void addGsiIfNotExists(Class<T> entityClass, DynamoDBMapper mapper,

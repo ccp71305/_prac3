@@ -116,7 +116,7 @@ public class SpServiceResource {
     }
 
     /**
-     * Single LogOut
+     * Single LogOut using POST bindings
      * @param request HttpServletRequest
      * @param response HttpServletResponse
      */
@@ -132,7 +132,7 @@ public class SpServiceResource {
     }
 
     /**
-     * Single LogOut
+     * Single LogOut using REDIRECT bindings
      * @param request HttpServletRequest
      * @param response HttpServletResponse
      */
