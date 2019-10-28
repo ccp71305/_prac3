@@ -12,7 +12,7 @@ public enum TargetType {
     BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID),
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
-    BOOKERS_LOCATION("Bookers Location", ValueType.UNLOC, ValueType.COUNTRY_CODE),;
+    BOOKERS_LOCATION("Bookers Location", ValueType.UNLOC, ValueType.COUNTRY_CODE);
 
     @Getter
     private String description;
