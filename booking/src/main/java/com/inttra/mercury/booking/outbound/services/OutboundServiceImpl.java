@@ -308,7 +308,7 @@ public class OutboundServiceImpl implements OutboundService {
         MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
         Event event = eventLogger.logStartRunEvent(metadata, "-outbound-PartnerIntegration");
 
-        Booking booking = getBookingWithAllVersions(bookingId);
+        Booking booking = getBooking(bookingId);
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
         Map<String, String> tokenAccumalator = calcTokens(booking);
 
@@ -322,14 +322,8 @@ public class OutboundServiceImpl implements OutboundService {
         return true;
     }
 
-    private Booking getBookingWithAllVersions(String bookingId) {
+    private Booking getBooking(String bookingId) {
         List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
-        if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
-            String inttraReferenceNum = bookingDetailList.get(0).getInttraReferenceNumber();
-            if(inttraReferenceNum != null)
-                bookingDetailList = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNum);
-        }
-
         if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
             return new Booking(bookingDetailList);
         } else {
