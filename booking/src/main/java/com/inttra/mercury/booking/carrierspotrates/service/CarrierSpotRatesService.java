@@ -60,12 +60,7 @@ public class CarrierSpotRatesService {
                                                          String destinationUnloc) {
 
         // check if processing is enabled and required params are available
-        if (spotRatesConfig.isSpotRatesEnabled()
-                && inttraCompanyId != null
-                && spotRatesConfig.getCarrierCompanyIds().size() > 0
-                && spotRatesConfig.getCarrierCompanyIds().contains(inttraCompanyId)
-                && spotRatePreference.spotRateBookingAllowedForBooker(inttraCompanyId , String.valueOf(actor.getCompanyId()))) {
-
+        if (isSpotRate(inttraCompanyId, String.valueOf(actor.getCompanyId()))) {
             if (StringUtils.isBlank(carrierScac)) {
                 Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
                 if (networkParticipant.isPresent()) {
@@ -144,5 +139,18 @@ public class CarrierSpotRatesService {
             log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
         }
         return null;
+    }
+
+    private boolean isSpotRate(String carrierId, String bookerId) {
+        try {
+            return spotRatesConfig.isSpotRatesEnabled()
+                    && carrierId != null
+                    && spotRatesConfig.getCarrierCompanyIds().size() > 0
+                    && spotRatesConfig.getCarrierCompanyIds().contains(carrierId)
+                    && spotRatePreference.isSpotRateBookingAllowed(carrierId, bookerId);
+        } catch (Exception ex) {
+            log.error("Error in check whether is enabled or not for Carrier Id :" + carrierId + "\n Booker Id :" + bookerId, ex);
+            return false;
+        }
     }
 }
