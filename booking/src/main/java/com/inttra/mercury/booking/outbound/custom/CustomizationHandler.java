@@ -51,6 +51,7 @@ public class CustomizationHandler {
     		applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, metaData);
     	}
     	applyGlobalId(subscriptTargetInttraCompanyId, contract, booking);
+        applySubmitterIdFileToken(booking, metaData);
     }
     
 
@@ -116,6 +117,10 @@ public class CustomizationHandler {
                 }
             }
         }
+    }
+
+    private void applySubmitterIdFileToken(Booking booking, MetaData metaData){
+        metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
     }
     
 }
