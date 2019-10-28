@@ -19,6 +19,8 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Arrays;
+import java.util.List;
 
 @Singleton
 @PreMatching
@@ -32,6 +34,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     public static final String AUTHORIZATION_CODE = "authorization_code";
 
     private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
+    private static final List<String> exemptedUrlList = getExemptedPathList();
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
@@ -131,16 +134,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         if (path != null && !path.isEmpty()) {
-            if ("/auth".equals(path)
-                || "/auth/validate".equals(path)
-                || "/auth/token".equals(path)
-                || "/auth/users/activate".equals(path)
-                || "/auth/users/password/reset".equals(path)
-                || "/auth/users/password/change".equals(path)
-                || "/auth/users/password/validate".equals(path)
-                || "/network/ui-configuration/chatbot-config".equals(path)
-                || "/auth/saml/idp/metadata".equals(path)
-                || "/auth/saml/sp/metadata".equals(path)) {
+            if (exemptedUrlList.contains(path.toLowerCase())) {
                 return true;
             }
 
@@ -190,6 +184,31 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 return SecurityContext.BASIC_AUTH;
             }
         };
+    }
+
+    /**
+     * Get exempted path list.
+     * Note: All the urls should be in lower case.
+     * @return
+     */
+    private static List<String> getExemptedPathList() {
+        return Arrays.asList(
+                "/auth",
+                "/auth/validate",
+                "/auth/token",
+                "/auth/users/activate",
+                "/auth/users/password/reset",
+                "/auth/users/password/change",
+                "/auth/users/password/validate",
+                "/network/ui-configuration/chatbot-config",
+                "/auth/saml/idp/metadata",
+                "/auth/saml/sp/metadata",
+                "/auth/saml/sp/sendauthnrequest",
+                "/auth/saml/sp/post/processresponse",
+                "/auth/saml/sp/redirect/processresponse",
+                "/auth/saml/sp/post/singlelogout",
+                "/auth/saml/sp/redirect/singlelogout"
+        );
     }
 
 }
