@@ -47,7 +47,7 @@ import static com.inttra.mercury.ums.misc.Utils.tryIntParse;
 @Slf4j
 public class UserService {
 
-    private final String IDP_PROVIDER = "E2OPEN";
+    private final String IDP_PROVIDER_E2OPEN = "E2OPEN";
     private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
     private final String ALL_ENTITIES = "ALL_ENTITIES";
     private UserClient userClient;
@@ -98,10 +98,16 @@ public class UserService {
         adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
 
         Stream<User> resultUsersStream = managedUsers.stream();
+
+        // filter out user created only by UMS
+        resultUsersStream = resultUsersStream.filter(Objects::nonNull).filter(this::createdByUMS);
+
+        // filter out adminselections.
         if (!adminselectionCompanyIds.isEmpty()) {
-            resultUsersStream.filter(Objects::nonNull)
-                    .filter(user -> adminselectionCompanyIds.contains(user.getCompanyId().toString()));
+            resultUsersStream = resultUsersStream.filter(Objects::nonNull)
+                                .filter(user -> adminselectionCompanyIds.contains(user.getCompanyId().toString()));
         }
+
         return Users.builder()
                 .users(resultUsersStream
                         .filter(Objects::nonNull)
@@ -260,6 +266,10 @@ public class UserService {
         log.info(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
                 "appRefId: '%s', userId: '%s',", currentUser, adminSelections, appRefId, userId));
         User user = validateAndGetUser(token, userId);
+        // check if the user was created by UMS
+        if (!createdByUMS(user)) {
+            throw new NotFoundException("User was not created by UMS");
+        }
         String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
         UserSelection selection = UserSelection.builder()
                 .appRefId(appRefId)
@@ -277,8 +287,13 @@ public class UserService {
      * @return
      */
     private boolean isAdminUser(User user) {
-        Set<String> userRoles = user.getRoles();
-        userRoles.addAll(user.getLegacyRoles());
+        Set<String> userRoles = new HashSet<>();
+        if(user.getRoles() != null) {
+            userRoles.addAll(user.getRoles());
+        }
+        if(user.getLegacyRoles() != null) {
+            userRoles.addAll(user.getLegacyRoles());
+        }
         return userRoles.stream().anyMatch(role -> ADMIN_ROLE_LIST.contains(role));
     }
 
@@ -310,6 +325,10 @@ public class UserService {
             throw new NotFoundException("given user not found, userId: " + userId);
         }
         return user;
+    }
+
+    private boolean createdByUMS(User user) {
+        return IDP_PROVIDER_E2OPEN.equalsIgnoreCase(user.getIdpProvider());
     }
 
     /**
@@ -368,7 +387,7 @@ public class UserService {
                 .roles(networkRoles)
                 .legacyRoles(legacyRoles)
                 .preferredLanguage(umsUser.getPreferredLocale())
-                .idpProvider(IDP_PROVIDER)
+                .idpProvider(IDP_PROVIDER_E2OPEN)
                 .build();
     }
 
