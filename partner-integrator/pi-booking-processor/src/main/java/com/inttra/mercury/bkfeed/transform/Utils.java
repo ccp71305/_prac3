@@ -522,9 +522,9 @@ public class Utils {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    public static BookingDetail getBookingDetail(Contract messageContract, EnrichedAttributes enrichedAttributes, boolean isNonInttraBooking) {
+    public static BookingDetail getBookingDetail(String bookingId,  Contract messageContract, EnrichedAttributes enrichedAttributes, boolean isNonInttraBooking) {
 
-        BookingDetail bookingDetail = new BookingDetail(getNewBookingId(), messageContract.getInttraReference(), messageContract, calcExpiresOn());
+        BookingDetail bookingDetail = new BookingDetail(bookingId, messageContract.getInttraReference(), messageContract, calcExpiresOn());
         bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
         bookingDetail.setSplitCopy(messageContract.isSplit());
         bookingDetail.setAudit(null); // Todo: Needs Work
@@ -598,13 +598,6 @@ public class Utils {
             return splServices;
         }
         return null;
-    }
-
-    public static boolean isNonInttraBooking(List<BookingDetail> previousBookingDetailList) {
-        if (previousBookingDetailList != null) {
-            return !previousBookingDetailList.stream().filter(Objects::nonNull).anyMatch(contract -> BookingState.REQUEST.equals(contract.getState()));
-        }
-        return true;
     }
 
     public static String marshalAnnotatedObject(Object annotatedObject) throws EException {
