@@ -150,7 +150,7 @@ public class UMSServiceResource {
     @POST
     @Path("/users/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void createUserOrUpdateUserProfile(@Context HttpServletRequest request,
+    public Response createUserOrUpdateUserProfile(@Context HttpServletRequest request,
                                               @QueryParam("useOptionName") Boolean useOptionName,
                                               @QueryParam("adminSelections") String adminSelections,
                                               @QueryParam("appRefId") String appRefId,
@@ -166,6 +166,7 @@ public class UMSServiceResource {
                 userService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, useOptName, userId, userProvisioningRequest);
             }
+            return Response.ok().build();
         } catch (Exception ex) {
             log.error("Error during user upsert.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -179,14 +180,16 @@ public class UMSServiceResource {
     @Path("/users/{userId}/selections")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void addSelectionsToUser(@Context HttpServletRequest request,
+    public Response addSelectionsToUser(@Context HttpServletRequest request,
                                     @QueryParam("useOptionName") Boolean useOptionName,
                                     @QueryParam("adminSelections") String adminSelections,
                                     @PathParam("userId") String userId,
                                     ProvisioningRequest provisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
+            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request),
+                    adminSelections, userId, useOptName, provisioningRequest);
+            return Response.ok().build();
         } catch (Exception ex) {
             log.error("Error while adding selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -200,7 +203,7 @@ public class UMSServiceResource {
     @Path("/users/{userId}/selections")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public DeprovisioningResponse deleteSelections(@Context HttpServletRequest request,
+    public Response deleteSelections(@Context HttpServletRequest request,
                                                    @QueryParam("useOptionName") Boolean useOptionName,
                                                    @QueryParam("adminSelections") String adminSelections,
                                                    @PathParam("userId") String userId,
@@ -208,7 +211,7 @@ public class UMSServiceResource {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
-            return DeprovisioningResponse.builder().userDeprovisioned(false).build();
+            return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(false).build()).build();
         } catch (Exception ex) {
             log.error("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
