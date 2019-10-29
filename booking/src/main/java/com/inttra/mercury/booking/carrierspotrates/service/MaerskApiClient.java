@@ -184,7 +184,7 @@ public class MaerskApiClient implements ApiClient {
         if (container.isPresent()) {
             return container.get().getName();
         } else {
-            throw new IllegalArgumentException("Iso code :" + isoCode + " Not supported by MAERSK Spot Rates");
+            throw new IllegalArgumentException("Container with Iso code :" + isoCode + " is not supported by MAERSK Spot Rates");
         }
 
     }
