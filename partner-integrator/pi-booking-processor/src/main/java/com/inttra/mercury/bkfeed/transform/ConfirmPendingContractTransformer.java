@@ -268,7 +268,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     private void setReferences(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
         if(references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
-                if(piReference != null  && piReference.getType() != null) {
+                if(piReference != null  && piReference.getType() != null &&
+                !PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(piReference.getType())) {
                     ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
                     if(referenceType != null) {
                         BCReference reference = BCReference.builder()
