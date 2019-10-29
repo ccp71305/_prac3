@@ -121,7 +121,11 @@ public abstract class SamlService extends CredentialService {
      */
     public String getMetadataForEntityIdAsString(String entityIdBase64Encoded) throws MetadataProviderException, MarshallingException {
         String entityId = new String(Base64.getDecoder().decode(entityIdBase64Encoded));
-        return marshallToString(metadataManager.getEntityDescriptor(entityId));
+        EntityDescriptor entityDescriptor = metadataManager.getEntityDescriptor(entityId);
+        if(entityDescriptor == null) {
+            throw new MetadataProviderException("Metadata not found for entityId: " + entityId);
+        }
+        return marshallToString(entityDescriptor);
     }
 
 

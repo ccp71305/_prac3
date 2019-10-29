@@ -15,6 +15,7 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
 
     private String resourcePath;
     private EntityDescriptor entityDescriptor;
+    private final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
 
     public ResourceMetadataProvider(String resourcePath, ParserPool parserPool) {
         this.resourcePath = resourcePath;
@@ -40,9 +41,8 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
     @Override
     protected XMLObject doGetMetadata() {
         try (InputStream inputStream = ResourceMetadataProvider.class.getClassLoader().getResourceAsStream(resourcePath)) {
-            String content = IOUtils.toString(inputStream, Charset.forName("UTF-8"));
-            log.debug(content);
-            this.entityDescriptor = (EntityDescriptor) super.unmarshallMetadata(IOUtils.toInputStream(content, Charset.forName("UTF-8")));
+            String content = IOUtils.toString(inputStream, CHARSET_UTF8);
+            this.entityDescriptor = (EntityDescriptor) super.unmarshallMetadata(IOUtils.toInputStream(content, CHARSET_UTF8));
             return this.entityDescriptor;
         } catch (Exception ex) {
             throw new RuntimeException(ex);
