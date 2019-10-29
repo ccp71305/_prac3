@@ -13,6 +13,8 @@ import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserAttributeSelection;
 import com.inttra.mercury.ums.model.validation.ValidationRequest;
 import com.inttra.mercury.ums.model.validation.ValidationRequestAttributeSelection;
+import com.inttra.mercury.ums.model.validation.ValidationResponse;
+import com.inttra.mercury.ums.model.validation.ValidationResponseAttributeSelection;
 import com.inttra.mercury.ums.model.workflows.Workflow;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.client.UserClient;
@@ -21,7 +23,7 @@ import com.inttra.mercury.ums.services.options.OptionsBuilderFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
 
 /**
@@ -77,7 +80,10 @@ public class OptionsService {
                               String locale,
                               String previousSelectionsEncoded) {
 
-        log.debug("getoptions for workflowId: " + workflowId);
+        log.info(String.format("GetOptions using parameters:  workflowId: '%s' ,attributeid: '%s', " +
+                "adminSelectionEncoded: '%s', limit: '%s', offset: '%s', searchText : '%s', " +
+                "locale: '%s', previousSelectionsEncoded: '%s' ", workflowId, attributeId, adminSelectionsEncoded,
+                limit, offSet, searchText, locale, previousSelectionsEncoded));
 
         // check for defaults
         limit = limit == null ? DEFAULT_LIMIT : limit;
@@ -95,24 +101,40 @@ public class OptionsService {
      * @param useOptionsName
      * @param validationRequest
      */
-    public void validateSelections(String token,
+    public ValidationResponse validateSelections(String token,
                                    String currentUser,
                                    String adminSelectionsEncoded,
                                    boolean useOptionsName,
                                    ValidationRequest validationRequest) {
-        User adminUser = validateAndGetCurrentUser(token, currentUser);
-        Workflow workflow = getWorkflowForId(validationRequest.getSelection().getWorkflowId());
+        log.info(String.format("ValidateSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
+                "useOptionsName: '%s', validateRequest: '%s',", currentUser, adminSelectionsEncoded, useOptionsName,
+                getJsonString(validationRequest)));
+        Workflow workflow = getWorkflowForId(validationRequest.getWorkflowId());
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
 
         // AttributeId - PrimaryCompany
-        validateOptions(token, AttributeIdValues.PrimaryCompany, adminSelections, null, useOptionsName, validationRequest);
+        ValidationResponseAttributeSelection primaryAttributeSelection = ValidationResponseAttributeSelection.builder()
+                .attributeId(AttributeIdValues.PrimaryCompany.getIdValue())
+                .options(validateOptions(token, AttributeIdValues.PrimaryCompany, adminSelections, null, useOptionsName, validationRequest))
+                .build();
 
         // AttributeId - SecondaryCompany
         Selections previousSelections = getSelectionsForAttributeId(validationRequest, AttributeIdValues.PrimaryCompany);
-        validateOptions(token, AttributeIdValues.SecondaryCompany, adminSelections, previousSelections, useOptionsName, validationRequest);
+        ValidationResponseAttributeSelection secondaryAttributeSelection = ValidationResponseAttributeSelection.builder()
+                .attributeId(AttributeIdValues.SecondaryCompany.getIdValue())
+                .options(validateOptions(token, AttributeIdValues.SecondaryCompany, adminSelections, previousSelections, useOptionsName, validationRequest))
+                .build();
 
         // AttributeId - Roles
-        validateOptions(token, AttributeIdValues.Role, adminSelections, previousSelections, useOptionsName, validationRequest);
+        ValidationResponseAttributeSelection rolesAttributeSelection = ValidationResponseAttributeSelection.builder()
+                .attributeId(AttributeIdValues.Role.getIdValue())
+                .options(validateOptions(token, AttributeIdValues.Role, adminSelections, previousSelections, useOptionsName, validationRequest))
+                .build();
+
+        return ValidationResponse.builder().appRefId(validationRequest.getAppRefId())
+                .workflowId(validationRequest.getWorkflowId())
+                .attributes(Arrays.asList(primaryAttributeSelection, secondaryAttributeSelection, rolesAttributeSelection))
+                .build();
     }
 
     /**
@@ -155,15 +177,15 @@ public class OptionsService {
      * @param useOptionsName
      * @param validationRequest
      */
-    private void validateOptions(String token,
-                                 AttributeIdValues attributeIdValue,
-                                 Selections adminSelections,
-                                 Selections previousSelections,
-                                 boolean useOptionsName,
-                                 ValidationRequest validationRequest) {
+    private List<Option> validateOptions(String token,
+                                         AttributeIdValues attributeIdValue,
+                                         Selections adminSelections,
+                                         Selections previousSelections,
+                                         boolean useOptionsName,
+                                         ValidationRequest validationRequest) {
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeIdValue.getIdValue());
         Set<Option> optionsFromService = optionsBuilder.buildOptionList(token, adminSelections, previousSelections);
-        Set<String> optionFromRequest = getOptionValuesForAttributeId(validationRequest, attributeIdValue);
+        Set<String> optionsFromRequest = getOptionValuesForAttributeId(validationRequest, attributeIdValue);
         Set<String> optionValuesFromService = useOptionsName ?
                 optionsFromService.stream()
                         .map(Option::getName)
@@ -172,21 +194,18 @@ public class OptionsService {
                         .map(Option::getId)
                         .collect(Collectors.toSet());
 
-        // create a copy of request options.
-        List<String> copyOfRequestOptions = new ArrayList<>();
-        copyOfRequestOptions.addAll(optionFromRequest);
-
-        // remove all the matching options from service. If matched copyOfRequestOptions should be empty.
-        copyOfRequestOptions.removeAll(optionValuesFromService);
-
-        if(!copyOfRequestOptions.isEmpty()) {
+        // if requestoption has things which is not present in options from service
+        if (optionsFromRequest.stream().anyMatch(requestOption -> !optionValuesFromService.contains(requestOption))) {
             String optionsFromServiceStr = String.join(", ", optionValuesFromService);
-            String optionsFromRequestStr = String.join(", ", optionFromRequest);
+            String optionsFromRequestStr = String.join(", ", optionsFromRequest);
 
             throw new RuntimeException(String.format("%s selections are no longer valid, given selections: %s \n accepted seclections: %s",
                     attributeIdValue.getIdValue(), optionsFromRequestStr, optionsFromServiceStr));
+        } else {
+            return optionsFromService.stream().filter(Objects::nonNull)
+                    .filter(option -> useOptionsName ? optionsFromRequest.contains(option.getName()) : optionsFromRequest.contains(option.getId()))
+                    .collect(Collectors.toList());
         }
-
     }
 
     /**
@@ -196,8 +215,8 @@ public class OptionsService {
      * @return Set of Option values
      */
     private Set<String> getOptionValuesForAttributeId(ValidationRequest validationRequest, AttributeIdValues attributeIdValue) {
-        if(validationRequest != null && validationRequest.getSelection() != null && validationRequest.getSelection().getAttributes() != null) {
-            return validationRequest.getSelection().getAttributes().stream()
+        if (validationRequest != null && validationRequest.getAttributes() != null) {
+            return validationRequest.getAttributes().stream()
                         .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                         .map(ValidationRequestAttributeSelection::getOptions)
                         .filter(Objects::nonNull)
@@ -214,8 +233,8 @@ public class OptionsService {
      * @return Selections
      */
     private Selections getSelectionsForAttributeId(ValidationRequest validationRequest, AttributeIdValues attributeIdValue) {
-        if(validationRequest != null && validationRequest.getSelection() != null && validationRequest.getSelection().getAttributes() != null) {
-            Set<AttributeSelection> attributeSelectionSet =  validationRequest.getSelection().getAttributes().stream()
+        if (validationRequest != null && validationRequest.getAttributes() != null) {
+            Set<AttributeSelection> attributeSelectionSet =  validationRequest.getAttributes().stream()
                     .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                     .map(reqAttributeSelection -> AttributeSelection.builder()
                             .attributeId(reqAttributeSelection.getAttributeId())
@@ -223,8 +242,8 @@ public class OptionsService {
                             .build())
                     .collect(Collectors.toSet());
             Selection selection = Selection.builder()
-                    .appRefId(validationRequest.getSelection().getAppRefId())
-                    .workflowId(validationRequest.getSelection().getWorkflowId())
+                    .appRefId(validationRequest.getAppRefId())
+                    .workflowId(validationRequest.getWorkflowId())
                     .attributes(attributeSelectionSet)
                     .build();
             return Selections.builder()
@@ -240,14 +259,14 @@ public class OptionsService {
      * @param attributeId
      */
     private void validateWorkFlow(String workflowId, String attributeId) {
-        if(Strings.isNullOrEmpty(workflowId)) {
+        if (Strings.isNullOrEmpty(workflowId)) {
             throw new RuntimeException("WorkflowId cannot be empty");
         }
-        if(Strings.isNullOrEmpty(attributeId)) {
+        if (Strings.isNullOrEmpty(attributeId)) {
             throw new RuntimeException("AttributeId cannot be empty");
         }
         Workflow workFlow = getWorkflowForId(workflowId);
-        if(!workFlow.getAttributes().stream()
+        if (!workFlow.getAttributes().stream()
                 .map(Attribute::getId)
                 .anyMatch(att -> attributeId.equals(att))) {
             throw new RuntimeException(String.format("Given attributeId : %s is not found in workflow with workflowId: %s ", attributeId, workflowId));
@@ -262,7 +281,7 @@ public class OptionsService {
      */
     private User validateAndGetCurrentUser(String token, String currentUser) {
         User adminUser = userClient.getInttraUser(token, currentUser);
-        if(adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
+        if (adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
             throw new RuntimeException("Current admin user not found");
         }
         return adminUser;
@@ -274,7 +293,7 @@ public class OptionsService {
      * @return workflow
      */
     private Workflow getWorkflowForId(String workflowId) {
-        if(workflows == null) {
+        if (workflows == null) {
             throw new RuntimeException("Workflows cannot be null");
         }
         return workflows.getWorkflows().stream().filter(wf -> workflowId.equals(wf.getId()))

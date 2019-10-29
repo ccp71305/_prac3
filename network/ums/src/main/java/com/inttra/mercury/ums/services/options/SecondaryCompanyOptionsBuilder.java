@@ -9,6 +9,7 @@ import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -105,9 +106,16 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      */
     @Override
     public Set<Option> getOptionForUser(String token, User user) {
-        Set<Integer> linkedCompanies = user.getLinkedCompanies();
+        Set<Integer> linkedCompanies = new HashSet<>();
+        if (user.getLinkedCompanies() != null) {
+            linkedCompanies.addAll(user.getLinkedCompanies());
+        }
+        linkedCompanies.add(user.getCompanyId());
         return linkedCompanies.stream()
-                .map(inttraCompanyID -> networkParticipantService.findNetworkParticipant(inttraCompanyID).orElse(null))
+                .map(inttraCompanyID -> getRelatedNetworkParticipantList(linkedCompanies.stream()
+                        .map(companyId -> companyId.toString())
+                        .collect(Collectors.toList())))
+                .flatMap(List::stream)
                 .filter(Objects::nonNull)
                 .map(networkParticipant ->
                                 Option.builder()

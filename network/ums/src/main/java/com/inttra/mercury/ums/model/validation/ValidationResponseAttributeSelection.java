@@ -1,31 +1,26 @@
 package com.inttra.mercury.ums.model.validation;
 
+import com.inttra.mercury.ums.model.Options.Option;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import javax.validation.Valid;
 import java.util.List;
 
-@AllArgsConstructor
-@NoArgsConstructor
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
-@EqualsAndHashCode
-public class ValidationRequestSelection {
+public class ValidationResponseAttributeSelection {
 
-    @Valid
     @NonNull
-    private String appRefId;
+    @Valid
+    private String attributeId;
 
-    @Valid
     @NonNull
-    private String workflowId;
-
     @Valid
-    @NonNull
-    private List<ValidationRequestAttributeSelection> attributes;
+    private List<Option> options;
 }

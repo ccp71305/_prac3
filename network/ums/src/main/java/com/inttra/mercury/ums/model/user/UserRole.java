@@ -57,5 +57,4 @@ public class UserRole {
         this.lastModifiedBy = lastModifiedBy;
         this.lastModifiedDateUtc = lastModifiedDateUtc;
     }
-
 }

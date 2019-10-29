@@ -30,6 +30,7 @@ public class UserClient {
     private final String PATH_COMPANY_ROLES_PATTERN = "%s/roles";
     private final String PATH_ROLES_FOR_USER_PATTERN = "%s/%s/roles";
     private final String PARAMETER_INTTRACOMPANYID = "inttraCompanyId";
+    private final String PATH_UNLOCK_USER = "%s/unlock";
     private final String PARAMETER_LOGIN = "login";
 
     @Inject
@@ -74,6 +75,10 @@ public class UserClient {
      */
     public User createUser(String token, User user) {
         return serviceClient.post(token, definition.getUri(), user, User.class);
+    }
+
+    public void unlockUser(String token, User user) {
+        serviceClient.post(token, String.format(PATH_UNLOCK_USER, definition.getUri()), user);
     }
 
     /**
@@ -143,7 +148,6 @@ public class UserClient {
      * @param userRoles
      */
     public void addRoles(String token, int userId, Set<UserRole> userRoles) {
-        serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId),
-                userRoles, (Class<Object>) null);
+        serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), userRoles);
     }
 }

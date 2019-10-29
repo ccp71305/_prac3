@@ -5,11 +5,13 @@ import com.inttra.mercury.ums.misc.Utils;
 import com.inttra.mercury.ums.model.ErrorResponse;
 import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
+import com.inttra.mercury.ums.model.user.DeprovisioningResponse;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.validation.ValidationRequest;
+import com.inttra.mercury.ums.model.validation.ValidationResponse;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.OptionsService;
 import com.inttra.mercury.ums.services.UserService;
@@ -56,6 +58,7 @@ public class UMSServiceResource {
         try {
             return workflowService.getWorkflows();
         } catch (Exception e) {
+            log.error("Error during get workflows", e);
             throw new WebApplicationException(e);
         }
     }
@@ -88,17 +91,17 @@ public class UMSServiceResource {
 
     @POST
     @Path("/validateSelection")
-    public void validateSelection(@Context HttpServletRequest request,
-                                  @QueryParam("adminSelections") String adminSelections,
-                                  @QueryParam("appRefId") String appRefId,
-                                  @QueryParam("useOptionName") Boolean useOptionName,
-                                  ValidationRequest validationRequest) {
+    public ValidationResponse validateSelection(@Context HttpServletRequest request,
+                                                @QueryParam("adminSelections") String adminSelections,
+                                                @QueryParam("appRefId") String appRefId,
+                                                @QueryParam("useOptionName") Boolean useOptionName,
+                                                ValidationRequest validationRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
+            return optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, useOptName, validationRequest);
         } catch (Exception ex) {
-            log.debug("Error during validation.", ex);
+            log.error("Error during validation.", ex);
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
         }
 
@@ -112,7 +115,7 @@ public class UMSServiceResource {
         try {
             return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
         } catch (Exception ex) {
-            log.debug("Error during validation.", ex);
+            log.error("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
@@ -130,13 +133,13 @@ public class UMSServiceResource {
         try {
              return userService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
         } catch (NotFoundException ex) {
-            log.debug("User not found error.", ex);
+            log.error("User not found error.", ex);
             errorResponse = Response.status(Response.Status.NOT_FOUND)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
             throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {
-            log.debug("Bad request error while getting user selections.", ex);
+            log.error("Bad request error while getting user selections.", ex);
             errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                     .build();
@@ -147,7 +150,7 @@ public class UMSServiceResource {
     @POST
     @Path("/users/{userId}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void createUserOrUpdateUserProfile(@Context HttpServletRequest request,
+    public Response createUserOrUpdateUserProfile(@Context HttpServletRequest request,
                                               @QueryParam("useOptionName") Boolean useOptionName,
                                               @QueryParam("adminSelections") String adminSelections,
                                               @QueryParam("appRefId") String appRefId,
@@ -163,8 +166,9 @@ public class UMSServiceResource {
                 userService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, useOptName, userId, userProvisioningRequest);
             }
+            return Response.ok().build();
         } catch (Exception ex) {
-            log.debug("Error during user upsert.", ex);
+            log.error("Error during user upsert.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), userProvisioningRequest)).build())
                     .build();
@@ -176,16 +180,18 @@ public class UMSServiceResource {
     @Path("/users/{userId}/selections")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void addSelectionsToUser(@Context HttpServletRequest request,
+    public Response addSelectionsToUser(@Context HttpServletRequest request,
                                     @QueryParam("useOptionName") Boolean useOptionName,
                                     @QueryParam("adminSelections") String adminSelections,
                                     @PathParam("userId") String userId,
                                     ProvisioningRequest provisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
+            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request),
+                    adminSelections, userId, useOptName, provisioningRequest);
+            return Response.ok().build();
         } catch (Exception ex) {
-            log.debug("Error while adding selections to user.", ex);
+            log.error("Error while adding selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
                     .build();
@@ -197,16 +203,17 @@ public class UMSServiceResource {
     @Path("/users/{userId}/selections")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void deleteSelections(@Context HttpServletRequest request,
-                                 @QueryParam("useOptionName") Boolean useOptionName,
-                                 @QueryParam("adminSelections") String adminSelections,
-                                 @PathParam("userId") String userId,
-                                 DeprovisioningRequest deprovisioningRequest) {
+    public Response deleteSelections(@Context HttpServletRequest request,
+                                                   @QueryParam("useOptionName") Boolean useOptionName,
+                                                   @QueryParam("adminSelections") String adminSelections,
+                                                   @PathParam("userId") String userId,
+                                                   DeprovisioningRequest deprovisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
+            return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(false).build()).build();
         } catch (Exception ex) {
-            log.debug("Error while deleting selections to user.", ex);
+            log.error("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), deprovisioningRequest)).build())
                     .build();

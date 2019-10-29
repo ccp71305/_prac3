@@ -19,9 +19,11 @@ import org.mockito.Mockito;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -85,9 +87,11 @@ public class SecondaryCompanyOptionsBuilderTest {
         String token = UUID.randomUUID().toString();
         Set<Integer> relatedCompanies = new HashSet<>();
         relatedCompanies.add(Integer.parseInt(primaryCompanyId));
-        Set<Option> resultOptions = builder.getOptionForUser(token, User.builder().linkedCompanies(relatedCompanies).build());
+        Set<Option> resultOptions = builder.getOptionForUser(token, User.builder().companyId(Integer.parseInt(primaryCompanyId)).linkedCompanies(relatedCompanies).build());
         Assert.assertNotNull(resultOptions);
-        Assert.assertEquals(1, resultOptions.size());
-        Assert.assertEquals(primaryCompanyId, Iterables.get(resultOptions, 0).getId());
+        Assert.assertEquals(2, resultOptions.size());
+        List<String> companyIds = resultOptions.stream().map(Option::getId).collect(Collectors.toList());
+        Assert.assertTrue(companyIds.contains(inttraCompanyId1));
+        Assert.assertTrue(companyIds.contains(inttraCompanyId2));
     }
 }
