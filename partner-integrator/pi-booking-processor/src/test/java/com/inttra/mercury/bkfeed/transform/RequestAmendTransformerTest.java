@@ -63,8 +63,6 @@ public class RequestAmendTransformerTest {
         bookingVO.setHarmObj(harmObj);
 
         Booking booking = mock(Booking.class);
-        String bookingId = "BOOKINGID";
-        when(booking.getBookingId()).thenReturn(bookingId);
         when(bookingLocator.findByInttraReferenceNumber(anyString())).thenReturn(booking);
         RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
@@ -73,7 +71,6 @@ public class RequestAmendTransformerTest {
 
         Assert.assertNotNull(contract);
         Assert.assertEquals(contract.getClass(), BookingRequestContract.class);
-        Assert.assertEquals(contract.getBookingStateValue(), BookingState.AMEND);
-        Assert.assertEquals(bookingId, bookingDetail.getBookingId());
+        Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
     }
 }
