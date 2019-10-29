@@ -322,7 +322,8 @@ public class RequestAmendContractTransformer implements ContractTransformer {
     private void setReferences(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
         if (references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
-                if (piReference != null && piReference.getType() != null) {
+                if (piReference != null && piReference.getType() != null &&
+                        !PIBRHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(piReference.getType())) {
                     ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
                     if (referenceType != null) {
                         BRReference reference = BRReference.builder()
