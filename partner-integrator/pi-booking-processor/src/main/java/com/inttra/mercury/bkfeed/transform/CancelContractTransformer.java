@@ -2,7 +2,6 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.Booking;
@@ -47,14 +46,18 @@ public class CancelContractTransformer implements ContractTransformer {
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
         CancelMessage cancelMessage = getBookingCancelMessage(bookingVO);
+        String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
             SOCancelContract soCancelContract = new SOCancelContract();
             soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
-            return Utils.getBookingDetail(Utils.getNewBookingId(), soCancelContract,
+
+            Booking existingBooking = bookingLocator.getBooking(soCancelContract);
+            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            return Utils.getBookingDetail(bookingId, soCancelContract,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         } else {
             Booking existingBooking = bookingLocator.getBooking(cancelMessage);
-            String bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
             return Utils.getBookingDetail(bookingId, cancelMessage,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         }

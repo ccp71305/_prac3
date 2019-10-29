@@ -81,7 +81,13 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
             soBookingRequestContract.setInttraReference(requestAmendContract.getInttraReference());
 
-            bookingId = Utils.getNewBookingId();
+            if(BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
+                bookingId = Utils.getNewBookingId();
+            }else if (BookingState.AMEND.equals(soBookingRequestContract.getBookingState())) {
+                Booking existingBooking = bookingLocator.getBooking(soBookingRequestContract);
+                bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            }
+
             return Utils.getBookingDetail(bookingId, soBookingRequestContract,
                     enrichmentService.getEnrichedAttributes(requestAmendContract), false);
         } else {
