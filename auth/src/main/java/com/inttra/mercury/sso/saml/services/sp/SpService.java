@@ -105,7 +105,7 @@ public class SpService extends SamlService {
         try {
             return marshallToString(metadataManager.getEntityDescriptor(getHostEntityId()));
         } catch (Exception e) {
-            throw new RuntimeException( "Error while generator IDP metaData", e);
+            throw new RuntimeException( "Error while generating service provider (INTTRA) metaData", e);
         }
     }
 

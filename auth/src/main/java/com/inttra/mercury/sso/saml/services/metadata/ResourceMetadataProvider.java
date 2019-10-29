@@ -1,26 +1,24 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.AbstractMetadataProvider;
 import org.opensaml.xml.XMLObject;
-import org.opensaml.xml.io.UnmarshallingException;
 import org.opensaml.xml.parse.ParserPool;
 
-import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 
 @Slf4j
 public class ResourceMetadataProvider extends AbstractMetadataProvider {
 
     private String resourcePath;
     private EntityDescriptor entityDescriptor;
-    private XMLObject metadataXml;
 
     public ResourceMetadataProvider(String resourcePath, ParserPool parserPool) {
         this.resourcePath = resourcePath;
         this.setParserPool(parserPool);
-        loadMetadata();
     }
 
     public EntityDescriptor getEntityDescriptor() {
@@ -41,18 +39,13 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
 
     @Override
     protected XMLObject doGetMetadata() {
-        if(metadataXml == null) {
-            loadMetadata();
-        }
-        return metadataXml;
-    }
-
-    private void loadMetadata() {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
-            metadataXml = super.unmarshallMetadata(inputStream);
-            log.info("Resource Metadata loaded: " + resourcePath);
-        } catch (UnmarshallingException | IOException e) {
-            throw new RuntimeException(e);
+        try (InputStream inputStream = ResourceMetadataProvider.class.getClassLoader().getResourceAsStream(resourcePath)) {
+            String content = IOUtils.toString(inputStream, Charset.forName("UTF-8"));
+            log.debug(content);
+            this.entityDescriptor = (EntityDescriptor) super.unmarshallMetadata(IOUtils.toInputStream(content, Charset.forName("UTF-8")));
+            return this.entityDescriptor;
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
         }
     }
 }
