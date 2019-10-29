@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
@@ -26,13 +27,11 @@ import javax.ws.rs.core.MediaType;
 public class SpServiceResource {
 
     private SpService spService;
-    public static final String ASSERTION_CONSUMER_SERVICE_POST_PATH = "post/assertionconsumerservice";
-    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
-    public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
+    public static final String ASSERTION_CONSUMER_SERVICE_POST_PATH = "/post/assertionconsumerservice";
+    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "/redirect/singlelogout";
+    public static final String SINGLE_LOGOUT_POST_PATH = "/post/singlelogout";
     private static final String METADATA_PATH = "/metadata";
     private static final String SEND_AUTHENTICATION_REQUEST = "/sendauthnrequest";
-    private static final String PROCESS_RESPONSE_POST = "/post/processresponse";
-    private static final String PROCESS_RESPONSE_REDIRECT = "/redirect/processresponse";
 
 
     @Inject
@@ -49,23 +48,27 @@ public class SpServiceResource {
     @Timed
     @Path(METADATA_PATH)
     @Produces(MediaType.APPLICATION_XML)
-    public String getSpMetadata() {
+    public String getSpMetadata(@QueryParam("entityId") String entityIdBase64Encoded) {
         try {
-            log.debug("Get SP metadata");
-            return spService.getMetaData();
+            if (Strings.isNullOrEmpty(entityIdBase64Encoded)) {
+                log.debug("Get SP metadata");
+                return spService.getMetaData();
+            } else {
+                return spService.getMetadataForEntityIdAsString(entityIdBase64Encoded);
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
     /**
-     * Post request to send Saml AuthnRequest.
+     * Get request to send Saml AuthnRequest.
      * @param request HttpServletRequest
      * @param response HttpServletResponse
      * @param referrerUrlBase64Encoded referer url in base64 encoded format
      * @param destinationUrlBase64Encoded destination url in base64 encoded format
      */
-    @POST
+    @GET
     @Timed
     @Path(SEND_AUTHENTICATION_REQUEST)
     public void sendAuthNRequest(@Context HttpServletRequest request,
@@ -88,27 +91,10 @@ public class SpServiceResource {
      */
     @POST
     @Timed
-    @Path(PROCESS_RESPONSE_POST)
+    @Path(ASSERTION_CONSUMER_SERVICE_POST_PATH)
     public void processResponsePost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             log.debug("Process Response - Post");
-            spService.processResponseMessage(request, response);
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-    }
-
-    /**
-     * Process Response (for AuthNRequest).
-     * @param request HttpServletRequest
-     * @param response HttpServletResponse
-     */
-    @GET
-    @Timed
-    @Path(PROCESS_RESPONSE_REDIRECT)
-    public void processResponseRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
-        try {
-            log.debug("Process Response - Redirect");
             spService.processResponseMessage(request, response);
         } catch (Exception ex) {
             throw new RuntimeException(ex);

@@ -158,3 +158,6 @@ samlConfig:
     - serviceName: shipmentexecution
       serviceUrl: https://logisticssolution.staging.e2open.com #Needs Prod details
       entityId: https://logisticssolution.staging.e2open.com #Needs Prod details
+  referEntityIds:
+    - staging.e2open.com|staging-idp.staging.e2open.com #Needs to be updated with prod details
+    - e2open.com|staging-idp.staging.e2open.com
