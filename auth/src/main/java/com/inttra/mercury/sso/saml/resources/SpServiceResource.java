@@ -32,8 +32,6 @@ public class SpServiceResource {
     public static final String SINGLE_LOGOUT_POST_PATH = "/post/singlelogout";
     private static final String METADATA_PATH = "/metadata";
     private static final String SEND_AUTHENTICATION_REQUEST = "/sendauthnrequest";
-    private static final String PROCESS_RESPONSE_POST = "/post/processresponse";
-    private static final String PROCESS_RESPONSE_REDIRECT = "/redirect/processresponse";
 
 
     @Inject
@@ -93,27 +91,10 @@ public class SpServiceResource {
      */
     @POST
     @Timed
-    @Path(PROCESS_RESPONSE_POST)
+    @Path(ASSERTION_CONSUMER_SERVICE_POST_PATH)
     public void processResponsePost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             log.debug("Process Response - Post");
-            spService.processResponseMessage(request, response);
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-    }
-
-    /**
-     * Process Response (for AuthNRequest).
-     * @param request HttpServletRequest
-     * @param response HttpServletResponse
-     */
-    @GET
-    @Timed
-    @Path(PROCESS_RESPONSE_REDIRECT)
-    public void processResponseRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
-        try {
-            log.debug("Process Response - Redirect");
             spService.processResponseMessage(request, response);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
