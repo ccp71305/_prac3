@@ -95,6 +95,7 @@ public class SamlTestHelper {
                 .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
                 .idp(getIdpConfig())
                 .sp(getSpConfig())
+                .referEntityIds(Arrays.asList("staging.e2open.com|staging-idp.staging.e2open.com","e2open.com|staging-idp.staging.e2open.com"))
                 .build();
     }
 
