@@ -44,7 +44,6 @@ public class MaerskApiClient implements ApiClient {
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private static final String CONTAINER_TYPES_URL = "containerTypesURL";
     private static final String CONTAINER_JSON_BACK_UP = "containerJsonBackup";
-    private static final long EXPIRE_DURATION = 0;
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
