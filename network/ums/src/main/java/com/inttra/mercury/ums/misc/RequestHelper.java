@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * Helper class to  parse/fetch values from API requests.
  */
 public class RequestHelper {
-    private static final ObjectMapper om = new ObjectMapper();
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Decode the Base64 encoded Selection Json string.
@@ -32,7 +32,7 @@ public class RequestHelper {
         }
         try {
             String jsonString = new String(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
-            return om.readValue(jsonString, Selections.class);
+            return objectMapper.readValue(jsonString, Selections.class);
         } catch (Exception ex) {
             throw new RuntimeException("Exception while reading enodedSelectedString : " + encodedSelectionsString, ex);
         }
@@ -117,10 +117,9 @@ public class RequestHelper {
 
     public static String getJsonString(Object object) {
         try {
-            return om.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
-
     }
 }
