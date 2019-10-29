@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
+import lombok.extern.slf4j.Slf4j;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.AbstractMetadataProvider;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
@@ -10,6 +11,7 @@ import org.opensaml.xml.parse.ParserPool;
 import java.io.IOException;
 import java.io.InputStream;
 
+@Slf4j
 public class ResourceMetadataProvider extends AbstractMetadataProvider {
 
     private String resourcePath;
@@ -24,8 +26,10 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
         if (this.entityDescriptor == null) {
             try {
                 this.entityDescriptor = (EntityDescriptor)doGetMetadata();
+                log.info("Resource Metadata loaded: " + resourcePath);
             } catch (Exception e) {
-                throw new RuntimeException("Exception during IDP Metadata generation", e);
+                log.error("Error while loading metadata from resource: " , e);
+                throw new RuntimeException("Error during loading metadata from resourcefile: " + resourcePath, e);
             }
         }
         return entityDescriptor;
@@ -40,7 +44,7 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
             return super.unmarshallMetadata(inputStream);
         } catch (UnmarshallingException | IOException e) {
-            throw new MetadataProviderException("Exception during IDP Metadata generation", e);
+            throw new MetadataProviderException(e);
         }
     }
 }
