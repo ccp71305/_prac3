@@ -30,11 +30,12 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 public class ServiceClient {
     private static final String AUTHORIZATION_STR = "Authorization";
     private final Client client;
+    private static final int READ_TIMEOUT_MILLISECONDS = 5000;
 
     @Inject
     public ServiceClient(Client client) {
         this.client = client;
-        this.client.property(ClientProperties.READ_TIMEOUT, 5000); // Set the timeout property to 5sec
+        this.client.property(ClientProperties.READ_TIMEOUT, READ_TIMEOUT_MILLISECONDS); // Set the timeout property to 5sec
     }
 
     /**

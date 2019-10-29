@@ -215,7 +215,7 @@ public class OptionsService {
      * @return Set of Option values
      */
     private Set<String> getOptionValuesForAttributeId(ValidationRequest validationRequest, AttributeIdValues attributeIdValue) {
-        if(validationRequest != null && validationRequest.getAttributes() != null) {
+        if (validationRequest != null && validationRequest.getAttributes() != null) {
             return validationRequest.getAttributes().stream()
                         .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                         .map(ValidationRequestAttributeSelection::getOptions)
@@ -233,7 +233,7 @@ public class OptionsService {
      * @return Selections
      */
     private Selections getSelectionsForAttributeId(ValidationRequest validationRequest, AttributeIdValues attributeIdValue) {
-        if(validationRequest != null && validationRequest.getAttributes() != null) {
+        if (validationRequest != null && validationRequest.getAttributes() != null) {
             Set<AttributeSelection> attributeSelectionSet =  validationRequest.getAttributes().stream()
                     .filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                     .map(reqAttributeSelection -> AttributeSelection.builder()
@@ -259,14 +259,14 @@ public class OptionsService {
      * @param attributeId
      */
     private void validateWorkFlow(String workflowId, String attributeId) {
-        if(Strings.isNullOrEmpty(workflowId)) {
+        if (Strings.isNullOrEmpty(workflowId)) {
             throw new RuntimeException("WorkflowId cannot be empty");
         }
-        if(Strings.isNullOrEmpty(attributeId)) {
+        if (Strings.isNullOrEmpty(attributeId)) {
             throw new RuntimeException("AttributeId cannot be empty");
         }
         Workflow workFlow = getWorkflowForId(workflowId);
-        if(!workFlow.getAttributes().stream()
+        if (!workFlow.getAttributes().stream()
                 .map(Attribute::getId)
                 .anyMatch(att -> attributeId.equals(att))) {
             throw new RuntimeException(String.format("Given attributeId : %s is not found in workflow with workflowId: %s ", attributeId, workflowId));
@@ -281,7 +281,7 @@ public class OptionsService {
      */
     private User validateAndGetCurrentUser(String token, String currentUser) {
         User adminUser = userClient.getInttraUser(token, currentUser);
-        if(adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
+        if (adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
             throw new RuntimeException("Current admin user not found");
         }
         return adminUser;
@@ -293,7 +293,7 @@ public class OptionsService {
      * @return workflow
      */
     private Workflow getWorkflowForId(String workflowId) {
-        if(workflows == null) {
+        if (workflows == null) {
             throw new RuntimeException("Workflows cannot be null");
         }
         return workflows.getWorkflows().stream().filter(wf -> workflowId.equals(wf.getId()))

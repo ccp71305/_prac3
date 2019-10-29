@@ -81,15 +81,7 @@ public class UserService {
                 "adminSelectionEncoded: '%s',", currentUser, adminSelectionsEncoded));
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
         String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
-        List<User> managedUsers = new ArrayList<>();
-
-        if (primaryCompanyId == null || primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
-            for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
-                managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
-            }
-        } else {
-            managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(primaryCompanyId)));
-        }
+        List<User> managedUsers = getUsersForPrimaryCompany(primaryCompanyId, token);
 
         List<String> adminselectionCompanyIds = new ArrayList<>();
         adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
@@ -277,6 +269,18 @@ public class UserService {
         return UserSelections.builder()
                 .selections(Collections.singletonList(selection))
                 .build();
+    }
+
+    private List<User> getUsersForPrimaryCompany(String primaryCompanyId, String token) {
+        List<User> companyUsers = new ArrayList<>();
+        if (primaryCompanyId == null || primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
+            for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
+                companyUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
+            }
+        } else {
+            companyUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(primaryCompanyId)));
+        }
+        return companyUsers;
     }
 
     /**

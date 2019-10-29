@@ -45,7 +45,7 @@ public class RequestHelper {
      * @return  Selection AttributeValues.
      */
     public static List<String> parseSelectionsForAttributeId(Selections selectionsObj, AttributeIdValues attributeIdValues) {
-        if(selectionsObj != null) {
+        if (selectionsObj != null) {
             return parseSelectionsForAttributeId(selectionsObj.getSelections(), attributeIdValues);
         }
         return Collections.emptyList();
