@@ -1,10 +1,11 @@
 package com.inttra.mercury.booking.carrierspotrates.service;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.mapping.MaerskResponseToCanonical;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
@@ -23,6 +24,9 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +43,8 @@ public class MaerskApiClient implements ApiClient {
     private static final String AUTHORIZATION = "Authorization";
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private static final String CONTAINER_TYPES_URL = "containerTypesURL";
+    private static final String CONTAINER_JSON_BACK_UP = "containerJsonBackup";
+    private static final long EXPIRE_DURATION = 0;
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
@@ -46,6 +52,8 @@ public class MaerskApiClient implements ApiClient {
     private SpotRateConfig spotRateConfig;
     private String authToken;
     private String containerTypeUrl;
+    private List<Container> containerTypes;
+    private ContainerCache containerCache;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
@@ -65,7 +73,7 @@ public class MaerskApiClient implements ApiClient {
     public SpotRates getSpotRates(String inttraCompanyId,
                                   String carrierScac,
                                   String departureDate,
-                                  List<Container> containers,
+                                  List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
                                   String originUnloc,
                                   String destinationUnloc,
                                   Audit audit) {
@@ -74,7 +82,8 @@ public class MaerskApiClient implements ApiClient {
         this.authToken = carrierConfig.get(AUTH_TOKEN);
         String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
         this.containerTypeUrl = carrierConfig.get(CONTAINER_TYPES_URL);
-
+        this.containerTypes = Json.fromJsonArrayString(carrierConfig.get(CONTAINER_JSON_BACK_UP), new TypeReference<List<Container>>() {
+        });
 
         if(StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)){
             log.error("Maersk Spot ScheduleRate API Auth URl/Token is not Configured");
@@ -85,10 +94,13 @@ public class MaerskApiClient implements ApiClient {
         if (containers != null && !containers.isEmpty()) {
             params.append("includeContainerInfo=").append("true");
             Map<String, Integer> consolidatedContainers = containers.stream().collect(
-                    Collectors.groupingBy(Container::getIsoCode, Collectors.summingInt(Container::getCount)));
-            //TODO - remove hard coding and uncomment below once we implement calling MAERSK API to get Container Names by ISO CODE
-            //consolidatedContainers.forEach((type, count) -> params.append("&containers=").append(count).append("x").append(type));
-            params.append("&containers=").append(10).append("x").append("20DRY");
+                    Collectors.groupingBy(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getIsoCode, Collectors.summingInt(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getCount)));
+            try {
+                consolidatedContainers.forEach((type, count) -> params.append("&containers=").append(count).append("x").append(getContainerNameFromIsoCode(type)));
+            } catch (IllegalArgumentException ex) {
+                log.error(ex.getMessage() , ex);
+                return null;
+            }
         }
 
         params.append("&originUnLocCode=").append(originUnloc);
@@ -144,6 +156,9 @@ public class MaerskApiClient implements ApiClient {
                     log.error("Exception occurred while calling GET to following service: " + webTarget.getUri().toString(), e);
                     return Optional.empty();
                 }
+            } catch (Exception ex) {
+                log.error("Exception occurred while calling GET to following service: " + webTarget.getUri().toString(), ex);
+                return Optional.empty();
             }
         }
         //exhausted retries throw Runtime Exception.
@@ -158,18 +173,36 @@ public class MaerskApiClient implements ApiClient {
         return this.client.target(url);
     }
 
-    private String getContainerNameFromIsoCode(String isoCode){
+    private String getContainerNameFromIsoCode(String isoCode) {
+        if (containerCache == null || isWithinExpiresConfig(this.containerCache.createdOn)) {
+            this.containerCache = new ContainerCache();
+            this.containerCache.createdOn = LocalDateTime.now().toInstant(ZoneOffset.UTC);
+            this.containerCache.containers = callContainerTypeService();
+        }
+
+        Optional<Container> container = this.containerCache.containers.stream().filter(c -> c.getIso().equalsIgnoreCase(isoCode)).findFirst();
+        if (container.isPresent()) {
+            return container.get().getName();
+        } else {
+            throw new IllegalArgumentException("Iso code :" + isoCode + " Not supported by MAERSK Spot Rates");
+        }
 
     }
 
-    private List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container> callContainerTypeService(){
-        try {
-            Optional<List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container>> response = get(this.containerTypeUrl, new GenericType<List<com.inttra.mercury.booking.carrierspotrates.model.maersk.Container>>() {
-            });
+    private List<Container> callContainerTypeService() {
+        Optional<List<Container>> response = get(this.containerTypeUrl, new GenericType<List<Container>>() {
+        });
+        return response.orElse(this.containerTypes);
+    }
 
+    private boolean isWithinExpiresConfig(Instant createdOn) {
+        Instant now = Instant.now();
+        Instant twentyFourHoursEarlier = now.minus(24, ChronoUnit.HOURS);
+        return createdOn.isBefore(twentyFourHoursEarlier) && createdOn.isBefore(now);
+    }
 
-        }catch (Exception ex){
-
-        }
+    private class ContainerCache {
+        Instant createdOn;
+        List<Container> containers;
     }
 }
