@@ -44,6 +44,7 @@ public class MaerskApiClient implements ApiClient {
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private static final String CONTAINER_TYPES_URL = "containerTypesURL";
     private static final String CONTAINER_JSON_BACK_UP = "containerJsonBackup";
+    public static final int EXPIRES_WITH_IN_DAYS = 7;
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
@@ -196,7 +197,7 @@ public class MaerskApiClient implements ApiClient {
 
     private boolean isWithinExpiresConfig(Instant createdOn) {
         Instant now = Instant.now();
-        Instant twentyFourHoursEarlier = now.minus(24, ChronoUnit.HOURS);
+        Instant twentyFourHoursEarlier = now.minus(EXPIRES_WITH_IN_DAYS, ChronoUnit.DAYS);
         return createdOn.isBefore(twentyFourHoursEarlier) && createdOn.isBefore(now);
     }
 
