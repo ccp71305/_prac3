@@ -204,8 +204,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 "/auth/saml/idp/metadata",
                 "/auth/saml/sp/metadata",
                 "/auth/saml/sp/sendauthnrequest",
-                "/auth/saml/sp/post/processresponse",
-                "/auth/saml/sp/redirect/processresponse",
+                "/auth/saml/sp/post/assertionconsumerservice",
                 "/auth/saml/sp/post/singlelogout",
                 "/auth/saml/sp/redirect/singlelogout"
         );
