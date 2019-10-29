@@ -1,6 +1,5 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
@@ -14,7 +13,6 @@ import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
-import com.inttra.mercury.utils.misc.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -46,8 +44,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.Context;
 import javax.xml.namespace.QName;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,13 +66,11 @@ public class SpService extends SamlService {
     private static final String COOKIE_DOMAIN = ".inttra.com";
     private static final String COOKIE_PATH = "/";
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
-    private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
 
     private SamlConfig samlConfig;
     private KeyManager keyManager;
     private MetadataManager metadataManager;
     private SamlMessageDetailDao samlMessageDetailDao;
-    private Map<String, String> referrerEntityMap;
     private UserService userService;
     private TokenService tokenService;
     private Base64.Decoder base64Decoder;
@@ -93,7 +87,6 @@ public class SpService extends SamlService {
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.samlMessageDetailDao = samlMessageDetailDao;
-        this.referrerEntityMap = getReferrerEntityMap();
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
         this.userService = userService;
         this.tokenService = tokenService;
@@ -177,14 +170,6 @@ public class SpService extends SamlService {
         return cookie;
     }
 
-    private String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
-        String hostname = new URI(referrer).getHost();
-        if (hostname != null) {
-            hostname = hostname.startsWith("www.") ? hostname.substring(4) : hostname;
-        }
-        return referrerEntityMap.getOrDefault(hostname, null);
-    }
-
     private AuthnRequest getAuthNRequest(SingleSignOnService destinationSingleSignOnService,
                                          String assertionConsumerUrl, String messageId) throws MarshallingException, SignatureException {
         NameIDPolicy nameIDPolicy = new NameIDPolicyBuilder().buildObject();
@@ -201,15 +186,6 @@ public class SpService extends SamlService {
         authnRequest.setNameIDPolicy(nameIDPolicy);
         signXmlObject(authnRequest, keyManager.getCredential(getHostEntityId()));
         return authnRequest;
-    }
-
-    private Map<String, String> getReferrerEntityMap() {
-        try {
-            String resourceString = ResourceHelper.getResourceAsString(REFERRER_ENTITY_RESOURCE_PATH);
-            return new ObjectMapper().readValue(resourceString, Map.class);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     private Token getToken(User user) {

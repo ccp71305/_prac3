@@ -26,9 +26,9 @@ import javax.ws.rs.core.MediaType;
 public class SpServiceResource {
 
     private SpService spService;
-    public static final String ASSERTION_CONSUMER_SERVICE_POST_PATH = "post/assertionconsumerservice";
-    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
-    public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
+    public static final String ASSERTION_CONSUMER_SERVICE_POST_PATH = "/post/assertionconsumerservice";
+    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "/redirect/singlelogout";
+    public static final String SINGLE_LOGOUT_POST_PATH = "/post/singlelogout";
     private static final String METADATA_PATH = "/metadata";
     private static final String SEND_AUTHENTICATION_REQUEST = "/sendauthnrequest";
     private static final String PROCESS_RESPONSE_POST = "/post/processresponse";
@@ -59,13 +59,13 @@ public class SpServiceResource {
     }
 
     /**
-     * Post request to send Saml AuthnRequest.
+     * Get request to send Saml AuthnRequest.
      * @param request HttpServletRequest
      * @param response HttpServletResponse
      * @param referrerUrlBase64Encoded referer url in base64 encoded format
      * @param destinationUrlBase64Encoded destination url in base64 encoded format
      */
-    @POST
+    @GET
     @Timed
     @Path(SEND_AUTHENTICATION_REQUEST)
     public void sendAuthNRequest(@Context HttpServletRequest request,

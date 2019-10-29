@@ -22,4 +22,6 @@ public class SamlConfig {
     private String keyStorePassPhrase;
 
     private List<ConsumerServiceConfig> consumerServiceConfigs;
+
+    private List<String> referEntityIds;
 }

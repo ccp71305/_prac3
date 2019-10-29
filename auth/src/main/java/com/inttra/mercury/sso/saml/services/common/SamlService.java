@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.common;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -36,9 +37,14 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.namespace.QName;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
@@ -65,6 +71,7 @@ public abstract class SamlService extends CredentialService {
     private TokenService tokenService;
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
+    protected Map<String, String> referrerEntityMap;
 
 
     @Inject
@@ -85,6 +92,7 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SCHEMA_VALIDATOR_SUITE_ID),
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
         this.customSecurityValidationRules = new ArrayList<>();
+        setReferrerEntityMap();
     }
 
     public String getHostEntityId() {
@@ -216,5 +224,45 @@ public abstract class SamlService extends CredentialService {
                 .flatMap(List::stream)
                 .filter(endpoint -> qName.equals(endpoint.getElementQName()))
                 .map(endpoint -> (T) endpoint).findFirst().orElse(null);
+    }
+
+    private void setReferrerEntityMap() {
+        try {
+            if(referrerEntityMap == null) {
+                referrerEntityMap = new HashMap<>();
+            }
+            if(samlConfig.getReferEntityIds() != null) {
+                samlConfig.getReferEntityIds().stream().forEach(entry -> {
+                    String[] splitArr = entry.split("\\|");
+                    if(splitArr != null && splitArr.length == 2) {
+                        referrerEntityMap.put(splitArr[0], splitArr[1]);
+                    }
+                });
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    protected String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
+        String host = new URI(referrer).getHost();
+        final  String hostName;
+        if (host != null) {
+            hostName = host.startsWith("www.") ? host.substring(4) : host;
+        }
+        else {
+            hostName = null;
+        }
+
+        String entityId = referrerEntityMap.getOrDefault(hostName, null);
+        if (Strings.isNullOrEmpty(entityId)) {
+            String key = referrerEntityMap.entrySet().stream()
+                    .map(Map.Entry::getKey)
+                    .filter(keyVal -> keyVal.contains(hostName))
+                    .findFirst()
+                    .orElse(null);
+            return referrerEntityMap.getOrDefault(key, null);
+        }
+        return entityId;
     }
 }
