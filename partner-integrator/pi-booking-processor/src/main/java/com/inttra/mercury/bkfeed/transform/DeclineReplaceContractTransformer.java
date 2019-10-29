@@ -2,12 +2,13 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.BookingDao;
+import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -22,23 +23,24 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentTypeV
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class DeclineReplaceContractTransformer implements ContractTransformer {
 
-    private BookingDao bookingDao;
+    private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
 
     @Inject
-    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
-        this.bookingDao = bookingDao;
+    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+        this.bookingLocator = bookingLocator;
         this.enrichmentService = enrichmentService;
     }
 
@@ -99,9 +101,11 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
             }
         }
 
-        List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(declineReplaceMessage.getInttraReference());
+        Booking existingBooking = bookingLocator.getBooking(declineReplaceMessage);
+        String bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
-        return Utils.getBookingDetail(declineReplaceMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+        boolean nonInttraBooking = existingBooking != null ? existingBooking.isNonInttraBooking() : true;
+        return Utils.getBookingDetail(bookingId, declineReplaceMessage, enrichedAttributes, nonInttraBooking);
     }
 
     private void setCarrierReferenceNumber(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {

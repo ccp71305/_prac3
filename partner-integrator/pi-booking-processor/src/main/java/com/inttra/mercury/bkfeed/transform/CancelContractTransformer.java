@@ -2,8 +2,9 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.BookingDao;
+import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.SOCancelContract;
@@ -32,26 +33,32 @@ import java.util.stream.Collectors;
 @Slf4j
 public class CancelContractTransformer implements ContractTransformer {
 
-    private BookingDao bookingDao;
+    private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
 
     @Inject
-    public CancelContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+    public CancelContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
         this.enrichmentService = enrichmentService;
-        this.bookingDao = bookingDao;
+        this.bookingLocator = bookingLocator;
 
     }
 
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
         CancelMessage cancelMessage = getBookingCancelMessage(bookingVO);
+        String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
             SOCancelContract soCancelContract = new SOCancelContract();
             soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
-            return Utils.getBookingDetail(soCancelContract,
+
+            Booking existingBooking = bookingLocator.getBooking(soCancelContract);
+            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            return Utils.getBookingDetail(bookingId, soCancelContract,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         } else {
-            return Utils.getBookingDetail(cancelMessage,
+            Booking existingBooking = bookingLocator.getBooking(cancelMessage);
+            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            return Utils.getBookingDetail(bookingId, cancelMessage,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         }
     }

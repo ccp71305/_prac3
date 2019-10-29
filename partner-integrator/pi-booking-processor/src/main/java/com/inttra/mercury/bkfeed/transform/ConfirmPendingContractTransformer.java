@@ -2,7 +2,7 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.BookingDao;
+import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -31,6 +32,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsT
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerInnerPackageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerPackageType;
@@ -43,7 +45,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,12 +54,12 @@ import java.util.stream.Collectors;
 public class ConfirmPendingContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
-    private BookingDao bookingDao;
+    private BookingLocator bookingLocator;
 
     @Inject
-    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
         this.enrichmentService = enrichmentService;
-        this.bookingDao = bookingDao;
+        this.bookingLocator = bookingLocator;
     }
 
     @Override
@@ -147,10 +148,11 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
             }
         }
 
-        List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(confirmPendingMessage.getInttraReference());
-
+        Booking existingBooking = bookingLocator.getBooking(confirmPendingMessage);
+        String bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
-        return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+        boolean nonInttraBooking = existingBooking != null ? existingBooking.isNonInttraBooking() : true;
+        return Utils.getBookingDetail(bookingId, confirmPendingMessage, enrichedAttributes, nonInttraBooking);
     }
 
     private void setCarrierReferenceNumber(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {

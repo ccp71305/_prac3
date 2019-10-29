@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<ns2:ExportBRPartInt xmlns:ns2="http://xml.inttra.com/core/services/01">
+    <Header>
+        <SenderId>INTTRA</SenderId>
+        <PayloadId>a40e9aa6-82f6-4d54-8020-c3981b355861</PayloadId>
+        <DateTimeStamp>2019-04-09T18:10:57.149Z</DateTimeStamp>
+        <ExportXlogId>334149</ExportXlogId>
+    </Header>
+    <Transactions>
+        <Transaction>
+            <CoreTransactionType>BookingRequest</CoreTransactionType>
+            <ContentSchemaVersion>1.0</ContentSchemaVersion>
+            <PartiesWithAccess>
+                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+            </PartiesWithAccess>
+            <Content>
+                <Properties>
+                    <BRType>BookingRequest</BRType>
+                    <BRTransactionIdentifiers Type="CurrentVersionIdentifier">193123</BRTransactionIdentifiers>
+                    <BRTransactionIdentifiers Type="INTTRAReference">160224</BRTransactionIdentifiers>
+                    <BKTransactionSequence>1</BKTransactionSequence>
+                    <BRTransactionState>BookingAmend</BRTransactionState>
+                    <BRTransactionDate Format="CCYYMMDDHHMMSS" Type="CreationDate">20190409181056</BRTransactionDate>
+                    <BRTransactionDate Format="CCYYMMDDHHMMSS" Type="MessageDate">20190409181056</BRTransactionDate>
+                    <BRTransactionContact Type="InformationContact">
+                        <Name>Test User</Name>
+                        <CommunicationDetails>
+                            <Phone>786786868</Phone>
+                            <Email>qacloud2+link20_802441@inttra.com</Email>
+                        </CommunicationDetails>
+                    </BRTransactionContact>
+                    <MoveType>PortToPort</MoveType>
+                    <Locations>
+                        <LocationDetails>
+                            <LocationType>PlaceOfReceipt</LocationType>
+                            <Location>
+                                <LocationIdentifier Type="UNLOC">INCOK</LocationIdentifier>
+                                <City>COCHIN</City>
+                                <SubDivision>KERALA</SubDivision>
+                                <Country>
+                                    <Code Type="ISO">IN</Code>
+                                    <Name>INDIA</Name>
+                                </Country>
+                                <LocationSystemLiteral>COCHIN,KERALA,INDIA</LocationSystemLiteral>
+                            </Location>
+                        </LocationDetails>
+                        <LocationDetails>
+                            <LocationType>PlaceOfDelivery</LocationType>
+                            <Location>
+                                <LocationIdentifier Type="UNLOC">INBOM</LocationIdentifier>
+                                <City>MUMBAI (EX BOMBAY)</City>
+                                <SubDivision>MAHARASHTRA</SubDivision>
+                                <Country>
+                                    <Code Type="ISO">IN</Code>
+                                    <Name>INDIA</Name>
+                                </Country>
+                                <LocationSystemLiteral>MUMBAI (EX BOMBAY),MAHARASHTRA,INDIA</LocationSystemLiteral>
+                            </Location>
+                        </LocationDetails>
+                    </Locations>
+                </Properties>
+                <Details>
+                    <References>
+                        <Reference Type="INTTRAReferenceNumber">1012868</Reference>
+                    </References>
+                    <Parties>
+                        <Party>
+                            <Role>Forwarder</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                            <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                            <Address>
+                                <UnstructuredAddress>
+                                    <AddressLine>2 upper pond road Morris Corporate</AddressLine>
+                                    <AddressLine>Center II Building D Parsipanny</AddressLine>
+                                </UnstructuredAddress>
+                            </Address>
+                            <Contacts>
+                                <Contact Type="InformationContact">
+                                    <Name>Test Shipper</Name>
+                                    <CommunicationDetails>
+                                        <Phone>786786868</Phone>
+                                        <Email>qacloud2+link20_802441@inttra.com</Email>
+                                    </CommunicationDetails>
+                                </Contact>
+                            </Contacts>
+                        </Party>
+                        <Party>
+                            <Role>Carrier</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                            <PartyName>TESTqaCARRIER EDIF</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>Booker</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                            <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                            <Contacts>
+                                <Contact Type="NotificationContact">
+                                    <Name>Test User</Name>
+                                    <CommunicationDetails>
+                                        <Email>qacloud2+link20_802441@inttra.com</Email>
+                                    </CommunicationDetails>
+                                </Contact>
+                            </Contacts>
+                        </Party>
+                    </Parties>
+                    <Transport>
+                        <Leg SequenceNo="1">
+                            <TransportStage>MainCarriage</TransportStage>
+                            <Vessel>
+                                <VesselName>container</VesselName>
+                            </Vessel>
+                            <ConveyanceNumber>Sea</ConveyanceNumber>
+                            <Locations>
+                                <StartLocation>
+                                    <LocationIdentifier Type="UNLOC">INCOK</LocationIdentifier>
+                                    <City>COCHIN</City>
+                                    <SubDivision>KERALA</SubDivision>
+                                    <Country>
+                                        <Code Type="ISO">IN</Code>
+                                        <Name>INDIA</Name>
+                                    </Country>
+                                    <LocationSystemLiteral>COCHIN,KERALA,INDIA</LocationSystemLiteral>
+                                    <Dates Format="CCYYMMDD" Type="EstimatedDepartureDate">20190330</Dates>
+                                </StartLocation>
+                                <EndLocation>
+                                    <LocationIdentifier Type="UNLOC">INBOM</LocationIdentifier>
+                                    <City>MUMBAI (EX BOMBAY)</City>
+                                    <SubDivision>MAHARASHTRA</SubDivision>
+                                    <Country>
+                                        <Code Type="ISO">IN</Code>
+                                        <Name>INDIA</Name>
+                                    </Country>
+                                    <LocationSystemLiteral>MUMBAI (EX BOMBAY),MAHARASHTRA,INDIA</LocationSystemLiteral>
+                                    <Dates Format="CCYYMMDD" Type="EstimatedArrivalDate">20190419</Dates>
+                                </EndLocation>
+                            </Locations>
+                        </Leg>
+                    </Transport>
+                    <Cargo>
+                        <CargoLine LineNumber="1">
+                            <OuterPackage>
+                                <PackageDetails>
+                                    <GoodsDescription>cargo desc</GoodsDescription>
+                                </PackageDetails>
+                            </OuterPackage>
+                        </CargoLine>
+                    </Cargo>
+                    <Equipments>
+                        <Equipment>
+                            <EquipmentCount>1</EquipmentCount>
+                            <EquipmentSizeType>
+                                <Code Type="ISO">22B0</Code>
+                                <Description>20 Dry Bulk (22B0)</Description>
+                            </EquipmentSizeType>
+                            <EquipmentHaulage>
+                                <HaulageArrangement>MerchantMerchant</HaulageArrangement>
+                            </EquipmentHaulage>
+                        </Equipment>
+                    </Equipments>
+                </Details>
+            </Content>
+        </Transaction>
+    </Transactions>
+</ns2:ExportBRPartInt>

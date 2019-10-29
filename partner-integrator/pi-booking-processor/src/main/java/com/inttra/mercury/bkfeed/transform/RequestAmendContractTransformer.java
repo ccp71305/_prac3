@@ -2,9 +2,10 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.BookingDao;
+import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -61,28 +62,42 @@ import java.util.stream.Collectors;
 public class RequestAmendContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
-    private BookingDao bookingDao;
+    private BookingLocator bookingLocator;
 
     @Inject
-    public RequestAmendContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+    public RequestAmendContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
         this.enrichmentService = enrichmentService;
-        this.bookingDao = bookingDao;
+        this.bookingLocator = bookingLocator;
 
     }
 
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
         BookingRequestContract requestAmendContract = getBookingRequestContract(bookingVO);
+        String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
             SOBookingRequestContract soBookingRequestContract = new SOBookingRequestContract(requestAmendContract);
             soBookingRequestContract.setShipmentId(requestAmendContract.getShipmentId());
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
             soBookingRequestContract.setInttraReference(requestAmendContract.getInttraReference());
 
-            return Utils.getBookingDetail(soBookingRequestContract,
+            if(BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
+                bookingId = Utils.getNewBookingId();
+            }else if (BookingState.AMEND.equals(soBookingRequestContract.getBookingState())) {
+                Booking existingBooking = bookingLocator.getBooking(soBookingRequestContract);
+                bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            }
+
+            return Utils.getBookingDetail(bookingId, soBookingRequestContract,
                     enrichmentService.getEnrichedAttributes(requestAmendContract), false);
         } else {
-            return Utils.getBookingDetail(requestAmendContract,
+            if (BookingState.REQUEST.equals(requestAmendContract.getBookingState())) {
+                bookingId = Utils.getNewBookingId();
+            } else if (BookingState.AMEND.equals(requestAmendContract.getBookingState())) {
+                Booking existingBooking = bookingLocator.getBooking(requestAmendContract);
+                bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            }
+            return Utils.getBookingDetail(bookingId, requestAmendContract,
                     enrichmentService.getEnrichedAttributes(requestAmendContract), false);
         }
     }
