@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -42,14 +43,20 @@ public class IdpServiceResource {
     @Timed
     @Path("/metadata")
     @Produces(MediaType.APPLICATION_XML)
-    public String getIdpMetadata() {
+    public String getIdpMetadata(@QueryParam("entityId") String entityIdBase64Encoded) {
         try {
-            log.debug("Get IDP metadata");
-            return idpService.getMetaData();
+            if (Strings.isNullOrEmpty(entityIdBase64Encoded)) {
+                log.debug("Get IDP metadata");
+                return idpService.getMetaData();
+            } else {
+                return idpService.getMetadataForEntityIdAsString(entityIdBase64Encoded);
+            }
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
+
 
     @GET
     @Timed

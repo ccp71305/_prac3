@@ -25,6 +25,7 @@ import org.opensaml.ws.security.SecurityPolicyRule;
 import org.opensaml.ws.transport.http.HttpServletRequestAdapter;
 import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
 import org.opensaml.xml.XMLObject;
+import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.security.SecurityException;
 import org.opensaml.xml.security.credential.Credential;
 import org.opensaml.xml.validation.ValidationException;
@@ -42,6 +43,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +51,7 @@ import java.util.Objects;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static java.util.Arrays.asList;
 import static org.opensaml.xml.Configuration.getValidatorSuite;
@@ -107,6 +110,19 @@ public abstract class SamlService extends CredentialService {
      * @return
      */
     public abstract String getMetaData();
+
+
+    /**
+     * Get metadata for specific entityid
+     * @param entityIdBase64Encoded
+     * @return
+     * @throws MetadataProviderException
+     * @throws MarshallingException
+     */
+    public String getMetadataForEntityIdAsString(String entityIdBase64Encoded) throws MetadataProviderException, MarshallingException {
+        String entityId = new String(Base64.getDecoder().decode(entityIdBase64Encoded));
+        return marshallToString(metadataManager.getEntityDescriptor(entityId));
+    }
 
 
     protected void processLogout(HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {

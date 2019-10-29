@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
@@ -49,10 +50,14 @@ public class SpServiceResource {
     @Timed
     @Path(METADATA_PATH)
     @Produces(MediaType.APPLICATION_XML)
-    public String getSpMetadata() {
+    public String getSpMetadata(@QueryParam("entityId") String entityIdBase64Encoded) {
         try {
-            log.debug("Get SP metadata");
-            return spService.getMetaData();
+            if (Strings.isNullOrEmpty(entityIdBase64Encoded)) {
+                log.debug("Get SP metadata");
+                return spService.getMetaData();
+            } else {
+                return spService.getMetadataForEntityIdAsString(entityIdBase64Encoded);
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
