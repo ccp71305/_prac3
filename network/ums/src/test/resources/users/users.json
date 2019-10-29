@@ -21,7 +21,8 @@
     "userStatus": "STAGED",
     "createdDateUtc": "2018-07-18 12:10:52",
     "lastModifiedBy": "100020",
-    "lastModifiedDateUtc": "2018-08-16 19:09:48"
+    "lastModifiedDateUtc": "2018-08-16 19:09:48",
+    "idpProvider": "E2OPEN"
   },
   {
     "networkParticipantId": 119,
@@ -46,7 +47,8 @@
     "loginFailure": 0,
     "userStatus": "STAGED",
     "createdDateUtc": "2018-08-01 16:52:36",
-    "lastModifiedDateUtc": "2018-08-01 16:52:36"
+    "lastModifiedDateUtc": "2018-08-01 16:52:36",
+    "idpProvider": "E2OPEN"
   },
   {
     "networkParticipantId": 119,

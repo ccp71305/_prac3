@@ -82,17 +82,15 @@ public class UserService {
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
         String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
         List<User> managedUsers = new ArrayList<>();
-        if (primaryCompanyId != null) {
-            // if adminselections indicate ALL_ENTITIES, add all the GLV Enabled Companies.
-            if (primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
-                for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
-                    managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
-                }
+
+        if (primaryCompanyId == null || primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
+            for (String inttraCompanyId : getAllGlvParticipantCompanyId()) {
+                managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(inttraCompanyId)));
             }
-            else {
-                managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(primaryCompanyId)));
-            }
+        } else {
+            managedUsers.addAll(userClient.getAllUsersForCompanyId(token, Integer.parseInt(primaryCompanyId)));
         }
+
         List<String> adminselectionCompanyIds = new ArrayList<>();
         adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
         adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
