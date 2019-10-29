@@ -45,7 +45,7 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
     private EntityDescriptor entityDescriptor;
 
     private static final String SAML_SP_BASE_PATH = "/saml/sp";
-    private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s/%s";
+    private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s%s";
 
     public SPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
