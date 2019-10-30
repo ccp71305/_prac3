@@ -17,7 +17,7 @@ public class UserSearchSQLBuilder {
                         "u.emailAddress, u.secondaryEmailAddress, u.primaryPhone, u.mobilePhone, u.fax, " +
                         "u.createdDate as createdDateUtc, u.lastModifiedDate as lastModifiedDateUtc, u.createdBy, u.lastModifiedBy, " +
                         "u.lastLegalAgreementId, u.lastLegalAgreementDate, uos.ofacStatus as userOfacStatus, " +
-                        "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage ")
+                        "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage, u.idpProvider ")
                         .FROM("`User` u")
                         .JOIN("UserCompany uc on u.userId = uc.userId and uc.preferred = 1")
                         .JOIN("NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' ")
