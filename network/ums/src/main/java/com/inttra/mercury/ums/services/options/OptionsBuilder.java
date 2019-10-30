@@ -16,10 +16,11 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getPreviousSelectionsFro
  * Optiona Builder Abstract class.
  */
 public abstract class OptionsBuilder {
-    protected static final String CONST_ALL = "ALL";
+    protected static final String CONST_ALL_ENTITIES = "ALL_ENTITIES";
 
     /**
-     * Get Options Format.
+     * Get Options format.
+     * @param isAdminWorkFlow Is the workflow for Admin. Formats do changes for some attributes depending on the workflow.
      * @return
      */
     protected abstract String getFormat(boolean isAdminWorkFlow);

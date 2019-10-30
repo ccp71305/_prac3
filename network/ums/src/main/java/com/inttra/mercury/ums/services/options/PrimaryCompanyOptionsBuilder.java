@@ -51,7 +51,7 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionCompanyIdList = getSelectionValuesForPrimaryCompany(adminSelections);
         List<GLVParticipantModule> resultInttraCompanyIdList = networkParticipantService.getAllActiveGLVParticipants();
-        if(!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL)) {
+        if(!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL_ENTITIES)) {
             resultInttraCompanyIdList = resultInttraCompanyIdList.stream()
                     .filter(glvParticipantModule -> adminSelectionCompanyIdList.contains(glvParticipantModule.getInttraCompanyId()))
                     .collect(Collectors.toList());
