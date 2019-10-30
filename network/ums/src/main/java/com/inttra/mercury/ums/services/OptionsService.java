@@ -302,13 +302,13 @@ public class OptionsService {
 
     private boolean isAdminWorkflow(String workFlowId) {
         if (workflows == null) {
-            throw new RuntimeException("Workflows is not loaded");
+            throw new IllegalStateException("Workflows is not loaded");
         }
         return workflows.getWorkflows().stream()
                 .filter(wf -> workFlowId.equalsIgnoreCase(wf.getId()))
                 .filter(Objects::nonNull)
                 .map(Workflow::isAdmin)
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("No workflow found for the given workflowid : " + workFlowId));
+                .orElseThrow(() -> new IllegalArgumentException("No workflow found for the given workflowid : " + workFlowId));
     }
 }
