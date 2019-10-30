@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.mysql.cj.util.StringUtils;
+import jdk.internal.joptsimple.internal.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -119,8 +120,10 @@ public class CustomizationHandler {
         }
     }
 
-    private void applySubmitterIdFileToken(Booking booking, MetaData metaData){
-        metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
+    private void applySubmitterIdFileToken(Booking booking, MetaData metaData) {
+        if (!Strings.isNullOrEmpty(booking.getBookerId())) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
+        }
     }
     
 }
