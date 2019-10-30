@@ -260,16 +260,16 @@ public class OptionsService {
      */
     private void validateWorkFlow(String workflowId, String attributeId) {
         if (Strings.isNullOrEmpty(workflowId)) {
-            throw new RuntimeException("WorkflowId cannot be empty");
+            throw new IllegalArgumentException("WorkflowId cannot be empty");
         }
         if (Strings.isNullOrEmpty(attributeId)) {
-            throw new RuntimeException("AttributeId cannot be empty");
+            throw new IllegalArgumentException("AttributeId cannot be empty");
         }
         Workflow workFlow = getWorkflowForId(workflowId);
         if (!workFlow.getAttributes().stream()
                 .map(Attribute::getId)
                 .anyMatch(att -> attributeId.equals(att))) {
-            throw new RuntimeException(String.format("Given attributeId : %s is not found in workflow with workflowId: %s ", attributeId, workflowId));
+            throw new IllegalArgumentException(String.format("Given attributeId : %s is not found in workflow with workflowId: %s ", attributeId, workflowId));
         }
     }
 
