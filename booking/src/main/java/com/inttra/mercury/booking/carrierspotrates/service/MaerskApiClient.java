@@ -46,7 +46,6 @@ public class MaerskApiClient implements ApiClient {
     private static final String AUTHORIZATION = "Authorization";
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private static final String CONTAINER_TYPES_URL = "containerTypesURL";
-    private static final String CONTAINER_JSON_BACK_UP = "containerJsonBackup";
     private static final int EXPIRES_WITH_IN_DAYS = 7;
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
@@ -98,6 +97,7 @@ public class MaerskApiClient implements ApiClient {
             params.append("includeContainerInfo=").append("true");
             Map<String, Integer> consolidatedContainers = containers
                     .stream()
+                    .filter(c -> StringUtils.isNotBlank(c.getIsoCode()))
                     .collect(
                             Collectors.groupingBy(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getIsoCode,
                                     Collectors.summingInt(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getCount)));
