@@ -119,8 +119,10 @@ public class CustomizationHandler {
         }
     }
 
-    private void applySubmitterIdFileToken(Booking booking, MetaData metaData){
-        metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
+    private void applySubmitterIdFileToken(Booking booking, MetaData metaData) {
+        if (!StringUtils.isNullOrEmpty(booking.getBookerId())) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
+        }
     }
     
 }
