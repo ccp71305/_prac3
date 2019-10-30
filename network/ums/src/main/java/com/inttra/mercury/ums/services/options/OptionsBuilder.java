@@ -3,12 +3,14 @@ package com.inttra.mercury.ums.services.options;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.Options.Options;
+import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
+import static com.inttra.mercury.ums.misc.RequestHelper.getAdminSelectionsFromEncodedString;
+import static com.inttra.mercury.ums.misc.RequestHelper.getPreviousSelectionsFromEncodedString;
 
 /**
  * Optiona Builder Abstract class.
@@ -20,7 +22,7 @@ public abstract class OptionsBuilder {
      * Get Options Format.
      * @return
      */
-    protected abstract String getFormat();
+    protected abstract String getFormat(boolean isAdminWorkFlow);
 
     /**
      * Build OptionList
@@ -29,7 +31,7 @@ public abstract class OptionsBuilder {
      * @param previousSelections
      * @return List of Options
      */
-    public abstract Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections);
+    public abstract Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections);
 
     /**
      * Get Options for User.
@@ -54,16 +56,17 @@ public abstract class OptionsBuilder {
                               String previousSelectionsEncoded,
                               Integer limit,
                               Integer offSet,
-                              String searchText) {
-        Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
-        Selections previousSelections = getSelectionsFromEncodedString(previousSelectionsEncoded);
+                              String searchText,
+                              boolean isAdminWorkFlow){
+        Selection adminSelections = getAdminSelectionsFromEncodedString(adminSelectionsEncoded);
+        Selections previousSelections = getPreviousSelectionsFromEncodedString(previousSelectionsEncoded);
         Set<Option> optionSet = buildOptionList(token, adminSelections, previousSelections);
         optionSet = optionSet.stream()
                 .filter((Option option) -> option.containsSearchText(searchText))
                 .skip(offSet)
                 .limit(limit)
                 .collect(Collectors.toSet());
-        return Options.builder().format(getFormat())
+        return Options.builder().format(getFormat(isAdminWorkFlow))
                 .totalSize(optionSet.size())
                 .options(optionSet).build();
     }

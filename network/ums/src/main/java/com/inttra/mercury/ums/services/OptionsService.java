@@ -31,8 +31,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getAdminSelectionsFromEncodedString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
-import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
 
 /**
  * Service for Options.
@@ -90,7 +90,7 @@ public class OptionsService {
         offSet = offSet == null ? DEFAULT_OFFSET : offSet;
         validateWorkFlow(workflowId, attributeId);
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeId);
-        return optionsBuilder.getOptions(token, adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText);
+        return optionsBuilder.getOptions(token, adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText, isAdminWorkflow(workflowId));
     }
 
     /**
@@ -110,7 +110,7 @@ public class OptionsService {
                 "useOptionsName: '%s', validateRequest: '%s',", currentUser, adminSelectionsEncoded, useOptionsName,
                 getJsonString(validationRequest)));
         Workflow workflow = getWorkflowForId(validationRequest.getWorkflowId());
-        Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
+        Selection adminSelections = getAdminSelectionsFromEncodedString(adminSelectionsEncoded);
 
         // AttributeId - PrimaryCompany
         ValidationResponseAttributeSelection primaryAttributeSelection = ValidationResponseAttributeSelection.builder()
@@ -179,7 +179,7 @@ public class OptionsService {
      */
     private List<Option> validateOptions(String token,
                                          AttributeIdValues attributeIdValue,
-                                         Selections adminSelections,
+                                         Selection adminSelections,
                                          Selections previousSelections,
                                          boolean useOptionsName,
                                          ValidationRequest validationRequest) {
@@ -294,9 +294,21 @@ public class OptionsService {
      */
     private Workflow getWorkflowForId(String workflowId) {
         if (workflows == null) {
-            throw new RuntimeException("Workflows cannot be null");
+            throw new RuntimeException("Workflows is not loaded");
         }
         return workflows.getWorkflows().stream().filter(wf -> workflowId.equals(wf.getId()))
                 .findFirst().orElseThrow(() -> new RuntimeException("No workflow found for the given workflowid : " + workflowId));
+    }
+
+    private boolean isAdminWorkflow(String workFlowId) {
+        if (workflows == null) {
+            throw new RuntimeException("Workflows is not loaded");
+        }
+        return workflows.getWorkflows().stream()
+                .filter(wf -> workFlowId.equalsIgnoreCase(wf.getId()))
+                .filter(Objects::nonNull)
+                .map(Workflow::isAdmin)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No workflow found for the given workflowid : " + workFlowId));
     }
 }

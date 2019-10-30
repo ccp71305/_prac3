@@ -3,6 +3,7 @@ package com.inttra.mercury.ums.services.options;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.UserClient;
@@ -31,7 +32,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
      * @return
      */
     @Override
-    protected String getFormat() {
+    protected String getFormat(boolean isAdminWorkFlow) {
         return Format.MultiValued.getIdValue();
     }
 
@@ -43,7 +44,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
      * @return List of Options
      */
     @Override
-    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionList = getSelectionValuesForRoles(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
         Set<UserRole> userRoleSet =previousSelectionCompanyList.stream()

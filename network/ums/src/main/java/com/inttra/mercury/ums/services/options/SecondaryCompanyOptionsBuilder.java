@@ -6,6 +6,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return
      */
     @Override
-    protected String getFormat() {
+    protected String getFormat(boolean isAdminWorkFlow) {
         return Format.MultiValued.getIdValue();
     }
 
@@ -48,7 +49,7 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return List of Options
      */
     @Override
-    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionParticipantList = getSelectionValuesForSecondaryCompany(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
         if(previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {

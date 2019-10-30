@@ -37,7 +37,7 @@ public class SecondaryCompanyOptionsBuilderTest {
     private String inttraCompanyId2 = "90000";
     private String primaryCompanyId = "888888";
     private Selections previousSelections;
-    private Selections adminSelections;
+    private Selection adminSelections;
     private Integer primaryCompanyGlobalId = 100;
 
     @Before
@@ -49,8 +49,7 @@ public class SecondaryCompanyOptionsBuilderTest {
         previousSelections = Selections.builder().selections(Collections.singletonList(previousSelection)).build();
 
         AttributeSelection roleAttributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.SecondaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
-        Selection adminSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
-        adminSelections = Selections.builder().selections(Collections.singletonList(adminSelection)).build();
+        adminSelections = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
 
         NetworkParticipant networkParticipantPrimaryCompany = NetworkParticipant.builder().id(primaryCompanyGlobalId).inttraCompanyId(Integer.parseInt(primaryCompanyId)).build();
         when(networkParticipantService.findNetworkParticipant(Mockito.eq(Integer.parseInt(primaryCompanyId)))).thenReturn(Optional.ofNullable(networkParticipantPrimaryCompany));
@@ -63,7 +62,8 @@ public class SecondaryCompanyOptionsBuilderTest {
 
     @Test
     public void getFormat() {
-        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat());
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat(false));
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat(true));
     }
 
     @Test

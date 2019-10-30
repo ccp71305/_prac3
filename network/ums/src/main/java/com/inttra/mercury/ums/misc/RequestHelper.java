@@ -26,13 +26,25 @@ public class RequestHelper {
      * @param encodedSelectionsString
      * @return Selections object
      */
-    public static Selections getSelectionsFromEncodedString(String encodedSelectionsString) {
+    public static Selections getPreviousSelectionsFromEncodedString(String encodedSelectionsString) {
         if (Strings.isNullOrEmpty(encodedSelectionsString)) {
             return null;
         }
         try {
             String jsonString = new String(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
             return objectMapper.readValue(jsonString, Selections.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("Exception while reading enodedSelectedString : " + encodedSelectionsString, ex);
+        }
+    }
+
+    public static Selection getAdminSelectionsFromEncodedString(String encodedSelectionsString) {
+        if (Strings.isNullOrEmpty(encodedSelectionsString)) {
+            return null;
+        }
+        try {
+            String jsonString = new String(Base64.getDecoder().decode(encodedSelectionsString.getBytes()));
+            return objectMapper.readValue(jsonString, Selection.class);
         } catch (Exception ex) {
             throw new RuntimeException("Exception while reading enodedSelectedString : " + encodedSelectionsString, ex);
         }
@@ -64,7 +76,16 @@ public class RequestHelper {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
     }
 
+    public static List<String> getSelectionValuesForPrimaryCompany(Selection selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.PrimaryCompany);
+    }
+
     public static String getFirstPrimaryCompanyFromSelections(Selections selections) {
+        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(selections);
+        return primaryCompanies != null && !primaryCompanies.isEmpty() ? primaryCompanies.get(0) : null;
+    }
+
+    public static String getFirstPrimaryCompanyFromSelections(Selection selections) {
         List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(selections);
         return primaryCompanies != null && !primaryCompanies.isEmpty() ? primaryCompanies.get(0) : null;
     }
@@ -82,12 +103,20 @@ public class RequestHelper {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.SecondaryCompany);
     }
 
+    public static List<String> getSelectionValuesForSecondaryCompany(Selection selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.SecondaryCompany);
+    }
+
     /**
      * Get Roles from the selections
      * @param selections
      * @return Roles
      */
     public static List<String> getSelectionValuesForRoles(Selections selections) {
+        return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
+    }
+
+    public static List<String> getSelectionValuesForRoles(Selection selections) {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
     }
 
@@ -106,6 +135,24 @@ public class RequestHelper {
                     .map(Selection::getAttributes)
                     .filter(Objects::nonNull)
                     .flatMap(Set::stream).filter(Objects::nonNull)
+                    .filter((AttributeSelection attributeSelection) -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
+                    .map(AttributeSelection::getOptions)
+                    .filter(Objects::nonNull)
+                    .flatMap(Set::stream)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    private static List<String> parseSelectionsForAttributeId(Selection selections, AttributeIdValues attributeIdValues) {
+        if (attributeIdValues == null) {
+            throw new RuntimeException("AttributeIdValues cannot be null");
+        }
+        if (selections != null && selections.getAttributes() != null) {
+            return selections
+                    .getAttributes()
+                    .stream()
+                    .filter(Objects::nonNull)
                     .filter((AttributeSelection attributeSelection) -> attributeIdValues.getIdValue().equalsIgnoreCase(attributeSelection.getAttributeId()))
                     .map(AttributeSelection::getOptions)
                     .filter(Objects::nonNull)

@@ -43,20 +43,6 @@
           "displayName": "Primary company",
           "description": "Primary Company association for this user",
           "required": true
-        },
-        {
-          "id": "secondaryCompany",
-          "displayName": "Secondary company",
-          "description": "Secondary Company association for this user",
-          "dependsOn": "primaryCompany",
-          "required": true
-        },
-        {
-          "id": "role",
-          "displayName": "Roles",
-          "description": "Roles",
-          "dependsOn": "primaryCompany",
-          "required": true
         }
       ]
     }
