@@ -29,7 +29,7 @@ public class RoleOptionsBuilderTest {
     private RoleOptionsBuilder builder;
     private String inttraCompanyId1 = "80000";
     private Selections previousSelections;
-    private Selections adminSelections;
+    private Selection adminSelections;
     private String TESTROLE1 = "TESTROLE1";
     private String TESTROLE2 = "TESTROLE2";
 
@@ -41,8 +41,7 @@ public class RoleOptionsBuilderTest {
         previousSelections = Selections.builder().selections(Collections.singletonList(previousSelection)).build();
 
         AttributeSelection roleAttributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.Role.getIdValue()).options(ImmutableSet.of(TESTROLE2)).build();
-        Selection adminSelection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
-        adminSelections = Selections.builder().selections(Collections.singletonList(adminSelection)).build();
+        adminSelections = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(roleAttributeSelection)).build();
 
         List<UserRole> userRoles = new ArrayList<>();
         userRoles.add(UserRole.builder().role(TESTROLE1).name(TESTROLE1).build());
@@ -52,7 +51,8 @@ public class RoleOptionsBuilderTest {
 
     @Test
     public void getFormat() {
-        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat());
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat(false));
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat(true));
     }
 
     @Test

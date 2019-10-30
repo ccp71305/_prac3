@@ -7,15 +7,14 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
-
 import javax.inject.Inject;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 
 /**
@@ -36,8 +35,8 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return
      */
     @Override
-    protected String getFormat() {
-        return Format.SingleValued.getIdValue();
+    protected String getFormat(boolean isAdminWorkFlow) {
+        return isAdminWorkFlow ? Format.MultiValued.getIdValue() : Format.SingleValued.getIdValue();
     }
 
 
@@ -49,7 +48,7 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return List of Options
      */
     @Override
-    public Set<Option> buildOptionList(String token, Selections adminSelections, Selections previousSelections) {
+    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionCompanyIdList = getSelectionValuesForPrimaryCompany(adminSelections);
         List<GLVParticipantModule> resultInttraCompanyIdList = networkParticipantService.getAllActiveGLVParticipants();
         if(!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL)) {

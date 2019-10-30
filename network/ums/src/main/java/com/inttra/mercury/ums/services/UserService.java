@@ -3,8 +3,7 @@ package com.inttra.mercury.ums.services;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
-import com.inttra.mercury.ums.model.selections.Selections;
+import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UmsUser;
@@ -30,13 +29,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getAdminSelectionsFromEncodedString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getFirstPrimaryCompanyFromSelections;
 import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
-import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
-import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
 import static com.inttra.mercury.ums.misc.Utils.getAdminWorkFlowId;
 import static com.inttra.mercury.ums.misc.Utils.getUserWorkFlowId;
 import static com.inttra.mercury.ums.misc.Utils.tryIntParse;
@@ -79,13 +77,13 @@ public class UserService {
                                     String adminSelectionsEncoded) {
         log.info(String.format("GetManagedUsers using paramters: currentUser: '%s', " +
                 "adminSelectionEncoded: '%s',", currentUser, adminSelectionsEncoded));
-        Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
+        Selection adminSelections = getAdminSelectionsFromEncodedString(adminSelectionsEncoded);
         String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
         List<User> managedUsers = getUsersForPrimaryCompany(primaryCompanyId, token);
 
         List<String> adminselectionCompanyIds = new ArrayList<>();
-        adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
-        adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
+        adminselectionCompanyIds.addAll(getSelectionValuesForPrimaryCompany(adminSelections));
+        adminselectionCompanyIds.addAll(getSelectionValuesForSecondaryCompany(adminSelections));
 
         Stream<User> resultUsersStream = managedUsers.stream();
 

@@ -66,7 +66,7 @@ public class UMSServiceResource {
     @GET
     @Path("/workflows/{workflowId}/attributes/{attributeId}/options")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Options getOptions(@Context HttpServletRequest request,
+    public Response getOptions(@Context HttpServletRequest request,
                               @PathParam("workflowId") String workflowId,
                               @PathParam("attributeId") String attributeId ,
                               @QueryParam("appRefId") String appRefId,
@@ -77,15 +77,26 @@ public class UMSServiceResource {
                               @QueryParam("previousSelections") String previousSelections,
                               @QueryParam("adminSelections") String adminSelections) {
 
-        return optionsService.getOptions(Utils.getToken(request),
-                workflowId,
-                attributeId,
-                adminSelections,
-                limit,
-                offset,
-                searchText,
-                locale,
-                previousSelections);
+        try {
+            Options options = optionsService.getOptions(Utils.getToken(request),
+                    workflowId,
+                    attributeId,
+                    adminSelections,
+                    limit,
+                    offset,
+                    searchText,
+                    locale,
+                    previousSelections);
+
+            return Response.ok(options).build();
+        } catch (IllegalArgumentException ex) {
+            log.error("Error while fetching options: ", ex);
+            throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
+        } catch (Exception ex) {
+            log.error("Error while fetching options: ", ex);
+            throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.INTERNAL_SERVER_ERROR).build());
+        }
+
 
     }
 

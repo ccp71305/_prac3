@@ -10,13 +10,11 @@ import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.attribute.AttributeSelection;
 import com.inttra.mercury.ums.model.selections.Selection;
-import com.inttra.mercury.ums.model.selections.Selections;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -43,16 +41,15 @@ public class PrimaryCompanyOptionsBuilderTest {
 
     @Test
     public void getFormat() {
-        String format = builder.getFormat();
-        Assert.assertEquals(Format.SingleValued.getIdValue(), format);
+        Assert.assertEquals(Format.SingleValued.getIdValue(), builder.getFormat(false));
+        Assert.assertEquals(Format.MultiValued.getIdValue(), builder.getFormat(true));
     }
 
     @Test
     public void buildOptionList() {
         String dummyToken = UUID.randomUUID().toString();
         AttributeSelection attributeSelection = AttributeSelection.builder().attributeId(AttributeIdValues.PrimaryCompany.getIdValue()).options(ImmutableSet.of(inttraCompanyId1)).build();
-        Selection selection = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build();
-        Selections adminSelections = Selections.builder().selections(Collections.singletonList(selection)).build();
+        Selection adminSelections = Selection.builder().appRefId(UUID.randomUUID().toString()).workflowId(UUID.randomUUID().toString()).attributes(ImmutableSet.of(attributeSelection)).build();
 
         Set<Option> optionSet = builder.buildOptionList(dummyToken, null, null);
         Assert.assertNotNull(optionSet);
