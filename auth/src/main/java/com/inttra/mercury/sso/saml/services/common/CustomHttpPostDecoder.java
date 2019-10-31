@@ -10,15 +10,17 @@ import org.opensaml.ws.message.MessageContext;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.transport.http.HTTPInTransport;
 import org.opensaml.xml.parse.ParserPool;
-import org.opensaml.xml.util.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -121,14 +123,19 @@ public class CustomHttpPostDecoder extends BaseSAML2MessageDecoder {
         }
 
         log.debug("Base64 decoding SAML message:\n{}", encodedMessage);
-        byte[] decodedBytes = Base64.decode(encodedMessage);
-        if(decodedBytes == null){
-            log.error("Unable to Base64 decode SAML message");
-            throw new MessageDecodingException("Unable to Base64 decode SAML message");
-        }
+        try {
+            String urlDecodedMessage = URLDecoder.decode(encodedMessage, StandardCharsets.UTF_8.toString());
+            byte[] decodedBytes = Base64.getDecoder().decode(urlDecodedMessage.getBytes());
+            if(decodedBytes == null){
+                log.error("Unable to Base64 decode SAML message");
+                throw new MessageDecodingException("Unable to Base64 decode SAML message");
+            }
 
-        log.trace("Decoded SAML message:\n{}", new String(decodedBytes));
-        return new ByteArrayInputStream(decodedBytes);
+            log.trace("Decoded SAML message:\n{}", new String(decodedBytes));
+            return new ByteArrayInputStream(decodedBytes);
+        } catch (Exception ex) {
+            throw new RuntimeException("Exception while decoding saml message.", ex);
+        }
     }
 
     private void loadParameters(InputStream inputStream) {
