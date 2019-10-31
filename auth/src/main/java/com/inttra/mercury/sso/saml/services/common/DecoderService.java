@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
-import org.opensaml.saml2.binding.decoding.HTTPPostDecoder;
 import org.opensaml.saml2.binding.decoding.HTTPRedirectDeflateDecoder;
 import org.opensaml.xml.parse.ParserPool;
 
@@ -24,7 +23,7 @@ public class DecoderService {
                 return new HTTPRedirectDeflateDecoder(parserPool);
 
             case Constants.HTTPMETHOD_POST:
-                return new HTTPPostDecoder(parserPool);
+                return new CustomHttpPostDecoder(parserPool);
 
             default:
                 throw new RuntimeException("Invalid request type for decoders: " + requestType);

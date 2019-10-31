@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
@@ -60,7 +61,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -120,7 +120,7 @@ public class SpServiceTest {
     @Test
     public void sendAuthNRequest() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
-        doNothing().when(samlMessageDetailDao).saveSamlMessage(anyString(), anyString(), anyMap());
+        when(samlMessageDetailDao.saveSamlMessage(anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
 
         ServletOutputStream testServletStream = new TestServletOutputStream();
