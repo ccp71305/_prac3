@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDetail, DynamoHashKey<String>> {
@@ -43,7 +45,8 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
      * @return
      */
     public SamlMessageDetail getSamlMessageDetail(String messageId) {
-        return findOne(SamlMessageDetail.builder().hashKey(messageId).build()).orElse(null);
+        List<SamlMessageDetail> result = query(messageId, "hashKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        return result == null || result.isEmpty() ? null : result.get(0);
     }
 
     private Long getTTLTimeInEpochSeconds(Instant dateTimeInstant) {
