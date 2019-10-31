@@ -18,7 +18,7 @@ import java.util.Map;
 
 public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDetail, DynamoHashKey<String>> {
 
-    private static final int SAML_MESSAGE_DETAIL_TTL_IN_SEC = 10 * 60;
+    private static final int SAML_MESSAGE_DETAIL_TTL_IN_SEC = 60 * 60;
     private static final String UNDERSCORE = "_";
     @Inject
     public SamlMessageDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -28,14 +28,14 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
                 .build());
     }
 
-    public void saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+    public SamlMessageDetail saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
         SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder()
                 .hashKey(messageId)
                 .messageType(messageType)
                 .details(elements)
                 .ttlInEpochSeconds(getTTLTimeInEpochSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))
                 .build();
-        save(samlMessageDetail);
+        return save(samlMessageDetail);
     }
 
     /**
