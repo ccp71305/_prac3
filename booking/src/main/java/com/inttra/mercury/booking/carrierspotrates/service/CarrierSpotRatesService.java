@@ -66,7 +66,7 @@ public class CarrierSpotRatesService {
                 if (networkParticipant.isPresent()) {
                     carrierScac = networkParticipant.get().getScacCode();
                 } else {
-                    log.warn("No Scac found for Inttra Company Id : " + inttraCompanyId);
+                    log.error("No Scac found for Inttra Company Id : " + inttraCompanyId);
                     return null;
                 }
             }
@@ -104,6 +104,11 @@ public class CarrierSpotRatesService {
             List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateRef.getSpotRateId());
             if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
                 this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(spotRateRef.getInttraReference(), audit, spotRateRef.getSpotRateId(), spotRatesDetails.get(0).getCarrierId(), spotRateRef.getPriceId());
+                log.info("Spot Rate Booking successfully submitted with Spot Rate ID:"
+                        + spotRateRef.getSpotRateId()
+                        + " Price ID: " + spotRateRef.getPriceId()
+                        + " Inttra Reference: " + spotRateRef.getInttraReference()
+                        + " Booker ID: " + audit.getCreatedById());
                 return true;
             }
 
@@ -149,7 +154,7 @@ public class CarrierSpotRatesService {
                     && spotRatesConfig.getCarrierCompanyIds().contains(carrierId)
                     && spotRatePreference.isSpotRateBookingAllowed(carrierId, bookerId);
         } catch (Exception ex) {
-            log.error("Error in check whether is enabled or not for Carrier Id :" + carrierId + "\n Booker Id :" + bookerId, ex);
+            log.error("Error in checking, whether spot rates is enabled or not for Carrier Id :" + carrierId + "\n Booker Id :" + bookerId, ex);
             return false;
         }
     }

@@ -47,6 +47,13 @@ public class MaerskApiClient implements ApiClient {
     private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
     private static final String CONTAINER_TYPES_URL = "containerTypesURL";
     private static final int EXPIRES_WITH_IN_DAYS = 7;
+    private static final String BRAND_S_DEPARTURE_DATE_S = "/brand/%s/departuredate/%s?";
+    private static final String ORIGIN_UN_LOC_CODE = "&originUnLocCode=";
+    private static final String DESTINATION_UN_LOC_CODE = "&destinationUnLocCode=";
+    private static final String INCLUDE_CONTAINER_INFO = "includeContainerInfo=";
+    private static final String CONTAINERS = "&containers=";
+    private static final String X = "x";
+    private static final String SPOT_RATES_CONTAINER_TYPES_JSON = "spotrates/containertypes.json";
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
@@ -68,10 +75,9 @@ public class MaerskApiClient implements ApiClient {
         this.client = client;
         this.idGenerator = idGenerator;
         this.spotRateConfig = bookingConfig.getSpotRatesConfig();
-        this.containerTypes = Json.fromJsonArrayString(getResourceAsString("spotrates/containertypes.json"), new TypeReference<List<Container>>() {
+        this.containerTypes = Json.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {
         });
     }
-
 
     @Override
     public SpotRates getSpotRates(String inttraCompanyId,
@@ -82,7 +88,7 @@ public class MaerskApiClient implements ApiClient {
                                   String destinationUnloc,
                                   Audit audit) {
         Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
-        String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format("/brand/%s/departuredate/%s?", carrierScac, departureDate);
+        String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
         this.authToken = carrierConfig.get(AUTH_TOKEN);
         String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
         this.containerTypeUrl = carrierConfig.get(CONTAINER_TYPES_URL);
@@ -92,26 +98,12 @@ public class MaerskApiClient implements ApiClient {
             return null;
         }
 
-        StringBuilder params = new StringBuilder();
-        if (containers != null && !containers.isEmpty()) {
-            params.append("includeContainerInfo=").append("true");
-            Map<String, Integer> consolidatedContainers = containers
-                    .stream()
-                    .filter(c -> StringUtils.isNotBlank(c.getIsoCode()))
-                    .collect(
-                            Collectors.groupingBy(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getIsoCode,
-                                    Collectors.summingInt(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getCount)));
-            try {
-                consolidatedContainers.forEach((type, count) -> params.append("&containers=").append(count).append("x").append(getContainerNameFromIsoCode(type)));
-            } catch (IllegalArgumentException ex) {
-                log.error(ex.getMessage(), ex);
-                return null;
-            }
+        try {
+            serviceUri = serviceUri.concat(getQueryParams(containers, originUnloc, destinationUnloc));
+        } catch (IllegalArgumentException ex) {
+            log.error(ex.getMessage(), ex);
+            return null;
         }
-
-        params.append("&originUnLocCode=").append(originUnloc);
-        params.append("&destinationUnLocCode=").append(destinationUnloc);
-        serviceUri = serviceUri + params;
 
         Optional<Offers> response = get(serviceUri, new GenericType<Offers>() {
         });
@@ -120,11 +112,17 @@ public class MaerskApiClient implements ApiClient {
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
-                spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get());
+                spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
                 if (spotRates != null) {
                     try {
                         this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
-                        spotRates.setTermsAndConditionsUrl(termsAndConditionsURL);
+                        log.info("Successfully got response from MAERSK SPOT Rate API  for SCAC:"
+                                + carrierScac
+                                + " Origin UNLOC:" + originUnloc
+                                + " Destination UNLOC:" + destinationUnloc
+                                + " Departure Date :" + departureDate
+                                + " and saved as SPOT RATE ID" + spotRateId
+                                + " Booker :" + audit.getCreatedById());
                         return spotRates;
                     } catch (Exception ex) {
                         log.warn("Error in saving to Dynamo : " , ex);
@@ -144,28 +142,27 @@ public class MaerskApiClient implements ApiClient {
     @Timed
     private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function)  {
         final WebTarget webTarget = prepareWebTarget(path);
+        final Invocation.Builder preparedRequest = webTarget
+                .request()
+                .header(AUTHORIZATION, this.authToken)
+                .accept(APPLICATION_JSON);
         //retry
         int i = 0;
         while (i < 3) {
             try {
-                final Invocation.Builder preparedRequest = webTarget
-                        .request()
-                        .header(AUTHORIZATION, this.authToken)
-                        .accept(APPLICATION_JSON);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
             } catch (WebApplicationException | ProcessingException e) {
-                log.warn("number of retries : " + i);
                 log.warn("Retrying GET call to following service: " + webTarget.getUri().toString() + " \n exception: \n" , e);
-                i++;
-                if (i == 3) {
-                    log.error("Exception occurred while calling GET to following service: " + webTarget.getUri().toString(), e);
+                if (i == 2) {
+                    log.error(e.getClass().getName() + " occurred while calling GET to following service: " + webTarget.getUri().toString(), e);
                     return Optional.empty();
                 }
             } catch (Exception ex) {
                 log.error("Exception occurred while calling GET to following service: " + webTarget.getUri().toString(), ex);
                 return Optional.empty();
             }
+            i++;
         }
         //exhausted retries throw Runtime Exception.
         log.warn("Could not connect to external api after 3 retries. API url: " + webTarget.getUri().toString());
@@ -185,7 +182,7 @@ public class MaerskApiClient implements ApiClient {
         if (container.isPresent()) {
             return container.get().getName();
         } else {
-            throw new IllegalArgumentException("Container with Iso code :" + isoCode + " is not supported by MAERSK Spot Rates");
+            throw new IllegalArgumentException("Container with Iso code : " + isoCode + " is not supported by MAERSK Spot Rates");
         }
     }
 
@@ -219,5 +216,25 @@ public class MaerskApiClient implements ApiClient {
     private class ContainerCache {
         Instant createdOn;
         List<Container> containers;
+    }
+
+    private String getQueryParams(List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
+                                         String originUnloc,
+                                         String destinationUnloc) {
+        StringBuilder params = new StringBuilder();
+        if (containers != null && !containers.isEmpty()) {
+            params.append(INCLUDE_CONTAINER_INFO).append(true);
+            Map<String, Integer> consolidatedContainers = containers
+                    .stream()
+                    .filter(c -> StringUtils.isNotBlank(c.getIsoCode()))
+                    .collect(
+                            Collectors.groupingBy(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getIsoCode,
+                                    Collectors.summingInt(com.inttra.mercury.booking.carrierspotrates.model.canonical.Container::getCount)));
+
+            consolidatedContainers.forEach((type, count) -> params.append(CONTAINERS).append(count).append(X).append(getContainerNameFromIsoCode(type)));
+        }
+        params.append(ORIGIN_UN_LOC_CODE).append(originUnloc);
+        params.append(DESTINATION_UN_LOC_CODE).append(destinationUnloc);
+        return params.toString();
     }
 }
