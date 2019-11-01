@@ -15,6 +15,8 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.apache.velocity.VelocityContext;
+import org.apache.velocity.app.VelocityEngine;
 import org.joda.time.DateTime;
 import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.AuthnRequest;
@@ -30,6 +32,9 @@ import org.opensaml.saml2.metadata.SingleSignOnService;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
+import org.opensaml.ws.transport.http.HTTPOutTransport;
+import org.opensaml.ws.transport.http.HTTPTransportUtils;
+import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.security.SecurityException;
 import org.opensaml.xml.signature.SignatureException;
@@ -37,6 +42,7 @@ import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
+import org.springframework.security.saml.util.VelocityFactory;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -44,6 +50,9 @@ import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.Context;
 import javax.xml.namespace.QName;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -60,12 +69,15 @@ public class SpService extends SamlService {
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
 
-    private static final String SAML_GRANT_TYPE = "SAML_AUTHENTICATION";
+    private static final String GRANT_TYPE = "authorization_code";
     private static final String COOKIE_NAME_TOKEN = "TOKEN";
     private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
     private static final String COOKIE_DOMAIN = ".inttra.com";
     private static final String COOKIE_PATH = "/";
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
+    private static final String REDIRECT_TEMPLATE_PATH = "/sso/saml/templates/redirect.vm";
+    private static final String CONTENT_TYPE_HTML = "text/html";
+    private static final String PARAM_REDIRECT_URL = "redirecturl";
 
     private SamlConfig samlConfig;
     private KeyManager keyManager;
@@ -149,8 +161,7 @@ public class SpService extends SamlService {
             throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
         }
         Token userToken = getToken(samlUser);
-        httpResponse.addCookie(CreateCookie(userToken.getAccessToken()));
-        httpResponse.sendRedirect(messageContext.getRelayState());
+        redirectWithCookie(userToken.getAccessToken(), messageContext.getRelayState(), httpResponse);
     }
 
     public void doSingleLogout(HttpServletRequest request, HttpServletResponse response) {
@@ -162,7 +173,7 @@ public class SpService extends SamlService {
         }
     }
 
-    private Cookie CreateCookie(String authToken) {
+    private Cookie createCookie(String authToken) {
         Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, authToken);
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
@@ -190,6 +201,29 @@ public class SpService extends SamlService {
 
     private Token getToken(User user) {
         String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
-        return tokenService.generateToken(user, SAML_GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
+        return tokenService.generateToken(user, GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
+    }
+
+    private void redirectWithCookie(String authToken, String redirectUrl, HttpServletResponse response) {
+        // Add cookie to response.
+        response.addCookie(createCookie(authToken));
+
+        try {
+            // redirect to destination page.
+            VelocityEngine velocityEngine = VelocityFactory.getEngine();
+            VelocityContext context = new VelocityContext();
+            context.put(PARAM_REDIRECT_URL, redirectUrl);
+
+            HTTPOutTransport outTransport = new HttpServletResponseAdapter(response, false);
+            HTTPTransportUtils.addNoCacheHeaders(outTransport);
+            HTTPTransportUtils.setUTF8Encoding(outTransport);
+            HTTPTransportUtils.setContentType(outTransport, CONTENT_TYPE_HTML);
+            Writer writer = new OutputStreamWriter(outTransport.getOutgoingStream(), StandardCharsets.UTF_8.toString());
+            velocityEngine.mergeTemplate(REDIRECT_TEMPLATE_PATH, StandardCharsets.UTF_8.toString(), context,writer);
+            writer.flush();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("Exception while redirection to destination url: ", ex);
+        }
     }
 }
