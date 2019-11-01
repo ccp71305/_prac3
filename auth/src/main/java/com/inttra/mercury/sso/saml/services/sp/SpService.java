@@ -69,7 +69,7 @@ public class SpService extends SamlService {
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
 
-    private static final String SAML_GRANT_TYPE = "SAML_AUTHENTICATION";
+    private static final String GRANT_TYPE = "authorization_code";
     private static final String COOKIE_NAME_TOKEN = "TOKEN";
     private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
     private static final String COOKIE_DOMAIN = ".inttra.com";
@@ -201,7 +201,7 @@ public class SpService extends SamlService {
 
     private Token getToken(User user) {
         String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
-        return tokenService.generateToken(user, SAML_GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
+        return tokenService.generateToken(user, GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
     }
 
     private void redirectWithCookie(String authToken, String redirectUrl, HttpServletResponse response) {
