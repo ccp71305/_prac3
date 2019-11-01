@@ -99,7 +99,7 @@ public class MaerskApiClient implements ApiClient {
         }
 
         try {
-            serviceUri = serviceUri.concat(getQueryParams(containers, originUnloc, destinationUnloc).toString());
+            serviceUri = serviceUri.concat(getQueryParams(containers, originUnloc, destinationUnloc));
         } catch (IllegalArgumentException ex) {
             log.error(ex.getMessage(), ex);
             return null;
@@ -218,7 +218,7 @@ public class MaerskApiClient implements ApiClient {
         List<Container> containers;
     }
 
-    private StringBuilder getQueryParams(List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
+    private String getQueryParams(List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
                                          String originUnloc,
                                          String destinationUnloc) {
         StringBuilder params = new StringBuilder();
@@ -235,6 +235,6 @@ public class MaerskApiClient implements ApiClient {
         }
         params.append(ORIGIN_UN_LOC_CODE).append(originUnloc);
         params.append(DESTINATION_UN_LOC_CODE).append(destinationUnloc);
-        return params;
+        return params.toString();
     }
 }
