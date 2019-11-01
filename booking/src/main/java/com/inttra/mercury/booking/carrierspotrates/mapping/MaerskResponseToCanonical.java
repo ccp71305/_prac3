@@ -24,7 +24,7 @@ import java.util.List;
 public class MaerskResponseToCanonical {
     public static final int MINUTES_IN_A_DAY = 1440;
 
-    public SpotRates map(String spotRateId, Offers carrierResponse) {
+    public SpotRates map(String spotRateId, Offers carrierResponse, String termsAndConditionsUrl) {
         SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         Offer offer = carrierResponse.getOffers().get(0);
@@ -69,6 +69,7 @@ public class MaerskResponseToCanonical {
                 .validFromDate(validFromDate)
                 .validToDate(validToDate)
                 .scheduleRates(scheduleRates)
+                .termsAndConditionsUrl(termsAndConditionsUrl)
                 .build();
     }
 
