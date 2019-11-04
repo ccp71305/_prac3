@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.persistence;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
@@ -10,7 +11,6 @@ import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import jdk.internal.joptsimple.internal.Strings;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
