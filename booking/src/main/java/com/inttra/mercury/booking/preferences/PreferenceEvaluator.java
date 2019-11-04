@@ -51,19 +51,9 @@ class PreferenceEvaluator {
             return true;
         } else {
             if (ConditionOperator.AND.equals(conditionOperator)) {
-                for (Condition condition : conditions) {
-                    if (!evaluateCondition(condition)) {
-                        return false;
-                    }
-                }
-                return true;
+                return conditions.stream().allMatch(this::evaluateCondition);
             } else if (ConditionOperator.OR.equals(conditionOperator)) {
-                for (Condition condition : conditions) {
-                    if (evaluateCondition(condition)) {
-                        return true;
-                    }
-                }
-                return false;
+                return conditions.stream().anyMatch(this::evaluateCondition);
             } else {
                 log.warn("Condition Operator:  " + conditionOperator.name() + " is not supported");
                 return false;
@@ -89,7 +79,7 @@ class PreferenceEvaluator {
         if (condition.getValueType().equals(ValueType.INTTRA_COMPANY_ID)) {
             return evaluateOperator(this.bookerInttraCompanyId, condition.getOperator(), condition.getValues());
         }
-        log.warn("Value type:  " + condition.getValueType().name() + " is not supported");
+        log.warn("Value type: " + condition.getValueType().name() + " is not supported");
         return false;
     }
 
@@ -97,7 +87,7 @@ class PreferenceEvaluator {
         if (condition.getValueType().equals(ValueType.COUNTRY_CODE)) {
             return evaluateOperator(this.bookerCountryCode, condition.getOperator(), condition.getValues());
         }
-        log.warn("Value type:  " + condition.getValueType().name() + " is not supported");
+        log.warn("Value type: " + condition.getValueType().name() + " is not supported");
         return false;
     }
 
