@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.persistence;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
@@ -262,5 +263,19 @@ public class UserDao {
      */
     public GLVParticipantModule getGLVParticipant(int inttraCompanyId) {
         return mapper.getGLVParticipant(inttraCompanyId);
+    }
+
+
+    /**
+     *  Get the EnitityId for Login
+     * @param loginName User login emailaddress
+     * @return IDP provider's entityId
+     */
+    public String getEntityIdForLoginName(String loginName) {
+        User user = mapper.getUserByLogin(loginName);
+        if (user != null && !Strings.isNullOrEmpty(user.getIdpProvider())) {
+            return mapper.getEntityIdForProvider(user.getIdpProvider());
+        }
+        return null;
     }
 }

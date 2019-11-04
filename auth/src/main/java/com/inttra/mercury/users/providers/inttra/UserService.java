@@ -775,4 +775,14 @@ public class UserService {
     public boolean isGLVEnabled(User user) {
         return userDao.getGLVParticipant(user.getCompanyId()) != null;
     }
+
+
+    /**
+     *  Get the EnitityId for Login
+     * @param loginName User login emailaddress
+     * @return IDP provider's entityId
+     */
+    public String getEntityIdForLoginName(String loginName) {
+        return userDao.getEntityIdForLoginName(loginName);
+    }
 }
