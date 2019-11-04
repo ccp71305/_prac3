@@ -225,4 +225,7 @@ public interface UserMapper {
             "LIMIT 1")
     GLVParticipantModule getGLVParticipant(int inttraCompanyId);
 
+    @Select("select entityId from Network.IdentityProvider where providerName = #{idpProvider} LIMIT 1" )
+    String getEntityIdForProvider(String idpProvider);
+
 }

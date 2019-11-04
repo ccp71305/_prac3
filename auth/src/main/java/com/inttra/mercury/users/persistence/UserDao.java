@@ -10,6 +10,7 @@ import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import jdk.internal.joptsimple.internal.Strings;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -262,5 +263,19 @@ public class UserDao {
      */
     public GLVParticipantModule getGLVParticipant(int inttraCompanyId) {
         return mapper.getGLVParticipant(inttraCompanyId);
+    }
+
+
+    /**
+     *  Get the EnitityId for Login
+     * @param loginName User login emailaddress
+     * @return IDP provider's entityId
+     */
+    public String getEntityIdForLoginName(String loginName) {
+        User user = mapper.getUserByLogin(loginName);
+        if (user != null && !Strings.isNullOrEmpty(user.getIdpProvider())) {
+            return mapper.getEntityIdForProvider(user.getIdpProvider());
+        }
+        return null;
     }
 }
