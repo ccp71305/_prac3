@@ -68,7 +68,7 @@ public class SpotRatePreference {
                     try {
                         return this.geographyService.getGeographyById(Integer.valueOf(geoLocationId)).map(Geography::getCountryCode).orElse(null);
                     } catch (NumberFormatException ex) {
-                        log.error(geoLocationId + " is not a proper geolocation ID");
+                        log.error(geoLocationId + " is not a proper geolocation ID", ex);
                     }
                 }
             }
