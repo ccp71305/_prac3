@@ -33,6 +33,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.function.Function;
@@ -190,6 +191,8 @@ public class MaerskApiClient implements ApiClient {
             Optional<ContainerType> containerType = this.referenceDataService.getContainerGroupType(isoCode);
             if (containerType.isPresent()) {
                 Optional<Container> containerWithGroupCode = this.containerCache.containers.stream()
+                        .filter(Objects::nonNull)
+                        .filter(c -> c.getGroupCode() != null)
                         .filter(c -> c.getGroupCode().equalsIgnoreCase(containerType.get().getGroupCode()))
                         .findFirst();
                 if (containerWithGroupCode.isPresent()) {
@@ -229,7 +232,8 @@ public class MaerskApiClient implements ApiClient {
 
     private List<Container> getContainerTypes(){
         List<Container> containers = callContainerTypeService();
-        containers.forEach(container -> this.referenceDataService.getContainerGroupType(container.getIso()).ifPresent(type -> container.setGroupCode(type.getGroupCode())));
+        containers.forEach(container -> this.referenceDataService.getContainerGroupType(container.getIso())
+                .ifPresent(type -> container.setGroupCode(type.getGroupCode())));
         return containers;
     }
 
