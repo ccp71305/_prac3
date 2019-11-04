@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +33,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.function.Function;
@@ -58,6 +61,7 @@ public class MaerskApiClient implements ApiClient {
     private SpotRatesDao spotRatesDao;
     private Client client;
     private IdGenerator idGenerator;
+    private ReferenceDataService referenceDataService;
     private SpotRateConfig spotRateConfig;
     private String authToken;
     private String containerTypeUrl;
@@ -69,11 +73,13 @@ public class MaerskApiClient implements ApiClient {
                             SpotRatesDao spotRatesDao,
                             Client client,
                             IdGenerator idGenerator,
-                            BookingConfig bookingConfig) throws IOException {
+                            BookingConfig bookingConfig,
+                            ReferenceDataService referenceDataService) throws IOException {
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.spotRatesDao = spotRatesDao;
         this.client = client;
         this.idGenerator = idGenerator;
+        this.referenceDataService = referenceDataService;
         this.spotRateConfig = bookingConfig.getSpotRatesConfig();
         this.containerTypes = Json.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {
         });
@@ -116,13 +122,13 @@ public class MaerskApiClient implements ApiClient {
                 if (spotRates != null) {
                     try {
                         this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
-                        log.info("Successfully got response from MAERSK SPOT Rate API  for SCAC:"
-                                + carrierScac
-                                + " Origin UNLOC:" + originUnloc
-                                + " Destination UNLOC:" + destinationUnloc
-                                + " Departure Date :" + departureDate
-                                + " and saved as SPOT RATE ID" + spotRateId
-                                + " Booker :" + audit.getCreatedById());
+                        log.info(" Booker :" + audit.getCreatedById()
+                                + " searched for spot rates from SCAC:" + carrierScac
+                                + " Carrier Id: " + inttraCompanyId
+                                + " Origin UNLOC: " + originUnloc
+                                + " Destination UNLOC: " + destinationUnloc
+                                + " Departure Date: " + departureDate
+                                + " and saved as SPOT RATE ID: " + spotRateId);
                         return spotRates;
                     } catch (Exception ex) {
                         log.warn("Error in saving to Dynamo : " , ex);
@@ -182,6 +188,17 @@ public class MaerskApiClient implements ApiClient {
         if (container.isPresent()) {
             return container.get().getName();
         } else {
+            Optional<ContainerType> containerType = this.referenceDataService.getContainerGroupType(isoCode);
+            if (containerType.isPresent()) {
+                Optional<Container> containerWithGroupCode = this.containerCache.containers.stream()
+                        .filter(Objects::nonNull)
+                        .filter(c -> c.getGroupCode() != null)
+                        .filter(c -> c.getGroupCode().equalsIgnoreCase(containerType.get().getGroupCode()))
+                        .findFirst();
+                if (containerWithGroupCode.isPresent()) {
+                    return containerWithGroupCode.get().getName();
+                }
+            }
             throw new IllegalArgumentException("Container with Iso code : " + isoCode + " is not supported by MAERSK Spot Rates");
         }
     }
@@ -209,8 +226,15 @@ public class MaerskApiClient implements ApiClient {
         if (containerCache == null || isWithinExpiresConfig(this.containerCache.createdOn)) {
             this.containerCache = new ContainerCache();
             this.containerCache.createdOn = LocalDateTime.now().toInstant(ZoneOffset.UTC);
-            this.containerCache.containers = callContainerTypeService();
+            this.containerCache.containers = getContainerTypes();
         }
+    }
+
+    private List<Container> getContainerTypes(){
+        List<Container> containers = callContainerTypeService();
+        containers.forEach(container -> this.referenceDataService.getContainerGroupType(container.getIso())
+                .ifPresent(type -> container.setGroupCode(type.getGroupCode())));
+        return containers;
     }
 
     private class ContainerCache {

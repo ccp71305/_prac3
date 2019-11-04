@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Container {
 
     @JsonProperty
@@ -33,4 +32,7 @@ public class Container {
 
     @JsonProperty
     private boolean isOperational;
+
+    @JsonProperty
+    private String groupCode;
 }
