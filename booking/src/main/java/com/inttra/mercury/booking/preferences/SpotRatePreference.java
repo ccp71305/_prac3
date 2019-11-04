@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.preferences;
 
-import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -16,7 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
-public class SpotRatePreference extends Condition {
+public class SpotRatePreference {
     private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowed";
     private OptionalValidationsService optionalValidationsService;
     private NetworkParticipantService networkParticipantService;
