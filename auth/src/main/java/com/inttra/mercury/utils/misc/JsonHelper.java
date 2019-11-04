@@ -19,4 +19,12 @@ public class JsonHelper {
             throw new RuntimeException(e);
         }
     }
+
+    public static <T> T fromJson(String jsonString, Class<T> tClass) {
+        try{
+            return objectMapper.readValue(jsonString, tClass);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.opensaml.common.binding.SAMLMessageContext;
+import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.Response;
 import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.ws.message.MessageContext;
@@ -46,7 +47,7 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
                 Response response = (Response) samlMsgCtx.getInboundSAMLMessage();
                 if (StatusCode.SUCCESS_URI.equalsIgnoreCase(response.getStatus().getStatusCode().getValue())) {
                     SamlMessageDetail messageDetail = samlMessageDetailDao.getSamlMessageDetail(response.getInResponseTo());
-                    if (messageDetail == null) {
+                    if (messageDetail == null && AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(messageDetail.messageType)) {
                         throw new SecurityPolicyException(String.format("Message was rejected because 'inResponseTo' Id %s did not match any AuthNRequest id stored.", response.getInResponseTo()));
                     }
 

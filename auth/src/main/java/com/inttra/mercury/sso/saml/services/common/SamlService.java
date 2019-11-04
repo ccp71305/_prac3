@@ -3,6 +3,10 @@ package com.inttra.mercury.sso.saml.services.common;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -11,8 +15,12 @@ import org.opensaml.common.SignableSAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.core.LogoutRequest;
 import org.opensaml.saml2.core.LogoutResponse;
+import org.opensaml.saml2.core.NameID;
+import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.core.StatusCode;
+import org.opensaml.saml2.core.impl.LogoutRequestBuilder;
 import org.opensaml.saml2.core.impl.LogoutResponseBuilder;
+import org.opensaml.saml2.core.impl.NameIDBuilder;
 import org.opensaml.saml2.metadata.Endpoint;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
@@ -53,6 +61,7 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.bui
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
+import static com.inttra.mercury.utils.misc.JsonHelper.fromJson;
 import static java.util.Arrays.asList;
 import static org.opensaml.xml.Configuration.getValidatorSuite;
 
@@ -63,6 +72,7 @@ public abstract class SamlService extends CredentialService {
     private static final String SAML2_CORE_SPEC_VALIDATOR_SUITE_ID = "saml2-core-spec-validator";
     private static final String TOKEN_NAME_STR = "TOKEN";
     private static final String AUTHORIZATION_STR = "Authorization";
+    private static final String INTTRA_AS_IDPPROVIDER = "INTTRA";
 
     private SamlConfig samlConfig;
     private DecoderService decoderService;
@@ -75,13 +85,14 @@ public abstract class SamlService extends CredentialService {
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
     protected Map<String, String> referrerEntityMap;
+    private SamlMessageDetailDao samlMessageDetailDao;
 
 
     @Inject
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                        MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
-                       String hostEntityId) {
+                       String hostEntityId, SamlMessageDetailDao samlMessageDetailDao) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -96,6 +107,7 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
         this.customSecurityValidationRules = new ArrayList<>();
         setReferrerEntityMap();
+        this.samlMessageDetailDao = samlMessageDetailDao;
     }
 
     public String getHostEntityId() {
@@ -205,7 +217,7 @@ public abstract class SamlService extends CredentialService {
     }
 
 
-    private String getAuthToken(HttpServletRequest request) {
+    protected String getAuthToken(HttpServletRequest request) {
         String authToken = request.getHeader(AUTHORIZATION_STR);
         if(StringUtils.isEmpty(authToken)) {
            if(request.getCookies() != null && request.getCookies().length > 0) {
@@ -284,5 +296,50 @@ public abstract class SamlService extends CredentialService {
             return referrerEntityMap.getOrDefault(key, null);
         }
         return entityId;
+    }
+
+    protected void persistSamlMessage(String messageId, String messageType, Map<String, String> messageDetails) {
+        samlMessageDetailDao.saveSamlMessage(messageId, messageType, messageDetails);
+    }
+
+    protected SamlMessageDetail getSamlMessageDetails(String messageId) {
+        return samlMessageDetailDao.getSamlMessageDetail(messageId);
+    }
+
+    protected void initiateLogout(HttpServletRequest request, HttpServletResponse response) {
+        String authToken = getAuthToken(request);
+        User user = getUserFromToken(authToken);
+        if(user != null && INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
+
+        }
+
+    }
+
+    private LogoutRequest getLogoutRequest(String destination, String nameIdValue) {
+        NameID nameID = new NameIDBuilder().buildObject();
+        nameID.setFormat(NameIDType.EMAIL);
+        nameID.setValue(nameIdValue);
+
+        LogoutRequest logoutRequest = new LogoutRequestBuilder().buildObject();
+        logoutRequest.setID(randomSAMLId());
+        logoutRequest.setIssuer(buildIssuer(hostEntityId));
+        logoutRequest.setIssueInstant(DateTime.now());
+        logoutRequest.setNameID(nameID);
+        logoutRequest.setReason(LogoutRequest.USER_REASON);
+        return logoutRequest;
+    }
+
+    private User getUserFromToken(String authToken){
+        try {
+            if(!Strings.isNullOrEmpty(authToken)) {
+                Token token = tokenService.getToken(authToken);
+                if (token != null && token.getPrincipalDetails() != null) {
+                    return fromJson(token.getPrincipalDetails(), User.class);
+                }
+            }
+        } catch (Exception ioe) {
+            log.error("User Info Parse Exception", ioe);
+        }
+        return null;
     }
 }

@@ -82,11 +82,9 @@ public class SpService extends SamlService {
     private SamlConfig samlConfig;
     private KeyManager keyManager;
     private MetadataManager metadataManager;
-    private SamlMessageDetailDao samlMessageDetailDao;
     private UserService userService;
     private TokenService tokenService;
     private Base64.Decoder base64Decoder;
-
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
@@ -94,11 +92,11 @@ public class SpService extends SamlService {
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
         super(samlConfig, keyManager, decoderService, encoderService,
-                securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getSp().getEntityId());
+                securityPolicyResolver, metadataManager, peerEntityRole, tokenService
+                , samlConfig.getSp().getEntityId(), samlMessageDetailDao);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
-        this.samlMessageDetailDao = samlMessageDetailDao;
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
         this.userService = userService;
         this.tokenService = tokenService;
@@ -140,7 +138,7 @@ public class SpService extends SamlService {
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(KEY_DESTINATION_URL, destinationUrl);
         messageDetails.put(KEY_RELAY_STATE, relayState);
-        samlMessageDetailDao.saveSamlMessage(messageId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
+        persistSamlMessage(messageId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
         buildAndSendSamlOutboundMessage(authnRequest, response, singleSignOnService, relayState);
     }
 

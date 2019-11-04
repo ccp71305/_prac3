@@ -43,13 +43,15 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildAssertion;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.getSamlId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
-import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
 
 @Slf4j
@@ -62,14 +64,15 @@ public class IdpService extends SamlService {
     private MetadataManager metadataManager;
     private static final QName peerEntityRole = SPSSODescriptor.DEFAULT_ELEMENT_NAME; //SP is always peer for IDP
     private static final String REDIRECT_PARAM = "?redirect_url=%s";
-    private SamlMessageDetailDao samlMessageDetailDao;
+    private static final String EMAIL_ADDRESS = "EmailAddress";
 
     @Inject
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService, SamlMessageDetailDao samlMessageDetailDao) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
-                securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getIdp().getEntityId());
+                securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
+                samlConfig.getIdp().getEntityId(), samlMessageDetailDao);
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;
@@ -104,20 +107,24 @@ public class IdpService extends SamlService {
 
     public void doSSOWithAuthnRequest(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser)
             throws MessageDecodingException, SecurityException, ValidationException, MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException {
+        String authToken = getAuthToken(request);
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
         AuthnRequest authnRequest = (AuthnRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(authnRequest);
-        Response samlResponse = generateSolicitSamlResponse(loggedInUser, authnRequest);
+        Response samlResponse = generateSolicitSamlResponse(authToken, loggedInUser, authnRequest);
+        persistSamlMessage(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 requestMessageContext.getRelayState());
     }
 
 
-    public void doSSOWithServiceName(HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException {
-        Response samlResponse = generateUnSolicitSamlResponse(loggedInUser, serviceName);
+    public void doSSOWithServiceName(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException {
+        String authToken = getAuthToken(request);
+        Response samlResponse = generateUnSolicitSamlResponse(authToken, loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
+        persistSamlMessage(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 consumerServiceConfig.getServiceUrl());
     }
@@ -132,8 +139,11 @@ public class IdpService extends SamlService {
         }
     }
 
-    private Response generateUnSolicitSamlResponse(InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MetadataProviderException {
+    private Response generateUnSolicitSamlResponse(String token, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MetadataProviderException {
         log.debug("Generate SAML Response");
+
+        // MessageId
+        String messageId = getSamlId(token);
 
         // Get IDP entityId
         String entityId = samlConfig.getIdp().getEntityId();
@@ -160,7 +170,7 @@ public class IdpService extends SamlService {
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
-        response.setID(randomSAMLId());
+        response.setID(messageId);
         response.setIssueInstant(new DateTime());
         response.getAssertions().add(assertion);
         response.setDestination(consumerServiceConfig.getServiceUrl());
@@ -169,8 +179,11 @@ public class IdpService extends SamlService {
         return response;
     }
 
-    private Response generateSolicitSamlResponse(InttraPrincipal loggedInUser, AuthnRequest authnRequest) throws MarshallingException, SignatureException, MetadataProviderException {
+    private Response generateSolicitSamlResponse(String token, InttraPrincipal loggedInUser, AuthnRequest authnRequest) throws MarshallingException, SignatureException, MetadataProviderException {
         log.debug("Generate SAML Response");
+
+        // MessageId:
+        String messageId = getSamlId(token);
 
         // Get IDP entityId
         String issuerEntityId = samlConfig.getIdp().getEntityId();
@@ -195,7 +208,7 @@ public class IdpService extends SamlService {
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
-        response.setID(randomSAMLId());
+        response.setID(messageId);
         response.setIssueInstant(new DateTime());
         response.getAssertions().add(assertion);
         response.setDestination(authnRequest.getAssertionConsumerServiceURL());
@@ -240,5 +253,11 @@ public class IdpService extends SamlService {
         StringBuilder requestURL = new StringBuilder(request.getRequestURL().toString());
         return Strings.isNullOrEmpty(request.getQueryString()) ? requestURL.toString() :
                 requestURL.append('?').append(request.getQueryString()).toString();
+    }
+
+    private Map<String, String> getMappedElementForEmailAddress(String emailAddress) {
+        Map<String, String> mappedElements = new HashMap<>();
+        mappedElements.put(EMAIL_ADDRESS, emailAddress);
+        return mappedElements;
     }
 }

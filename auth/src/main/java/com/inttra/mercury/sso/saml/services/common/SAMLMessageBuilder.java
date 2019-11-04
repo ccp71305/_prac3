@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.common;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.joda.time.DateTime;
 import org.opensaml.Configuration;
@@ -80,6 +81,10 @@ public class SAMLMessageBuilder {
 
     public static String randomSAMLId() {
         return "_" + UUID.randomUUID().toString();
+    }
+
+    public static String getSamlId(String messageId) {
+        return Strings.isNullOrEmpty(messageId) ? randomSAMLId() : "_" + messageId.trim();
     }
 
     public static String randomId() {
