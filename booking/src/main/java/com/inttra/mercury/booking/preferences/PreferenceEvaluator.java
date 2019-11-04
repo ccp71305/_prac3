@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
@@ -17,6 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
+@Slf4j
 class PreferenceEvaluator {
 
     private String bookerInttraCompanyId;
@@ -31,7 +33,6 @@ class PreferenceEvaluator {
             case EQ:
             case IN:
                 return configuredValues.contains(sourceValue);
-
             case CONTAINS:
                 return configuredValues.stream().anyMatch(sourceValue::contains);
             case NOT_EQ:
@@ -40,6 +41,7 @@ class PreferenceEvaluator {
             case STARTS_WITH:
                 return configuredValues.stream().anyMatch(sourceValue::startsWith);
             default:
+                log.warn("Operator:  " + operator.name() + " is not supported");
                 return false;
         }
     }
@@ -63,6 +65,7 @@ class PreferenceEvaluator {
                 }
                 return false;
             } else {
+                log.warn("Condition Operator:  " + conditionOperator.name() + " is not supported");
                 return false;
             }
         }
@@ -76,6 +79,7 @@ class PreferenceEvaluator {
             case SUBMITTER_LOCATION:
                 return evaluateBookerLocation(condition);
             default:
+                log.warn("Target type:  " + condition.getTargetType().name() + " is not supported");
                 return false;
         }
 
@@ -85,6 +89,7 @@ class PreferenceEvaluator {
         if (condition.getValueType().equals(ValueType.INTTRA_COMPANY_ID)) {
             return evaluateOperator(this.bookerInttraCompanyId, condition.getOperator(), condition.getValues());
         }
+        log.warn("Value type:  " + condition.getValueType().name() + " is not supported");
         return false;
     }
 
@@ -92,6 +97,7 @@ class PreferenceEvaluator {
         if (condition.getValueType().equals(ValueType.COUNTRY_CODE)) {
             return evaluateOperator(this.bookerCountryCode, condition.getOperator(), condition.getValues());
         }
+        log.warn("Value type:  " + condition.getValueType().name() + " is not supported");
         return false;
     }
 
