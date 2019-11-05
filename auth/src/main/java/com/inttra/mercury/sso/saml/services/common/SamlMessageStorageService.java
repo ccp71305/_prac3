@@ -29,15 +29,15 @@ public class SamlMessageStorageService {
         return samlMessageDetailDao.getSamlMessageDetail(messageId, entityId);
     }
 
-    public List<SamlMessageDetail> getAllSamlMessageDetailForMessageId(String messageId) {
+    public List<SamlMessageDetail> getAllSamlMessageDetailsForMessageId(String messageId) {
         return samlMessageDetailDao.getAllSamlMessageDetailForMessageId(messageId);
     }
 
     /**
-     * Persist samle messageDetails to DynamoDB
+     * Persist saml messageDetails to DynamoDB
      * @param messageId MessageId
      * @param messageType MessageType
-     * @param messageElements Key elements that needs to stored.
+     * @param messageElements Key elements that needs to be stored.
      */
     public SamlMessageDetail persistSamlMessageDetail(String messageId, String messageType, Map<String, String> messageElements) {
         return samlMessageDetailDao.saveSamlMessage(messageId, messageType, messageElements);

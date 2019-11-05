@@ -103,14 +103,14 @@ public class IdpService extends SamlService {
     }
 
     /**
-     * Get List of recipient entityId to send logoutrequest
+     * Get Set of recipient entityId to send logoutrequest
      *
      * @param authToken
      * @return
      */
     @Override
-    protected Set<String> getRecipientEntityIdListForLogout(String authToken) {
-        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailForMessageId(authToken);
+    protected Set<String> getRecipientEntityIdsForLogout(String authToken) {
+        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken);
         if(samlMessageDetailList != null) {
             return samlMessageDetailList.stream()
                     .filter(Objects::nonNull)
@@ -122,7 +122,7 @@ public class IdpService extends SamlService {
     }
 
     public boolean requiresSamlLogout(String authToken) {
-        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailForMessageId(authToken);
+        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken);
         return samlMessageDetailList != null && samlMessageDetailList.stream().anyMatch(det -> Response.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(det.getMessageType()));
     }
 
@@ -140,15 +140,17 @@ public class IdpService extends SamlService {
 
     public void doSSOWithAuthnRequest(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser)
             throws MessageDecodingException, SecurityException, ValidationException, MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException {
+        // extract & validate message
         String authToken = getAuthToken(request);
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
         AuthnRequest authnRequest = (AuthnRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(authnRequest);
+
+        // build , persist and send response
         Response samlResponse = generateSolicitSamlResponse(authToken, loggedInUser, authnRequest);
         samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
-        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
-                requestMessageContext.getRelayState());
+        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
     }
 
 

@@ -49,7 +49,7 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
                     String messageId = response.getInResponseTo();
                     String recipientEntityId = response.getIssuer().getValue();
                     SamlMessageDetail messageDetail = samlMessageStorageService.getSamlMessageDetail(messageId, recipientEntityId);
-                    if (messageDetail == null && AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(messageDetail.getMessageType())) {
+                    if (messageDetail != null && AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(messageDetail.getMessageType())) {
                         throw new SecurityPolicyException(String.format("Message was rejected because 'inResponseTo' Id %s did not match any AuthNRequest id stored.", response.getInResponseTo()));
                     }
 

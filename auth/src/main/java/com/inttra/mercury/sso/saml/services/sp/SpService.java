@@ -66,8 +66,6 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.bui
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
-import static com.inttra.mercury.utils.saml.Constants.KEY_DESTINATION_URL;
-import static com.inttra.mercury.utils.saml.Constants.KEY_RELAY_STATE;
 
 @Slf4j
 public class SpService extends SamlService {
@@ -98,8 +96,8 @@ public class SpService extends SamlService {
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageStorageService samlMessageStorageService, UserService userService) {
         super(samlConfig, keyManager, decoderService, encoderService,
-                securityPolicyResolver, metadataManager, peerEntityRole, tokenService
-                , samlConfig.getSp().getEntityId(), samlMessageStorageService, userService);
+                securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
+                samlConfig.getSp().getEntityId(), samlMessageStorageService, userService);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
@@ -127,15 +125,15 @@ public class SpService extends SamlService {
     }
 
     /**
-     * Get List of recipient entityId to send logoutrequest
+     * Get Set of recipient entityId to send logoutrequest
      *
      * @param authToken
      * @return
      */
     @Override
-    protected Set<String> getRecipientEntityIdListForLogout(String authToken) {
+    protected Set<String> getRecipientEntityIdsForLogout(String authToken) {
         User user = getUserFromToken(authToken);
-        if(user != null && !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
+        if (user != null && !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
             String entityId = userService.getEntityIdForLoginName(user.getLoginName());
             if (!Strings.isNullOrEmpty(entityId)) {
                 return ImmutableSet.of(entityId);

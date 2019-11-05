@@ -185,7 +185,7 @@ public class IdpServiceTest {
         User testUser = User.builder().loginName("test@test.com").build();
         when(mockTokenService.getToken(anyString())).thenReturn(Token.builder().principalDetails(JsonHelper.toJson(testUser)).build());
         SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder().entityId(E2OPEN_SP_ENTITY_ID).messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME).build();
-        when(samlMessageStorageService.getAllSamlMessageDetailForMessageId(anyString())).thenReturn(Collections.singletonList(samlMessageDetail));
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(anyString())).thenReturn(Collections.singletonList(samlMessageDetail));
         doAnswer((Answer) invocation -> {
             String redirectUrl = invocation.getArgument(0);
             validateSamlRedirect(redirectUrl);

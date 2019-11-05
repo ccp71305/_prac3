@@ -141,6 +141,6 @@ public class TokenService {
     }
 
     public Token getToken(String authorization) {
-        return tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER)?authorization.substring(7):authorization);
+        return tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER) ? authorization.substring(7) :authorization);
     }
 }

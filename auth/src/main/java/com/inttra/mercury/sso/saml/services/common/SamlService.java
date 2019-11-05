@@ -234,8 +234,8 @@ public abstract class SamlService extends CredentialService {
 
     protected String getAuthToken(HttpServletRequest request) {
         String authToken = request.getHeader(AUTHORIZATION_STR);
-        if(StringUtils.isEmpty(authToken)) {
-           if(request.getCookies() != null && request.getCookies().length > 0) {
+        if (StringUtils.isEmpty(authToken)) {
+           if (request.getCookies() != null && request.getCookies().length > 0) {
                authToken = Arrays.stream(request.getCookies())
                        .filter(Objects::nonNull)
                        .filter(cookie -> TOKEN_NAME_STR.equalsIgnoreCase(cookie.getName()))
@@ -317,7 +317,7 @@ public abstract class SamlService extends CredentialService {
         String authToken = getAuthToken(request);
         User user = getUserFromToken(authToken);
         if (user != null) {
-            for (String recipientEntityId : getRecipientEntityIdListForLogout(authToken)) {
+            for (String recipientEntityId : getRecipientEntityIdsForLogout(authToken)) {
                 if (!Strings.isNullOrEmpty(recipientEntityId)) {
                     SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
                     if(singleLogoutService == null) {
@@ -335,7 +335,7 @@ public abstract class SamlService extends CredentialService {
      * @param authToken
      * @return
      */
-    protected abstract Set<String> getRecipientEntityIdListForLogout(String authToken);
+    protected abstract Set<String> getRecipientEntityIdsForLogout(String authToken);
 
     private LogoutRequest getLogoutRequest(String destination, String nameIdValue) {
         NameID nameID = new NameIDBuilder().buildObject();
@@ -354,7 +354,7 @@ public abstract class SamlService extends CredentialService {
 
     protected User getUserFromToken(String authToken){
         try {
-            if(!Strings.isNullOrEmpty(authToken)) {
+            if (!Strings.isNullOrEmpty(authToken)) {
                 Token token = tokenService.getToken(authToken);
                 if (token != null && token.getPrincipalDetails() != null) {
                     return fromJson(token.getPrincipalDetails(), User.class);

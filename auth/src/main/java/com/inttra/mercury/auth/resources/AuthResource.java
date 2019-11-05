@@ -345,13 +345,11 @@ public class AuthResource {
             }
         } else {
             Token token = tokenService.getToken(authorization);
-            if(token != null) {
-                if(spService.requiresSamlLogout(getUserFromToken(token))) {
-                    try {
-                        spService.initiateSingleLogout(request, response);
-                    } catch (Exception ex) {
-                        log.error("Error during SP Single Logout", ex);
-                    }
+            if (token != null && spService.requiresSamlLogout(getUserFromToken(token))) {
+                try {
+                    spService.initiateSingleLogout(request, response);
+                } catch (Exception ex) {
+                    log.error("Error during SP Single Logout", ex);
                 }
             }
         }

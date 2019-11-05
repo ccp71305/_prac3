@@ -42,13 +42,14 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
     /**
      * Get Saml message detail for given messageId and EntityId
      * @param messageId MessageId
-     * @param entityId recipeint entityId
+     * @param entityId Recipient's entityId
      * @return SamlMessageDetail
      */
     public SamlMessageDetail getSamlMessageDetail(String messageId, String entityId) {
         List<SamlMessageDetail> resultList = query(messageId, "hashKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
-        if(resultList != null) {
-            return resultList.stream().filter(samlMessageDetail -> entityId.equalsIgnoreCase(samlMessageDetail.getEntityId()))
+        if (resultList != null) {
+            return resultList.stream()
+                    .filter(samlMessageDetail -> entityId.equalsIgnoreCase(samlMessageDetail.getEntityId()))
                     .findFirst().orElse(null);
         }
         return null;
