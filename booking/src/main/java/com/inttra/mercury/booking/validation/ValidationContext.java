@@ -22,12 +22,10 @@ import com.inttra.mercury.util.CollectionSupport;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -264,6 +262,8 @@ public class ValidationContext {
 						return false;
 					}
 				}
+			case BOOKERS_LOCATION:
+			case SUBMITTER_LOCATION: return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
 			default:
 				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
