@@ -1,7 +1,7 @@
 package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.utils.misc.Constants;
+import com.inttra.mercury.utils.saml.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.binding.decoding.HTTPRedirectDeflateDecoder;

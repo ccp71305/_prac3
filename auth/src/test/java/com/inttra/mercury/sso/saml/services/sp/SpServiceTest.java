@@ -11,8 +11,9 @@ import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
+import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.utils.misc.Constants;
+import com.inttra.mercury.utils.saml.Constants;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -78,6 +79,7 @@ public class SpServiceTest {
     private StaticBasicParserPool parserPool;
     private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
     private UserService userService = mock(UserService.class);
+    private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
 
     @Before
     public void setUp() throws Exception {
@@ -96,7 +98,7 @@ public class SpServiceTest {
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao, userService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService);
     }
 
     @Test
@@ -120,7 +122,7 @@ public class SpServiceTest {
     @Test
     public void sendAuthNRequest() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
-        when(samlMessageDetailDao.saveSamlMessage(anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
+        when(samlMessageStorageService.persistSamlMessageDetail(anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
 
         ServletOutputStream testServletStream = new TestServletOutputStream();

@@ -3,10 +3,8 @@ package com.inttra.mercury.sso.saml.services.common;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
-import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +55,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
@@ -87,14 +86,14 @@ public abstract class SamlService extends CredentialService {
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
     protected Map<String, String> referrerEntityMap;
-    private SamlMessageDetailDao samlMessageDetailDao;
+    private SamlMessageStorageService samlMessageStorageService;
 
 
     @Inject
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                        MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
-                       String hostEntityId, SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
+                       String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -109,7 +108,7 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
         this.customSecurityValidationRules = new ArrayList<>();
         setReferrerEntityMap();
-        this.samlMessageDetailDao = samlMessageDetailDao;
+        this.samlMessageStorageService = samlMessageStorageService;
         this.userService = userService;
     }
 
@@ -146,6 +145,19 @@ public abstract class SamlService extends CredentialService {
 
     protected void processLogout(HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
+        if (requestMessageContext.getInboundSAMLMessage() instanceof LogoutRequest) {
+            processLogoutRequest(requestMessageContext, request, response);
+        } else if (requestMessageContext.getInboundSAMLMessage() instanceof LogoutResponse) {
+            processLogoutResponse(requestMessageContext, request, response);
+        }
+    }
+
+    private void processLogoutResponse(SAMLMessageContext requestMessageContext, HttpServletRequest request, HttpServletResponse response) {
+        log.debug("Logout response received.");
+        //  Currently there is no functionality implemented here. Inttra logout is already performed.
+    }
+
+    private void processLogoutRequest(SAMLMessageContext requestMessageContext, HttpServletRequest request, HttpServletResponse response) throws ValidationException, MetadataProviderException, MessageEncodingException {
         LogoutRequest logoutRequest = (LogoutRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(logoutRequest);
         String issuerEntityId = logoutRequest.getIssuer().getValue();
@@ -301,19 +313,11 @@ public abstract class SamlService extends CredentialService {
         return entityId;
     }
 
-    protected void persistSamlMessage(String messageId, String messageType, Map<String, String> messageDetails) {
-        samlMessageDetailDao.saveSamlMessage(messageId, messageType, messageDetails);
-    }
-
-    protected SamlMessageDetail getSamlMessageDetails(String messageId) {
-        return samlMessageDetailDao.getSamlMessageDetail(messageId);
-    }
-
-    protected void initiateLogout(HttpServletRequest request, HttpServletResponse response) throws MetadataProviderException, MessageEncodingException {
+    public void initiateSingleLogout(HttpServletRequest request, HttpServletResponse response) throws MetadataProviderException, MessageEncodingException {
         String authToken = getAuthToken(request);
         User user = getUserFromToken(authToken);
-        if (user != null && userRequiresSamlLogout(user, authToken)) {
-            String recipientEntityId = "";
+        if (user != null) {
+            String recipientEntityId = userService.getEntityIdForLoginName(user.getLoginName());
             if (!Strings.isNullOrEmpty(recipientEntityId)) {
                 SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
                 if(singleLogoutService == null) {
@@ -323,17 +327,14 @@ public abstract class SamlService extends CredentialService {
                 buildAndSendSamlOutboundMessage(logoutRequest, response, singleLogoutService, randomSAMLId());
             }
         }
-
     }
 
     /**
-     * check to see if the user requires saml logout
-     * @param user logged in user
-     * @param authToken authToken string
-     * @return boolean
+     * Get List of recipient entityId to send logoutrequest
+     * @param authToken
+     * @return
      */
-    protected abstract boolean userRequiresSamlLogout(User user, String authToken);
-
+    protected abstract Set<String> getRecipientEntityIdListForLogout(String authToken);
 
     private LogoutRequest getLogoutRequest(String destination, String nameIdValue) {
         NameID nameID = new NameIDBuilder().buildObject();
@@ -350,7 +351,7 @@ public abstract class SamlService extends CredentialService {
         return logoutRequest;
     }
 
-    private User getUserFromToken(String authToken){
+    protected User getUserFromToken(String authToken){
         try {
             if(!Strings.isNullOrEmpty(authToken)) {
                 Token token = tokenService.getToken(authToken);

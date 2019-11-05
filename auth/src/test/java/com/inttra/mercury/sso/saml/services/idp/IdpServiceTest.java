@@ -8,7 +8,9 @@ import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
-import com.inttra.mercury.utils.misc.Constants;
+import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
+import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.saml.Constants;
 import org.apache.commons.lang.StringUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Attribute;
@@ -75,6 +77,8 @@ public class IdpServiceTest {
     private StaticBasicParserPool parserPool;
     private static final String baseResourseFilePath = "sso/saml/idp";
     private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
+    private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
+    private UserService userService = mock(UserService.class);
 
 
     @Before
@@ -85,7 +89,7 @@ public class IdpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService);
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(INTTRA_IDP_METADATA_FILE));
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(E2OPEN_IDP_METADATA_FILE));
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_SP_ENTITY_ID))).thenReturn(getSpMetadata(INTTRA_SP_METADATA_FILE));
@@ -101,11 +105,12 @@ public class IdpServiceTest {
     @Test
     public void doSSOWithServiceName() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
         ServletOutputStream testServletStream = new TestServletOutputStream();
         when(response.getOutputStream()).thenReturn(testServletStream);
         InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
-        idpService.doSSOWithServiceName(response, loggedInUser, SamlTestHelper.TEST_SERVICE_NAME);
+        idpService.doSSOWithServiceName(request, response, loggedInUser, SamlTestHelper.TEST_SERVICE_NAME);
         validateSamlMessage(testServletStream.toString());
     }
 

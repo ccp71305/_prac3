@@ -23,6 +23,8 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.sso.saml.services.idp.IdpService;
+import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -44,6 +46,8 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
@@ -89,6 +93,10 @@ public class AuthResourceTest {
 
     private static UserProfilePreferencesService userProfilePreferencesService;
 
+    private static IdpService idpService;
+
+    private static SpService spService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -123,6 +131,8 @@ public class AuthResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+        idpService = mock(IdpService.class);
+        spService = mock(SpService.class);
 
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
@@ -137,7 +147,7 @@ public class AuthResourceTest {
                 mock(XlogService.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -192,7 +202,7 @@ public class AuthResourceTest {
     public void invalidateToken() throws Exception {Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
         Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
         try {
-            authenticationResource.invalidateToken(token1.getAccessToken());
+            authenticationResource.invalidateToken(token1.getAccessToken(), mock(HttpServletRequest.class), mock(HttpServletResponse.class));
             assertTrue(true);
         } catch (WebApplicationException wae) {
             assertTrue(false);

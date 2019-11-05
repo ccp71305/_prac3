@@ -1,15 +1,17 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
 import com.google.common.base.Joiner;
+import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
+import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
@@ -54,21 +56,24 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
+import static com.inttra.mercury.utils.saml.Constants.KEY_DESTINATION_URL;
+import static com.inttra.mercury.utils.saml.Constants.KEY_RELAY_STATE;
 
 @Slf4j
 public class SpService extends SamlService {
 
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
-
     private static final String GRANT_TYPE = "password";
     private static final String COOKIE_NAME_TOKEN = "TOKEN";
     private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
@@ -85,22 +90,24 @@ public class SpService extends SamlService {
     private UserService userService;
     private TokenService tokenService;
     private Base64.Decoder base64Decoder;
+    private SamlMessageStorageService samlMessageStorageService;
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
-                     SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
+                     SamlMessageStorageService samlMessageStorageService, UserService userService) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService
-                , samlConfig.getSp().getEntityId(), samlMessageDetailDao, userService);
+                , samlConfig.getSp().getEntityId(), samlMessageStorageService, userService);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
-        this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
+        this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageStorageService));
         this.userService = userService;
         this.tokenService = tokenService;
         this.base64Decoder = Base64.getDecoder();
+        this.samlMessageStorageService = samlMessageStorageService;
     }
 
     /**
@@ -120,15 +127,26 @@ public class SpService extends SamlService {
     }
 
     /**
-     * check to see if the user requires saml logout
+     * Get List of recipient entityId to send logoutrequest
      *
-     * @param user      logged in user
-     * @param authToken authToken string
-     * @return boolean
+     * @param authToken
+     * @return
      */
     @Override
-    protected boolean userRequiresSamlLogout(User user, String authToken) {
-        return !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider());
+    protected Set<String> getRecipientEntityIdListForLogout(String authToken) {
+        User user = getUserFromToken(authToken);
+        if(user != null && !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
+            String entityId = userService.getEntityIdForLoginName(user.getLoginName());
+            if (Strings.isNullOrEmpty(entityId)) {
+                return ImmutableSet.of(entityId);
+            }
+        }
+        return Collections.emptySet();
+    }
+
+    public boolean requiresSamlLogout(User user) {
+        return user != null && !Strings.isNullOrEmpty(user.getIdpProvider()) &&
+                !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider());
     }
 
     public void sendAuthNRequest(@Context HttpServletResponse response,
@@ -150,7 +168,7 @@ public class SpService extends SamlService {
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(KEY_DESTINATION_URL, destinationUrl);
         messageDetails.put(KEY_RELAY_STATE, relayState);
-        persistSamlMessage(messageId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
+        samlMessageStorageService.persistSamlMessageDetail(messageId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
         buildAndSendSamlOutboundMessage(authnRequest, response, singleSignOnService, relayState);
     }
 

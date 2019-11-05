@@ -5,11 +5,11 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
+import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,9 +44,14 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildAssertion;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
@@ -64,6 +69,7 @@ public class IdpService extends SamlService {
     private EncoderService encoderService;
     private SecurityPolicyResolver securityPolicyResolver;
     private MetadataManager metadataManager;
+    private SamlMessageStorageService samlMessageStorageService;
     private static final QName peerEntityRole = SPSSODescriptor.DEFAULT_ELEMENT_NAME; //SP is always peer for IDP
     private static final String REDIRECT_PARAM = "?redirect_url=%s";
     private static final String EMAIL_ADDRESS = "EmailAddress";
@@ -72,16 +78,17 @@ public class IdpService extends SamlService {
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService,
-                      SamlMessageDetailDao samlMessageDetailDao, UserService userService) throws URISyntaxException {
+                      SamlMessageStorageService samlMessageStorageService, UserService userService) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getIdp().getEntityId(), samlMessageDetailDao, userService);
+                samlConfig.getIdp().getEntityId(), samlMessageStorageService, userService);
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;
         this.encoderService = encoderService;
         this.securityPolicyResolver = securityPolicyResolver;
         this.metadataManager = metadataManager;
+        this.samlMessageStorageService = samlMessageStorageService;
     }
 
 
@@ -90,22 +97,33 @@ public class IdpService extends SamlService {
     public String getMetaData() {
         try {
             return marshallToString(metadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId()));
-
         } catch (Exception e) {
             throw new RuntimeException( "Error while generator IDP metaData", e);
         }
     }
 
     /**
-     * check to see if the user requires saml logout
+     * Get List of recipient entityId to send logoutrequest
      *
-     * @param user      logged in user
-     * @param authToken authToken string
-     * @return boolean
+     * @param authToken
+     * @return
      */
     @Override
-    protected boolean userRequiresSamlLogout(User user, String authToken) {
-        return getSamlMessageDetails(authToken) != null;
+    protected Set<String> getRecipientEntityIdListForLogout(String authToken) {
+        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailForMessageId(authToken);
+        if(samlMessageDetailList != null) {
+            return samlMessageDetailList.stream()
+                    .filter(Objects::nonNull)
+                    .filter(det -> Response.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(det.getMessageType()))
+                    .map(SamlMessageDetail::getEntityId)
+                    .collect(Collectors.toSet());
+        }
+        return Collections.emptySet();
+    }
+
+    public boolean requiresSamlLogout(String authToken) {
+        List<SamlMessageDetail> samlMessageDetailList = samlMessageStorageService.getAllSamlMessageDetailForMessageId(authToken);
+        return samlMessageDetailList != null && samlMessageDetailList.stream().anyMatch(det -> Response.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(det.getMessageType()));
     }
 
     public void validateSecurityContext(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
@@ -127,7 +145,7 @@ public class IdpService extends SamlService {
         AuthnRequest authnRequest = (AuthnRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(authnRequest);
         Response samlResponse = generateSolicitSamlResponse(authToken, loggedInUser, authnRequest);
-        persistSamlMessage(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
+        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 requestMessageContext.getRelayState());
@@ -139,7 +157,7 @@ public class IdpService extends SamlService {
         Response samlResponse = generateUnSolicitSamlResponse(authToken, loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
-        persistSamlMessage(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
+        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 consumerServiceConfig.getServiceUrl());
     }
