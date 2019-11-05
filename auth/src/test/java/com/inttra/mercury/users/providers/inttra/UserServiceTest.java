@@ -56,7 +56,7 @@ public class UserServiceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
-        when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().build());
+        when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
 
         userService = new UserService(applicationConfiguration, userDao,
