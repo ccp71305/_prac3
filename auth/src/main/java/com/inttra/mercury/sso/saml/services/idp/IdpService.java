@@ -5,11 +5,13 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.opensaml.saml2.core.Assertion;
@@ -69,10 +71,11 @@ public class IdpService extends SamlService {
     @Inject
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
-                      MetadataManager metadataManager, TokenService tokenService, SamlMessageDetailDao samlMessageDetailDao) throws URISyntaxException {
+                      MetadataManager metadataManager, TokenService tokenService,
+                      SamlMessageDetailDao samlMessageDetailDao, UserService userService) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getIdp().getEntityId(), samlMessageDetailDao);
+                samlConfig.getIdp().getEntityId(), samlMessageDetailDao, userService);
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;
@@ -91,6 +94,18 @@ public class IdpService extends SamlService {
         } catch (Exception e) {
             throw new RuntimeException( "Error while generator IDP metaData", e);
         }
+    }
+
+    /**
+     * check to see if the user requires saml logout
+     *
+     * @param user      logged in user
+     * @param authToken authToken string
+     * @return boolean
+     */
+    @Override
+    protected boolean userRequiresSamlLogout(User user, String authToken) {
+        return getSamlMessageDetails(authToken) != null;
     }
 
     public void validateSecurityContext(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {

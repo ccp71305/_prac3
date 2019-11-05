@@ -93,7 +93,7 @@ public class SpService extends SamlService {
                      SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService
-                , samlConfig.getSp().getEntityId(), samlMessageDetailDao);
+                , samlConfig.getSp().getEntityId(), samlMessageDetailDao, userService);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
@@ -117,6 +117,18 @@ public class SpService extends SamlService {
         } catch (Exception e) {
             throw new RuntimeException( "Error while generating service provider (INTTRA) metaData", e);
         }
+    }
+
+    /**
+     * check to see if the user requires saml logout
+     *
+     * @param user      logged in user
+     * @param authToken authToken string
+     * @return boolean
+     */
+    @Override
+    protected boolean userRequiresSamlLogout(User user, String authToken) {
+        return !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider());
     }
 
     public void sendAuthNRequest(@Context HttpServletResponse response,

@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -72,7 +73,7 @@ public abstract class SamlService extends CredentialService {
     private static final String SAML2_CORE_SPEC_VALIDATOR_SUITE_ID = "saml2-core-spec-validator";
     private static final String TOKEN_NAME_STR = "TOKEN";
     private static final String AUTHORIZATION_STR = "Authorization";
-    private static final String INTTRA_AS_IDPPROVIDER = "INTTRA";
+    protected static final String INTTRA_AS_IDPPROVIDER = "INTTRA";
 
     private SamlConfig samlConfig;
     private DecoderService decoderService;
@@ -82,6 +83,7 @@ public abstract class SamlService extends CredentialService {
     private MetadataManager metadataManager;
     private QName peerEntityRole;
     private TokenService tokenService;
+    private UserService userService;
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
     protected Map<String, String> referrerEntityMap;
@@ -92,7 +94,7 @@ public abstract class SamlService extends CredentialService {
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                        MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
-                       String hostEntityId, SamlMessageDetailDao samlMessageDetailDao) {
+                       String hostEntityId, SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -108,6 +110,7 @@ public abstract class SamlService extends CredentialService {
         this.customSecurityValidationRules = new ArrayList<>();
         setReferrerEntityMap();
         this.samlMessageDetailDao = samlMessageDetailDao;
+        this.userService = userService;
     }
 
     public String getHostEntityId() {
@@ -306,14 +309,31 @@ public abstract class SamlService extends CredentialService {
         return samlMessageDetailDao.getSamlMessageDetail(messageId);
     }
 
-    protected void initiateLogout(HttpServletRequest request, HttpServletResponse response) {
+    protected void initiateLogout(HttpServletRequest request, HttpServletResponse response) throws MetadataProviderException, MessageEncodingException {
         String authToken = getAuthToken(request);
         User user = getUserFromToken(authToken);
-        if(user != null && INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
-
+        if (user != null && userRequiresSamlLogout(user, authToken)) {
+            String recipientEntityId = "";
+            if (!Strings.isNullOrEmpty(recipientEntityId)) {
+                SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+                if(singleLogoutService == null) {
+                    throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + recipientEntityId);
+                }
+                LogoutRequest logoutRequest = getLogoutRequest(singleLogoutService.getLocation(), user.getLoginName());
+                buildAndSendSamlOutboundMessage(logoutRequest, response, singleLogoutService, randomSAMLId());
+            }
         }
 
     }
+
+    /**
+     * check to see if the user requires saml logout
+     * @param user logged in user
+     * @param authToken authToken string
+     * @return boolean
+     */
+    protected abstract boolean userRequiresSamlLogout(User user, String authToken);
+
 
     private LogoutRequest getLogoutRequest(String destination, String nameIdValue) {
         NameID nameID = new NameIDBuilder().buildObject();
@@ -326,6 +346,7 @@ public abstract class SamlService extends CredentialService {
         logoutRequest.setIssueInstant(DateTime.now());
         logoutRequest.setNameID(nameID);
         logoutRequest.setReason(LogoutRequest.USER_REASON);
+        logoutRequest.setDestination(destination);
         return logoutRequest;
     }
 
