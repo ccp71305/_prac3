@@ -222,6 +222,11 @@ public class NetworkParticipantService {
      * @param inttraCompanyId InttraCompanyId as String
      */
     public void deleteGLVParticipant(String inttraCompanyId) {
+        Optional<GLVParticipantModule> glvParticipantModule =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        if (!glvParticipantModule.isPresent()) {
+            throw new WebApplicationException(String.format("Error while deleting GLVParticipant for company %s, Error: GLVParticipant not found.", inttraCompanyId),
+                    Response.Status.BAD_REQUEST);
+        }
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
     }
 

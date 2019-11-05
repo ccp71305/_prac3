@@ -16,13 +16,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import javax.ws.rs.WebApplicationException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.verify;
@@ -99,5 +102,11 @@ public class NetworkParticipantServiceTest {
         given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean()))
                 .willReturn(Collections.emptyList());
         networkParticipantService.addToGlvParticipant("8000", "TestUser");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void deleteGLV() {
+        given(glvParticipantDao.getGLVParticipant(anyString())).willReturn(Optional.empty());
+        networkParticipantService.deleteGLVParticipant("8000");
     }
 }
