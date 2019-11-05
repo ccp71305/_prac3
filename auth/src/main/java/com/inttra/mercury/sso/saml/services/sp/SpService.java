@@ -69,7 +69,7 @@ public class SpService extends SamlService {
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
 
-    private static final String GRANT_TYPE = "authorization_code";
+    private static final String GRANT_TYPE = "password";
     private static final String COOKIE_NAME_TOKEN = "TOKEN";
     private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
     private static final String COOKIE_DOMAIN = ".inttra.com";
