@@ -317,14 +317,15 @@ public abstract class SamlService extends CredentialService {
         String authToken = getAuthToken(request);
         User user = getUserFromToken(authToken);
         if (user != null) {
-            String recipientEntityId = userService.getEntityIdForLoginName(user.getLoginName());
-            if (!Strings.isNullOrEmpty(recipientEntityId)) {
-                SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
-                if(singleLogoutService == null) {
-                    throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + recipientEntityId);
+            for (String recipientEntityId : getRecipientEntityIdListForLogout(authToken)) {
+                if (!Strings.isNullOrEmpty(recipientEntityId)) {
+                    SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+                    if(singleLogoutService == null) {
+                        throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + recipientEntityId);
+                    }
+                    LogoutRequest logoutRequest = getLogoutRequest(singleLogoutService.getLocation(), user.getLoginName());
+                    buildAndSendSamlOutboundMessage(logoutRequest, response, singleLogoutService, randomSAMLId());
                 }
-                LogoutRequest logoutRequest = getLogoutRequest(singleLogoutService.getLocation(), user.getLoginName());
-                buildAndSendSamlOutboundMessage(logoutRequest, response, singleLogoutService, randomSAMLId());
             }
         }
     }

@@ -13,6 +13,7 @@ import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.saml.Constants;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
@@ -26,6 +27,7 @@ import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
+import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.io.UnmarshallingException;
@@ -166,5 +168,22 @@ public class SpServiceTest {
         when(response.getOutputStream()).thenReturn(testServletStream);
         spService.processResponseMessage(request, response);
 
+    }
+
+    @Test
+    public void initiateSingleLogout() throws IOException, MetadataProviderException, MessageEncodingException {
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        when(request.getCookies()).thenReturn(new Cookie[] { SamlTestHelper.getAuthCookie()});
+        User testUser = User.builder().loginName("test@test.com").idpProvider("E2OPEN").build();
+        when(mockTokenService.getToken(anyString())).thenReturn(Token.builder().principalDetails(JsonHelper.toJson(testUser)).build());
+        when(userService.getEntityIdForLoginName(anyString())).thenReturn(E2OPEN_IDP_ENTITY_ID);
+        doAnswer((Answer) invocation -> {
+            String redirectUrl = invocation.getArgument(0);
+            validateSamlRedirect(redirectUrl);
+            return redirectUrl;
+        }).when(response).sendRedirect(anyString());
+        spService.initiateSingleLogout(request, response);
     }
 }

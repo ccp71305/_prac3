@@ -137,7 +137,7 @@ public class SpService extends SamlService {
         User user = getUserFromToken(authToken);
         if(user != null && !INTTRA_AS_IDPPROVIDER.equalsIgnoreCase(user.getIdpProvider())) {
             String entityId = userService.getEntityIdForLoginName(user.getLoginName());
-            if (Strings.isNullOrEmpty(entityId)) {
+            if (!Strings.isNullOrEmpty(entityId)) {
                 return ImmutableSet.of(entityId);
             }
         }

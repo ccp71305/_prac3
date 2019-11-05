@@ -2,6 +2,9 @@ package com.inttra.mercury.sso.saml.services.idp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
@@ -10,6 +13,7 @@ import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.saml.Constants;
 import org.apache.commons.lang.StringUtils;
 import org.jsoup.Jsoup;
@@ -27,7 +31,10 @@ import org.mockito.stubbing.Answer;
 import org.opensaml.DefaultBootstrap;
 import org.opensaml.common.SAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
+import org.opensaml.saml2.core.Response;
+import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
+import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.parse.StaticBasicParserPool;
@@ -41,6 +48,7 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -165,5 +173,25 @@ public class IdpServiceTest {
             return attributes.asList().stream().filter(att -> attributeName.equalsIgnoreCase(att.getKey())).map(Attribute::getValue).findFirst().orElse(null);
         }
         return null;
+    }
+
+    @Test
+    public void initiateSingleLogout() throws MetadataProviderException, MessageEncodingException, IOException {
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        when(request.getCookies()).thenReturn(new Cookie[] { SamlTestHelper.getAuthCookie()});
+        User testUser = User.builder().loginName("test@test.com").build();
+        when(mockTokenService.getToken(anyString())).thenReturn(Token.builder().principalDetails(JsonHelper.toJson(testUser)).build());
+        SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder().entityId(E2OPEN_SP_ENTITY_ID).messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME).build();
+        when(samlMessageStorageService.getAllSamlMessageDetailForMessageId(anyString())).thenReturn(Collections.singletonList(samlMessageDetail));
+        doAnswer((Answer) invocation -> {
+            String redirectUrl = invocation.getArgument(0);
+            validateSamlRedirect(redirectUrl);
+            return redirectUrl;
+        }).when(response).sendRedirect(anyString());
+        idpService.initiateSingleLogout(request, response);
+
     }
 }
