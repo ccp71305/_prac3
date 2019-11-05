@@ -96,7 +96,12 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                 }
             }
         }
-        return allRelatedParticipants;
+
+        // Remove primary companyIds
+        return allRelatedParticipants.stream()
+                .filter(Objects::nonNull)
+                .filter(networkParticipant -> !primaryCompanyIdList.contains(networkParticipant.getInttraCompanyId().toString()))
+                .collect(Collectors.toList());
     }
 
     /**
