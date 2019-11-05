@@ -773,7 +773,8 @@ public class UserService {
      * @return boolean
      */
     public boolean isGLVEnabled(User user) {
-        return userDao.getGLVParticipant(user.getCompanyId()) != null;
+        GLVParticipantModule glvParticipantModule = userDao.getGLVParticipant(user.getCompanyId());
+        return glvParticipantModule != null && glvParticipantModule.isActive();
     }
 
 
