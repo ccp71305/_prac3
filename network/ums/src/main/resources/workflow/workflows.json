@@ -19,14 +19,14 @@
           "displayName": "Secondary company",
           "description": "Secondary Company association for this user",
           "dependsOn": "primaryCompany",
-          "required": true
+          "required": false
         },
         {
           "id": "role",
           "displayName": "Roles",
           "description": "Roles",
           "dependsOn": "primaryCompany",
-          "required": true
+          "required": false
         }
       ]
     },
