@@ -336,16 +336,16 @@ public class AuthResource {
     @Timed
     @Path("/invalidate")
     public void invalidateToken(@HeaderParam("Authorization") String authorization, @Context HttpServletRequest request, @Context HttpServletResponse response) {
-
-        if (idpService.requiresSamlLogout(authorization)) {
-            try {
-                idpService.initiateSingleLogout(request, response);
-            } catch (Exception ex) {
-                log.error("Error during IDP Single Logout", ex);
-            }
-        } else {
-            Token token = tokenService.getToken(authorization);
-            if (token != null && spService.requiresSamlLogout(getUserFromToken(token))) {
+        // Saml Logout only for Grant-Type as password
+        Token token = tokenService.getToken(authorization);
+        if (PASSWORD.equalsIgnoreCase(token.getGrantType())) {
+            if (idpService.requiresSamlLogout(authorization)) {
+                try {
+                    idpService.initiateSingleLogout(request, response);
+                } catch (Exception ex) {
+                    log.error("Error during IDP Single Logout", ex);
+                }
+            } else if (spService.requiresSamlLogout(getUserFromToken(token))) {
                 try {
                     spService.initiateSingleLogout(request, response);
                 } catch (Exception ex) {
@@ -353,6 +353,7 @@ public class AuthResource {
                 }
             }
         }
+
         // Invalidate Inttra token.
         tokenService.invalidateToken(authorization);
 
