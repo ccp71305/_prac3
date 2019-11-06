@@ -1,8 +1,11 @@
 package com.inttra.mercury.ums.services;
 
+import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.ums.model.Options.Option;
+import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
@@ -35,9 +38,11 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondaryCompany;
+import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
 import static com.inttra.mercury.ums.misc.Utils.getAdminWorkFlowId;
 import static com.inttra.mercury.ums.misc.Utils.getUserWorkFlowId;
 import static com.inttra.mercury.ums.misc.Utils.tryIntParse;
+import static com.inttra.mercury.ums.services.options.OptionsBuilder.CONST_ALL_ENTITIES;
 
 /**
  * Service for Users.
@@ -54,6 +59,8 @@ public class UserService {
     private NetworkParticipantService networkParticipantService;
     private static final String NETWORK_ROLE_TYPE = "new";
     private static final String LEGACY_ROLE_TYPE = "legacy";
+    private static final String DEFAULT_USER_ROLE_NETWORK_USER = "NETWORK_USER";
+    private static final String DEFAULT_USER_ROLE_OS_USER = "OCEANSCHEDULE_USER";
 
     @Inject
     public UserService(UserClient userClient, WorkflowService workflowService,
@@ -339,40 +346,25 @@ public class UserService {
     private User getInttraUser(String token, UserProvisioningRequest userProvisioningRequest) {
         UmsUser umsUser = userProvisioningRequest.getUser();
         // Get primary Company
-        // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
-        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(userProvisioningRequest.getSelections());
-        if (primaryCompanies == null && primaryCompanies.isEmpty() && !tryIntParse(primaryCompanies.get(0))) {
-            throw new RuntimeException("Primary companies in required for user creation.");
-        }
-        Integer primaryCompanyId = Integer.parseInt(primaryCompanies.get(0));
+        Integer primaryCompanyId = getPrimaryCompanyIdFromUserProvisioningRequest(userProvisioningRequest);
 
         // Get Secondary company
-        List<String> secondaryCompanies = getSelectionValuesForSecondaryCompany(userProvisioningRequest.getSelections());
-
-        if (secondaryCompanies.stream().filter(Objects::nonNull).anyMatch(companyId -> !tryIntParse(companyId))) {
-            throw new RuntimeException("Invalid format for secondary company id");
-        }
-        Set<Integer> linkedCompanies = secondaryCompanies.stream().filter(Objects::nonNull)
-                .map(Integer::parseInt).collect(Collectors.toSet());
+        Set<Integer> linkedCompanies = getLinkedCompaniesFromUserProvisioningRequest(token, primaryCompanyId.toString(), userProvisioningRequest);
 
         // Get Roles
-        List<String> rolesFromRequest = getSelectionValuesForRoles(userProvisioningRequest.getSelections());
-        if(rolesFromRequest.isEmpty()) {
-            throw new RuntimeException("Roles cannot be empty for User creation.");
-        }
-
+        Set<String> userRolesFromRequest = getUserRolesFromUserProvisioningRequest(token, primaryCompanyId.toString(), userProvisioningRequest);
         List<UserRole> userRoleList = userClient.getUserRolesForCompany(token, primaryCompanyId.toString());
         Set<String> networkRoles = userRoleList.stream()
                 .filter(Objects::nonNull)
                 .filter(userRole -> NETWORK_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
-                .filter(userRole -> rolesFromRequest.contains(userRole.getRole()))
+                .filter(userRole -> userRolesFromRequest.contains(userRole.getRole()))
                 .map(UserRole::getRole)
                 .collect(Collectors.toSet());
 
         Set<String> legacyRoles = userRoleList.stream()
                 .filter(Objects::nonNull)
                 .filter(userRole -> LEGACY_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
-                .filter(userRole -> rolesFromRequest.contains(userRole.getRole()))
+                .filter(userRole -> userRolesFromRequest.contains(userRole.getRole()))
                 .map(UserRole::getRole)
                 .collect(Collectors.toSet());
 
@@ -391,10 +383,55 @@ public class UserService {
                 .build();
     }
 
+    private Integer getPrimaryCompanyIdFromUserProvisioningRequest(UserProvisioningRequest userProvisioningRequest) {
+        // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
+        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(userProvisioningRequest.getSelections());
+        if (primaryCompanies == null && primaryCompanies.isEmpty() && !tryIntParse(primaryCompanies.get(0))) {
+            throw new RuntimeException("Primary companies in required for user creation.");
+        }
+        return Integer.parseInt(primaryCompanies.get(0));
+    }
+
+    private Set<Integer> getLinkedCompaniesFromUserProvisioningRequest(String token, String primaryCompanyId, UserProvisioningRequest userProvisioningRequest) {
+        List<String> secondaryCompanies = getOptionValues(token, primaryCompanyId, AttributeIdValues.SecondaryCompany, userProvisioningRequest);
+        if (secondaryCompanies.stream().filter(Objects::nonNull).anyMatch(companyId -> !tryIntParse(companyId))) {
+            throw new RuntimeException("Invalid format for secondary company id");
+        }
+        return secondaryCompanies.stream()
+                .filter(Objects::nonNull)
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet());
+    }
+
+    private Set<String> getUserRolesFromUserProvisioningRequest(String token, String primaryCompanyId, UserProvisioningRequest userProvisioningRequest) {
+        List<String> userRolesFromRequest = getOptionValues(token, primaryCompanyId, AttributeIdValues.Role, userProvisioningRequest);
+        if (userRolesFromRequest == null || userRolesFromRequest.isEmpty()) {
+            userRolesFromRequest = new ArrayList<>();
+        }
+        // Add Default Roles
+        userRolesFromRequest.addAll(Arrays.asList(DEFAULT_USER_ROLE_NETWORK_USER, DEFAULT_USER_ROLE_OS_USER));
+        return userRolesFromRequest.stream().collect(Collectors.toSet());
+    }
+
+    private List<String> getOptionValues(String token, String primaryCompanyId, AttributeIdValues attributeIdValues, UserProvisioningRequest userProvisioningRequest) {
+        List<String> optionValuesFromRequest = parseSelectionsForAttributeId(userProvisioningRequest.getSelections(), attributeIdValues);
+        if (optionValuesFromRequest != null && optionValuesFromRequest.contains(CONST_ALL_ENTITIES)) {
+            Set<Option> optionsFromService = optionsService.getAllOptionsForAttributeId(token, ImmutableList.of(primaryCompanyId), attributeIdValues.getIdValue());
+            optionValuesFromRequest = optionsFromService.stream()
+                    .filter(Objects::nonNull)
+                    .map(Option::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return optionValuesFromRequest != null ? optionValuesFromRequest : Collections.emptyList();
+    }
+
     private List<String> getAllGlvParticipantCompanyId() {
         List<GLVParticipantModule> glvEnabledParticipantList = networkParticipantService.getAllActiveGLVParticipants();
         return glvEnabledParticipantList.stream()
                 .map(GLVParticipantModule::getInttraCompanyId)
                 .collect(Collectors.toList());
     }
+
+
 }

@@ -124,7 +124,7 @@ public class RequestHelper {
         return parseSelectionsForAttributeId(selections, AttributeIdValues.Role);
     }
 
-    private static List<String> parseSelectionsForAttributeId(Collection<Selection> selections, AttributeIdValues attributeIdValues) {
+    public static List<String> parseSelectionsForAttributeId(Collection<Selection> selections, AttributeIdValues attributeIdValues) {
         if (attributeIdValues == null) {
             throw new RuntimeException("AttributeIdValues cannot be null");
         }

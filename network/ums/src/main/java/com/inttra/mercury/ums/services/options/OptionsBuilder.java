@@ -6,6 +6,7 @@ import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -16,7 +17,7 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getPreviousSelectionsFro
  * Optiona Builder Abstract class.
  */
 public abstract class OptionsBuilder {
-    protected static final String CONST_ALL_ENTITIES = "ALL_ENTITIES";
+    public static final String CONST_ALL_ENTITIES = "ALL_ENTITIES";
 
     /**
      * Get Options format.
@@ -71,4 +72,12 @@ public abstract class OptionsBuilder {
                 .totalSize(optionSet.size())
                 .options(optionSet).build();
     }
+
+    /**
+     * Get All Options
+     * @param previousSelectionList
+     * @param token
+     * @return Set of Option
+     */
+    public abstract Set<Option> getAllOptions(String token, List<String> previousSelectionList);
 }

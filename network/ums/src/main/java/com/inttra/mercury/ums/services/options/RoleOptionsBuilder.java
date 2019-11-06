@@ -47,24 +47,15 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionList = getSelectionValuesForRoles(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
-        Set<UserRole> userRoleSet =previousSelectionCompanyList.stream()
-                .map(primartCompanyId -> userClient.getUserRolesForCompany(token, primartCompanyId))
-                .flatMap(List::stream)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        if(!adminSelectionList.isEmpty()) {
-            userRoleSet = userRoleSet.stream()
-                    .filter(userRole -> adminSelectionList.contains(userRole.getRole()))
+
+        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList);
+        if (adminSelectionList != null && !adminSelectionList.isEmpty() && !adminSelectionList.contains(CONST_ALL_ENTITIES)) {
+            resultOptions = resultOptions.stream()
+                    .filter(option -> adminSelectionList.contains(option.getId()))
                     .collect(Collectors.toSet());
         }
-        return userRoleSet.stream()
-                .filter(Objects::nonNull)
-                .map(userRole -> Option.builder()
-                        .id(userRole.getRole())
-                        .name(userRole.getName())
-                        .description(userRole.getDescription())
-                        .build())
-                .collect(Collectors.toSet());
+        return resultOptions;
+
     }
 
     /**
@@ -77,14 +68,35 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     public Set<Option> getOptionForUser(String token, User user) {
         List<UserRole> companyRoles = userClient.getUserRolesForCompany(token, user.getCompanyId().toString());
         Set<String> roles = new HashSet<>();
-        if(user.getRoles() != null) {
+        if (user.getRoles() != null) {
             roles.addAll(user.getRoles());
         }
-        if(user.getLegacyRoles() != null) {
+        if (user.getLegacyRoles() != null) {
             roles.addAll(user.getLegacyRoles());
         }
         Set<UserRole> userRoles = companyRoles.stream().filter(role -> roles.contains(role.getRole())).collect(Collectors.toSet());
         return userRoles.stream()
+                .map(userRole -> Option.builder()
+                        .id(userRole.getRole())
+                        .name(userRole.getName())
+                        .description(userRole.getDescription())
+                        .build())
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Get All Options
+     *
+     * @param previousSelectionList
+     * @param token
+     * @return Set of Option
+     */
+    @Override
+    public Set<Option> getAllOptions(String token, List<String> previousSelectionList) {
+        return previousSelectionList.stream()
+                .map(primaryCompanyId -> userClient.getUserRolesForCompany(token, primaryCompanyId))
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
                 .map(userRole -> Option.builder()
                         .id(userRole.getRole())
                         .name(userRole.getName())
