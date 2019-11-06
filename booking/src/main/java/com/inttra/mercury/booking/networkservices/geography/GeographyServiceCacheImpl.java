@@ -85,4 +85,11 @@ public class GeographyServiceCacheImpl implements GeographyService {
             .countryCodeValue(isoCodeValue)
             .build());
     }
+
+    @Override
+    public Optional<Country> getCountryByName(String countryName) {
+        return this.countryCache.getValue(CountryCacheKey.builder()
+                .countryName(countryName)
+                .build());
+    }
 }

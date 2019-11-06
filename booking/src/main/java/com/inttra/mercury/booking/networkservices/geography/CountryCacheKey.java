@@ -21,4 +21,6 @@ public class CountryCacheKey {
     private String countryCodeValue;
 
     private Integer countryId;
+
+    private String countryName;
 }

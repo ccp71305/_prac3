@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.networkservices.geography;
 
-import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
@@ -22,4 +21,6 @@ public interface GeographyService {
     Optional<Geography> getGeographyById(Integer id);
 
     Optional<Country> getCountryByISOCode(String isoCodeValue);
+
+    Optional<Country> getCountryByName(String countryName);
 }
