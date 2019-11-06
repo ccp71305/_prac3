@@ -1,15 +1,10 @@
 package com.inttra.mercury.booking.networkservices.geography;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
@@ -21,7 +16,6 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Singleton
@@ -119,5 +113,14 @@ public class GeographyServiceImpl implements GeographyService {
         return countryList.flatMap(cl -> (cl.isEmpty() || cl.get(0) == null) ? Optional.empty() : Optional.of(cl.get(0)));
     }
 
+    @Override
+    @ExternalCall
+    public Optional<Country> getCountryByName(String countryName) {
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        params.add("standardName", countryName);
 
+        final Optional<List<Country>> countryList = client.get(countryDefinition.getUri(), params, new GenericType<List<Country>>() {
+        });
+        return countryList.flatMap(cl -> (cl.isEmpty() || cl.get(0) == null) ? Optional.empty() : Optional.of(cl.get(0)));
+    }
 }
