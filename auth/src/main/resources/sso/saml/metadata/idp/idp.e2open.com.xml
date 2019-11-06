@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" entityID="idp1.chg.e2open.com">
+  <md:IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIG3DCCBcSgAwIBAgIJAN+xp63aT3DaMA0GCSqGSIb3DQEBCwUAMIG0MQswCQYD
+VQQGEwJVUzEQMA4GA1UECBMHQXJpem9uYTETMBEGA1UEBxMKU2NvdHRzZGFsZTEa
+MBgGA1UEChMRR29EYWRkeS5jb20sIEluYy4xLTArBgNVBAsTJGh0dHA6Ly9jZXJ0
+cy5nb2RhZGR5LmNvbS9yZXBvc2l0b3J5LzEzMDEGA1UEAxMqR28gRGFkZHkgU2Vj
+dXJlIENlcnRpZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTE5MDMxMjE3MzgwNVoX
+DTIxMDMxMjE3MzgwNVowXjELMAkGA1UEBhMCVVMxDjAMBgNVBAgTBVRleGFzMQ8w
+DQYDVQQHEwZBdXN0aW4xFDASBgNVBAoTC0Uyb3BlbiwgTExDMRgwFgYDVQQDEw9p
+ZHAxLmUyb3Blbi5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDg
+F/9OmPCVJqWn9gVKVdDM6ZRPHeMP+risW/kmS1xvWwNo/b8EE28aRttgdHw35ZTm
+VxLzfUVwlLj/6SYQ7synKCxlFep8gUzb95Z14l37qYxReqj3xncnd42ureb1T7BZ
+AvYq2k5ntawDghNIyzk8VQm74YkBMLh0USHNBQqDAJE9/UpR+icl6NwJe/A71QKm
+yGldecxeAZFoh7s63Hd7D/Z7lLTbUjZwTjcalYApQHhAbrE03JK5wBj8qd1Fa1pd
+Mfp2t+CBt832OcpeWPlTbkIImYXLUqNEVrAep+ru7Vpc0Fy/9yCE0RZIIpmg7fbK
+EPOOd0EmzYzXhb8G93YfAgMBAAGjggNEMIIDQDAMBgNVHRMBAf8EAjAAMB0GA1Ud
+JQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAOBgNVHQ8BAf8EBAMCBaAwNgYDVR0f
+BC8wLTAroCmgJ4YlaHR0cDovL2NybC5nb2RhZGR5LmNvbS9nZGlnMnMyLTEzLmNy
+bDBdBgNVHSAEVjBUMEgGC2CGSAGG/W0BBxcCMDkwNwYIKwYBBQUHAgEWK2h0dHA6
+Ly9jZXJ0aWZpY2F0ZXMuZ29kYWRkeS5jb20vcmVwb3NpdG9yeS8wCAYGZ4EMAQIC
+MHYGCCsGAQUFBwEBBGowaDAkBggrBgEFBQcwAYYYaHR0cDovL29jc3AuZ29kYWRk
+eS5jb20vMEAGCCsGAQUFBzAChjRodHRwOi8vY2VydGlmaWNhdGVzLmdvZGFkZHku
+Y29tL3JlcG9zaXRvcnkvZ2RpZzIuY3J0MB8GA1UdIwQYMBaAFEDCvSeOzDSDMKIz
+1/tss/C0LIDOMC8GA1UdEQQoMCaCD2lkcDEuZTJvcGVuLmNvbYITd3d3LmlkcDEu
+ZTJvcGVuLmNvbTAdBgNVHQ4EFgQUfl9I9hZg5HZMAGqaPTN2XRTSM+IwggF/Bgor
+BgEEAdZ5AgQCBIIBbwSCAWsBaQB3AKS5CZC0GFgUh7sTosxncAo8NZgE+RvfuON3
+zQ7IDdwQAAABaXL7mrcAAAQDAEgwRgIhANUABKMijVBp1infTCwyGcJ4VH6/YMgD
+vq35RpsZ4WonAiEA1h9nC5rgJDDmIlgm43fliAsyEkQ9+n2ecfOp3ghBEtcAdQDu
+S723dc5guuFCaR+r4Z5mow9+X7By2IMAxHuJeqj9ywAAAWly+55TAAAEAwBGMEQC
+IHofaXDWEPWz0Loz9VOsu3Z0pTsZ5Jt6Hqth0m2YTdS7AiA0r0yXpeJTkxxgGXiq
+ghIq53tyf86v6ikPcv56cN1fnAB3AESUZS6w7s6vxEAH2Kj+KMDa5oK+2MsxtT/T
+M5a1toGoAAABaXL7oOsAAAQDAEgwRgIhAIG0Zk68g4aAPUQmmTBwt/91IDFAcq7D
+zrmVrFJNzz7zAiEAynAgqwMEpeJpyFBN0GSvsFTFryt21sn9gEae5V1nH3gwDQYJ
+KoZIhvcNAQELBQADggEBAJvXbwh3Qqlu58xj9R5VbKrPuWDxZd6q2M+QO2KwvRlx
+UC3ub0kjAt441wA5/2WGrjz74kKyQiV+gO+hWsDHxWSNyjKXw+CLeSjnWqHrPWrq
+D6EokAB7xY5nDJ0Fa40bYJLamswjoKUw9Pv+M05xcHnP3awpCgZffX4tvC16pHDn
+jT4yaRuf/g0mvfEBkBvwPLushMwwCVr2lrjLn6OYkw1Z+IKcMDI7Ai1Zadz17yuh
+Q0ia8fpcaLiqp/k0LA4GVBKP5JdZ228P1CWxWzOt0S1QQK44DHoWbMi/725c3cuG
+O8fPq8At/GRtulvzNcYRofcgX4S/pA3ikqy9boGnH8g=
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+
+    <md:KeyDescriptor use="encryption">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIG3DCCBcSgAwIBAgIJAN+xp63aT3DaMA0GCSqGSIb3DQEBCwUAMIG0MQswCQYD
+VQQGEwJVUzEQMA4GA1UECBMHQXJpem9uYTETMBEGA1UEBxMKU2NvdHRzZGFsZTEa
+MBgGA1UEChMRR29EYWRkeS5jb20sIEluYy4xLTArBgNVBAsTJGh0dHA6Ly9jZXJ0
+cy5nb2RhZGR5LmNvbS9yZXBvc2l0b3J5LzEzMDEGA1UEAxMqR28gRGFkZHkgU2Vj
+dXJlIENlcnRpZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTE5MDMxMjE3MzgwNVoX
+DTIxMDMxMjE3MzgwNVowXjELMAkGA1UEBhMCVVMxDjAMBgNVBAgTBVRleGFzMQ8w
+DQYDVQQHEwZBdXN0aW4xFDASBgNVBAoTC0Uyb3BlbiwgTExDMRgwFgYDVQQDEw9p
+ZHAxLmUyb3Blbi5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDg
+F/9OmPCVJqWn9gVKVdDM6ZRPHeMP+risW/kmS1xvWwNo/b8EE28aRttgdHw35ZTm
+VxLzfUVwlLj/6SYQ7synKCxlFep8gUzb95Z14l37qYxReqj3xncnd42ureb1T7BZ
+AvYq2k5ntawDghNIyzk8VQm74YkBMLh0USHNBQqDAJE9/UpR+icl6NwJe/A71QKm
+yGldecxeAZFoh7s63Hd7D/Z7lLTbUjZwTjcalYApQHhAbrE03JK5wBj8qd1Fa1pd
+Mfp2t+CBt832OcpeWPlTbkIImYXLUqNEVrAep+ru7Vpc0Fy/9yCE0RZIIpmg7fbK
+EPOOd0EmzYzXhb8G93YfAgMBAAGjggNEMIIDQDAMBgNVHRMBAf8EAjAAMB0GA1Ud
+JQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAOBgNVHQ8BAf8EBAMCBaAwNgYDVR0f
+BC8wLTAroCmgJ4YlaHR0cDovL2NybC5nb2RhZGR5LmNvbS9nZGlnMnMyLTEzLmNy
+bDBdBgNVHSAEVjBUMEgGC2CGSAGG/W0BBxcCMDkwNwYIKwYBBQUHAgEWK2h0dHA6
+Ly9jZXJ0aWZpY2F0ZXMuZ29kYWRkeS5jb20vcmVwb3NpdG9yeS8wCAYGZ4EMAQIC
+MHYGCCsGAQUFBwEBBGowaDAkBggrBgEFBQcwAYYYaHR0cDovL29jc3AuZ29kYWRk
+eS5jb20vMEAGCCsGAQUFBzAChjRodHRwOi8vY2VydGlmaWNhdGVzLmdvZGFkZHku
+Y29tL3JlcG9zaXRvcnkvZ2RpZzIuY3J0MB8GA1UdIwQYMBaAFEDCvSeOzDSDMKIz
+1/tss/C0LIDOMC8GA1UdEQQoMCaCD2lkcDEuZTJvcGVuLmNvbYITd3d3LmlkcDEu
+ZTJvcGVuLmNvbTAdBgNVHQ4EFgQUfl9I9hZg5HZMAGqaPTN2XRTSM+IwggF/Bgor
+BgEEAdZ5AgQCBIIBbwSCAWsBaQB3AKS5CZC0GFgUh7sTosxncAo8NZgE+RvfuON3
+zQ7IDdwQAAABaXL7mrcAAAQDAEgwRgIhANUABKMijVBp1infTCwyGcJ4VH6/YMgD
+vq35RpsZ4WonAiEA1h9nC5rgJDDmIlgm43fliAsyEkQ9+n2ecfOp3ghBEtcAdQDu
+S723dc5guuFCaR+r4Z5mow9+X7By2IMAxHuJeqj9ywAAAWly+55TAAAEAwBGMEQC
+IHofaXDWEPWz0Loz9VOsu3Z0pTsZ5Jt6Hqth0m2YTdS7AiA0r0yXpeJTkxxgGXiq
+ghIq53tyf86v6ikPcv56cN1fnAB3AESUZS6w7s6vxEAH2Kj+KMDa5oK+2MsxtT/T
+M5a1toGoAAABaXL7oOsAAAQDAEgwRgIhAIG0Zk68g4aAPUQmmTBwt/91IDFAcq7D
+zrmVrFJNzz7zAiEAynAgqwMEpeJpyFBN0GSvsFTFryt21sn9gEae5V1nH3gwDQYJ
+KoZIhvcNAQELBQADggEBAJvXbwh3Qqlu58xj9R5VbKrPuWDxZd6q2M+QO2KwvRlx
+UC3ub0kjAt441wA5/2WGrjz74kKyQiV+gO+hWsDHxWSNyjKXw+CLeSjnWqHrPWrq
+D6EokAB7xY5nDJ0Fa40bYJLamswjoKUw9Pv+M05xcHnP3awpCgZffX4tvC16pHDn
+jT4yaRuf/g0mvfEBkBvwPLushMwwCVr2lrjLn6OYkw1Z+IKcMDI7Ai1Zadz17yuh
+Q0ia8fpcaLiqp/k0LA4GVBKP5JdZ228P1CWxWzOt0S1QQK44DHoWbMi/725c3cuG
+O8fPq8At/GRtulvzNcYRofcgX4S/pA3ikqy9boGnH8g=
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:unspecified</md:NameIDFormat>
+
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp1.e2open.com/simplesaml/saml2/idp/SingleLogoutService.php"/>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp1.e2open.com/simplesaml/saml2/idp/SSOService.php"/>
+
+  </md:IDPSSODescriptor>
+
+  <md:ContactPerson contactType="technical">
+    <md:GivenName>E2open</md:GivenName>
+    <md:SurName>Data Center Operatons</md:SurName>
+    <md:EmailAddress>dcops@e2open.com</md:EmailAddress>
+  </md:ContactPerson>
+
+</md:EntityDescriptor>

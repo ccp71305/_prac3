@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<md:EntityDescriptor
+    xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"
+    xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+    entityID="https://logisticssolution.e2open.com">
+
+  <md:SPSSODescriptor
+      protocolSupportEnumeration="urn:oasis:names:tc:SAML:1.1:protocol urn:oasis:names:tc:SAML:2.0:protocol"
+      AuthnRequestsSigned="true">
+
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIGyjCCBbKgAwIBAgIJAJm1br+dh5I9MA0GCSqGSIb3DQEBCwUAMIG0MQswCQYD
+VQQGEwJVUzEQMA4GA1UECBMHQXJpem9uYTETMBEGA1UEBxMKU2NvdHRzZGFsZTEa
+MBgGA1UEChMRR29EYWRkeS5jb20sIEluYy4xLTArBgNVBAsTJGh0dHA6Ly9jZXJ0
+cy5nb2RhZGR5LmNvbS9yZXBvc2l0b3J5LzEzMDEGA1UEAxMqR28gRGFkZHkgU2Vj
+dXJlIENlcnRpZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTE4MDcwNTE4MDUzN1oX
+DTIwMDcwNTE4MDUzN1owWzELMAkGA1UEBhMCVVMxDjAMBgNVBAgTBVRleGFzMQ8w
+DQYDVQQHEwZBdXN0aW4xFDASBgNVBAoTC0Uyb3BlbiwgTExDMRUwEwYDVQQDDAwq
+LmUyb3Blbi5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCv69qJ
+N1tDfhxXevSAArdiZUG3V2OxYeRsP0+UwUyQ9gxJIXR4HxHw8GL+gxOGbXpbED+v
+azl9dkGGeEUwY0xb6b8/ghjqCX8cb8a6FaESZPVmtLk/ZbKQI5J6mep+Oe29tI3A
+tlafnikn54JagwGGEhWaTRgJAZuuUI9Ydj3B9+Qamm4pruUjaHhwH+8nh2ND7ZPB
+KO00lRU4KE96J6wqxuNX0QU11P+0uwthuSOvwKnVnxyibipDhpNbJn1USsn8BdxM
+JjDeqc4PhbrLXgXWcTAea2u/B5/uxtV3+pDdOLbqMdElt2hWPwO1i7g/C4D+Z+MB
+Og+qon4EeGXcl4ddAgMBAAGjggM1MIIDMTAMBgNVHRMBAf8EAjAAMB0GA1UdJQQW
+MBQGCCsGAQUFBwMBBggrBgEFBQcDAjAOBgNVHQ8BAf8EBAMCBaAwNgYDVR0fBC8w
+LTAroCmgJ4YlaHR0cDovL2NybC5nb2RhZGR5LmNvbS9nZGlnMnMyLTEwLmNybDBd
+BgNVHSAEVjBUMEgGC2CGSAGG/W0BBxcCMDkwNwYIKwYBBQUHAgEWK2h0dHA6Ly9j
+ZXJ0aWZpY2F0ZXMuZ29kYWRkeS5jb20vcmVwb3NpdG9yeS8wCAYGZ4EMAQICMHYG
+CCsGAQUFBwEBBGowaDAkBggrBgEFBQcwAYYYaHR0cDovL29jc3AuZ29kYWRkeS5j
+b20vMEAGCCsGAQUFBzAChjRodHRwOi8vY2VydGlmaWNhdGVzLmdvZGFkZHkuY29t
+L3JlcG9zaXRvcnkvZ2RpZzIuY3J0MB8GA1UdIwQYMBaAFEDCvSeOzDSDMKIz1/ts
+s/C0LIDOMCMGA1UdEQQcMBqCDCouZTJvcGVuLmNvbYIKZTJvcGVuLmNvbTAdBgNV
+HQ4EFgQUonHWCsNiE67HpaQ8gSrSLDoBsmswggF8BgorBgEEAdZ5AgQCBIIBbASC
+AWgBZgB1AKS5CZC0GFgUh7sTosxncAo8NZgE+RvfuON3zQ7IDdwQAAABZGufibUA
+AAQDAEYwRAIgCSqpvIF8Gd6A9Zw15QU3nMYnyjgvm72N9x44S9bSOsYCIDYXftuA
+Z21NrAZl21+V3XJIN05SvllpikusgmZO3fQcAHUA7ku9t3XOYLrhQmkfq+GeZqMP
+fl+wctiDAMR7iXqo/csAAAFka5+P5wAABAMARjBEAiBV/ovly9CbwXv4+bQDQ1GR
+bBSJ1aIC8T27BCovuiJ9qgIgbKZFgJLlJFve+W1ojiAwXthaHb2nQNu3CjrG71lL
+9RkAdgBep3P531bA57U2SH3QSeAyepGaDIShEhKEGHWWgXFFWAAAAWRrn5DzAAAE
+AwBHMEUCIEPU1Qi6VePz7q8OWj9a+KnZSpE8KV0bnq81pPLJ+5/fAiEAoalTtOD6
+NZ1kdPryPp1wCaMyU3+6uT/uL8mTi7P+qbAwDQYJKoZIhvcNAQELBQADggEBAD/t
+wozJ4HCEUw0y5C0z9+nTh0HoaB8327aGO2Sil0v5vSui2FPAzjumXAIOE2WXTvXm
+ABPDh6aUQ7qzHPot/b5rFmenj6/MtVkMnybNhFLayk2gGrUpZ6koygIkVRojfQw8
+Tl/P4eTIJcRzNQwPeJPGm68I5+bvJ1RjCTq7zdS/e+jZs1PA27g5Dv+CbDvwlmT3
+oVcB+1oS7vrdiWT/LJ6hwdPrbn+b+T+OHV1GG/2A4p9o6WNRvYK9KtkhtJZoCo4L
+p4lOSE3F+JtO1KG2sLTIhw7qBN8F4dz5xRLnkxwPTLr38NblJRtZDmMEnXMZaXAc
+AyOLssH6gqPOfHKyloo=
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+
+    <md:KeyDescriptor use="encryption">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIGyjCCBbKgAwIBAgIJAJm1br+dh5I9MA0GCSqGSIb3DQEBCwUAMIG0MQswCQYD
+VQQGEwJVUzEQMA4GA1UECBMHQXJpem9uYTETMBEGA1UEBxMKU2NvdHRzZGFsZTEa
+MBgGA1UEChMRR29EYWRkeS5jb20sIEluYy4xLTArBgNVBAsTJGh0dHA6Ly9jZXJ0
+cy5nb2RhZGR5LmNvbS9yZXBvc2l0b3J5LzEzMDEGA1UEAxMqR28gRGFkZHkgU2Vj
+dXJlIENlcnRpZmljYXRlIEF1dGhvcml0eSAtIEcyMB4XDTE4MDcwNTE4MDUzN1oX
+DTIwMDcwNTE4MDUzN1owWzELMAkGA1UEBhMCVVMxDjAMBgNVBAgTBVRleGFzMQ8w
+DQYDVQQHEwZBdXN0aW4xFDASBgNVBAoTC0Uyb3BlbiwgTExDMRUwEwYDVQQDDAwq
+LmUyb3Blbi5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCv69qJ
+N1tDfhxXevSAArdiZUG3V2OxYeRsP0+UwUyQ9gxJIXR4HxHw8GL+gxOGbXpbED+v
+azl9dkGGeEUwY0xb6b8/ghjqCX8cb8a6FaESZPVmtLk/ZbKQI5J6mep+Oe29tI3A
+tlafnikn54JagwGGEhWaTRgJAZuuUI9Ydj3B9+Qamm4pruUjaHhwH+8nh2ND7ZPB
+KO00lRU4KE96J6wqxuNX0QU11P+0uwthuSOvwKnVnxyibipDhpNbJn1USsn8BdxM
+JjDeqc4PhbrLXgXWcTAea2u/B5/uxtV3+pDdOLbqMdElt2hWPwO1i7g/C4D+Z+MB
+Og+qon4EeGXcl4ddAgMBAAGjggM1MIIDMTAMBgNVHRMBAf8EAjAAMB0GA1UdJQQW
+MBQGCCsGAQUFBwMBBggrBgEFBQcDAjAOBgNVHQ8BAf8EBAMCBaAwNgYDVR0fBC8w
+LTAroCmgJ4YlaHR0cDovL2NybC5nb2RhZGR5LmNvbS9nZGlnMnMyLTEwLmNybDBd
+BgNVHSAEVjBUMEgGC2CGSAGG/W0BBxcCMDkwNwYIKwYBBQUHAgEWK2h0dHA6Ly9j
+ZXJ0aWZpY2F0ZXMuZ29kYWRkeS5jb20vcmVwb3NpdG9yeS8wCAYGZ4EMAQICMHYG
+CCsGAQUFBwEBBGowaDAkBggrBgEFBQcwAYYYaHR0cDovL29jc3AuZ29kYWRkeS5j
+b20vMEAGCCsGAQUFBzAChjRodHRwOi8vY2VydGlmaWNhdGVzLmdvZGFkZHkuY29t
+L3JlcG9zaXRvcnkvZ2RpZzIuY3J0MB8GA1UdIwQYMBaAFEDCvSeOzDSDMKIz1/ts
+s/C0LIDOMCMGA1UdEQQcMBqCDCouZTJvcGVuLmNvbYIKZTJvcGVuLmNvbTAdBgNV
+HQ4EFgQUonHWCsNiE67HpaQ8gSrSLDoBsmswggF8BgorBgEEAdZ5AgQCBIIBbASC
+AWgBZgB1AKS5CZC0GFgUh7sTosxncAo8NZgE+RvfuON3zQ7IDdwQAAABZGufibUA
+AAQDAEYwRAIgCSqpvIF8Gd6A9Zw15QU3nMYnyjgvm72N9x44S9bSOsYCIDYXftuA
+Z21NrAZl21+V3XJIN05SvllpikusgmZO3fQcAHUA7ku9t3XOYLrhQmkfq+GeZqMP
+fl+wctiDAMR7iXqo/csAAAFka5+P5wAABAMARjBEAiBV/ovly9CbwXv4+bQDQ1GR
+bBSJ1aIC8T27BCovuiJ9qgIgbKZFgJLlJFve+W1ojiAwXthaHb2nQNu3CjrG71lL
+9RkAdgBep3P531bA57U2SH3QSeAyepGaDIShEhKEGHWWgXFFWAAAAWRrn5DzAAAE
+AwBHMEUCIEPU1Qi6VePz7q8OWj9a+KnZSpE8KV0bnq81pPLJ+5/fAiEAoalTtOD6
+NZ1kdPryPp1wCaMyU3+6uT/uL8mTi7P+qbAwDQYJKoZIhvcNAQELBQADggEBAD/t
+wozJ4HCEUw0y5C0z9+nTh0HoaB8327aGO2Sil0v5vSui2FPAzjumXAIOE2WXTvXm
+ABPDh6aUQ7qzHPot/b5rFmenj6/MtVkMnybNhFLayk2gGrUpZ6koygIkVRojfQw8
+Tl/P4eTIJcRzNQwPeJPGm68I5+bvJ1RjCTq7zdS/e+jZs1PA27g5Dv+CbDvwlmT3
+oVcB+1oS7vrdiWT/LJ6hwdPrbn+b+T+OHV1GG/2A4p9o6WNRvYK9KtkhtJZoCo4L
+p4lOSE3F+JtO1KG2sLTIhw7qBN8F4dz5xRLnkxwPTLr38NblJRtZDmMEnXMZaXAc
+AyOLssH6gqPOfHKyloo=
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</md:NameIDFormat>
+
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+      Location="https://logisticssolution.e2open.com/simplesaml/module.php/saml/sp/saml2-logout.php/logisticssolution.e2open.com"/>
+    <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" index="0"
+      Location="https://logisticssolution.e2open.com/simplesaml/module.php/saml/sp/saml2-acs.php/logisticssolution.e2open.com"/>
+
+  </md:SPSSODescriptor>
+
+  <md:ContactPerson contactType="technical">
+    <md:GivenName>E2open Data Center Operatons</md:GivenName>
+    <md:EmailAddress>dcops@e2open.com</md:EmailAddress>
+  </md:ContactPerson>
+
+</md:EntityDescriptor>
