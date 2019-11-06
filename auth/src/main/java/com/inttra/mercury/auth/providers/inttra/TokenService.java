@@ -10,8 +10,6 @@ import com.inttra.mercury.auth.persistence.TokenDao;
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.security.SecureRandom;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -140,5 +138,9 @@ public class TokenService {
 
     private String generateRandomToken() {
         return ( UUID.randomUUID().toString() );
+    }
+
+    public Token getToken(String authorization) {
+        return tokenDao.getToken(authorization.contains(TOKEN_TYPE_BEARER) ? authorization.substring(7) :authorization);
     }
 }

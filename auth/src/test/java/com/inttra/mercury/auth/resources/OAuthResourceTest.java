@@ -9,6 +9,8 @@ import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.sso.saml.services.idp.IdpService;
+import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -87,6 +89,10 @@ public class OAuthResourceTest {
 
     private static UserProfilePreferencesService userProfilePreferencesService;
 
+    private static IdpService idpService;
+
+    private static SpService spService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -116,6 +122,8 @@ public class OAuthResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+        idpService = mock(IdpService.class);
+        spService = mock(SpService.class);
 
         EntitlementsDao entitlementsDao = mock(EntitlementsDao.class);
         when(entitlementsDao.getEntitlements(119)).thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(119).module("OceanSchedule").rootPath("oceanschedules").build()));
@@ -124,7 +132,7 @@ public class OAuthResourceTest {
 
         jerseyClient = ClientBuilder.newClient();
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
 
         client = Client.builder().clientId(ODEX).clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
@@ -134,7 +142,7 @@ public class OAuthResourceTest {
 
     @Rule
     public ResourceTestRule resources = ResourceTestRule.builder()
-          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService))
+          .addResource(new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService))
           .addResource(new TestRedirectResource())
           .build();
 

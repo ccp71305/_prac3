@@ -2,13 +2,14 @@ package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
-import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
-import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.utils.saml.Constants;
+import com.inttra.mercury.utils.saml.SamlHelper;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.opensaml.common.binding.SAMLMessageContext;
+import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.Response;
 import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.ws.message.MessageContext;
@@ -18,15 +19,15 @@ import org.opensaml.ws.security.SecurityPolicyRule;
 @Slf4j
 public class AuthNResponseValidationRule implements SecurityPolicyRule {
 
-    private SamlMessageDetailDao samlMessageDetailDao;
+    private SamlMessageStorageService samlMessageStorageService;
 
     @Getter
     @Setter
     private boolean isRuleRequired;
 
     @Inject
-    public AuthNResponseValidationRule(SamlMessageDetailDao samlMessageDetailDao) {
-        this.samlMessageDetailDao = samlMessageDetailDao;
+    public AuthNResponseValidationRule(SamlMessageStorageService samlMessageStorageService) {
+        this.samlMessageStorageService = samlMessageStorageService;
         this.isRuleRequired = true;
     }
 
@@ -45,17 +46,19 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
                 String relayState = samlMsgCtx.getRelayState();
                 Response response = (Response) samlMsgCtx.getInboundSAMLMessage();
                 if (StatusCode.SUCCESS_URI.equalsIgnoreCase(response.getStatus().getStatusCode().getValue())) {
-                    SamlMessageDetail messageDetail = samlMessageDetailDao.getSamlMessageDetail(response.getInResponseTo());
-                    if (messageDetail == null) {
+                    String messageId = response.getInResponseTo();
+                    String recipientEntityId = response.getIssuer().getValue();
+                    SamlMessageDetail messageDetail = samlMessageStorageService.getSamlMessageDetail(messageId, recipientEntityId);
+                    if (messageDetail == null || !AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(messageDetail.getMessageType())) {
                         throw new SecurityPolicyException(String.format("Message was rejected because 'inResponseTo' Id %s did not match any AuthNRequest id stored.", response.getInResponseTo()));
                     }
 
-                    String relayStateFromAuthNRequest = messageDetail.details.getOrDefault(SpService.KEY_RELAY_STATE, null);
+                    String relayStateFromAuthNRequest = SamlHelper.getKeyValueFromSamlMessageDetail(Constants.KEY_RELAY_STATE, messageDetail);
                     if (StringUtils.isNotEmpty(relayStateFromAuthNRequest) && !relayStateFromAuthNRequest.equalsIgnoreCase(relayState)) {
                         throw new SecurityPolicyException(String.format("Message was rejected because the given relaystate did not match from the AuthNRequest. RelayState provided: %s " , relayState));
                     }
 
-                    String destinationUrlFromRequest = messageDetail.details.getOrDefault(SpService.KEY_DESTINATION_URL, null);
+                    String destinationUrlFromRequest = SamlHelper.getKeyValueFromSamlMessageDetail(Constants.KEY_DESTINATION_URL, messageDetail);
                     if (StringUtils.isNotEmpty(destinationUrlFromRequest)) {
                         samlMsgCtx.setRelayState(destinationUrlFromRequest);
                     }

@@ -65,7 +65,7 @@ public class IdpServiceResource {
         try {
             idpService.validateSecurityContext(securityContext, request, response);
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            idpService.doSSOWithServiceName(response, loggedInUser, serviceName);
+            idpService.doSSOWithServiceName(request, response, loggedInUser, serviceName);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
@@ -113,7 +113,7 @@ public class IdpServiceResource {
     @GET
     @Timed
     @Path(SINGLE_LOGOUT_REDIRECT_PATH)
-    public void singleLogoutRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+    public void singleLogoutRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             idpService.doSingleLogout(request, response);
         } catch (Exception ex) {

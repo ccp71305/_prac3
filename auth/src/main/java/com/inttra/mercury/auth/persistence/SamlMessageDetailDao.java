@@ -12,6 +12,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -28,9 +29,10 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
                 .build());
     }
 
-    public SamlMessageDetail saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+    public SamlMessageDetail saveSamlMessage(String messageId, String entityId, String messageType, Map<String, String> elements) {
         SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder()
                 .hashKey(messageId)
+                .entityId(entityId)
                 .messageType(messageType)
                 .details(elements)
                 .ttlInEpochSeconds(getTTLTimeInEpochSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))
@@ -39,14 +41,29 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
     }
 
     /**
-     * Saml Message id is used as Hashkey and as by standards
-     * Saml messageid starts with "_". hence mechanism to remove it.
-     * @param messageId String messageId
-     * @return
+     * Get Saml message detail for given messageId and EntityId
+     * @param messageId MessageId
+     * @param entityId Recipient's entityId
+     * @return SamlMessageDetail
      */
-    public SamlMessageDetail getSamlMessageDetail(String messageId) {
-        List<SamlMessageDetail> result = query(messageId, "hashKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
-        return result == null || result.isEmpty() ? null : result.get(0);
+    public SamlMessageDetail getSamlMessageDetail(String messageId, String entityId) {
+        List<SamlMessageDetail> resultList = query(messageId, "hashKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        if (resultList != null) {
+            return resultList.stream()
+                    .filter(samlMessageDetail -> entityId.equalsIgnoreCase(samlMessageDetail.getEntityId()))
+                    .findFirst().orElse(null);
+        }
+        return null;
+    }
+
+    /**
+     * Get all the saml message details for messageid
+     * @param messageId messageId
+     * @return List<SamlMessageDetail>
+     */
+    public List<SamlMessageDetail> getAllSamlMessageDetailForMessageId(String messageId) {
+        List<SamlMessageDetail> resultList = query(messageId, "hashKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        return resultList == null ? Collections.emptyList() : resultList;
     }
 
     private Long getTTLTimeInEpochSeconds(Instant dateTimeInstant) {

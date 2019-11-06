@@ -3,7 +3,10 @@ package com.inttra.mercury.sso.saml.services.common;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -11,8 +14,12 @@ import org.opensaml.common.SignableSAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.core.LogoutRequest;
 import org.opensaml.saml2.core.LogoutResponse;
+import org.opensaml.saml2.core.NameID;
+import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.core.StatusCode;
+import org.opensaml.saml2.core.impl.LogoutRequestBuilder;
 import org.opensaml.saml2.core.impl.LogoutResponseBuilder;
+import org.opensaml.saml2.core.impl.NameIDBuilder;
 import org.opensaml.saml2.metadata.Endpoint;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
@@ -48,11 +55,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
+import static com.inttra.mercury.utils.misc.JsonHelper.fromJson;
 import static java.util.Arrays.asList;
 import static org.opensaml.xml.Configuration.getValidatorSuite;
 
@@ -63,6 +72,7 @@ public abstract class SamlService extends CredentialService {
     private static final String SAML2_CORE_SPEC_VALIDATOR_SUITE_ID = "saml2-core-spec-validator";
     private static final String TOKEN_NAME_STR = "TOKEN";
     private static final String AUTHORIZATION_STR = "Authorization";
+    protected static final String INTTRA_AS_IDPPROVIDER = "INTTRA";
 
     private SamlConfig samlConfig;
     private DecoderService decoderService;
@@ -72,16 +82,18 @@ public abstract class SamlService extends CredentialService {
     private MetadataManager metadataManager;
     private QName peerEntityRole;
     private TokenService tokenService;
+    private UserService userService;
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
     protected Map<String, String> referrerEntityMap;
+    private SamlMessageStorageService samlMessageStorageService;
 
 
     @Inject
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                        MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
-                       String hostEntityId) {
+                       String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -96,6 +108,8 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
         this.customSecurityValidationRules = new ArrayList<>();
         setReferrerEntityMap();
+        this.samlMessageStorageService = samlMessageStorageService;
+        this.userService = userService;
     }
 
     public String getHostEntityId() {
@@ -131,6 +145,19 @@ public abstract class SamlService extends CredentialService {
 
     protected void processLogout(HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
+        if (requestMessageContext.getInboundSAMLMessage() instanceof LogoutRequest) {
+            processLogoutRequest(requestMessageContext, request, response);
+        } else if (requestMessageContext.getInboundSAMLMessage() instanceof LogoutResponse) {
+            processLogoutResponse(requestMessageContext, request, response);
+        }
+    }
+
+    private void processLogoutResponse(SAMLMessageContext requestMessageContext, HttpServletRequest request, HttpServletResponse response) {
+        log.debug("Logout response received.");
+        //  Currently there is no functionality implemented here. Inttra logout is already performed.
+    }
+
+    private void processLogoutRequest(SAMLMessageContext requestMessageContext, HttpServletRequest request, HttpServletResponse response) throws ValidationException, MetadataProviderException, MessageEncodingException {
         LogoutRequest logoutRequest = (LogoutRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(logoutRequest);
         String issuerEntityId = logoutRequest.getIssuer().getValue();
@@ -205,10 +232,10 @@ public abstract class SamlService extends CredentialService {
     }
 
 
-    private String getAuthToken(HttpServletRequest request) {
+    protected String getAuthToken(HttpServletRequest request) {
         String authToken = request.getHeader(AUTHORIZATION_STR);
-        if(StringUtils.isEmpty(authToken)) {
-           if(request.getCookies() != null && request.getCookies().length > 0) {
+        if (StringUtils.isEmpty(authToken)) {
+           if (request.getCookies() != null && request.getCookies().length > 0) {
                authToken = Arrays.stream(request.getCookies())
                        .filter(Objects::nonNull)
                        .filter(cookie -> TOKEN_NAME_STR.equalsIgnoreCase(cookie.getName()))
@@ -284,5 +311,58 @@ public abstract class SamlService extends CredentialService {
             return referrerEntityMap.getOrDefault(key, null);
         }
         return entityId;
+    }
+
+    public void initiateSingleLogout(HttpServletRequest request, HttpServletResponse response) throws MetadataProviderException, MessageEncodingException {
+        String authToken = getAuthToken(request);
+        User user = getUserFromToken(authToken);
+        if (user != null) {
+            for (String recipientEntityId : getRecipientEntityIdsForLogout(authToken)) {
+                if (!Strings.isNullOrEmpty(recipientEntityId)) {
+                    SingleLogoutService singleLogoutService = getFirstEndPoint(recipientEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+                    if(singleLogoutService == null) {
+                        throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + recipientEntityId);
+                    }
+                    LogoutRequest logoutRequest = getLogoutRequest(singleLogoutService.getLocation(), user.getLoginName());
+                    buildAndSendSamlOutboundMessage(logoutRequest, response, singleLogoutService, randomSAMLId());
+                }
+            }
+        }
+    }
+
+    /**
+     * Get List of recipient entityId to send logoutrequest
+     * @param authToken
+     * @return
+     */
+    protected abstract Set<String> getRecipientEntityIdsForLogout(String authToken);
+
+    private LogoutRequest getLogoutRequest(String destination, String nameIdValue) {
+        NameID nameID = new NameIDBuilder().buildObject();
+        nameID.setFormat(NameIDType.EMAIL);
+        nameID.setValue(nameIdValue);
+
+        LogoutRequest logoutRequest = new LogoutRequestBuilder().buildObject();
+        logoutRequest.setID(randomSAMLId());
+        logoutRequest.setIssuer(buildIssuer(hostEntityId));
+        logoutRequest.setIssueInstant(DateTime.now());
+        logoutRequest.setNameID(nameID);
+        logoutRequest.setReason(LogoutRequest.USER_REASON);
+        logoutRequest.setDestination(destination);
+        return logoutRequest;
+    }
+
+    protected User getUserFromToken(String authToken){
+        try {
+            if (!Strings.isNullOrEmpty(authToken)) {
+                Token token = tokenService.getToken(authToken);
+                if (token != null && token.getPrincipalDetails() != null) {
+                    return fromJson(token.getPrincipalDetails(), User.class);
+                }
+            }
+        } catch (Exception ioe) {
+            log.error("User Info Parse Exception", ioe);
+        }
+        return null;
     }
 }

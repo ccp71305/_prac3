@@ -7,28 +7,40 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.*;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.ContextSwitchRequest;
+import com.inttra.mercury.auth.model.ContextSwitchType;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.sso.saml.services.idp.IdpService;
+import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserProfilePreference;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.*;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.CookieParam;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
@@ -76,12 +88,14 @@ public class AuthResource {
     private final RolesDao rolesDao;
     private final I18nService i18nService;
     private final UserProfilePreferencesService userProfilePreferencesService;
+    private final IdpService idpService;
+    private final SpService spService;
 
     @Inject
     public AuthResource(ApplicationConfiguration applicationConfiguration,
                         ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
                         UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService, I18nService i18nService,
-                        UserProfilePreferencesService userProfilePreferencesService) {
+                        UserProfilePreferencesService userProfilePreferencesService, IdpService idpService, SpService spService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.entitlementsService = entitlementsService;
@@ -91,6 +105,8 @@ public class AuthResource {
         this.ptuiUserService = ptuiUserService;
         this.i18nService = i18nService;
         this.userProfilePreferencesService = userProfilePreferencesService;
+        this.idpService = idpService;
+        this.spService = spService;
     }
 
     @GET
@@ -280,7 +296,7 @@ public class AuthResource {
             Token token = tokenService.validateToken(authorization);
             User user = (User) getPrincipal(authorization, null, null);
             if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                invalidateToken(authorization);
+                tokenService.invalidateToken(authorization);
             }
             if (null != token.getClientId()) {
                 Optional<PartnerDetail> partnerDetail = partnerDetails.stream().filter(partnerDet -> token.getClientId().equals(partnerDet.getPartnerName())).findAny();
@@ -319,8 +335,28 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/invalidate")
-    public void invalidateToken(@HeaderParam("Authorization") String authorization) {
+    public void invalidateToken(@HeaderParam("Authorization") String authorization, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+        // Saml Logout only for Grant-Type as password
+        Token token = tokenService.getToken(authorization);
+        if (PASSWORD.equalsIgnoreCase(token.getGrantType())) {
+            if (idpService.requiresSamlLogout(authorization)) {
+                try {
+                    idpService.initiateSingleLogout(request, response);
+                } catch (Exception ex) {
+                    log.error("Error during IDP Single Logout", ex);
+                }
+            } else if (spService.requiresSamlLogout(getUserFromToken(token))) {
+                try {
+                    spService.initiateSingleLogout(request, response);
+                } catch (Exception ex) {
+                    log.error("Error during SP Single Logout", ex);
+                }
+            }
+        }
+
+        // Invalidate Inttra token.
         tokenService.invalidateToken(authorization);
+
     }
 
     @POST

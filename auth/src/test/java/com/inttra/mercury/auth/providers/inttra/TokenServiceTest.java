@@ -12,6 +12,8 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.sso.saml.services.idp.IdpService;
+import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -82,6 +84,10 @@ public class TokenServiceTest {
 
     private static UserProfilePreferencesService userProfilePreferencesService;
 
+    private static IdpService idpService;
+
+    private static SpService spService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -111,6 +117,9 @@ public class TokenServiceTest {
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
+        idpService = mock(IdpService.class);
+        spService = mock(SpService.class);
+
         applicationConfiguration = mock(ApplicationConfiguration.class);
 
         when(entitlementsDao.getEntitlements(1))
@@ -128,7 +137,7 @@ public class TokenServiceTest {
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
                 .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
