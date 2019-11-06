@@ -90,7 +90,7 @@ public class LocalCacheModule extends AbstractModule {
                 log.info("Loading {} with key {}", COUNTRY_CACHE, key);
                 if (key.getCountryCodeType() != null) {
                     return geographyService.getCountryByISOCode(key.getCountryCodeValue());
-                } else if(key.getCountryName() != null){
+                } else if (key.getCountryName() != null) {
                     return geographyService.getCountryByName(key.getCountryName());
                 } else {
                     return geographyService.getCountryById(key.getCountryId());
