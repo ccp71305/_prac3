@@ -16,7 +16,7 @@ import static com.inttra.mercury.ums.misc.RequestHelper.getPreviousSelectionsFro
  * Optiona Builder Abstract class.
  */
 public abstract class OptionsBuilder {
-    protected static final String CONST_ALL_ENTITIES = "ALL_ENTITIES";
+    public static final String CONST_ALL_ENTITIES = "ALL_ENTITIES";
 
     /**
      * Get Options format.

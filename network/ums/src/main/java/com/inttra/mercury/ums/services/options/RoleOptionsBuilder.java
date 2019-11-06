@@ -52,7 +52,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
                 .flatMap(List::stream)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        if(!adminSelectionList.isEmpty()) {
+        if(adminSelectionList != null && !adminSelectionList.isEmpty() && !adminSelectionList.contains(CONST_ALL_ENTITIES)) {
             userRoleSet = userRoleSet.stream()
                     .filter(userRole -> adminSelectionList.contains(userRole.getRole()))
                     .collect(Collectors.toSet());

@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.ums.misc.RequestHelper.getAdminSelectionsFromEncodedString;
 import static com.inttra.mercury.ums.misc.RequestHelper.getJsonString;
+import static com.inttra.mercury.ums.services.options.OptionsBuilder.CONST_ALL_ENTITIES;
 
 /**
  * Service for Options.
@@ -194,8 +195,13 @@ public class OptionsService {
                         .map(Option::getId)
                         .collect(Collectors.toSet());
 
-        // if requestoption has things which is not present in options from service
-        if (optionsFromRequest.stream().anyMatch(requestOption -> !optionValuesFromService.contains(requestOption))) {
+        if (optionsFromRequest.contains(CONST_ALL_ENTITIES)) {
+            return optionsFromService.stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+        } else if (optionsFromRequest.stream().anyMatch(requestOption -> !optionValuesFromService.contains(requestOption))) {
+            // if requestoption has things which is not present in options from service
             String optionsFromServiceStr = String.join(", ", optionValuesFromService);
             String optionsFromRequestStr = String.join(", ", optionsFromRequest);
 
