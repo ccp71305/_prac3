@@ -29,9 +29,10 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
                 .build());
     }
 
-    public SamlMessageDetail saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+    public SamlMessageDetail saveSamlMessage(String messageId, String entityId, String messageType, Map<String, String> elements) {
         SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder()
                 .hashKey(messageId)
+                .entityId(entityId)
                 .messageType(messageType)
                 .details(elements)
                 .ttlInEpochSeconds(getTTLTimeInEpochSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))

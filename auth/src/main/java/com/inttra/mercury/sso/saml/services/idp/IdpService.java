@@ -148,7 +148,7 @@ public class IdpService extends SamlService {
 
         // build , persist and send response
         Response samlResponse = generateSolicitSamlResponse(authToken, loggedInUser, authnRequest);
-        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
+        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), authnRequest.getIssuer().getValue(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
     }
@@ -159,7 +159,7 @@ public class IdpService extends SamlService {
         Response samlResponse = generateUnSolicitSamlResponse(authToken, loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
-        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
+        samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), consumerServiceConfig.getEntityId(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 consumerServiceConfig.getServiceUrl());
     }

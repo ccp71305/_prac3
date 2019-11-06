@@ -166,7 +166,7 @@ public class SpService extends SamlService {
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(KEY_DESTINATION_URL, destinationUrl);
         messageDetails.put(KEY_RELAY_STATE, relayState);
-        samlMessageStorageService.persistSamlMessageDetail(messageId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
+        samlMessageStorageService.persistSamlMessageDetail(messageId, referrerEntityId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
         buildAndSendSamlOutboundMessage(authnRequest, response, singleSignOnService, relayState);
     }
 

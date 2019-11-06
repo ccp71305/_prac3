@@ -124,7 +124,7 @@ public class SpServiceTest {
     @Test
     public void sendAuthNRequest() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
-        when(samlMessageStorageService.persistSamlMessageDetail(anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
+        when(samlMessageStorageService.persistSamlMessageDetail(anyString(), anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
 
         ServletOutputStream testServletStream = new TestServletOutputStream();

@@ -39,8 +39,8 @@ public class SamlMessageStorageService {
      * @param messageType MessageType
      * @param messageElements Key elements that needs to be stored.
      */
-    public SamlMessageDetail persistSamlMessageDetail(String messageId, String messageType, Map<String, String> messageElements) {
-        return samlMessageDetailDao.saveSamlMessage(messageId, messageType, messageElements);
+    public SamlMessageDetail persistSamlMessageDetail(String messageId, String entityId, String messageType, Map<String, String> messageElements) {
+        return samlMessageDetailDao.saveSamlMessage(messageId, entityId, messageType, messageElements);
     }
 
 }
