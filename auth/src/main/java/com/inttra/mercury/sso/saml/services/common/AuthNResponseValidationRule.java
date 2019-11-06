@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.saml.Constants;
 import com.inttra.mercury.utils.saml.SamlHelper;
 import lombok.Getter;
@@ -15,6 +16,8 @@ import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.ws.message.MessageContext;
 import org.opensaml.ws.security.SecurityPolicyException;
 import org.opensaml.ws.security.SecurityPolicyRule;
+
+import java.util.List;
 
 @Slf4j
 public class AuthNResponseValidationRule implements SecurityPolicyRule {
@@ -48,7 +51,10 @@ public class AuthNResponseValidationRule implements SecurityPolicyRule {
                 if (StatusCode.SUCCESS_URI.equalsIgnoreCase(response.getStatus().getStatusCode().getValue())) {
                     String messageId = response.getInResponseTo();
                     String recipientEntityId = response.getIssuer().getValue();
+                    List<SamlMessageDetail> messageDetailList = samlMessageStorageService.getAllSamlMessageDetailsForMessageId(messageId);
+                    log.info(JsonHelper.toJson(messageDetailList));
                     SamlMessageDetail messageDetail = samlMessageStorageService.getSamlMessageDetail(messageId, recipientEntityId);
+                    log.info(JsonHelper.toJson(messageDetail));
                     if (messageDetail != null && AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME.equalsIgnoreCase(messageDetail.getMessageType())) {
                         throw new SecurityPolicyException(String.format("Message was rejected because 'inResponseTo' Id %s did not match any AuthNRequest id stored.", response.getInResponseTo()));
                     }

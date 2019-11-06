@@ -57,6 +57,7 @@ public class SpServiceResource {
                 return spService.getMetadataForEntityIdAsString(entityIdBase64Encoded);
             }
         } catch (Exception e) {
+            log.error("Error during metadata", e);
             throw new RuntimeException(e);
         }
     }
@@ -79,6 +80,7 @@ public class SpServiceResource {
             log.debug("Post AuthNRequest");
             spService.sendAuthNRequest(response, referrerUrlBase64Encoded, destinationUrlBase64Encoded);
         } catch (Exception ex) {
+            log.error("Error while sending authentication request:", ex);
             throw new RuntimeException(ex);
         }
     }
@@ -97,6 +99,7 @@ public class SpServiceResource {
             log.debug("Process Response - Post");
             spService.processResponseMessage(request, response);
         } catch (Exception ex) {
+            log.error("Error during processing response:", ex);
             throw new RuntimeException(ex);
         }
     }
@@ -113,6 +116,7 @@ public class SpServiceResource {
         try {
             spService.doSingleLogout(request, response);
         } catch (Exception ex) {
+            log.error("Error during singlelogout post:", ex);
             throw new RuntimeException(ex);
         }
     }
@@ -129,6 +133,7 @@ public class SpServiceResource {
         try {
             spService.doSingleLogout(request, response);
         } catch (Exception ex) {
+            log.error("Error during singlelogout redirect:", ex);
             throw new RuntimeException(ex);
         }
     }
