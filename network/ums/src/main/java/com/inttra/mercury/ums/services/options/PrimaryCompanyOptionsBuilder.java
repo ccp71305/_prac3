@@ -10,6 +10,7 @@ import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
 import javax.inject.Inject;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -50,21 +51,13 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     @Override
     public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionCompanyIdList = getSelectionValuesForPrimaryCompany(adminSelections);
-        List<GLVParticipantModule> resultInttraCompanyIdList = networkParticipantService.getAllActiveGLVParticipants();
-        if(!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL_ENTITIES)) {
-            resultInttraCompanyIdList = resultInttraCompanyIdList.stream()
-                    .filter(glvParticipantModule -> adminSelectionCompanyIdList.contains(glvParticipantModule.getInttraCompanyId()))
-                    .collect(Collectors.toList());
+        Set<Option> resultOptions = getAllOptions(token, Collections.emptyList());
+        if (!adminSelectionCompanyIdList.isEmpty() && !adminSelectionCompanyIdList.contains(CONST_ALL_ENTITIES)) {
+            resultOptions = resultOptions.stream()
+                    .filter(option -> adminSelectionCompanyIdList.contains(option.getId()))
+                    .collect(Collectors.toSet());
         }
-        return resultInttraCompanyIdList.stream()
-                .filter(Objects::nonNull)
-                .map(glvParticipantModule ->
-                                Option.builder()
-                                        .id(glvParticipantModule.getInttraCompanyId())
-                                        .name(glvParticipantModule.getInttraCompanyId())
-                                        .description(glvParticipantModule.getName())
-                                        .build()
-                ).collect(Collectors.toSet());
+        return resultOptions;
     }
 
     /**
@@ -76,12 +69,33 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
     @Override
     public Set<Option> getOptionForUser(String token, User user) {
        Optional<NetworkParticipant> networkParticipant =  networkParticipantService.findNetworkParticipant(user.getCompanyId());
-       if(!networkParticipant.isPresent()) {
+       if (!networkParticipant.isPresent()) {
            throw new RuntimeException("Error while fetching options for User. Error: Company not found: "+ user.getCompanyId());
        }
        return ImmutableSet.of(Option.builder()
                .id(networkParticipant.get().getInttraCompanyId().toString())
                .name(networkParticipant.get().getInttraCompanyId().toString())
                .description(networkParticipant.get().getName()).build());
+    }
+
+    /**
+     * Get All Options
+     *
+     * @param previousSelectionList
+     * @param token
+     * @return Set of Option
+     */
+    @Override
+    public Set<Option> getAllOptions(String token, List<String> previousSelectionList) {
+        List<GLVParticipantModule> resultInttraCompanyIdList = networkParticipantService.getAllActiveGLVParticipants();
+        return resultInttraCompanyIdList.stream()
+                .filter(Objects::nonNull)
+                .map(glvParticipantModule ->
+                        Option.builder()
+                                .id(glvParticipantModule.getInttraCompanyId())
+                                .name(glvParticipantModule.getInttraCompanyId())
+                                .description(glvParticipantModule.getName())
+                                .build()
+                ).collect(Collectors.toSet());
     }
 }

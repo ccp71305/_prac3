@@ -153,6 +153,17 @@ public class OptionsService {
     }
 
     /**
+     * Get all options for the given attributevalue
+     * @param token
+     * @param previousSelectionList
+     * @param attributeIdValue
+     * @return
+     */
+    public Set<Option> getAllOptionsForAttributeId(String token, List<String> previousSelectionList, String attributeIdValue) {
+        return optionsBuilderFactory.getOptionsBuilder(attributeIdValue).getAllOptions(token, previousSelectionList);
+    }
+
+    /**
      * Get User Attribute Selection for User.
      * @param token
      * @param attributeIdValues

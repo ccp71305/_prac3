@@ -52,25 +52,17 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
     public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
         List<String> adminSelectionParticipantList = getSelectionValuesForSecondaryCompany(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
-        if(previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {
+        if (previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {
             throw new RuntimeException("PrimaryCompanyId(s) is required.");
         }
-        List<NetworkParticipant> allRelatedParticipants = getRelatedNetworkParticipantList(previousSelectionCompanyList);
-        // filter admin selections.
-        if(!adminSelectionParticipantList.isEmpty()) {
-            allRelatedParticipants = allRelatedParticipants.stream()
-                    .filter(networkParticipant -> adminSelectionParticipantList.contains(networkParticipant.getInttraCompanyId().toString()))
-                    .collect(Collectors.toList());
+        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList);
+        if (adminSelectionParticipantList != null && !adminSelectionParticipantList.isEmpty()
+                && !adminSelectionParticipantList.contains(CONST_ALL_ENTITIES)) {
+            resultOptions = resultOptions.stream()
+                    .filter(option -> adminSelectionParticipantList.contains(option.getId()))
+                    .collect(Collectors.toSet());
         }
-        return allRelatedParticipants.stream()
-                .filter(Objects::nonNull)
-                .map(networkParticipant ->
-                        Option.builder()
-                                .id(networkParticipant.getInttraCompanyId().toString())
-                                .name(networkParticipant.getInttraCompanyId().toString())
-                                .description(networkParticipant.getName())
-                                .build()
-                ).collect(Collectors.toSet());
+        return resultOptions;
     }
 
     /**
@@ -82,7 +74,7 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
         List<NetworkParticipant> allRelatedParticipants = new ArrayList<>();
         for (String inttraCompanyId : primaryCompanyIdList) {
             Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(Integer.parseInt(inttraCompanyId));
-            if(!participantOptional.isPresent()) {
+            if (!participantOptional.isPresent()) {
                 throw new RuntimeException("Invalid inttraCompany : "+ inttraCompanyId);
             }
             final int globalParentId = participantOptional.get().getGlobalParentId() == null ? participantOptional.get().getId() : participantOptional.get().getGlobalParentId();
@@ -130,5 +122,26 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                                         .description(networkParticipant.getName())
                                         .build()
                         ).collect(Collectors.toSet());
+    }
+
+    /**
+     * Get All Options
+     *
+     * @param previousSelectionList
+     * @param token
+     * @return Set of Option
+     */
+    @Override
+    public Set<Option> getAllOptions(String token, List<String> previousSelectionList) {
+        List<NetworkParticipant> allRelatedParticipants = getRelatedNetworkParticipantList(previousSelectionList);
+        return allRelatedParticipants.stream()
+                .filter(Objects::nonNull)
+                .map(networkParticipant ->
+                        Option.builder()
+                                .id(networkParticipant.getInttraCompanyId().toString())
+                                .name(networkParticipant.getInttraCompanyId().toString())
+                                .description(networkParticipant.getName())
+                                .build()
+                ).collect(Collectors.toSet());
     }
 }
