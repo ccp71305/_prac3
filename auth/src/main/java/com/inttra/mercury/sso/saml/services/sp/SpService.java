@@ -188,7 +188,7 @@ public class SpService extends SamlService {
         }
         User samlUser = userService.getUserByLogin(userEmailAddress);
         if (!isValidUser(samlUser)) {
-            throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
+            throw new SecurityException("User not found Or not active for the given emailAddress: " + userEmailAddress);
         }
         Token userToken = getToken(samlUser);
         redirectWithCookie(userToken.getAccessToken(), messageContext.getRelayState(), httpResponse);
