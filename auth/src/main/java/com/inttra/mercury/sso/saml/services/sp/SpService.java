@@ -55,9 +55,11 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -81,6 +83,8 @@ public class SpService extends SamlService {
     private static final String REDIRECT_TEMPLATE_PATH = "/sso/saml/templates/redirect.vm";
     private static final String CONTENT_TYPE_HTML = "text/html";
     private static final String PARAM_REDIRECT_URL = "redirecturl";
+    private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
+    private static final String USER_STATUS_ACTIVE = "ACTIVE";
 
     private SamlConfig samlConfig;
     private KeyManager keyManager;
@@ -182,12 +186,18 @@ public class SpService extends SamlService {
         if (StringUtils.isEmpty(userEmailAddress)) {
             throw new ValidationException("EmailAddress is missing in nameId element");
         }
-        User samlUser = userService.getSamlUserByEmail(userEmailAddress);
-        if (samlUser == null) {
-            throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
+        User samlUser = userService.getUserByLogin(userEmailAddress);
+        if (!isValidUser(samlUser)) {
+            throw new SecurityException("User not found or not active for the given emailAddress: " + userEmailAddress);
         }
         Token userToken = getToken(samlUser);
         redirectWithCookie(userToken.getAccessToken(), messageContext.getRelayState(), httpResponse);
+    }
+
+    private boolean isValidUser(User user) {
+        // UserOfacStatus is empty if the user is ofac-approved at the first attempt.
+        return user != null &&  (Strings.isNullOrEmpty(user.getUserOfacStatus()) || ACCEPTED_OFAC_STATUSES.contains(user.getUserOfacStatus()))
+                && USER_STATUS_ACTIVE.equalsIgnoreCase(user.getUserStatus());
     }
 
     public void doSingleLogout(HttpServletRequest request, HttpServletResponse response) {

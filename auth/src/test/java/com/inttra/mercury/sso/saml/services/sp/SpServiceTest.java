@@ -95,8 +95,10 @@ public class SpServiceTest {
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_SP_ENTITY_ID))).thenReturn(getSpMetadata(INTTRA_SP_METADATA_FILE));
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_SP_ENTITY_ID))).thenReturn(getSpMetadata(E2OPEN_SP_METADATA_FILE));
 
-        User user = User.builder().emailAddress("test@test.com").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
-        when(userService.getSamlUserByEmail(Mockito.anyString())).thenReturn(user);
+        User user = User.builder().emailAddress("test@test.com").userStatus("ACTIVE").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
+        User ofacFaileduser = User.builder().emailAddress("ofacFailedUser@test.com").userOfacStatus("USER_REJECTED").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
+        when(userService.getUserByLogin("test@test.com")).thenReturn(user);
+        when(userService.getUserByLogin("ofacFailedUser@test.com")).thenReturn(ofacFaileduser);
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
@@ -142,7 +144,7 @@ public class SpServiceTest {
 
     @Test
     public void processResponseMessage() throws IOException, SecurityException, MessageDecodingException, MetadataProviderException, ValidationException {
-        SAMLObject testResponseMessage = SamlTestHelper.getTestResponseMessage();
+        SAMLObject testResponseMessage = SamlTestHelper.getTestResponseMessage("test@test.com");
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);
         ServletOutputStream testServletStream = new TestServletOutputStream();
@@ -164,6 +166,30 @@ public class SpServiceTest {
             messageContext.setInboundSAMLMessage(testResponseMessage);
             return messageContext;
         }).when(mockMessageDecoder).decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        spService.processResponseMessage(request, response);
+
+    }
+
+    @Test(expected = SecurityException.class)
+    public void processResponseMessageInvalidUser() throws IOException, SecurityException, MessageDecodingException, MetadataProviderException, ValidationException {
+        SAMLObject testResponseMessage = SamlTestHelper.getTestResponseMessage("ofacFailedUser@test.com");
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+        String relayState = "http://ship.inttra.com";
+
+        doAnswer((Answer) invocation -> {
+            SAMLMessageContext messageContext = invocation.getArgument(0);
+            messageContext.setRelayState(relayState);
+            messageContext.setInboundMessage(testResponseMessage);
+            messageContext.setInboundSAMLMessage(testResponseMessage);
+            return messageContext;
+        }).when(mockMessageDecoder).decode(any(SAMLMessageContext.class));
+        // mock methods
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        when(request.getCookies()).thenReturn(new Cookie[] { SamlTestHelper.getAuthCookie()});
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
         when(response.getOutputStream()).thenReturn(testServletStream);
         spService.processResponseMessage(request, response);
