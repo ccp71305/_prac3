@@ -248,19 +248,6 @@ public class UserService {
         }
     }
 
-    /**
-     * This method return users created for Saml Authentication.
-     * @param emailAddress user emailaddress
-     * @return User
-     */
-    public User getSamlUserByEmail(String emailAddress) {
-        User user = userDao.getUserbyLogin(emailAddress);
-        if (user != null) {
-            return prepareUser(user);
-        }
-        return null;
-    }
-
     public User getUserByLogin(String loginName) throws WebApplicationException {
         if (Strings.isNullOrEmpty(loginName)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
