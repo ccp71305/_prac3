@@ -6,6 +6,8 @@ import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartyTypeValues;
@@ -15,6 +17,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrReferencesTy
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.util.CMessageContext;
+import com.inttra.mercury.common.vo.EnrichedAttributes;
 import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sifeed.alias.CAliasService;
 import com.inttra.mercury.sifeed.alias.EAliasNoDataFound;
@@ -25,7 +28,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 /**
  * Handler class for Booking service
@@ -107,7 +113,22 @@ public class SIFeedHandler extends CFeedHandler {
                 si.setBlNumber(reference.getValue());
             }
         }
+        setEnrichedAttributes(exportSIKewill, si);
         return si;
+    }
+
+    private void setEnrichedAttributes(ExportSIPartInt exportSIKewill, SI si) {
+        List<String> lst = exportSIKewill.getTransactions()
+                .getTransaction()
+                .getPartiesWithAccess()
+                .getPartyIdentifier().stream()
+                .filter(x -> x.getType() == PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID)
+                .map(PIPartyIdentifierType::getValue)
+                .collect(toList());
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setTransactionPartyList(lst);
+        si.setEnrichedAttributes(enrichedAttributes);
     }
 
     private final java.util.Date calcExpiresOn() {

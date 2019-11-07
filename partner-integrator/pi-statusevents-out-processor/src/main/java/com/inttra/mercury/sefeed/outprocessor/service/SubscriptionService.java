@@ -5,21 +5,14 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -47,18 +40,7 @@ class SubscriptionService {
         return subscriptions.orElse(Collections.emptyList());
     }
 
-    public List<String> getSubscriptionList(Integer inttraCompanyId) {
-        List<Subscription> listSubscriptions = getSubscriptions(inttraCompanyId);
-        List<String> ipfs = new ArrayList<>();
-        HashMap map = new HashMap();
-        for (Subscription subscription : listSubscriptions) {
-            if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
-                    ConditionOperator.AND,
-                    map
-            )) {
-                ipfs.addAll(subscription.getEDIActions().stream().filter(Objects::nonNull).map(Action::getRefId).collect(Collectors.toList()));
-            }
-        }
-        return ipfs;
+    public List<Subscription> getSubscriptionList(Integer inttraCompanyId) {
+        return getSubscriptions(inttraCompanyId);
     }
 }

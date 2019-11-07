@@ -4,6 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.common.vo.EnrichedAttributes;
+import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -58,19 +61,32 @@ public class SubscriptionService {
         return subscription.orElse(null);
     }
 
-    public List<String> getSubscriptionList() {
+    public List<String> getSubscriptionList(SI si) {
         List<Subscription> listSubscriptions = getSubscriptions(-100);
-        //PIPartiesWithAccessType parties = se.getTransactions().getTransaction().getContent().getProperties().getPartiesWithAccess();
         List<String> ipfs = new ArrayList<>();
-        HashMap map = new HashMap();
+        Map<String, Object> valuesMap = new HashMap<>();
+        List lst = getAllTransactionPartyId(si);
+        if (lst != null && !lst.isEmpty()) {
+            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, lst);
+        }
+
         for (Subscription subscription : listSubscriptions) {
             if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
                     ConditionOperator.AND,
-                    map
+                    valuesMap
             )) {
                 ipfs.addAll(subscription.getEDIActions().stream().filter(Objects::nonNull).map(Action::getRefId).collect(Collectors.toList()));
             }
         }
         return ipfs;
+    }
+
+    private List<String> getAllTransactionPartyId(SI si) {
+        EnrichedAttributes enrichedAttributes = si.getEnrichedAttributes();
+
+        if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
+            return enrichedAttributes.getTransactionPartyList();
+        }
+        return Collections.emptyList();
     }
 }

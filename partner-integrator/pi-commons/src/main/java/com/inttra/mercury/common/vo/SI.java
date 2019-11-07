@@ -74,4 +74,7 @@ public class SI implements Expires, DynamoHashKey<String> {
     public Date getExpiresOn() {
         return this.expiresOn;
     }
+
+    @DynamoDBAttribute
+    private EnrichedAttributes enrichedAttributes;
 }
