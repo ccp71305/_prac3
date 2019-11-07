@@ -22,6 +22,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -130,8 +132,16 @@ public class UserService {
         log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
-        User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
-        userClient.unlockUser(token, newUser);
+        try {
+            User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
+            userClient.unlockUser(token, newUser);
+        } catch (WebApplicationException ex) {
+            if(ex.getResponse() != null && Response.Status.PRECONDITION_FAILED.getStatusCode() == ex.getResponse().getStatus()) {
+                log.warn("OFAC Check failed for the user: " + getJsonString(userProvisioningRequest));
+            } else {
+                throw ex;
+            }
+        }
     }
 
     /**
