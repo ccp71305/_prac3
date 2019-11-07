@@ -243,7 +243,7 @@ public class SamlTestHelper {
         return logoutRequest;
     }
 
-    public static Response getTestResponseMessage() {
+    public static Response getTestResponseMessage(String userEmailAddress) {
         Response response = SAMLMessageBuilder.buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(SAMLMessageBuilder.buildIssuer(E2OPEN_SP_ENTITY_ID));
         response.setID(UUID.randomUUID().toString());
@@ -254,7 +254,7 @@ public class SamlTestHelper {
 
         Subject subject = SAMLMessageBuilder.buildSAMLObject(Subject.class, Subject.DEFAULT_ELEMENT_NAME);
         NameID nameID = SAMLMessageBuilder.buildSAMLObject(NameID.class, NameID.DEFAULT_ELEMENT_NAME);
-        nameID.setValue("testuser@inttra.com");
+        nameID.setValue(userEmailAddress);
         nameID.setFormat(NameIDType.UNSPECIFIED);
         subject.setNameID(nameID);
         Assertion assertion = SAMLMessageBuilder.buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
