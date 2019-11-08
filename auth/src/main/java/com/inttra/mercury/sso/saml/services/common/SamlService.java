@@ -73,6 +73,7 @@ public abstract class SamlService extends CredentialService {
     private static final String TOKEN_NAME_STR = "TOKEN";
     private static final String AUTHORIZATION_STR = "Authorization";
     protected static final String INTTRA_AS_IDPPROVIDER = "INTTRA";
+    private static final String SUBDOMAIN_PATTERN = ".%s";
 
     private SamlConfig samlConfig;
     private DecoderService decoderService;
@@ -295,7 +296,7 @@ public abstract class SamlService extends CredentialService {
         String host = new URI(referrer).getHost();
         final  String hostName;
         if (host != null) {
-            hostName = host.startsWith("www.") ? host.substring(4) : host;
+            hostName = host.startsWith("www.") ? host.substring(4).toLowerCase() : host.toLowerCase();
         }
         else {
             hostName = null;
@@ -305,7 +306,7 @@ public abstract class SamlService extends CredentialService {
         if (Strings.isNullOrEmpty(entityId)) {
             String key = referrerEntityMap.entrySet().stream()
                     .map(Map.Entry::getKey)
-                    .filter(keyVal -> keyVal.contains(hostName))
+                    .filter(keyVal -> hostName.endsWith(String.format(SUBDOMAIN_PATTERN, keyVal.toLowerCase())))
                     .findFirst()
                     .orElse(null);
             return referrerEntityMap.getOrDefault(key, null);
