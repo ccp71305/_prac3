@@ -118,7 +118,7 @@ public class SpServiceTest {
     @Test(expected = RuntimeException.class)
     public void sendAuthNRequestNoEntityIdFound() throws Exception {
         HttpServletResponse response = mock(HttpServletResponse.class);
-        String refererUrl = Base64.getEncoder().encodeToString("https://www.test.e2open.com".getBytes());
+        String refererUrl = Base64.getEncoder().encodeToString("https://www.teste2open.com".getBytes());
         String requestUrl = Base64.getEncoder().encodeToString("https://ship.inttra.com".getBytes());
         spService.sendAuthNRequest(response, refererUrl, requestUrl);
     }
