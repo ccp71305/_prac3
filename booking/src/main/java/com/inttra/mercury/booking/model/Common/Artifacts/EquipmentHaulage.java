@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
+import com.inttra.mercury.booking.util.EnumValidator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,8 +21,10 @@ import java.util.List;
 @DynamoDBDocument
 @Builder
 public class EquipmentHaulage {
+    public static final String ERROR_555555 = "555555";
 
     @JsonProperty
+    @EnumValidator(enumType = HaulageArrangementType.class, message = ERROR_555555)
     private String arrangement;
 
     @Valid
