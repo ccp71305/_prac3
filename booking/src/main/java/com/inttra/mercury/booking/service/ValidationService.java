@@ -17,13 +17,10 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -34,8 +31,8 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,7 +41,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -150,11 +147,14 @@ public class ValidationService {
         contract.calcEquipment().stream().filter(Objects::nonNull)
                 .forEach(equipment -> {
                     if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                        equipment.getHaulage().getPoints().stream().filter(Objects::nonNull)
+                        equipment.getHaulage().getPoints().stream()
+                                .filter(Objects::nonNull)
                                 .forEach(haulagePoint -> {
-                                    TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
-                                    if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
-                                        resolvedParties.add(resolvedParty);
+                                    if (haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
+                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
+                                        if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
+                                            resolvedParties.add(resolvedParty);
+                                        }
                                     }
                                 });
                     }
