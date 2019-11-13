@@ -147,9 +147,10 @@ public class ValidationService {
         contract.calcEquipment().stream().filter(Objects::nonNull)
                 .forEach(equipment -> {
                     if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                        equipment.getHaulage().getPoints().stream().filter(Objects::nonNull)
+                        equipment.getHaulage().getPoints().stream()
+                                .filter(Objects::nonNull)
                                 .forEach(haulagePoint -> {
-                                    if (haulagePoint.getHaulageParty().calcPartyRole() != null) {
+                                    if (haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
                                         TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
                                         if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
                                             resolvedParties.add(resolvedParty);
