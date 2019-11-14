@@ -1,6 +1,8 @@
 package com.inttra.mercury.sefeed.handler.impl;
 
 import com.inttra.mercury.common.ilog.NDataFeedType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.service.SEFeedService;
@@ -9,6 +11,7 @@ import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CDetailsVO;
 import com.inttra.mercury.sefeed.util.CEventDetailsVO;
 import com.inttra.mercury.sefeed.util.CEventReferenceVO;
+import com.inttra.mercury.sefeed.util.CPartiesWithAccessVO;
 import com.inttra.mercury.sefeed.util.CPropertiesVO;
 import com.inttra.mercury.sefeed.util.CTransactionVO;
 import org.assertj.core.api.Assertions;
@@ -24,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -70,6 +74,13 @@ public class CStatusEventFeedHandlerTest {
         List<CTransactionVO> siTransactions = new ArrayList<>();
         siTransactions.add(transVOSI);
         props.setSiTransactions(siTransactions);
+
+        List<CPartiesWithAccessVO> parties = new ArrayList<>();
+        CPartiesWithAccessVO partiesWithAccessVO = new CPartiesWithAccessVO();
+        partiesWithAccessVO.setPartyIdentifierType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID.value());
+        partiesWithAccessVO.setPartyIdentifierValue("800000");
+        parties.add(partiesWithAccessVO);
+        props.setParties(parties);
 
         contentVO.setProperties(props);
         when(seFeedService.getContent(any(), any(), any())).thenReturn(contentVO);
