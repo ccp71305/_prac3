@@ -42,8 +42,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
 @Slf4j
 public class CmaClient extends ExternalClient<List<CmaResult>> {
     private static final GenericType<List<CmaResult>> responseType = new GenericType<List<CmaResult>>(){};
-    private static final String CMA_RESPONSE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssxxx";
-    private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ofPattern(CMA_RESPONSE_FORMAT);
+    private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private static final ImmutableMap<String, String> scacToShippingCompany =
             ImmutableMap.of(
                     "CMDU", "0001",
@@ -232,7 +231,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
             }
             return LocalDateTime.parse(cmaDateValue, CMA_RESPONSE_FORMATTER);
         } catch (Exception e) {
-            log.warn("Could not parse {} with date value {}, using {} format", dateType, cmaDateValue, CMA_RESPONSE_FORMAT);
+            log.warn("Could not parse {} with date value {}, using ISO_OFFSET_DATE_TIME (\"yyyy-MM-dd'T'HH:mm:ssxxx\") format", dateType, cmaDateValue);
             return null;
         }
     }
