@@ -126,8 +126,7 @@ public class SIFeedHandler extends CFeedHandler {
                 .map(PIPartyIdentifierType::getValue)
                 .collect(toList());
 
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-        enrichedAttributes.setTransactionPartyList(lst);
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst);
         si.setEnrichedAttributes(enrichedAttributes);
     }
 

@@ -44,7 +44,7 @@ public class OutboundProcessor extends AbstractTask {
         log.info("Processing SE message with id :" + keyId);
         try {
             ContainerEvent containerEvent = getContainerEvent(keyId);
-            List<String> ipfIds = subscriptionService.getSubscriptionList(containerEvent);
+            List<String> ipfIds = subscriptionService.getSubscribedIPFList(containerEvent);
             if (ipfIds != null && !ipfIds.isEmpty()) {
                 String outContent = containerEvent.getMessage();
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId);

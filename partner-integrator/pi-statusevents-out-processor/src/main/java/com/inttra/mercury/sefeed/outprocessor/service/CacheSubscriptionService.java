@@ -45,7 +45,7 @@ public class CacheSubscriptionService {
                 });
     }
 
-    public List<String> getSubscriptionList(ContainerEvent containerEvent) {
+    public List<String> getSubscribedIPFList(ContainerEvent containerEvent) {
         try {
             List<Subscription> listSubscriptions = subscriptionCache.get(-100);
 

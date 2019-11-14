@@ -61,7 +61,7 @@ public class SubscriptionService {
         return subscription.orElse(null);
     }
 
-    public List<String> getSubscriptionList(SI si) {
+    public List<String> getSubscribedIPFList(SI si) {
         List<Subscription> listSubscriptions = getSubscriptions(-100);
         List<String> ipfs = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();

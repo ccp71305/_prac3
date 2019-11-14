@@ -148,8 +148,7 @@ public class SEFeedHandler extends CFeedHandler {
                 .map(PIPartyIdentifierType::getValue)
                 .collect(toList());
 
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-        enrichedAttributes.setTransactionPartyList(lst);
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst);
         containerEvent.setEnrichedAttributes(enrichedAttributes);
     }
 }
