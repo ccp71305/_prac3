@@ -2,7 +2,6 @@ package com.inttra.mercury.subscriptions.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Getter;
 
 public enum ModuleType {
@@ -14,7 +13,8 @@ public enum ModuleType {
     OceanSchedule("ocean-schedules"),
     ShippingInstruction("shipping-instruction"),
     Network("network"),
-    Pipeline("pipeline");
+    Pipeline("pipeline"),
+    Rates("rates");
 
     @Getter
     private String code;
@@ -48,6 +48,8 @@ public enum ModuleType {
                 return Network;
             case "pipeline":
                 return Pipeline;
+            case "rates":
+                return Rates;
             default:
                 try {
                     return valueOf(code);

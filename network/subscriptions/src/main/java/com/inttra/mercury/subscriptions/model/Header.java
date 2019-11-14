@@ -25,4 +25,8 @@ public class Header {
     @NotNull
     @DynamoDBAttribute
     private String headerValue;
+
+    @NotNull
+    @DynamoDBAttribute
+    private Boolean secure;
 }
