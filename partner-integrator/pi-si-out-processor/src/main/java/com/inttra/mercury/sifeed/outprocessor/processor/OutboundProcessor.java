@@ -47,9 +47,10 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(String keyId) {
         log.info("Processing SI message with id :" + keyId);
         try {
-            List<String> ipfIds = subscriptionService.getSubscriptionList();
+            SI si = getContainerEvent(keyId);
+            List<String> ipfIds = subscriptionService.getSubscribedIPFList(si);
             if (ipfIds != null && !ipfIds.isEmpty()) {
-                String outContent = getContainerEvent(keyId);
+                String outContent = si.getMessage();
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId, COMPONENT_NAME, CONTEXT_CODE);
             }
             log.info("Successfully Processed SI message with id :" + keyId);
@@ -71,8 +72,8 @@ public class OutboundProcessor extends AbstractTask {
         return keys.get("id").getS();
     }
 
-    private String getContainerEvent(String keyId) throws Exception {
+    private SI getContainerEvent(String keyId) throws Exception {
         SI si = dao.load(keyId);
-        return si.getMessage();
+        return si;
     }
 }

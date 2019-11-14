@@ -25,7 +25,7 @@ import java.util.Date;
 @NoArgsConstructor
 @DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ContainerEvent implements  Expires, DynamoHashKey<String> {
+public class ContainerEvent implements Expires, DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @ApiModelProperty
@@ -73,4 +73,7 @@ public class ContainerEvent implements  Expires, DynamoHashKey<String> {
     public Date getExpiresOn() {
         return this.expiresOn;
     }
+
+    @DynamoDBAttribute
+    private EnrichedAttributes enrichedAttributes;
 }

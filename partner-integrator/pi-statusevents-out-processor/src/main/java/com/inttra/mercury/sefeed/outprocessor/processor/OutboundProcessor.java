@@ -7,7 +7,6 @@ import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.messaging.SQSClient;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.task.AbstractTask;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
@@ -44,9 +43,10 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(String keyId) {
         log.info("Processing SE message with id :" + keyId);
         try {
-            List<String> ipfIds = subscriptionService.getSubscriptionList(-100);
+            ContainerEvent containerEvent = getContainerEvent(keyId);
+            List<String> ipfIds = subscriptionService.getSubscribedIPFList(containerEvent);
             if (ipfIds != null && !ipfIds.isEmpty()) {
-                String outContent =  getContainerEvent(keyId);
+                String outContent = containerEvent.getMessage();
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId);
             }
             log.info("Successfully Processed SE message with id :" + keyId);
@@ -68,8 +68,8 @@ public class OutboundProcessor extends AbstractTask {
         return keys.get("id").getS();
     }
 
-    private String getContainerEvent(String keyId) throws Exception {
+    private ContainerEvent getContainerEvent(String keyId) throws Exception {
         ContainerEvent containerEvent = dao.load(keyId);
-        return containerEvent.getMessage();
+        return containerEvent;
     }
 }

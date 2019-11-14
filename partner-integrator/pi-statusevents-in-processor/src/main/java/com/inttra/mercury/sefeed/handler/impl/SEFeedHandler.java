@@ -10,11 +10,16 @@ import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
+import com.inttra.mercury.common.vo.EnrichedAttributes;
+import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sefeed.dao.StatusEventHeaderInfo;
 import com.inttra.mercury.sefeed.service.SEFeedService;
 import com.inttra.mercury.sefeed.service.SupplementationService;
@@ -26,6 +31,8 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class SEFeedHandler extends CFeedHandler {
@@ -110,6 +117,7 @@ public class SEFeedHandler extends CFeedHandler {
         containerEvent.setCarrierId(contentVO.getCarrierId());
         containerEvent.setId(UUID.randomUUID().toString());
         containerEvent.setExpiresOn(calcExpiresOn());
+        setEnrichedAttributes(exportData, containerEvent);
         return containerEvent;
     }
 
@@ -127,5 +135,20 @@ public class SEFeedHandler extends CFeedHandler {
             }
         }
         return null;
+    }
+
+
+    private void setEnrichedAttributes(ExportSEPartInt exportData, ContainerEvent containerEvent) {
+        List<String> lst = exportData.getTransactions()
+                .getTransaction().getContent()
+                .getProperties()
+                .getPartiesWithAccess()
+                .getPartyIdentifier().stream()
+                .filter(x -> x.getType() == PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID)
+                .map(PIPartyIdentifierType::getValue)
+                .collect(toList());
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst);
+        containerEvent.setEnrichedAttributes(enrichedAttributes);
     }
 }
