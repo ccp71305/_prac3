@@ -60,10 +60,6 @@ public class CryptoLib {
         this.bCryptPasswordEncoder = new BCryptPasswordEncoder(DEFAULT_LOG_ROUNDS);
     }
 
-    public CryptoLib(String passwordKey, String saltKey) {
-        this.bCryptPasswordEncoder = new BCryptPasswordEncoder(DEFAULT_LOG_ROUNDS);
-    }
-
     public String hash(String password) {
         return bCryptPasswordEncoder.encode(password);
     }
