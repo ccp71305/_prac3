@@ -10,9 +10,12 @@ import org.springframework.security.crypto.encrypt.TextEncryptor;
 @Slf4j
 public class CryptoLib {
 
+    /**
+     * Encrypt/decrypt value using AES/CBC/PKCS5Padding encryption
+     */
     public static class Encryptor {
         private final TextEncryptor textEncryptor;
-        private Encryptor(String  passwordKey, String saltKey) {
+        private Encryptor(String passwordKey, String saltKey) {
             ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
             String password = parameterStoreLookup.lookup(passwordKey);
             if (Strings.isNullOrEmpty(password)) {
@@ -31,7 +34,6 @@ public class CryptoLib {
 
         /**
          * Encrypt value using AES/CBC/PKCS5Padding encryption
-         *
          * @param value Raw value to encrypted
          * @return Encrypted value
          */
@@ -44,7 +46,6 @@ public class CryptoLib {
          *
          * @param input Encrypted value
          * @return Original raw value
-         * @throws IllegalArgumentException - Thrown if password is not found
          */
         public String decrypt(String input) {
             return textEncryptor.decrypt(input);
