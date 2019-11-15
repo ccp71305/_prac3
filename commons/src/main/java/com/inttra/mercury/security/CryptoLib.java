@@ -22,6 +22,10 @@ public class CryptoLib {
             if (Strings.isNullOrEmpty(password)) {
                 throw new IllegalArgumentException("Salt is missing or null");
             }
+            // Salt must have even number of characters
+            if (salt.length() % 2 != 0) {
+                salt = salt + "x";
+            }
             textEncryptor = Encryptors.text(password, salt);
         }
 
