@@ -5,26 +5,28 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.security.Encryptor;
+import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
-import java.time.Clock;
-import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.ws.rs.NotFoundException;
 
 public class SubscriptionsService {
 
     private SubscriptionsDao subscriptionsDao;
+    private final Encryptor encryptor;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao, Encryptor encryptor) {
         this.subscriptionsDao = subscriptionsDao;
+        this.encryptor = encryptor;
     }
 
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
@@ -90,4 +92,45 @@ public class SubscriptionsService {
         }
     }
 
+    public Subscription encrypt(InttraPrincipal actor, Subscription subscription, Action action) {
+        List<Action> existingActions = subscription.getActions();
+        if (existingActions != null) {
+            existingActions
+                    .removeIf(findAction -> {
+                        return findAction.getActionParameter().getUrl().equalsIgnoreCase(action.getActionParameter().getUrl());
+                    });
+        } else {
+            existingActions = new ArrayList<>();
+        }
+        existingActions.add(encryptAction(action));
+        //subscription.setActions(existingActions);
+        return createOrUpdate(actor, subscription);
+    }
+
+    private Action encryptAction(Action action) {
+        if (action.getActionParameter().getHeadersList() != null) {
+            action.getActionParameter().getHeadersList().forEach(header -> {
+                if (header.getSecure()) {
+                    header.setHeaderValue(encryptor.encrypt(header.getHeaderValue()));
+                }
+            });
+        }
+        return action;
+    }
+
+    public Subscription decrypt(Subscription subscription) {
+        List<Action> existingActions = subscription.getActions();
+        if (existingActions != null) {
+            existingActions
+                    .forEach(action -> {
+                        action.getActionParameter().getHeadersList().forEach(header -> {
+                            if (header.getSecure()) {
+                                header.setHeaderValue( encryptor.decrypt(header.getHeaderValue()));
+                            }
+                        });
+                    });
+        }
+        //subscription.setActions(existingActions);
+        return subscription;
+    }
 }

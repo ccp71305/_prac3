@@ -2,24 +2,27 @@ package com.inttra.mercury.subscriptions.service;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
 public class SubscriptionsServiceTest {
 
+    private Encryptor encryptor;
     private SubscriptionsDao subscriptionsDao;
     private Subscription activeSubscription;
     private Subscription inactiveSubscription;
@@ -27,21 +30,22 @@ public class SubscriptionsServiceTest {
 
     @Before
     public void setUp() throws Exception {
-    subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
+        subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
+        encryptor = Mockito.mock(Encryptor.class);
 
-    activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-            .hashKey(UUID.randomUUID().toString())
-            .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-            .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
-            .build();
+        activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .build();
 
-    inactiveSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-            .hashKey(UUID.randomUUID().toString())
-            .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(false)
-            .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
-            .build();
+        inactiveSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
+                .build();
 
-    subscriptionsService = new SubscriptionsService(subscriptionsDao);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao, encryptor);
 
     }
 

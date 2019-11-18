@@ -4,13 +4,10 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.ContextCode;
+import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
-import javax.ws.rs.POST;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.SecurityContext;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
@@ -21,12 +18,15 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -105,5 +105,28 @@ public class SubscriptionsResource {
 	Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
 	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
-	
+
+    @PUT
+    @Timed
+    @Path("/encrypt/{hashKey}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Subscription encryptByHashKey(@Context SecurityContext secContxt,
+                                         @PathParam("hashKey") @NotNull String hashKey,
+                                         Action action) {
+        Optional<Subscription> optionalSubscription =  subscriptionsService.findByHashKey(hashKey);
+        Subscription subscription =  optionalSubscription.orElseThrow(() -> new NotFoundException(hashKey));
+        InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
+
+        return subscriptionsService.encrypt(actor, subscription, action);
+    }
+
+    @GET
+    @Timed
+    @Path("/decrypt/{hashKey}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Subscription decryptByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
+        Optional<Subscription> optionalSubscription =  subscriptionsService.findByHashKey(hashKey);
+        Subscription subscription =  optionalSubscription.orElseThrow(() -> new NotFoundException(hashKey));
+        return subscriptionsService.decrypt(subscription);
+    }
 }
