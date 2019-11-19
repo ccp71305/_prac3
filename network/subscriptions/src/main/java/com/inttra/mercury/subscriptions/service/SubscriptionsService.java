@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
@@ -24,12 +25,16 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SubscriptionsService {
 
-    private SubscriptionsDao subscriptionsDao;
+    private final ParameterStoreLookup parameterStoreLookup;
     private final Encryptor encryptor;
+    private SubscriptionsDao subscriptionsDao;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao, SubscriptionConfig subscriptionConfig) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao,
+                                SubscriptionConfig subscriptionConfig,
+                                ParameterStoreLookup parameterStoreLookup) {
         this.subscriptionsDao = subscriptionsDao;
+        this.parameterStoreLookup = parameterStoreLookup;
         this.encryptor = createEncryptor(subscriptionConfig);
     }
 
@@ -97,13 +102,9 @@ public class SubscriptionsService {
     }
 
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
-        try {
-            log.info("Mapping YAML to Config Object");
-            return new Encryptor(subscriptionConfig.getPasswordKey(), subscriptionConfig.getSaltKey());
-        } catch (Exception e) {
-            log.error("Could not create Encryptor. Missing or invalid keys", e);
-            throw new IllegalArgumentException("Could not create Encryptor", e);
-        }
+        String password = parameterStoreLookup.lookup(subscriptionConfig.getPasswordKey());
+        String salt = parameterStoreLookup.lookup(subscriptionConfig.getSaltKey());
+        return new Encryptor(password, salt);
     }
 
     public Subscription encrypt(InttraPrincipal actor, Subscription subscription) {

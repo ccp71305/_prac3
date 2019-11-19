@@ -5,7 +5,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Slf4j
 public class CryptoLib {
-
     private static final int DEFAULT_LOG_ROUNDS = 10;
 
     private BCryptPasswordEncoder bCryptPasswordEncoder;
@@ -25,5 +24,4 @@ public class CryptoLib {
     public boolean verifyHash(String password, String hash) {
         return bCryptPasswordEncoder.matches(password, hash);
     }
-
 }
