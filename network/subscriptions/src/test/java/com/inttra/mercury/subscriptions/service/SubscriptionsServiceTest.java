@@ -63,7 +63,7 @@ public class SubscriptionsServiceTest {
     public void createOrUpdate() {
         User user = genTestUser(888999);
         when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeSubscription);
-        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeSubscription);
+        Subscription resultSubscription = subscriptionsService.inSecureCreateOrUpdate(user, activeSubscription);
         Assert.assertNotNull(resultSubscription);
         Assert.assertEquals(resultSubscription, activeSubscription);
     }

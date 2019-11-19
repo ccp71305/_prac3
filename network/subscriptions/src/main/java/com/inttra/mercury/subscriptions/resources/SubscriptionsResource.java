@@ -47,7 +47,7 @@ public class SubscriptionsResource {
     @Timed
     public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return subscriptionsService.createOrUpdate(actor, subscription);
+        return subscriptionsService.inSecureCreateOrUpdate(actor, subscription);
     }
 
     @POST
@@ -101,27 +101,25 @@ public class SubscriptionsResource {
     @Timed
     @Path("/subscription/{hashKey}")
     public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
-	Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
-	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
+	    Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
+	    return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
 
     @PUT
     @Timed
-    @Path("/encrypt")
+    @Path("/secure")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Subscription encryptByHashKey(@Context SecurityContext secContxt,
+    public Subscription secureSave(@Context SecurityContext secContxt,
                                          Subscription subscription) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return subscriptionsService.encrypt(actor, subscription);
+        return subscriptionsService.secureCreateOrUpdate(actor, subscription);
     }
 
     @GET
     @Timed
-    @Path("/decrypt/{hashKey}")
+    @Path("/secure/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Subscription decryptByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
-        Optional<Subscription> optionalSubscription =  subscriptionsService.findByHashKey(hashKey);
-        Subscription subscription =  optionalSubscription.orElseThrow(() -> new NotFoundException(hashKey));
-        return subscriptionsService.decrypt(subscription);
+    public Subscription secureGet(@PathParam("hashKey") @NotNull String hashKey) {
+        return subscriptionsService.secureGet(hashKey);
     }
 }
