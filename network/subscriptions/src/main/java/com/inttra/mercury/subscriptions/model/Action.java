@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -33,7 +34,7 @@ public class Action {
     @DynamoDBAttribute
     private List<ActionParameter> actionParameters;
 
-    @DynamoDBAttribute
+    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean secure;
 
 }
