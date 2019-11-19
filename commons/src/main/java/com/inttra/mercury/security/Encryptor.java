@@ -2,7 +2,7 @@ package com.inttra.mercury.security;
 
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.codec.Hex;
+import org.apache.commons.codec.binary.Hex;
 import org.springframework.security.crypto.encrypt.Encryptors;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 
@@ -21,8 +21,8 @@ public class Encryptor {
         if (salt.length() % 2 != 0) {
             salt = salt + "x";
         }
-        String hexString = new String(Hex.encode(salt.getBytes()));
-        textEncryptor = Encryptors.text(password, hexString);
+        String saltHex = Hex.encodeHexString(salt.getBytes());
+        textEncryptor = Encryptors.text(password, saltHex);
     }
 
     /**
