@@ -2,7 +2,9 @@ package com.inttra.mercury.security;
 
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
 
 public class EncryptorTest {
     private Encryptor encryptor;
@@ -10,13 +12,11 @@ public class EncryptorTest {
     @Test(expected = IllegalArgumentException.class)
     public void missingPassword() {
         encryptor = new Encryptor(null, "salt");
-        fail("Should have failed with an exception");
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void missingSalt() {
         encryptor = new Encryptor("password", "");
-        fail("Should have failed with an exception");
     }
 
     @Test
@@ -29,7 +29,16 @@ public class EncryptorTest {
 
     @Test
     public void decrypt() {
-        String value = "value";
+        String value = "val ue";
+        encryptor = new Encryptor("password", "salt");
+        String encryptedValue = encryptor.encrypt(value);
+        String decryptedValue = encryptor.decrypt(encryptedValue);
+        assertEquals(value, decryptedValue);
+    }
+
+    @Test
+    public void decryptEmpty() {
+        String value = "";
         encryptor = new Encryptor("password", "salt");
         String encryptedValue = encryptor.encrypt(value);
         String decryptedValue = encryptor.decrypt(encryptedValue);
