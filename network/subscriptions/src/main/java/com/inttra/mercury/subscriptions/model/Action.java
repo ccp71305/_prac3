@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -30,6 +32,9 @@ public class Action {
     private String refId;
 
     @DynamoDBAttribute
-    private ActionParameter actionParameter;
+    private List<ActionParameter> actionParameters;
+
+    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
+    private Boolean secure;
 
 }
