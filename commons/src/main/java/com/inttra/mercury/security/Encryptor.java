@@ -1,8 +1,8 @@
 package com.inttra.mercury.security;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Hex;
 import org.springframework.security.crypto.encrypt.Encryptors;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 
@@ -11,31 +11,18 @@ import org.springframework.security.crypto.encrypt.TextEncryptor;
  */
 @Slf4j
 public class Encryptor {
-    private static final String PASSWORD_LABEL = "Password";
-    private static final String SALT_LABEL = "Salt";
-
     private final TextEncryptor textEncryptor;
-    private final ParameterStoreLookup parameterStoreLookup;
 
-    public Encryptor(String passwordKey, String saltKey) {
-        parameterStoreLookup = new ParameterStoreLookup();
-        String password = getStoredParameter(passwordKey, PASSWORD_LABEL);
-        String salt = getStoredParameter(saltKey, SALT_LABEL);
-
+    public Encryptor(String password, String salt) {
+        if (Strings.isNullOrEmpty(password) || Strings.isNullOrEmpty(salt)) {
+            throw new IllegalArgumentException("Missing required value for password and/or salt");
+        }
         // Salt must have even number of characters
         if (salt.length() % 2 != 0) {
             salt = salt + "x";
         }
-
-        textEncryptor = Encryptors.text(password, salt);
-    }
-
-    private String getStoredParameter(String key, String label) {
-        String value = parameterStoreLookup.lookup(key);
-        if (Strings.isNullOrEmpty(value)) {
-            throw new IllegalArgumentException(label + " is missing or null");
-        }
-        return value;
+        String saltHex = Hex.encodeHexString(salt.getBytes());
+        textEncryptor = Encryptors.text(password, saltHex);
     }
 
     /**
