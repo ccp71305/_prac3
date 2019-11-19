@@ -64,7 +64,7 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/reference/participants
 
 mqPickupConfig:
-  hostName: 10.1.37.86
+  hostName: 10.130.233.12
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
@@ -78,7 +78,7 @@ database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pisi/oracleDB/user}
   password: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pisi/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.28:1521/cvt.nj.inttra.com
+  url: jdbc:oracle:thin:@10.130.232.10:1521/cvt.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
