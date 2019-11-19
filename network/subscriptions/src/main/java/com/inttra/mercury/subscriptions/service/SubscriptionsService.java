@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.service;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -11,22 +12,25 @@ import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Singleton
+@Slf4j
 public class SubscriptionsService {
 
     private SubscriptionsDao subscriptionsDao;
     private final Encryptor encryptor;
 
     @Inject
-    public SubscriptionsService(SubscriptionsDao subscriptionsDao, Encryptor encryptor) {
+    public SubscriptionsService(SubscriptionsDao subscriptionsDao, SubscriptionConfig subscriptionConfig) {
         this.subscriptionsDao = subscriptionsDao;
-        this.encryptor = encryptor;
+        this.encryptor = createEncryptor(subscriptionConfig);
     }
 
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
@@ -71,7 +75,7 @@ public class SubscriptionsService {
     }
 
     public Optional<Subscription> findByHashKey(String hashKey) {
-	return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
+	    return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
     }
 
     public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
@@ -92,30 +96,30 @@ public class SubscriptionsService {
         }
     }
 
-    public Subscription encrypt(InttraPrincipal actor, Subscription subscription, Action action) {
-        List<Action> existingActions = subscription.getActions();
-        if (existingActions != null) {
-            existingActions
-                    .removeIf(findAction -> {
-                        return findAction.getActionParameter().getUrl().equalsIgnoreCase(action.getActionParameter().getUrl());
-                    });
-        } else {
-            existingActions = new ArrayList<>();
+    private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
+        try {
+            log.info("Mapping YAML to Config Object");
+            return new Encryptor(subscriptionConfig.getPasswordKey(), subscriptionConfig.getSaltKey());
+        } catch (Exception e) {
+            log.error("Could not create Encryptor. Missing or invalid keys", e);
+            throw new IllegalArgumentException("Could not create Encryptor", e);
         }
-        existingActions.add(encryptAction(action));
-        //subscription.setActions(existingActions);
-        return createOrUpdate(actor, subscription);
     }
 
-    private Action encryptAction(Action action) {
-        if (action.getActionParameter().getHeadersList() != null) {
-            action.getActionParameter().getHeadersList().forEach(header -> {
-                if (header.getSecure()) {
-                    header.setHeaderValue(encryptor.encrypt(header.getHeaderValue()));
+    public Subscription encrypt(InttraPrincipal actor, Subscription subscription) {
+        List<Action> actions = subscription.getActions();
+        if (actions != null) {
+            actions.forEach(action -> {
+                if (action.getActionParameter().getHeadersList() != null) {
+                    action.getActionParameter().getHeadersList().forEach(header -> {
+                        if (header.getSecure() != null && header.getSecure()) {
+                            header.setHeaderValue(encryptor.encrypt(header.getHeaderValue()));
+                        }
+                    });
                 }
             });
         }
-        return action;
+        return createOrUpdate(actor, subscription);
     }
 
     public Subscription decrypt(Subscription subscription) {
@@ -124,13 +128,12 @@ public class SubscriptionsService {
             existingActions
                     .forEach(action -> {
                         action.getActionParameter().getHeadersList().forEach(header -> {
-                            if (header.getSecure()) {
+                            if (header.getSecure() != null && header.getSecure()) {
                                 header.setHeaderValue( encryptor.decrypt(header.getHeaderValue()));
                             }
                         });
                     });
         }
-        //subscription.setActions(existingActions);
         return subscription;
     }
 }

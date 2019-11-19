@@ -2,12 +2,12 @@ package com.inttra.mercury.subscriptions.service;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
-import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 public class SubscriptionsServiceTest {
 
-    private Encryptor encryptor;
+    private SubscriptionConfig subscriptionConfig;
     private SubscriptionsDao subscriptionsDao;
     private Subscription activeSubscription;
     private Subscription inactiveSubscription;
@@ -31,7 +31,7 @@ public class SubscriptionsServiceTest {
     @Before
     public void setUp() throws Exception {
         subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
-        encryptor = Mockito.mock(Encryptor.class);
+        subscriptionConfig = Mockito.mock(SubscriptionConfig.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -45,7 +45,7 @@ public class SubscriptionsServiceTest {
                 .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
                 .build();
 
-        subscriptionsService = new SubscriptionsService(subscriptionsDao, encryptor);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao, subscriptionConfig);
 
     }
 

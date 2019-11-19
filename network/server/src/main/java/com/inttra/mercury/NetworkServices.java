@@ -146,6 +146,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
+                .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 

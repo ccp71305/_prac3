@@ -86,3 +86,7 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-alpha.inttra.com/auth/users
+
+subscriptionConfig:
+  saltKey: /inttra/int/subscriptions/salt
+  passwordKey: /inttra/int/subscriptions/password

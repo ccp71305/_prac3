@@ -4,7 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
@@ -108,16 +107,12 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    @Path("/encrypt/{hashKey}")
+    @Path("/encrypt")
     @RolesAllowed({"NETWORK_ADMIN"})
     public Subscription encryptByHashKey(@Context SecurityContext secContxt,
-                                         @PathParam("hashKey") @NotNull String hashKey,
-                                         Action action) {
-        Optional<Subscription> optionalSubscription =  subscriptionsService.findByHashKey(hashKey);
-        Subscription subscription =  optionalSubscription.orElseThrow(() -> new NotFoundException(hashKey));
+                                         Subscription subscription) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-
-        return subscriptionsService.encrypt(actor, subscription, action);
+        return subscriptionsService.encrypt(actor, subscription);
     }
 
     @GET

@@ -3,6 +3,7 @@ package com.inttra.mercury.security;
 import com.google.common.base.Strings;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.codec.Hex;
 import org.springframework.security.crypto.encrypt.Encryptors;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 
@@ -27,7 +28,8 @@ public class Encryptor {
             salt = salt + "x";
         }
 
-        textEncryptor = Encryptors.text(password, salt);
+        String hexString = new String(Hex.encode(salt.getBytes()));
+        textEncryptor = Encryptors.text(password, hexString);
     }
 
     private String getStoredParameter(String key, String label) {
