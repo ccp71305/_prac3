@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +10,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
-import java.util.List;
 
 /**
  * Additional parameters needed for an action will be a part of Action Parameters
@@ -23,9 +23,15 @@ import java.util.List;
 public class ActionParameter {
 
     @NotNull
+    @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
-    private String url;
+    private ActionParameterType actionParameterType;
 
+    @NotNull
     @DynamoDBAttribute
-    private List<Header> headersList;
+    private String name;
+
+    @NotNull
+    @DynamoDBAttribute
+    private String value;
 }
