@@ -13,12 +13,17 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -28,7 +33,6 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
-
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
@@ -40,7 +44,6 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionParameter;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
@@ -57,13 +60,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
-import java.util.HashSet;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -878,11 +881,10 @@ public class OutboundServiceImpl implements OutboundService {
     private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
         for (Action action : webHookActions) {
             try {
-                ActionParameter actionParameter = action.getActionParameter();
-                if (actionParameter != null) {
-                    webHookService.postToWebHookUrl(actionParameter, inputContract);
+                if (Strings.isNullOrEmpty(action.getRefId())) {
+                    log.error("URL not provided Web Hook");
                 } else {
-                    log.error("Action Parameter does not exist for Web Hook");
+                    webHookService.postToWebHookUrl(action, inputContract);
                 }
             } catch (Exception ex) {
                 log.info("Error in WebHook :" + ex.getMessage());

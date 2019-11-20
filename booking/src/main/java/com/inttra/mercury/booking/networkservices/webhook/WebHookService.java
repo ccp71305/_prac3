@@ -4,17 +4,17 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.subscription.model.ActionParameter;
-import com.inttra.mercury.subscription.model.Header;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionParameter;
+import com.inttra.mercury.subscription.model.ActionParameterType;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.client.Client;
-
 import java.util.List;
 
 @Slf4j
@@ -29,12 +29,12 @@ public class WebHookService {
     }
 
     @ExternalCall
-    public Response postToWebHookUrl(ActionParameter actionParameter, Contract inputContract) {
-        String url = actionParameter.getUrl();
+    public Response postToWebHookUrl(Action action, Contract inputContract) {
+        String url = action.getRefId();
         WebTarget webTarget = buildWebTarget(url);
-        Invocation.Builder request = buildPostRequest(webTarget, actionParameter.getHeadersList());
+        Invocation.Builder request = buildPostRequest(webTarget, action.getActionParameters());
         Response response = performPostRequest(request, inputContract);
-        handleResponse(response, actionParameter);
+        handleResponse(response, url);
         return response;
     }
 
@@ -42,11 +42,13 @@ public class WebHookService {
         return client.target(url);
     }
 
-    private Invocation.Builder buildPostRequest(WebTarget webTarget, List<Header> headers) {
+    private Invocation.Builder buildPostRequest(WebTarget webTarget, List<ActionParameter> actionParameters) {
         Invocation.Builder request = webTarget.request();
-        if (headers != null) {
-            for (Header header : headers) {
-                request.header(header.getHeaderName(), header.getHeaderValue());
+        if (actionParameters != null) {
+            for (ActionParameter actionParameter : actionParameters) {
+                if (ActionParameterType.HEADER.equals(actionParameter.getActionParameterType())) {
+                    request.header(actionParameter.getName(), actionParameter.getValue());
+                }
             }
         }
         return request;
@@ -56,19 +58,19 @@ public class WebHookService {
         try {
             return request.post(Entity.json(Json.toJsonString(inputContract)), Response.class);
         } catch(Exception ex) {
-            log.error("Webhook Failure due to ", ex.getMessage());
+            log.error("Webhook Failure due to {}", ex.getMessage());
         }
         return null;
     }
 
-    private void handleResponse(Response response, ActionParameter actionParameter) {
+    private void handleResponse(Response response, String url) {
         if (response == null) {
-            log.error("Post to Webhook failed for url: ", actionParameter.getUrl());
+            log.error("Post to Webhook failed for url: {}", url);
         } else if (response.getStatus() >= 400 && response.getStatus() <= 600) {
-            log.error("Post to Webhook failed with status code: ", response.getStatus());
+            log.error("Post to Webhook failed with status code: {}", response.getStatus());
             response.close();
         } else {
-            log.info("Successfully posted to Webhook url: ", actionParameter.getUrl());
+            log.info("Successfully posted to Webhook url: {}", url);
         }
     }
 }
