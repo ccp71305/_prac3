@@ -4,13 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
-import javax.ws.rs.POST;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.SecurityContext;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
@@ -21,12 +17,15 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -76,12 +75,12 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module, 
+    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module,
                                               @PathParam("inttraCompanyId") Integer inttraCompanyId,
                                               @QueryParam("includeInactive") Boolean includeInactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
-            includeInactive == null ? false : includeInactive.booleanValue());
+                includeInactive == null ? false : includeInactive.booleanValue());
     }
 
     @DELETE
@@ -89,7 +88,7 @@ public class SubscriptionsResource {
     @Path("/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
-        @PathParam("hashKey") @NotNull String hashKey) {
+            @PathParam("hashKey") @NotNull String hashKey) {
 
         try {
             subscriptionsService.deleteSubscriptionById(hashKey);
@@ -102,8 +101,8 @@ public class SubscriptionsResource {
     @Timed
     @Path("/subscription/{hashKey}")
     public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
-	Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
-	return subscription.orElseThrow(() -> new NotFoundException(hashKey));
+        Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
+        return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
-	
+
 }

@@ -8,15 +8,16 @@ import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mockito;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
 
 public class SubscriptionsServiceTest {
 
@@ -27,21 +28,21 @@ public class SubscriptionsServiceTest {
 
     @Before
     public void setUp() throws Exception {
-    subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
+        subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
 
-    activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-            .hashKey(UUID.randomUUID().toString())
-            .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-            .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
-            .build();
+        activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .build();
 
-    inactiveSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
-            .hashKey(UUID.randomUUID().toString())
-            .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(false)
-            .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
-            .build();
+        inactiveSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
+                .build();
 
-    subscriptionsService = new SubscriptionsService(subscriptionsDao);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao);
 
     }
 
@@ -58,10 +59,10 @@ public class SubscriptionsServiceTest {
     @Test
     public void findSubscription() {
         Mockito.when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(true)))
-            .thenReturn(Arrays.asList(activeSubscription));
+                .thenReturn(Arrays.asList(activeSubscription));
 
         Mockito.when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(false)))
-            .thenReturn(Arrays.asList(inactiveSubscription));
+                .thenReturn(Arrays.asList(inactiveSubscription));
 
         // Find Active Subscription.
         List<Subscription> activeSubscriptionList = subscriptionsService.findSubscription(888999, ModuleType.Booking, true);

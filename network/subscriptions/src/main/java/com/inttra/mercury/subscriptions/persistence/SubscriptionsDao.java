@@ -4,18 +4,28 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.security.Encryptor;
+import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
 
+    private final ParameterStoreLookup parameterStoreLookup;
+    private final Encryptor encryptor;
+
     @Inject
-    public SubscriptionsDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+    public SubscriptionsDao(DynamoDBMapper dynamoDBMapper,
+                            DynamoDBMapperConfig dynamoDBMapperConfig,
+                            SubscriptionConfig subscriptionConfig,
+                            ParameterStoreLookup parameterStoreLookup) {
         super(dynamoDBMapper,
             dynamoDBMapperConfig,
             DynamoRepositoryConfig
@@ -23,15 +33,29 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .domainType(Subscription.class)
                 .build()
         );
+        this.parameterStoreLookup = parameterStoreLookup;
+        this.encryptor = createEncryptor(subscriptionConfig);
+    }
+
+    @Override
+    public Subscription save(Subscription entity) {
+        Subscription encryptedSubscription = encryptSubscription(entity);
+        return decryptSubscription(super.save(encryptedSubscription));
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
             moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
-            .stream()
-            .map(s -> findOne(s).orElse(null))
-            .collect(Collectors.toList());
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .map(subscription -> {
+                    if (subscription != null) {
+                        return decryptSubscription(subscription);
+                    }
+                    return null;
+                })
+                .collect(Collectors.toList());
     }
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
@@ -39,17 +63,61 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
             "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
 
-        if(includeInActive) {
+        if (includeInActive) {
             return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .collect(Collectors.toList());
+                    .stream()
+                    .map(s -> findOne(s).orElse(null))
+                    .map(subscription -> {
+                        if (subscription != null) {
+                            return decryptSubscription(subscription);
+                        }
+                        return null;
+                    })
+                    .collect(Collectors.toList());
         }
         return subscriptions
-            .stream()
-            .map(s -> findOne(s).orElse(null))
-            .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-            .collect(Collectors.toList());
-
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
+                .map(subscription -> {
+                    return decryptSubscription(subscription);
+                })
+                .collect(Collectors.toList());
     }
+
+    private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
+        if (subscriptionConfig == null) {
+            throw new IllegalArgumentException("Subscription Configuration was not provided");
+        }
+        String password = parameterStoreLookup.lookup(subscriptionConfig.getPasswordKey());
+        String salt = parameterStoreLookup.lookup(subscriptionConfig.getSaltKey());
+        return new Encryptor(password, salt);
+    }
+
+    private Subscription encryptSubscription(Subscription subscription) {
+        if (subscription.getActions() != null) {
+            subscription.getActions().forEach(action -> {
+                if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
+                    action.getActionParameters().forEach(actionParameter -> {
+                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                    });
+                }
+            });
+        }
+        return subscription;
+    }
+
+    private Subscription decryptSubscription(Subscription subscription) {
+        if (subscription.getActions() != null) {
+            subscription.getActions().forEach(action -> {
+                if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
+                    action.getActionParameters().forEach(actionParameter -> {
+                        actionParameter.setValue(encryptor.decrypt(actionParameter.getValue()) );
+                    });
+                }
+            });
+        }
+        return subscription;
+    }
+
 }

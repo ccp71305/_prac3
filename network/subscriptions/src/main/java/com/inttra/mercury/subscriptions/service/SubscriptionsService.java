@@ -11,12 +11,9 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 
-import java.time.Clock;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.ws.rs.NotFoundException;
 
 public class SubscriptionsService {
 
@@ -42,11 +39,11 @@ public class SubscriptionsService {
     }
 
     public void deleteSubscriptionById(String hashKey)
-        throws DBRecordNotFoundException {
+            throws DBRecordNotFoundException {
 
         final Subscription subscription = Subscription.builder()
-            .hashKey(hashKey)
-            .build();
+                .hashKey(hashKey)
+                .build();
         subscriptionsDao.deleteById(subscription);
     }
 
@@ -56,20 +53,20 @@ public class SubscriptionsService {
 
     public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
         List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
-            .stream()
-            .map(id -> Subscription.builder()
-                .inttraCompanyId(id)
-                .moduleType(moduleType)
-                .contextCode(contextCode)
-                .build()
-            )
-            .distinct()
-            .collect(Collectors.toList());
+                .stream()
+                .map(id -> Subscription.builder()
+                        .inttraCompanyId(id)
+                        .moduleType(moduleType)
+                        .contextCode(contextCode)
+                        .build()
+                )
+                .distinct()
+                .collect(Collectors.toList());
         return subscriptionsDao.findAll(subscriptionIds);
     }
 
     public Optional<Subscription> findByHashKey(String hashKey) {
-	return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
+        return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
     }
 
     public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
