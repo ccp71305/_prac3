@@ -14,7 +14,6 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 
 import java.util.List;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
@@ -96,19 +95,24 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     private Subscription encryptSubscription(Subscription subscription) {
-        return secureActions(subscription, encryptor::encrypt);
-    }
-
-    private Subscription decryptSubscription(Subscription subscription) {
-        return secureActions(subscription, encryptor::decrypt);
-    }
-
-    private Subscription secureActions(Subscription subscription, Function<String, String> securityAction) {
         if (subscription.getActions() != null) {
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        actionParameter.setValue(securityAction.apply(actionParameter.getValue()) );
+                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                    });
+                }
+            });
+        }
+        return subscription;
+    }
+
+    private Subscription decryptSubscription(Subscription subscription) {
+        if (subscription.getActions() != null) {
+            subscription.getActions().forEach(action -> {
+                if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
+                    action.getActionParameters().forEach(actionParameter -> {
+                        actionParameter.setValue(encryptor.decrypt(actionParameter.getValue()) );
                     });
                 }
             });
