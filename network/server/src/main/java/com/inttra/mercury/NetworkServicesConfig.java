@@ -26,9 +26,6 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @JsonProperty("reprocessConfig")
     private ReprocessConfig reprocessConfig;
     private DynamoDbConfig dynamoDbConfig;
-    @JsonProperty("subscriptionConfig")
-    private SubscriptionConfig subscriptionConfig;
-
 
     @JsonProperty("subscriptionConfig")
     private SubscriptionConfig subscriptionConfig;
@@ -104,14 +101,5 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     public int getMaxRetries() {
 	return getTxTrackingElasticSearch().getMaxRetries();
-    }
-
-    @JsonProperty("subscriptionConfig")
-    public SubscriptionConfig getSubscriptionConfig() {
-        return subscriptionConfig;
-    }
-
-    public void setSubscriptionConfig(SubscriptionConfig config) {
-        this.subscriptionConfig = config;
     }
 }
