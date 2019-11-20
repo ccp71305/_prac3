@@ -3,6 +3,7 @@ package com.inttra.mercury.common.vo;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
@@ -27,11 +28,14 @@ import java.util.Date;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SI implements Expires, DynamoHashKey<String> {
 
+    public static final String INTTRA_REFERENCE_NUMBER_INDEX = "INTTRA_REFERENCE_NUMBER_INDEX";
+
     @DynamoDBIgnore
     @ApiModelProperty
     private String id;
 
     @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
     private String siInttraReferenceNumber;
 
     @DynamoDBAttribute
