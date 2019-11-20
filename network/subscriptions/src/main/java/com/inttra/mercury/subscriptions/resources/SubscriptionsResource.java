@@ -125,9 +125,28 @@ public class SubscriptionsResource {
 
     @GET
     @Timed
-    @Path("/secure/{hashKey}")
+    @Path("/secure/subscription/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Subscription secureGet(@PathParam("hashKey") @NotNull String hashKey) {
+    public Subscription secureGetByHash(@PathParam("hashKey") @NotNull String hashKey) {
         return subscriptionsService.secureGet(hashKey);
+    }
+
+    @GET
+    @Timed
+    @Path("/secure/{moduleType}")
+    public List<Subscription> secureGetModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findAllSubscriptions(moduleType);
+    }
+
+    @GET
+    @Timed
+    @Path("/secure/{moduleType}/{inttraCompanyId}")
+    public List<Subscription> secureGetSubscription(@PathParam("moduleType") @NotNull String module,
+                                                    @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                                    @QueryParam("includeInactive") Boolean includeInactive) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
+                        includeInactive != null && includeInactive);
     }
 }
