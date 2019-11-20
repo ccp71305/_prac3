@@ -57,7 +57,9 @@ public class SubscriptionsResource {
                                      @PathParam("activeFlag") String activeFlag) {
         InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            return subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.valueOf(activeFlag));
+            return subscriptionsService.removeSecureActions(
+                    subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.parseBoolean(activeFlag))
+            );
         }
         catch (DBRecordNotFoundException ex) {
             throw new NotFoundException(ex);
@@ -69,7 +71,9 @@ public class SubscriptionsResource {
     @Path("/{moduleType}")
     public List<Subscription> getModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findAllSubscriptions(moduleType);
+        return subscriptionsService.removeSecureActions(
+                subscriptionsService.findAllSubscriptions(moduleType)
+        );
     }
 
     @GET
@@ -79,8 +83,10 @@ public class SubscriptionsResource {
                                               @PathParam("inttraCompanyId") Integer inttraCompanyId,
                                               @QueryParam("includeInactive") Boolean includeInactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
-            includeInactive == null ? false : includeInactive.booleanValue());
+        return subscriptionsService.removeSecureActions(
+                subscriptionsService.findSubscription(inttraCompanyId, moduleType,
+                        includeInactive != null && includeInactive)
+        );
     }
 
     @DELETE
@@ -89,7 +95,6 @@ public class SubscriptionsResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
         @PathParam("hashKey") @NotNull String hashKey) {
-
         try {
             subscriptionsService.deleteSubscriptionById(hashKey);
         } catch (DBRecordNotFoundException e) {
@@ -102,7 +107,10 @@ public class SubscriptionsResource {
     @Path("/subscription/{hashKey}")
     public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
 	    Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
-	    return subscription.orElseThrow(() -> new NotFoundException(hashKey));
+	    if (subscription.isPresent()) {
+	        return subscriptionsService.removeSecureActions(subscription.get());
+        }
+	    throw new NotFoundException(hashKey);
     }
 
     @PUT

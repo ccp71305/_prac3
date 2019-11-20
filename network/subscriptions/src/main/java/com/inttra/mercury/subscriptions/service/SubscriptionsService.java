@@ -44,11 +44,11 @@ public class SubscriptionsService {
         // if hash key is provided and subscription not found, then assume new. If new, then remove secure action parameters
         // if existing subscription found, then replace new secure action parameters with existing secure action parameters
         if (Strings.isNullOrEmpty(subscription.getHashKey())) {
-            removeSecure(subscription);
+            removeSecureActions(subscription);
         } else {
             Subscription existingSubscription = findByHashKey(subscription.getHashKey()).orElse(null);
             if (existingSubscription == null) {
-                removeSecure(subscription);
+                removeSecureActions(subscription);
             } else {
                 replaceSecure(subscription, existingSubscription);
             }
@@ -57,7 +57,7 @@ public class SubscriptionsService {
     }
 
     public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType, boolean includeInActive) {
-        return removeSecure(subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInActive));
+        return subscriptionsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInActive);
     }
 
     public void deleteSubscriptionById(String hashKey)
@@ -70,7 +70,7 @@ public class SubscriptionsService {
     }
 
     public List<Subscription> findAllSubscriptions(ModuleType moduleType) {
-        return removeSecure(subscriptionsDao.findAll(moduleType));
+        return subscriptionsDao.findAll(moduleType);
     }
 
     public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
@@ -84,12 +84,11 @@ public class SubscriptionsService {
             )
             .distinct()
             .collect(Collectors.toList());
-        return removeSecure(subscriptionsDao.findAll(subscriptionIds));
+        return subscriptionsDao.findAll(subscriptionIds);
     }
 
     public Optional<Subscription> findByHashKey(String hashKey) {
-        Optional<Subscription> optionalSubscription = subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
-        return optionalSubscription.map(this::removeSecure);
+        return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
     }
 
     public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
@@ -107,20 +106,30 @@ public class SubscriptionsService {
         return subscriptionsDao.save(subscriptionToUpdate);
     }
 
+    private Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
+        if(subscription.getAudit() == null) {
+            subscription.setAudit(new Audit(actor));
+        }
+        else {
+            subscription.getAudit().updateLastModified(actor);
+        }
+        return subscriptionsDao.save(subscription);
+    }
+
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
         String password = parameterStoreLookup.lookup(subscriptionConfig.getPasswordKey());
         String salt = parameterStoreLookup.lookup(subscriptionConfig.getSaltKey());
         return new Encryptor(password, salt);
     }
 
-    private List<Subscription> removeSecure(List<Subscription> subscriptions) {
+    public List<Subscription> removeSecureActions(List<Subscription> subscriptions) {
         if (subscriptions != null) {
-            subscriptions.forEach(this::removeSecure);
+            subscriptions.forEach(this::removeSecureActions);
         }
         return subscriptions;
     }
 
-    private Subscription removeSecure(Subscription subscription) {
+    public Subscription removeSecureActions(Subscription subscription) {
         if (subscription.getActions() != null) {
             subscription.getActions().removeIf(action -> action.getSecure() != null && action.getSecure());
         }
@@ -128,7 +137,7 @@ public class SubscriptionsService {
     }
 
     private void replaceSecure(Subscription subscription, Subscription existingSubscription) {
-        removeSecure(subscription);
+        removeSecureActions(subscription);
         if (existingSubscription.getActions() != null) {
             existingSubscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure()) {
@@ -151,19 +160,8 @@ public class SubscriptionsService {
         return createOrUpdate(actor, subscription);
     }
 
-    private Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
-        if(subscription.getAudit() == null) {
-            subscription.setAudit(new Audit(actor));
-        }
-        else {
-            subscription.getAudit().updateLastModified(actor);
-        }
-        return subscriptionsDao.save(subscription);
-    }
-
-
     public Subscription secureGet(String hashKey) {
-        Optional<Subscription> optionalSubscription = subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
+        Optional<Subscription> optionalSubscription = findByHashKey(hashKey);
         if (optionalSubscription.isEmpty()) {
             throw new NotFoundException(hashKey);
         }
