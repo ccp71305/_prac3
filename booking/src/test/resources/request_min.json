@@ -322,7 +322,7 @@
             "specialServices": null,
             "equipmentOutOfGaugeDetails": null,
             "haulage": {
-                "arrangement": null,
+                "arrangement": "CarrierCarrier",
                 "points": [
                     {
 			"haulageParty": {
