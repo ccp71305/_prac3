@@ -4,24 +4,28 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import javax.inject.Inject;
-import org.apache.commons.lang3.StringUtils;
 
 public class BookerValidations {
 
-	static final String ERROR_200069 = "200069";
+    static final String ERROR_200069 = "200069";
 	static final String ERROR_200065 = "200065";
 	static final String ERROR_206809 = "206809";
 	static final String ERROR_000200 = "000200";
+    private static final String ERROR_666660 = "666660";
 	
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
+    public static final String SHIPMENT_ID = "shipmentId";
 
     private BookingLocator bookingLocator;
 
@@ -92,6 +96,17 @@ public class BookerValidations {
                         .identifierValue(Strings.nullToEmpty(latestCustomerBookingDetail.getBookerName())).build());
                 }
             }
+        }
+
+        return errorList;
+    }
+
+    public List<ValidationError> checkShipmentIdExists(Contract contract, ValidationContext context) {
+        List<ValidationError> errorList = new ArrayList<>();
+
+        if(contract.getChannel().equals(Channel.EDI) && StringUtils.isBlank(contract.getShipmentId())) {
+            errorList.add(ValidationError.builder(messages, ERROR_666660)
+                    .invalidFieldName(SHIPMENT_ID).build());
         }
 
         return errorList;

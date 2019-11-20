@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
@@ -16,7 +16,12 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -27,13 +32,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
 
 @Singleton
 @Builder
@@ -171,6 +169,7 @@ public class ValidationPlanFactory {
 			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
 			rules.add(requestAmendCargoValidations::checkCargoCount);
             rules.add(carrierValidations::doesCarrierAllowSMBN);
+            rules.add(bookerValidations::checkShipmentIdExists);
             rules.addAll(calcCarrierRules(context)
 					.stream()
 					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
