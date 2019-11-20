@@ -87,7 +87,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
         if (subscriptionConfig == null) {
-            throw new IllegalArgumentException("Subscription Conifiguration not defined");
+            throw new IllegalArgumentException("Subscription Configuration was not provided");
         }
         String password = parameterStoreLookup.lookup(subscriptionConfig.getPasswordKey());
         String salt = parameterStoreLookup.lookup(subscriptionConfig.getSaltKey());
