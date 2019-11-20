@@ -41,7 +41,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     @Override
     public Subscription save(Subscription entity) {
         Subscription encryptedSubscription = encryptSubscription(entity);
-        return super.save(encryptedSubscription);
+        return decryptSubscription(super.save(encryptedSubscription));
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
