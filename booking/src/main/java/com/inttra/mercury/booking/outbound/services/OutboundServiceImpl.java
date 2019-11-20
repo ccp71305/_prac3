@@ -882,7 +882,7 @@ public class OutboundServiceImpl implements OutboundService {
         for (Action action : webHookActions) {
             try {
                 if (Strings.isNullOrEmpty(action.getRefId())) {
-                    log.error("URL not provided Web Hook");
+                    log.error("URL not provided in Web Hook Subscription");
                 } else {
                     webHookService.postToWebHookUrl(action, inputContract);
                 }
