@@ -5,6 +5,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
@@ -25,6 +26,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @JsonProperty("reprocessConfig")
     private ReprocessConfig reprocessConfig;
     private DynamoDbConfig dynamoDbConfig;
+
+    @JsonProperty("subscriptionConfig")
+    private SubscriptionConfig subscriptionConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
@@ -52,6 +56,15 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     public void setTxTrackingElasticSearch(TxTrackingESConfiguration config) {
         this.txTrackingElasticSearch = config;
+    }
+
+    @JsonProperty("subscriptionConfig")
+    public SubscriptionConfig getSubscriptionConfig() {
+        return subscriptionConfig;
+    }
+
+    public void setSubscriptionConfig(SubscriptionConfig config) {
+        this.subscriptionConfig = config;
     }
 
     public String getEndpointUrl() {

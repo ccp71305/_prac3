@@ -110,3 +110,7 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-beta.inttra.com/auth/users
+
+subscriptionConfig:
+  saltKey: /inttra2/qa/subscriptions/salt
+  passwordKey: /inttra2/qa/subscriptions/password

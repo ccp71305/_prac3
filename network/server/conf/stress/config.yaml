@@ -109,3 +109,7 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-gamma.inttra.com/auth/users
+
+subscriptionConfig:
+  saltKey: /inttra2/stress/subscriptions/salt
+  passwordKey: /inttra2/stress/subscriptions/password

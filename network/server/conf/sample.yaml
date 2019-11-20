@@ -79,3 +79,7 @@ reprocessConfig:
 serviceDefinitions:
   - name: alias
     uri: http://localhost:8095
+
+subscriptionConfig:
+  saltKey: ssm_key
+  passwordKey: ssm_key
