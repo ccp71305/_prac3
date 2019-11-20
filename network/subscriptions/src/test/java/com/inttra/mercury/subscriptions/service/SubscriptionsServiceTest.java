@@ -1,13 +1,8 @@
 package com.inttra.mercury.subscriptions.service;
 
-import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
-import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.Action;
-import com.inttra.mercury.subscriptions.model.ActionParameter;
-import com.inttra.mercury.subscriptions.model.ActionParameterType;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
@@ -24,9 +19,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-
 public class SubscriptionsServiceTest {
 
     private SubscriptionsDao subscriptionsDao;
@@ -37,58 +29,40 @@ public class SubscriptionsServiceTest {
     @Before
     public void setUp() throws Exception {
         subscriptionsDao = Mockito.mock(SubscriptionsDao.class);
-        SubscriptionConfig subscriptionConfig = new SubscriptionConfig();
-        subscriptionConfig.setPasswordKey("password");
-        subscriptionConfig.setSaltKey("salt");
 
-        ParameterStoreLookup parameterStoreLookup = Mockito.mock(ParameterStoreLookup.class);
-        when(parameterStoreLookup.lookup(anyString())).thenReturn("secureValue");
-
-        List<ActionParameter> actionParameters = Lists.newArrayList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("name").value("value").build());
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
                 .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
-                .actions(Lists.newArrayList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").actionParameters(actionParameters).secure(true).build()))
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
                 .build();
 
         inactiveSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
                 .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(false)
-                .actions(Lists.newArrayList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").actionParameters(actionParameters).secure(true).build()))
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
                 .build();
 
-        subscriptionsService = new SubscriptionsService(subscriptionsDao, subscriptionConfig, parameterStoreLookup);
+        subscriptionsService = new SubscriptionsService(subscriptionsDao);
 
     }
 
 
     @Test
-    public void inSecureCreateOrUpdate() {
+    public void createOrUpdate() {
         User user = genTestUser(888999);
-        when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeSubscription);
-        Subscription resultSubscription = subscriptionsService.inSecureCreateOrUpdate(user, activeSubscription);
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeSubscription);
+        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeSubscription);
         Assert.assertNotNull(resultSubscription);
         Assert.assertEquals(resultSubscription, activeSubscription);
-        Assert.assertTrue(activeSubscription.getActions().isEmpty());
-    }
-
-    @Test
-    public void secureCreateOrUpdate() {
-        User user = genTestUser(888999);
-        when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeSubscription);
-        Subscription resultSubscription = subscriptionsService.secureCreateOrUpdate(user, activeSubscription);
-        Assert.assertNotNull(resultSubscription);
-        Assert.assertEquals(resultSubscription, activeSubscription);
-        Assert.assertEquals(1, activeSubscription.getActions().size());
     }
 
     @Test
     public void findSubscription() {
-        when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(true)))
-            .thenReturn(Arrays.asList(activeSubscription));
+        Mockito.when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(true)))
+                .thenReturn(Arrays.asList(activeSubscription));
 
-        when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(false)))
-            .thenReturn(Arrays.asList(inactiveSubscription));
+        Mockito.when(subscriptionsDao.findByModuleAndCompanyId(Mockito.eq(ModuleType.Booking), Mockito.eq(888999), Mockito.eq(false)))
+                .thenReturn(Arrays.asList(inactiveSubscription));
 
         // Find Active Subscription.
         List<Subscription> activeSubscriptionList = subscriptionsService.findSubscription(888999, ModuleType.Booking, true);
@@ -105,7 +79,7 @@ public class SubscriptionsServiceTest {
 
     @Test
     public void findAllSubscriptions() {
-        when(subscriptionsDao.findAll(Mockito.eq(ModuleType.Booking))).thenReturn(Arrays.asList(activeSubscription, inactiveSubscription));
+        Mockito.when(subscriptionsDao.findAll(Mockito.eq(ModuleType.Booking))).thenReturn(Arrays.asList(activeSubscription, inactiveSubscription));
         List<Subscription> resultSubscriptionList = subscriptionsService.findAllSubscriptions(ModuleType.Booking);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(2, resultSubscriptionList.size());
@@ -115,7 +89,7 @@ public class SubscriptionsServiceTest {
     public void findByHashKey() {
         String hashKey = activeSubscription.getHashKey();
         DynamoHashKeyImpl dynamoHashKey = new DynamoHashKeyImpl<String>(hashKey);
-        when(subscriptionsDao.findOne(Mockito.eq(dynamoHashKey))).thenReturn(Optional.of(activeSubscription));
+        Mockito.when(subscriptionsDao.findOne(Mockito.eq(dynamoHashKey))).thenReturn(Optional.of(activeSubscription));
         Subscription subscription = subscriptionsService.findByHashKey(hashKey).orElse(null);
         Assert.assertNotNull(subscription);
         Assert.assertEquals(activeSubscription, subscription);

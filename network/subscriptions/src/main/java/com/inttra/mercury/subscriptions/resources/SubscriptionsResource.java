@@ -47,7 +47,7 @@ public class SubscriptionsResource {
     @Timed
     public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return subscriptionsService.inSecureCreateOrUpdate(actor, subscription);
+        return subscriptionsService.createOrUpdate(actor, subscription);
     }
 
     @POST
@@ -57,9 +57,7 @@ public class SubscriptionsResource {
                                      @PathParam("activeFlag") String activeFlag) {
         InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            return subscriptionsService.removeSecureActions(
-                    subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.parseBoolean(activeFlag))
-            );
+            return subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.valueOf(activeFlag));
         }
         catch (DBRecordNotFoundException ex) {
             throw new NotFoundException(ex);
@@ -71,22 +69,18 @@ public class SubscriptionsResource {
     @Path("/{moduleType}")
     public List<Subscription> getModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.removeSecureActions(
-                subscriptionsService.findAllSubscriptions(moduleType)
-        );
+        return subscriptionsService.findAllSubscriptions(moduleType);
     }
 
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}")
-    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module, 
+    public List<Subscription> getSubscription(@PathParam("moduleType") @NotNull String module,
                                               @PathParam("inttraCompanyId") Integer inttraCompanyId,
                                               @QueryParam("includeInactive") Boolean includeInactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.removeSecureActions(
-                subscriptionsService.findSubscription(inttraCompanyId, moduleType,
-                        includeInactive != null && includeInactive)
-        );
+        return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
+                includeInactive == null ? false : includeInactive.booleanValue());
     }
 
     @DELETE
@@ -94,7 +88,8 @@ public class SubscriptionsResource {
     @Path("/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteSubscription(
-        @PathParam("hashKey") @NotNull String hashKey) {
+            @PathParam("hashKey") @NotNull String hashKey) {
+
         try {
             subscriptionsService.deleteSubscriptionById(hashKey);
         } catch (DBRecordNotFoundException e) {
@@ -106,47 +101,8 @@ public class SubscriptionsResource {
     @Timed
     @Path("/subscription/{hashKey}")
     public Subscription findByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
-	    Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
-	    if (subscription.isPresent()) {
-	        return subscriptionsService.removeSecureActions(subscription.get());
-        }
-	    throw new NotFoundException(hashKey);
+        Optional<Subscription> subscription =  subscriptionsService.findByHashKey(hashKey);
+        return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
 
-    @PUT
-    @Timed
-    @Path("/secure")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public Subscription secureSave(@Context SecurityContext secContxt,
-                                         Subscription subscription) {
-        InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
-        return subscriptionsService.secureCreateOrUpdate(actor, subscription);
-    }
-
-    @GET
-    @Timed
-    @Path("/secure/subscription/{hashKey}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public Subscription secureGetByHash(@PathParam("hashKey") @NotNull String hashKey) {
-        return subscriptionsService.secureGet(hashKey);
-    }
-
-    @GET
-    @Timed
-    @Path("/secure/{moduleType}")
-    public List<Subscription> secureGetModuleSubscriptions(@PathParam("moduleType") @NotNull String module) {
-        ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findAllSubscriptions(moduleType);
-    }
-
-    @GET
-    @Timed
-    @Path("/secure/{moduleType}/{inttraCompanyId}")
-    public List<Subscription> secureGetSubscription(@PathParam("moduleType") @NotNull String module,
-                                                    @PathParam("inttraCompanyId") Integer inttraCompanyId,
-                                                    @QueryParam("includeInactive") Boolean includeInactive) {
-        ModuleType moduleType = ModuleType.fromCode(module);
-        return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
-                        includeInactive != null && includeInactive);
-    }
 }
