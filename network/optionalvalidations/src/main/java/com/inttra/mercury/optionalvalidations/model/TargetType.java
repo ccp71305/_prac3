@@ -12,7 +12,9 @@ public enum TargetType {
     SUBMITTER_LOCATION("Submitter's location", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID),
     CHANNEL("Channel name", ValueType.CHANNEL),
-    PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE);
+    PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
+    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
+
 
     @Getter
     private String description;

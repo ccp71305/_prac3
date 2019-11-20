@@ -30,6 +30,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     private SubscriptionConfig subscriptionConfig;
 
 
+    @JsonProperty("subscriptionConfig")
+    private SubscriptionConfig subscriptionConfig;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;
@@ -56,6 +59,15 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     public void setTxTrackingElasticSearch(TxTrackingESConfiguration config) {
         this.txTrackingElasticSearch = config;
+    }
+
+    @JsonProperty("subscriptionConfig")
+    public SubscriptionConfig getSubscriptionConfig() {
+        return subscriptionConfig;
+    }
+
+    public void setSubscriptionConfig(SubscriptionConfig config) {
+        this.subscriptionConfig = config;
     }
 
     public String getEndpointUrl() {
