@@ -174,6 +174,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.EDI);
+        request.setShipmentId(TestSupport.genRandomString("Ship",25));
         BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
