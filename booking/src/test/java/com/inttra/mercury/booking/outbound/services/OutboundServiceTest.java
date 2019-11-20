@@ -982,7 +982,7 @@ public class OutboundServiceTest {
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(actionsPerformed.size(), 1);
-        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EMAIL, email, null, false)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EMAIL, email, null, null)));
 
         verify(eventLogger).logStartRunEvent(eq(metaData), anyString());
         verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
