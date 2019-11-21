@@ -28,7 +28,7 @@ public class SIDao extends DynamoDBCrudRepository<SI, DynamoHashAndSortKey<Strin
 
     public List<SI> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<SI> details = query(SI.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
-                null, "inttraReferenceNumber = :hashKeyValue");
+                null, "siInttraReferenceNumber = :hashKeyValue");
         return findBySIs(details.stream().map(SI::getId).collect(Collectors.toSet()));
     }
 
