@@ -4,13 +4,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
+import com.inttra.mercury.booking.util.EnumValidator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,10 +22,10 @@ import java.util.List;
 @Builder
 public class EquipmentHaulage {
     @JsonIgnore
-    private static final String ERROR_666660 = "666660";
+    private static final String ERROR_555555 = "555555";
 
     @JsonProperty
-    @NotNull(message = ERROR_666660)
+    @EnumValidator(enumType = HaulageArrangementType.class, message = ERROR_555555)
     private String arrangement;
 
     @Valid
