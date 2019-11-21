@@ -1,5 +1,0 @@
-moveTypeToInttra:
-  CY/CY: PORT_TO_PORT
-  SD/CY: DOOR_TO_PORT
-  CY/SD: PORT_TO_DOOR
-  SD/SD: DOOR_TO_DOOR

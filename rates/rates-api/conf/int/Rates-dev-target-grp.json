@@ -1,7 +1,0 @@
-[
-  {
-    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:081020446316:targetgroup/INTTRA-TG-INT-RATES/d1992465803e65e9",
-    "containerName": "Rates-dev-Container",
-    "containerPort": 8080
-  }
-]
