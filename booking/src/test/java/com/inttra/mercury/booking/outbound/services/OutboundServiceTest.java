@@ -763,9 +763,9 @@ public class OutboundServiceTest {
         Subscription subscription = new Subscription();
         subscription.setInttraCompanyId(Integer.parseInt(bookerID));
         subscription.setActions(CollectionSupport.list(
-                new Action(ActionType.EMAIL, "stooge@test.com", null, false),
-                new Action(ActionType.EMAIL, "nosoup4you@test.com", null, false), // blacklisted
-                new Action(ActionType.EDI, "fnord", null, false)));
+                new Action(ActionType.EMAIL, "stooge@test.com", null, null),
+                new Action(ActionType.EMAIL, "nosoup4you@test.com", null, null), // blacklisted
+                new Action(ActionType.EDI, "fnord", null, null)));
 
         when(subscriptionProvider.findByHashKey(eq(subscriptionHashKey))).thenReturn(subscription);
 
@@ -785,8 +785,8 @@ public class OutboundServiceTest {
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(actionsPerformed.size(), 2);
-        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EMAIL, "stooge@test.com", null, false)));
-        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EDI, "fnord", null, false)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EMAIL, "stooge@test.com", null, null)));
+        Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.EDI, "fnord", null, null)));
 
         // one log event for the booking, one for the subscription
         verify(eventLogger, times(2)).logStartRunEvent(eq(metaData), anyString());
