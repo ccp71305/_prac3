@@ -1,0 +1,44 @@
+package com.inttra.mercury.rates.contract;
+
+import com.google.inject.Module;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.rates.contract.config.ContractRatesConfig;
+import com.inttra.mercury.rates.contract.module.ContractRatesModule;
+import com.inttra.mercury.rates.contract.resources.ContractRateResource;
+import io.dropwizard.setup.Environment;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+
+/**
+ * Represents a DropWizard web service that operates on {@link ContractRatesApplication} resources.
+ */
+public class ContractRatesApplication {
+    /**
+     * Main entry point to the service application.
+     *
+     * @param args program argument, passed along as-is to the service.
+     * @throws Exception if something goes wrong.
+     */
+    public static void main(final String[] args) throws Exception {
+
+        List<Class<?>> resourceList = new ArrayList<>();
+        resourceList.add(ContractRateResource.class);
+
+        InttraServer<ContractRatesConfig> server = InttraServer.<ContractRatesConfig>builder()
+                .configurationClass(ContractRatesConfig.class)
+                .resources(resourceList)
+                .moduleGenerators(getModuleGenerators())
+                .build();
+
+        server.run(args);
+    }
+
+    private static List<BiFunction<? super ContractRatesConfig, Environment, Module>> getModuleGenerators() {
+        List<BiFunction<? super ContractRatesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
+        moduleGenerators.add(ContractRatesModule::new);
+        return moduleGenerators;
+    }
+
+}
