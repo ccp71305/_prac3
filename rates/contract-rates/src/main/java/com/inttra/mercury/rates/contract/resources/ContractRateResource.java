@@ -30,7 +30,6 @@ public class ContractRateResource {
 
     @GET
     @Timed
-    @Path("/")
     @ApiOperation(value = "Fetch contract rates by search parameters")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
