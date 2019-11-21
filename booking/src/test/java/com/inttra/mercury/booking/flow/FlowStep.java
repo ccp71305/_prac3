@@ -436,7 +436,7 @@ public abstract class FlowStep<E extends Contract> {
 		List<ExpectedEdiOutput> expectedEdiOutputs = config.getExpectedEdiOutputs();
 		if (expectedEdiOutputs != null) {
 			for (ExpectedEdiOutput expectedOutput : expectedEdiOutputs) {
-				String actualText = ediOutputs.get(new Action(ActionType.EDI, expectedOutput.getRefId(), null));
+				String actualText = ediOutputs.get(new Action(ActionType.EDI, expectedOutput.getRefId(), null, null));
 				Assert.assertNotNull(actualText, String.format("No EDI output generated for message: %s", JsonSupport.toJson(message)));
 				actualText = actualText.trim();
 				Assert.assertTrue(actualText.length() > 0, String.format("Empty EDI output generated for message: %s", JsonSupport.toJson(message)));

@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -12,5 +14,6 @@ import lombok.NoArgsConstructor;
 public class Action {
     private ActionType actionType;
     private String refId;
-    private ActionParameter actionParameter;
+    private List<ActionParameter> actionParameters;
+    private Boolean secure;
 }
