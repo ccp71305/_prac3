@@ -163,17 +163,13 @@
                             <locations>
                                 <location>com.inttra.mercury.rates.contract.resources.ContractResource</location>
                             </locations>
-                            <securityDefinitions>
-                                <securityDefinition>
-                                    <jsonPath>${basedir}/securityDefinition.json</jsonPath>
-                                </securityDefinition>
-                            </securityDefinitions>
                             <basePath>/rates</basePath>
                             <schemes>https</schemes>
                             <info>
                                 <title>Contract Rates API</title>
                                 <version>${build.number}</version>
                             </info>
+                            <jsonExampleValues>true</jsonExampleValues>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
                             <swaggerFileName>contract-rates-api-1.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.JaxrsReader</swaggerApiReader>
