@@ -4,10 +4,10 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.rates.contract.clients.ServiceCache;
 import com.inttra.mercury.rates.contract.clients.networkservices.NetworkClient;
 import com.inttra.mercury.rates.contract.clients.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.contract.util.SharedUtil;
-import com.inttra.mercury.rates.customer.clients.ServiceCache;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
