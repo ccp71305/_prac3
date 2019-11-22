@@ -1,7 +1,7 @@
-package com.inttra.mercury.rates.contract.module;
+package com.inttra.mercury.rates.module;
 
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.rates.contract.config.RatesConfig;
+import com.inttra.mercury.rates.config.RatesConfig;
 import io.dropwizard.setup.Environment;
 
 
