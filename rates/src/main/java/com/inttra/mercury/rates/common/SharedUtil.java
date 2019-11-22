@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.util;
+package com.inttra.mercury.rates.common;
 
 public class SharedUtil {
     public static final String SLASH = "/";

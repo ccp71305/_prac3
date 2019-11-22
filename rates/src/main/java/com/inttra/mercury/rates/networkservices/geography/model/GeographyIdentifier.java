@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.clients.networkservices.geography.model;
+package com.inttra.mercury.rates.networkservices.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

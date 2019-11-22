@@ -1,24 +1,15 @@
-package com.inttra.mercury.rates.contract.services;
+package com.inttra.mercury.rates.services;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
-import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.Price;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
-import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.preferences.SpotRatePreference;
-import com.inttra.mercury.rates.contract.config.RatesConfig;
-import com.inttra.mercury.rates.contract.config.SpotRateConfig;
-import com.inttra.mercury.rates.contract.model.spot.canonical.SpotRates;
+import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.rates.config.RatesConfig;
+import com.inttra.mercury.rates.config.SpotRateConfig;
+import com.inttra.mercury.rates.model.spot.canonical.SaveSpotRateRef;
+import com.inttra.mercury.rates.model.spot.canonical.SpotRates;
+import com.inttra.mercury.rates.dynamodb.Audit;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -31,7 +22,7 @@ import java.util.Optional;
 @Slf4j
 public class CarrierSpotRatesService {
     private SpotRateConfig spotRatesConfig;
-    private NetworkParticipantService networkParticipantService;
+    private NetworkParticipantClient networkParticipantService;
     private MaerskApiClient maerskApiClient;
     private SpotRatesToInttraRefDao spotRatesToInttraRefDao;
     private SpotRatesDao spotRatesDao;
@@ -39,7 +30,7 @@ public class CarrierSpotRatesService {
 
     @Inject
     public CarrierSpotRatesService(RatesConfig ratesConfig,
-                                   NetworkParticipantService networkParticipantService,
+                                   NetworkParticipantClient networkParticipantService,
                                    MaerskApiClient maerskApiClient,
                                    SpotRatesToInttraRefDao spotRatesToInttraRefDao,
                                    SpotRatesDao spotRatesDao,
@@ -62,8 +53,8 @@ public class CarrierSpotRatesService {
 
         // check if processing is enabled and required params are available
         if (isSpotRate(inttraCompanyId, String.valueOf(actor.getCompanyId()))) {
-            if (StringUtils.isBlank(carrierScac)) {
-                Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            if (Strings.isNullOrEmpty(carrierScac)) {
+                Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getParticipantByInttraCompanyId(inttraCompanyId);
                 if (networkParticipant.isPresent()) {
                     carrierScac = networkParticipant.get().getScacCode();
                 } else {
@@ -84,12 +75,12 @@ public class CarrierSpotRatesService {
     }
 
     private SpotRates callCarrierService(String inttraCompanyId,
-                                        String scac,
-                                        String departureDate,
-                                        List<Container> containers,
-                                        String originUnloc,
-                                        String destinationUnloc,
-                                        Audit audit) {
+                                         String scac,
+                                         String departureDate,
+                                         List<Container> containers,
+                                         String originUnloc,
+                                         String destinationUnloc,
+                                         Audit audit) {
         switch (scac.toUpperCase()) {
             case "MAEU":
             case "SAFM":
@@ -102,7 +93,7 @@ public class CarrierSpotRatesService {
     public boolean saveSpotRateLinkToInttraReference(Audit audit,
                                                      SaveSpotRateRef spotRateRef) {
         try {
-            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateRef.getSpotRateId());
+            List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateRef.getSpotRateId());
             if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
                 this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(spotRateRef.getInttraReference(), audit, spotRateRef.getSpotRateId(), spotRatesDetails.get(0).getCarrierId(), spotRateRef.getPriceId());
                 log.info("Spot Rate Booking successfully submitted with Spot Rate ID:"
@@ -121,16 +112,16 @@ public class CarrierSpotRatesService {
 
     public SpotRates isSpotRateBooking(String inttraReference) {
         try {
-            List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
+            List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
             if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
-                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
+                List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
                 if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
                     SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
 
-                    for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
+                    for (com.inttra.mercury.rates.model.spot.canonical.ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
                         for (Price price : scheduleRate.getPrices()) {
                             if (price.getPriceId().equalsIgnoreCase(spotRatesToInttraRefDetails.get(0).getPriceId())) {
-                                spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
+                                spotRates.setScheduleRates(Collections.singletonList(com.inttra.mercury.rates.model.spot.canonical.ScheduleRate
                                         .builder()
                                         .schedule(scheduleRate.getSchedule())
                                         .prices(Collections.singletonList(price))

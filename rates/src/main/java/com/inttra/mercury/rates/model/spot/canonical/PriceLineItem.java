@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.model.spot.canonical;
+package com.inttra.mercury.rates.model.spot.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

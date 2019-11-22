@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.config;
+package com.inttra.mercury.rates.config;
 
 import lombok.Data;
 

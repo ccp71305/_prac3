@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.model.spot.canonical;
+package com.inttra.mercury.rates.model.spot.canonical;
 
 public enum ChargeType {
     SURCHARGE_PER_DOC,

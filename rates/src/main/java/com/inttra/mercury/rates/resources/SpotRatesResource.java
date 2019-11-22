@@ -1,12 +1,12 @@
-package com.inttra.mercury.rates.contract.resources;
+package com.inttra.mercury.rates.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.rates.contract.model.spot.canonical.SpotRates;
-import com.inttra.mercury.rates.contract.services.CarrierSpotRatesService;
+import com.inttra.mercury.rates.model.spot.canonical.SpotRates;
+import com.inttra.mercury.rates.services.CarrierSpotRatesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
