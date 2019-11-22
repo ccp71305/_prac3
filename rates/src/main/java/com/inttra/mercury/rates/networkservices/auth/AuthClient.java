@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.clients.networkservices.auth;
+package com.inttra.mercury.rates.networkservices.auth;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

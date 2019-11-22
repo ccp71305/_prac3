@@ -1,12 +1,12 @@
-package com.inttra.mercury.rates.clients.networkservices.subscription;
+package com.inttra.mercury.rates.networkservices.subscription;
 
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.clients.networkservices.NetworkClient;
-import com.inttra.mercury.rates.contract.clients.ServiceCache;
+import com.inttra.mercury.rates.common.ServiceCache;
+import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,8 +1,8 @@
-package com.inttra.mercury.rates.clients.networkservices;
+package com.inttra.mercury.rates.networkservices;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.rates.clients.networkservices.auth.AuthClient;
+import com.inttra.mercury.rates.networkservices.auth.AuthClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotAuthorizedException;

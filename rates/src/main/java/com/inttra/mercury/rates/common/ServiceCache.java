@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.clients;
+package com.inttra.mercury.rates.common;
 
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;

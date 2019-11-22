@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.clients.networkservices.participant.model;
+package com.inttra.mercury.rates.networkservices.participant.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;

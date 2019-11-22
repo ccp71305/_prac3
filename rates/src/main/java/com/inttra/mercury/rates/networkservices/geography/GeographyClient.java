@@ -1,13 +1,13 @@
-package com.inttra.mercury.rates.clients.networkservices.geography;
+package com.inttra.mercury.rates.networkservices.geography;
 
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.clients.networkservices.NetworkClient;
-import com.inttra.mercury.rates.contract.clients.ServiceCache;
-import com.inttra.mercury.rates.clients.networkservices.geography.model.Geography;
-import com.inttra.mercury.rates.util.SharedUtil;
+import com.inttra.mercury.rates.common.ServiceCache;
+import com.inttra.mercury.rates.common.SharedUtil;
+import com.inttra.mercury.rates.networkservices.NetworkClient;
+import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
