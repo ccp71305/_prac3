@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
+import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
@@ -54,16 +55,10 @@ public class SIFeedHandler extends CFeedHandler {
         try {
             log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
             Long startTime = new Date().getTime();
-            String siHarmPayload = messageContext.getPayload();
-            ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
-            CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
-            csiBuilderVO.setSid(messageContext.getTransactionId().toString());
-            siFeedService.getSIDetails(csiBuilderVO);
-            CSIFeedBuilder builder = new CSIFeedBuilder(siFeedService, aliasService);
-            ExportCoreHeaderType header = getHeader(messageContext);
-            ExportSIPartInt exportSIKewill = builder.buildKewillXML(header, validateSI, csiBuilderVO);
+            ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext);
+            SI si = buildSIWrapper(exportSIPartInt);
+            siFeedService.save(si);
             Long endTime = new Date().getTime();
-            siFeedService.save(buildPersistObject(exportSIKewill));
             log.info("Successfully Processed SI message with transaction id :" + messageContext.getTransactionId() + " took" + (endTime - startTime)
                     + " ms");
         } catch (EAliasNoDataFound ex) {
@@ -76,17 +71,53 @@ public class SIFeedHandler extends CFeedHandler {
         }
     }
 
-    private SI buildPersistObject(ExportSIPartInt exportSIKewill) throws EException {
-        String payload = marshalAnnotatedObject(exportSIKewill);
-        SI si = new SI();
-        si.setMessage(payload);
-        si.setId(UUID.randomUUID().toString());
-        si.setExpiresOn(calcExpiresOn());
+    private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext) throws Exception {
+        String siHarmPayload = messageContext.getPayload();
+        ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setSid(messageContext.getTransactionId().toString());
+        siFeedService.getSIDetails(csiBuilderVO);
+        CSIFeedBuilder builder = new CSIFeedBuilder(siFeedService, aliasService);
+        ExportCoreHeaderType header = getHeader(messageContext);
+        return builder.buildKewillXML(header, validateSI, csiBuilderVO);
+    }
 
+    private SI buildSIWrapper(ExportSIPartInt exportSIPartInt) throws Exception {
+        CoreTransactionStateValues state = getSITransactionState(exportSIPartInt);
+        String SIIntraRef = getSIInttraRef(exportSIPartInt);
+        String id = getId(state, SIIntraRef);
+        return buildPersistObject(exportSIPartInt, state, SIIntraRef, id);
+    }
+
+    private String getId(CoreTransactionStateValues state, String SIIntraRef) {
+        if (state == CoreTransactionStateValues.SI_REPLACE) {
+            List<SI> siList = siFeedService.findByInttraReferenceNumber(SIIntraRef);
+            if (siList.stream().findFirst().isPresent())
+                return siList.stream().findFirst().get().getId();
+        }
+        return UUID.randomUUID().toString();
+    }
+
+    private CoreTransactionStateValues getSITransactionState(ExportSIPartInt exportSIKewill) {
+        return exportSIKewill.getTransactions().getTransaction().getContent().getProperties().getSITransactionState().value();
+    }
+
+    private String getSIInttraRef(ExportSIPartInt exportSIKewill) {
         for (PITransactionIdentifiersType identifier : exportSIKewill.getTransactions().getTransaction().getContent().getProperties().getSITransactionIdentifiers()) {
             if (identifier.getType() != null && identifier.getType().equals(PITransactionIdentifierTypeValues.INTTRA_REFERENCE)) {
-                si.setSiInttraReferenceNumber(identifier.getValue());
+                return identifier.getValue();
             }
+        }
+        return null;
+    }
+
+    private SI buildPersistObject(ExportSIPartInt exportSIKewill, CoreTransactionStateValues state, String SIIntraRef, String id) throws EException {
+        String payload = marshalAnnotatedObject(exportSIKewill);
+        SI si = new SI(id, state.value(), calcExpiresOn());
+        si.setMessage(payload);
+
+        if (SIIntraRef != null) {
+            si.setSiInttraReferenceNumber(SIIntraRef);
         }
 
         PISIHdrPartiesType parties = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getParties();
@@ -130,7 +161,7 @@ public class SIFeedHandler extends CFeedHandler {
         si.setEnrichedAttributes(enrichedAttributes);
     }
 
-    private final java.util.Date calcExpiresOn() {
+    private java.util.Date calcExpiresOn() {
         OffsetDateTime expiresOn = OffsetDateTime.now().plusDays(400);
         return java.util.Date.from(expiresOn.toInstant());
     }
