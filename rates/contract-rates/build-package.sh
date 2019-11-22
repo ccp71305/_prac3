@@ -5,25 +5,25 @@ set -o pipefail
 # external $RELEASE $M2_HOME
 
 if [[ -z $RELEASE ]]; then
-  echo "Please set \$RELEASE=release.build"
+  echo "Please set \$RELEASE=ReleaseNumber.BuildNumber"
   exit 1
 fi
 
-app=contract-rates
-app_dir=rates/${app}
-app_jar=${app}-1.0.jar
+app=ContractRates
+app_dir=rates/contract-rates
 
 rel_name=${app}-${RELEASE}
 
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 
 # maven compile and package
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make  -P dw-1.3.9-jdk11
+
 
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/${app_jar] ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/contract-rates-1.0.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}
@@ -50,3 +50,5 @@ done
 
 cd $bld_dir
 tar --owner=root --group=root -czf /app/${rel_name}.tar.gz *
+
+
