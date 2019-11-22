@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.config;
+package com.inttra.mercury.rates.config;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ServiceDefinition;

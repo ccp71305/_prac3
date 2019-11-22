@@ -1,10 +1,10 @@
-package com.inttra.mercury.rates.contract;
+package com.inttra.mercury.rates;
 
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.rates.contract.config.RatesConfig;
-import com.inttra.mercury.rates.contract.module.RatesModule;
-import com.inttra.mercury.rates.contract.resources.ContractRateResource;
+import com.inttra.mercury.rates.config.RatesConfig;
+import com.inttra.mercury.rates.module.RatesModule;
+import com.inttra.mercury.rates.resources.ContractRateResource;
 import io.dropwizard.setup.Environment;
 
 import java.util.ArrayList;

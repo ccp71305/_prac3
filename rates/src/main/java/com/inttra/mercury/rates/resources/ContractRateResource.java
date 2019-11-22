@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.resources;
+package com.inttra.mercury.rates.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
