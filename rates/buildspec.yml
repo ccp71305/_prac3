@@ -4,7 +4,7 @@ phases:
   build:
     commands:
       ${INIT}
-      - . rates/contract-rates/build-package.sh
+      - . rates/build-package.sh
       ${POST}
  
 artifacts:

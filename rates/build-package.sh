@@ -9,8 +9,8 @@ if [[ -z $RELEASE ]]; then
   exit 1
 fi
 
-app=ContractRates
-app_dir=rates/contract-rates
+app=Rates
+app_dir=rates
 
 rel_name=${app}-${RELEASE}
 
@@ -19,11 +19,10 @@ sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/r
 # maven compile and package
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make  -P dw-1.3.9-jdk11
 
-
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/contract-rates-1.0.jar ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/rates-1.0.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}

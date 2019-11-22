@@ -7,6 +7,6 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class ContractRatesConfig extends ApplicationConfiguration {
+public class RatesConfig extends ApplicationConfiguration {
     private List<ServiceDefinition> mercuryServices;
 }

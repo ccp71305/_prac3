@@ -2,8 +2,8 @@ package com.inttra.mercury.rates.contract;
 
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.rates.contract.config.ContractRatesConfig;
-import com.inttra.mercury.rates.contract.module.ContractRatesModule;
+import com.inttra.mercury.rates.contract.config.RatesConfig;
+import com.inttra.mercury.rates.contract.module.RatesModule;
 import com.inttra.mercury.rates.contract.resources.ContractRateResource;
 import io.dropwizard.setup.Environment;
 
@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 /**
- * Represents a DropWizard web service that operates on {@link ContractRatesApplication} resources.
+ * Represents a DropWizard web service that operates on {@link RatesApplication} resources.
  */
-public class ContractRatesApplication {
+public class RatesApplication {
     /**
      * Main entry point to the service application.
      *
@@ -26,8 +26,8 @@ public class ContractRatesApplication {
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ContractRateResource.class);
 
-        InttraServer<ContractRatesConfig> server = InttraServer.<ContractRatesConfig>builder()
-                .configurationClass(ContractRatesConfig.class)
+        InttraServer<RatesConfig> server = InttraServer.<RatesConfig>builder()
+                .configurationClass(RatesConfig.class)
                 .resources(resourceList)
                 .moduleGenerators(getModuleGenerators())
                 .build();
@@ -35,9 +35,9 @@ public class ContractRatesApplication {
         server.run(args);
     }
 
-    private static List<BiFunction<? super ContractRatesConfig, Environment, Module>> getModuleGenerators() {
-        List<BiFunction<? super ContractRatesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
-        moduleGenerators.add(ContractRatesModule::new);
+    private static List<BiFunction<? super RatesConfig, Environment, Module>> getModuleGenerators() {
+        List<BiFunction<? super RatesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
+        moduleGenerators.add(RatesModule::new);
         return moduleGenerators;
     }
 
