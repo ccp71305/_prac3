@@ -11,6 +11,8 @@ fi
 
 app=contract-rates
 app_dir=rates/${app}
+app_jar=${app}-1.0.jar
+
 rel_name=${app}-${RELEASE}
 
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
@@ -21,7 +23,7 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/${app}-1.0.jar ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/${app_jar] ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}
