@@ -5,7 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.rates.model.spot.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.services.CarrierSpotRatesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -69,22 +69,4 @@ public class SpotRatesResource {
                 destinationUnloc);
     }
 
-    @Timed
-    @POST
-    @Path("/saveLinkToInttraRef")
-    @ApiOperation("saves inttraReference and spot rate contract Number to dynamo")
-    public boolean saveSpotRateLinkToInttraReference(@Context SecurityContext securityContext,
-                                                     SaveSpotRateRef saveSpotRateRef) {
-        final InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
-        return carrierSpotRatesService.saveSpotRateLinkToInttraReference(new Audit(actor), saveSpotRateRef);
-    }
-
-    @Timed
-    @GET
-    @Path("/isSpotRateBooking/{inttraReferenceId}")
-    @ApiOperation("verify a booking is Spot Rate Or Not, given its INTTRA reference ID")
-    public SpotRates isSpotRateBooking(@Context SecurityContext sc,
-                                       @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
-        return carrierSpotRatesService.isSpotRateBooking(inttraReference);
-    }
 }

@@ -6,9 +6,9 @@ import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantCl
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.config.SpotRateConfig;
-import com.inttra.mercury.rates.model.spot.canonical.SaveSpotRateRef;
-import com.inttra.mercury.rates.model.spot.canonical.SpotRates;
-import com.inttra.mercury.rates.dynamodb.Audit;
+import com.inttra.mercury.rates.spot.model.canonical.SaveSpotRateRef;
+import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.dynamodb.Audit;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -88,54 +88,6 @@ public class CarrierSpotRatesService {
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
         }
-    }
-
-    public boolean saveSpotRateLinkToInttraReference(Audit audit,
-                                                     SaveSpotRateRef spotRateRef) {
-        try {
-            List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRateRef.getSpotRateId());
-            if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-                this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(spotRateRef.getInttraReference(), audit, spotRateRef.getSpotRateId(), spotRatesDetails.get(0).getCarrierId(), spotRateRef.getPriceId());
-                log.info("Spot Rate Booking successfully submitted with Spot Rate ID:"
-                        + spotRateRef.getSpotRateId()
-                        + " Price ID: " + spotRateRef.getPriceId()
-                        + " Inttra Reference: " + spotRateRef.getInttraReference()
-                        + " Booker ID: " + audit.getCreatedById());
-                return true;
-            }
-
-        } catch (Exception ex) {
-            log.error("Error Saving Spot rate to Inttra ref : " + spotRateRef.getInttraReference(), ex);
-        }
-        return false;
-    }
-
-    public SpotRates isSpotRateBooking(String inttraReference) {
-        try {
-            List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
-            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
-                List<com.inttra.mercury.rates.model.spot.canonical.SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
-                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-                    SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
-
-                    for (com.inttra.mercury.rates.model.spot.canonical.ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
-                        for (Price price : scheduleRate.getPrices()) {
-                            if (price.getPriceId().equalsIgnoreCase(spotRatesToInttraRefDetails.get(0).getPriceId())) {
-                                spotRates.setScheduleRates(Collections.singletonList(com.inttra.mercury.rates.model.spot.canonical.ScheduleRate
-                                        .builder()
-                                        .schedule(scheduleRate.getSchedule())
-                                        .prices(Collections.singletonList(price))
-                                        .build()));
-                                return spotRates;
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
-        }
-        return null;
     }
 
     private boolean isSpotRate(String carrierId, String bookerId) {
