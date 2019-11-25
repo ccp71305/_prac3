@@ -15,6 +15,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
 
 @Path("/")
 @Consumes(MediaType.TEXT_PLAIN)
@@ -33,9 +34,9 @@ public class SIResource {
     @POST
     @Path("/processsifeed")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    public Response processFeedMessage(@Context SecurityContext sc, String messageId) {
+    public Response processFeedMessage(@Context SecurityContext sc, String keyId, String sequence) {
         try {
-            siTask.processMessage(messageId);
+            siTask.processMessage(Arrays.asList(keyId, sequence));
             return Response.ok().build();
         } catch (Exception ex) {
             return Response.status(Response.Status.BAD_REQUEST).entity(ex).build();
