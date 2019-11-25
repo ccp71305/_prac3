@@ -22,7 +22,7 @@ database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pise/oracleDB/user}
   password: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pise/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.28:1521/cvt.nj.inttra.com
+  url: jdbc:oracle:thin:@10.130.232.10:1521/cvt.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
