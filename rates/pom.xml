@@ -113,22 +113,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>DynamoDBLocal</artifactId>
-            <version>${dynamodb-local.version}</version>
-            <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-server</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-client</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
     </dependencies>
     <build>
         <finalName>rates-${project.version}</finalName>
@@ -197,7 +181,7 @@
                         <apiSource>
                             <springmvc>false</springmvc>
                             <locations>
-                                <location>com.inttra.mercury.rates.resources.ContractResource</location>
+                                <location>com.inttra.mercury.rates.resources.ContractRateResource</location>
                             </locations>
                             <basePath>/rates</basePath>
                             <schemes>https</schemes>
