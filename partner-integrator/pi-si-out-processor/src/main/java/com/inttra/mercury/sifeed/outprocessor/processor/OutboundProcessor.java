@@ -50,15 +50,15 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(List<String> keys) {
         log.info("Processing SI message with id :" + keys);
         try {
-            String key = keys.get(0);
+            String keyId = keys.get(0);
             String sequence = keys.get(1);
-            SI si = getContainerEvent(key, sequence);
+            SI si = getContainerEvent(keyId, sequence);
             List<String> ipfIds = subscriptionService.getSubscribedIPFList(si);
             if (ipfIds != null && !ipfIds.isEmpty()) {
                 String outContent = si.getMessage();
-                appianwayIntegrator.outbound(outContent, ipfIds, key, COMPONENT_NAME, CONTEXT_CODE);
+                appianwayIntegrator.outbound(outContent, ipfIds, keyId, COMPONENT_NAME, CONTEXT_CODE);
             }
-            log.info("Successfully Processed SI message with id :" + key);
+            log.info("Successfully Processed SI message with id :" + keyId);
         } catch (Exception ex) {
             log.error("Error processing SI message with id :" + keys, ex);
             throw new RuntimeException(ex);
