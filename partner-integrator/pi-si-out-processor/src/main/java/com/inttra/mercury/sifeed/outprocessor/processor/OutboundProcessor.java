@@ -15,6 +15,7 @@ import com.inttra.mercury.sifeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.sifeed.outprocessor.support.Utils;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -41,13 +42,16 @@ public class OutboundProcessor extends AbstractTask {
     @Override
     public void process(final Message message,
                         final String pickupQueueUrl) {
-        processMessage(getKey(message));
+        List<String> keys = getKeys(message);
+        processMessage(keys);
     }
 
-    public void processMessage(String keyId) {
-        log.info("Processing SI message with id :" + keyId);
+    public void processMessage(List<String> keys) {
+        log.info("Processing SI message with id :" + keys);
         try {
-            SI si = getContainerEvent(keyId);
+            String keyId = keys.get(0);
+            String sequence = keys.get(1);
+            SI si = getContainerEvent(keyId, sequence);
             List<String> ipfIds = subscriptionService.getSubscribedIPFList(si);
             if (ipfIds != null && !ipfIds.isEmpty()) {
                 String outContent = si.getMessage();
@@ -55,12 +59,12 @@ public class OutboundProcessor extends AbstractTask {
             }
             log.info("Successfully Processed SI message with id :" + keyId);
         } catch (Exception ex) {
-            log.error("Error processing SI message with id :" + keyId, ex);
+            log.error("Error processing SI message with id :" + keys, ex);
             throw new RuntimeException(ex);
         }
     }
 
-    private String getKey(final Message message) {
+    private List<String> getKeys(final Message message) {
         ObjectMapper objectMapper = Utils.newObjectMapper();
         SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(),
@@ -69,11 +73,11 @@ public class OutboundProcessor extends AbstractTask {
         if (!keys.keySet().contains("id")) {
             throw new RuntimeException("id key not found.");
         }
-        return keys.get("id").getS();
+        return Arrays.asList(keys.get("id").getS(), keys.get("sequenceNumber").getS());
     }
 
-    private SI getContainerEvent(String keyId) throws Exception {
-        SI si = dao.load(keyId);
+    private SI getContainerEvent(String keyId, String rangeKey) throws Exception {
+        SI si = dao.load(keyId, rangeKey);
         return si;
     }
 }

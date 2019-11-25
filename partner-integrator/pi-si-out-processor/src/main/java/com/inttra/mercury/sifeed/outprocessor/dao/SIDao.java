@@ -24,7 +24,7 @@ public class SIDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashAndS
         );
     }
 
-    public SI load(String id) {
-        return dynamoDBMapper.load(SI.class, id);
+    public SI load(String id, String rangeKey) {
+        return dynamoDBMapper.load(SI.class, id, rangeKey);
     }
 }
