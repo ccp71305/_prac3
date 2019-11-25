@@ -4,7 +4,6 @@ import lombok.Data;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.util.List;
 import java.util.Map;
 
 @Data
@@ -16,10 +15,6 @@ public class SpotRateConfig {
 
     @Valid
     @NotNull
-    private List<String> carrierCompanyIds;
-
-    @Valid
-    @NotNull
     private int connectTimeout;
 
     @Valid
@@ -28,7 +23,7 @@ public class SpotRateConfig {
 
     @Valid
     @NotNull
-    private Map<Integer, Map<String, String>> carrierConfig;
+    private Map<String, Map<String, String>> carrierConfig;
 
     public boolean isSpotRatesEnabled(){
         try{
