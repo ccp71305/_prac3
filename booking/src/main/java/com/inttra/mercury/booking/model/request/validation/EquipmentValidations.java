@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -21,6 +22,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,11 +30,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class EquipmentValidations {
 
     private static final MessageSupport messages = new MessageSupport("EquipmentValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
+    public static final String ARRANGEMENT = "arrangement";
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
 
@@ -49,6 +55,7 @@ public class EquipmentValidations {
     private static final String ERROR_215184 = "215184";
     private static final String ERROR_215332 = "215332";
     private static final String ERROR_221108 = "221108";
+    private static final String ERROR_555555 = "555555";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
@@ -119,45 +126,49 @@ public class EquipmentValidations {
             }
 
             // Haulage validations
-            if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+            if (equipment.getHaulage() != null) {
 
-                for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
-                    // Haulage Party Validations
-                    TransactionParty haulageParty = haulagePoint.getHaulageParty();
-                    if (haulageParty != null && haulageParty.getContacts() != null
-                            && haulageParty.getPartyRole() != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
+                checkHaulageArrangementExists(equipment.getHaulage().getArrangement(), errors);
 
-                        for (Contact contact : haulageParty.getContacts()) {
-                            if (contact.getContactType().equals(ContactType.InformationContact)) {
-                                boolean contactDetailsExist;
-                                // either of Phone, fax, Email exist
-                                contactDetailsExist = (!(contact.getEmails() == null || contact.getEmails().isEmpty())
-                                        || !(contact.getFaxes() == null || contact.getFaxes().isEmpty())
-                                        || !(contact.getPhones() == null || contact.getPhones().isEmpty()));
+                if(equipment.getHaulage().getPoints() != null) {
+                    for (HaulagePoint haulagePoint : equipment.getHaulage().getPoints()) {
+                        // Haulage Party Validations
+                        TransactionParty haulageParty = haulagePoint.getHaulageParty();
+                        if (haulageParty != null && haulageParty.getContacts() != null
+                                && haulageParty.getPartyRole() != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
 
-                                if (StringUtils.isEmpty(contact.getName())
-                                        && contactDetailsExist) {
-                                    errors.add(ValidationError.builder(messages, ERROR_200663)
-                                            .partyRole(haulageParty.getPartyRole())
-                                            //TODO: getPartyRole().getDescription - when PartyRole becomes Enum
-                                            .build());
+                            for (Contact contact : haulageParty.getContacts()) {
+                                if (contact.getContactType().equals(ContactType.InformationContact)) {
+                                    boolean contactDetailsExist;
+                                    // either of Phone, fax, Email exist
+                                    contactDetailsExist = (!(contact.getEmails() == null || contact.getEmails().isEmpty())
+                                            || !(contact.getFaxes() == null || contact.getFaxes().isEmpty())
+                                            || !(contact.getPhones() == null || contact.getPhones().isEmpty()));
+
+                                    if (StringUtils.isEmpty(contact.getName())
+                                            && contactDetailsExist) {
+                                        errors.add(ValidationError.builder(messages, ERROR_200663)
+                                                .partyRole(haulageParty.getPartyRole())
+                                                //TODO: getPartyRole().getDescription - when PartyRole becomes Enum
+                                                .build());
+                                    }
                                 }
                             }
                         }
+
+                        if (haulageParty != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
+                            checkPartyIdentifierExists(haulageParty, errors);
+                        }
+
+
+                        // Haulage Date Validations
+                        errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
+                                haulagePoint,
+                                equipmentSizeCode,
+                                equipment.getIdentifierValue(),
+                                i,
+                                validationHelper));
                     }
-
-                    if (haulageParty != null && validHaulagePartyRoleSet.contains(haulageParty.getPartyRole())) {
-                        checkPartyIdentifierExists(haulageParty, errors);
-                    }
-
-
-                    // Haulage Date Validations
-                    errors.addAll(haulagePoint.checkHaulageDate(validHaulageDateSet,
-                            haulagePoint,
-                            equipmentSizeCode,
-                            equipment.getIdentifierValue(),
-                            i,
-                            validationHelper));
                 }
             }
 
@@ -305,4 +316,15 @@ public class EquipmentValidations {
         return error;
     }
 
+    private void checkHaulageArrangementExists(String arrangement, List<ValidationError> errors) {
+        if (isBlank(arrangement) || !EnumUtils.isValidEnum(HaulageArrangementType.class, arrangement)) {
+            String expectedValues = Arrays.stream(HaulageArrangementType.values()).map(Object::toString).collect(Collectors.joining(", "));
+            errors.add(ValidationError.builder(messages, ERROR_555555)
+                    .invalidFieldName(ARRANGEMENT)
+                    .invalidFieldValue(arrangement)
+                    .invalidListValue(expectedValues)
+                    .build());
+        }
+
+    }
 }
