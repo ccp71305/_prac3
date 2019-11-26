@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.networkservices.referencedata;
 
-import com.inttra.mercury.rates.networkservices.referencedata.model.ContainerType;
-import com.inttra.mercury.rates.networkservices.referencedata.model.PackageType;
-import com.inttra.mercury.rates.networkservices.referencedata.model.PackageTypeCodeType;
+import com.inttra.mercury.rates.networkservices.referencedata.containertype.model.ContainerType;
+import com.inttra.mercury.rates.networkservices.referencedata.packagetype.model.PackageType;
+import com.inttra.mercury.rates.networkservices.referencedata.packagetype.model.PackageTypeCodeType;
 
 import java.util.List;
 import java.util.Optional;

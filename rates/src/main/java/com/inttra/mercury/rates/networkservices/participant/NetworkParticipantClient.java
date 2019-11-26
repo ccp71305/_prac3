@@ -11,6 +11,7 @@ import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
@@ -97,6 +98,7 @@ public class NetworkParticipantClient {
     private CacheLoader<String, NetworkParticipant> createCacheByInttraCompanyId() {
         return new CacheLoader<String, NetworkParticipant>() {
             @Override
+            @ParametersAreNonnullByDefault
             public NetworkParticipant load(final String inttraCompanyId) throws Exception {
                 final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
                 params.add(INTTRA_COMPANY_ID, inttraCompanyId);

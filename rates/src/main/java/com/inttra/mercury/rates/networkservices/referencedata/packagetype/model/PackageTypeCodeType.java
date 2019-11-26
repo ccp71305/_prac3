@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.networkservices.referencedata.model;
+package com.inttra.mercury.rates.networkservices.referencedata.packagetype.model;
 
 // Todo: This needs to be reviewed.
 public enum PackageTypeCodeType {

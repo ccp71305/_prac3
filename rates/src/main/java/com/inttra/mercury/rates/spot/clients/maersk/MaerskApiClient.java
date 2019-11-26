@@ -5,8 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.rates.common.JsonUtil;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.config.SpotRateConfig;
-import com.inttra.mercury.rates.networkservices.referencedata.ReferenceDataService;
-import com.inttra.mercury.rates.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.rates.networkservices.referencedata.containertype.ContainerTypeClient;
+import com.inttra.mercury.rates.networkservices.referencedata.containertype.model.ContainerType;
 import com.inttra.mercury.rates.spot.mapping.MaerskResponseToCanonical;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
@@ -57,7 +57,7 @@ public class MaerskApiClient implements ApiClient {
     private static final String SPOT_RATES_CONTAINER_TYPES_JSON = "spotrates/containertypes.json";
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private Client client;
-    private ReferenceDataService referenceDataService;
+    private ContainerTypeClient containerTypeClient;
     private String authToken;
     private String containerTypeUrl;
     private List<Container> containerTypes;
@@ -67,11 +67,11 @@ public class MaerskApiClient implements ApiClient {
     @Inject
     public MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
                            Client client,
-                           ReferenceDataService referenceDataService,
+                           ContainerTypeClient containerTypeClient,
                            RatesConfig ratesConfig) throws IOException {
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.client = client;
-        this.referenceDataService = referenceDataService;
+        this.containerTypeClient = containerTypeClient;
         this.containerTypes = JsonUtil.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {});
         this.spotRateConfig = ratesConfig.getSpotRateConfig()        ;
     }
@@ -161,7 +161,7 @@ public class MaerskApiClient implements ApiClient {
         if (container.isPresent()) {
             return container.get().getName();
         } else {
-            Optional<ContainerType> containerType = this.referenceDataService.getContainerGroupType(isoCode);
+            Optional<ContainerType> containerType = this.containerTypeClient.getContainerGroupType(isoCode);
             if (containerType.isPresent()) {
                 Optional<Container> containerWithGroupCode = this.containerCache.containers.stream()
                         .filter(Objects::nonNull)
@@ -205,7 +205,7 @@ public class MaerskApiClient implements ApiClient {
 
     private List<Container> getContainerTypes(){
         List<Container> containers = callContainerTypeService();
-        containers.forEach(container -> this.referenceDataService.getContainerGroupType(container.getIso())
+        containers.forEach(container -> this.containerTypeClient.getContainerGroupType(container.getIso())
                 .ifPresent(type -> container.setGroupCode(type.getGroupCode())));
         return containers;
     }

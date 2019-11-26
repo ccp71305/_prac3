@@ -1,8 +1,9 @@
-package com.inttra.mercury.rates.networkservices.referencedata.model;
+package com.inttra.mercury.rates.networkservices.referencedata.packagetype.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.rates.networkservices.referencedata.model.Status;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
