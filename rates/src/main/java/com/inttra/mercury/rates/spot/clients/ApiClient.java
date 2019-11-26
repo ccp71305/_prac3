@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.spot.clients.maersk;
+package com.inttra.mercury.rates.spot.clients;
 
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;

@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.config.SpotRateConfig;
 import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
+import com.inttra.mercury.rates.spot.clients.ApiClient;
 import com.inttra.mercury.rates.spot.mapping.MaerskResponseToCanonical;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
