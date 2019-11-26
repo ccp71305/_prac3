@@ -1,12 +1,12 @@
 package com.inttra.mercury.rates.networkservices.participant;
 
+import com.google.common.base.Strings;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
-import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
@@ -14,8 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.ParametersAreNonnullByDefault;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * handles retrieving network participants (customers/carriers data) from network services
@@ -25,13 +28,14 @@ import java.util.Set;
 public class NetworkParticipantClient {
     private static final String PARTICIPANT_SERVICE_KEY = "participants";
     private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
-    private static final String INTTRA_COMPANY_ID = "inttraCompanyId";
+    private static final String NETWORK_FUNCTION_CODE = "networkFunctionCode";
+    private static final String CARRIER_VO = "Carrier_VO";
+    private static final String CARRIER_NVO = "Carrier_NVO";
     private static final String SCAC_CODE = "scacCode";
 
     private final ServiceDefinition participantServiceDefinition;
     private final NetworkClient networkClient;
-    private final ServiceCache<String, NetworkParticipant> cacheByInttraCompanyId;
-    private final ServiceCache<String, NetworkParticipant> cacheById;
+    private final ServiceCache<String, List<NetworkParticipant>> cacheByFunctionCode;
     private final ServiceCache<String, NetworkParticipant> cacheByScac;
 
     @Inject
@@ -39,44 +43,19 @@ public class NetworkParticipantClient {
                                     final NetworkClient networkClient) {
         this.participantServiceDefinition = participantServiceDefinition;
         this.networkClient = networkClient;
-        this.cacheByInttraCompanyId = new ServiceCache<>(createCacheByInttraCompanyId());
-        this.cacheById = new ServiceCache<>(createCacheById());
+        this.cacheByFunctionCode = new ServiceCache<>(createServiceByFunctionCode());
         this.cacheByScac = new ServiceCache<>(createCacheByScac());
     }
 
     /**
-     * Find NetworkParticipant object for the given inttraCompanyId
-     * @param inttraCompanyId Company identifier
-     * @return NetworkParticipant Object with matching inttraCompanyId
-     */
-    public NetworkParticipant getParticipantByInttraCompanyId(Integer inttraCompanyId) {
-        return cacheByInttraCompanyId.getValue(inttraCompanyId.toString());
-    }
-
-    /**
-     * Find NetworkParticipant object for the given Network Participant Id
-     * @param networkParticipantId Network Participant Id
-     * @return NetworkParticipant Object with matching Network Participant Id
-     */
-    public NetworkParticipant getParticipantById(Integer networkParticipantId) {
-        return cacheById.getValue(networkParticipantId.toString());
-    }
-
-    /**
-     * Find NetworkParticipant object for the given Scac Code
-     * @param scacCode Carrier SCAC Code
-     * @return NetworkParticipant Object with matching Network Participant Id
-     */
-    public NetworkParticipant getParticipantByScacCode(String scacCode) {
-        return cacheByScac.getValue(scacCode);
-    }
-
-    /**
-     * Get list of all carrier scac codes
-     * @return List<String>
+     * Get set of carrier scac codes
+     * @return Set<String>
      */
     public Set<String> getAllScacCodes() {
-        return cacheByScac.getKeySet();
+        Set<NetworkParticipant> participants = new HashSet<>();
+        participants.addAll(cacheByFunctionCode.getValue(CARRIER_VO));
+        participants.addAll(cacheByFunctionCode.getValue(CARRIER_NVO));
+        return participants.stream().map(NetworkParticipant::getScacCode).collect(Collectors.toSet());
     }
 
     /**
@@ -86,46 +65,29 @@ public class NetworkParticipantClient {
      */
     public boolean isScacCodeValid(String scacCode) {
         NetworkParticipant networkParticipant = cacheByScac.getValue(scacCode);
-        if (networkParticipant == null) {
-            return false;
-        }
-        return true;
+        return networkParticipant != null;
     }
 
     /**
-     * Cache NetworkParticipant by INTTRA Company Id
+     * Cache List of NetworkParticipants by Function Code
      */
-    private CacheLoader<String, NetworkParticipant> createCacheByInttraCompanyId() {
-        return new CacheLoader<String, NetworkParticipant>() {
+    private CacheLoader<String, List<NetworkParticipant>> createServiceByFunctionCode() {
+        return new CacheLoader<String, List<NetworkParticipant>>() {
             @Override
             @ParametersAreNonnullByDefault
-            public NetworkParticipant load(final String inttraCompanyId) throws Exception {
+            public List<NetworkParticipant> load(final String functionCode) throws Exception {
                 final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-                params.add(INTTRA_COMPANY_ID, inttraCompanyId);
-                final List<NetworkParticipant> participantList = networkClient.get(
-                        participantServiceDefinition.getUri(), params, PARTICIPANT_LIST_TYPE);
-                if (participantList == null || participantList.isEmpty() || participantList.get(0) == null) {
-                    return null;
+                params.add(NETWORK_FUNCTION_CODE, functionCode);
+                List<NetworkParticipant> participants = networkClient.get(
+                        participantServiceDefinition.getUri(),
+                        params,
+                        PARTICIPANT_LIST_TYPE);
+                if (participants == null || participants.isEmpty()) {
+                    log.warn("Could not find any carriers for given Network Function Code {}", functionCode);
+                    return Collections.emptyList();
                 }
-                return participantList.get(0);
-            }
-        };
-    }
-
-    /**
-     * Cache NetworkParticipant by Network Participant Id
-     */
-    private CacheLoader<String, NetworkParticipant> createCacheById() {
-        return new CacheLoader<String, NetworkParticipant>() {
-            @Override
-            public NetworkParticipant load(final String id) throws Exception {
-                String url =  SharedUtil.joinWithSlash(participantServiceDefinition.getUri(), id);
-                final List<NetworkParticipant> participantList = networkClient.get(
-                        url, null, PARTICIPANT_LIST_TYPE);
-                if (participantList == null || participantList.isEmpty() || participantList.get(0) == null) {
-                    return null;
-                }
-                return participantList.get(0);
+                participants.removeIf(participant -> Strings.isNullOrEmpty(participant.getScacCode()));
+                return participants;
             }
         };
     }

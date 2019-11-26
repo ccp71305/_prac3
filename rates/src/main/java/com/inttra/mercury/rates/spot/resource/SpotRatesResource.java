@@ -63,10 +63,13 @@ public class SpotRatesResource {
                                                     @ApiParam(name = "containers", value = "ISO container type 'x' Quantity. Multiple containers (type 'x' qty) can be sent, seprated by a comma", required = true) @QueryParam("containers") String containers) {
         final InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
         List<Container> containerList = splitContainers(containers);
+        log.debug("containerList = {}", containerList);
         List<String> scacCodes = splitScacs(scacs);
+        log.debug("scacCodes = {}", scacCodes);
         return scacCodes
                 .stream()
                 .map(scac -> {
+                    log.debug("processing scac code  = {}", scac);
                     return spotRatesService.getSpotRateOffersByScac(actor,
                             scac,
                             departureDate,
