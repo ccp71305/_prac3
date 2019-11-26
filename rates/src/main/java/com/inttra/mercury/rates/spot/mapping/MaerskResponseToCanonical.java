@@ -24,7 +24,7 @@ import java.util.List;
 public class MaerskResponseToCanonical {
     public static final int MINUTES_IN_A_DAY = 1440;
 
-    public SpotRates map(String spotRateId, Offers carrierResponse, String termsAndConditionsUrl) {
+    public SpotRates map(Offers carrierResponse, String termsAndConditionsUrl) {
         SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         Offer offer = carrierResponse.getOffers().get(0);
@@ -35,7 +35,7 @@ public class MaerskResponseToCanonical {
         for (RouteSchedulesWithPrice routeSchedulesWithPrice : offer.getRouteSchedulesWithPrices()) {
             scheduleRate = new ScheduleRate();
             scheduleRate.setSchedule(mapRouteSchedule(routeSchedulesWithPrice.getRouteScheduleFull()));
-            scheduleRate.setPrices(mapPrices(spotRateId, routeSchedulesWithPrice.getPrice()));
+            scheduleRate.setPrices(mapPrices(routeSchedulesWithPrice.getPrice()));
             scheduleRate.setTotalPriceUSD(routeSchedulesWithPrice.getPrice().getTotal());
             scheduleRate.setTotalBaseOceanFreightPriceUSD(routeSchedulesWithPrice.getPrice().getTotalbas());
             scheduleRates.add(scheduleRate);
@@ -60,7 +60,6 @@ public class MaerskResponseToCanonical {
         }
 
         return SpotRates.builder()
-                .spotRateId(spotRateId)
                 .carrierScac(offer.getProductOffer().getBrandScac())
                 .originUnloc(offer.getProductOffer().getOriginUnLocCode())
                 .originDisplayName(offer.getProductOffer().getOriginDisplayName())
@@ -109,7 +108,7 @@ public class MaerskResponseToCanonical {
         return schedule;
     }
 
-    private List<com.inttra.mercury.rates.spot.model.canonical.Price> mapPrices(String spotRateId, com.inttra.mercury.rates.spot.model.maersk.Price maerskPrice) {
+    private List<com.inttra.mercury.rates.spot.model.canonical.Price> mapPrices(com.inttra.mercury.rates.spot.model.maersk.Price maerskPrice) {
         SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         List<com.inttra.mercury.rates.spot.model.canonical.Price> priceList = new ArrayList<>();

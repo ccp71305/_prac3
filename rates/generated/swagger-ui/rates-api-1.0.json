@@ -5,5 +5,322 @@
     "title" : "Rates API"
   },
   "basePath" : "/rates",
-  "schemes" : [ "https" ]
+  "tags" : [ {
+    "name" : "Carrier Spot ScheduleRate API"
+  }, {
+    "name" : "Contract Rates Search API"
+  } ],
+  "schemes" : [ "https" ],
+  "paths" : {
+    "/contract" : {
+      "get" : {
+        "tags" : [ "Contract Rates Search API" ],
+        "summary" : "Fetch contract rates by search parameters",
+        "description" : "",
+        "operationId" : "search",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "commodity",
+          "in" : "query",
+          "description" : "Commodity keyword",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "containerSize",
+          "in" : "query",
+          "description" : "Container size (40, 20, etc.)",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "containerType",
+          "in" : "query",
+          "description" : "Container type",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "origin",
+          "in" : "query",
+          "description" : "UNECE Location Code of Origin Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "destination",
+          "in" : "query",
+          "description" : "UNECE Location Code of Destination Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spot" : {
+      "get" : {
+        "tags" : [ "Carrier Spot ScheduleRate API" ],
+        "summary" : "Get Spot PriceLineItem offers for provided carrier company(s)",
+        "description" : "",
+        "operationId" : "getCarrierSpotRateOffers",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "carrierScacs",
+          "in" : "query",
+          "description" : "Comma separated list of carrier scac codes. Leave empty for all carriers",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "originUnloc",
+          "in" : "query",
+          "description" : "UNECE location code of Origin location",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "departureDate",
+          "in" : "query",
+          "description" : "Date of departure from Origin location)",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "destinationUnloc",
+          "in" : "query",
+          "description" : "UNECE location code of Destination location",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "containers",
+          "in" : "query",
+          "description" : "ISO container type 'x' Quantity. Multiple containers (type 'x' qty) can be sent, seprated by a comma",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/SpotRates"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions" : {
+    "Price" : {
+      "type" : "object",
+      "properties" : {
+        "priceId" : {
+          "type" : "string"
+        },
+        "containerType" : {
+          "type" : "string"
+        },
+        "priceValidFromDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "priceLineItems" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/PriceLineItem"
+          }
+        },
+        "totalPriceUSD" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "totalBaseOceanFreightPriceUSD" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    },
+    "PriceLineItem" : {
+      "type" : "object",
+      "properties" : {
+        "chargeType" : {
+          "type" : "string"
+        },
+        "rateType" : {
+          "type" : "string"
+        },
+        "chargeName" : {
+          "type" : "string"
+        },
+        "unitRate" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "unitRateInUSD" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "totalAmount" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "totalAmountInUSD" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "originCurrency" : {
+          "type" : "string"
+        }
+      }
+    },
+    "Schedule" : {
+      "type" : "object",
+      "properties" : {
+        "fromLocation" : {
+          "type" : "string"
+        },
+        "toLocation" : {
+          "type" : "string"
+        },
+        "departureDate" : {
+          "type" : "string"
+        },
+        "arrivalDate" : {
+          "type" : "string"
+        },
+        "vessel" : {
+          "type" : "string"
+        },
+        "voyageNumber" : {
+          "type" : "string"
+        },
+        "transitTimeInDays" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "scheduleDetails" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/ScheduleDetail"
+          }
+        }
+      }
+    },
+    "ScheduleDetail" : {
+      "type" : "object",
+      "properties" : {
+        "fromLocation" : {
+          "type" : "string"
+        },
+        "departureDateTime" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "toLocation" : {
+          "type" : "string"
+        },
+        "arrivalDateTime" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "vessel" : {
+          "type" : "string"
+        },
+        "voyageNumber" : {
+          "type" : "string"
+        }
+      }
+    },
+    "ScheduleRate" : {
+      "type" : "object",
+      "properties" : {
+        "schedule" : {
+          "$ref" : "#/definitions/Schedule"
+        },
+        "prices" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/Price"
+          }
+        },
+        "totalPriceUSD" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "totalBaseOceanFreightPriceUSD" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    },
+    "SpotRates" : {
+      "type" : "object",
+      "properties" : {
+        "spotRateId" : {
+          "type" : "string"
+        },
+        "carrierScac" : {
+          "type" : "string"
+        },
+        "carrierName" : {
+          "type" : "string"
+        },
+        "originUnloc" : {
+          "type" : "string"
+        },
+        "originDisplayName" : {
+          "type" : "string"
+        },
+        "destinationUnloc" : {
+          "type" : "string"
+        },
+        "destinationDisplayName" : {
+          "type" : "string"
+        },
+        "validFromDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "validToDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "scheduleRates" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/ScheduleRate"
+          }
+        },
+        "termsAndConditionsUrl" : {
+          "type" : "string"
+        },
+        "customerSupportUrl" : {
+          "type" : "string"
+        }
+      }
+    }
+  }
 }

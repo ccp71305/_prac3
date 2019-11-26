@@ -8,11 +8,12 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
-import com.inttra.mercury.rates.spot.services.CarrierSpotRatesService;
+import com.inttra.mercury.rates.spot.services.SpotRatesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -31,47 +32,42 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Path("/spot")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Carrier Spot ScheduleRate API")
-@Slf4j
 public class SpotRatesResource {
 
-    private CarrierSpotRatesService carrierSpotRatesService;
+    private SpotRatesService spotRatesService;
     private NetworkParticipantClient networkParticipantClient;
 
     @Inject
-    public SpotRatesResource(CarrierSpotRatesService carrierSpotRatesService,
+    public SpotRatesResource(SpotRatesService spotRatesService,
                              NetworkParticipantClient networkParticipantClient) {
-        this.carrierSpotRatesService = carrierSpotRatesService;
+        this.spotRatesService = spotRatesService;
         this.networkParticipantClient = networkParticipantClient;
     }
 
     @GET
     @Timed
-    @ApiOperation(value = "Get Spot PriceLineItem offers for provided carrier company(s)")
+    @ApiOperation(value = "Get Spot PriceLineItem offers for provided carrier company(s)", response = SpotRates.class, responseContainer = "List")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
-            @ApiImplicitParam(name = "carrierScacs", value = "Comma separated list of carrier scac codes. Leave empty for all carreirs", required = false, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "departureDate", value = "Date of departure from Origin location)", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "destinationUnloc", value = "UNECE location code of Destination location", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "containers", value = "ISO container type 'x' Quantity. Multiple containers (type 'x' qty) can be sent, seprated by a comma", required = true, dataType = "string", paramType = "query")
     })
     public List<SpotRates> getCarrierSpotRateOffers(@Context SecurityContext secContxt,
-                                              @QueryParam("carrierScacs") String scacs,
-                                              @QueryParam("originUnloc") String originUnLoc,
-                                              @QueryParam("departureDate") String departureDate,
-                                              @QueryParam("destinationUnloc") String destinationUnloc,
-                                              @QueryParam("containers") String containers) {
+                                                    @ApiParam(value = "Comma separated list of carrier scac codes. Leave empty for all carriers", required = true) @QueryParam("carrierScacs") String scacs,
+                                                    @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
+                                                    @ApiParam(name = "departureDate", value = "Date of departure from Origin location)", required = true) @QueryParam("departureDate") String departureDate,
+                                                    @ApiParam(name = "destinationUnloc", value = "UNECE location code of Destination location", required = true) @QueryParam("destinationUnloc") String destinationUnloc,
+                                                    @ApiParam(name = "containers", value = "ISO container type 'x' Quantity. Multiple containers (type 'x' qty) can be sent, seprated by a comma", required = true) @QueryParam("containers") String containers) {
         final InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
         List<Container> containerList = splitContainers(containers);
         List<String> scacCodes = splitScacs(scacs);
         return scacCodes
                 .stream()
                 .map(scac -> {
-                    return carrierSpotRatesService.getSpotRateOffersByScac(actor,
+                    return spotRatesService.getSpotRateOffersByScac(actor,
                             scac,
                             departureDate,
                             containerList,

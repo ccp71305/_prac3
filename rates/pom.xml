@@ -2,13 +2,6 @@
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
-
-    <groupId>com.inttra.mercury</groupId>
-    <artifactId>rates</artifactId>
-    <version>1.0</version>
-    <packaging>pom</packaging>
-
     <parent>
         <artifactId>mercury-services</artifactId>
         <groupId>com.inttra.mercury</groupId>
@@ -16,8 +9,15 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.inttra.mercury</groupId>
+    <artifactId>rates</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
     <properties>
         <swagger.version>1.5.24</swagger.version>
+        <swagger.plugin.version>3.1.7</swagger.plugin.version>
         <jackson.version>2.10.0</jackson.version>
         <build.number>1.0</build.number>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
@@ -175,19 +175,20 @@
             <plugin>
                 <groupId>com.github.kongchen</groupId>
                 <artifactId>swagger-maven-plugin</artifactId>
-                <version>3.1.7</version>
+                <version>${swagger.plugin.version}</version>
                 <configuration>
                     <apiSources>
                         <apiSource>
                             <springmvc>false</springmvc>
                             <locations>
                                 <location>com.inttra.mercury.rates.resources.ContractRateResource</location>
+                                <location>com.inttra.mercury.rates.spot.resource.SpotRatesResource</location>
                             </locations>
                             <basePath>/rates</basePath>
                             <schemes>https</schemes>
                             <info>
                                 <title>Rates API</title>
-                                <version>${build.number}</version>
+                                <version>1.0</version>
                             </info>
                             <jsonExampleValues>true</jsonExampleValues>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>

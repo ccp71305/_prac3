@@ -6,7 +6,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
-import org.eclipse.jetty.http.HttpStatus;
+import io.swagger.annotations.ApiParam;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
@@ -16,9 +17,11 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
+import java.util.List;
 
+@Slf4j
 @Path("/contract")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -30,25 +33,19 @@ public class ContractRateResource {
 
     @GET
     @Timed
-    @ApiOperation(value = "Fetch contract rates by search parameters")
+    @ApiOperation(value = "Fetch contract rates by search parameters", response = String.class, responseContainer = "List")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
-            @ApiImplicitParam(name = "commodity", value = "Commodity keyword", required = false, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "containerSize", value = "Container size (40, 20, etc.)", required = false, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "containerType", value = "Container type", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true, dataType = "string", paramType = "query")
     })
-    public Response search(@Context SecurityContext sc,
-                           @QueryParam("commodity") String commodity,
-                           @QueryParam("containerSize") String containerSize,
-                           @QueryParam("containerType") String containerType,
-                           @QueryParam("origin") String originUnLoc,
-                           @QueryParam("destination") String destinationUnloc) throws Exception {
+    public List<String> search(@Context SecurityContext sc,
+                               @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
+                               @ApiParam(name = "containerSize", value = "Container size (40, 20, etc.)", required = true) @QueryParam("containerSize") String containerSize,
+                               @ApiParam(name = "containerType", value = "Container type", required = true) @QueryParam("containerType") String containerType,
+                               @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
+                               @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
         InttraPrincipal principal = (InttraPrincipal)sc.getUserPrincipal();
         Integer inttraCompanyId = principal.getCompanyId();
-       return Response.status(HttpStatus.OK_200).entity("sample data").build();
-
+        return Arrays.asList("This is a test");
     }
 
 }

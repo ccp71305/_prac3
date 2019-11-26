@@ -3,9 +3,7 @@ package com.inttra.mercury.rates.spot.services;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.config.SpotRateConfig;
-import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskApiClient;
-import com.inttra.mercury.rates.spot.dao.SpotRatesDao;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
@@ -18,21 +16,15 @@ import java.util.Map;
 
 @Singleton
 @Slf4j
-public class CarrierSpotRatesService {
+public class SpotRatesService {
     private SpotRateConfig spotRatesConfig;
-    private NetworkParticipantClient networkParticipantService;
     private MaerskApiClient maerskApiClient;
-    private SpotRatesDao spotRatesDao;
 
     @Inject
-    public CarrierSpotRatesService(RatesConfig ratesConfig,
-                                   NetworkParticipantClient networkParticipantService,
-                                   MaerskApiClient maerskApiClient,
-                                   SpotRatesDao spotRatesDao) {
+    public SpotRatesService(RatesConfig ratesConfig,
+                            MaerskApiClient maerskApiClient) {
         this.spotRatesConfig = ratesConfig.getSpotRateConfig();
-        this.networkParticipantService = networkParticipantService;
         this.maerskApiClient = maerskApiClient;
-        this.spotRatesDao = spotRatesDao;
     }
 
     public SpotRates getSpotRateOffersByScac(InttraPrincipal actor,

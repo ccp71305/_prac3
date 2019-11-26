@@ -7,13 +7,11 @@ import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.config.SpotRateConfig;
 import com.inttra.mercury.rates.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.rates.networkservices.referencedata.model.ContainerType;
-import com.inttra.mercury.rates.spot.dao.SpotRatesDao;
 import com.inttra.mercury.rates.spot.mapping.MaerskResponseToCanonical;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.spot.model.maersk.Container;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
-import com.inttra.mercury.rates.spot.util.IdGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.client.ClientProperties;
@@ -58,9 +56,7 @@ public class MaerskApiClient implements ApiClient {
     private static final String X = "x";
     private static final String SPOT_RATES_CONTAINER_TYPES_JSON = "spotrates/containertypes.json";
     private MaerskResponseToCanonical maerskResponseToCanonical;
-    private SpotRatesDao spotRatesDao;
     private Client client;
-    private IdGenerator idGenerator;
     private ReferenceDataService referenceDataService;
     private String authToken;
     private String containerTypeUrl;
@@ -70,15 +66,11 @@ public class MaerskApiClient implements ApiClient {
 
     @Inject
     public MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
-                           SpotRatesDao spotRatesDao,
                            Client client,
-                           IdGenerator idGenerator,
                            ReferenceDataService referenceDataService,
                            RatesConfig ratesConfig) throws IOException {
         this.maerskResponseToCanonical = maerskResponseToCanonical;
-        this.spotRatesDao = spotRatesDao;
         this.client = client;
-        this.idGenerator = idGenerator;
         this.referenceDataService = referenceDataService;
         this.containerTypes = JsonUtil.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {});
         this.spotRateConfig = ratesConfig.getSpotRateConfig()        ;
@@ -111,30 +103,15 @@ public class MaerskApiClient implements ApiClient {
 
         Optional<Offers> response = get(serviceUri, new GenericType<Offers>() {});
 
-        SpotRates spotRates;
+        SpotRates spotRates = null;
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
-                String spotRateId = idGenerator.getUniqueId();
-                spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
-                if (spotRates != null) {
-                    try {
-                        this.spotRatesDao.saveSpotRates(carrierScac, audit, JsonUtil.toJsonString(response.get()), spotRates, spotRateId);
-                        log.info(" Booker :" + audit.getCreatedById()
-                                + " searched for spot rates from SCAC:" + carrierScac
-                                + " Origin UNLOC: " + originUnloc
-                                + " Destination UNLOC: " + destinationUnloc
-                                + " Departure Date: " + departureDate
-                                + " and saved as SPOT RATE ID: " + spotRateId);
-                        return spotRates;
-                    } catch (Exception ex) {
-                        log.warn("Error in saving to Dynamo : " , ex);
-                    }
-                }
+                spotRates = this.maerskResponseToCanonical.map(response.get(), termsAndConditionsURL);
             } catch (Exception ex) {
                 log.warn("Carrier Response to spot rates mapping error : " , ex);
             }
         }
-        return  null;
+        return  spotRates;
     }
 
     public <T> Optional<T> get(final String url, final GenericType<T> response) {

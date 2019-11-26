@@ -30,7 +30,6 @@ public final class JsonUtil {
                 LocalDateTime.class, new LocalDateTimeDeserializer(DATE_FORMATTER));
         objectMapper.registerModule(javaTimeModule);
         objectMapper.enable(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL);
-        //objectMapper.configure(JsonGenerator.Feature.WRITE_NUMBERS_AS_STRINGS, true);
     }
 
 
