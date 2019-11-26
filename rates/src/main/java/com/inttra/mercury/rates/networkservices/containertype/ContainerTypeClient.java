@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.networkservices.referencedata.containertype;
+package com.inttra.mercury.rates.networkservices.containertype;
 
 import com.google.common.base.Strings;
 import com.google.common.cache.CacheLoader;
@@ -7,8 +7,8 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
-import com.inttra.mercury.rates.networkservices.referencedata.containertype.model.ContainerType;
-import com.inttra.mercury.rates.networkservices.referencedata.containertype.model.ContainerTypeCategoryCacheKey;
+import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
+import com.inttra.mercury.rates.networkservices.containertype.model.ContainerTypeCategoryCacheKey;
 import javax.annotation.ParametersAreNonnullByDefault;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.networkservices.referencedata.containertype.model;
+package com.inttra.mercury.rates.networkservices.containertype.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -30,7 +30,7 @@
           "name" : "containerSize",
           "in" : "query",
           "description" : "Container size (40, 20, etc.)",
-          "required" : false,
+          "required" : true,
           "type" : "string"
         }, {
           "name" : "containerType",

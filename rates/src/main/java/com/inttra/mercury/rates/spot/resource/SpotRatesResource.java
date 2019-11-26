@@ -39,8 +39,8 @@ import java.util.stream.Collectors;
 @Api(value = "Carrier Spot ScheduleRate API")
 public class SpotRatesResource {
 
-    private SpotRatesService spotRatesService;
-    private NetworkParticipantClient networkParticipantClient;
+    private final SpotRatesService spotRatesService;
+    private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
     public SpotRatesResource(SpotRatesService spotRatesService,
@@ -56,7 +56,7 @@ public class SpotRatesResource {
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
     public List<SpotRates> getCarrierSpotRateOffers(@Context SecurityContext secContxt,
-                                                    @ApiParam(value = "Comma separated list of carrier scac codes. Leave empty for all carriers", required = true) @QueryParam("carrierScacs") String scacs,
+                                                    @ApiParam(name = "carrierScacs", value = "Comma separated list of carrier scac codes. Leave empty for all carriers", required = false) @QueryParam("carrierScacs") String scacs,
                                                     @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
                                                     @ApiParam(name = "departureDate", value = "Date of departure from Origin location)", required = true) @QueryParam("departureDate") String departureDate,
                                                     @ApiParam(name = "destinationUnloc", value = "UNECE location code of Destination location", required = true) @QueryParam("destinationUnloc") String destinationUnloc,

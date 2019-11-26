@@ -17,8 +17,8 @@ import java.util.Map;
 @Singleton
 @Slf4j
 public class SpotRatesService {
-    private SpotRateConfig spotRatesConfig;
-    private MaerskApiClient maerskApiClient;
+    private final SpotRateConfig spotRatesConfig;
+    private final MaerskApiClient maerskApiClient;
 
     @Inject
     public SpotRatesService(RatesConfig ratesConfig,
