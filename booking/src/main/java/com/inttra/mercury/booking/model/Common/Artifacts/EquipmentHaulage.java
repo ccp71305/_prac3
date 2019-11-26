@@ -10,7 +10,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,11 +20,7 @@ import java.util.List;
 @DynamoDBDocument
 @Builder
 public class EquipmentHaulage {
-    @JsonIgnore
-    private static final String ERROR_666660 = "666660";
-
     @JsonProperty
-    @NotNull(message = ERROR_666660)
     private String arrangement;
 
     @Valid

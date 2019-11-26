@@ -56,6 +56,7 @@ public class TxTrackingService {
     }
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {
+        long st1=System.currentTimeMillis();
         GetWorkflowDetailsResult workflowDetailsResult = new GetWorkflowDetailsResult();
 
         GetWorkflowsResult workflowSummaryResult = getWorkflowSummary(request);
@@ -63,16 +64,22 @@ public class TxTrackingService {
         if (workflowSummaryResult.getWorkflows() == null || workflowSummaryResult.getWorkflows().size() == 0) {
             return workflowDetailsResult;
         }
+        log.info("GetWorkflowDetails- Time taken for Workflow Summary call :" + (System.currentTimeMillis() - st1));
         Map workflowSummaryMap = (Map) workflowSummaryResult.getWorkflows().get(0);
-
+        long st2=System.currentTimeMillis();
         SearchSourceBuilder searchSourceBuilder = workflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
+        log.info("GetWorkflowDetails- Time taken for Workflow Detail Request Build :" + (System.currentTimeMillis() - st2));
+        long st3=System.currentTimeMillis();
         SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
+        log.info("GetWorkflowDetails- Time taken for Workflow Detail Call :" + (System.currentTimeMillis() - st3));
+        long st4=System.currentTimeMillis();
         List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
 
         LinkedHashMap orderedMap = new LinkedHashMap();
         orderedMap.putAll(workflowSummaryMap);
         orderedMap.put("components", res);
         workflowDetailsResult.setWorkflow(orderedMap);
+        log.info("GetWorkflowDetails- Time taken for Workflow Detail Response Builder :" + (System.currentTimeMillis() - st4));
         return workflowDetailsResult;
     }
 

@@ -13,6 +13,8 @@ import com.inttra.mercury.sifeed.util.CSIBuilderVO;
 import com.inttra.mercury.sifeed.util.CSIPackageDescVO;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 /**
  * @author gva002
  */
@@ -41,6 +43,10 @@ public class SIFeedService {
     public void save(SI si) {
         siDao.save(si);
         log.info("Save SI with Id :" + si.getId());
+    }
+
+    public List<SI> findByInttraReferenceNumber(String inttraReferenceNumber) {
+        return siDao.findByInttraReferenceNumber(inttraReferenceNumber);
     }
 
 }
