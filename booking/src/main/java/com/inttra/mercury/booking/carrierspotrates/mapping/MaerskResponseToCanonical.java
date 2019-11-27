@@ -172,8 +172,7 @@ public class MaerskResponseToCanonical {
 
                 }
             }
-            priceLineItemList.addAll(priceLineItemSubList);
-            price.setPriceLineItems(priceLineItemList);
+            priceLineItemSubList.addAll(priceLineItemList);
             price.setTotalBaseOceanFreightPriceUSD(maerskPrice.getTotalbas());
             price.setTotalPriceUSD(maerskPrice.getTotal());
             priceList.add(price);
