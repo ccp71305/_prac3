@@ -25,7 +25,6 @@ public class RatesModule extends AbstractModule {
                             .annotatedWith(Names.named(serviceDefinition.getName()))
                             .toInstance(serviceDefinition);
                 });
-
     }
 }
 

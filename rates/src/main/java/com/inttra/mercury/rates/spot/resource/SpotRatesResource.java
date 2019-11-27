@@ -70,8 +70,7 @@ public class SpotRatesResource {
                 .stream()
                 .map(scac -> {
                     log.debug("processing scac code  = {}", scac);
-                    return spotRatesService.getSpotRateOffersByScac(actor,
-                            scac,
+                    return spotRatesService.getSpotRateOffersByScac(scac,
                             departureDate,
                             containerList,
                             originUnLoc,

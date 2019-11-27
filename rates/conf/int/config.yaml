@@ -49,19 +49,39 @@ securityResources:
 
 spotRateConfig:
   spotRatesEnabled: ${awsps:/inttra/int/rates/config/spotRates}
-  connectTimeout: 15000 #in milli seconds
-  readTimeout: 15000 #in milli seconds
-  carrierConfig:
-    MAEU:
-      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-      containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-      authToken: ${awsps:/inttra/int/rates/config/maerskAPIToken}
-      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
-    SAFM:
-      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-      containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-      authToken: ${awsps:/inttra/int/rates/config/maerskAPIToken}
-      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+  services:
+    - name: maersk-spot-rates
+      uri: https://offers.api.maersk.com/offers/v2/offers
+      method: GET
+      connectTimeout: 15000
+      readTimeout: 15000
+      queryParams:
+      headers:
+        Authorization: ${awsps:/inttra/int/rates/config/maerskAPIToken}
+      scacs:
+        - MAEU
+        - SAFM
+    - name: maersk-container-types
+      uri: https://offers.api.maersk.com/offers/v2/offers/containers
+      method: GET
+      connectTimeout: 15000
+      readTimeout: 15000
+      queryParams:
+      headers:
+        Authorization: ${awsps:/inttra/int/rates/config/maerskAPIToken}
+      scacs:
+        - MAEU
+        - SAFM
+    - name: maersk-terms-and-conditions
+      uri: https://terms.maersk.com/terms-spot-booking
+      method: GET
+      connectTimeout: 15000
+      readTimeout: 15000
+      queryParams:
+      headers:
+      scacs:
+        - MAEU
+        - SAFM
 
 serviceDefinitions:
   - name: auth

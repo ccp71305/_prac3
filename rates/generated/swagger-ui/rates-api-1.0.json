@@ -82,7 +82,7 @@
           "name" : "carrierScacs",
           "in" : "query",
           "description" : "Comma separated list of carrier scac codes. Leave empty for all carriers",
-          "required" : true,
+          "required" : false,
           "type" : "string"
         }, {
           "name" : "originUnloc",
