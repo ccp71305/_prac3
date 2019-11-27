@@ -130,8 +130,10 @@ public class MaerskResponseToCanonical {
         }
 
         com.inttra.mercury.booking.carrierspotrates.model.canonical.Price price;
+        List<PriceLineItem> priceLineItemSubList;
         for (Price_Per_Container pricePerContainer : maerskPrice.getPrices_per_container()) {
             price = new com.inttra.mercury.booking.carrierspotrates.model.canonical.Price();
+            priceLineItemSubList = new ArrayList<>();
             price.setPriceId(pricePerContainer.getPriceid());
             price.setContainerType(pricePerContainer.getContainersizetype());
 
@@ -144,7 +146,7 @@ public class MaerskResponseToCanonical {
             }
 
             //add Bas
-            priceLineItemList.add(mapPriceLineItem(pricePerContainer.getBas().getChargedescription()
+            priceLineItemSubList.add(mapPriceLineItem(pricePerContainer.getBas().getChargedescription()
                     , ChargeType.BASE_OCEAN_PRICE.toString()
                     , pricePerContainer.getBas().getCurrency()
                     , pricePerContainer.getBas().getRatetype()
@@ -156,20 +158,21 @@ public class MaerskResponseToCanonical {
 
             //add surcharges
             if (pricePerContainer.getSurcharges_per_container() != null) {
-                for (Surcharge_Per_Container surchargepercontainer : pricePerContainer.getSurcharges_per_container()) {
+                for (Surcharge_Per_Container surchargePerContainer : pricePerContainer.getSurcharges_per_container()) {
 
-                    priceLineItemList.add(mapPriceLineItem(surchargepercontainer.getChargedescription()
+                    priceLineItemSubList.add(mapPriceLineItem(surchargePerContainer.getChargedescription()
                             , ChargeType.SURCHARGE_PER_CONTAINER.toString()
-                            , surchargepercontainer.getCurrency()
-                            , surchargepercontainer.getRatetype()
-                            , (int) surchargepercontainer.getQty()
-                            , surchargepercontainer.getAmount()
-                            , surchargepercontainer.getAmountusd()
-                            , surchargepercontainer.getRate()
-                            , surchargepercontainer.getRateusd()));
+                            , surchargePerContainer.getCurrency()
+                            , surchargePerContainer.getRatetype()
+                            , (int) surchargePerContainer.getQty()
+                            , surchargePerContainer.getAmount()
+                            , surchargePerContainer.getAmountusd()
+                            , surchargePerContainer.getRate()
+                            , surchargePerContainer.getRateusd()));
 
                 }
             }
+            priceLineItemList.addAll(priceLineItemSubList);
             price.setPriceLineItems(priceLineItemList);
             price.setTotalBaseOceanFreightPriceUSD(maerskPrice.getTotalbas());
             price.setTotalPriceUSD(maerskPrice.getTotal());
