@@ -19,7 +19,7 @@ public class Container {
     private String height;
 
     @JsonProperty
-    private ContainerType type;
+    private String type;
 
     @JsonProperty
     private String iso;
