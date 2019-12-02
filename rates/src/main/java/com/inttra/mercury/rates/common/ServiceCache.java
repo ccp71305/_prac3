@@ -24,8 +24,7 @@ public class ServiceCache<K, V> {
         try {
             return cache.get(key);
         } catch (ExecutionException e) {
-            log.warn("Cannot get value.", e);
-            throw new RuntimeException("Cannot get value.", e);
+            throw new RuntimeException(String.format("Cannot get value for key %s", key), e);
         }
     }
 

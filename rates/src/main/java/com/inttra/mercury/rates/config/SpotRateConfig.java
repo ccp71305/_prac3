@@ -18,10 +18,6 @@ public class SpotRateConfig {
     List<ExternalServiceDefinition> services;
 
     public boolean isSpotRatesEnabled(){
-        try {
-            return Boolean.parseBoolean(this.spotRatesEnabled);
-        } catch (Exception ex){
-            return  false;
-        }
+        return Boolean.parseBoolean(this.spotRatesEnabled);
     }
 }

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.google.common.base.Strings;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -38,11 +39,9 @@ public final class JsonUtil {
 
     /** Serialize a given object to JSON string */
     public static String toJsonString(Object object) {
-
         if (Objects.isNull(object)) {
             return EMPTY_OBJ;
         }
-
         try {
             return writer.writeValueAsString(object);
         } catch (JsonProcessingException e) {
@@ -51,11 +50,9 @@ public final class JsonUtil {
     }
 
     public static String toJsonStringPretty(Object object) {
-
         if (Objects.isNull(object)) {
             return EMPTY_OBJ;
         }
-
         try {
             return prettyWriter.writeValueAsString(object);
         } catch (JsonProcessingException e) {
@@ -75,7 +72,7 @@ public final class JsonUtil {
     }
 
     public static <T> T fromJsonArrayString(String jsonString, TypeReference<T> type) {
-        if (Objects.isNull(jsonString) || jsonString.isEmpty()) {
+        if (Strings.isNullOrEmpty(jsonString)) {
             throw new IllegalArgumentException("Empty JSON content not allowed");
         }
         try {

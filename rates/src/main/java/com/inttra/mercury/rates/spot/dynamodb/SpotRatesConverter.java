@@ -19,6 +19,7 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
         om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         om.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
 
+        //TODO: Used in booking. Check with original developers to see if this is needed in Rates.
         //SimpleModule module = new SimpleModule();
         //module.addDeserializer(BookingState.class, new BookingStateConverter());
         //om.registerModule(module);
@@ -30,21 +31,17 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
             String[] parts = s.split(":", 2);
             Class<?> clazz;
             String dataStr;
-            if(parts[0].contains("|")) {
+            if (parts[0].contains("|")) {
                 String[] arr = parts[0].split("\\|");
                 clazz = Class.forName(arr[1]);
                 byte[] tmpCompressedByteArr = Base64.getDecoder().decode(parts[1]);
                 dataStr = new String(GZip.decompress(tmpCompressedByteArr), CHARSET_UTF8);
-            }
-            else{
+            } else {
                 clazz = Class.forName(parts[0]);
                 dataStr = parts[1];
             }
-
-
             return (SpotRates)om.readValue(dataStr, clazz);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }
     }
@@ -54,14 +51,13 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
         try {
             String offersStr = om.writeValueAsString(spotRates);
             byte[] offersStrBytes = offersStr.getBytes(CHARSET_UTF8);
-            if(offersStrBytes.length > MAX_CONTRACT_SIZE) {
+            if (offersStrBytes.length > MAX_CONTRACT_SIZE) {
                 byte[] compressedArr = GZip.compress(offersStrBytes);
                 offersStr = Base64.getEncoder().encodeToString(compressedArr);
                 return String.format("%s|%s:%s", offersStrBytes.length, spotRates.getClass().getName(), offersStr);
             }
             return String.format("%s:%s", spotRates.getClass().getName(), offersStr);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }
     }

@@ -67,9 +67,11 @@ public class ProductOffer {
     @JsonProperty
     private String destinationUnLocCode;
 
+    // "yyyy-MM-dd" format
     @JsonProperty
     private String validFromDate;
 
+    // "yyyy-MM-dd" format
     @JsonProperty
     private String validToDate;
 
