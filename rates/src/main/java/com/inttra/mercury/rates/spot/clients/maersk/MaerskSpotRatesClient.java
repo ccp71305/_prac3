@@ -122,10 +122,10 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
                     params.add(CONTAINERS, String.valueOf(count).concat(X).concat(containerMapper.getContainerNameFromIsoType(type)))
             );
         }
-        if ( !StringUtils.isNotBlank(originUnloc)) {
+        if ( StringUtils.isNotBlank(originUnloc)) {
             params.add(ORIGIN_UN_LOC_CODE, originUnloc);
         }
-        if ( !StringUtils.isNotBlank(destinationUnloc)) {
+        if ( StringUtils.isNotBlank(destinationUnloc)) {
             params.add(DESTINATION_UN_LOC_CODE, destinationUnloc);
         }
         if (params.size() == 0) {
