@@ -5,6 +5,8 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.module.RatesModule;
 import com.inttra.mercury.rates.resources.ContractRateResource;
+import com.inttra.mercury.rates.spot.module.SpotRatesModule;
+import com.inttra.mercury.rates.spot.resource.SpotRatesResource;
 import io.dropwizard.setup.Environment;
 
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ public class RatesApplication {
 
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(ContractRateResource.class);
+        resourceList.add(SpotRatesResource.class);
 
         InttraServer<RatesConfig> server = InttraServer.<RatesConfig>builder()
                 .configurationClass(RatesConfig.class)
@@ -38,6 +41,7 @@ public class RatesApplication {
     private static List<BiFunction<? super RatesConfig, Environment, Module>> getModuleGenerators() {
         List<BiFunction<? super RatesConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
         moduleGenerators.add(RatesModule::new);
+        moduleGenerators.add(SpotRatesModule::new);
         return moduleGenerators;
     }
 

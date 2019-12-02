@@ -1,0 +1,115 @@
+package com.inttra.mercury.rates.spot.clients;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.client.ClientProperties;
+
+import javax.ws.rs.HttpMethod;
+import javax.ws.rs.ProcessingException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+
+@Slf4j
+public class ExternalClient {
+    private final Client client;
+
+    @Inject
+    public ExternalClient(Client client) {
+        this.client = client;
+    }
+
+    public void setConnectionTimeout(int connectionTimeout) {
+        this.client.property(ClientProperties.CONNECT_TIMEOUT, connectionTimeout);
+    }
+
+    public void setReadTimeout(int readTimeout) {
+        this.client.property(ClientProperties.READ_TIMEOUT, readTimeout);
+    }
+
+    public <T> ExternalRequest<T> createRequest(String method) {
+        if (HttpMethod.GET.equalsIgnoreCase(method)) {
+            return this::get;
+        } else if (HttpMethod.POST.equalsIgnoreCase(method)) {
+            return this::post;
+        } else {
+            throw new IllegalArgumentException(String.format("Invalid method type %s", method));
+        }
+    }
+
+
+    public <T, P> T get(final String url,
+                        final MultivaluedMap<String, P> params,
+                        final MultivaluedMap<String, Object> headers,
+                        int retries,
+                        final GenericType<T> response) {
+        return sendRequest(HttpMethod.GET, url, params, headers, retries, (request) -> request.get(response));
+    }
+
+    public <T, P> T post(final String url, final MultivaluedMap<String, P> params, final MultivaluedMap<String, Object> headers, int retries, final GenericType<T> response) {
+        return sendRequest(HttpMethod.POST, url, null, headers, retries, (request) -> request.post(Entity.entity(params, APPLICATION_JSON), response));
+    }
+
+    @Timed
+    private <T, P> T sendRequest(final String method,
+                                 final String url,
+                                 final MultivaluedMap<String, P> params,
+                                 final MultivaluedMap<String, Object> headers,
+                                 int retries,
+                                 final Function<Invocation.Builder, T> function) {
+        final WebTarget webTarget = createWebTargetWithParameters(url, params);
+        Exception lastException = null;
+        for (int i = 0; i < retries; i++) {
+            final Invocation.Builder request = createRequest(webTarget, headers);
+            try {
+                return function.apply(request);
+            } catch (WebApplicationException wae) {
+                log.warn("Retryable error making a {} request to service: {} with error: {}, response: {}, Attempt # {}", method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity(), i+1);
+                lastException = wae;
+            } catch (ProcessingException pe) {
+                log.warn("Retryable error making a {} request to service: {} with error: {}, Attempt # {}", method, webTarget.getUri().toString(), pe.getMessage(), i+1);
+                lastException = pe;
+            } catch (Exception e) {
+                throw new WebApplicationException(String.format("Critical error making a %s request to service: %s", method, webTarget.getUri().toString()), e);
+            }
+        }
+        throw new WebApplicationException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
+    }
+
+    private <P> WebTarget createWebTargetWithParameters(final String url, final MultivaluedMap<String, P> params) {
+        WebTarget target = client.target(url);
+        if (params != null) {
+            for (Map.Entry<String, List<P>> entry : params.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null && entry.getValue().size() > 0) {
+                    for (P value : entry.getValue()) {
+                        target = target.queryParam(entry.getKey(), value);
+                    }
+                }
+            }
+        }
+        return target;
+    }
+
+    private Invocation.Builder createRequest(final WebTarget webTarget, final MultivaluedMap<String, Object> headers) {
+        if (headers != null) {
+            return webTarget
+                    .request()
+                    .headers(headers)
+                    .accept(APPLICATION_JSON);
+        }
+        return webTarget
+                .request()
+                .accept(APPLICATION_JSON);
+    }
+
+}

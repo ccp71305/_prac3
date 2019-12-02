@@ -1,12 +1,12 @@
 package com.inttra.mercury.rates.config;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.ServiceDefinition;
 import lombok.Data;
 
-import java.util.List;
+import javax.validation.constraints.NotNull;
 
 @Data
 public class RatesConfig extends ApplicationConfiguration {
-    private List<ServiceDefinition> mercuryServices;
+    @NotNull
+    private SpotRateConfig spotRateConfig;
 }
