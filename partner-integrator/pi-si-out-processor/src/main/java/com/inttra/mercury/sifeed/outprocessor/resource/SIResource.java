@@ -31,7 +31,7 @@ public class SIResource {
 
     @Timed
     @GET
-    @Path("/sifeed")
+    @Path("/processsifeed")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public Response processFeedMessage(@QueryParam("keyId") String keyId, @QueryParam("sequence") String sequence) {
         try {
