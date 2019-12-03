@@ -54,7 +54,6 @@ public class SpotRatesService {
         return clientMap;
     }
 
-    //TODO: remove hard coding
     public List<SpotRates> getSpotRateOffersByScac(InttraPrincipal actor,
                                              String scacs,
                                              String originUnLoc,
@@ -92,19 +91,19 @@ public class SpotRatesService {
         if (Strings.isNullOrEmpty(containers)) {
             throw new WebApplicationException("At least one Container quantity 'x' ISO Type must be provided.", Response.Status.BAD_REQUEST);
         }
+        StringBuilder errorMessage = new StringBuilder();
         Set<Container> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
             String[] parts = containerQtyType.split("x");
-            if (parts.length != 2) {
-                log.error("Could not parse {} into container type and size. Skipping", containerQtyType);
-                continue;
-            }
-            if (!StringUtils.isNumeric(parts[0])) {
-                log.error("Could not parse {} as an integer. Skipping", parts[0]);
+            if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
+                errorMessage.append(String.format("Could not parse %s into quantity and container type.\n", containerQtyType));
                 continue;
             }
             containerSet.add(new Container(Integer.parseInt(parts[0]), parts[1]));
+        }
+        if (errorMessage.length() > 0) {
+            throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
         }
         return containerSet;
     }
