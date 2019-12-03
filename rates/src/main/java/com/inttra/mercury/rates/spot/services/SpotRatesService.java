@@ -1,37 +1,146 @@
 package com.inttra.mercury.rates.spot.services;
 
+import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
+import com.inttra.mercury.rates.networkservices.geography.model.Geography;
+import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.rates.spot.clients.SpotRatesClient;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
 public class SpotRatesService {
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final MaerskSpotRatesClient maerskSpotRatesClient;
+    private final NetworkParticipantClient networkParticipantClient;
+    private final GeographyClient geographyClient;
+    private final Map<String, SpotRatesClient> spotClients;
+
 
     @Inject
-    public SpotRatesService(MaerskSpotRatesClient maerskSpotRatesClient) {
+    public SpotRatesService(MaerskSpotRatesClient maerskSpotRatesClient,
+                            NetworkParticipantClient networkParticipantClient,
+                            GeographyClient geographyClient) {
         this.maerskSpotRatesClient = maerskSpotRatesClient;
+        this.networkParticipantClient = networkParticipantClient;
+        this.geographyClient = geographyClient;
+        this.spotClients = buildClientMap();
     }
 
-    //TODO: remove hard coding
-    public SpotRates getSpotRateOffersByScac(String carrierScac,
-                                             String departureDate,
-                                             List<Container> containers,
-                                             String originUnloc,
-                                             String destinationUnloc) {
-        switch(carrierScac.toUpperCase()) {
-            case "MAEU":
-            case "SAFM":
-                return this.maerskSpotRatesClient.getSpotRates(carrierScac, departureDate, containers, originUnloc, destinationUnloc);
-            default:
-                return null;
+    private Map<String, SpotRatesClient> buildClientMap() {
+        Map<String, SpotRatesClient> clientMap = new HashMap<>();
+        maerskSpotRatesClient.getScacs().iterator().forEachRemaining(scac -> clientMap.put(scac.toUpperCase(), maerskSpotRatesClient));
+        return clientMap;
+    }
+
+    public List<SpotRates> getSpotRateOffersByScac(InttraPrincipal actor,
+                                             String scacs,
+                                             String originUnLoc,
+                                             String destinationUnloc,
+                                             String departureDateValue,
+                                             String containers) {
+
+        Set<String> scacCodes = splitScacs(scacs);
+        Geography origin = validateLocation(originUnLoc, "Origin");
+        Geography destination = validateLocation(destinationUnloc, "Destination");
+        String departureDate = validateDate(departureDateValue);
+        Set<Container> containerSet = splitContainers(containers);
+        return scacCodes
+                .stream()
+                .map(scac -> {
+                    return collectRates(scac,
+                            departureDate,
+                            containerSet,
+                            origin.getUnLocode(),
+                            destination.getUnLocode());
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    private SpotRates collectRates(String scac, String departureDate, Set<Container> containers, String originUnloc, String destinationUnloc) {
+        SpotRatesClient spotRatesClient = spotClients.get(scac);
+        if (spotRatesClient == null) {
+            return null;
+        }
+        return spotRatesClient.getSpotRates(scac, departureDate, containers, originUnloc, destinationUnloc);
+    }
+
+    private Set<Container> splitContainers(String containers) {
+        if (Strings.isNullOrEmpty(containers)) {
+            throw new WebApplicationException("At least one Container quantity 'x' ISO Type must be provided.", Response.Status.BAD_REQUEST);
+        }
+        StringBuilder errorMessage = new StringBuilder();
+        Set<Container> containerSet = new HashSet<>();
+        List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
+        for (String containerQtyType : containerTypeQtyList) {
+            String[] parts = containerQtyType.trim().split("x");
+            if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
+                errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
+                continue;
+            }
+            containerSet.add(new Container(Integer.parseInt(parts[0]), parts[1].trim()));
+        }
+        if (errorMessage.length() > 0) {
+            throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
+        }
+        return containerSet;
+    }
+
+    private Set<String> splitScacs(String scacs) {
+        if (Strings.isNullOrEmpty(scacs)) {
+            return networkParticipantClient.getAllScacCodes();
+        }
+        Set<String> scacSet = new HashSet<>();
+        for (String scac : scacs.toUpperCase().split(",")) {
+            String trimmedScac = scac.trim();
+            if (networkParticipantClient.isScacCodeValid(trimmedScac)) {
+                scacSet.add(trimmedScac);
+            } else {
+                log.error("Could not find SCAC Code {}. Skipping", scac);
+            }
+        }
+        return scacSet;
+    }
+
+    private Geography validateLocation(String unloc, String location) {
+        Geography geography = geographyClient.gteLocationByUncode(unloc);
+        if (geography == null) {
+            throw new WebApplicationException(String.format("Invalid %s location code %s", location, unloc), Response.Status.BAD_REQUEST);
+        }
+        return geography;
+    }
+
+    private String validateDate(String dateValue) {
+        try {
+            LocalDate date = LocalDate.parse(dateValue, DATE_FORMATTER);
+            if (date.isBefore(LocalDate.now())) {
+                throw new WebApplicationException(String.format("Date %s cannot be a date in the past", dateValue), Response.Status.BAD_REQUEST);
+            }
+            return dateValue;
+        } catch (DateTimeParseException e) {
+            throw new WebApplicationException(String.format("Invalid date %s. Should be a valid date in yyyy-MM-dd format", dateValue), Response.Status.BAD_REQUEST);
         }
     }
-
 }
