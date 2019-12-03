@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.spot.services;
+package com.inttra.mercury.rates.spot.service;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;

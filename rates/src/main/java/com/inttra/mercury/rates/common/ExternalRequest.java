@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.spot.clients;
+package com.inttra.mercury.rates.common;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;

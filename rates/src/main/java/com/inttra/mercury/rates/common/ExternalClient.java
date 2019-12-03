@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.spot.clients;
+package com.inttra.mercury.rates.common;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;

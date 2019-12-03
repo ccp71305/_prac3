@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
-import com.inttra.mercury.rates.spot.services.SpotRatesService;
+import com.inttra.mercury.rates.spot.service.SpotRatesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;

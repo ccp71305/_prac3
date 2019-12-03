@@ -4,7 +4,7 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.module.RatesModule;
-import com.inttra.mercury.rates.resources.ContractRateResource;
+import com.inttra.mercury.rates.contract.resource.ContractRateResource;
 import com.inttra.mercury.rates.spot.module.SpotRatesModule;
 import com.inttra.mercury.rates.spot.resource.SpotRatesResource;
 import io.dropwizard.setup.Environment;

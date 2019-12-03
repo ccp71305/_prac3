@@ -181,7 +181,7 @@
                         <apiSource>
                             <springmvc>false</springmvc>
                             <locations>
-                                <location>com.inttra.mercury.rates.resources.ContractRateResource</location>
+                                <location>com.inttra.mercury.rates.contract.resource.ContractRateResource</location>
                                 <location>com.inttra.mercury.rates.spot.resource.SpotRatesResource</location>
                             </locations>
                             <basePath>/rates</basePath>
