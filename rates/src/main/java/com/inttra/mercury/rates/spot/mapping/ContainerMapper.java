@@ -31,18 +31,18 @@ public class ContainerMapper {
         if (maerskContainer != null && StringUtils.isNotBlank(maerskContainer.getName())) {
             return maerskContainer.getName();
         }
-        log.warn("Could not find ISO Code {} in MAERSK Container list. Searching by INTTRA Container Type", isoCode);
+        log.warn("Could not find ISO Code '{}' in MAERSK Container list. Searching by INTTRA Container Type", isoCode);
 
         ContainerType inttraContainerType = getInttraContainerTypeFromIsoCode(isoCode);
         if (inttraContainerType == null || StringUtils.isBlank(inttraContainerType.getGroupCode())) {
-            throw new IllegalArgumentException("INTTRA Container Type with ISO code : " + isoCode + " is missing a group code");
+            throw new IllegalArgumentException("INTTRA Container Type with ISO code '" + isoCode + "' is missing a group code");
         }
 
         maerskContainer = getMaerskContainerFromInttraContainerType(inttraContainerType);
         if (maerskContainer != null && StringUtils.isNotBlank(maerskContainer.getName())) {
             return maerskContainer.getName();
         }
-        throw new IllegalArgumentException("Could not resolve ISO code : " + isoCode + " to a MAERSK Container");
+        throw new IllegalArgumentException("Could not resolve ISO code '" + isoCode + "' to a MAERSK Container");
     }
 
     public Container getMaerskContainerFromIsoCode(String isoCode) {

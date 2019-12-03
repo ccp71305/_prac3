@@ -17,6 +17,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -81,9 +82,8 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
             Offers response = externalRequest.apply(serviceUri, params, headers, spotRatesDefinition.getRetries(), new GenericType<Offers>() {});
             return maerskRateMapper.map(response);
 
-        } catch (WebApplicationException ex) {
-            log.error(ex.getMessage(), ex);
-            return null;
+        } catch (IllegalArgumentException | WebApplicationException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 

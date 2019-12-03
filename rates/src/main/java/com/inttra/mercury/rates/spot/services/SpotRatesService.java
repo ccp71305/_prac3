@@ -95,12 +95,12 @@ public class SpotRatesService {
         Set<Container> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
-            String[] parts = containerQtyType.split("x");
+            String[] parts = containerQtyType.trim().split("x");
             if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
-                errorMessage.append(String.format("Could not parse %s into quantity and container type.\n", containerQtyType));
+                errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
                 continue;
             }
-            containerSet.add(new Container(Integer.parseInt(parts[0]), parts[1]));
+            containerSet.add(new Container(Integer.parseInt(parts[0]), parts[1].trim()));
         }
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
@@ -114,8 +114,9 @@ public class SpotRatesService {
         }
         Set<String> scacSet = new HashSet<>();
         for (String scac : scacs.toUpperCase().split(",")) {
-            if (networkParticipantClient.isScacCodeValid(scac)) {
-                scacSet.add(scac);
+            String trimmedScac = scac.trim();
+            if (networkParticipantClient.isScacCodeValid(trimmedScac)) {
+                scacSet.add(trimmedScac);
             } else {
                 log.error("Could not find SCAC Code {}. Skipping", scac);
             }
