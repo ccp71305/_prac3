@@ -50,8 +50,12 @@ public class ContainerMapper {
                 .stream()
                 .filter(container -> {
                     String maerskIsoCode = container.getIso();
-                    return StringUtils.isNotBlank(maerskIsoCode) &&
-                            maerskIsoCode.equalsIgnoreCase(isoCode);
+                    String maerskName = container.getName();
+                    return (StringUtils.isNotBlank(maerskIsoCode) &&
+                            maerskIsoCode.equalsIgnoreCase(isoCode)) ||
+                            (StringUtils.isNotBlank(maerskName) &&
+                                    maerskName.equalsIgnoreCase(isoCode))
+                            ;
                 })
                 .findFirst()
                 .orElse(null);

@@ -19,6 +19,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -58,9 +59,14 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
     }
 
     @Override
+    public Set<String> getScacs() {
+        return spotRatesDefinition.getScacs();
+    }
+
+    @Override
     public SpotRates getSpotRates(String carrierScac,
                                   String departureDate,
-                                  List<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
+                                  Set<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
                                   String originUnloc,
                                   String destinationUnloc) {
 
@@ -106,7 +112,7 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         return true;
     }
 
-    private MultivaluedMap<String, String> buildQueryParams(List<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
+    private MultivaluedMap<String, String> buildQueryParams(Set<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
                                                             String originUnloc,
                                                             String destinationUnloc) {
         MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
