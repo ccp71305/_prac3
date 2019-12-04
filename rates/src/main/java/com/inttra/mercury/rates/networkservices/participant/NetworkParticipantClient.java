@@ -1,6 +1,5 @@
 package com.inttra.mercury.rates.networkservices.participant;
 
-import com.google.common.base.Strings;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -10,6 +9,7 @@ import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
+import io.searchbox.strings.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -52,19 +52,22 @@ public class NetworkParticipantClient {
         Set<NetworkParticipant> participants = new HashSet<>();
         participants.addAll(networkParticipantCache.getValue(NetworkParticipantQuery.carrierVO()));
         participants.addAll(networkParticipantCache.getValue(NetworkParticipantQuery.carrierNVO()));
-        return participants.stream().map(NetworkParticipant::getScacCode).filter(Objects::nonNull).collect(Collectors.toSet());
+        return participants.stream()
+                .map(NetworkParticipant::getScacCode)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     /**
      * Get Network Participant By SCAC Code
-     * @param scacCode Carrier SCAC Code
-     * @return boolean True - SCAC Code is value. False - SCAC Code is invalid
+     * @param scacCode Case insensitive Carrier SCAC Code
+     * @return NetworkParticipant if found, null if not found
      */
     public NetworkParticipant getByScacCode(String scacCode) {
-        if (Strings.isNullOrEmpty(scacCode)) {
+        if (StringUtils.isBlank(scacCode)) {
             return null;
         }
-        List<NetworkParticipant> participants = networkParticipantCache.getValue(NetworkParticipantQuery.scacCode(scacCode));
+        List<NetworkParticipant> participants = networkParticipantCache.getValue(NetworkParticipantQuery.scacCode(scacCode.toUpperCase()));
         return (participants == null || participants.isEmpty() || participants.get(0) == null) ? null : participants.get(0);
     }
 
