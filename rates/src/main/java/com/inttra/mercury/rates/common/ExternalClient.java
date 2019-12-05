@@ -1,6 +1,9 @@
 package com.inttra.mercury.rates.common;
 
+
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Charsets;
+import com.google.common.io.CharStreams;
 import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.ClientProperties;
@@ -9,17 +12,22 @@ import javax.ws.rs.HttpMethod;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+/**
+ * Sends request to an external (non-INTTRA) API Can use either a GET or POST request
+ */
 @Slf4j
 public class ExternalClient {
     private final Client client;
@@ -47,17 +55,43 @@ public class ExternalClient {
         }
     }
 
-
+    /**
+     * Makes a GET request to an external (non-INTTRA) api
+     * @param url Endpoint of resource
+     * @param params Request parameters to be included in the request
+     * @param headers HTTP Header values to be included in the request
+     * @param retries Number of retires
+     * @param response Response type
+     * @param <T> Defines type of response to be returned from the request
+     * @param <P> Defined type of parameters to be included in the request
+     * @return Response from GET Request, of type <T>
+     */
     public <T, P> T get(final String url,
                         final MultivaluedMap<String, P> params,
                         final MultivaluedMap<String, Object> headers,
-                        int retries,
+                        final int retries,
                         final GenericType<T> response) {
         return sendRequest(HttpMethod.GET, url, params, headers, retries, (request) -> request.get(response));
     }
 
-    public <T, P> T post(final String url, final MultivaluedMap<String, P> params, final MultivaluedMap<String, Object> headers, int retries, final GenericType<T> response) {
-        return sendRequest(HttpMethod.POST, url, null, headers, retries, (request) -> request.post(Entity.entity(params, APPLICATION_JSON), response));
+    /**
+     * Makes a POST request to an external (non-INTTRA) api
+     * A BODY is not included in this request
+     * @param url Endpoint of resource
+     * @param params Request parameters to be included in the request
+     * @param headers HTTP Header values to be included in the request
+     * @param retries Number of retires
+     * @param response Response type
+     * @param <T> Defines type of response to be returned from the request
+     * @param <P> Defined type of parameters to be included in the request
+     * @return Response from GET Request, of type <T>
+     */
+    public <T, P> T post(final String url,
+                         final MultivaluedMap<String, P> params,
+                         final MultivaluedMap<String, Object> headers,
+                         final int retries,
+                         final GenericType<T> response) {
+        return sendRequest(HttpMethod.POST, url, params, headers, retries, (request) -> request.post(null, response));
     }
 
     @Timed
@@ -74,7 +108,7 @@ public class ExternalClient {
             try {
                 return function.apply(request);
             } catch (WebApplicationException wae) {
-                log.warn("Retryable error making a {} request to service: {} with error: {}, response: {}, Attempt # {}", method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity(), i+1);
+                log.warn("Retryable error making a {} request to service: {} with error: {}, response: {}, Attempt # {}", method, webTarget.getUri().toString(), wae.getMessage(), convertFailedResponseToString(wae.getResponse().getEntity()), i+1);
                 lastException = wae;
             } catch (ProcessingException pe) {
                 log.warn("Retryable error making a {} request to service: {} with error: {}, Attempt # {}", method, webTarget.getUri().toString(), pe.getMessage(), i+1);
@@ -110,6 +144,17 @@ public class ExternalClient {
         return webTarget
                 .request()
                 .accept(APPLICATION_JSON);
+    }
+
+    private String convertFailedResponseToString(Object obj) {
+        if (obj instanceof InputStream) {
+            try {
+                return CharStreams.toString(new InputStreamReader((InputStream) obj, Charsets.UTF_8));
+            } catch (IOException e) {
+                // do nothing
+            }
+        }
+        return obj.toString();
     }
 
 }
