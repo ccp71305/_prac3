@@ -25,7 +25,9 @@ import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
-
+/**
+ * Sends request to an external (non-INTTRA) API Can use either a GET or POST request
+ */
 @Slf4j
 public class ExternalClient {
     private final Client client;
@@ -53,19 +55,41 @@ public class ExternalClient {
         }
     }
 
-
+    /**
+     * Makes a GET request to an external (non-INTTRA) api
+     * @param url Endpoint of resource
+     * @param params Request parameters to be included in the request
+     * @param headers HTTP Header values to be included in the request
+     * @param retries Number of retires
+     * @param response Response type
+     * @param <T> Defines type of response to be returned from the request
+     * @param <P> Defined type of parameters to be included in the request
+     * @return Response from GET Request, of type <T>
+     */
     public <T, P> T get(final String url,
                         final MultivaluedMap<String, P> params,
                         final MultivaluedMap<String, Object> headers,
-                        int retries,
+                        final int retries,
                         final GenericType<T> response) {
         return sendRequest(HttpMethod.GET, url, params, headers, retries, (request) -> request.get(response));
     }
 
+    /**
+     * Makes a POST request to an external (non-INTTRA) api
+     * A BODY is not included in this request
+     * @param url Endpoint of resource
+     * @param params Request parameters to be included in the request
+     * @param headers HTTP Header values to be included in the request
+     * @param retries Number of retires
+     * @param response Response type
+     * @param <T> Defines type of response to be returned from the request
+     * @param <P> Defined type of parameters to be included in the request
+     * @return Response from GET Request, of type <T>
+     */
     public <T, P> T post(final String url,
                          final MultivaluedMap<String, P> params,
                          final MultivaluedMap<String, Object> headers,
-                         int retries,
+                         final int retries,
                          final GenericType<T> response) {
         return sendRequest(HttpMethod.POST, url, params, headers, retries, (request) -> request.post(null, response));
     }
