@@ -29,6 +29,8 @@ public class SpecialServices {
 
     private Boolean equipmentSubstituted;
 
+    private boolean isSmartContainer;
+
     @JsonIgnore
     public StowageType getStowageType() {
         return Arrays.stream(StowageType.values())
