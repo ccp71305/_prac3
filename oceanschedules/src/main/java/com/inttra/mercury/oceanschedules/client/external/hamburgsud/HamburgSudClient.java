@@ -235,7 +235,7 @@ public class HamburgSudClient extends ExternalClient<String> {
     private void setInttraLegTransportDetails(HsLeg hsLeg, InttraLeg inttraLeg) {
         inttraLeg.setTransportType(hsLeg.getTransportMode());
         HsVessel vessel = hsLeg.getVessel();
-        if (vessel != null) {
+        if (vessel != null && !Strings.isNullOrEmpty(vessel.getName())) {
             inttraLeg.setTransportName(vessel.getName());
             inttraLeg.setTransportID(vessel.getImo());
             inttraLeg.setConveyanceNumber(vessel.getVoyage());
