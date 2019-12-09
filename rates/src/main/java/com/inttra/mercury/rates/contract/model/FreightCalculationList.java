@@ -5,23 +5,10 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData;
 import lombok.Data;
 
-import java.time.LocalDate;
-
 @Data
 @JsonPropertyOrder({
-		"Reference_ID",
-		"CreateDate",
-		"UserOrganizationNum",
-		"UserOrganizationName",
-		"UserId",
-		"QuoteNum",
-		"QuoteState",
-		"CustomerName",
-		"Fax",
-		"Phone",
-		"E-mail",
-		"ContactName",
-		"ExpirationDate",
+		"Reference_ID", "CreateDate", "UserOrganizationNum", "UserOrganizationName", "UserId", "QuoteNum",
+		"QuoteState", "CustomerName", "Fax", "Phone", "E-mail", "ContactName", "ExpirationDate",
 		"FreightCalculations"
 	})
 public class FreightCalculationList {

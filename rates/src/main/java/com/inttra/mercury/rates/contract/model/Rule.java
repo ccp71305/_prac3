@@ -6,30 +6,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData;
 import lombok.Data;
 
-import java.time.LocalDate;
-
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonPropertyOrder({
-        "OrganizationNum",
-        "OrganizationName",
-        "TariffID",
-        "RuleNum",
-        "SubRule",
-        "RuleTitle",
-        "SpecialChargeID",
-        "ConditionNum",
-        "CycleNum",
-        "EffectiveDate",
-        "TariffCurrencyCode",
-        "ChargeAmountInTariffCurrency",
-        "AdjustedChargeAmountInTariffCurrency",
-        "AlternateCurrencyCode",
-        "ChargeAmountInAlternateCurrency",
-        "AdjustedChargeAmountInAlternateCurrency",
-        "AddedToTotal",
-        "ChargePaymentTerm",
-        "UserDefinedCharge",
+        "OrganizationNum", "OrganizationName", "TariffID", "RuleNum", "SubRule", "RuleTitle", "SpecialChargeID",
+        "ConditionNum", "CycleNum", "EffectiveDate", "TariffCurrencyCode", "ChargeAmountInTariffCurrency",
+        "AdjustedChargeAmountInTariffCurrency", "AlternateCurrencyCode", "ChargeAmountInAlternateCurrency",
+        "AdjustedChargeAmountInAlternateCurrency", "AddedToTotal", "ChargePaymentTerm", "UserDefinedCharge",
         "ModifiedCharge"
 })
 public class Rule {

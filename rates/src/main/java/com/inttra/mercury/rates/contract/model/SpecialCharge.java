@@ -9,23 +9,10 @@ import lombok.Data;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonPropertyOrder({
-        "OrganizationNum",
-        "OrganizationName",
-        "TariffID",
-        "SpecialChargeTitle",
-        "SpecialChargeNum",
-        "ConditionNum",
-        "CycleNum",
-        "EffectiveDate",
-        "TariffCurrencyCode",
-        "ChargeAmountInTariffCurrency",
-        "AdjustedChargeAmountInTariffCurrency",
-        "AlternateCurrencyCode",
-        "ChargeAmountInAlternateCurrency",
-        "AdjustedChargeAmountInAlternateCurrency",
-        "AddedToTotal",
-        "ChargePaymentTerm",
-        "UserDefinedCharge",
+        "OrganizationNum", "OrganizationName", "TariffID", "SpecialChargeTitle", "SpecialChargeNum",
+        "ConditionNum", "CycleNum", "EffectiveDate", "TariffCurrencyCode", "ChargeAmountInTariffCurrency",
+        "AdjustedChargeAmountInTariffCurrency", "AlternateCurrencyCode", "ChargeAmountInAlternateCurrency",
+        "AdjustedChargeAmountInAlternateCurrency", "AddedToTotal", "ChargePaymentTerm", "UserDefinedCharge",
         "ModifiedCharge"
 })
 public class SpecialCharge {
