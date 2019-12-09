@@ -197,7 +197,6 @@ public class ContractRateService {
                     .build();
 
             String requestAsXml = XML_MAPPER.writeValueAsString(batchRequestFreightCalculation);
-            log.debug("requestAsXml = {}", requestAsXml);
             final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
             params.add(XML_PARAMETER, requestAsXml);
             return params;

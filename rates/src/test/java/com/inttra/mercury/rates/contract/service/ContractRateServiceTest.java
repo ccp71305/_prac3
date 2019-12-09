@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 
 public class ContractRateServiceTest {
     private final String xmlResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
@@ -268,9 +269,8 @@ public class ContractRateServiceTest {
             assertNotNull(batchFreightCalculationList);
             assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
             assertEquals(3, batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().size());
-
         } catch (IOException e) {
-            e.printStackTrace();
+            fail("Could not convert payload");
         }
     }
 }
