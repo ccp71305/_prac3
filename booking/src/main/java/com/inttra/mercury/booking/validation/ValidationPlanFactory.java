@@ -25,6 +25,7 @@ import javax.inject.Singleton;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -138,6 +139,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkParties);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(carrierValidations::matchCarrierOnRecord);
+		rules.add(carrierValidations::smartContainerAllowed);
 		rules.add(bookerValidations::rejectIfNonInttra);
         return new ValidationPlan(rules);
     }
@@ -162,6 +164,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkForCharges);
 		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 		rules.add(partyValidations::checkForHaulageParties);
+		rules.add(carrierValidations::smartContainerAllowed);
 
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
@@ -265,11 +268,9 @@ public class ValidationPlanFactory {
 	String getOptionalValidationRuleMethodName(String ruleName) {
 		return Arrays.stream(optionalValidations.getClass().getMethods())
 				.filter(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class))
-						.filter(y -> y.ruleName().equals(ruleName))
-						.findFirst()
-						.isPresent())
+						.anyMatch(y -> y.ruleName().equals(ruleName)))
 				.findFirst()
-				.map(x -> x.getName())
+				.map(Method::getName)
 				.orElseThrow(() -> new IllegalArgumentException(String.format("Unable to resolve optional rule %s: %s", ruleName)));
 	}
 
