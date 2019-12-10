@@ -2,6 +2,8 @@ package com.inttra.mercury.rates.contract.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
+import com.inttra.mercury.rates.contract.service.ContractRateService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -18,8 +20,6 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.Arrays;
-import java.util.List;
 
 @Slf4j
 @Path("/contract")
@@ -27,8 +27,10 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Contract Rates Search API")
 public class ContractRateResource {
+    private final ContractRateService contractRateService;
     @Inject
-    public ContractRateResource() {
+    public ContractRateResource(ContractRateService contractRateService) {
+        this.contractRateService = contractRateService;
     }
 
     @GET
@@ -37,15 +39,15 @@ public class ContractRateResource {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
-    public List<String> search(@Context SecurityContext sc,
-                               @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
-                               @ApiParam(name = "containerSize", value = "Container size (40, 20, etc.)", required = true) @QueryParam("containerSize") String containerSize,
-                               @ApiParam(name = "containerType", value = "Container type", required = true) @QueryParam("containerType") String containerType,
-                               @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
-                               @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
+    public BatchFreightCalculationList search(@Context SecurityContext sc,
+                                              @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
+                                              @ApiParam(name = "containerSize", value = "Container size (40, 20, etc.)", required = true) @QueryParam("containerSize") String containerSize,
+                                              @ApiParam(name = "containerType", value = "Container type", required = true) @QueryParam("containerType") String containerType,
+                                              @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
+                                              @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
         InttraPrincipal principal = (InttraPrincipal)sc.getUserPrincipal();
         Integer inttraCompanyId = principal.getCompanyId();
-        return Arrays.asList("This is a test");
+        return contractRateService.getRates(inttraCompanyId, commodity, containerSize, containerType, originUnLoc, destinationUnloc);
     }
 
 }
