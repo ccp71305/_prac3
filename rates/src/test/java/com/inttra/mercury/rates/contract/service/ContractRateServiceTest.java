@@ -15,15 +15,14 @@ import java.time.format.DateTimeFormatter;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
 public class ContractRateServiceTest {
     private final String xmlResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
             "<BatchFreightCalculationList>" +
             "  <FreightCalculationList>" +
-            "    <Reference_ID>" +
-            "      <![CDATA[1575480244]]>" +
-            "    </Reference_ID>" +
+            "    <Reference_ID><![CDATA[1575480244]]></Reference_ID>" +
             "    <CreateDate>20191204</CreateDate>" +
             "    <UserOrganizationNum>666666</UserOrganizationNum>" +
             "    <UserOrganizationName>" +
@@ -267,8 +266,24 @@ public class ContractRateServiceTest {
         try {
             BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
             assertNotNull(batchFreightCalculationList);
+            // Integer Conversion
             assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
+
+            // Array Conversion
             assertEquals(3, batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().size());
+
+            //Float Conversion
+            assertEquals(Float.valueOf(106.70f), batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().get(0).getChargeAmountInTariffCurrency());
+
+            //String with CData conversion
+            assertEquals("1575480244", batchFreightCalculationList.getFreightCalculationList().getReferenceId());
+
+            //String without CData conversion
+            assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
+
+            //Null data
+            assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+
         } catch (IOException e) {
             fail("Could not convert payload");
         }
