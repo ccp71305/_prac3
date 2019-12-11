@@ -96,7 +96,7 @@ public class ContractRateService {
     }
 
     private Geography getLocation(String unloc, String locationType) {
-        Geography geography = geographyClient.gteLocationByUncode(unloc);
+        Geography geography = geographyClient.getLocationByUncode(unloc);
         if (geography == null) {
             throw new WebApplicationException(String.format("%s has an invalid un location code %s", locationType, unloc), Response.Status.BAD_REQUEST);
         }

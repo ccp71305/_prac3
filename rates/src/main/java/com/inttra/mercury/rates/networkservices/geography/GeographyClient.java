@@ -45,7 +45,7 @@ public class GeographyClient {
      * @param unLocationCode UNLOC code of location
      * @return Geography object
      */
-    public Geography gteLocationByUncode(String unLocationCode) {
+    public Geography getLocationByUncode(String unLocationCode) {
         return cachedGeographyByUncode.getValue(unLocationCode);
     }
 
