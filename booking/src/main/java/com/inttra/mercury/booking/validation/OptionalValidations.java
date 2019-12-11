@@ -60,7 +60,7 @@ import java.util.stream.Stream;
  */
 @SuppressWarnings("unchecked")
 public class OptionalValidations {
-	
+
 	static final String ERROR_201202 = "201202";
 	
 	static final String ERROR_201229 = "201229";
@@ -100,7 +100,8 @@ public class OptionalValidations {
 	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
 
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
-	
+	public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
+
 	private ReferenceDataService referenceDataService;
 	
 	private Clock clock;
@@ -121,6 +122,12 @@ public class OptionalValidations {
 	public List<ValidationError<BookingRequestContract>> spotRateBookingAllowed(RuleParameters params, Contract contract, ValidationContext context) {
 		return Collections.emptyList();
 		// No validation required here. its a booking specific carrier setting.
+	}
+
+	@ValidationRuleInfo(ruleName = SMART_CONTAINER_ALLOWED)
+	public List<ValidationError<BookingRequestContract>> smartContainerAllowed(RuleParameters params, Contract contract, ValidationContext context) {
+		return Collections.emptyList();
+		// No validation required here. its a booker specific carrier setting.
 	}
 
 
