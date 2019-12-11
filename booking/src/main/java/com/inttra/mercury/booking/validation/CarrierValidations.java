@@ -107,8 +107,7 @@ public class CarrierValidations {
         if (isSmartContainer) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(contract.getCarrierId());
             Optional<OptionalValidation> smartContainerRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMART_CONTAINER_ALLOWED)).findFirst();
-            if (smartContainerRule.isPresent()
-                    && !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator())) {
+            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator())) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_300001).build());
             }
         }
