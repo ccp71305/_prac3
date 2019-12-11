@@ -125,7 +125,7 @@ public class SpotRatesService {
     }
 
     private Geography validateLocation(String unloc, String location) {
-        Geography geography = geographyClient.gteLocationByUncode(unloc);
+        Geography geography = geographyClient.getLocationByUncode(unloc);
         if (geography == null) {
             throw new WebApplicationException(String.format("Invalid %s location code %s", location, unloc), Response.Status.BAD_REQUEST);
         }
