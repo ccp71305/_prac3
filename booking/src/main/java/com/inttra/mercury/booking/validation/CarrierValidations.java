@@ -103,6 +103,7 @@ public class CarrierValidations {
     public List<ValidationError> smartContainerAllowed(Contract contract, ValidationContext context) {
         boolean isSmartContainer = contract.calcEquipment().stream()
                 .map(Equipment::getSpecialServices)
+                .filter(Objects::nonNull)
                 .anyMatch(SpecialServices::isSmartContainer);
         if (isSmartContainer) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(contract.getCarrierId());
