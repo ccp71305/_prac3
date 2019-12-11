@@ -6,12 +6,31 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import com.inttra.mercury.rates.common.ExternalClient;
 import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
+import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
+import com.inttra.mercury.rates.networkservices.geography.model.Geography;
+import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionParameter;
+import com.inttra.mercury.subscription.model.ActionParameterType;
+import com.inttra.mercury.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.RatesParameters;
+import com.inttra.mercury.subscription.model.Subscription;
+import mockit.Expectations;
+import mockit.Mocked;
 import org.junit.Test;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -287,5 +306,110 @@ public class ContractRateServiceTest {
         } catch (IOException e) {
             fail("Could not convert payload");
         }
+    }
+
+    @Test
+    public void testMultipleCalls(@Mocked GeographyClient geographyClient,
+                                  @Mocked NetworkParticipantClient networkParticipantClient,
+                                  @Mocked SubscriptionClient subscriptionClient,
+                                  @Mocked ExternalClient externalClient) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+
+        new Expectations() {{
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient);
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+
+        // two results, same response
+        assertEquals(2, result.size());
+
+        // Validate response
+        BatchFreightCalculationList batchFreightCalculationList = result.get(0);
+        // Integer Conversion
+        assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
+
+        // Array Conversion
+        assertEquals(3, batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().size());
+
+        //Float Conversion
+        assertEquals(Float.valueOf(106.70f), batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().get(0).getChargeAmountInTariffCurrency());
+
+        //String with CData conversion
+        assertEquals("1575480244", batchFreightCalculationList.getFreightCalculationList().getReferenceId());
+
+        //String without CData conversion
+        assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
+
+        //Null data
+        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testMultipleCallsOneFail(@Mocked GeographyClient geographyClient,
+                                         @Mocked NetworkParticipantClient networkParticipantClient,
+                                         @Mocked SubscriptionClient subscriptionClient,
+                                         @Mocked ExternalClient externalClient) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+
+        new Expectations() {{
+            geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
+            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new WebApplicationException("Mock error", 500);
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient);
+        contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+        fail("should have thrown an exception");
+    }
+
+    private Geography createGeography() {
+        Geography geography = new Geography();
+        geography.setUnLocode("ABCD");
+        geography.setLocationName("ABCD");
+        geography.setCountryName("ABCD");
+        geography.setSubdivisionName("ABCD");
+        return geography;
+    }
+
+    private NetworkParticipant createNetworkParticipant() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setInttraCompanyId(1000);
+        networkParticipant.setId(1000);
+        return networkParticipant;
+    }
+
+    private Subscription createSubscription() {
+        Subscription subscription = new Subscription();
+        Action action = new Action();
+        action.setRefId("some.url.test");
+
+        ActionParameter user = new ActionParameter();
+        user.setActionParameterType(ActionParameterType.PARAMETER);
+        user.setName(RatesParameters.tmUser.name());
+        user.setValue("value");
+
+        ActionParameter pwd = new ActionParameter();
+        pwd.setActionParameterType(ActionParameterType.PARAMETER);
+        pwd.setName(RatesParameters.tmPassword.name());
+        pwd.setValue("value");
+
+        action.setActionParameters(Arrays.asList(user,pwd));
+        action.setSecure(true);
+        action.setActionType(ActionType.WEBHOOK);
+
+        subscription.setActions(Arrays.asList(action));
+        return subscription;
     }
 }
