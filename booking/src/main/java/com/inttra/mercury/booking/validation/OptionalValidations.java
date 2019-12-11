@@ -100,7 +100,7 @@ public class OptionalValidations {
 	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
 
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
-	private static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
+	public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
 
 	private ReferenceDataService referenceDataService;
 	

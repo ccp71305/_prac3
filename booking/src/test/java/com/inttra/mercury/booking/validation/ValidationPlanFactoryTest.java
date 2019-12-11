@@ -143,6 +143,7 @@ public class ValidationPlanFactoryTest {
         Assert.assertTrue(ruleNames.contains("specificChargeTypesRequired"));
 		Assert.assertTrue(ruleNames.contains("dangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking"));
 		Assert.assertTrue(ruleNames.contains(OptionalValidations.SPOT_RATE_BOOKING_ALLOWED));
+		Assert.assertTrue(ruleNames.contains(OptionalValidations.SMART_CONTAINER_ALLOWED));
     }
     
     @Test
