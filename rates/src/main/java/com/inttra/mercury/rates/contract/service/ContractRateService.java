@@ -218,12 +218,12 @@ public class ContractRateService {
         Set<TMContainerDetail> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
-            String[] parts = containerQtyType.trim().split("x");
+            String[] parts = containerQtyType.split("x");
             if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
                 continue;
             }
-            TMContainer tmContainer = getTMContainer(parts[1].trim());
+            TMContainer tmContainer = getTMContainer(parts[1]);
             if (tmContainer == null) {
                 errorMessage.append(String.format("Could not resolve '%s' into a container type.\n", parts[1]));
                 continue;
