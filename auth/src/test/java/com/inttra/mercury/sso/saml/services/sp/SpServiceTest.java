@@ -99,6 +99,7 @@ public class SpServiceTest {
         User ofacFaileduser = User.builder().emailAddress("ofacFailedUser@test.com").userOfacStatus("USER_REJECTED").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
         when(userService.getUserByLogin("test@test.com")).thenReturn(user);
         when(userService.getUserByLogin("ofacFailedUser@test.com")).thenReturn(ofacFaileduser);
+        when(userService.getScope(Mockito.any())).thenReturn("SCOPES");
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
