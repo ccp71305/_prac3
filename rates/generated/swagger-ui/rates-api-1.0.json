@@ -27,15 +27,9 @@
           "required" : false,
           "type" : "string"
         }, {
-          "name" : "containerSize",
+          "name" : "containers",
           "in" : "query",
-          "description" : "Container size (40, 20, etc.)",
-          "required" : true,
-          "type" : "string"
-        }, {
-          "name" : "containerType",
-          "in" : "query",
-          "description" : "Container type",
+          "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
           "required" : true,
           "type" : "string"
         }, {
@@ -105,7 +99,7 @@
         }, {
           "name" : "containers",
           "in" : "query",
-          "description" : "ISO container type 'x' Quantity. Multiple containers (type 'x' qty) can be sent, seprated by a comma",
+          "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
           "required" : true,
           "type" : "string"
         }, {

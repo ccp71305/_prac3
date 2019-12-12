@@ -8,12 +8,15 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.common.ExternalClient;
 import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.model.BatchRequestFreightCalculation;
 import com.inttra.mercury.rates.contract.model.RequestFreightCalculation;
+import com.inttra.mercury.rates.contract.model.TMContainer;
+import com.inttra.mercury.rates.contract.model.TMContainerDetail;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
@@ -24,6 +27,7 @@ import com.inttra.mercury.subscription.model.ActionParameterType;
 import com.inttra.mercury.subscription.model.RatesParameters;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
@@ -36,8 +40,10 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -73,26 +79,26 @@ public class ContractRateService {
         XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
-    public BatchFreightCalculationList getRates(Integer inttraCompanyId,
-                                                String commodity,
-                                                String containerSize,
-                                                String containerType,
-                                                String originUnLoc,
-                                                String destinationUnloc) {
-        Geography origin = getLocation(originUnLoc, "Origin");
-        Geography destination = getLocation(destinationUnloc, "Destination");
-        Subscription subscription = getSubscription(inttraCompanyId);
+    public List<BatchFreightCalculationList> getRates(Integer inttraCompanyId,
+                                                      String commodity,
+                                                      String containers,
+                                                      String originUnLoc,
+                                                      String destinationUnloc) {
         if (Strings.isNullOrEmpty(commodity)) {
             throw new WebApplicationException("Commodity is required", Response.Status.BAD_REQUEST);
         }
-        if (Strings.isNullOrEmpty(containerSize)) {
-            throw new WebApplicationException("Container Size is required", Response.Status.BAD_REQUEST);
-        }
-        if (Strings.isNullOrEmpty(containerType)) {
-            throw new WebApplicationException("Container Type is required", Response.Status.BAD_REQUEST);
-        }
+        Set<TMContainerDetail> containerSet = splitContainers(containers);
+        Geography origin = getLocation(originUnLoc, "Origin");
+        Geography destination = getLocation(destinationUnloc, "Destination");
+        Subscription subscription = getSubscription(inttraCompanyId);
 
-        return submitRequest(subscription, commodity, containerSize, containerType, origin, destination);
+        return containerSet
+                .parallelStream()
+                .map(tmContainerDetail -> {
+                    return submitRequest(subscription, commodity, tmContainerDetail, origin, destination);
+                })
+                .collect(Collectors.toList());
+
     }
 
     private Geography getLocation(String unloc, String locationType) {
@@ -139,15 +145,14 @@ public class ContractRateService {
     }
 
     private BatchFreightCalculationList submitRequest(Subscription subscription,
-                                 String commodity,
-                                 String containerSize,
-                                 String containerType,
-                                 Geography origin,
-                                 Geography destination) {
+                                                      String commodity,
+                                                      TMContainerDetail tmContainerDetail,
+                                                      Geography origin,
+                                                      Geography destination) {
         String url = null;
         try {
             url = subscription.getWebHookActions().get(0).getRefId();
-            final MultivaluedMap<String, String> params = buildRequestParameter(subscription, commodity, containerSize, containerType, origin, destination);
+            final MultivaluedMap<String, String> params = buildRequestParameter(subscription, commodity, tmContainerDetail, origin, destination);
             final String xmlResponse = externalClient.post(url, params, null, 1, RESPONSE_TYPE);
             if (xmlResponse.contains(PARSING_ERROR) || xmlResponse.contains(PROCESS_ERROR)) {
                 throw new ProcessingException(xmlResponse);
@@ -164,8 +169,7 @@ public class ContractRateService {
 
     private MultivaluedMap<String, String> buildRequestParameter(Subscription subscription,
                                                                  String commodity,
-                                                                 String containerSize,
-                                                                 String containerType,
+                                                                 TMContainerDetail tmContainerDetail,
                                                                  Geography origin,
                                                                  Geography destination) {
         try {
@@ -181,9 +185,9 @@ public class ContractRateService {
                     .accessDate(Integer.valueOf(now.format(ACCESS_DATE_FORMAT)))
                     .reference_ID(String.valueOf(now.toEpochSecond()))
                     .commodityKeyword1(commodity)
-                    .containerSize(containerSize)
-                    .containerType(containerType)
-                    .numberOfContainers(1)
+                    .containerSize(tmContainerDetail.getContainerSize())
+                    .containerType(tmContainerDetail.getContainerType())
+                    .numberOfContainers(tmContainerDetail.getQuantity())
                     .originType("P")
                     .origin(origin.getLocationName())
                     .originCountry(origin.getCountryName())
@@ -204,5 +208,38 @@ public class ContractRateService {
             log.error("Failed converting request to XML", e);
             throw new WebApplicationException("Could not process request", Response.Status.BAD_REQUEST);
         }
+    }
+
+    private Set<TMContainerDetail> splitContainers(String containers) {
+        if (Strings.isNullOrEmpty(containers)) {
+            throw new WebApplicationException("At least one Container quantity 'x' ISO Type must be provided.", Response.Status.BAD_REQUEST);
+        }
+        StringBuilder errorMessage = new StringBuilder();
+        Set<TMContainerDetail> containerSet = new HashSet<>();
+        List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
+        for (String containerQtyType : containerTypeQtyList) {
+            String[] parts = containerQtyType.split("x");
+            if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
+                errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
+                continue;
+            }
+            TMContainer tmContainer = getTMContainer(parts[1]);
+            if (tmContainer == null) {
+                errorMessage.append(String.format("Could not resolve '%s' into a container type.\n", parts[1]));
+                continue;
+            }
+            containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize()));
+        }
+        if (errorMessage.length() > 0) {
+            throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
+        }
+        return containerSet;
+    }
+
+    //TODO: define how mapping from ISO Container Code to TM Container Type and Size should work
+    private TMContainer getTMContainer(String isoContainerType) {
+        String size = isoContainerType.substring(0,2);
+        String type = isoContainerType.substring(2);
+        return new TMContainer(type, size);
     }
 }

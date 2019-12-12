@@ -20,6 +20,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Slf4j
 @Path("/contract")
@@ -39,15 +40,14 @@ public class ContractRateResource {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
-    public BatchFreightCalculationList search(@Context SecurityContext sc,
-                                              @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
-                                              @ApiParam(name = "containerSize", value = "Container size (40, 20, etc.)", required = true) @QueryParam("containerSize") String containerSize,
-                                              @ApiParam(name = "containerType", value = "Container type", required = true) @QueryParam("containerType") String containerType,
-                                              @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
-                                              @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
+    public List<BatchFreightCalculationList> search(@Context SecurityContext sc,
+                                                    @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
+                                                    @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers,
+                                                    @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
+                                                    @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
         InttraPrincipal principal = (InttraPrincipal)sc.getUserPrincipal();
         Integer inttraCompanyId = principal.getCompanyId();
-        return contractRateService.getRates(inttraCompanyId, commodity, containerSize, containerType, originUnLoc, destinationUnloc);
+        return contractRateService.getRates(inttraCompanyId, commodity, containers, originUnLoc, destinationUnloc);
     }
 
 }
