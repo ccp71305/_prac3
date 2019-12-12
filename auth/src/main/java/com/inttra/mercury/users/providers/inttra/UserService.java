@@ -1,5 +1,6 @@
 package com.inttra.mercury.users.providers.inttra;
 
+import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.PasswordValidation;
@@ -34,6 +35,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
 
 @Slf4j
 public class UserService {
@@ -772,5 +775,14 @@ public class UserService {
      */
     public String getEntityIdForLoginName(String loginName) {
         return userDao.getEntityIdForLoginName(loginName);
+    }
+
+
+    public String getScope(User user) {
+        String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
+        if(isGLVEnabled(user)) {
+            scope = scope + " " + GLV_ENABLED_SCOPE_VALUE;
+        }
+        return scope;
     }
 }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
-import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
@@ -85,6 +84,7 @@ public class SpService extends SamlService {
     private static final String PARAM_REDIRECT_URL = "redirecturl";
     private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
+
 
     private SamlConfig samlConfig;
     private KeyManager keyManager;
@@ -236,7 +236,7 @@ public class SpService extends SamlService {
     }
 
     private Token getToken(User user) {
-        String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
+        String scope = userService.getScope(user);
         return tokenService.generateToken(user, GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
     }
 
