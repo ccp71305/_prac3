@@ -29,7 +29,7 @@ public class SpecialServices {
 
     private Boolean equipmentSubstituted;
 
-    private boolean isSmartContainer;
+    private boolean smartContainer;
 
     @JsonIgnore
     public StowageType getStowageType() {
