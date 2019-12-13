@@ -8,6 +8,7 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.inttra.mercury.rates.common.ExternalClient;
 import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
+import com.inttra.mercury.rates.contract.model.TMContainer;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
@@ -312,19 +313,22 @@ public class ContractRateServiceTest {
     public void testMultipleCalls(@Mocked GeographyClient geographyClient,
                                   @Mocked NetworkParticipantClient networkParticipantClient,
                                   @Mocked SubscriptionClient subscriptionClient,
-                                  @Mocked ExternalClient externalClient) {
+                                  @Mocked ExternalClient externalClient,
+                                  @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
+        TMContainer tmContainer = new TMContainer("PC", "20");
 
         new Expectations() {{
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
         }};
 
-        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient);
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
         List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
 
         // two results, same response
@@ -356,20 +360,23 @@ public class ContractRateServiceTest {
     public void testMultipleCallsOneFail(@Mocked GeographyClient geographyClient,
                                          @Mocked NetworkParticipantClient networkParticipantClient,
                                          @Mocked SubscriptionClient subscriptionClient,
-                                         @Mocked ExternalClient externalClient) {
+                                         @Mocked ExternalClient externalClient,
+                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
+        TMContainer tmContainer = new TMContainer("PC", "20");
 
         new Expectations() {{
             geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new WebApplicationException("Mock error", 500);
         }};
 
-        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient);
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
         contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
         fail("should have thrown an exception");
     }

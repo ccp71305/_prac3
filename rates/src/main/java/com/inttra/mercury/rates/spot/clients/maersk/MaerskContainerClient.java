@@ -4,11 +4,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.rates.common.ExternalClient;
+import com.inttra.mercury.rates.common.ExternalRequest;
 import com.inttra.mercury.rates.common.JsonUtil;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.config.ExternalServiceDefinition;
-import com.inttra.mercury.rates.common.ExternalClient;
-import com.inttra.mercury.rates.common.ExternalRequest;
 import com.inttra.mercury.rates.spot.model.maersk.Container;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -17,11 +17,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
-import java.util.Scanner;
+
+import static com.inttra.mercury.rates.common.SharedUtil.getResourceAsString;
 
 @Slf4j
 public class MaerskContainerClient {
@@ -99,17 +98,7 @@ public class MaerskContainerClient {
     }
 
     private List<Container> getDefaultContainerList() {
-        String containerListAsString = getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON);
-        return JsonUtil.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {});
-    }
-
-    private String getResourceAsString(String resource) {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource);
-             Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
-            return scanner.hasNext() ? scanner.next() : "";
-        } catch (IOException e) {
-            throw new IllegalArgumentException(String.format("Could not access resource %s", resource), e);
-        }
+        return JsonUtil.fromJsonArrayString(getResourceAsString(this.getClass().getClassLoader(), SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {});
     }
 
 }
