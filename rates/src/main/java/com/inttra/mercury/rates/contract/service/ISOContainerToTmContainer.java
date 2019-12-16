@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.common.JsonUtil;
 import com.inttra.mercury.rates.contract.model.TMContainer;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.inttra.mercury.rates.common.SharedUtil.getResourceAsString;
@@ -19,7 +20,7 @@ import static com.inttra.mercury.rates.common.SharedUtil.getResourceAsString;
 @Singleton
 public class ISOContainerToTmContainer {
     private static final String ISO_CONTAINER_MAP_RESOURCE_FILE = "contract-rates/ISOContainerToTMContainerMap.json";
-    private final ConcurrentHashMap<String, TMContainer> containerMap;
+    private final Map<String, TMContainer> containerMap;
 
     @Inject
     public ISOContainerToTmContainer() {
