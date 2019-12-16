@@ -318,18 +318,19 @@ public class ContractRateServiceTest {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
-        TMContainer tmContainer = new TMContainer("PC", "20");
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        TMContainer tmContainer2 = new TMContainer("PC", "40");
 
         new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); returns(tmContainer1, tmContainer2);
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
-            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
 
         // two results, same response
         assertEquals(2, result.size());
@@ -365,19 +366,47 @@ public class ContractRateServiceTest {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
-        TMContainer tmContainer = new TMContainer("PC", "20");
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        TMContainer tmContainer2 = new TMContainer("PC", "40");
 
         new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); returns(tmContainer1, tmContainer2);
             geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
-            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new WebApplicationException("Mock error", 500);
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+        try {
+            contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        } catch (WebApplicationException e) {
+            assertEquals("Could not process request", e.getMessage());
+            throw e;
+        }
+        fail("should have thrown an exception");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testInvalidContainerInput(@Mocked GeographyClient geographyClient,
+                                         @Mocked NetworkParticipantClient networkParticipantClient,
+                                         @Mocked SubscriptionClient subscriptionClient,
+                                         @Mocked ExternalClient externalClient,
+                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
+        try {
+            contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+        } catch (WebApplicationException e) {
+            assertEquals(String.format("Could not parse '%s' into quantity and container type.\n", " 1x40XX"), e.getMessage());
+            throw e;
+        }
         fail("should have thrown an exception");
     }
 
