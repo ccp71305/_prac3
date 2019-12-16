@@ -36,7 +36,7 @@ public class ContractRateResource {
 
     @GET
     @Timed
-    @ApiOperation(value = "Fetch contract rates by search parameters", response = String.class, responseContainer = "List")
+    @ApiOperation(value = "Fetch contract rates by search parameters", response = BatchFreightCalculationList.class, responseContainer = "List")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
