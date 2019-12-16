@@ -61,16 +61,19 @@ public class ContractRateService {
     private final NetworkParticipantClient networkParticipantClient;
     private final SubscriptionClient subscriptionClient;
     private final ExternalClient externalClient;
+    private final ISOContainerToTmContainer isoContainerToTmContainer;
 
     @Inject
     public ContractRateService(GeographyClient geographyClient,
                                NetworkParticipantClient networkParticipantClient,
                                SubscriptionClient subscriptionClient,
-                               ExternalClient externalClient) {
+                               ExternalClient externalClient,
+                               ISOContainerToTmContainer isoContainerToTmContainer) {
         this.geographyClient = geographyClient;
         this.networkParticipantClient = networkParticipantClient;
         this.subscriptionClient = subscriptionClient;
         this.externalClient = externalClient;
+        this.isoContainerToTmContainer = isoContainerToTmContainer;
         XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
@@ -223,7 +226,7 @@ public class ContractRateService {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
                 continue;
             }
-            TMContainer tmContainer = getTMContainer(parts[1]);
+            TMContainer tmContainer =  isoContainerToTmContainer.getTMContainerFromIsoContainerCode(parts[1]);
             if (tmContainer == null) {
                 errorMessage.append(String.format("Could not resolve '%s' into a container type.\n", parts[1]));
                 continue;
@@ -236,10 +239,4 @@ public class ContractRateService {
         return containerSet;
     }
 
-    //TODO: define how mapping from ISO Container Code to TM Container Type and Size should work
-    private TMContainer getTMContainer(String isoContainerType) {
-        String size = isoContainerType.substring(0,2);
-        String type = isoContainerType.substring(2);
-        return new TMContainer(type, size);
-    }
 }
