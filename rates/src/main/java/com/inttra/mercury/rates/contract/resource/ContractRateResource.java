@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.service.ContractRateService;
+import com.inttra.mercury.rates.contract.service.ISOContainerToTmContainer;
+import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -21,6 +23,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Path("/contract")
@@ -29,14 +32,17 @@ import java.util.List;
 @Api(value = "Contract Rates Search API")
 public class ContractRateResource {
     private final ContractRateService contractRateService;
+    private final ISOContainerToTmContainer isoContainerToTmContainer;
     @Inject
-    public ContractRateResource(ContractRateService contractRateService) {
+    public ContractRateResource(ContractRateService contractRateService,
+                                ISOContainerToTmContainer isoContainerToTmContainer) {
         this.contractRateService = contractRateService;
+        this.isoContainerToTmContainer = isoContainerToTmContainer;
     }
 
     @GET
     @Timed
-    @ApiOperation(value = "Fetch contract rates by search parameters", response = BatchFreightCalculationList.class, responseContainer = "List")
+    @ApiOperation(value = "Search for contract rates by the given parameters", response = BatchFreightCalculationList.class, responseContainer = "List")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
@@ -50,4 +56,14 @@ public class ContractRateResource {
         return contractRateService.getRates(inttraCompanyId, commodity, containers, originUnLoc, destinationUnloc);
     }
 
+    @GET
+    @Timed
+    @Path("/containertype")
+    @ApiOperation(value = "List ISO container codes available to contract rates", response = ContainerType.class, responseContainer = "Set")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+    })
+    public Set<ContainerType> listIsoContainerCodes(@Context SecurityContext sc) throws Exception {
+        return isoContainerToTmContainer.getIsoContainerCodes();
+    }
 }

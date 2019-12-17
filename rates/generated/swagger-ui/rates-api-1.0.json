@@ -15,36 +15,12 @@
     "/contract" : {
       "get" : {
         "tags" : [ "Contract Rates Search API" ],
-        "summary" : "Fetch contract rates by search parameters",
+        "summary" : "List ISO Container Codes available to contract rates",
         "description" : "",
-        "operationId" : "search",
+        "operationId" : "listIsoContainerCodes",
         "consumes" : [ "application/json" ],
         "produces" : [ "application/json" ],
         "parameters" : [ {
-          "name" : "commodity",
-          "in" : "query",
-          "description" : "Commodity keyword",
-          "required" : false,
-          "type" : "string"
-        }, {
-          "name" : "containers",
-          "in" : "query",
-          "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
-          "required" : true,
-          "type" : "string"
-        }, {
-          "name" : "origin",
-          "in" : "query",
-          "description" : "UNECE Location Code of Origin Port",
-          "required" : true,
-          "type" : "string"
-        }, {
-          "name" : "destination",
-          "in" : "query",
-          "description" : "UNECE Location Code of Destination Port",
-          "required" : true,
-          "type" : "string"
-        }, {
           "name" : "Authorization",
           "in" : "header",
           "required" : true,
@@ -56,8 +32,9 @@
             "description" : "successful operation",
             "schema" : {
               "type" : "array",
+              "uniqueItems" : true,
               "items" : {
-                "$ref" : "#/definitions/BatchFreightCalculationList"
+                "type" : "string"
               }
             }
           }
