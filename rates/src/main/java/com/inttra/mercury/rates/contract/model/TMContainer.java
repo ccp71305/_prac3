@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TMContainer {
-    private String containerType;
     private String containerSize;
+    private String containerType;
 }
