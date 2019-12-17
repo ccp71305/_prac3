@@ -1,8 +1,11 @@
 package com.inttra.mercury.rates.contract.service;
 
+import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import org.junit.Test;
 
@@ -35,4 +38,21 @@ public class ISOContainerToTmContainerTest {
         assertTrue(containerTypes.contains(isoContainers.get("TVR0")));
     }
 
+    @Test
+    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
+        new MockUp<SharedUtil>() {
+            @Mock
+            public String getResourceAsString(ClassLoader classLoader, String resource) {
+                return "\"ISOCode\",\"containerSize\",\"containerType\"\n\n\n";
+            }
+        };
+
+        new Expectations() {{
+            containerTypeClient.getContainerGroupType("ISOCode"); result = Optional.empty();
+        }};
+        ISOContainerToTmContainer isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
+        Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
+        assertEquals(0, containerTypes.size());
+
+    }
 }

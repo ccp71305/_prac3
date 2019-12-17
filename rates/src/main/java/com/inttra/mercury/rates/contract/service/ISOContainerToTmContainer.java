@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -46,9 +47,7 @@ public class ISOContainerToTmContainer {
     private Set<ContainerType> getIsoContainerCodesFromMap(ContainerTypeClient containerTypeClient) {
         return containerMap.keySet()
                 .parallelStream()
-                .map(isoCode -> {
-                    return containerTypeClient.getContainerGroupType(isoCode).orElse(null);
-                })
+                .map(isoCode -> containerTypeClient.getContainerGroupType(isoCode).orElse(null))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
@@ -75,6 +74,8 @@ public class ISOContainerToTmContainer {
                         !Strings.isNullOrEmpty(values[1]) &&
                         !Strings.isNullOrEmpty(values[2])) {
                     containerMap.put(values[0], new TMContainer(values[1], values[2]));
+                } else {
+                    log.warn(String.format("Invalid data %s", Arrays.asList(values)));
                 }
             }
             return containerMap;

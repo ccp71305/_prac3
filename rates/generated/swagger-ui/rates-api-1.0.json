@@ -15,7 +15,59 @@
     "/contract" : {
       "get" : {
         "tags" : [ "Contract Rates Search API" ],
-        "summary" : "List ISO Container Codes available to contract rates",
+        "summary" : "Search for contract rates by the given parameters",
+        "description" : "",
+        "operationId" : "search",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "commodity",
+          "in" : "query",
+          "description" : "Commodity keyword",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "containers",
+          "in" : "query",
+          "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "origin",
+          "in" : "query",
+          "description" : "UNECE Location Code of Origin Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "destination",
+          "in" : "query",
+          "description" : "UNECE Location Code of Destination Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/BatchFreightCalculationList"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contract/containertype" : {
+      "get" : {
+        "tags" : [ "Contract Rates Search API" ],
+        "summary" : "List ISO container codes available to contract rates",
         "description" : "",
         "operationId" : "listIsoContainerCodes",
         "consumes" : [ "application/json" ],
@@ -34,7 +86,7 @@
               "type" : "array",
               "uniqueItems" : true,
               "items" : {
-                "type" : "string"
+                "$ref" : "#/definitions/ContainerType"
               }
             }
           }
@@ -125,6 +177,81 @@
           "items" : {
             "$ref" : "#/definitions/CalculationError"
           }
+        }
+      }
+    },
+    "ContainerType" : {
+      "type" : "object",
+      "properties" : {
+        "id" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "typeCode" : {
+          "type" : "string"
+        },
+        "groupCode" : {
+          "type" : "string"
+        },
+        "typeCategory" : {
+          "type" : "string"
+        },
+        "description" : {
+          "type" : "string"
+        },
+        "shortDescription" : {
+          "type" : "string"
+        },
+        "oogFlag" : {
+          "type" : "boolean"
+        },
+        "listHeight" : {
+          "type" : "string"
+        },
+        "height" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "listLength" : {
+          "type" : "string"
+        },
+        "length" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "listWidth" : {
+          "type" : "string"
+        },
+        "width" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "spareIndicator" : {
+          "type" : "boolean"
+        },
+        "nonStandardType" : {
+          "type" : "string"
+        },
+        "displayFlag" : {
+          "type" : "boolean"
+        },
+        "displayCategory" : {
+          "type" : "string"
+        },
+        "statusCode" : {
+          "type" : "string",
+          "enum" : [ "Active", "Inactive" ]
+        },
+        "teu" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "lastModifiedDateUtc" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "lastModifiedBy" : {
+          "type" : "string"
         }
       }
     },
