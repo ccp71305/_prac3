@@ -52,9 +52,6 @@ public class ContractRateService {
                                                       String containers,
                                                       String originUnLoc,
                                                       String destinationUnloc) {
-        if (Strings.isNullOrEmpty(commodity)) {
-            throw new WebApplicationException("Commodity is required", Response.Status.BAD_REQUEST);
-        }
         Set<TMContainerDetail> containerSet = getContainers(containers);
         Geography origin = getLocation(originUnLoc, "Origin");
         Geography destination = getLocation(destinationUnloc, "Destination");
