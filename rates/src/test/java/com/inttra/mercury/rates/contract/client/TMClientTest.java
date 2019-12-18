@@ -434,6 +434,39 @@ public class TMClientTest {
     }
 
     @Test
+    public void nullCommodity(@Mocked ExternalClient externalClient) {
+        new Expectations() {{
+            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
+        }};
+        Subscription subscription = createSubscription();
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        Geography origin = createGeography();
+        Geography destination = createGeography();
+
+        TMClient tmClient = new TMClient(externalClient);
+        BatchFreightCalculationList batchFreightCalculationList = tmClient.submitRequest(subscription, null, tmContainerDetail, origin, destination);
+
+        // Integer Conversion
+        assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
+
+        // Array Conversion
+        assertEquals(3, batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().size());
+
+        //Float Conversion
+        assertEquals(Float.valueOf(106.70f), batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().get(0).getChargeAmountInTariffCurrency());
+
+        //String with CData conversion
+        assertEquals("1575480244", batchFreightCalculationList.getFreightCalculationList().getReferenceId());
+
+        //String without CData conversion
+        assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
+
+        //Null data
+        assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
+
+    }
+
+    @Test
     public void testBadRequestResponse(@Mocked ExternalClient externalClient,
                                        @Mocked final org.slf4j.LoggerFactory loggerFactory,
                                        @Mocked final org.slf4j.Logger logger) {
