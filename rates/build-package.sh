@@ -17,7 +17,7 @@ rel_name=${app}-${RELEASE}
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 
 # maven compile and package
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make  -P dw-1.3.9-jdk11
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -pl ${app_dir} --also-make  -P dw-1.3.9-jdk11
 
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}

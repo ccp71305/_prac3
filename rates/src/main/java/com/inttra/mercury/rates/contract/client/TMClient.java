@@ -37,10 +37,13 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class TMClient {
-    private static final DateTimeFormatter ACCESS_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    
     private static final String PARSING_ERROR = "Parsing_SchemaValidation_Failure";
     private static final String PROCESS_ERROR = "RequestFreightCalculationFailed";
     private static final String XML_PARAMETER = "XML";
+    private static final String INBOUND_XML_DATE_FORMAT = "yyyyMMdd";
+    private static final DateTimeFormatter INBOUND_XML_DATE_FORMATTER = DateTimeFormatter.ofPattern(INBOUND_XML_DATE_FORMAT);
+    private static final String OUTBOUND_JSON_DATE_FORMAT = "yyyy-MM-dd";
     private static final XmlMapper XML_MAPPER = new XmlMapper();
     private static final GenericType<String> RESPONSE_TYPE = new GenericType<String>() {};
 
@@ -51,20 +54,19 @@ public class TMClient {
         this.externalClient = externalClient;
         XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
-        timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
-        timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(INBOUND_XML_DATE_FORMATTER));
+        timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(OUTBOUND_JSON_DATE_FORMAT)));
         XML_MAPPER.registerModule(timeModule);
         XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     public BatchFreightCalculationList submitRequest(Subscription subscription,
-                                                      String commodity,
-                                                      TMContainerDetail tmContainerDetail,
-                                                      Geography origin,
-                                                      Geography destination) {
-        String url = null;
+                                                     String commodity,
+                                                     TMContainerDetail tmContainerDetail,
+                                                     Geography origin,
+                                                     Geography destination) {
         try {
-            url = subscription.getWebHookActions().get(0).getRefId();
+            String url = subscription.getWebHookActions().get(0).getRefId();
             final MultivaluedMap<String, String> params = buildRequestParameter(subscription, commodity, tmContainerDetail, origin, destination);
             final String xmlResponse = externalClient.post(url, params, null, 1, RESPONSE_TYPE);
             if (xmlResponse.contains(PARSING_ERROR) || xmlResponse.contains(PROCESS_ERROR)) {
@@ -73,10 +75,10 @@ public class TMClient {
 
             return XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
         } catch (WebApplicationException e) {
-            throw new WebApplicationException("Could not process request", e, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
         } catch (IOException | ProcessingException e) {
             log.error("TM XML Request failed with response: {}", e.getMessage());
-            throw new WebApplicationException("Could not process request", e, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -95,7 +97,7 @@ public class TMClient {
             RequestFreightCalculation request = RequestFreightCalculation.builder()
                     .userId(parameters.get(RatesParameters.tmUser.name()))
                     .password(parameters.get(RatesParameters.tmPassword.name()))
-                    .accessDate(Integer.valueOf(now.format(ACCESS_DATE_FORMAT)))
+                    .accessDate(Integer.valueOf(now.format(INBOUND_XML_DATE_FORMATTER)))
                     .reference_ID(String.valueOf(now.toEpochSecond()))
                     .commodityKeyword1(commodity)
                     .containerSize(tmContainerDetail.getContainerSize())

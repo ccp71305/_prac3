@@ -19,6 +19,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class ISOContainerToTmContainerTest {
+    @Mocked
+    org.slf4j.LoggerFactory loggerFactory;
+
+    @Mocked
+    org.slf4j.Logger logger;
+
+    @Mocked
+    ch.qos.logback.classic.Logger log;
 
     @Test
     public void testCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
@@ -40,9 +48,7 @@ public class ISOContainerToTmContainerTest {
     }
 
     @Test
-    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient,
-                                    @Mocked final org.slf4j.LoggerFactory loggerFactory,
-                                    @Mocked final org.slf4j.Logger logger) {
+    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
         new MockUp<SharedUtil>() {
             @Mock
             public String getResourceAsString(ClassLoader classLoader, String resource) {
@@ -54,11 +60,11 @@ public class ISOContainerToTmContainerTest {
             containerTypeClient.getContainerGroupType("ISOCode"); result = Optional.empty();
         }};
         ISOContainerToTmContainer isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
+        new Verifications() {{
+            log.warn(anyString); times=2;
+        }};
         Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
         assertEquals(0, containerTypes.size());
 
-        new Verifications() {{
-            logger.warn(anyString); times=2;
-        }};
     }
 }

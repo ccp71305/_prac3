@@ -363,6 +363,13 @@ public class TMClientTest {
             "\t\t</Error>\n" +
             "\t</Errors>\n" +
             "</Parsing_SchemaValidation_Failure>";
+
+    @Mocked
+    org.slf4j.LoggerFactory loggerFactory;
+
+    @Mocked
+    org.slf4j.Logger logger;
+
     @Test
     public void convertResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
@@ -467,9 +474,7 @@ public class TMClientTest {
     }
 
     @Test
-    public void testBadRequestResponse(@Mocked ExternalClient externalClient,
-                                       @Mocked final org.slf4j.LoggerFactory loggerFactory,
-                                       @Mocked final org.slf4j.Logger logger) {
+    public void testBadRequestResponse(@Mocked ExternalClient externalClient) {
         new Expectations() {{
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = badRequestResponse;
         }};
@@ -492,9 +497,7 @@ public class TMClientTest {
     }
 
     @Test
-    public void testBadSchemaResponse(@Mocked ExternalClient externalClient,
-                                      @Mocked final org.slf4j.LoggerFactory loggerFactory,
-                                      @Mocked final org.slf4j.Logger logger) {
+    public void testBadSchemaResponse(@Mocked ExternalClient externalClient) {
         new Expectations() {{
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = badSchemaResponse;
         }};
@@ -517,9 +520,7 @@ public class TMClientTest {
     }
 
     @Test
-    public void testFailedConnection(@Mocked ExternalClient externalClient,
-                                     @Mocked final org.slf4j.LoggerFactory loggerFactory,
-                                     @Mocked final org.slf4j.Logger logger) {
+    public void testFailedConnection(@Mocked ExternalClient externalClient) {
         new Expectations() {{
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new SocketTimeoutException("Mocked Error");
         }};
