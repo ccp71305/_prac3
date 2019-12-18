@@ -7,6 +7,7 @@ import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
+import mockit.Verifications;
 import org.junit.Test;
 
 import java.util.HashMap;
@@ -39,7 +40,9 @@ public class ISOContainerToTmContainerTest {
     }
 
     @Test
-    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
+    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient,
+                                    @Mocked final org.slf4j.LoggerFactory loggerFactory,
+                                    @Mocked final org.slf4j.Logger logger) {
         new MockUp<SharedUtil>() {
             @Mock
             public String getResourceAsString(ClassLoader classLoader, String resource) {
@@ -54,5 +57,8 @@ public class ISOContainerToTmContainerTest {
         Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
         assertEquals(0, containerTypes.size());
 
+        new Verifications() {{
+            logger.warn(anyString); times=2;
+        }};
     }
 }
