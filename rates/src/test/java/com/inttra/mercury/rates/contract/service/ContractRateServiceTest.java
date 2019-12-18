@@ -6,9 +6,10 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
-import com.inttra.mercury.rates.common.ExternalClient;
+import com.inttra.mercury.rates.contract.client.TMClient;
 import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.model.TMContainer;
+import com.inttra.mercury.rates.contract.model.TMContainerDetail;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
@@ -22,19 +23,16 @@ import com.inttra.mercury.subscription.model.RatesParameters;
 import com.inttra.mercury.subscription.model.Subscription;
 import mockit.Expectations;
 import mockit.Mocked;
+import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedMap;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
@@ -271,10 +269,12 @@ public class ContractRateServiceTest {
             "      </FreightCalculation>" +
             "    </FreightCalculations>" +
             "  </FreightCalculationList>" +
-            "</BatchFreightCalculationList>"; 
+            "</BatchFreightCalculationList>";
 
-    @Test
-    public void convertResponse() {
+    private BatchFreightCalculationList batchFreightCalculationList;
+
+    @Before
+    public void setup() throws Exception {
         final XmlMapper XML_MAPPER = new XmlMapper();
         XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
@@ -282,38 +282,14 @@ public class ContractRateServiceTest {
         timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         XML_MAPPER.registerModule(timeModule);
         XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-
-        try {
-            BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
-            assertNotNull(batchFreightCalculationList);
-            // Integer Conversion
-            assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
-
-            // Array Conversion
-            assertEquals(3, batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().size());
-
-            //Float Conversion
-            assertEquals(Float.valueOf(106.70f), batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getRules().getRule().get(0).getChargeAmountInTariffCurrency());
-
-            //String with CData conversion
-            assertEquals("1575480244", batchFreightCalculationList.getFreightCalculationList().getReferenceId());
-
-            //String without CData conversion
-            assertEquals("CM121-ACA", batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getContractName());
-
-            //Null data
-            assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
-
-        } catch (IOException e) {
-            fail("Could not convert payload");
-        }
+        batchFreightCalculationList = XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
     }
 
     @Test
     public void testMultipleCalls(@Mocked GeographyClient geographyClient,
                                   @Mocked NetworkParticipantClient networkParticipantClient,
                                   @Mocked SubscriptionClient subscriptionClient,
-                                  @Mocked ExternalClient externalClient,
+                                  @Mocked TMClient tmClient,
                                   @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
@@ -326,10 +302,10 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
         }};
 
-        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
 
         // two results, same response
@@ -361,7 +337,7 @@ public class ContractRateServiceTest {
     public void testMultipleCallsOneFail(@Mocked GeographyClient geographyClient,
                                          @Mocked NetworkParticipantClient networkParticipantClient,
                                          @Mocked SubscriptionClient subscriptionClient,
-                                         @Mocked ExternalClient externalClient,
+                                         @Mocked TMClient tmClient,
                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
@@ -374,15 +350,15 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new WebApplicationException("Mock error", 500);
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = new WebApplicationException("Mock error", 500);
         }};
 
-        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
             contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
-            assertEquals("Could not process request", e.getMessage());
+            assertEquals("Mock error", e.getMessage());
             throw e;
         }
         fail("should have thrown an exception");
@@ -390,17 +366,17 @@ public class ContractRateServiceTest {
 
     @Test(expected = WebApplicationException.class)
     public void testInvalidContainerInput(@Mocked GeographyClient geographyClient,
-                                         @Mocked NetworkParticipantClient networkParticipantClient,
-                                         @Mocked SubscriptionClient subscriptionClient,
-                                         @Mocked ExternalClient externalClient,
-                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+                                          @Mocked NetworkParticipantClient networkParticipantClient,
+                                          @Mocked SubscriptionClient subscriptionClient,
+                                          @Mocked TMClient tmClient,
+                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         TMContainer tmContainer1 = new TMContainer("PC", "20");
 
         new Expectations() {{
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
         }};
 
-        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, externalClient, isoContainerToTmContainer);
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
             contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
@@ -448,4 +424,5 @@ public class ContractRateServiceTest {
         subscription.setActions(Arrays.asList(action));
         return subscription;
     }
+
 }
