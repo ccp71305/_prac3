@@ -26,7 +26,9 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -271,6 +273,84 @@ public class ContractRateServiceTest {
             "  </FreightCalculationList>" +
             "</BatchFreightCalculationList>";
 
+    private final String noDataResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<BatchFreightCalculationList>\n" +
+            "\t<RequestFreightCalculationFailed>\n" +
+            "\t\t<ValidationErrors></ValidationErrors>\n" +
+            "\t\t<SearchError>No rate was found</SearchError>\n" +
+            "\t\t<RequestFreightCalculation>\n" +
+            "\t\t\t<UserId>REUIINTTRA</UserId>\n" +
+            "\t\t\t<Password>IN2OPAP</Password>\n" +
+            "\t\t\t<AccessDate>20191204</AccessDate>\n" +
+            "\t\t\t<Reference_ID>1575480244</Reference_ID>\n" +
+            "\t\t\t<ContractName></ContractName>\n" +
+            "\t\t\t<CommodityKeyword1>GDSMX</CommodityKeyword1>\n" +
+            "\t\t\t<LogicalConnection1></LogicalConnection1>\n" +
+            "\t\t\t<CommodityKeyword2></CommodityKeyword2>\n" +
+            "\t\t\t<LogicalConnection2></LogicalConnection2>\n" +
+            "\t\t\t<CommodityKeyword3></CommodityKeyword3>\n" +
+            "\t\t\t<ContainerSize>40</ContainerSize>\n" +
+            "\t\t\t<ContainerType>PC</ContainerType>\n" +
+            "\t\t\t<ContainerISO></ContainerISO>\n" +
+            "\t\t\t<NumberOfContainers>1</NumberOfContainers>\n" +
+            "\t\t\t<RateBasis></RateBasis>\n" +
+            "\t\t\t<ServiceType></ServiceType>\n" +
+            "\t\t\t<ContainerTemperatureCode></ContainerTemperatureCode>\n" +
+            "\t\t\t<PackagingType></PackagingType>\n" +
+            "\t\t\t<StrippingMode></StrippingMode>\n" +
+            "\t\t\t<StuffingMode></StuffingMode>\n" +
+            "\t\t\t<StowageCode></StowageCode>\n" +
+            "\t\t\t<FreightForwarderCode></FreightForwarderCode>\n" +
+            "\t\t\t<HazardCode></HazardCode>\n" +
+            "\t\t\t<TransShip></TransShip>\n" +
+            "\t\t\t<ShipperOwned></ShipperOwned>\n" +
+            "\t\t\t<CarrierCode></CarrierCode>\n" +
+            "\t\t\t<ActualMBF></ActualMBF>\n" +
+            "\t\t\t<ActualValue></ActualValue>\n" +
+            "\t\t\t<Length></Length>\n" +
+            "\t\t\t<LengthUM></LengthUM>\n" +
+            "\t\t\t<Width></Width>\n" +
+            "\t\t\t<WidthUM></WidthUM>\n" +
+            "\t\t\t<Height></Height>\n" +
+            "\t\t\t<HeightUM></HeightUM>\n" +
+            "\t\t\t<Volume></Volume>\n" +
+            "\t\t\t<VolumeUM></VolumeUM>\n" +
+            "\t\t\t<Weight></Weight>\n" +
+            "\t\t\t<WeightUM></WeightUM>\n" +
+            "\t\t\t<PieceCount></PieceCount>\n" +
+            "\t\t\t<PieceCountUM></PieceCountUM>\n" +
+            "\t\t\t<OriginInlandMode></OriginInlandMode>\n" +
+            "\t\t\t<DestinationInlandMode></DestinationInlandMode>\n" +
+            "\t\t\t<OriginType>P</OriginType>\n" +
+            "\t\t\t<Origin>Dalian</Origin>\n" +
+            "\t\t\t<OriginCountry>CHINA</OriginCountry>\n" +
+            "\t\t\t<OriginStateCode></OriginStateCode>\n" +
+            "\t\t\t<OriginZip></OriginZip>\n" +
+            "\t\t\t<OriginVia></OriginVia>\n" +
+            "\t\t\t<OriginViaCountry></OriginViaCountry>\n" +
+            "\t\t\t<OriginViaStateCode></OriginViaStateCode>\n" +
+            "\t\t\t<DestinationType>P</DestinationType>\n" +
+            "\t\t\t<Destination>Antwerpen</Destination>\n" +
+            "\t\t\t<DestinationCountry>BELGIUM</DestinationCountry>\n" +
+            "\t\t\t<DestinationStateCode></DestinationStateCode>\n" +
+            "\t\t\t<DestinationZip></DestinationZip>\n" +
+            "\t\t\t<DestinationVia></DestinationVia>\n" +
+            "\t\t\t<DestinationViaCountry></DestinationViaCountry>\n" +
+            "\t\t\t<DestinationViaStateCode></DestinationViaStateCode>\n" +
+            "\t\t\t<OrgorScac></OrgorScac>\n" +
+            "\t\t\t<TariffNumber></TariffNumber>\n" +
+            "\t\t\t<CommodityNumber></CommodityNumber>\n" +
+            "\t\t\t<LineCodeKeyword1></LineCodeKeyword1>\n" +
+            "\t\t\t<LineCodeLogicalConnection1></LineCodeLogicalConnection1>\n" +
+            "\t\t\t<LineCodeKeyword2></LineCodeKeyword2>\n" +
+            "\t\t\t<LineCodeLogicalConnection2></LineCodeLogicalConnection2>\n" +
+            "\t\t\t<LineCodeKeyword3></LineCodeKeyword3>\n" +
+            "\t\t\t<Incoterm></Incoterm>\n" +
+            "\t\t\t<RateType></RateType>\n" +
+            "\t\t\t<TLINum></TLINum>\n" +
+            "\t\t</RequestFreightCalculation>\n" +
+            "\t</RequestFreightCalculationFailed>\n" +
+            "</BatchFreightCalculationList>";
     private BatchFreightCalculationList batchFreightCalculationList;
 
     @Before
@@ -384,6 +464,89 @@ public class ContractRateServiceTest {
             throw e;
         }
         fail("should have thrown an exception");
+    }
+
+    @Test
+    public void testLeadingSpacesKeyword(@Mocked GeographyClient geographyClient,
+                                         @Mocked NetworkParticipantClient networkParticipantClient,
+                                         @Mocked SubscriptionClient subscriptionClient,
+                                         @Mocked TMClient tmClient,
+                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("20", "PC");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
+        String commodity = "  GDSM";
+        String keyword = "GDSM";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+
+        // Verify post was executed.
+        assertEquals(1, result.size());
+
+    }
+
+    @Test
+    public void testTwoKeywords(@Mocked GeographyClient geographyClient,
+                                @Mocked NetworkParticipantClient networkParticipantClient,
+                                @Mocked SubscriptionClient subscriptionClient,
+                                @Mocked TMClient tmClient,
+                                @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("20", "PC");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
+        String commodity = "GDSM  HAPPY";
+        String keyword = "GDSM";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+
+        // Verify post was executed.
+        assertEquals(1, result.size());
+
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testTwoKeywordsInvalid(@Mocked GeographyClient geographyClient,
+                                       @Mocked NetworkParticipantClient networkParticipantClient,
+                                       @Mocked SubscriptionClient subscriptionClient,
+                                       @Mocked TMClient tmClient,
+                                       @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("20", "PC");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
+        String commodity = "HAPPY GDSM";
+        String keyword = "HAPPY";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
+            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = new WebApplicationException("Could not process request", new ProcessingException(noDataResponse), Response.Status.INTERNAL_SERVER_ERROR);;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
     }
 
     private Geography createGeography() {

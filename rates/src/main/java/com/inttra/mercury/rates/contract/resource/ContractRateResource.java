@@ -47,7 +47,7 @@ public class ContractRateResource {
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
     public List<BatchFreightCalculationList> search(@Context SecurityContext sc,
-                                                    @ApiParam(name = "commodity", value = "Commodity keyword", required = false) @QueryParam("commodity") String commodity,
+                                                    @ApiParam(name = "commodity", value = "Commodity keyword. Keywords are space delimited. If more than one keyword is provided, only the first one will be used.", required = false) @QueryParam("commodity") String commodity,
                                                     @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers,
                                                     @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
                                                     @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
