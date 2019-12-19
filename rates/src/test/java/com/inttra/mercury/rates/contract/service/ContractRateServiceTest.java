@@ -26,9 +26,7 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -524,7 +522,7 @@ public class ContractRateServiceTest {
 
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testTwoKeywordsInvalid(@Mocked GeographyClient geographyClient,
                                        @Mocked NetworkParticipantClient networkParticipantClient,
                                        @Mocked SubscriptionClient subscriptionClient,
@@ -535,7 +533,7 @@ public class ContractRateServiceTest {
         Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("20", "PC");
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
-        String commodity = "HAPPY GDSM";
+        String commodity = " HAPPY  GDSM";
         String keyword = "HAPPY";
 
         new Expectations() {{
@@ -543,10 +541,11 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyId(anyInt); result = subscription;
-            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = new WebApplicationException("Could not process request", new ProcessingException(noDataResponse), Response.Status.INTERNAL_SERVER_ERROR);;
+            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = null;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+        assertEquals(0, result.size());
     }
 
     private Geography createGeography() {

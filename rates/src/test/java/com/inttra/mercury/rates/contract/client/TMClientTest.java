@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.contract.client;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -347,7 +348,7 @@ public class TMClientTest {
             "\t\t\t<LineCodeLogicalConnection1></LineCodeLogicalConnection1>\n" +
             "\t\t\t<LineCodeKeyword2></LineCodeKeyword2>\n" +
             "\t\t\t<LineCodeLogicalConnection2></LineCodeLogicalConnection2>\n" +
-            "\t\t\t<LineCodeKeyword3></LineCodeKeyword3>\n" +
+            "\t\t\t<LineCodeKeyword3>test</LineCodeKeyword3>\n" +
             "\t\t\t<Incoterm></Incoterm>\n" +
             "\t\t\t<RateType></RateType>\n" +
             "\t\t\t<TLINum></TLINum>\n" +
@@ -364,6 +365,85 @@ public class TMClientTest {
             "\t</Errors>\n" +
             "</Parsing_SchemaValidation_Failure>";
 
+    private final String noDataResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<BatchFreightCalculationList>\n" +
+            "<RequestFreightCalculationFailed>\n" +
+            "<ValidationErrors></ValidationErrors>\n" +
+            "<SearchError>No rate was found</SearchError>\n" +
+            "<RequestFreightCalculation>\n" +
+            "<UserId>REUIINTTRA</UserId>\n" +
+            "<Password>IN2OPAP</Password>\n" +
+            "<AccessDate>20191204</AccessDate>\n" +
+            "<Reference_ID>1575480244</Reference_ID>\n" +
+            "<ContractName></ContractName>\n" +
+            "<CommodityKeyword1>GDSMX</CommodityKeyword1>\n" +
+            "<LogicalConnection1></LogicalConnection1>\n" +
+            "<CommodityKeyword2></CommodityKeyword2>\n" +
+            "<LogicalConnection2></LogicalConnection2>\n" +
+            "<CommodityKeyword3></CommodityKeyword3>\n" +
+            "<ContainerSize>40</ContainerSize>\n" +
+            "<ContainerType>PC</ContainerType>\n" +
+            "<ContainerISO></ContainerISO>\n" +
+            "<NumberOfContainers>1</NumberOfContainers>\n" +
+            "<RateBasis></RateBasis>\n" +
+            "<ServiceType></ServiceType>\n" +
+            "<ContainerTemperatureCode></ContainerTemperatureCode>\n" +
+            "<PackagingType></PackagingType>\n" +
+            "<StrippingMode></StrippingMode>\n" +
+            "<StuffingMode></StuffingMode>\n" +
+            "<StowageCode></StowageCode>\n" +
+            "<FreightForwarderCode></FreightForwarderCode>\n" +
+            "<HazardCode></HazardCode>\n" +
+            "<TransShip></TransShip>\n" +
+            "<ShipperOwned></ShipperOwned>\n" +
+            "<CarrierCode></CarrierCode>\n" +
+            "<ActualMBF></ActualMBF>\n" +
+            "<ActualValue></ActualValue>\n" +
+            "<Length></Length>\n" +
+            "<LengthUM></LengthUM>\n" +
+            "<Width></Width>\n" +
+            "<WidthUM></WidthUM>\n" +
+            "<Height></Height>\n" +
+            "<HeightUM></HeightUM>\n" +
+            "<Volume></Volume>\n" +
+            "<VolumeUM></VolumeUM>\n" +
+            "<Weight></Weight>\n" +
+            "<WeightUM></WeightUM>\n" +
+            "<PieceCount></PieceCount>\n" +
+            "<PieceCountUM></PieceCountUM>\n" +
+            "<OriginInlandMode></OriginInlandMode>\n" +
+            "<DestinationInlandMode></DestinationInlandMode>\n" +
+            "<OriginType>P</OriginType>\n" +
+            "<Origin>Dalian</Origin>\n" +
+            "<OriginCountry>CHINA</OriginCountry>\n" +
+            "<OriginStateCode></OriginStateCode>\n" +
+            "<OriginZip></OriginZip>\n" +
+            "<OriginVia></OriginVia>\n" +
+            "<OriginViaCountry></OriginViaCountry>\n" +
+            "<OriginViaStateCode></OriginViaStateCode>\n" +
+            "<DestinationType>P</DestinationType>\n" +
+            "<Destination>Antwerpen</Destination>\n" +
+            "<DestinationCountry>BELGIUM</DestinationCountry>\n" +
+            "<DestinationStateCode></DestinationStateCode>\n" +
+            "<DestinationZip></DestinationZip>\n" +
+            "<DestinationVia></DestinationVia>\n" +
+            "<DestinationViaCountry></DestinationViaCountry>\n" +
+            "<DestinationViaStateCode></DestinationViaStateCode>\n" +
+            "<OrgorScac>this is some data</OrgorScac>\n" +
+            "<TariffNumber></TariffNumber>\n" +
+            "<CommodityNumber></CommodityNumber>\n" +
+            "<LineCodeKeyword1>no data here</LineCodeKeyword1>\n" +
+            "<LineCodeLogicalConnection1></LineCodeLogicalConnection1>\n" +
+            "<LineCodeKeyword2></LineCodeKeyword2>\n" +
+            "<LineCodeLogicalConnection2></LineCodeLogicalConnection2>\n" +
+            "<LineCodeKeyword3></LineCodeKeyword3>\n" +
+            "<Incoterm></Incoterm>\n" +
+            "<RateType></RateType>\n" +
+            "<TLINum></TLINum>\n" +
+            "</RequestFreightCalculation>\n" +
+            "</RequestFreightCalculationFailed>\n" +
+            "</BatchFreightCalculationList>";
+
     @Mocked
     org.slf4j.LoggerFactory loggerFactory;
 
@@ -371,7 +451,7 @@ public class TMClientTest {
     org.slf4j.Logger logger;
 
     @Test
-    public void convertResponse() {
+    public void convertValidResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
         XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
@@ -402,6 +482,61 @@ public class TMClientTest {
             assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
 
         } catch (IOException e) {
+            e.printStackTrace();
+            fail("Could not convert payload");
+        }
+    }
+
+    @Test
+    public void convertNoDataResponse() {
+        final XmlMapper XML_MAPPER = new XmlMapper();
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        JavaTimeModule timeModule = new JavaTimeModule();
+        timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        XML_MAPPER.registerModule(timeModule);
+        XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        try {
+            BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(noDataResponse, BatchFreightCalculationList.class);
+            assertNotNull(batchFreightCalculationList);
+            assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed());
+            assertNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors());
+            assertEquals("No rate was found", batchFreightCalculationList.getRequestFreightCalculationFailed().getSearchError());
+            assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation());
+            assertEquals("this is some data", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getOrgorScac());
+            assertEquals("no data here", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getLineCodeKeyword1());
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail("Could not convert payload");
+        }
+    }
+
+    @Test
+    public void convertInValidRequestResponse() {
+        final XmlMapper XML_MAPPER = new XmlMapper();
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        JavaTimeModule timeModule = new JavaTimeModule();
+        timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        XML_MAPPER.registerModule(timeModule);
+        XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+        final ObjectMapper mapper = new ObjectMapper();
+        try {
+            BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(badRequestResponse, BatchFreightCalculationList.class);
+
+            assertNotNull(batchFreightCalculationList);
+            assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed());
+            assertEquals("", batchFreightCalculationList.getRequestFreightCalculationFailed().getSearchError());
+            assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors());
+            assertNotNull(batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError());
+            assertEquals("CommodityNumber", batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError().get(0).getParameterName());
+            assertEquals("Specify either commodity keyword or commodity number", batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError().get(0).getError());
+            assertEquals("test", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getLineCodeKeyword3());
+
+        } catch (IOException e) {
+            e.printStackTrace();
             fail("Could not convert payload");
         }
     }
@@ -536,6 +671,23 @@ public class TMClientTest {
         } catch (WebApplicationException e) {
             assertEquals("Mocked Error",  e.getCause().getMessage());
         }
+    }
+
+    @Test
+    public void testNoResultsResponse(@Mocked ExternalClient externalClient) {
+        new Expectations() {{
+            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = noDataResponse;
+        }};
+        Subscription subscription = createSubscription();
+        String commodity = "commodity";
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        Geography origin = createGeography();
+        Geography destination = createGeography();
+
+        TMClient tmClient = new TMClient(externalClient);
+        BatchFreightCalculationList batchFreightCalculationList = tmClient.submitRequest(subscription, commodity, tmContainerDetail, origin, destination);
+        assertNull(batchFreightCalculationList);
+
     }
 
     private Geography createGeography() {

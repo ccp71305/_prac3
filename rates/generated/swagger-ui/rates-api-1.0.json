@@ -23,7 +23,7 @@
         "parameters" : [ {
           "name" : "commodity",
           "in" : "query",
-          "description" : "Commodity keyword",
+          "description" : "Commodity keyword. Keywords are space delimited. If more than one keyword is provided, only the first one will be used.",
           "required" : false,
           "type" : "string"
         }, {

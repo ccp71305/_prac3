@@ -1,11 +1,17 @@
 package com.inttra.mercury.rates.contract.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 @JsonPropertyOrder({
 		"Reference_ID", "CreateDate", "UserOrganizationNum", "UserOrganizationName", "UserId", "QuoteNum",
 		"QuoteState", "CustomerName", "Fax", "Phone", "E-mail", "ContactName", "ExpirationDate",
