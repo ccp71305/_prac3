@@ -156,7 +156,7 @@
     "BatchFreightCalculationList" : {
       "type" : "object",
       "properties" : {
-        "RequestFreightCalculationFailed" : {
+        "requestFreightCalculationFailed" : {
           "$ref" : "#/definitions/RequestFreightCalculationFailed"
         },
         "FreightCalculationList" : {
