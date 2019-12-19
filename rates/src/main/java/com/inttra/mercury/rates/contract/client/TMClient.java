@@ -75,7 +75,7 @@ public class TMClient {
 
             BatchFreightCalculationList batchFreightCalculationList =  XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
             if (batchFreightCalculationList.getRequestFreightCalculationFailed() != null) {
-                // If TM responded with a validation error, then reoky with processing error
+                // If TM responded with a validation error, then reply with processing error
                 if (batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors() != null &&
                         batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError() != null &&
                         batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError().size() > 0) {

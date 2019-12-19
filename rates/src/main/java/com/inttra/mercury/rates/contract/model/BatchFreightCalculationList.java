@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.contract.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,9 +13,14 @@ import lombok.NoArgsConstructor;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BatchFreightCalculationList {
 
-    @ApiModelProperty(hidden = true)
-    @JsonProperty("RequestFreightCalculationFailed")
+    @JsonProperty("RequestFreightCalculationFailed" )
+    @JsonIgnore
     private RequestFreightCalculationFailed requestFreightCalculationFailed;
+
+    @JsonIgnore
+    public RequestFreightCalculationFailed getRequestFreightCalculationFailed() {
+        return requestFreightCalculationFailed;
+    }
 
     @JsonProperty("FreightCalculationList")
     private FreightCalculationList freightCalculationList;
