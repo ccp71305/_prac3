@@ -15,7 +15,6 @@ import com.inttra.mercury.rates.networkservices.participant.model.NetworkPartici
 import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -127,13 +126,17 @@ public class ContractRateService {
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
             String[] parts = containerQtyType.split("x");
-            if (parts.length != 2 || !StringUtils.isNumeric(parts[0])) {
-                errorMessage.append(String.format("Could not parse '%s' into quantity and container type.\n", containerQtyType));
+            if (parts.length != 2) {
+                errorMessage.append(String.format("Could not parse '%s' into quantity and ISO Container Code", containerQtyType));
+                continue;
+            }
+            if (isInvalidInt(parts[0]) ) {
+                errorMessage.append(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", parts[0]));
                 continue;
             }
             TMContainer tmContainer =  isoContainerToTmContainer.getTMContainerFromIsoContainerCode(parts[1]);
             if (tmContainer == null) {
-                errorMessage.append(String.format("Could not resolve '%s' into a container type.\n", parts[1]));
+                errorMessage.append(String.format("Could not resolve ISO Container Code '%s' into a TM Container", parts[1]));
                 continue;
             }
             containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize()));
@@ -144,4 +147,20 @@ public class ContractRateService {
         return containerSet;
     }
 
+    private boolean isInvalidInt(String value) {
+        if (value == null) {
+            return true;
+        }
+        int length = value.length();
+        if (length == 0 || length > 5) {
+            return true;
+        }
+        for (int i=0; i < length; i++) {
+            char c = value.charAt(i);
+            if (c < '0' || c > '9') {
+                return true;
+            }
+        }
+        return false;
+    }
 }
