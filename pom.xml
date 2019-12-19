@@ -175,5 +175,6 @@
         <module>libs/authhelper</module>
         <module>network/optionalvalidations</module>
         <module>network/ums</module>
+        <module>shipping-instruction</module>
     </modules>
 </project>
