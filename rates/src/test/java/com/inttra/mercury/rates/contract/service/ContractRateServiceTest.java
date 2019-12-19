@@ -458,7 +458,29 @@ public class ContractRateServiceTest {
         try {
             contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Could not parse '%s' into quantity and container type.\n", " 1x40XX"), e.getMessage());
+            assertEquals(String.format("Could not parse '%s' into quantity and ISO Container Code", " 1x40XX"), e.getMessage());
+            throw e;
+        }
+        fail("should have thrown an exception");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testInvalidQuantityInput(@Mocked GeographyClient geographyClient,
+                                          @Mocked NetworkParticipantClient networkParticipantClient,
+                                          @Mocked SubscriptionClient subscriptionClient,
+                                          @Mocked TMClient tmClient,
+                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        try {
+            contractRateService.getRates(1000, "GDSM", "100000x40PC", "CNDAL", "BEANR");
+        } catch (WebApplicationException e) {
+            assertEquals(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", "100000"), e.getMessage());
             throw e;
         }
         fail("should have thrown an exception");
