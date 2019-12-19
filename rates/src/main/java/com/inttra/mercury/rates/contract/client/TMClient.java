@@ -39,7 +39,6 @@ import java.util.stream.Collectors;
 public class TMClient {
     
     private static final String PARSING_ERROR = "Parsing_SchemaValidation_Failure";
-    private static final String PROCESS_ERROR = "RequestFreightCalculationFailed";
     private static final String XML_PARAMETER = "XML";
     private static final String INBOUND_XML_DATE_FORMAT = "yyyyMMdd";
     private static final DateTimeFormatter INBOUND_XML_DATE_FORMATTER = DateTimeFormatter.ofPattern(INBOUND_XML_DATE_FORMAT);
@@ -69,11 +68,23 @@ public class TMClient {
             String url = subscription.getWebHookActions().get(0).getRefId();
             final MultivaluedMap<String, String> params = buildRequestParameter(subscription, commodity, tmContainerDetail, origin, destination);
             final String xmlResponse = externalClient.post(url, params, null, 1, RESPONSE_TYPE);
-            if (xmlResponse.contains(PARSING_ERROR) || xmlResponse.contains(PROCESS_ERROR)) {
+            // If user input resulted in a bad XML document, then throw error
+            if (xmlResponse.contains(PARSING_ERROR) ) {
                 throw new ProcessingException(xmlResponse);
             }
 
-            return XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
+            BatchFreightCalculationList batchFreightCalculationList =  XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
+            if (batchFreightCalculationList.getRequestFreightCalculationFailed() != null) {
+                // If TM responded with a validation error, then reoky with processing error
+                if (batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors() != null &&
+                        batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError() != null &&
+                        batchFreightCalculationList.getRequestFreightCalculationFailed().getValidationErrors().getValidationError().size() > 0) {
+                    throw new ProcessingException(xmlResponse);
+                }
+                // Otherwise assume search produced no results
+                return null;
+            }
+            return batchFreightCalculationList;
         } catch (WebApplicationException e) {
             throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
         } catch (IOException | ProcessingException e) {
