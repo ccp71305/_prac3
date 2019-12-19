@@ -41,6 +41,5 @@ public class SIApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
         bind(Clock.class).toInstance(Clock.systemUTC());
-        install(new JestModule(siPIApplicationConfig));
     }
 }
