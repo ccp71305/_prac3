@@ -21,6 +21,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -52,6 +53,7 @@ public class ContractRateService {
                                                       String containers,
                                                       String originUnLoc,
                                                       String destinationUnloc) {
+        String keyword = getFirstKeyword(commodity);
         Set<TMContainerDetail> containerSet = getContainers(containers);
         Geography origin = getLocation(originUnLoc, "Origin");
         Geography destination = getLocation(destinationUnloc, "Destination");
@@ -59,9 +61,17 @@ public class ContractRateService {
 
         return containerSet
                 .parallelStream()
-                .map(tmContainerDetail -> tmClient.submitRequest(subscription, commodity, tmContainerDetail, origin, destination))
+                .map(tmContainerDetail -> tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination))
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
+    }
+
+    private String getFirstKeyword(String commodity) {
+        if (Strings.isNullOrEmpty(commodity)) {
+            return null;
+        }
+        return commodity.trim().split(" +")[0];
     }
 
     private Geography getLocation(String unloc, String locationType) {
