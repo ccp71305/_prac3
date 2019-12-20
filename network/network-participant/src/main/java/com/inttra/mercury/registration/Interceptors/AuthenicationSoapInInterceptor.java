@@ -70,12 +70,13 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
         }
         return soapHeaders.stream()
                 .filter(Objects::nonNull)
-                .filter(header -> header.getName().equals(SECURITYKEY_QNAME))
+                .filter(header -> SECURITYKEY_QNAME.equals(header.getName()))
                 .filter(header -> header.getObject() instanceof Element)
                 .map(header -> (Element) header.getObject())
                 .filter(element -> element.hasChildNodes())
+                .findFirst()
                 .map(element -> element.getFirstChild().getNodeValue())
-                .findFirst().orElse(null);
+                .orElse(null);
     }
 
     private SecurityContext createPrincipalContext(String authToken, Token token, String path) {

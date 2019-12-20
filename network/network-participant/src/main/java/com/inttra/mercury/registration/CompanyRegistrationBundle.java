@@ -1,11 +1,9 @@
 package com.inttra.mercury.registration;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.roskart.dropwizard.jaxws.EndpointBuilder;
 import com.roskart.dropwizard.jaxws.JAXWSBundle;
 import io.dropwizard.Bundle;
-import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -20,11 +18,10 @@ public class CompanyRegistrationBundle implements Bundle {
     private ApplicationConfiguration applicationConfiguration;
 
     private static final String COMPANY_REGISTRATION_PATH = "/companyregistration";
-    private static final String DEFAULT_ROOT_PATH = "/network";
+    private static final String DEFAULT_ROOT_PATH = "/network/soap";
 
     public CompanyRegistrationBundle() {
-        String soapRootPath = getApplicationRootPath() + "/soap";
-        jaxwsBundle = new JAXWSBundle<>(soapRootPath);
+        jaxwsBundle = new JAXWSBundle<>(DEFAULT_ROOT_PATH);
     }
 
     /**
@@ -48,22 +45,18 @@ public class CompanyRegistrationBundle implements Bundle {
     }
 
 
-    private String getApplicationRootPath() {
-        String applicationRootPath = null;
-        if (applicationConfiguration != null) {
-            if (applicationConfiguration.getServerFactory() instanceof DefaultServerFactory) {
-                applicationRootPath = ((DefaultServerFactory) applicationConfiguration.getServerFactory()).getJerseyRootPath().orElse(null);
-            }
-        }
-        return Strings.isNullOrEmpty(applicationRootPath) ? DEFAULT_ROOT_PATH : applicationRootPath;
-    }
-
     public Endpoint publishEndpoint(Object implementorInstance, Interceptor messageInInterceptor) {
-        if (implementorInstance != null && messageInInterceptor != null && jaxwsBundle != null) {
-            EndpointBuilder endpointBuilder = new EndpointBuilder(COMPANY_REGISTRATION_PATH, implementorInstance)
-                    .cxfInInterceptors(messageInInterceptor);
-            return jaxwsBundle.publishEndpoint(endpointBuilder);
+        if (jaxwsBundle == null) {
+           throw new RuntimeException("JAXWSBundle cannot be null. Please initialize before pushlishing endpoint");
         }
-        return null;
+        if (implementorInstance == null ) {
+            throw new IllegalArgumentException("ImplementorInstance cannot be null");
+        }
+
+        EndpointBuilder endpointBuilder = new EndpointBuilder(COMPANY_REGISTRATION_PATH, implementorInstance);
+        if(messageInInterceptor != null) {
+            endpointBuilder.cxfInInterceptors(messageInInterceptor);
+        }
+        return jaxwsBundle.publishEndpoint(endpointBuilder);
     }
 }
