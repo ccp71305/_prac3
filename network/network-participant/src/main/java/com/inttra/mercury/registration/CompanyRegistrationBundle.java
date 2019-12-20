@@ -11,6 +11,8 @@ import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.cxf.interceptor.Interceptor;
 
+import javax.xml.ws.Endpoint;
+
 @Slf4j
 public class CompanyRegistrationBundle implements Bundle {
 
@@ -56,9 +58,12 @@ public class CompanyRegistrationBundle implements Bundle {
         return Strings.isNullOrEmpty(applicationRootPath) ? DEFAULT_ROOT_PATH : applicationRootPath;
     }
 
-    public void publishEndpoint(Object implementorInstance, Interceptor messageInInterceptor) {
-        EndpointBuilder endpointBuilder = new EndpointBuilder(COMPANY_REGISTRATION_PATH, implementorInstance)
-                .cxfInInterceptors(messageInInterceptor);
-        jaxwsBundle.publishEndpoint(endpointBuilder);
+    public Endpoint publishEndpoint(Object implementorInstance, Interceptor messageInInterceptor) {
+        if (implementorInstance != null && messageInInterceptor != null && jaxwsBundle != null) {
+            EndpointBuilder endpointBuilder = new EndpointBuilder(COMPANY_REGISTRATION_PATH, implementorInstance)
+                    .cxfInInterceptors(messageInInterceptor);
+            return jaxwsBundle.publishEndpoint(endpointBuilder);
+        }
+        return null;
     }
 }
