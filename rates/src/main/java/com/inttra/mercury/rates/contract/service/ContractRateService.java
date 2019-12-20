@@ -22,12 +22,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
 @Singleton
 @Slf4j
 public class ContractRateService {
+    private static final Pattern FIVE_DIGIT_PATTERN = Pattern.compile("^\\d{1,5}$");
     private final GeographyClient geographyClient;
     private final NetworkParticipantClient networkParticipantClient;
     private final SubscriptionClient subscriptionClient;
@@ -130,7 +132,7 @@ public class ContractRateService {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and ISO Container Code", containerQtyType));
                 continue;
             }
-            if (isInvalidInt(parts[0]) ) {
+            if (!FIVE_DIGIT_PATTERN.matcher(parts[0]).matches() ) {
                 errorMessage.append(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", parts[0]));
                 continue;
             }
@@ -145,22 +147,5 @@ public class ContractRateService {
             throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
         }
         return containerSet;
-    }
-
-    private boolean isInvalidInt(String value) {
-        if (value == null) {
-            return true;
-        }
-        int length = value.length();
-        if (length == 0 || length > 5) {
-            return true;
-        }
-        for (int i=0; i < length; i++) {
-            char c = value.charAt(i);
-            if (c < '0' || c > '9') {
-                return true;
-            }
-        }
-        return false;
     }
 }
