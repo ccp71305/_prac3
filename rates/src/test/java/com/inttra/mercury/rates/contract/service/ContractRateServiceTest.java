@@ -456,9 +456,9 @@ public class ContractRateServiceTest {
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
-            contractRateService.getRates(1000, "GDSM", "1x40PC, 1x40XX", "CNDAL", "BEANR");
+            contractRateService.getRates(1000, "GDSM", "1x40PC,1X40XX", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Could not parse '%s' into quantity and ISO Container Code", " 1x40XX"), e.getMessage());
+            assertEquals(String.format("Could not parse '%s' into quantity and ISO Container Code", "1X40XX"), e.getMessage());
             throw e;
         }
         fail("should have thrown an exception");
@@ -471,10 +471,6 @@ public class ContractRateServiceTest {
                                           @Mocked TMClient tmClient,
                                           @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
         TMContainer tmContainer1 = new TMContainer("PC", "20");
-
-        new Expectations() {{
-            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
-        }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
