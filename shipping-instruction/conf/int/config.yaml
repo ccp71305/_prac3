@@ -42,6 +42,7 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    # TODO : Add new clientId
     clientId: 1000-85165
     clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
   - name: geography

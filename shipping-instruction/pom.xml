@@ -42,7 +42,7 @@
             <url>${si-model-s3-repo-url}/release</url>
         </repository>
     </distributionManagement>
-    
+
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
