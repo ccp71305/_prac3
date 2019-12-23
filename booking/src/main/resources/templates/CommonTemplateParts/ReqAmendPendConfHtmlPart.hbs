@@ -1204,7 +1204,10 @@
                 {{~#if specialServices.cleanEquipmentRequested}}
                       Clean Container Requested<br/>
                 {{~/if ~}}
-                {{~#if specialServices.equipmentSubstituted}}
+                    {{~#if specialServices.smartContainer}}
+                        Smart Container<br/>
+                    {{~/if ~}}
+                    {{~#if specialServices.equipmentSubstituted}}
                       Equipment Substituted<br/>
                 {{~/if }}
                 </span>
