@@ -56,10 +56,14 @@ import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMappe
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
+import com.inttra.mercury.registration.CompanyRegistrationBundle;
+import com.inttra.mercury.registration.Interceptors.AuthenicationSoapInInterceptor;
+import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import io.dropwizard.servlets.tasks.Task;
+import org.apache.cxf.interceptor.Interceptor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -135,6 +139,8 @@ public class NetworkServices {
                 new SubdivisionMasterDataUpload(),
                 new LocationMasterDataUpload()));
 
+        CompanyRegistrationBundle companyRegistrationBundle = new CompanyRegistrationBundle();
+
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
@@ -148,8 +154,16 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
+                .bundle(companyRegistrationBundle)
                 .build();
 
         server.run(args);
+
+        /**
+         * Publishing soap end point happens after Inttraserver is started.
+         */
+        Object companyRegistrationServiceInstance =  server.getInjector().getInstance(CompanyRegistrationServiceResource.class);
+        Interceptor messageInInterceptor = server.getInjector().getInstance(AuthenicationSoapInInterceptor.class);
+        companyRegistrationBundle.publishEndpoint(companyRegistrationServiceInstance, messageInInterceptor);
     }
 }
