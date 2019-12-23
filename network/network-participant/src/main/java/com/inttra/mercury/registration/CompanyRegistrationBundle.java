@@ -17,8 +17,8 @@ public class CompanyRegistrationBundle implements Bundle {
     private JAXWSBundle<Object> jaxwsBundle;
     private ApplicationConfiguration applicationConfiguration;
 
-    private static final String COMPANY_REGISTRATION_PATH = "/participants/register";
-    private static final String DEFAULT_ROOT_PATH = "/network";
+    private static final String COMPANY_REGISTRATION_PATH = "/register";
+    private static final String DEFAULT_ROOT_PATH = "/network/participants";
 
     public CompanyRegistrationBundle() {
         jaxwsBundle = new JAXWSBundle<>(DEFAULT_ROOT_PATH);
