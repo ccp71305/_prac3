@@ -76,7 +76,7 @@ public class MyCustomBatisModule extends PrivateModule {
             if(dataSourceFactory != null && dataSourceFactory.getProperties() != null) {
                 return dataSourceFactory.getProperties().getOrDefault(ENVIRONMENT_ID_KEY, DEFAULT_ENVIRONMENTID);
             }
-            return DEFAULT_ENVIRONMENTID;
+            return DEFAULT_ENVIRONMENTID; // default environmentId
         }
     }
 }
