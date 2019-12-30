@@ -36,7 +36,7 @@ database:
 
 # Database settings.
 coreDatabase:
-  # the name of the JDBC driver, oracle in our case
+  # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
   user: ${awsps:/inttra/int/mercuryservices/coredb/user}
