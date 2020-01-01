@@ -109,6 +109,9 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
 
+        // Add mapper classes for core DB
+        List<Class<?>> coreDbMapperClasses = Collections.emptyList();
+
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
                 CountryResource.class,
@@ -155,6 +158,8 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
+                .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
+                .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle", JdbcHelper.Oracle_Service, c.getCoreDatabase(), e, coreDbMapperClasses, null))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-network")
                         .jdbcHelper(JdbcHelper.MySQL)
