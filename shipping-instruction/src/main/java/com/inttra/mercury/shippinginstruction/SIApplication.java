@@ -17,12 +17,12 @@ public class SIApplication {
                 .configurationClass(SIApplicationConfig.class)
                 .moduleGenerator(SIApplicationInjector::generator)
                 .resources(CollectionSupport.list(
-                        SIResource.class)) // Jersey Resources
+                        SIResource.class))
                 .build();
     }
 
     public static void main(final String[] args) throws Exception {
-        logger.info("Starting shipping-instruction Application...");
+        logger.info("starting shipping-instruction application...");
         InttraServer<SIApplicationConfig> server = newServer();
         server.run(args);
     }

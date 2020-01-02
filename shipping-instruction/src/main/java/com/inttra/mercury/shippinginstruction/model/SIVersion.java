@@ -84,7 +84,6 @@ public class SIVersion implements Expires, DynamoHashAndSortKey<String, String> 
     private String message;
 
     @DynamoDBAttribute
-    // @DynamoDBTypeConverted(converter = ContractTypeConverter.class)
     private String contract;
 
     @DynamoDBAttribute

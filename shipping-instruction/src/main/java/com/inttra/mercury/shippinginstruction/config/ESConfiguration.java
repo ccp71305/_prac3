@@ -1,22 +1,37 @@
 package com.inttra.mercury.shippinginstruction.config;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Getter;
-import lombok.Setter;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
-@Getter
-@Setter
-public class ESConfiguration {
-    @JsonProperty
+import javax.validation.constraints.NotNull;
+
+@Data
+public class ESConfiguration implements ElasticSearchServiceConfig {
+
+    @NotNull
     @NotEmpty
     private String endpointUrl;
 
-    @JsonProperty
-    @NotEmpty
     private String region;
 
-    @JsonProperty
-    @NotEmpty
     private String service;
+
+    private String username;
+
+    private String password;
+
+    private Integer numberOfShards = 3;
+
+    private Integer numberOfReplicas = 1;
+
+    private boolean indexingEnabled = false;
+
+    private int connTimeoutMillis = 3000;
+
+    private int readTimeoutMillis = 3000;
+
+    private int maxRetries = 3;
+
 }
+

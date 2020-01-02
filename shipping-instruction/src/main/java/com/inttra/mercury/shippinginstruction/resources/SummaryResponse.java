@@ -10,10 +10,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SummaryResponse {
-    private int submittedStatusCount;
-    private int amendedStatusCount;
-    private int acceptedStatusCount;
-    private int rejectedStatusCount;
-    private int pendingStatusCount;
-    private int naAcknowledgedCount;
+    private long submittedStatusCount;
+    private long amendedStatusCount;
+    private long acceptedStatusCount;
+    private long rejectedStatusCount;
+    private long pendingStatusCount;
+    private long naAcknowledgedCount;
 }
