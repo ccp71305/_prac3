@@ -3,10 +3,10 @@ package com.inttra.mercury.sifeed.outprocessor.dao;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.common.vo.ContainerEvent;
-import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -24,7 +24,7 @@ public class SIDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashAndS
         );
     }
 
-    public SI load(String id, String rangeKey) {
-        return dynamoDBMapper.load(SI.class, id, rangeKey);
+    public SIVersion load(String id, String rangeKey) {
+        return dynamoDBMapper.load(SIVersion.class, id, rangeKey);
     }
 }

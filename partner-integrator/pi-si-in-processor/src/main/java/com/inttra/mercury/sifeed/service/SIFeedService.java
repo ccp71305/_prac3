@@ -6,7 +6,7 @@ package com.inttra.mercury.sifeed.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
-import com.inttra.mercury.common.vo.SI;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.sifeed.dao.CIntegratorDao;
 import com.inttra.mercury.sifeed.dao.SIDao;
 import com.inttra.mercury.sifeed.util.CSIBuilderVO;
@@ -40,12 +40,12 @@ public class SIFeedService {
         return integratorDao.getPackageTypeDescription(sid, code);
     }
 
-    public void save(SI si) {
-        siDao.save(si);
-        log.info("Save SI with Id :" + si.getId());
+    public void save(SIVersion siVersion) {
+        siDao.save(siVersion);
+        log.info("Save SI Version with Id :" + siVersion.getId());
     }
 
-    public List<SI> findByInttraReferenceNumber(String inttraReferenceNumber) {
+    public List<SIVersion> findByInttraReferenceNumber(String inttraReferenceNumber) {
         return siDao.findByInttraReferenceNumber(inttraReferenceNumber);
     }
 

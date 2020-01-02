@@ -18,8 +18,8 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrReferencesTy
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.util.CMessageContext;
-import com.inttra.mercury.common.vo.EnrichedAttributes;
-import com.inttra.mercury.common.vo.SI;
+import com.inttra.mercury.shippinginstruction.model.EnrichedAttributes;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.sifeed.alias.CAliasService;
 import com.inttra.mercury.sifeed.alias.EAliasNoDataFound;
 import com.inttra.mercury.sifeed.builder.CSIFeedBuilder;
@@ -43,11 +43,13 @@ public class SIFeedHandler extends CFeedHandler {
     private static final String SI_HARM_PACKAGE = "com.inttra.mercury.common.schema.sivalidate.v1";
     private SIFeedService siFeedService;
     private CAliasService aliasService;
+    private CannonicalBuilder cannonicalBuilder;
 
     @Inject
-    public SIFeedHandler(SIFeedService siFeedService, CAliasService aliasService) {
+    public SIFeedHandler(SIFeedService siFeedService, CAliasService aliasService, CannonicalBuilder cannonicalBuilder) {
         this.siFeedService = siFeedService;
         this.aliasService = aliasService;
+        this.cannonicalBuilder = cannonicalBuilder;
     }
 
     @Override
@@ -56,8 +58,10 @@ public class SIFeedHandler extends CFeedHandler {
             log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
             Long startTime = new Date().getTime();
             ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext);
-            SI si = buildSIWrapper(exportSIPartInt);
-            siFeedService.save(si);
+            SIVersion siVersion = buildSIWrapper(exportSIPartInt);
+            siVersion.setContract(cannonicalBuilder.buildContract(exportSIPartInt));
+            siFeedService.save(siVersion);
+
             Long endTime = new Date().getTime();
             log.info("Successfully Processed SI message with transaction id :" + messageContext.getTransactionId() + " took" + (endTime - startTime)
                     + " ms");
@@ -82,7 +86,7 @@ public class SIFeedHandler extends CFeedHandler {
         return builder.buildKewillXML(header, validateSI, csiBuilderVO);
     }
 
-    private SI buildSIWrapper(ExportSIPartInt exportSIPartInt) throws Exception {
+    private SIVersion buildSIWrapper(ExportSIPartInt exportSIPartInt) throws Exception {
         CoreTransactionStateValues state = getSITransactionState(exportSIPartInt);
         String SIIntraRef = getSIInttraRef(exportSIPartInt);
         String id = getId(state, SIIntraRef);
@@ -91,9 +95,9 @@ public class SIFeedHandler extends CFeedHandler {
 
     private String getId(CoreTransactionStateValues state, String SIIntraRef) {
         if (state == CoreTransactionStateValues.SI_REPLACE) {
-            List<SI> siList = siFeedService.findByInttraReferenceNumber(SIIntraRef);
-            if (siList.stream().findFirst().isPresent())
-                return siList.stream().findFirst().get().getId();
+            List<SIVersion> siVersions = siFeedService.findByInttraReferenceNumber(SIIntraRef);
+            if (siVersions.stream().findFirst().isPresent())
+                return siVersions.stream().findFirst().get().getId();
         }
         return UUID.randomUUID().toString();
     }
@@ -111,26 +115,26 @@ public class SIFeedHandler extends CFeedHandler {
         return null;
     }
 
-    private SI buildPersistObject(ExportSIPartInt exportSIKewill, CoreTransactionStateValues state, String SIIntraRef, String id) throws EException {
+    private SIVersion buildPersistObject(ExportSIPartInt exportSIKewill, CoreTransactionStateValues state, String SIIntraRef, String id) throws EException {
         String payload = marshalAnnotatedObject(exportSIKewill);
-        SI si = new SI(id, state.value(), calcExpiresOn());
-        si.setMessage(payload);
+        SIVersion siVersion = new SIVersion(id, state.value(), calcExpiresOn());
+        siVersion.setMessage(payload);
 
         if (SIIntraRef != null) {
-            si.setSiInttraReferenceNumber(SIIntraRef);
+            siVersion.setSiInttraReferenceNumber(SIIntraRef);
         }
 
         PISIHdrPartiesType parties = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getParties();
         for (PISIHdrPartyType party : parties.getParty()) {
             if (party.getRole() != null && party.getPartyIdentifier() != null) {
                 if (party.getRole().equals(PISIHdrPartyTypeValues.CARRIER)) {
-                    si.setCarrierId(party.getPartyIdentifier().getValue());
+                    siVersion.setCarrierId(party.getPartyIdentifier().getValue());
                 }
                 if (party.getRole().equals(PISIHdrPartyTypeValues.REQUESTOR)) {
-                    si.setRequestorId(party.getPartyIdentifier().getValue());
+                    siVersion.setRequestorId(party.getPartyIdentifier().getValue());
                 }
                 if (party.getRole().equals(PISIHdrPartyTypeValues.SHIPPER)) {
-                    si.setShipperId(party.getPartyIdentifier().getValue());
+                    siVersion.setShipperId(party.getPartyIdentifier().getValue());
                 }
             }
         }
@@ -138,18 +142,18 @@ public class SIFeedHandler extends CFeedHandler {
         PISIHdrReferencesType references = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getReferences();
         for (PISIHdrReferenceType reference : references.getReference()) {
             if (reference.getType() != null && reference.getType().equals(PISIHdrReferenceTypeValues.BOOKING_NUMBER)) {
-                si.setBookingNumber(reference.getValue());
+                siVersion.setBookingNumber(reference.getValue());
             }
             if (reference.getType() != null && reference.getType().equals(PISIHdrReferenceTypeValues.BILL_OF_LADING_NUMBER)) {
-                si.setBlNumber(reference.getValue());
+                siVersion.setBlNumber(reference.getValue());
             }
         }
-        setEnrichedAttributes(exportSIKewill, si);
-        return si;
+        setEnrichedAttributes(exportSIKewill, siVersion);
+        return siVersion;
     }
 
-    private void setEnrichedAttributes(ExportSIPartInt exportSIKewill, SI si) {
-        List<String> lst = exportSIKewill.getTransactions()
+    private void setEnrichedAttributes(ExportSIPartInt exportSIKewill, SIVersion si) {
+        List<String> companies = exportSIKewill.getTransactions()
                 .getTransaction()
                 .getPartiesWithAccess()
                 .getPartyIdentifier().stream()
@@ -157,7 +161,7 @@ public class SIFeedHandler extends CFeedHandler {
                 .map(PIPartyIdentifierType::getValue)
                 .collect(toList());
 
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst);
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(companies);
         si.setEnrichedAttributes(enrichedAttributes);
     }
 

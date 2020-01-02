@@ -2,10 +2,10 @@ package com.inttra.mercury.sifeed.dao;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -14,31 +14,31 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class SIDao extends DynamoDBCrudRepository<SI, DynamoHashAndSortKey<String, String>> {
+public class SIDao extends DynamoDBCrudRepository<SIVersion, DynamoHashAndSortKey<String, String>> {
     @Inject
     public SIDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(SI.class)
+                        .domainType(SIVersion.class)
                         .build()
         );
     }
 
-    public List<SI> findByInttraReferenceNumber(String inttraReferenceNumber) {
-        List<SI> details = query(SI.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+    public List<SIVersion> findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<SIVersion> details = query(SIVersion.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "siInttraReferenceNumber = :hashKeyValue");
-        return findBySIs(details.stream().map(SI::getId).collect(Collectors.toSet()));
+        return findBySIs(details.stream().map(SIVersion::getId).collect(Collectors.toSet()));
     }
 
-    public List<SI> findBySIs(Set<String> bookingIds) {
+    public List<SIVersion> findBySIs(Set<String> bookingIds) {
         return bookingIds.stream()
                 .flatMap(bookingId -> findBySIId(bookingId).stream())
                 .collect(Collectors.toList());
     }
 
-    public List<SI> findBySIId(String id) {
+    public List<SIVersion> findBySIId(String id) {
         return query(id, "id = :hashKeyValue");
     }
 }
