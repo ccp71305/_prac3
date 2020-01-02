@@ -3,6 +3,7 @@ package com.inttra.mercury.shippinginstruction.config;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.module.JestModule;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.skife.jdbi.v2.DBI;
@@ -41,5 +42,6 @@ public class SIApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
         bind(Clock.class).toInstance(Clock.systemUTC());
+        install(new JestModule(siPIApplicationConfig.getSiElasticSearch()));
     }
 }

@@ -19,7 +19,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 
-@Path("/si")
+@Path("/summary")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Search/Summary SI API")
@@ -32,12 +32,11 @@ public class SIResource {
     }
 
     @GET
-    @Path("/summary")
     @ApiOperation(value = "SI Summary - counts of the status ")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public SummaryResponse getSummaryByCompanyId(@Context SecurityContext sc,
                                                  @NotNull @NotEmpty @QueryParam("rangeInDays") int rangeInDays) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return siService.siSummary(actor.getCompanyId(), rangeInDays);
+        return siService.getSISummary(actor.getCompanyId(), rangeInDays);
     }
 }
