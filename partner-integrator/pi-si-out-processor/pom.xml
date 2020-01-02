@@ -22,6 +22,7 @@
         <commons-io.version>2.6</commons-io.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
+        <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
     </properties>
 
     <repositories>
@@ -30,9 +31,19 @@
             <name>booking-model-s3-release</name>
             <url>s3://inttra-deployment/Booking/repo/release</url>
         </repository>
+        <repository>
+            <id>si-model-s3-release</id>
+            <name>si-model-s3-release</name>
+            <url>${si-model-s3-repo-url}/release</url>
+        </repository>
     </repositories>
 
     <dependencies>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>shipping-instruction</artifactId>
+            <version>1.0.M</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
@@ -135,6 +146,33 @@
                         </goals>
                         <configuration>
                             <artifact>com.inttra.mercury:booking:1.0.M</artifact>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.1.1</version>
+                <executions>
+                    <execution>
+                        <id>purge-local-repo</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>purge-local-repository</goal>
+                        </goals>
+                        <configuration>
+                            <manualInclude>com.inttra.mercury:shipping-instruction</manualInclude>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>get-repo</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>get</goal>
+                        </goals>
+                        <configuration>
+                            <artifact>com.inttra.mercury:shipping-instruction:1.0.M</artifact>
                         </configuration>
                     </execution>
                 </executions>

@@ -9,7 +9,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.common.appianway.AppianwayIntegrator;
 import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.task.AbstractTask;
-import com.inttra.mercury.common.vo.SI;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.sifeed.outprocessor.dao.SIDao;
 import com.inttra.mercury.sifeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.sifeed.outprocessor.support.Utils;
@@ -51,10 +51,10 @@ public class OutboundProcessor extends AbstractTask {
         try {
             String keyId = keys.get(0);
             String sequence = keys.get(1);
-            SI si = getContainerEvent(keyId, sequence);
-            List<String> ipfIds = subscriptionService.getSubscribedIPFList(si);
+            SIVersion siVersion = getContainerEvent(keyId, sequence);
+            List<String> ipfIds = subscriptionService.getSubscribedIPFList(siVersion);
             if (ipfIds != null && !ipfIds.isEmpty()) {
-                String outContent = si.getMessage();
+                String outContent = siVersion.getMessage();
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId, COMPONENT_NAME, CONTEXT_CODE);
             }
             log.info("Successfully Processed SI message with id :" + keyId);
@@ -76,8 +76,8 @@ public class OutboundProcessor extends AbstractTask {
         return Arrays.asList(keys.get("id").getS(), keys.get("sequenceNumber").getS());
     }
 
-    private SI getContainerEvent(String keyId, String rangeKey) throws Exception {
-        SI si = dao.load(keyId, rangeKey);
-        return si;
+    private SIVersion getContainerEvent(String keyId, String rangeKey) throws Exception {
+        SIVersion siVersion = dao.load(keyId, rangeKey);
+        return siVersion;
     }
 }

@@ -4,9 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.common.vo.EnrichedAttributes;
-import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.shippinginstruction.model.EnrichedAttributes;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ConditionOperator;
@@ -61,11 +61,11 @@ public class SubscriptionService {
         return subscription.orElse(null);
     }
 
-    public List<String> getSubscribedIPFList(SI si) {
+    public List<String> getSubscribedIPFList(SIVersion siVersion) {
         List<Subscription> listSubscriptions = getSubscriptions(-100);
         List<String> ipfs = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();
-        List lst = getAllTransactionPartyId(si);
+        List lst = getAllTransactionPartyId(siVersion);
         if (lst != null && !lst.isEmpty()) {
             valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, lst);
         }
@@ -81,8 +81,8 @@ public class SubscriptionService {
         return ipfs;
     }
 
-    private List<String> getAllTransactionPartyId(SI si) {
-        EnrichedAttributes enrichedAttributes = si.getEnrichedAttributes();
+    private List<String> getAllTransactionPartyId(SIVersion siVersion) {
+        EnrichedAttributes enrichedAttributes = siVersion.getEnrichedAttributes();
 
         if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
             return enrichedAttributes.getTransactionPartyList();
