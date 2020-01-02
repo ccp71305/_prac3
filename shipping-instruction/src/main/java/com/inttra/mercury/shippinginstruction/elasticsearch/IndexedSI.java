@@ -93,7 +93,7 @@ public class IndexedSI implements Record {
     }
 
     private void setCarrier(TransactionParty party) {
-        if ("Carrier".equals(party.getPartyRole())) {
+        if (ElasticsearchSupport.CARRIER_PARTY_TYPE.equals(party.getPartyRole())) {
             setCarrierName(party.getPartyName());
             setCarrierScac(party.getPartyScac());
             setCarrierId(party.getPartyINTTRACompanyId());
@@ -106,17 +106,17 @@ public class IndexedSI implements Record {
     }
 
     private void setConsignee(TransactionParty party) {
-        if ("Consignee".equals(party.getPartyRole()))
+        if (ElasticsearchSupport.CONSIGNEE_PARTY_TYPE.equals(party.getPartyRole()))
             setConsigneeName(party.getPartyName());
     }
 
     private void setForwarder(TransactionParty party) {
-        if ("Forwarder".equals(party.getPartyRole()))
+        if (ElasticsearchSupport.FORWARD_PARTY_TYPE.equals(party.getPartyRole()))
             setForwarderName(party.getPartyName());
     }
 
     private void setShipper(TransactionParty party) {
-        if ("Shipper".equals(party.getPartyRole()))
+        if (ElasticsearchSupport.SHIPPER_PARTY_TYPE.equals(party.getPartyRole()))
             setShipperName(party.getPartyName());
     }
 
