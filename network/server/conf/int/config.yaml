@@ -58,6 +58,30 @@ coreDatabase:
   logValidationErrors: true
   validationQuery: select 1 from dual
 
+# Database settings.
+xlogDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: log
+  # the password
+  password: log
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
 dynamoDbConfig:
   environment: inttra_int_network_service
 

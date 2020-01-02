@@ -112,6 +112,9 @@ public class NetworkServices {
         // Add mapper classes for core DB
         List<Class<?>> coreDbMapperClasses = Collections.emptyList();
 
+        // Add mapper classes to XlogDB
+        List<Class<?>> xlogDBMapperClasses = Collections.emptyList();
+
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
                 CountryResource.class,
@@ -160,14 +163,6 @@ public class NetworkServices {
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
                 .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle", JdbcHelper.Oracle_Service, c.getCoreDatabase(), e, coreDbMapperClasses, null))
-                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mySql-network")
-                        .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getDataSourceFactory())
-                        .environment(e)
-                        .mybatisMapperClasses(myBatisMapperClasses)
-                        .interceptors(myBatisInterceptorCollection)
-                        .build())
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))

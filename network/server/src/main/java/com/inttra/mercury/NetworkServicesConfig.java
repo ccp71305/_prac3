@@ -30,6 +30,13 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
 
     @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory xlogDatabase;
+
+
+    @Valid
     //@NotNull <-- Commented until all environments are setup.
     @JsonProperty("txTrackingElasticSearch")
     private TxTrackingESConfiguration txTrackingElasticSearch;
