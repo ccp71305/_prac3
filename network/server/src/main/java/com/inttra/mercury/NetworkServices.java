@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
+import com.google.inject.Injector;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
@@ -162,8 +163,12 @@ public class NetworkServices {
         /**
          * Publishing soap end point happens after Inttraserver is started.
          */
-        Object companyRegistrationServiceInstance =  server.getInjector().getInstance(CompanyRegistrationServiceResource.class);
-        Interceptor messageInInterceptor = server.getInjector().getInstance(AuthenicationSoapInInterceptor.class);
-        companyRegistrationBundle.publishEndpoint(companyRegistrationServiceInstance, messageInInterceptor);
+        Injector injector = server.getInjector();
+        if(injector != null) {
+            Object companyRegistrationServiceInstance = injector.getInstance(CompanyRegistrationServiceResource.class);
+            Interceptor messageInInterceptor = injector.getInstance(AuthenicationSoapInInterceptor.class);
+            companyRegistrationBundle.publishEndpoint(companyRegistrationServiceInstance, messageInInterceptor);
+        }
+
     }
 }
