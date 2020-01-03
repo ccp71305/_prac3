@@ -35,7 +35,7 @@ public class SIResource {
     @ApiOperation(value = "SI Summary - counts of the status ")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public SummaryResponse getSummaryByCompanyId(@Context SecurityContext sc,
-                                                 @NotNull @NotEmpty @QueryParam("rangeInDays") int rangeInDays) {
+                                                 @NotNull @QueryParam("rangeInDays") Integer rangeInDays) {
         InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return siService.getSISummary(actor.getCompanyId(), rangeInDays);
     }
