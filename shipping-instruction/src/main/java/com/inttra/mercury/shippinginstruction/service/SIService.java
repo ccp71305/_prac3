@@ -8,6 +8,7 @@ import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -28,7 +29,9 @@ public class SIService {
     public SummaryResponse getSISummary(Integer companyId, int daysInRange) {
         LocalDateTime fromDateTime = calculateFromDateTime(daysInRange);
         ElasticSearchResponse elasticSearchResponse = SIElasticSearchService.getSISummary(companyId, fromDateTime);
-        List<EDIReconcile> records = ediReconcileDao.getEDIReconcile(elasticSearchResponse.getSiIds());
+        List<EDIReconcile> records = new ArrayList<>();
+        if(elasticSearchResponse.getSiIds() != null && elasticSearchResponse.getSiIds().size() > 0)
+            records=ediReconcileDao.getEDIReconcile(elasticSearchResponse.getSiIds());
         return buildResponse(elasticSearchResponse, records);
     }
 

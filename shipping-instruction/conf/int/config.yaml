@@ -66,8 +66,8 @@ serviceDefinitions:
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: inttra
-  password: inttra
+  user: AWS-SI-APP
+  password: ${awsps:/inttra/int/mercuryservices/shipping-instruction/edi-reconcile/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5
