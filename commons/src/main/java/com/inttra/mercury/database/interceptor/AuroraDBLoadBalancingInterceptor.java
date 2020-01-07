@@ -1,9 +1,11 @@
-package com.inttra.mercury.database;
+package com.inttra.mercury.database.interceptor;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.BaseStatementHandler;
 import org.apache.ibatis.executor.statement.RoutingStatementHandler;
 import org.apache.ibatis.executor.statement.StatementHandler;
+import org.apache.ibatis.mapping.MappedStatement;
+import org.apache.ibatis.mapping.SqlCommandType;
 import org.apache.ibatis.plugin.Interceptor;
 import org.apache.ibatis.plugin.Intercepts;
 import org.apache.ibatis.plugin.Invocation;
@@ -18,23 +20,24 @@ import java.util.Properties;
 @Intercepts({
         @Signature(method = "prepare", type = StatementHandler.class, args = {Connection.class, Integer.class })
 })
-public class MyBatisInterceptor implements Interceptor {
+public class AuroraDBLoadBalancingInterceptor implements Interceptor {
+
+    private static final String FIELD_NAME_DELEGATE = "delegate";
+    private static final String FIELD_NAME_MAPPED_STATEMENT = "mappedStatement";
 
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
-
         if (invocation.getTarget() instanceof RoutingStatementHandler) {
             RoutingStatementHandler statementHandler = (RoutingStatementHandler) invocation.getTarget();
-            BaseStatementHandler delegate = (BaseStatementHandler) getValueByFieldName(statementHandler, "delegate");
+            Connection connection = (Connection)invocation.getArgs()[0];
+            if (SqlCommandType.SELECT.equals(getSqlCommandType(statementHandler))) {
+                connection.setReadOnly(true);
+            }
+            else {
+                connection.setReadOnly(false);
+            }
         }
-
-
-        log.debug("Intercepted...");
-        Connection connection = (Connection)invocation.getArgs()[0];
-        connection.setReadOnly(true);
-        Object result = invocation.proceed();
-        connection.setReadOnly(false);
-        return result;
+        return invocation.proceed();
     }
 
     @Override
@@ -47,6 +50,18 @@ public class MyBatisInterceptor implements Interceptor {
         log.debug("set properties called.");
     }
 
+    private SqlCommandType getSqlCommandType(RoutingStatementHandler statementHandler) throws Exception {
+        if (statementHandler != null) {
+            BaseStatementHandler delegate = (BaseStatementHandler) getValueByFieldName(statementHandler, FIELD_NAME_DELEGATE);
+            if (delegate != null) {
+                MappedStatement mappedStatement = (MappedStatement) getValueByFieldName(delegate, FIELD_NAME_MAPPED_STATEMENT);
+                if (mappedStatement != null) {
+                    return mappedStatement.getSqlCommandType();
+                }
+            }
+        }
+        return SqlCommandType.UNKNOWN;
+    }
 
     /**
      * Get the field based on its fieldName
@@ -93,4 +108,5 @@ public class MyBatisInterceptor implements Interceptor {
         }
         return value;
     }
+
 }

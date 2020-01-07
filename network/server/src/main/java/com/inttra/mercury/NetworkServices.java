@@ -18,7 +18,8 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
-import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.MyCustomBatisModule;
+import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
@@ -65,9 +66,11 @@ import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import io.dropwizard.servlets.tasks.Task;
 import org.apache.cxf.interceptor.Interceptor;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -142,13 +145,15 @@ public class NetworkServices {
 
         CompanyRegistrationBundle companyRegistrationBundle = new CompanyRegistrationBundle();
 
+        Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
-                .moduleGenerator((c, e) -> new MyBatisConfigModule<>(c, e, myBatisMapperClasses))
+                .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))

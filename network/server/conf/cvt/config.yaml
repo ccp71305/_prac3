@@ -15,13 +15,13 @@ server:
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
-  driverClass: com.mysql.jdbc.Driver
+  driverClass: org.mariadb.jdbc.Driver
   # the username
   user: ${awsps:/inttra2/cvt/mercuryservices/db/user}
   # the password
   password: ${awsps:/inttra2/cvt/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:mysql:aurora://cv-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306,cv-network-db-cluster.cluster-ro-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   properties:
     verifyServerCertificate: false
     useSSL: true

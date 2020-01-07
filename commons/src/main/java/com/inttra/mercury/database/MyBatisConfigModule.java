@@ -31,6 +31,5 @@ public class MyBatisConfigModule<T extends DatabaseAppConfig> extends org.mybati
         bind(DataSource.class).toProvider(dataSourceProvider).in(Scopes.SINGLETON);
         bindTransactionFactoryType(JdbcTransactionFactory.class);
         addMapperClasses(mybatisMapperClasses);
-        addInterceptorClass(MyBatisInterceptor.class);
     }
 }
