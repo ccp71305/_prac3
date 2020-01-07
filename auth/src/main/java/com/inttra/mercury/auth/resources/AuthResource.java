@@ -55,6 +55,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
+
 /**
  * {@inheritDoc}
  */
@@ -414,7 +416,7 @@ public class AuthResource {
         Token token = tokenService.validateToken(authorization);
         User loggedInUser = userService.getUserById(token.getUserId());
         Token restoredToken = tokenService.restoreContextSwitch(authorization);
-        restoredToken.setScope(Joiner.on(" ").join(loggedInUser.getRoles()) + " " + Joiner.on(" ").join(loggedInUser.getEntitlements()));
+        restoredToken.setScope(userService.getScope(loggedInUser));
         return restoredToken;
     }
 
@@ -470,7 +472,12 @@ public class AuthResource {
                               Set<String> entitlements,
                               Set<String> roles) {
         Token switchedToken = tokenService.setContextSwitch(authorization, contextSwitchRequest);
-        switchedToken.setScope((Joiner.on(" ").join(roles) + " " + Joiner.on(" ").join(entitlements)));
+        boolean isGLVEnabled = userService.isGLVEnabledForCompanyId(contextSwitchRequest.getSwitchCompanyId());
+        String scope = Joiner.on(" ").join(roles) + " " + Joiner.on(" ").join(entitlements);
+        if (isGLVEnabled) {
+            scope = scope + " " + GLV_ENABLED_SCOPE_VALUE;
+        }
+        switchedToken.setScope(scope);
         return switchedToken;
     }
 
