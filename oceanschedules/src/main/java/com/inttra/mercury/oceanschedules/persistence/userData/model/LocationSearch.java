@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.persistence.userData.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -72,19 +73,31 @@ public class LocationSearch {
     /**
      * for display
      **/
+    // TODO: Remove origin once confirmed it is no longer needed
     @JsonProperty(value = "origin")
     private String origin;
 
+    // TODO: Remove destination once confirmed it is no longer needed
     @JsonProperty(value = "destination")
     private String destination;
 
+    // TODO: Remove originWithoutSubdivision nonce confirmed it is no longer needed
     @JsonProperty(value = "originWithoutSubdivision")
     private String originWithoutSubdivision;
 
+    // TODO: Remove destinationWithoutSubdivision nonce confirmed it is no longer needed
     @JsonProperty(value = "destinationWithoutSubdivision")
     private String destinationWithoutSubdivision;
     
     @JsonProperty(value = "updateTimestamp")
     private Date updateTimestamp;
 
+    /**
+     *  for UI
+     **/
+    @JsonProperty(value = "originDetails")
+    private Geography originDetails;
+
+    @JsonProperty(value = "destinationDetails")
+    private Geography destinationDetails;
 }

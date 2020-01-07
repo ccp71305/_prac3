@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.networkservices.geography.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -14,29 +14,28 @@ import java.util.Set;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Geography implements Serializable {
 
-    @JsonProperty(value = "locationId")
     private int locationId;
+    @JsonIgnore
+    private int getLocationId() {
+        return locationId;
+    }
 
-    @JsonProperty(value = "locationName")
     private String locationName;
 
-    @JsonProperty(value = "subdivisionName")
     private String subdivisionName;
 
-    @JsonProperty(value = "countryName")
     private String countryName;
 
-    @JsonProperty(value = "unLocode")
     private String unLocode;
 
     // TODO remove attribute in favor of named unLocode
-    @JsonProperty(value = "identifiers")
+    @JsonIgnore
     private List<GeographyIdentifier<LocationIdentifierType>> identifiers;
 
-    @JsonProperty(value = "aka")
+    @JsonIgnore
     private List<Aka> aka;
 
-    @JsonProperty(value = "identifierAssociations")
+    @JsonIgnore
     private List<LocationIdentifierAssociation> identifierAssociations;
 
     @Deprecated
@@ -46,6 +45,7 @@ public class Geography implements Serializable {
      * AKA is no longer used to provide alternate UNLOC codes. So this method should not be used
      * Instead use {@link #getIdentifiersAndAssociations()},
      */
+    @JsonIgnore
     public Set<String> getIdentifiersAndAKA() {
         Set<String> unlocs = new HashSet<>();
 
@@ -70,6 +70,7 @@ public class Geography implements Serializable {
      *
      * @return Set<String>: Unique list of UNLOC codes
      */
+    @JsonIgnore
     public Set<String> getIdentifiersAndAssociations() {
         Set<String> unlocs = new HashSet<>();
 

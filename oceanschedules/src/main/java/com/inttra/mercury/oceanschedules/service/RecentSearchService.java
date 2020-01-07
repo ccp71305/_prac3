@@ -68,12 +68,14 @@ public class RecentSearchService {
             geoLocationService.getGeoLocationDataByCode(locationSearch.getOriginPort()).ifPresent(geo -> {
                 locationSearch.setOriginWithoutSubdivision(getGeographyLocation(geo, GeographyFormat.WITHOUT_SUBDIVISION));
                 locationSearch.setOrigin(getGeographyLocation(geo, GeographyFormat.WITH_SUBDIVISION));
+                locationSearch.setOriginDetails(geo);
             });
 
             // populate destination
             geoLocationService.getGeoLocationDataByCode(locationSearch.getDestinationPort()).ifPresent(geo -> {
                 locationSearch.setDestinationWithoutSubdivision(getGeographyLocation(geo, GeographyFormat.WITHOUT_SUBDIVISION));
                 locationSearch.setDestination(getGeographyLocation(geo, GeographyFormat.WITH_SUBDIVISION));
+                locationSearch.setDestinationDetails(geo);
             });
         });
     }
