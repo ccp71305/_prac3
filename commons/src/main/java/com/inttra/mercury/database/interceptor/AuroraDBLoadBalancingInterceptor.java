@@ -27,17 +27,29 @@ public class AuroraDBLoadBalancingInterceptor implements Interceptor {
 
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
-        if (invocation.getTarget() instanceof RoutingStatementHandler) {
-            RoutingStatementHandler statementHandler = (RoutingStatementHandler) invocation.getTarget();
-            Connection connection = (Connection)invocation.getArgs()[0];
-            if (SqlCommandType.SELECT.equals(getSqlCommandType(statementHandler))) {
-                connection.setReadOnly(true);
+        if (invocation != null && invocation.getTarget() != null) {
+            if(invocation.getArgs() != null && invocation.getArgs().length > 0) {
+                Connection connection = (Connection)invocation.getArgs()[0];
+                try {
+                    if (invocation.getTarget() instanceof RoutingStatementHandler) {
+                        RoutingStatementHandler statementHandler = (RoutingStatementHandler) invocation.getTarget();
+                        if (SqlCommandType.SELECT.equals(getSqlCommandType(statementHandler))) {
+                            connection.setReadOnly(true);
+                        }
+                        else {
+                            connection.setReadOnly(false);
+                        }
+                    }
+                }
+                catch (Exception ex) {
+                    log.error("Error in AuroraDB loading balancing interceptor: " + ex.getMessage(), ex);
+                    connection.setReadOnly(false); // set the connection to read/write
+                }
             }
-            else {
-                connection.setReadOnly(false);
-            }
+            return invocation.proceed();
         }
-        return invocation.proceed();
+        return null;
+
     }
 
     @Override
@@ -47,19 +59,24 @@ public class AuroraDBLoadBalancingInterceptor implements Interceptor {
 
     @Override
     public void setProperties(Properties properties) {
-        log.debug("set properties called.");
+
     }
 
     private SqlCommandType getSqlCommandType(RoutingStatementHandler statementHandler) throws Exception {
-        if (statementHandler != null) {
-            BaseStatementHandler delegate = (BaseStatementHandler) getValueByFieldName(statementHandler, FIELD_NAME_DELEGATE);
-            if (delegate != null) {
-                MappedStatement mappedStatement = (MappedStatement) getValueByFieldName(delegate, FIELD_NAME_MAPPED_STATEMENT);
-                if (mappedStatement != null) {
-                    return mappedStatement.getSqlCommandType();
+        try {
+            if (statementHandler != null) {
+                BaseStatementHandler delegate = (BaseStatementHandler) getValueByFieldName(statementHandler, FIELD_NAME_DELEGATE);
+                if (delegate != null) {
+                    MappedStatement mappedStatement = (MappedStatement) getValueByFieldName(delegate, FIELD_NAME_MAPPED_STATEMENT);
+                    if (mappedStatement != null) {
+                        return mappedStatement.getSqlCommandType();
+                    }
                 }
             }
+        } catch (Exception ex){
+            log.error("Error while fetching SqlCommandType: " + ex.getMessage(),  ex);
         }
+
         return SqlCommandType.UNKNOWN;
     }
 
