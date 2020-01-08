@@ -82,6 +82,11 @@
 	"ElasticsearchLambdaRoleArn": {
 	    "Description": "ARN of the IAM Role used by the ElasticsearchLambda function",
 	    "Type": "String"
+	},
+	"EnableCoreBookingSearch": {
+		"Description": "Flag to enable core booking search",
+		"Type": "String",
+		"Default":"false"
 	}
     },
     "Resources":{
@@ -107,6 +112,9 @@
 			},
 			"elasticsearchEndpointUrl":{
 			    "Ref":"ElasticsearchDomainEndpoint"
+			},
+			"enableCoreBookingSearch":{
+				"Ref":"EnableCoreBookingSearch"
 			}
 		    }
 		},
