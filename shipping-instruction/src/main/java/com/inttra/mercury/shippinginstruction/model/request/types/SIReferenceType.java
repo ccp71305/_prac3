@@ -23,7 +23,9 @@ public enum SIReferenceType {
     InternalTransactionNumber("Internal Transaction Number"),
     ShipmentID("Shipment ID"),
     INTTRAReferenceNumber("INTTRA Reference Number"),
-    OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number");
+    OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number"),
+    BrokerReferenceNumber("Broker Reference Number"),
+    LetterOfCreditNumber("Letter Of Credit Number");
 
 
     private String description;
