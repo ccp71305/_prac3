@@ -21,7 +21,7 @@ database:
   # the password
   password: ${awsps:/inttra2/qa/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
-  url: jdbc:mariadb://qa-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
+  url: jdbc:mysql:aurora://qa-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/Network
   properties:
     trustServerCertificate: true
     useSSL: true
