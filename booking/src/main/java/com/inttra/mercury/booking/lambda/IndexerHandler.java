@@ -38,6 +38,8 @@ public class IndexerHandler {
 	public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
 	
 	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
+
+	public static final String ENABLE_CORE_BOOKING_SEARCH = "enableCoreBookingSearch";
 	
 	private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
 	
@@ -66,6 +68,7 @@ public class IndexerHandler {
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
+		boolean enableCoreBookingSearch = HandlerSupport.getenv(ENABLE_CORE_BOOKING_SEARCH, str ->  Boolean.valueOf(str), false);
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
 			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
@@ -76,8 +79,8 @@ public class IndexerHandler {
 				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
 				Booking booking = bookingRetry.apply(bookingId);
 
-				// Do not Index if booking source is core.
-				if(booking.isCoreBooking()){
+				// Do not Index if booking source is core and flag not enabled.
+				if(booking.isCoreBooking() && !enableCoreBookingSearch){
 					return true;
 				}
 
