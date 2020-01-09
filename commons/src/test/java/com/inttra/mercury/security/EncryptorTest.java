@@ -1,6 +1,7 @@
 package com.inttra.mercury.security;
 
 import org.assertj.core.util.Strings;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -15,6 +16,7 @@ public class EncryptorTest {
         return (Strings.isNullOrEmpty(version) || version.startsWith("1."));
     }
 
+    @Ignore
     @Test(expected = IllegalArgumentException.class)
     public void missingPassword() {
         if (isJdk8()) {
@@ -23,6 +25,7 @@ public class EncryptorTest {
         encryptor = new Encryptor(null, "salt");
     }
 
+    @Ignore
     @Test(expected = IllegalArgumentException.class)
     public void missingSalt() {
         if (isJdk8()) {
@@ -31,6 +34,7 @@ public class EncryptorTest {
         encryptor = new Encryptor("password", "");
     }
 
+    @Ignore
     @Test
     public void encrypt() {
         if (!isJdk8()) {
@@ -41,6 +45,7 @@ public class EncryptorTest {
         }
     }
 
+    @Ignore
     @Test
     public void decrypt() {
         if (!isJdk8()) {
@@ -52,6 +57,7 @@ public class EncryptorTest {
         }
     }
 
+    @Ignore
     @Test
     public void decryptEmpty() {
         if (!isJdk8()) {
