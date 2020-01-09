@@ -10,14 +10,14 @@ import static org.junit.Assert.assertNotNull;
 public class EncryptorTest {
     private Encryptor encryptor;
 
-    private boolean isJdk8() {
+    private boolean isLessThanJdk9() {
         String version = System.getProperty("java.version");
         return (Strings.isNullOrEmpty(version) || version.startsWith("1."));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void missingPassword() {
-        if (isJdk8()) {
+        if (isLessThanJdk9()) {
             throw new IllegalArgumentException();
         }
         encryptor = new Encryptor(null, "salt");
@@ -25,7 +25,7 @@ public class EncryptorTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void missingSalt() {
-        if (isJdk8()) {
+        if (isLessThanJdk9()) {
             throw new IllegalArgumentException();
         }
         encryptor = new Encryptor("password", "");
@@ -33,7 +33,7 @@ public class EncryptorTest {
 
     @Test
     public void encrypt() {
-        if (!isJdk8()) {
+        if (!isLessThanJdk9()) {
             String value = "value";
             encryptor = new Encryptor("password", "salt");
             String encryptedValue = encryptor.encrypt(value);
@@ -43,7 +43,7 @@ public class EncryptorTest {
 
     @Test
     public void decrypt() {
-        if (!isJdk8()) {
+        if (!isLessThanJdk9()) {
             String value = "val ue";
             encryptor = new Encryptor("password", "salt");
             String encryptedValue = encryptor.encrypt(value);
@@ -54,7 +54,7 @@ public class EncryptorTest {
 
     @Test
     public void decryptEmpty() {
-        if (!isJdk8()) {
+        if (!isLessThanJdk9()) {
             String value = "";
             encryptor = new Encryptor("password", "salt");
             String encryptedValue = encryptor.encrypt(value);
