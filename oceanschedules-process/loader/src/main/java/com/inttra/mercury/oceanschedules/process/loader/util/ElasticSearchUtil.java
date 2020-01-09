@@ -48,6 +48,7 @@ public class ElasticSearchUtil {
     private static final String OS_INDEX_RESOURCE_FILENAME = "OceanSchedulesElasticIndexDef.json";
     private static final Integer SLEEP_TIMEOUT = 3000;
     private static final int VALID_INDEX_COUNT = 3;
+    private static final String IGNORABLE_FAILURE = "Cannot delete indices that are being snapshotted";
 
     private final JestClient jestClient;
     private final ElasticSearchConfig elasticSearchConfig;
@@ -246,10 +247,15 @@ public class ElasticSearchUtil {
      */
     public void deleteIndex(String indexName) throws IOException {
         JestResult deleteResult = jestClient.execute(new DeleteIndex.Builder(indexName).build());
-        if (!deleteResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to delete index %s due to %s - with error message %s, and error code %s", indexName, deleteResult.getJsonString(), deleteResult.getErrorMessage(), deleteResult.getResponseCode()));
+        if (deleteResult.isSucceeded()) {
+            log.info("Deleted expired index {}", indexName);
+        } else {
+            if (deleteResult.getErrorMessage().contains(IGNORABLE_FAILURE)) {
+                log.warn("Ignorable failure was reached {}, DID NOT DELETE INDEX {}", IGNORABLE_FAILURE, indexName);
+            } else {
+                throw new IOException(String.format("Unable to delete index %s due to %s - with error message %s, and error code %s", indexName, deleteResult.getJsonString(), deleteResult.getErrorMessage(), deleteResult.getResponseCode()));
+            }
         }
-        log.info("Deleted expired index {}", indexName);
     }
 
     /**

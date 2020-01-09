@@ -1,7 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
-import com.google.common.base.Strings;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -19,8 +17,6 @@ import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
-import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.SparkSession;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -435,6 +431,8 @@ public class ElasticSearchUtilTest {
             result = true;
             result = true;
             result = false;
+            jestResult.getErrorMessage();
+            result = "Mocked error";
         }};
 
         new MockUp<ElasticSearchUtil>() {
@@ -487,6 +485,8 @@ public class ElasticSearchUtilTest {
         new Expectations() {{
             jestResult.isSucceeded();
             result = false;
+            jestResult.getErrorMessage();
+            result = "Mocked error";
         }};
 
         Deencapsulation.invoke(elasticSearchUtil
@@ -499,7 +499,28 @@ public class ElasticSearchUtilTest {
     }
 
     /**
-     * test delete index - Fail
+     * test delete index - ignorable Fail
+     */
+    @Test
+    public void deleteIndexIgnorableFailure() {
+        new Expectations() {{
+            jestResult.isSucceeded();
+            result = false;
+            jestResult.getErrorMessage();
+            result = "Cannot delete indices that are being snapshotted";
+        }};
+
+        Deencapsulation.invoke(elasticSearchUtil
+                ,"deleteIndex"
+                , scac);
+
+        new Verifications() {{
+            jestResult.isSucceeded(); times = 1;
+        }};
+    }
+
+    /**
+     * test delete index - Pass
      */
     @Test
     public void deleteIndexPassed() {
