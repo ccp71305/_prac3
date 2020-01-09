@@ -50,6 +50,8 @@ public class S3ArchiveHandler {
 
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
+	public static final String ENABLE_CORE_BOOKING_ARCHIVE = "enableCoreBookingArchive";
+
 	private BookingDetailDao bookingDetailDao;
 
 	private String tntAPI;
@@ -91,6 +93,7 @@ public class S3ArchiveHandler {
 	}
 
 	public boolean handle(SQSEvent sqsEvent) {
+		boolean enableCoreBookingArchive = HandlerSupport.getenv(ENABLE_CORE_BOOKING_ARCHIVE, str ->  Boolean.valueOf(str), false);
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
 			SNS sns = extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = extractDynamoDbEvent(objectMapper, sns);
@@ -102,26 +105,30 @@ public class S3ArchiveHandler {
 					Booking booking = getBooking(bookingId);
 					BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
 					if (bookingDetail != null) {
-						if (!bookingDetail.isCoreBooking()) {
-							Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-							logger.debug(String.format("versionId for this record is %d", versionId));
-							bookingDetail.setUniqueVersionId(versionId);
-							// check split hierarchy
-							if (bookingDetail.getPayload().isSplit()) {
-								bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
-							}
-							writeToS3(bookingDetail);
-							//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-							//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
-							if (Boolean.valueOf(tntEnabled)) {
-								if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-									//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
-									writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-									logger.info(String.format("Sent booking version %d to track and trace", versionId));
-								} else {
-									logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
-									logger.error("Please configure environment variables for track and trace");
-								}
+
+						// do not send booking to archive if the flag is not enabled.
+						if (bookingDetail.isCoreBooking() && !enableCoreBookingArchive) {
+							return true;
+						}
+
+						Long versionId = calcUniqueVersionId(booking, sequenceNumber);
+						logger.debug(String.format("versionId for this record is %d", versionId));
+						bookingDetail.setUniqueVersionId(versionId);
+						// check split hierarchy
+						if (bookingDetail.getPayload().isSplit()) {
+							bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
+						}
+						writeToS3(bookingDetail);
+						//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+						//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
+						if (Boolean.valueOf(tntEnabled)) {
+							if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+								//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
+								writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+								logger.info(String.format("Sent booking version %d to track and trace", versionId));
+							} else {
+								logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
+								logger.error("Please configure environment variables for track and trace");
 							}
 						}
 					} else {

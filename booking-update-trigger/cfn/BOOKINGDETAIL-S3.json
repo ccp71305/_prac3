@@ -95,6 +95,11 @@
 	"tntAPI" : {
 	    "Description" : "tntAPI",
 	    "Type" : "String"
+	},
+	"EnableCoreBookingArchive": {
+		"Description": "Flag to enable core booking archive",
+		"Type": "String",
+		"Default":"false"
 	}
     },
     "Resources":{
@@ -168,6 +173,9 @@
 			},
 			"tokenEnv":{
 				"Fn::Sub":"${tokenEnv}"
+			},
+			"enableCoreBookingArchive":{
+				"Ref:":"EnableCoreBookingArchive"
 			}
 		    }
 		},

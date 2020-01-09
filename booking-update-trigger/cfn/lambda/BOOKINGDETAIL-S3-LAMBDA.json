@@ -115,6 +115,11 @@
 		"SubnetId2": {
 			"Description": "VPC SubnetId 2",
 			"Type": "String"
+		},
+		"EnableCoreBookingArchive": {
+			"Description": "Flag to enable core booking archive",
+			"Type": "String",
+			"Default":"false"
 		}
 	},
 	"Resources":{
@@ -160,6 +165,9 @@
 						},
 						"tntEnabled":{
 							"Fn::Sub":"${tntEnabled}"
+						},
+						"enableCoreBookingArchive":{
+							"Ref:":"EnableCoreBookingArchive"
 						}
 					}
 				},
