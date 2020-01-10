@@ -167,7 +167,7 @@
 							"Fn::Sub":"${tntEnabled}"
 						},
 						"enableCoreBookingArchive":{
-							"Ref:":"EnableCoreBookingArchive"
+							"Fn::Sub":"${EnableCoreBookingArchive}"
 						}
 					}
 				},
