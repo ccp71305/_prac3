@@ -175,7 +175,7 @@
 				"Fn::Sub":"${tokenEnv}"
 			},
 			"enableCoreBookingArchive":{
-				"Ref:":"EnableCoreBookingArchive"
+				"Fn::Sub":"${EnableCoreBookingArchive}"
 			}
 		    }
 		},
