@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
 @Slf4j
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
 
@@ -100,11 +101,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        try {
-                            actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
-                        } catch (Exception e) {
-                            log.error("Could not encrypt value {} for subscription {}. Saving without encryption", actionParameter.getValue(), subscription, e);
-                        }
+                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
                     });
                 }
             });
