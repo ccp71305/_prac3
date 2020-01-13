@@ -12,10 +12,11 @@ import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Slf4j
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
 
     private final ParameterStoreLookup parameterStoreLookup;
@@ -99,7 +100,11 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                        try {
+                            actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                        } catch (Exception e) {
+                            log.error("Could not encrypt value {} for subscription {}. Saving without encryption", actionParameter.getValue(), subscription, e);
+                        }
                     });
                 }
             });
@@ -112,7 +117,11 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        actionParameter.setValue(encryptor.decrypt(actionParameter.getValue()) );
+                        try {
+                            actionParameter.setValue(encryptor.decrypt(actionParameter.getValue()));
+                        } catch (Exception e) {
+                            log.error("Could not decrypt value {} for subscription {}. Retrieving without decryption.", actionParameter.getValue(), subscription, e);
+                        }
                     });
                 }
             });
