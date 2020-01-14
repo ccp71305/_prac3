@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class ServiceCache<K, V> {
-    private static final int EXPIRATION_TIME = 1440; // minutes
+    private static final int EXPIRATION_TIME = 5; // minutes
     private final LoadingCache<K, V> cache;
 
     public ServiceCache(final CacheLoader<K, V> cacheLoader) {
