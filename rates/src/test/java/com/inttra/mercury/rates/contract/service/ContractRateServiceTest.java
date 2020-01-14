@@ -379,7 +379,7 @@ public class ContractRateServiceTest {
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); returns(tmContainer1, tmContainer2);
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
-            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt, anyBoolean); result = subscription;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
             tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
         }};
 
@@ -427,7 +427,7 @@ public class ContractRateServiceTest {
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); returns(tmContainer1, tmContainer2);
             geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
-            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt, anyBoolean); result = subscription;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
             tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
             tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = new WebApplicationException("Mock error", 500);
         }};
@@ -500,7 +500,7 @@ public class ContractRateServiceTest {
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
-            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt, anyBoolean); result = subscription;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
@@ -529,7 +529,7 @@ public class ContractRateServiceTest {
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
-            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt, anyBoolean); result = subscription;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
@@ -558,7 +558,7 @@ public class ContractRateServiceTest {
             isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
-            subscriptionClient.getSubscriptionByInttraCompanyId(anyInt, anyBoolean); result = subscription;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = null;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);

@@ -106,7 +106,7 @@ public class ContractRateService {
         }
 
         // Found the highest level parent. So now get the Rates Subscription
-        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyId(networkParticipant.getInttraCompanyId(), true);
+        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
         if (subscription == null ||
                 subscription.getWebHookActions() == null ||
                 subscription.getWebHookActions().isEmpty() ||

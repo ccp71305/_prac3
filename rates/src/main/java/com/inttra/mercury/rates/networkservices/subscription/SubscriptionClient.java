@@ -39,12 +39,11 @@ public class SubscriptionClient {
      * Find Subscription for the given inttraCompanyId and active status
      * @param inttraCompanyId Integer value representing the INTTRA Company Id
      * @param isActive Subscription activity status TRUE = active, FALSE = inactive
-     * @return Subscription
      */
-    public Subscription getSubscriptionByInttraCompanyId(Integer inttraCompanyId, boolean isActive) {
+    public Subscription getSubscriptionByInttraCompanyIdAndActiveStatus(Integer inttraCompanyId, boolean isActive) {
         List<Subscription> subscriptions = cachedSubscriptions.getValue(SUBSCRIPTION_CACHE_KEY);
         return subscriptions.stream()
-                .filter(subscription -> (inttraCompanyId.intValue() == subscription.getInttraCompanyId().intValue()))
+                .filter(subscription -> (subscription.getInttraCompanyId().equals(inttraCompanyId)))
                 .filter(subscription -> (isActive == subscription.getActiveFlag()))
                 .findFirst()
                 .orElse(null);
