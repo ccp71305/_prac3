@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -46,6 +47,7 @@ public class ContractRateResource {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
+    @RolesAllowed({"CONTRACT_RATES_USER"})
     public List<BatchFreightCalculationList> search(@Context SecurityContext sc,
                                                     @ApiParam(name = "commodity", value = "Commodity keyword. Keywords are space delimited. If more than one keyword is provided, only the first one will be used.", required = false) @QueryParam("commodity") String commodity,
                                                     @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers,
