@@ -77,7 +77,12 @@ public class InttraScheduleCollector {
                             // reset to original value
                             MDC.setContextMap(contextMap);
                             MDC.put(MDC_TAG_ID, mdcTagIdValue);
-                            return schedules;
+
+                            // Some carriers may send responses for a carrier which was not requested
+                            // Remove schedules with conflicting scac codes.
+                            return schedules.stream()
+                                    .filter(schedule -> requestedScac.equals(schedule.getScac()))
+                                    .collect(Collectors.toList());
                         })
                         .flatMap(Collection::stream)
                         .collect(Collectors.toList());
