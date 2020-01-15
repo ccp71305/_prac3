@@ -57,9 +57,14 @@
       "Type": "String",
       "Default": ""
     },
-    "LambdaCodePath": {
-      "Description": "Lambda Code Path",
-      "Type": "String"
+    "CodeS3Bucket":{
+      "Description":"S3 bucket containing the code assets",
+      "Type":"String"
+    },
+    "CodeS3Key":{
+      "Description":"Name of the JAR file containing Lambda code",
+      "Type":"String",
+      "Default":"shipping-instruction-1.0.jar"
     },
     "ElasticsearchDomainEndpoint": {
       "Description": "Endpoint of the Elasticsearch domain to update",
@@ -192,9 +197,11 @@
           }
         },
         "Code": {
-          "S3Bucket": "inttra-joe-test123",
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
           "S3Key": {
-            "Ref": "LambdaCodePath"
+            "Ref": "CodeS3Key"
           }
         }
       }
