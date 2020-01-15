@@ -27,12 +27,18 @@ public class SIService {
     }
 
     public SummaryResponse getSISummary(Integer companyId, int daysInRange) {
-        LocalDateTime fromDateTime = calculateFromDateTime(daysInRange);
-        ElasticSearchResponse elasticSearchResponse = SIElasticSearchService.getSISummary(companyId, fromDateTime);
-        List<EDIReconcile> records = new ArrayList<>();
-        if(elasticSearchResponse.getSiIds() != null && elasticSearchResponse.getSiIds().size() > 0)
-            records=ediReconcileDao.getEDIReconcile(elasticSearchResponse.getSiIds());
-        return buildResponse(elasticSearchResponse, records);
+        try {
+            LocalDateTime fromDateTime = calculateFromDateTime(daysInRange);
+            ElasticSearchResponse elasticSearchResponse = SIElasticSearchService.getSISummary(companyId, fromDateTime);
+            List<EDIReconcile> records = new ArrayList<>();
+            if (elasticSearchResponse.getInttraRefIds() != null && elasticSearchResponse.getInttraRefIds().size() > 0)
+                records = ediReconcileDao.getEDIReconcile(elasticSearchResponse.getInttraRefIds());
+            return buildResponse(elasticSearchResponse, records);
+        } catch (Exception ex) {
+            String errorMsg = String.format("Error in SI Service. CompanyId : %s, DaysInRange : %s, Error ->", companyId, daysInRange);
+            log.error(errorMsg + ex.getMessage(), ex);
+            throw new RuntimeException(ex);
+        }
     }
 
     private SummaryResponse buildResponse(ElasticSearchResponse elasticSearchResponse, List<EDIReconcile> records) {

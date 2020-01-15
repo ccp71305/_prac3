@@ -67,7 +67,6 @@ public class IndexerHandler {
     public boolean handle(SQSEvent sqsEvent) {
         for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
             SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
-            log.info("Message Received ->" + sns.getMessage());
             DynamodbStreamRecord dynamodbStreamRecord = HandlerSupport.extractDynamoDbStreamRecord(objectMapper, sns);
 
             Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
@@ -98,7 +97,8 @@ public class IndexerHandler {
                         break;
                 }
             } catch (Exception ex) {
-                log.error("Error in IndexerHandler", ex);
+                log.error("Error in IndexerHandler, Keys - " + keys.get("id").getS()
+                        + ", SequenceNumber - " + keys.get("sequenceNumber").getS(), ex);
             }
         }
         return true;
