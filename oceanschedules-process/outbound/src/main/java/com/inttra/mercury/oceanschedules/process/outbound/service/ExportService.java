@@ -315,7 +315,7 @@ public class ExportService implements Serializable {
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
-        Dataset<Row> outboundPortPairs = spark.read().option("charset", "ISO-8859-1").schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
+        Dataset<Row> outboundPortPairs = spark.read().option("charset", "ISO-8859-1").option("lineSep", "\n").schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         Dataset<Row> cleansedPortPairs = removeSpecialCharacters(outboundPortPairs);
         return cleansedPortPairs.javaRDD();
     }
