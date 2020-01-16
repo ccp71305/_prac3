@@ -85,10 +85,8 @@ public class TMClient {
                 return null;
             }
             return batchFreightCalculationList;
-        } catch (WebApplicationException e) {
-            throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
-        } catch (IOException | ProcessingException e) {
-            log.error("TM XML Request failed with response: {}", e.getMessage());
+        } catch (WebApplicationException | IOException | ProcessingException e) {
+            log.error("TM Rates API failed tp process request, with response: {}", e.getMessage());
             throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -132,7 +130,7 @@ public class TMClient {
             return params;
         } catch (JsonProcessingException e) {
             log.error("Failed converting request to XML", e);
-            throw new WebApplicationException("Could not process request", e, Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not create XML request", e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 

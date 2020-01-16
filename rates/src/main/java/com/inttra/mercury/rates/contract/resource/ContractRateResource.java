@@ -20,8 +20,10 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Set;
@@ -55,6 +57,10 @@ public class ContractRateResource {
                                                     @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
         InttraPrincipal principal = (InttraPrincipal)sc.getUserPrincipal();
         Integer inttraCompanyId = principal.getCompanyId();
+        if (inttraCompanyId == null) {
+            log.error("INTTRA Company ID was null for principal user {}", principal.getId());
+            throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.NOT_FOUND);
+        }
         return contractRateService.getRates(inttraCompanyId, commodity, containers, originUnLoc, destinationUnloc);
     }
 

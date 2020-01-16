@@ -482,7 +482,6 @@ public class TMClientTest {
             assertNull(batchFreightCalculationList.getFreightCalculationList().getFreightCalculations().getFreightCalculation().get(0).getSpecialCharges());
 
         } catch (IOException e) {
-            e.printStackTrace();
             fail("Could not convert payload");
         }
     }
@@ -507,7 +506,6 @@ public class TMClientTest {
             assertEquals("no data here", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getLineCodeKeyword1());
 
         } catch (IOException e) {
-            e.printStackTrace();
             fail("Could not convert payload");
         }
     }
@@ -536,7 +534,6 @@ public class TMClientTest {
             assertEquals("test", batchFreightCalculationList.getRequestFreightCalculationFailed().getRequestFreightCalculation().getLineCodeKeyword3());
 
         } catch (IOException e) {
-            e.printStackTrace();
             fail("Could not convert payload");
         }
     }
