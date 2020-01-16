@@ -67,7 +67,7 @@ database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: AWS-SI-APP
   password: ${awsps:/inttra2/cvt/mercuryservices/shipping-instruction/edi-reconcile/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+  url: jdbc:oracle:thin:@10.130.233.120:1521/cvt.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
