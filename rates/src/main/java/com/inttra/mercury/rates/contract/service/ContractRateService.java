@@ -85,12 +85,12 @@ public class ContractRateService {
 
     private Subscription getSubscription(Integer inttraCompanyId) {
         if (inttraCompanyId == null) {
-            throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.NOT_FOUND);
         }
 
         NetworkParticipant networkParticipant = networkParticipantClient.getByInttraCompanyId(inttraCompanyId);
         if (networkParticipant == null) {
-            throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not find Network Participant for current user", Response.Status.NOT_FOUND);
         }
 
         // If current networkParticipant has a global parent Id
@@ -100,7 +100,7 @@ public class ContractRateService {
                 networkParticipant.getGlobalParentId() != networkParticipant.getId()) {
             NetworkParticipant parent = networkParticipantClient.getById(networkParticipant.getGlobalParentId());
             if (parent == null) {
-                throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.BAD_REQUEST);
+                throw new WebApplicationException("Could not find parent network participant for current user", Response.Status.NOT_FOUND);
             }
             return getSubscription(parent.getInttraCompanyId());
         }
@@ -114,7 +114,7 @@ public class ContractRateService {
                 subscription.getWebHookActions().get(0).getActionParameters() == null ||
                 subscription.getWebHookActions().get(0).getActionParameters().isEmpty() ||
                 Strings.isNullOrEmpty(subscription.getWebHookActions().get(0).getRefId())) {
-            throw new WebApplicationException("Could not find subscription for current user", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Could not find subscription for current user", Response.Status.NOT_FOUND);
         }
         return subscription;
     }
