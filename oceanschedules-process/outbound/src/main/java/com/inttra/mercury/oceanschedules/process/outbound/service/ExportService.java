@@ -52,6 +52,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static org.apache.spark.sql.functions.regexp_replace;
+
 @Slf4j
 public class ExportService implements Serializable {
 
@@ -65,6 +67,7 @@ public class ExportService implements Serializable {
     private final static String COMPLETED_FILENAME = "completed.txt";
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
+    private final static String REMOVE_CHAR_REGEX = "[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F-\\x9F]";
 
     private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PreferenceResolver preferenceResolver;
@@ -312,14 +315,27 @@ public class ExportService implements Serializable {
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
-        Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        return outboundPortPairs.javaRDD();
+        Dataset<Row> outboundPortPairs = spark.read().option("charset", "ISO-8859-1").schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
+        Dataset<Row> cleansedPortPairs = removeSpecialCharacters(outboundPortPairs);
+        return cleansedPortPairs.javaRDD();
     }
 
     private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        return outboundPortPairs.javaRDD();
+        Dataset<Row> cleansedPortPairs = removeSpecialCharacters(outboundPortPairs);
+        return cleansedPortPairs.javaRDD();
+    }
+
+    private Dataset<Row> removeSpecialCharacters( Dataset<Row> sourceDataset) {
+        return sourceDataset
+                .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("lloydsNumber", regexp_replace(sourceDataset.col("lloydsNumber"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("vesselName", regexp_replace(sourceDataset.col("vesselName"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("voyageNumber", regexp_replace(sourceDataset.col("voyageNumber"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("alternateVoyageNumber", regexp_replace(sourceDataset.col("alternateVoyageNumber"), REMOVE_CHAR_REGEX, ""))
+                .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), REMOVE_CHAR_REGEX, ""));
     }
 
     private String resolveAliasOrDefaultToScac(ScheduleExportSummary scheduleExportSummary) {
