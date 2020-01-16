@@ -84,12 +84,9 @@ public class ContractRateService {
     }
 
     private Subscription getSubscription(Integer inttraCompanyId) {
-        if (inttraCompanyId == null) {
-            throw new WebApplicationException("Could not find INTTRA Company ID for current user", Response.Status.NOT_FOUND);
-        }
-
         NetworkParticipant networkParticipant = networkParticipantClient.getByInttraCompanyId(inttraCompanyId);
         if (networkParticipant == null) {
+            log.error("Network Participant is null (not found) for INTTRA Company ID {}", inttraCompanyId);
             throw new WebApplicationException("Could not find Network Participant for current user", Response.Status.NOT_FOUND);
         }
 
@@ -100,7 +97,12 @@ public class ContractRateService {
                 networkParticipant.getGlobalParentId() != networkParticipant.getId()) {
             NetworkParticipant parent = networkParticipantClient.getById(networkParticipant.getGlobalParentId());
             if (parent == null) {
+                log.error("Network Participant is null (not found) for Global Parent Id {}", networkParticipant.getGlobalParentId());
                 throw new WebApplicationException("Could not find parent network participant for current user", Response.Status.NOT_FOUND);
+            }
+            if (networkParticipant.getInttraCompanyId() == null) {
+                log.error("Network Participant (id: {}) has a null INTTRA Company ID", networkParticipant.getId());
+                throw new WebApplicationException("Could not find INTTRA Company ID", Response.Status.NOT_FOUND);
             }
             return getSubscription(parent.getInttraCompanyId());
         }
