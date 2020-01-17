@@ -49,10 +49,10 @@ public class SIElasticSearchService {
         long replacedCount = hits.stream()
                 .filter(si -> SIState.valueOf((String) si.source.get(ElasticsearchSupport.STATE_FIELD)) == SIState.REPLACE)
                 .count();
-        List siIds = hits.stream()
-                .map(x -> x.source.get(ElasticsearchSupport.SI_FIELD))
+        List inttraRefIds = hits.stream()
+                .map(x -> x.source.get(ElasticsearchSupport.INTTRA_REFERENCE_FIELD))
                 .collect(Collectors.toList());
-        return new ElasticSearchResponse(submittedCount, replacedCount, siIds);
+        return new ElasticSearchResponse(submittedCount, replacedCount, inttraRefIds);
     }
 
     private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {

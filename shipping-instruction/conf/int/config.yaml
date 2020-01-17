@@ -41,10 +41,8 @@ jerseyClient:
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    # TODO : Add new clientId
-    clientId: 1000-85165
-    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
+    clientId: 1000-8684
+    clientSecret: ${awsps:/inttra/int/mercuryservices/shipping-instruction/authclientsecret}
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias
