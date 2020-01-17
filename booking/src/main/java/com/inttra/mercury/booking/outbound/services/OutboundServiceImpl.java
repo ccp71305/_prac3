@@ -648,6 +648,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             //Send Emails.
             if (subscriptionList != null) {
+                filterAperakSubscriptions(subscriptionList, enrichedAttributes, metaData);
                 for (Subscription subscription : subscriptionList) {
                     List<Action> actions = subscription.getErrorEmailActions();
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -901,15 +902,17 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void filterAperakSubscriptions(List<Subscription> subscriptions, EnrichedAttributes enrichedAttributes, MetaData metaData) {
-        Optional<TransactionParty> booker = enrichedAttributes.getTransactionPartyList()
-                .stream()
-                .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
-                .findFirst();
+        if (enrichedAttributes != null) {
+            Optional<TransactionParty> booker = enrichedAttributes.getTransactionPartyList()
+                    .stream()
+                    .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
+                    .findFirst();
 
-        if (booker.isPresent()) {
-            Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
-            filterNonBookerAperakSubscriptions(subscriptions, bookerId);
-            filterBookerAperakSubscriptions(subscriptions, bookerId, metaData);
+            if (booker.isPresent()) {
+                Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
+                filterNonBookerAperakSubscriptions(subscriptions, bookerId);
+                filterBookerAperakSubscriptions(subscriptions, bookerId, metaData);
+            }
         } else {
             filterNonBookerAperakSubscriptions(subscriptions, null);
         }
