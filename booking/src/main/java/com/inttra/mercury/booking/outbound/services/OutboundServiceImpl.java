@@ -30,7 +30,10 @@ import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailS
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
@@ -81,6 +84,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
     private IntegrationProfileService integrationProfileService;
+    private IntegrationProfileFormatService integrationProfileFormatService;
     private NetworkParticipantService networkParticipantService;
     private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
@@ -116,7 +120,8 @@ public class OutboundServiceImpl implements OutboundService {
             @Named("outbound") ExecutorService executor,
             MigrationLogic migrationLogic,
             DiffGenerator diffGenerator,
-            WebHookService webHookService) {
+            WebHookService webHookService,
+            IntegrationProfileFormatService integrationProfileFormatService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -134,6 +139,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.migrationLogic = migrationLogic;
         this.diffGenerator = diffGenerator;
         this.webHookService = webHookService;
+        this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
     @Override
@@ -455,6 +461,8 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            //Filter APERAK subscriptions to send to Booker Only.
+            filterAperakSubscriptions(resultSubscriptionList, enrichedAttributes, metaData);
 
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
@@ -498,7 +506,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
 
                 //Send INTTRA Accepted APERAK if subscription exists
-                sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
+                sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens);
 
                 actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking)));
 
@@ -888,6 +896,84 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             } catch (Exception ex) {
                 log.info("Error in WebHook :" + ex.getMessage());
+            }
+        }
+    }
+
+    private void filterAperakSubscriptions(List<Subscription> subscriptions, EnrichedAttributes enrichedAttributes, MetaData metaData) {
+        Optional<TransactionParty> booker = enrichedAttributes.getTransactionPartyList()
+                .stream()
+                .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
+                .findFirst();
+
+        if (booker.isPresent()) {
+            Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
+            filterNonBookerAperakSubscriptions(subscriptions, bookerId);
+            filterBookerAperakSubscriptions(subscriptions, bookerId, metaData);
+        } else {
+            filterNonBookerAperakSubscriptions(subscriptions, null);
+        }
+    }
+
+    private void filterNonBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
+        List<Subscription> nonAperakSubscriptions = new ArrayList<>();
+        List<Subscription> nonSubmitterAperakSubscriptions = subscriptions.stream()
+                .filter(Objects::nonNull)
+                .filter(subscription -> !subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
+                .collect(Collectors.toList());
+
+        subscriptions.removeAll(nonSubmitterAperakSubscriptions);
+        nonSubmitterAperakSubscriptions.stream()
+                .filter(subscription -> subscription.getActions().size() - subscription.getAperakActions().size() > 0)
+                .forEach(subscription -> {
+            subscription.deleteActionsByType(ActionType.APERAK_EDI);
+            nonAperakSubscriptions.add(subscription);
+        });
+        subscriptions.addAll(nonAperakSubscriptions);
+    }
+
+    private void filterBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData ){
+        List<Subscription> submitterAperakSubscriptions = subscriptions.stream()
+                .filter(Objects::nonNull)
+                .filter(subscription -> subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
+                .collect(Collectors.toList());
+
+        if (submitterAperakSubscriptions.size() > 0) {
+            List<Subscription> nonAperakSubscriptions = new ArrayList<>();
+            if (!(submitterAperakSubscriptions.size() == 1 && submitterAperakSubscriptions.get(0).getAperakActions().size() == 1)) {
+                String ediId = null;
+                String mftId = null;
+                if(metaData.getProjections().containsKey(MetaData.Projection.MFT_ID)){
+                    mftId = metaData.getProjections().get(MetaData.Projection.MFT_ID);
+                }
+
+                if (metaData.getProjections().containsKey(MetaData.Projection.EDIID)) {
+                    ediId = metaData.getProjections().get(MetaData.Projection.EDIID);
+                }
+                subscriptions.removeAll(submitterAperakSubscriptions);
+                for (Subscription subscription : submitterAperakSubscriptions) {
+                    if(subscription.getActions().size() - subscription.getAperakActions().size() > 0){
+                        subscription.deleteActionsByType(ActionType.APERAK_EDI);
+                        nonAperakSubscriptions.add(subscription);
+                    }
+                    for (Action action : subscription.getAperakActions()) {
+                        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+                        if (integrationProfileFormat != null) {
+                            IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
+                            List<IntegrationProfileAttribute> attributes = integrationProfileById.getIntegrationProfileAttributes();
+                            Optional<IntegrationProfileAttribute> ediIdAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.EDIID)).findFirst();
+                            Optional<IntegrationProfileAttribute> mftIddAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.MFT_ID)).findFirst();
+                            if(ediIdAttribute.isPresent() && mftIddAttribute.isPresent()){
+                                String subscriptionEdiId = ediIdAttribute.get().getValue();
+                                String subscriptionMftId = mftIddAttribute.get().getValue();
+                                if(subscriptionMftId.equalsIgnoreCase(mftId) && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId))){
+                                    nonAperakSubscriptions.add(subscription);
+                                }
+                            }
+                        }
+                    }
+                }
+                subscriptions.addAll(nonAperakSubscriptions);
             }
         }
     }
