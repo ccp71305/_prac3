@@ -16,9 +16,13 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Slf4j
 public class TxTrackingService {
@@ -56,7 +60,7 @@ public class TxTrackingService {
     }
 
     public GetWorkflowDetailsResult getWorkflowDetails(GetWorkflowDetailsRequest request) {
-        long st1=System.currentTimeMillis();
+        long st1 = System.currentTimeMillis();
         GetWorkflowDetailsResult workflowDetailsResult = new GetWorkflowDetailsResult();
 
         GetWorkflowsResult workflowSummaryResult = getWorkflowSummary(request);
@@ -66,13 +70,13 @@ public class TxTrackingService {
         }
         log.info("GetWorkflowDetails- Time taken for Workflow Summary call :" + (System.currentTimeMillis() - st1));
         Map workflowSummaryMap = (Map) workflowSummaryResult.getWorkflows().get(0);
-        long st2=System.currentTimeMillis();
+        long st2 = System.currentTimeMillis();
         SearchSourceBuilder searchSourceBuilder = workflowDetailsResolver.buildESRequestToGetWorkflowDetails(request);
         log.info("GetWorkflowDetails- Time taken for Workflow Detail Request Build :" + (System.currentTimeMillis() - st2));
-        long st3=System.currentTimeMillis();
-        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
+        long st3 = System.currentTimeMillis();
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern((String) workflowSummaryMap.get("startTimestamp")), EVENT_STORE_TYPE);
         log.info("GetWorkflowDetails- Time taken for Workflow Detail Call :" + (System.currentTimeMillis() - st3));
-        long st4=System.currentTimeMillis();
+        long st4 = System.currentTimeMillis();
         List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
 
         LinkedHashMap orderedMap = new LinkedHashMap();
@@ -110,6 +114,26 @@ public class TxTrackingService {
 
     private String getEventIndexNamePattern() {
         return TX_TRACKING_EVENT_INDEX + "-*";
+    }
+
+    private String getEventIndexNamePattern(String workflowDateStr) {
+        if (workflowDateStr != null) {
+            LocalDate workflowDate = LocalDate.parse(workflowDateStr);
+            LocalDate today = LocalDate.now();
+            long numOfDaysBetween = ChronoUnit.DAYS.between(workflowDate, today);
+            if (numOfDaysBetween < 7) {
+                return getConcatDatePatterns(workflowDate, numOfDaysBetween);
+            }
+        }
+        return TX_TRACKING_EVENT_INDEX + "-*";
+    }
+
+    private String getConcatDatePatterns(LocalDate startDate, long numOfDaysBetween) {
+        List datePatterns = IntStream.iterate(0, i -> i + 1)
+                .limit(numOfDaysBetween + 1)
+                .mapToObj(i -> TX_TRACKING_EVENT_INDEX + "-" + startDate.plusDays(i))
+                .collect(Collectors.toList());
+        return String.join(",", datePatterns);
     }
 
     private String getAggIndexNamePattern() {
