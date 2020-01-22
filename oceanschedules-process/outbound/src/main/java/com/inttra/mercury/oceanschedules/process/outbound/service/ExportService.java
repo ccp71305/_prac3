@@ -67,7 +67,7 @@ public class ExportService implements Serializable {
     private final static String COMPLETED_FILENAME = "completed.txt";
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
-    private final static String REMOVE_CHAR_REGEX = "[\\x00-\\x08\\x0B-\\x0C\\x0E-\\x1F\\x7F-\\xA0]";
+    private final static String REMOVE_CHAR_REGEX = "[\\x00-\\x09\\x0B-\\x0C\\x0E-\\x1F\\x7F-\\x9F]";
 
     private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PreferenceResolver preferenceResolver;
