@@ -116,9 +116,10 @@ public class TxTrackingService {
         return TX_TRACKING_EVENT_INDEX + "-*";
     }
 
-    private String getEventIndexNamePattern(String workflowDateStr) {
-        if (workflowDateStr != null) {
-            LocalDate workflowDate = LocalDate.parse(workflowDateStr);
+    private String getEventIndexNamePattern(String workflowDateTime) {
+        if (workflowDateTime != null) {
+            String[] workflowDateStr = workflowDateTime.split("\\s+");
+            LocalDate workflowDate = LocalDate.parse(workflowDateStr[0]);
             LocalDate today = LocalDate.now();
             long numOfDaysBetween = ChronoUnit.DAYS.between(workflowDate, today);
             if (numOfDaysBetween < 7) {
