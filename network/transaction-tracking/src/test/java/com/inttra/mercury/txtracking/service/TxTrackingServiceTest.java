@@ -24,13 +24,16 @@ public class TxTrackingServiceTest {
     @Mock
     private JestClient client;
 
+    @Mock
+    private IndexPatternBuilder indexPatternBuilder;
+
     private TxTrackingService service;
 
     @Before
     public void setUp() {
         service = new TxTrackingService(client, new GetWorkflowsResolver(),
                 new GetWorkflowDetailsResolver(new S3SignatureService()),
-                new GetEventDetailsResolver());
+                new GetEventDetailsResolver(), indexPatternBuilder);
     }
 
     @Test
