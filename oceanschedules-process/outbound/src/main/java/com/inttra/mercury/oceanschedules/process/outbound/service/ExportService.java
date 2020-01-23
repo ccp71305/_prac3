@@ -68,6 +68,7 @@ public class ExportService implements Serializable {
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
     private final static String REMOVE_CHAR_REGEX = "[\\x00-\\x09\\x0B-\\x0C\\x0E-\\x1F\\x7F-\\x9F]";
+    private final static String REMOVE_CHAR_ENTITY_REGEX = "&([a-zA-Z0-9]+|#[0-9]{1,6}|#x[0-9a-fA-F]{1,6});";
 
     private final SubscriptionServiceImpl subscriptionServiceImpl;
     private final PreferenceResolver preferenceResolver;
@@ -316,7 +317,7 @@ public class ExportService implements Serializable {
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        Dataset<Row> cleansedPortPairs = removeSpecialCharacters(outboundPortPairs);
+        Dataset<Row> cleansedPortPairs = removeEntityCharacters( removeSpecialCharacters(outboundPortPairs) );
         return cleansedPortPairs.javaRDD();
     }
 
@@ -339,6 +340,20 @@ public class ExportService implements Serializable {
                 .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), REMOVE_CHAR_REGEX, ""))
                 .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), REMOVE_CHAR_REGEX, ""))
                 .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), REMOVE_CHAR_REGEX, ""));
+    }
+
+    private Dataset<Row> removeEntityCharacters( Dataset<Row> sourceDataset) {
+        return sourceDataset
+                .withColumn("companyName", regexp_replace(sourceDataset.col("companyName"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("lloydsNumber", regexp_replace(sourceDataset.col("lloydsNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("vesselName", regexp_replace(sourceDataset.col("vesselName"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("voyageNumber", regexp_replace(sourceDataset.col("voyageNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("alternateVoyageNumber", regexp_replace(sourceDataset.col("alternateVoyageNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), REMOVE_CHAR_ENTITY_REGEX, ""))
+                .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), REMOVE_CHAR_ENTITY_REGEX, ""));
     }
 
     private String resolveAliasOrDefaultToScac(ScheduleExportSummary scheduleExportSummary) {
