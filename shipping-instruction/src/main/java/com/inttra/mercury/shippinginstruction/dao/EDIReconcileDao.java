@@ -28,7 +28,7 @@ public class EDIReconcileDao {
             "   from inttra.EDI_RECONCILE  " +
             "   where edi_reconcile_id in " +
             "   (select MAX(edi_reconcile_id) FROM inttra.EDI_RECONCILE where " +
-            "   internal_reference in (#SI_IDS)" +
+            "   internal_reference in (#INTTRA_REF_IDS)" +
             "   group by internal_reference )";
 
     public List<EDIReconcile> getEDIReconcile(List<String> siIdList) {
@@ -39,7 +39,7 @@ public class EDIReconcileDao {
         ResultSet rs = null;
         try {
             stmt = conn.createStatement();
-            rs = stmt.executeQuery(EDI_RECONCILE_SQL.replace("#SI_IDS", String.join(",", siIdList)));
+            rs = stmt.executeQuery(EDI_RECONCILE_SQL.replace("#INTTRA_REF_IDS", String.join(",", siIdList)));
             while (rs.next()) {
                 String carrier_acknowledgement_status = rs.getString("carrier_acknowledgement_status");
                 String carrier_acknowledgement_date = rs.getString("carrier_acknowledgement_date");

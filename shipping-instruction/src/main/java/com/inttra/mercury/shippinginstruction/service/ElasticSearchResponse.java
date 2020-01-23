@@ -14,5 +14,5 @@ import java.util.List;
 public class ElasticSearchResponse {
     private long submittedStatusCount;
     private long amendedStatusCount;
-    private List<String> siIds;
+    private List<String> inttraRefIds;
 }
