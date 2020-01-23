@@ -919,20 +919,16 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void filterNonBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
-        List<Subscription> nonAperakSubscriptions = new ArrayList<>();
-        List<Subscription> nonSubmitterAperakSubscriptions = subscriptions.stream()
-                .filter(Objects::nonNull)
-                .filter(subscription -> !subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
-                .collect(Collectors.toList());
-
-        subscriptions.removeAll(nonSubmitterAperakSubscriptions);
-        nonSubmitterAperakSubscriptions.stream()
-                .filter(subscription -> subscription.getActions().size() - subscription.getAperakActions().size() > 0)
-                .forEach(subscription -> {
-            subscription.deleteActionsByType(ActionType.APERAK_EDI);
-            nonAperakSubscriptions.add(subscription);
+        subscriptions.forEach(subscription -> {
+            if (!subscription.getInttraCompanyId().equals(bookerId)) {
+                if (subscription.getActions().size() - subscription.getAperakActions().size() <= 0) {
+                    subscriptions.remove(subscription); //delete subscription if no other action than APERAK Exists
+                }
+                if (subscription.getActions().size() - subscription.getAperakActions().size() > 0) {
+                    subscription.deleteActionsByType(ActionType.APERAK_EDI); //delete APERAK action if any other action Exists and leave other actions as it is
+                }
+            }
         });
-        subscriptions.addAll(nonAperakSubscriptions);
     }
 
     private void filterBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData ){

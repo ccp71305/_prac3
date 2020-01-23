@@ -100,8 +100,7 @@ public class Subscription {
     }
 
     public void deleteActionsByType(ActionType actionType){
-      List<Action> tobeDeletedActions =  actions.stream().filter(action -> action.getActionType().equals(actionType)).collect(Collectors.toList());
-      actions.removeAll(tobeDeletedActions);
+      actions.removeIf(action -> action.getActionType().equals(actionType));
     }
 
 }
