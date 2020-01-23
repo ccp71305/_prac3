@@ -910,15 +910,15 @@ public class OutboundServiceImpl implements OutboundService {
 
             if (booker.isPresent()) {
                 Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
-                filterNonBookerAperakSubscriptions(subscriptions, bookerId);
-                filterBookerAperakSubscriptions(subscriptions, bookerId, metaData);
+                removeNonBookerAperakSubscriptions(subscriptions, bookerId);
+                resetBookerAperakSubscriptions(subscriptions, bookerId, metaData);
             }
         } else {
-            filterNonBookerAperakSubscriptions(subscriptions, null);
+            removeNonBookerAperakSubscriptions(subscriptions, null);
         }
     }
 
-    private void filterNonBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
+    private void removeNonBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
         subscriptions.forEach(subscription -> {
             if (!subscription.getInttraCompanyId().equals(bookerId)) {
                 if (subscription.getActions().size() - subscription.getAperakActions().size() <= 0) {
@@ -931,7 +931,8 @@ public class OutboundServiceImpl implements OutboundService {
         });
     }
 
-    private void filterBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData ){
+    private void resetBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData ){
+        //filter submitter aperak subscriptions
         List<Subscription> submitterAperakSubscriptions = subscriptions.stream()
                 .filter(Objects::nonNull)
                 .filter(subscription -> subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
@@ -940,15 +941,9 @@ public class OutboundServiceImpl implements OutboundService {
         if (submitterAperakSubscriptions.size() > 0) {
             List<Subscription> nonAperakSubscriptions = new ArrayList<>();
             if (!(submitterAperakSubscriptions.size() == 1 && submitterAperakSubscriptions.get(0).getAperakActions().size() == 1)) {
-                String ediId = null;
-                String mftId = null;
-                if(metaData.getProjections().containsKey(MetaData.Projection.MFT_ID)){
-                    mftId = metaData.getProjections().get(MetaData.Projection.MFT_ID);
-                }
+                String ediId = returnEdiIdFromMetaData(metaData);
+                String mftId = returnMftIdFromMetaData(metaData);
 
-                if (metaData.getProjections().containsKey(MetaData.Projection.EDIID)) {
-                    ediId = metaData.getProjections().get(MetaData.Projection.EDIID);
-                }
                 subscriptions.removeAll(submitterAperakSubscriptions);
                 for (Subscription subscription : submitterAperakSubscriptions) {
                     if(subscription.getActions().size() - subscription.getAperakActions().size() > 0){
@@ -975,6 +970,20 @@ public class OutboundServiceImpl implements OutboundService {
                 subscriptions.addAll(nonAperakSubscriptions);
             }
         }
+    }
+
+    private String returnMftIdFromMetaData(MetaData metaData) {
+        if (metaData.getProjections().containsKey(MetaData.Projection.MFT_ID)) {
+            return metaData.getProjections().get(MetaData.Projection.MFT_ID);
+        }
+        return null;
+    }
+
+    private String returnEdiIdFromMetaData(MetaData metaData) {
+        if (metaData.getProjections().containsKey(MetaData.Projection.EDIID)) {
+            return metaData.getProjections().get(MetaData.Projection.EDIID);
+        }
+        return null;
     }
 
 }
