@@ -12,7 +12,7 @@ fi
 app=OS-Outbound
 app_dir=oceanschedules-process/outbound
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9 -pl ${app_dir} --also-make
 
 # maven compile and package
 rel_name=${app}-${RELEASE}
