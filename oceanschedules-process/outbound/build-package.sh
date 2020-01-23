@@ -13,12 +13,11 @@ app=OS-Outbound
 app_dir=oceanschedules-process/outbound
 
 # remove the lines below, after testing
-$M2_HOME/bin/mvn help:active-profiles -pl  ${app_dir}
-echo $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P dw-1.3.9,os-current -P \!os-jdk11 -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q help:active-profiles -pl  ${app_dir}
+echo $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P dw-1.3.9,os-current -P \!current -P \!os-jdk11 -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make
 # remove the lines above, after testing
 
-# include -q after testing
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P dw-1.3.9,os-current -P \!os-jdk11 -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P dw-1.3.9,os-current -P \!current -P \!os-jdk11 -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make
 
 # maven compile and package
 rel_name=${app}-${RELEASE}
