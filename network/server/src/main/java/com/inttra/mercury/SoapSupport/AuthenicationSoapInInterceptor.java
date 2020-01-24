@@ -1,4 +1,4 @@
-package com.inttra.mercury.registration.Interceptors;
+package com.inttra.mercury.SoapSupport;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.MercuryAuthorizer;

@@ -1,5 +1,7 @@
-package com.inttra.mercury.registration;
+package com.inttra.mercury.SoapSupport;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.ServicePath;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.roskart.dropwizard.jaxws.EndpointBuilder;
 import com.roskart.dropwizard.jaxws.JAXWSBundle;
@@ -12,15 +14,13 @@ import org.apache.cxf.interceptor.Interceptor;
 import javax.xml.ws.Endpoint;
 
 @Slf4j
-public class CompanyRegistrationBundle implements Bundle {
+public class SoapBundle implements Bundle {
 
     private JAXWSBundle<Object> jaxwsBundle;
     private ApplicationConfiguration applicationConfiguration;
-
-    private static final String COMPANY_REGISTRATION_PATH = "/register";
     private static final String DEFAULT_ROOT_PATH = "/network/inttraparticipants";
 
-    public CompanyRegistrationBundle() {
+    public SoapBundle() {
         jaxwsBundle = new JAXWSBundle<>(DEFAULT_ROOT_PATH);
     }
 
@@ -53,7 +53,18 @@ public class CompanyRegistrationBundle implements Bundle {
             throw new IllegalArgumentException("ImplementorInstance cannot be null");
         }
 
-        EndpointBuilder endpointBuilder = new EndpointBuilder(COMPANY_REGISTRATION_PATH, implementorInstance);
+        Class<?> implmentationClass = implementorInstance.getClass();
+        if (!implmentationClass.isAnnotationPresent(ServicePath.class)) {
+            throw new IllegalArgumentException("Service Path Missing... please configure service path on class " + implmentationClass.getName());
+        }
+
+        ServicePath servicePath = implmentationClass.getAnnotation(ServicePath.class);
+
+        if (Strings.isNullOrEmpty(servicePath.value())) {
+            throw new IllegalArgumentException("Service Path value Missing... please configure service path on class " + implmentationClass.getName());
+        }
+
+        EndpointBuilder endpointBuilder = new EndpointBuilder(servicePath.value(), implementorInstance);
         if(messageInInterceptor != null) {
             endpointBuilder.cxfInInterceptors(messageInInterceptor);
         }
