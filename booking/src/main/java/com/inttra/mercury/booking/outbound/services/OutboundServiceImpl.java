@@ -477,7 +477,7 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 }
 
-                if(subscription.concatenateHeaderPartyNames()) {
+                if (subscription.concatenateHeaderPartyNames()) {
                     copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
                         List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
                         hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
@@ -901,18 +901,21 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
+    /*
+      iterates through subscription list. Removes all non Booker APERAK subscriptions.
+      For Booker APERAK, Matches with EDIID and MFT ID
+     */
     private void filterAperakSubscriptions(List<Subscription> subscriptions, EnrichedAttributes enrichedAttributes, MetaData metaData) {
-        if (enrichedAttributes != null) {
-            Optional<TransactionParty> booker = enrichedAttributes.getTransactionPartyList()
-                    .stream()
-                    .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
-                    .findFirst();
 
-            if (booker.isPresent()) {
-                Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
-                removeNonBookerAperakSubscriptions(subscriptions, bookerId);
-                resetBookerAperakSubscriptions(subscriptions, bookerId, metaData);
-            }
+        Optional<TransactionParty> booker = enrichedAttributes.getTransactionPartyList()
+                .stream()
+                .filter(party -> party.calcPartyRole().equals(PartyRole.Booker))
+                .findFirst();
+
+        if (booker.isPresent()) {
+            Integer bookerId = Integer.parseInt(booker.get().getPartyINTTRACompanyId());
+            removeNonBookerAperakSubscriptions(subscriptions, bookerId);
+            resetBookerAperakSubscriptions(subscriptions, bookerId, metaData);
         } else {
             removeNonBookerAperakSubscriptions(subscriptions, null);
         }
@@ -921,69 +924,69 @@ public class OutboundServiceImpl implements OutboundService {
     private void removeNonBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
         subscriptions.forEach(subscription -> {
             if (!subscription.getInttraCompanyId().equals(bookerId)) {
-                if (subscription.getActions().size() - subscription.getAperakActions().size() <= 0) {
-                    subscriptions.remove(subscription); //delete subscription if no other action than APERAK Exists
-                }
-                if (subscription.getActions().size() - subscription.getAperakActions().size() > 0) {
+                if (subscription.getActions().size() > subscription.getAperakActions().size()) {
                     subscription.deleteActionsByType(ActionType.APERAK_EDI); //delete APERAK action if any other action Exists and leave other actions as it is
+                } else {
+                    subscription.setActions(new ArrayList<>());
                 }
             }
         });
     }
 
-    private void resetBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData ){
-        //filter submitter aperak subscriptions
-        List<Subscription> submitterAperakSubscriptions = subscriptions.stream()
-                .filter(Objects::nonNull)
-                .filter(subscription -> subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
-                .collect(Collectors.toList());
+    private void resetBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId, MetaData metaData) {
+        //filter booker aperak subscriptions
+        List<Subscription> submitterAperakSubscriptions = getBookerAperakSubscriptions(subscriptions, bookerId);
 
         if (submitterAperakSubscriptions.size() > 0) {
-            List<Subscription> nonAperakSubscriptions = new ArrayList<>();
             if (!(submitterAperakSubscriptions.size() == 1 && submitterAperakSubscriptions.get(0).getAperakActions().size() == 1)) {
-                String ediId = returnEdiIdFromMetaData(metaData);
-                String mftId = returnMftIdFromMetaData(metaData);
+                String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+                String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
                 subscriptions.removeAll(submitterAperakSubscriptions);
-                for (Subscription subscription : submitterAperakSubscriptions) {
-                    if(subscription.getActions().size() - subscription.getAperakActions().size() > 0){
-                        subscription.deleteActionsByType(ActionType.APERAK_EDI);
-                        nonAperakSubscriptions.add(subscription);
-                    }
-                    for (Action action : subscription.getAperakActions()) {
-                        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
-                        if (integrationProfileFormat != null) {
-                            IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
-                            List<IntegrationProfileAttribute> attributes = integrationProfileById.getIntegrationProfileAttributes();
-                            Optional<IntegrationProfileAttribute> ediIdAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.EDIID)).findFirst();
-                            Optional<IntegrationProfileAttribute> mftIddAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.MFT_ID)).findFirst();
-                            if(ediIdAttribute.isPresent() && mftIddAttribute.isPresent()){
-                                String subscriptionEdiId = ediIdAttribute.get().getValue();
-                                String subscriptionMftId = mftIddAttribute.get().getValue();
-                                if(subscriptionMftId.equalsIgnoreCase(mftId) && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId))){
-                                    nonAperakSubscriptions.add(subscription);
-                                }
-                            }
-                        }
-                    }
-                }
-                subscriptions.addAll(nonAperakSubscriptions);
+                matchEdiIdMftIdForAperak(submitterAperakSubscriptions, ediId, mftId);
+                subscriptions.addAll(submitterAperakSubscriptions);
             }
         }
     }
 
-    private String returnMftIdFromMetaData(MetaData metaData) {
-        if (metaData.getProjections().containsKey(MetaData.Projection.MFT_ID)) {
-            return metaData.getProjections().get(MetaData.Projection.MFT_ID);
+    private String getProjectionFromMetaData(MetaData metaData, String key) {
+        if (metaData.getProjections().containsKey(key)) {
+            return metaData.getProjections().get(key);
         }
         return null;
     }
 
-    private String returnEdiIdFromMetaData(MetaData metaData) {
-        if (metaData.getProjections().containsKey(MetaData.Projection.EDIID)) {
-            return metaData.getProjections().get(MetaData.Projection.EDIID);
-        }
-        return null;
+    private List<Subscription> getBookerAperakSubscriptions(List<Subscription> subscriptions, Integer bookerId) {
+        return subscriptions.stream()
+                .filter(Objects::nonNull)
+                .filter(subscription -> subscription.getInttraCompanyId().equals(bookerId) && subscription.getAperakActions().size() > 0)
+                .collect(Collectors.toList());
     }
 
+    private void matchEdiIdMftIdForAperak(List<Subscription> submitterAperakSubscriptions, String ediId, String mftId) {
+        for (Subscription subscription : submitterAperakSubscriptions) {
+            List<Action> actions = subscription.getActions();
+            actions.removeIf(action -> action.getActionType().equals(ActionType.APERAK_EDI));
+
+            for (Action action : subscription.getAperakActions()) {
+                IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+                if (integrationProfileFormat != null) {
+                    IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
+                    List<IntegrationProfileAttribute> attributes = integrationProfileById.getIntegrationProfileAttributes();
+                    Optional<IntegrationProfileAttribute> ediIdAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.EDIID)).findFirst();
+                    Optional<IntegrationProfileAttribute> mftIddAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.MFT_ID)).findFirst();
+                    if (ediIdAttribute.isPresent() && mftIddAttribute.isPresent()) {
+                        String subscriptionEdiId = ediIdAttribute.get().getValue();
+                        String subscriptionMftId = mftIddAttribute.get().getValue();
+                        if (subscriptionMftId.equalsIgnoreCase(mftId)
+                                && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId))) {
+                            actions.add(action);
+                            break;
+                        }
+                    }
+                }
+            }
+            subscription.setActions(actions);
+        }
+    }
 }
