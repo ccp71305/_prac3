@@ -31,6 +31,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -67,6 +68,7 @@ public class MaerskApiClient implements ApiClient {
     private String containerTypeUrl;
     private List<Container> containerTypes;
     private ContainerCache containerCache;
+    private Map<String, String> languageTermsAndConditions;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
@@ -83,6 +85,14 @@ public class MaerskApiClient implements ApiClient {
         this.spotRateConfig = bookingConfig.getSpotRatesConfig();
         this.containerTypes = Json.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {
         });
+        
+        this.languageTermsAndConditions = new HashMap<>();
+        languageTermsAndConditions.put("", "https://terms.maerskline.com/terms-spot-booking");
+        languageTermsAndConditions.put("en", "https://terms.maerskline.com/terms-spot-booking");
+        languageTermsAndConditions.put("es", "https://terms.maerskline.com/terms-spot-booking-spanish");
+        languageTermsAndConditions.put("pt", "https://terms.maerskline.com/terms-spot-booking-portuguese");
+        languageTermsAndConditions.put("zh-cn", "https://terms.maerskline.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("zh-hk", "https://terms.maerskline.com/terms-spot-booking-chinese");
     }
 
     @Override
@@ -92,11 +102,12 @@ public class MaerskApiClient implements ApiClient {
                                   List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
                                   String originUnloc,
                                   String destinationUnloc,
+                                  String preferredLanguage,
                                   Audit audit) {
         Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
         String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
+        
         this.authToken = carrierConfig.get(AUTH_TOKEN);
-        String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
         this.containerTypeUrl = carrierConfig.get(CONTAINER_TYPES_URL);
 
         if(StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)){
@@ -118,6 +129,13 @@ public class MaerskApiClient implements ApiClient {
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
+
+                String termsAndConditionsURL = languageTermsAndConditions.get(preferredLanguage);
+                if (termsAndConditionsURL == null) {
+                    termsAndConditionsURL = languageTermsAndConditions.get(""); //Default English. 
+                }
+
+
                 spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
                 if (spotRates != null) {
                     try {

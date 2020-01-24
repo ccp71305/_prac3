@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
@@ -72,8 +73,14 @@ public class CarrierSpotRatesService {
             }
             Audit audit = new Audit(actor);
             Map<String, String> carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
+            
+            String preferredLanguage = "";
+            if (actor instanceof User) {
+                preferredLanguage = ( (User) actor).getPreferredLanguage();
+            }
+            
             if (carrierConfig != null) {
-               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, audit);
+               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
             } else {
                 log.error("Carrier Config not found for inttraCompanyId :" + inttraCompanyId);
             }
@@ -88,11 +95,12 @@ public class CarrierSpotRatesService {
                                         List<Container> containers,
                                         String originUnloc,
                                         String destinationUnloc,
+                                        String preferredLanguage,
                                         Audit audit) {
         switch (scac.toUpperCase()) {
             case "MAEU":
             case "SAFM":
-                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, audit);
+                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
         }
