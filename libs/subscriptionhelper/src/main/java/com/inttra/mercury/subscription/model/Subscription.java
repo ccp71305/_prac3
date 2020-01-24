@@ -98,9 +98,4 @@ public class Subscription {
         }
         return result;
     }
-
-    public void deleteActionsByType(ActionType actionType){
-      actions.removeIf(action -> action.getActionType().equals(actionType));
-    }
-
 }
