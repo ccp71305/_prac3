@@ -40,7 +40,6 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -80,7 +79,6 @@ public class ExportService implements Serializable {
     private final InformationLogger informationLogger;
     private final ExportAdapterFactory exportAdapterFactory;
     private final S3WorkspaceService s3WorkspaceService;
-    private final List<String> removeByRegex = Arrays.asList(REMOVE_NON_ISO_8859_1_REGEX, REMOVE_CHAR_REGEX, REMOVE_CHAR_ENTITY_REGEX);
 
     private SparkConf sparkConf;
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
