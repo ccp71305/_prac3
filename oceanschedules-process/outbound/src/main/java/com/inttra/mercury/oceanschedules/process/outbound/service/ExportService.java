@@ -40,6 +40,7 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -67,6 +68,7 @@ public class ExportService implements Serializable {
     private final static String COMPLETED_FILENAME = "completed.txt";
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
+    private final static String REMOVE_NON_ISO_8859_1_REGEX = "[^\\x00-\\xFF]";
     private final static String REMOVE_CHAR_REGEX = "[\\x00-\\x09\\x0B-\\x0C\\x0E-\\x1F\\x7F-\\x9F]";
     private final static String REMOVE_CHAR_ENTITY_REGEX = "&([a-zA-Z0-9]+|#[0-9]{1,6}|#x[0-9a-fA-F]{1,6});";
 
@@ -77,6 +79,7 @@ public class ExportService implements Serializable {
     private final InformationLogger informationLogger;
     private final ExportAdapterFactory exportAdapterFactory;
     private final S3WorkspaceService s3WorkspaceService;
+    private final List<String> removeByRegex = Arrays.asList(REMOVE_NON_ISO_8859_1_REGEX, REMOVE_CHAR_REGEX, REMOVE_CHAR_ENTITY_REGEX);
 
     private SparkConf sparkConf;
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
@@ -317,43 +320,30 @@ public class ExportService implements Serializable {
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        Dataset<Row> cleansedPortPairs = removeEntityCharacters( removeSpecialCharacters(outboundPortPairs) );
-        return cleansedPortPairs.javaRDD();
+        return removeCharacters(outboundPortPairs).javaRDD();
     }
 
     private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        Dataset<Row> cleansedPortPairs = removeSpecialCharacters(outboundPortPairs);
-        return cleansedPortPairs.javaRDD();
+        return removeCharacters(outboundPortPairs).javaRDD();
     }
 
-    private Dataset<Row> removeSpecialCharacters( Dataset<Row> sourceDataset) {
-        return sourceDataset
-                .withColumn("companyName", regexp_replace(sourceDataset.col("companyName"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("lloydsNumber", regexp_replace(sourceDataset.col("lloydsNumber"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("vesselName", regexp_replace(sourceDataset.col("vesselName"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("voyageNumber", regexp_replace(sourceDataset.col("voyageNumber"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("alternateVoyageNumber", regexp_replace(sourceDataset.col("alternateVoyageNumber"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), REMOVE_CHAR_REGEX, ""))
-                .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), REMOVE_CHAR_REGEX, ""));
-    }
-
-    private Dataset<Row> removeEntityCharacters( Dataset<Row> sourceDataset) {
-        return sourceDataset
-                .withColumn("companyName", regexp_replace(sourceDataset.col("companyName"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("lloydsNumber", regexp_replace(sourceDataset.col("lloydsNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("vesselName", regexp_replace(sourceDataset.col("vesselName"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("voyageNumber", regexp_replace(sourceDataset.col("voyageNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("alternateVoyageNumber", regexp_replace(sourceDataset.col("alternateVoyageNumber"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), REMOVE_CHAR_ENTITY_REGEX, ""))
-                .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), REMOVE_CHAR_ENTITY_REGEX, ""));
+    private Dataset<Row> removeCharacters( Dataset<Row> sourceDataset) {
+        for (String regex : removeByRegex) {
+            sourceDataset = sourceDataset
+                    .withColumn("companyName", regexp_replace(sourceDataset.col("companyName"), regex, ""))
+                    .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), regex, ""))
+                    .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), regex, ""))
+                    .withColumn("lloydsNumber", regexp_replace(sourceDataset.col("lloydsNumber"), regex, ""))
+                    .withColumn("vesselName", regexp_replace(sourceDataset.col("vesselName"), regex, ""))
+                    .withColumn("voyageNumber", regexp_replace(sourceDataset.col("voyageNumber"), regex, ""))
+                    .withColumn("alternateVoyageNumber", regexp_replace(sourceDataset.col("alternateVoyageNumber"), regex, ""))
+                    .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), regex, ""))
+                    .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), regex, ""))
+                    .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), regex, ""));
+        }
+        return sourceDataset;
     }
 
     private String resolveAliasOrDefaultToScac(ScheduleExportSummary scheduleExportSummary) {
