@@ -319,7 +319,6 @@ public class ExportService implements Serializable {
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
-        outboundPortPairs.show(5);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }
 
@@ -330,7 +329,7 @@ public class ExportService implements Serializable {
     }
 
     private Dataset<Row> removeCharacters( Dataset<Row> sourceDataset, String regex) {
-        Dataset<Row>  converted = sourceDataset
+        return sourceDataset
                 .withColumn("companyName", regexp_replace(sourceDataset.col("companyName"), regex, ""))
                 .withColumn("conveyanceReferenceNumber", regexp_replace(sourceDataset.col("conveyanceReferenceNumber"), regex, ""))
                 .withColumn("vesselOwner", regexp_replace(sourceDataset.col("vesselOwner"), regex, ""))
@@ -341,8 +340,6 @@ public class ExportService implements Serializable {
                 .withColumn("serviceName", regexp_replace(sourceDataset.col("serviceName"), regex, ""))
                 .withColumn("loadPortName", regexp_replace(sourceDataset.col("loadPortName"), regex, ""))
                 .withColumn("destinationPortName", regexp_replace(sourceDataset.col("destinationPortName"), regex, ""));
-        converted.show(5);
-        return converted;
     }
 
     private String resolveAliasOrDefaultToScac(ScheduleExportSummary scheduleExportSummary) {
