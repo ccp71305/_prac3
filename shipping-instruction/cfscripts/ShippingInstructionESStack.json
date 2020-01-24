@@ -176,7 +176,7 @@
         "FunctionName": {
           "Fn::Sub": "${Account}_${Environment}_lambda_${Application}_es_stream"
         },
-        "Runtime": "java8",
+        "Runtime": "java11",
         "Handler": "com.inttra.mercury.shippinginstruction.lambda.IndexerHandler::handle",
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
