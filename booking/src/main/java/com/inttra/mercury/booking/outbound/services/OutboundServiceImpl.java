@@ -506,7 +506,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
 
                 //Send INTTRA Accepted APERAK to submitter if subscription exists
-                if(booker.isPresent()  && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
+                if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
                     sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens);
                 }
 
@@ -669,7 +669,7 @@ public class OutboundServiceImpl implements OutboundService {
                         errorEmailList.addAll(filteredRecipients);
 
                         //Send INTTRA Rejected APERAK if subscription exists
-                        if (party.calcPartyRole().equals(PartyRole.Booker) && subscription.getInttraCompanyId().equals(Integer.parseInt(party.getPartyId()))) {
+                        if (IsPartyTheBookerForSubscription(party, subscription)) {
                             sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                         }
                     }
@@ -679,6 +679,10 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
+    }
+
+    private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
+        return party.calcPartyRole().equals(PartyRole.Booker) && subscription.getInttraCompanyId().equals(Integer.parseInt(party.getPartyId()));
     }
 
     @Override
@@ -854,15 +858,20 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
-            String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
-            String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
+            sendAperakMessageToTranformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
+        }
+    }
 
-            for (Action action: subscription.getAperakActions()){
-                if(matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)){
-                    // send to transformer
-                    transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
-                            metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
-                }
+    private void sendAperakMessageToTranformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+        String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+        String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
+
+        for (Action action : subscription.getAperakActions()) {
+            if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+                // send to transformer
+                transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
+                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
+                break;
             }
         }
     }
