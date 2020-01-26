@@ -83,7 +83,6 @@ public class IndexerHandler {
 				// temp fix
 				if (OperationType.REMOVE.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
 					logger.info("BookingID:" + bookingId);
-					return true;
 				}
 
 				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
