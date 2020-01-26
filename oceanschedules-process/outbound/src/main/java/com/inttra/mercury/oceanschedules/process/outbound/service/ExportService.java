@@ -67,8 +67,23 @@ public class ExportService implements Serializable {
     private final static String COMPLETED_FILENAME = "completed.txt";
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
+
+    // Remove any character that is not between hex values 0x00 and 0xFF
+    // For example, Ā has a hex code of 0x100. This character would be removed
     private final static String REMOVE_NON_ISO_8859_1_REGEX = "([^\\x00-\\xFF])";
+
+    // Remove characters in the defined hex value ranges, as per OS Outbound EDIFACT IG
+    // These are generally control characters which are non-printable characters
+    // 0x00 - 0x09 , 0x0B - 0x0C, 0x0E - 0x1F, 0x7F - 0x9F
+    // For example a TAB character has a hex code of 0x09, would be removed
     private final static String REMOVE_CHAR_REGEX = "([\\x00-\\x09\\x0B-\\x0C\\x0E-\\x1F\\x7F-\\x9F])";
+
+    // Remove HTML entities. An HTML entity can be referenced by name, code, or hex value
+    // For example & has the following entity values
+    // Named: &amp; &AMP;
+    // Hex: &#x00026;
+    // Code: &#38;
+    // Any instances of these entities would be removed.
     private final static String REMOVE_CHAR_ENTITY_REGEX = "(&([a-zA-Z0-9]+|#[0-9]{1,6}|#x[0-9a-fA-F]{1,6});)";
     private final static String REMOVE_INVALID_CHAR_REGEX = REMOVE_NON_ISO_8859_1_REGEX + "|" + REMOVE_CHAR_REGEX + "|" + REMOVE_CHAR_ENTITY_REGEX;
 
