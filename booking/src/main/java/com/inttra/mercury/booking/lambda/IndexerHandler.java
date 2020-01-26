@@ -16,12 +16,16 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.module.JestModule;
 import io.searchbox.client.JestClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
 public class IndexerHandler {
+
+	private static final Logger logger = LoggerFactory.getLogger(IndexerHandler.class);
 
 	static {
 		HandlerSupport.configureLogging();
@@ -75,6 +79,12 @@ public class IndexerHandler {
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();
+
+				// temp fix
+				if (OperationType.REMOVE.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
+					logger.info("BookingID:" + bookingId);
+					return true;
+				}
 
 				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
 				Booking booking = bookingRetry.apply(bookingId);
