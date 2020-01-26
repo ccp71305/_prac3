@@ -80,11 +80,10 @@ public class IndexerHandler {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();
 
-				logger.info("BookingID:" + bookingId);
-
 				// temp fix
 				if (OperationType.REMOVE.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
-
+					logger.info("Booking Id for Event REMOVE: " + bookingId);
+					return true;
 				}
 
 				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
