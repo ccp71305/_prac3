@@ -1,4 +1,4 @@
-package com.inttra.mercury.registration.Interceptors;
+package com.inttra.mercury.SoapSupport;
 
 import com.inttra.mercury.auth.MercuryAuthorizer;
 import com.inttra.mercury.auth.model.Token;
@@ -17,6 +17,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.util.Arrays;
 import java.util.UUID;
 
+import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

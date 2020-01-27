@@ -2,6 +2,8 @@ package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
 import com.google.inject.Injector;
+import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
+import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
@@ -58,8 +60,6 @@ import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMappe
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
-import com.inttra.mercury.registration.CompanyRegistrationBundle;
-import com.inttra.mercury.registration.Interceptors.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
@@ -143,9 +143,11 @@ public class NetworkServices {
                 new SubdivisionMasterDataUpload(),
                 new LocationMasterDataUpload()));
 
-        CompanyRegistrationBundle companyRegistrationBundle = new CompanyRegistrationBundle();
+        SoapBundle soapBundle = new SoapBundle();
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+
+        List<Class<?>> soapServiceResouceList = Arrays.asList(CompanyRegistrationServiceResource.class);
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
@@ -160,7 +162,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
-                .bundle(companyRegistrationBundle)
+                .bundle(soapBundle)
                 .build();
 
         server.run(args);
@@ -170,9 +172,11 @@ public class NetworkServices {
          */
         Injector injector = server.getInjector();
         if(injector != null) {
-            Object companyRegistrationServiceInstance = injector.getInstance(CompanyRegistrationServiceResource.class);
             Interceptor messageInInterceptor = injector.getInstance(AuthenicationSoapInInterceptor.class);
-            companyRegistrationBundle.publishEndpoint(companyRegistrationServiceInstance, messageInInterceptor);
+            for (Class<?> soapServiceResource : soapServiceResouceList) {
+                Object soapServiceImplInstance = injector.getInstance(soapServiceResource);
+                soapBundle.publishEndpoint(soapServiceImplInstance, messageInInterceptor);
+            }
         }
 
     }

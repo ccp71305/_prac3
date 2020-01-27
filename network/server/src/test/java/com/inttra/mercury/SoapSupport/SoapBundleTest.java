@@ -1,5 +1,6 @@
-package com.inttra.mercury.registration;
+package com.inttra.mercury.SoapSupport;
 
+import com.inttra.mercury.ServicePath;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import io.dropwizard.Application;
 import io.dropwizard.setup.Bootstrap;
@@ -15,10 +16,9 @@ import javax.xml.ws.Endpoint;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-public class CompanyRegistrationBundleTest {
-
-    private CompanyRegistrationBundle companyRegistrationBundle;
-    private static String endpointPathToPublish = "/serviceendpoint";
+public class SoapBundleTest {
+    private SoapBundle soapBundle;
+    private static final String endpointPathToPublish = "/serviceendpoint";
     @Mock
     private ApplicationConfiguration configuration;
 
@@ -27,17 +27,24 @@ public class CompanyRegistrationBundleTest {
 
     @Before
     public void setUp() throws Exception {
-        this.companyRegistrationBundle = new CompanyRegistrationBundle();
-        companyRegistrationBundle.initialize(new Bootstrap(application));
+        this.soapBundle = new SoapBundle();
+        soapBundle.initialize(new Bootstrap(application));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void publishEndpointWithException() {
+        Object serviceInstance = new Object();
+        Interceptor inInterceptor = new TestInterceptor();
+        soapBundle.publishEndpoint(serviceInstance, inInterceptor);
     }
 
     @Test
     public void publishEndpoint() {
-        Object serviceInstance = new Object();
+        SoapServiceImplmetationTestClass testClass = new SoapServiceImplmetationTestClass();
         Interceptor inInterceptor = new TestInterceptor();
-        Endpoint endpoint = companyRegistrationBundle.publishEndpoint(serviceInstance, inInterceptor);
+        Endpoint endpoint = soapBundle.publishEndpoint(testClass, inInterceptor);
         assertNotNull(endpoint);
-        assertEquals(serviceInstance, endpoint.getImplementor());
+        assertEquals(testClass, endpoint.getImplementor());
     }
 
     private class TestInterceptor implements Interceptor<Message> {
@@ -51,5 +58,10 @@ public class CompanyRegistrationBundleTest {
         public void handleFault(Message message) {
 
         }
+    }
+
+    @ServicePath(value = endpointPathToPublish)
+    private class SoapServiceImplmetationTestClass {
+
     }
 }
