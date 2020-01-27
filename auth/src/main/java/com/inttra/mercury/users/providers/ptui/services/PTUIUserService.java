@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
@@ -33,18 +34,22 @@ public class PTUIUserService {
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
     public static final String USER_STATUS_DELETED = "DELETED";
 
+    public static final Set<String> DEFAULT_LEGACY_ENTITLEMENTSET = new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking"));
+
     private final PTUIUserDao ptuiUserDao;
     private final TemplateEngine templateEngine;
     private final MD5Util md5Util;
+    private final EntitlementsService entitlementsService;
 
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
 
     @Inject
-    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine, MD5Util md5Util) {
+    public PTUIUserService(PTUIUserDao ptuiUserDao, TemplateEngine templateEngine, MD5Util md5Util, EntitlementsService entitlementsService) {
         this.ptuiUserDao = ptuiUserDao;
         this.templateEngine = templateEngine;
         this.md5Util = md5Util;
+        this.entitlementsService = entitlementsService;
     }
 
     public PTUIUserDetails getUserDetailsByLogin(String loginName) {
@@ -158,7 +163,9 @@ public class PTUIUserService {
     }
 
     private User prepareUser(User inttraUser) {
-        inttraUser.setEntitlements(new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking")));
+        //Todo: This is temporary, should me removed in future. Entitlements are built in Userservice
+        inttraUser.setEntitlements(entitlementsService.getEntitlementModulesSet(inttraUser.getCompanyId().toString()));
+        inttraUser.getEntitlements().addAll(DEFAULT_LEGACY_ENTITLEMENTSET);
         if (inttraUser.isLegacyAdmin()) {
             inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "COMPANY_USER_ADMIN")));
         } else {

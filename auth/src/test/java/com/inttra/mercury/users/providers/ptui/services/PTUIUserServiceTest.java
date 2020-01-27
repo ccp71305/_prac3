@@ -3,11 +3,10 @@ package com.inttra.mercury.users.providers.ptui.services;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.users.providers.ptui.model.PTUIUser;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
-import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -25,7 +24,7 @@ public class PTUIUserServiceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-        Arrays.asList(UserMapper.class, PTUIUserMapper.class),
+        Arrays.asList(UserMapper.class, PTUIUserMapper.class, EntitlementsMapper.class),
         Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

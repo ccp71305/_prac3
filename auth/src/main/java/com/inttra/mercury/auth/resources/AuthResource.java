@@ -252,11 +252,7 @@ public class AuthResource {
             entitlementsService.checkEntitlements(client.getEntitlements(), rootPath);
         } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
             User user = getUserFromToken(token);
-            if (user.isLegacyUser()) {
-                entitlementsService.checkLegacyUserEntitlements(rootPath);
-            } else {
-                entitlementsService.checkEntitlements(user.getEntitlements(), rootPath);
-            }
+            entitlementsService.checkEntitlements(user.getEntitlements(), rootPath);
         } else if (token.getGrantType().equals(SESSION_KEY)) {
             entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
         } else {
