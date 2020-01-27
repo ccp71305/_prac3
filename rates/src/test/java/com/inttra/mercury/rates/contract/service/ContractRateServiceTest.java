@@ -512,6 +512,35 @@ public class ContractRateServiceTest {
     }
 
     @Test
+    public void testNullKeyword(@Mocked GeographyClient geographyClient,
+                                         @Mocked NetworkParticipantClient networkParticipantClient,
+                                         @Mocked SubscriptionClient subscriptionClient,
+                                         @Mocked TMClient tmClient,
+                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("20", "PC");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
+        String commodity = null;
+        String keyword = null;
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
+            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+
+        // Verify post was executed.
+        assertEquals(1, result.size());
+
+    }
+
+    @Test
     public void testTwoKeywords(@Mocked GeographyClient geographyClient,
                                 @Mocked NetworkParticipantClient networkParticipantClient,
                                 @Mocked SubscriptionClient subscriptionClient,

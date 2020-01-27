@@ -113,11 +113,9 @@ public class TMClient {
                     .containerType(tmContainerDetail.getContainerType())
                     .numberOfContainers(tmContainerDetail.getQuantity())
                     .originType("P")
-                    .origin(origin.getLocationName())
-                    .originCountry(origin.getCountryName())
+                    .origin(origin.getUnLocode())
                     .destinationType("P")
-                    .destination(destination.getLocationName())
-                    .destinationCountry(destination.getCountryName())
+                    .destination(destination.getUnLocode())
                     .build();
 
             BatchRequestFreightCalculation batchRequestFreightCalculation = BatchRequestFreightCalculation.builder()
