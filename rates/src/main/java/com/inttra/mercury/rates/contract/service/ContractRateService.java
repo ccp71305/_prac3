@@ -67,8 +67,13 @@ public class ContractRateService {
                 .map(tmContainerDetail -> tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination))
                 .filter(Objects::nonNull)
                 .map(tmRate -> {
-                    ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
-                    return setUnlocCodesInInttraContractRate(inttraContractRate, origin.getUnLocode(), destination.getUnLocode());
+                    try {
+                        ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
+                        return setUnlocCodesInInttraContractRate(inttraContractRate, origin.getUnLocode(), destination.getUnLocode());
+                    } catch (Exception e) {
+                        log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
+                        throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
+                    }
                 })
                 .collect(Collectors.toList());
 
@@ -166,10 +171,10 @@ public class ContractRateService {
         return ContractRate.builder()
                 .referenceId(tmFreightCalculationList.getReferenceId())
                 .contactName(tmFreightCalculationList.getContactName())
-                .createDate(tmFreightCalculationList.getCreateDate())
+                .createDate(tmFreightCalculationList.getCreateDateAsLocalDate())
                 .customerName(tmFreightCalculationList.getCustomerName())
                 .email(tmFreightCalculationList.getEmail())
-                .expirationDate(tmFreightCalculationList.getExpirationDate())
+                .expirationDate(tmFreightCalculationList.getExpirationDateAsLocalDate())
                 .fax(tmFreightCalculationList.getFax())
                 .phone(tmFreightCalculationList.getPhone())
                 .quoteNum(tmFreightCalculationList.getQuoteNum())
@@ -193,13 +198,13 @@ public class ContractRateService {
                             .tariffType(tmFreightCalculation.getTariffType())
                             .tariffCurrency(tmFreightCalculation.getTariffCurrency())
                             .contractName(tmFreightCalculation.getContractName())
-                            .accessDate(tmFreightCalculation.getAccessDate())
+                            .accessDate(tmFreightCalculation.getAccessDateAsLocalDate())
                             .commodityCategoryNum(tmFreightCalculation.getCommodityCategoryNum())
                             .commoditySequenceNum(tmFreightCalculation.getCommoditySequenceNum())
                             .commodityDescription(tmFreightCalculation.getCommodityDescription())
                             .tliNum(tmFreightCalculation.getTliNum())
-                            .tliEffectiveDate(tmFreightCalculation.getTliEffectiveDate())
-                            .tliExpirationDate(tmFreightCalculation.getTliExpirationDate())
+                            .tliEffectiveDate(tmFreightCalculation.getTliEffectiveDateAsLocalDate())
+                            .tliExpirationDate(tmFreightCalculation.getTliExpirationDateAsLocalDate())
                             .count1(tmFreightCalculation.getCount1())
                             .countUM(tmFreightCalculation.getCountUM())
                             .ratedCount(tmFreightCalculation.getRatedCount())
@@ -233,7 +238,7 @@ public class ContractRateService {
                             .stowageCode(tmFreightCalculation.getStowageCode())
                             .transShip(tmFreightCalculation.getTransShip())
                             .strippingMode(tmFreightCalculation.getStrippingMode())
-                            .stuffingMode1(tmFreightCalculation.getStuffingMode1())
+                            .stuffingMode(tmFreightCalculation.getStuffingMode())
                             .hazardCode(tmFreightCalculation.getHazardCode())
                             .inlandDist(tmFreightCalculation.getInlandDist())
                             .originInlandDist(tmFreightCalculation.getOriginInlandDist())
@@ -277,8 +282,8 @@ public class ContractRateService {
                             .transitTimeLocationCode(tmFreightCalculation.getTransitTimeLocationCode())
                             .vesselName(tmFreightCalculation.getVesselName())
                             .voyageNumber(tmFreightCalculation.getVoyageNumber())
-                            .departureDate(tmFreightCalculation.getDepartureDate())
-                            .arrivalDate(tmFreightCalculation.getArrivalDate())
+                            .departureDate(tmFreightCalculation.getDepartureDateAsLocalDate())
+                            .arrivalDate(tmFreightCalculation.getArrivalDateAsLocalDate())
                             .weightOrMeasure(tmFreightCalculation.getWeightOrMeasure())
                             .numberOfContainers(tmFreightCalculation.getNumberOfContainers())
                             .tliRate(tmFreightCalculation.getTliRate())
@@ -319,7 +324,7 @@ public class ContractRateService {
 
     //TODO: Add resource map from TM Carrier to INTTRA Scac
     private String mapTmCarrierToInttraScac(String tmCarrier) {
-        return "CA20";
+        return tmCarrier;
     }
 
     private List<com.inttra.mercury.rates.contract.model.inttra.CalculationError> createInttraCalculationErrorList(com.inttra.mercury.rates.contract.model.tm.CalculationErrors tmCalculationErrors) {
@@ -354,7 +359,7 @@ public class ContractRateService {
                         .specialChargeID(tmRule.getSpecialChargeID())
                         .conditionNum(tmRule.getConditionNum())
                         .cycleNum(tmRule.getCycleNum())
-                        .effectiveDate(tmRule.getEffectiveDate())
+                        .effectiveDate(tmRule.getEffectiveDateAsLocalDate())
                         .tariffCurrencyCode(tmRule.getTariffCurrencyCode())
                         .chargeAmountInTariffCurrency(tmRule.getChargeAmountInTariffCurrency())
                         .adjustedChargeAmountInTariffCurrency(tmRule.getAdjustedChargeAmountInTariffCurrency())
@@ -386,7 +391,7 @@ public class ContractRateService {
                         .chargePaymentTerm(tmSpecialCharge.getChargePaymentTerm())
                         .conditionNum(tmSpecialCharge.getConditionNum())
                         .cycleNum(tmSpecialCharge.getCycleNum())
-                        .effectiveDate(tmSpecialCharge.getEffectiveDate())
+                        .effectiveDate(tmSpecialCharge.getEffectiveDateAsLocalDate())
                         .modifiedCharge(tmSpecialCharge.getModifiedCharge())
                         .organizationName(tmSpecialCharge.getOrganizationName())
                         .organizationNum(tmSpecialCharge.getOrganizationNum())
@@ -407,4 +412,5 @@ public class ContractRateService {
         });
         return inttraContractRate;
     }
+
 }

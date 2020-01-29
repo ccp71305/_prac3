@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+// NOTE: Date fields defined as an Integer have a format of YYYYMMDD.
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

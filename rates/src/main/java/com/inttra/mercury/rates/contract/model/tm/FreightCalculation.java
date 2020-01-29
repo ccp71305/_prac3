@@ -7,11 +7,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
+// NOTE: Date fields defined as an Integer have a format of YYYYMMDD.
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class FreightCalculation {
+public class FreightCalculation implements IntegerToLocalDate {
     @JsonProperty("OrganizationNum")
     @JacksonXmlCData
     private String organizationNum;
@@ -38,6 +41,9 @@ public class FreightCalculation {
 
     @JsonProperty("AccessDate")
     private Integer accessDate;
+    public LocalDate getAccessDateAsLocalDate() {
+        return integerToLocalDate(accessDate);
+    }
 
     @JsonProperty("CommodityCategoryNum")
     @JacksonXmlCData
@@ -57,9 +63,15 @@ public class FreightCalculation {
 
     @JsonProperty("TLIEffectiveDate")
     private Integer tliEffectiveDate;
+    public LocalDate getTliEffectiveDateAsLocalDate() {
+        return integerToLocalDate(tliEffectiveDate);
+    }
 
     @JsonProperty("TLIExpirationDate")
     private Integer tliExpirationDate;
+    public LocalDate getTliExpirationDateAsLocalDate() {
+        return integerToLocalDate(tliExpirationDate);
+    }
 
     @JsonProperty("Count1")
     private Float count1;
@@ -179,9 +191,9 @@ public class FreightCalculation {
     @JacksonXmlCData
     private String strippingMode;
 
-    @JsonProperty("StuffingMode1")
+    @JsonProperty("StuffingMode")
     @JacksonXmlCData
-    private String stuffingMode1;
+    private String stuffingMode;
 
     @JsonProperty("HazardCode")
     @JacksonXmlCData
@@ -351,10 +363,16 @@ public class FreightCalculation {
     @JsonProperty("DepartureDate")
     @JacksonXmlCData
     private Integer departureDate;
+    public LocalDate getDepartureDateAsLocalDate() {
+        return integerToLocalDate(departureDate);
+    }
 
     @JsonProperty("ArrivalDate")
     @JacksonXmlCData
     private Integer arrivalDate;
+    public LocalDate getArrivalDateAsLocalDate() {
+        return integerToLocalDate(arrivalDate);
+    }
 
     @JsonProperty("WeightOrMeasure")
     @JacksonXmlCData

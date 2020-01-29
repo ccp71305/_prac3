@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.contract.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.rates.contract.model.tm.BatchFreightCalculationList;
+import com.inttra.mercury.rates.contract.model.inttra.ContractRate;
 import com.inttra.mercury.rates.contract.service.ContractRateService;
 import com.inttra.mercury.rates.contract.service.ISOContainerToTmContainer;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
@@ -45,16 +45,16 @@ public class ContractRateResource {
 
     @GET
     @Timed
-    @ApiOperation(value = "Search for contract rates by the given parameters", response = BatchFreightCalculationList.class, responseContainer = "List")
+    @ApiOperation(value = "Search for contract rates by the given parameters", response = ContractRate.class, responseContainer = "List")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
     @RolesAllowed({"CONTRACT_RATES_USER"})
-    public List<BatchFreightCalculationList> search(@Context SecurityContext sc,
-                                                    @ApiParam(name = "commodity", value = "Commodity keyword. Keywords are space delimited. If more than one keyword is provided, only the first one will be used.", required = false) @QueryParam("commodity") String commodity,
-                                                    @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers,
-                                                    @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
-                                                    @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
+    public List<ContractRate> search(@Context SecurityContext sc,
+                                     @ApiParam(name = "commodity", value = "Commodity keyword. Keywords are space delimited. If more than one keyword is provided, only the first one will be used.", required = false) @QueryParam("commodity") String commodity,
+                                     @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers,
+                                     @ApiParam(name = "origin", value = "UNECE Location Code of Origin Port", required = true) @QueryParam("origin") String originUnLoc,
+                                     @ApiParam(name = "destination", value = "UNECE Location Code of Destination Port", required = true) @QueryParam("destination") String destinationUnloc) throws Exception {
         InttraPrincipal principal = (InttraPrincipal)sc.getUserPrincipal();
         Integer inttraCompanyId = principal.getCompanyId();
         if (inttraCompanyId == null) {

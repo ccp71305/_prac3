@@ -61,7 +61,7 @@ public class FreightCalculation {
     private String stowageCode;
     private String transShip;
     private String strippingMode;
-    private String stuffingMode1;
+    private String stuffingMode;
     private String hazardCode;
     private Float inlandDist;
     private Float originInlandDist;
