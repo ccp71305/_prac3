@@ -2,7 +2,6 @@ package com.inttra.mercury.rates.contract.model.tm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,29 +11,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({
-        "OrganizationNum", "OrganizationName", "TariffID", "TariffType", "TariffCurrency", "ContractName",
-        "AccessDate", "CommodityCategoryNum", "CommoditySequenceNum", "CommodityDescription", "TLINum",
-        "TLIEffectiveDate", "TLIExpirationDate", "Count1", "CountUM", "RatedCount", "RatedCountUM",
-        "Height", "HeightUM", "Length", "LengthUM", "ThousandBoardFeet", "RatedThousandBoard",
-        "ActualValue", "RatedValue", "Volume", "VolumeUM", "RatedVolume", "RatedVolumeUM", "Weight",
-        "WeightUM", "RatedWeight", "RatedWeightUM", "Width", "WidthUM", "Count2", "ServiceType",
-        "ContainerSize", "ContainerTemperatureCode", "ContainerType", "PackagingType", "RateBasis",
-        "ShipperOwned", "StowageCode", "TransShip", "StrippingMode", "StuffingMode1", "StuffingMode2",
-        "InlandDist", "OriginInlandDist", "DestinationInlandDist", "OriginInlandMode", "DestinationInlandMode",
-        "CarrierCode", "FreightForwarderCode", "Origin", "OriginCode", "OriginType", "OriginState",
-        "OriginStateCode", "OriginZip", "OriginCountry", "OriginVia", "OriginViaCode", "OriginViaState",
-        "OriginViaStateCode", "OriginViaZip", "OriginViaCountry", "Destination", "DestinationCode",
-        "DestinationType", "DestinationState", "DestinationStateCode", "DestinationZip", "DestinationCountry",
-        "DestinationVia", "DestinationViaCode", "DestinationViaState", "DestinationViaStateCode",
-        "DestinationViaZip", "DestinationViaCountry", "Carrier", "TransitTime", "TransitTimeLocationCode",
-        "WeightOrMeasure", "NumberOfContainers", "TLIRate", "TLIRateCurrency", "ModifiedBOF",
-        "BOFPaymentTerm", "BOFInTariffCurrency", "AdjustedBOFInTariffCurrency", "BOFAlternateCurrencyCode",
-        "BOFInAlternateCurrency", "AdjustedBOFInAlternateCurrency", "Total", "PrepaidTotal", "CollectTotal",
-        "AdjustedTotal", "AdjustedPrepaidTotal", "AdjustedCollectTotal", "MarkupDescription", "ChangedLocation",
-        "ChangedServiceCode", "ChangedCommodity", "FlexAV1", "FlexAV2", "FlexAV3", "FlexAV4", "FlexAV5", "FlexAV6",
-        "FlexAV7", "FlexAV8", "FlexAV9", "FlexAV10", "CalculationErrors", "Rules", "SpecialCharges"
-})
 public class FreightCalculation {
     @JsonProperty("OrganizationNum")
     @JacksonXmlCData
@@ -207,9 +183,9 @@ public class FreightCalculation {
     @JacksonXmlCData
     private String stuffingMode1;
 
-    @JsonProperty("StuffingMode2")
+    @JsonProperty("HazardCode")
     @JacksonXmlCData
-    private String stuffingMode2;
+    private String hazardCode;
 
     @JsonProperty("InlandDist")
     private Float inlandDist;
@@ -340,6 +316,14 @@ public class FreightCalculation {
     @JacksonXmlCData
     private String destinationViaCountry;
 
+    @JsonProperty("Incoterm")
+    @JacksonXmlCData
+    private String incoterm;
+
+    @JsonProperty("RateType")
+    @JacksonXmlCData
+    private String rateType;
+
     @JsonProperty("Carrier")
     @JacksonXmlCData
     private String carrier;
@@ -348,9 +332,29 @@ public class FreightCalculation {
     @JacksonXmlCData
     private String transitTime;
 
+    @JsonProperty("LineCode")
+    @JacksonXmlCData
+    private String lineCode;
+
     @JsonProperty("TransitTimeLocationCode")
     @JacksonXmlCData
     private String transitTimeLocationCode;
+
+    @JsonProperty("VesselName")
+    @JacksonXmlCData
+    private String vesselName;
+
+    @JsonProperty("VoyageNumber")
+    @JacksonXmlCData
+    private String voyageNumber;
+
+    @JsonProperty("DepartureDate")
+    @JacksonXmlCData
+    private Integer departureDate;
+
+    @JsonProperty("ArrivalDate")
+    @JacksonXmlCData
+    private Integer arrivalDate;
 
     @JsonProperty("WeightOrMeasure")
     @JacksonXmlCData

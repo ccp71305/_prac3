@@ -25,7 +25,8 @@ import lombok.NoArgsConstructor;
         "OriginInlandMode", "DestinationInlandMode", "OriginType", "Origin", "OriginCountry", "OriginStateCode",
         "OriginZip", "OriginVia", "OriginViaCountry", "OriginViaStateCode", "DestinationType", "Destination",
         "DestinationCountry", "DestinationStateCode", "DestinationZip", "DestinationVia", "DestinationViaCountry",
-        "DestinationViaStateCode", "Incoterm", "RateType", "TLINum" })
+        "DestinationViaStateCode", "Incoterm", "RateType", "FlexAV1", "FlexAV2", "FlexAV3","FlexAV4", "FlexAV5",
+        "FlexAV6", "FlexAV7", "FlexAV8", "FlexAV9", "FlexAV10","TLINum" })
 public class RequestFreightCalculation {
     @JsonProperty("UserId")
     private String userId;
@@ -230,6 +231,36 @@ public class RequestFreightCalculation {
 
     @JsonProperty("RateType")
     private String rateType;
+
+    @JsonProperty("FlexAV1")
+    private String flexAV1;
+
+    @JsonProperty("FlexAV2")
+    private String flexAV2;
+
+    @JsonProperty("FlexAV3")
+    private String flexAV3;
+
+    @JsonProperty("FlexAV4")
+    private String flexAV4;
+
+    @JsonProperty("FlexAV5")
+    private String flexAV5;
+
+    @JsonProperty("FlexAV6")
+    private String flexAV6;
+
+    @JsonProperty("FlexAV7")
+    private String flexAV7;
+
+    @JsonProperty("FlexAV8")
+    private String flexAV8;
+
+    @JsonProperty("FlexAV9")
+    private String flexAV9;
+
+    @JsonProperty("FlexAV10")
+    private String flexAV10;
 
     @JsonProperty("TLINum")
     private Integer tliNum;
