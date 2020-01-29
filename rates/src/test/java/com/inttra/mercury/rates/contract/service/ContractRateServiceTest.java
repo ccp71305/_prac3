@@ -7,6 +7,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.inttra.mercury.rates.contract.client.TMClient;
+import com.inttra.mercury.rates.contract.model.inttra.ContractRate;
 import com.inttra.mercury.rates.contract.model.tm.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.model.tm.TMContainer;
 import com.inttra.mercury.rates.contract.model.tm.TMContainerDetail;
@@ -37,239 +38,170 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
 public class ContractRateServiceTest {
-    private final String xmlResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-            "<BatchFreightCalculationList>" +
-            "  <FreightCalculationList>" +
-            "    <Reference_ID><![CDATA[1575480244]]></Reference_ID>" +
-            "    <CreateDate>20191204</CreateDate>" +
-            "    <UserOrganizationNum>666666</UserOrganizationNum>" +
-            "    <UserOrganizationName>" +
-            "      <![CDATA[MDISHIPPER]]>" +
-            "    </UserOrganizationName>" +
-            "    <UserId>REUIINTTRA</UserId>" +
-            "    <QuoteNum>0</QuoteNum>" +
-            "    <QuoteState></QuoteState>" +
-            "    <CustomerName>" +
-            "      <![CDATA[]]>" +
-            "    </CustomerName>" +
-            "    <Fax></Fax>" +
-            "    <Phone></Phone>" +
-            "    <E-mail>" +
-            "      <![CDATA[]]>" +
-            "    </E-mail>" +
-            "    <ContactName>" +
-            "      <![CDATA[]]>" +
-            "    </ContactName>" +
-            "    <ExpirationDate>0</ExpirationDate>" +
-            "    <FreightCalculations>" +
-            "      <FreightCalculation>" +
-            "        <OrganizationNum>555555</OrganizationNum>" +
-            "        <OrganizationName>TEST</OrganizationName>" +
-            "        <TariffID>100</TariffID>" +
-            "        <TariffType>CR</TariffType>" +
-            "        <TariffCurrency>USD</TariffCurrency>" +
-            "        <ContractName>CM121-ACA</ContractName>" +
-            "        <AccessDate>20191204</AccessDate>" +
-            "        <CommodityCategoryNum>110110</CommodityCategoryNum>" +
-            "        <CommoditySequenceNum>0002</CommoditySequenceNum>" +
-            "        <CommodityDescription>" +
-            "          <![CDATA[GENERAL DEPARTMENT STORE MERCHANDISE]]>" +
-            "        </CommodityDescription>" +
-            "        <TLINum>0018</TLINum>" +
-            "        <TLIEffectiveDate>20191101</TLIEffectiveDate>" +
-            "        <TLIExpirationDate>20211031</TLIExpirationDate>" +
-            "        <Count1>0</Count1>" +
-            "        <CountUM>PCS</CountUM>" +
-            "        <RatedCount>0</RatedCount>" +
-            "        <RatedCountUM>PCS</RatedCountUM>" +
-            "        <Height>0.00</Height>" +
-            "        <HeightUM></HeightUM>" +
-            "        <Length>0.00</Length>" +
-            "        <LengthUM></LengthUM>" +
-            "        <ThousandBoardFeet>0.000</ThousandBoardFeet>" +
-            "        <RatedThousandBoard>0.000</RatedThousandBoard>" +
-            "        <ActualValue>0.00</ActualValue>" +
-            "        <RatedValue>0.00</RatedValue>" +
-            "        <Volume>0.000</Volume>" +
-            "        <VolumeUM>CBM</VolumeUM>" +
-            "        <RatedVolume>0.000</RatedVolume>" +
-            "        <RatedVolumeUM>CBM</RatedVolumeUM>" +
-            "        <Weight>0.000</Weight>" +
-            "        <WeightUM>KGS</WeightUM>" +
-            "        <RatedWeight>0.000</RatedWeight>" +
-            "        <RatedWeightUM>KGS</RatedWeightUM>" +
-            "        <Width>0.00</Width>" +
-            "        <WidthUM></WidthUM>" +
-            "        <Count2>0</Count2>" +
-            "        <ServiceType>YY</ServiceType>" +
-            "        <ContainerSize>40</ContainerSize>" +
-            "        <ContainerTemperatureCode></ContainerTemperatureCode>" +
-            "        <ContainerType>PC</ContainerType>" +
-            "        <PackagingType></PackagingType>" +
-            "        <RateBasis>PC</RateBasis>" +
-            "        <ShipperOwned>N</ShipperOwned>" +
-            "        <StowageCode></StowageCode>" +
-            "        <TransShip>N</TransShip>" +
-            "        <StrippingMode>N/A</StrippingMode>" +
-            "        <StuffingMode>N/A</StuffingMode>" +
-            "        <HazardCode>N/A</HazardCode>" +
-            "        <InlandDist>0.000</InlandDist>" +
-            "        <OriginInlandDist>0.000</OriginInlandDist>" +
-            "        <DestinationInlandDist>0.000</DestinationInlandDist>" +
-            "        <OriginInlandMode>N/A</OriginInlandMode>" +
-            "        <DestinationInlandMode>N/A</DestinationInlandMode>" +
-            "        <CarrierCode></CarrierCode>" +
-            "        <FreightForwarderCode>N/A</FreightForwarderCode>" +
-            "        <Origin>DALIAN</Origin>" +
-            "        <OriginCode>020823</OriginCode>" +
-            "        <OriginType>P</OriginType>" +
-            "        <OriginState></OriginState>" +
-            "        <OriginStateCode></OriginStateCode>" +
-            "        <OriginZip></OriginZip>" +
-            "        <OriginCountry>CHINA</OriginCountry>" +
-            "        <OriginVia></OriginVia>" +
-            "        <OriginViaCode></OriginViaCode>" +
-            "        <OriginViaState></OriginViaState>" +
-            "        <OriginViaStateCode></OriginViaStateCode>" +
-            "        <OriginViaZip></OriginViaZip>" +
-            "        <OriginViaCountry></OriginViaCountry>" +
-            "        <Destination>ANTWERPEN</Destination>" +
-            "        <DestinationCode>008817</DestinationCode>" +
-            "        <DestinationType>P</DestinationType>" +
-            "        <DestinationState></DestinationState>" +
-            "        <DestinationStateCode></DestinationStateCode>" +
-            "        <DestinationZip></DestinationZip>" +
-            "        <DestinationCountry>BELGIUM</DestinationCountry>" +
-            "        <DestinationVia></DestinationVia>" +
-            "        <DestinationViaCode></DestinationViaCode>" +
-            "        <DestinationViaState></DestinationViaState>" +
-            "        <DestinationViaStateCode></DestinationViaStateCode>" +
-            "        <DestinationViaZip></DestinationViaZip>" +
-            "        <DestinationViaCountry></DestinationViaCountry>" +
-            "        <Incoterm></Incoterm>" +
-            "        <RateType>S</RateType>" +
-            "        <Carrier>CMACGM</Carrier>" +
-            "        <TransitTime>0</TransitTime>" +
-            "        <LineCode></LineCode>" +
-            "        <TransitTimeLocationCode></TransitTimeLocationCode>" +
-            "        <VesselName></VesselName>" +
-            "        <VoyageNumber></VoyageNumber>" +
-            "        <DepartureDate>0</DepartureDate>" +
-            "        <ArrivalDate>0</ArrivalDate>" +
-            "        <WeightOrMeasure></WeightOrMeasure>" +
-            "        <NumberOfContainers>1</NumberOfContainers>" +
-            "        <TLIRate>2200.00</TLIRate>" +
-            "        <TLIRateCurrency>USD</TLIRateCurrency>" +
-            "        <ModifiedBOF></ModifiedBOF>" +
-            "        <BOFPaymentTerm></BOFPaymentTerm>" +
-            "        <BOFInTariffCurrency>2200.00</BOFInTariffCurrency>" +
-            "        <AdjustedBOFInTariffCurrency>0.00</AdjustedBOFInTariffCurrency>" +
-            "        <BOFAlternateCurrencyCode></BOFAlternateCurrencyCode>" +
-            "        <BOFInAlternateCurrency>0.00</BOFInAlternateCurrency>" +
-            "        <AdjustedBOFInAlternateCurrency>0.00</AdjustedBOFInAlternateCurrency>" +
-            "        <Total>2526.72</Total>" +
-            "        <PrepaidTotal>0.00</PrepaidTotal>" +
-            "        <CollectTotal>0.00</CollectTotal>" +
-            "        <AdjustedTotal>0.00</AdjustedTotal>" +
-            "        <AdjustedPrepaidTotal>0.00</AdjustedPrepaidTotal>" +
-            "        <AdjustedCollectTotal>0.00</AdjustedCollectTotal>" +
-            "        <MarkupDescription></MarkupDescription>" +
-            "        <ChangedLocation></ChangedLocation>" +
-            "        <ChangedServiceCode></ChangedServiceCode>" +
-            "        <ChangedCommodity></ChangedCommodity>" +
-            "        <FlexAV1></FlexAV1>" +
-            "        <CalculationErrors>" +
-            "          <CalculationError>" +
-            "            <Error>" +
-            "              <![CDATA[No payment profile was found.]]>" +
-            "            </Error>" +
-            "          </CalculationError>" +
-            "        </CalculationErrors>" +
-            "        <Rules>" +
-            "          <Rule>" +
-            "            <OrganizationNum>555555</OrganizationNum>" +
-            "            <OrganizationName>" +
-            "              <![CDATA[TEST]]>" +
-            "            </OrganizationName>" +
-            "            <TariffID>100</TariffID>" +
-            "            <RuleNum>010</RuleNum>" +
-            "            <SubRule>D</SubRule>" +
-            "            <RuleTitle>" +
-            "              <![CDATA[ODF - Origin Documentation Fee]]>" +
-            "            </RuleTitle>" +
-            "            <SpecialChargeID>000000000</SpecialChargeID>" +
-            "            <ConditionNum>2</ConditionNum>" +
-            "            <CycleNum>32</CycleNum>" +
-            "            <EffectiveDate>20191101</EffectiveDate>" +
-            "            <TariffCurrencyCode>USD</TariffCurrencyCode>" +
-            "            <ChargeAmountInTariffCurrency>106.70</ChargeAmountInTariffCurrency>" +
-            "            <AdjustedChargeAmountInTariffCurrency>0.00</AdjustedChargeAmountInTariffCurrency>" +
-            "            <AlternateCurrencyCode>CNY</AlternateCurrencyCode>" +
-            "            <ChargeAmountInAlternateCurrency>750.00</ChargeAmountInAlternateCurrency>" +
-            "            <AdjustedChargeAmountInAlternateCurrency>0.00</AdjustedChargeAmountInAlternateCurrency>" +
-            "            <AddedToTotal>Y</AddedToTotal>" +
-            "            <ChargePaymentTerm></ChargePaymentTerm>" +
-            "            <UserDefinedCharge></UserDefinedCharge>" +
-            "            <ModifiedCharge></ModifiedCharge>" +
-            "          </Rule>" +
-            "          <Rule>" +
-            "            <OrganizationNum>555555</OrganizationNum>" +
-            "            <OrganizationName>" +
-            "              <![CDATA[TEST]]>" +
-            "            </OrganizationName>" +
-            "            <TariffID>100</TariffID>" +
-            "            <RuleNum>023</RuleNum>" +
-            "            <SubRule>A</SubRule>" +
-            "            <RuleTitle>" +
-            "              <![CDATA[OTHC - Origin Terminal Handling]]>" +
-            "            </RuleTitle>" +
-            "            <SpecialChargeID>000000000</SpecialChargeID>" +
-            "            <ConditionNum>2</ConditionNum>" +
-            "            <CycleNum>40</CycleNum>" +
-            "            <EffectiveDate>20191101</EffectiveDate>" +
-            "            <TariffCurrencyCode>USD</TariffCurrencyCode>" +
-            "            <ChargeAmountInTariffCurrency>158.62</ChargeAmountInTariffCurrency>" +
-            "            <AdjustedChargeAmountInTariffCurrency>0.00</AdjustedChargeAmountInTariffCurrency>" +
-            "            <AlternateCurrencyCode>CNY</AlternateCurrencyCode>" +
-            "            <ChargeAmountInAlternateCurrency>1115.00</ChargeAmountInAlternateCurrency>" +
-            "            <AdjustedChargeAmountInAlternateCurrency>0.00</AdjustedChargeAmountInAlternateCurrency>" +
-            "            <AddedToTotal>Y</AddedToTotal>" +
-            "            <ChargePaymentTerm></ChargePaymentTerm>" +
-            "            <UserDefinedCharge></UserDefinedCharge>" +
-            "            <ModifiedCharge></ModifiedCharge>" +
-            "          </Rule>" +
-            "          <Rule>" +
-            "            <OrganizationNum>555555</OrganizationNum>" +
-            "            <OrganizationName>" +
-            "              <![CDATA[TEST]]>" +
-            "            </OrganizationName>" +
-            "            <TariffID>100</TariffID>" +
-            "            <RuleNum>023</RuleNum>" +
-            "            <SubRule>B</SubRule>" +
-            "            <RuleTitle>" +
-            "              <![CDATA[DTHC - Destination Terminal Handline]]>" +
-            "            </RuleTitle>" +
-            "            <SpecialChargeID>000000000</SpecialChargeID>" +
-            "            <ConditionNum>2</ConditionNum>" +
-            "            <CycleNum>45</CycleNum>" +
-            "            <EffectiveDate>20191101</EffectiveDate>" +
-            "            <TariffCurrencyCode>USD</TariffCurrencyCode>" +
-            "            <ChargeAmountInTariffCurrency>61.40</ChargeAmountInTariffCurrency>" +
-            "            <AdjustedChargeAmountInTariffCurrency>0.00</AdjustedChargeAmountInTariffCurrency>" +
-            "            <AlternateCurrencyCode>EUR</AlternateCurrencyCode>" +
-            "            <ChargeAmountInAlternateCurrency>55.00</ChargeAmountInAlternateCurrency>" +
-            "            <AdjustedChargeAmountInAlternateCurrency>0.00</AdjustedChargeAmountInAlternateCurrency>" +
-            "            <AddedToTotal>Y</AddedToTotal>" +
-            "            <ChargePaymentTerm></ChargePaymentTerm>" +
-            "            <UserDefinedCharge></UserDefinedCharge>" +
-            "            <ModifiedCharge></ModifiedCharge>" +
-            "          </Rule>" +
-            "        </Rules>" +
-            "        <SpecialCharges></SpecialCharges>" +
-            "      </FreightCalculation>" +
-            "    </FreightCalculations>" +
-            "  </FreightCalculationList>" +
-            "</BatchFreightCalculationList>";
+    private final String xmlResponse = "<BatchFreightCalculationList>\n" +
+            " <FreightCalculationList>\n" +
+            "  <Reference_ID><![CDATA[1579272955]]></Reference_ID>\n" +
+            "  <CreateDate>20200117</CreateDate>\n" +
+            "  <UserOrganizationNum>666666</UserOrganizationNum>\n" +
+            "  <UserOrganizationName><![CDATA[MDISHIPPER]]></UserOrganizationName>\n" +
+            "  <UserId>REUIINTTRA</UserId>\n" +
+            "  <QuoteNum>0</QuoteNum>\n" +
+            "  <QuoteState></QuoteState>\n" +
+            "  <CustomerName><![CDATA[]]></CustomerName>\n" +
+            "  <Fax></Fax>\n" +
+            "  <Phone></Phone>\n" +
+            "  <E-mail><![CDATA[]]></E-mail>\n" +
+            "  <ContactName><![CDATA[]]></ContactName>\n" +
+            "  <ExpirationDate>0</ExpirationDate>\n" +
+            "  <FreightCalculations>\n" +
+            "   <FreightCalculation>\n" +
+            "    <OrganizationNum>555555</OrganizationNum>\n" +
+            "    <OrganizationName>TEST</OrganizationName>\n" +
+            "    <TariffID>100</TariffID>\n" +
+            "    <TariffType>CR</TariffType>\n" +
+            "    <TariffCurrency>USD</TariffCurrency>\n" +
+            "    <ContractName>HP2001-A</ContractName>\n" +
+            "    <AccessDate>20200117</AccessDate>\n" +
+            "    <CommodityCategoryNum>110110</CommodityCategoryNum>\n" +
+            "    <CommoditySequenceNum>0003</CommoditySequenceNum>\n" +
+            "    <CommodityDescription><![CDATA[GENERAL DEPARTMENT STORE MERCHANDISE]]></CommodityDescription>\n" +
+            "    <TLINum>0002</TLINum>\n" +
+            "    <TLIEffectiveDate>20200116</TLIEffectiveDate>\n" +
+            "    <TLIExpirationDate>20211231</TLIExpirationDate>\n" +
+            "    <Count1>0</Count1>\n" +
+            "    <CountUM>PCS</CountUM>\n" +
+            "    <RatedCount>0</RatedCount>\n" +
+            "    <RatedCountUM>PCS</RatedCountUM>\n" +
+            "    <Height>0.00</Height>\n" +
+            "    <HeightUM></HeightUM>\n" +
+            "    <Length>0.00</Length>\n" +
+            "    <LengthUM></LengthUM>\n" +
+            "    <ThousandBoardFeet>0.000</ThousandBoardFeet>\n" +
+            "    <RatedThousandBoard>0.000</RatedThousandBoard>\n" +
+            "    <ActualValue>0.00</ActualValue>\n" +
+            "    <RatedValue>0.00</RatedValue>\n" +
+            "    <Volume>0.000</Volume>\n" +
+            "    <VolumeUM>CBM</VolumeUM>\n" +
+            "    <RatedVolume>0.000</RatedVolume>\n" +
+            "    <RatedVolumeUM>CBM</RatedVolumeUM>\n" +
+            "    <Weight>0.000</Weight>\n" +
+            "    <WeightUM>KGS</WeightUM>\n" +
+            "    <RatedWeight>0.000</RatedWeight>\n" +
+            "    <RatedWeightUM>KGS</RatedWeightUM>\n" +
+            "    <Width>0.00</Width>\n" +
+            "    <WidthUM></WidthUM>\n" +
+            "    <Count2>0</Count2>\n" +
+            "    <ServiceType>YY</ServiceType>\n" +
+            "    <ContainerSize>40</ContainerSize>\n" +
+            "    <ContainerTemperatureCode></ContainerTemperatureCode>\n" +
+            "    <ContainerType>PC</ContainerType>\n" +
+            "    <PackagingType></PackagingType>\n" +
+            "    <RateBasis>PC</RateBasis>\n" +
+            "    <ShipperOwned>N</ShipperOwned>\n" +
+            "    <StowageCode></StowageCode>\n" +
+            "    <TransShip>N</TransShip>\n" +
+            "    <StrippingMode>N/A</StrippingMode>\n" +
+            "    <StuffingMode>N/A</StuffingMode>\n" +
+            "    <HazardCode>N/A</HazardCode>\n" +
+            "    <InlandDist>0.000</InlandDist>\n" +
+            "    <OriginInlandDist>0.000</OriginInlandDist>\n" +
+            "    <DestinationInlandDist>0.000</DestinationInlandDist>\n" +
+            "    <OriginInlandMode>N/A</OriginInlandMode>\n" +
+            "    <DestinationInlandMode>N/A</DestinationInlandMode>\n" +
+            "    <CarrierCode></CarrierCode>\n" +
+            "    <FreightForwarderCode>N/A</FreightForwarderCode>\n" +
+            "    <Origin>DALIAN</Origin>\n" +
+            "    <OriginCode>020823</OriginCode>\n" +
+            "    <OriginType>P</OriginType>\n" +
+            "    <OriginState></OriginState>\n" +
+            "    <OriginStateCode></OriginStateCode>\n" +
+            "    <OriginZip></OriginZip>\n" +
+            "    <OriginCountry>CHINA</OriginCountry>\n" +
+            "    <OriginVia></OriginVia>\n" +
+            "    <OriginViaCode></OriginViaCode>\n" +
+            "    <OriginViaState></OriginViaState>\n" +
+            "    <OriginViaStateCode></OriginViaStateCode>\n" +
+            "    <OriginViaZip></OriginViaZip>\n" +
+            "    <OriginViaCountry></OriginViaCountry>\n" +
+            "    <Destination>LOS ANGELES</Destination>\n" +
+            "    <DestinationCode>323782</DestinationCode>\n" +
+            "    <DestinationType>P</DestinationType>\n" +
+            "    <DestinationState>CALIFORNIA</DestinationState>\n" +
+            "    <DestinationStateCode>CA</DestinationStateCode>\n" +
+            "    <DestinationZip></DestinationZip>\n" +
+            "    <DestinationCountry>USA</DestinationCountry>\n" +
+            "    <DestinationVia></DestinationVia>\n" +
+            "    <DestinationViaCode></DestinationViaCode>\n" +
+            "    <DestinationViaState></DestinationViaState>\n" +
+            "    <DestinationViaStateCode></DestinationViaStateCode>\n" +
+            "    <DestinationViaZip></DestinationViaZip>\n" +
+            "    <DestinationViaCountry></DestinationViaCountry>\n" +
+            "    <Incoterm></Incoterm>\n" +
+            "    <RateType>S</RateType>\n" +
+            "    <Carrier>HAPAG LLOYD</Carrier>\n" +
+            "    <TransitTime>0</TransitTime>\n" +
+            "    <LineCode></LineCode>\n" +
+            "    <TransitTimeLocationCode></TransitTimeLocationCode>\n" +
+            "    <VesselName></VesselName>\n" +
+            "    <VoyageNumber></VoyageNumber>\n" +
+            "    <DepartureDate>0</DepartureDate>\n" +
+            "    <ArrivalDate>0</ArrivalDate>\n" +
+            "    <WeightOrMeasure></WeightOrMeasure>\n" +
+            "    <NumberOfContainers>1</NumberOfContainers>\n" +
+            "    <TLIRate>2200.00</TLIRate>\n" +
+            "    <TLIRateCurrency>USD</TLIRateCurrency>\n" +
+            "    <ModifiedBOF></ModifiedBOF>\n" +
+            "    <BOFPaymentTerm></BOFPaymentTerm>\n" +
+            "    <BOFInTariffCurrency>2200.00</BOFInTariffCurrency>\n" +
+            "    <AdjustedBOFInTariffCurrency>0.00</AdjustedBOFInTariffCurrency>\n" +
+            "    <BOFAlternateCurrencyCode></BOFAlternateCurrencyCode>\n" +
+            "    <BOFInAlternateCurrency>0.00</BOFInAlternateCurrency>\n" +
+            "    <AdjustedBOFInAlternateCurrency>0.00</AdjustedBOFInAlternateCurrency>\n" +
+            "    <Total>4236.03</Total>\n" +
+            "    <PrepaidTotal>0.00</PrepaidTotal>\n" +
+            "    <CollectTotal>0.00</CollectTotal>\n" +
+            "    <AdjustedTotal>0.00</AdjustedTotal>\n" +
+            "    <AdjustedPrepaidTotal>0.00</AdjustedPrepaidTotal>\n" +
+            "    <AdjustedCollectTotal>0.00</AdjustedCollectTotal>\n" +
+            "    <MarkupDescription></MarkupDescription>\n" +
+            "    <ChangedLocation></ChangedLocation>\n" +
+            "    <ChangedServiceCode></ChangedServiceCode>\n" +
+            "    <ChangedCommodity></ChangedCommodity>\n" +
+            "    <FlexAV1></FlexAV1>\n" +
+            "    <CalculationErrors>\n" +
+            "     <CalculationError>\n" +
+            "      <Error><![CDATA[No payment profile was found.]]></Error>\n" +
+            "     </CalculationError>\n" +
+            "    </CalculationErrors>\n" +
+            "    <Rules>\n" +
+            "     <Rule>\n" +
+            "      <OrganizationNum>881010</OrganizationNum>\n" +
+            "      <OrganizationName><![CDATA[HAPAG]]></OrganizationName>\n" +
+            "      <TariffID>011</TariffID>\n" +
+            "      <RuleNum>002</RuleNum>\n" +
+            "      <SubRule>C</SubRule>\n" +
+            "      <RuleTitle><![CDATA[PSS - Peak Season Surcharge]]></RuleTitle>\n" +
+            "      <SpecialChargeID>000000000</SpecialChargeID>\n" +
+            "      <ConditionNum>4</ConditionNum>\n" +
+            "      <CycleNum>25</CycleNum>\n" +
+            "      <EffectiveDate>20130801</EffectiveDate>\n" +
+            "      <TariffCurrencyCode>USD</TariffCurrencyCode>\n" +
+            "      <ChargeAmountInTariffCurrency>400.00</ChargeAmountInTariffCurrency>\n" +
+            "      <AdjustedChargeAmountInTariffCurrency>0.00</AdjustedChargeAmountInTariffCurrency>\n" +
+            "      <AlternateCurrencyCode></AlternateCurrencyCode>\n" +
+            "      <ChargeAmountInAlternateCurrency>0.00</ChargeAmountInAlternateCurrency>\n" +
+            "      <AdjustedChargeAmountInAlternateCurrency>0.00</AdjustedChargeAmountInAlternateCurrency>\n" +
+            "      <AddedToTotal>Y</AddedToTotal>\n" +
+            "      <ChargePaymentTerm></ChargePaymentTerm>\n" +
+            "      <UserDefinedCharge></UserDefinedCharge>\n" +
+            "      <ModifiedCharge></ModifiedCharge>\n" +
+            "     </Rule>\n" +
+            "    </Rules>\n" +
+            "    <SpecialCharges></SpecialCharges>\n" +
+            "   </FreightCalculation>\n" +
+            "  </FreightCalculations>\n" +
+            " </FreightCalculationList>\n" +
+            "</BatchFreightCalculationList>\n";
 
     private final String noDataResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<BatchFreightCalculationList>\n" +
@@ -384,13 +316,13 @@ public class ContractRateServiceTest {
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        List<ContractRate> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
 
         // two results, same response
         assertEquals(2, result.size());
 
         // Validate response
-        BatchFreightCalculationList batchFreightCalculationList = result.get(0);
+        ContractRate ContractRate = result.get(0);
         // Integer Conversion
         assertEquals(Integer.valueOf(20191204), batchFreightCalculationList.getFreightCalculationList().getCreateDate());
 
@@ -504,7 +436,7 @@ public class ContractRateServiceTest {
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+        List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
 
         // Verify post was executed.
         assertEquals(1, result.size());
@@ -533,7 +465,7 @@ public class ContractRateServiceTest {
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+        List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
 
         // Verify post was executed.
         assertEquals(1, result.size());
@@ -562,7 +494,7 @@ public class ContractRateServiceTest {
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+        List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
 
         // Verify post was executed.
         assertEquals(1, result.size());
@@ -591,7 +523,7 @@ public class ContractRateServiceTest {
             tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = null;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        List<BatchFreightCalculationList> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
+        List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
         assertEquals(0, result.size());
     }
 
