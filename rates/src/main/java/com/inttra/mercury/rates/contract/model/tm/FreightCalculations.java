@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.model;
+package com.inttra.mercury.rates.contract.model.tm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,8 +13,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Rules {
-    @JsonProperty("Rule")
+public class FreightCalculations {
+    @JsonProperty("FreightCalculation")
     @JacksonXmlElementWrapper(useWrapping = false)
-    List<Rule> rule;
+    List<FreightCalculation> freightCalculation;
 }

@@ -2,7 +2,7 @@ package com.inttra.mercury.rates.contract.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.rates.contract.model.BatchFreightCalculationList;
+import com.inttra.mercury.rates.contract.model.tm.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.service.ContractRateService;
 import com.inttra.mercury.rates.contract.service.ISOContainerToTmContainer;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;

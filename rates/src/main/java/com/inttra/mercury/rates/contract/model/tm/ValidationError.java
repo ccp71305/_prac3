@@ -1,8 +1,8 @@
-package com.inttra.mercury.rates.contract.model;
+package com.inttra.mercury.rates.contract.model.tm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,8 +11,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CalculationError {
-    @JacksonXmlCData
+@JsonPropertyOrder({ "ParameterName", "Error" })
+public class ValidationError {
+    @JsonProperty("ParameterName")
+    private String parameterName;
+
     @JsonProperty("Error")
     private String error;
 }

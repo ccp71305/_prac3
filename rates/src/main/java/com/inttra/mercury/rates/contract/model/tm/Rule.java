@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.model;
+package com.inttra.mercury.rates.contract.model.tm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,13 +13,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonPropertyOrder({
-        "OrganizationNum", "OrganizationName", "TariffID", "SpecialChargeTitle", "SpecialChargeNum",
+        "OrganizationNum", "OrganizationName", "TariffID", "RuleNum", "SubRule", "RuleTitle", "SpecialChargeID",
         "ConditionNum", "CycleNum", "EffectiveDate", "TariffCurrencyCode", "ChargeAmountInTariffCurrency",
         "AdjustedChargeAmountInTariffCurrency", "AlternateCurrencyCode", "ChargeAmountInAlternateCurrency",
         "AdjustedChargeAmountInAlternateCurrency", "AddedToTotal", "ChargePaymentTerm", "UserDefinedCharge",
         "ModifiedCharge"
 })
-public class SpecialCharge {
+public class Rule {
     @JsonProperty("OrganizationNum")
     @JacksonXmlCData
     private String organizationNum;
@@ -32,13 +32,21 @@ public class SpecialCharge {
     @JacksonXmlCData
     private String tariffID;
 
-    @JsonProperty("SpecialChargeTitle")
+    @JsonProperty("RuleNum")
     @JacksonXmlCData
-    private String specialChargeTitle;
+    private String ruleNum;
 
-    @JsonProperty("SpecialChargeNum")
+    @JsonProperty("SubRule")
     @JacksonXmlCData
-    private String specialChargeNum;
+    private String subRule;
+
+    @JsonProperty("RuleTitle")
+    @JacksonXmlCData
+    private String ruleTitle;
+
+    @JsonProperty("SpecialChargeID")
+    @JacksonXmlCData
+    private String specialChargeID;
 
     @JsonProperty("ConditionNum")
     private Integer conditionNum;

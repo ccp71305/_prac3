@@ -7,7 +7,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.contract.model.TMContainer;
+import com.inttra.mercury.rates.contract.model.tm.TMContainer;
 import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
