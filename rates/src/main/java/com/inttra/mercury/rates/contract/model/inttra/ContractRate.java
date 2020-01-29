@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -15,7 +16,7 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ContractRate {
 	private String referenceId;
-	private Integer createDate;
+	private LocalDate createDate;
 	private Integer quoteNum;
 	private String quoteState;
 	private String customerName;
@@ -23,6 +24,6 @@ public class ContractRate {
 	private String phone;
 	private String email;
 	private String contactName;
-	private Integer expirationDate;
+	private LocalDate expirationDate;
 	private List<FreightCalculation> freightCalculations;
 }
