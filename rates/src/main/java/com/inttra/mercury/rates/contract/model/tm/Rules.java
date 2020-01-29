@@ -1,19 +1,20 @@
-package com.inttra.mercury.rates.contract.model;
+package com.inttra.mercury.rates.contract.model.tm;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class BatchRequestFreightCalculation {
-    @JsonProperty("RequestFreightCalculation")
-    private RequestFreightCalculation requestFreightCalculation;
+public class Rules {
+    @JsonProperty("Rule")
+    @JacksonXmlElementWrapper(useWrapping = false)
+    List<Rule> rule;
 }
-

@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.contract.model;
+package com.inttra.mercury.rates.contract.model.tm;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
