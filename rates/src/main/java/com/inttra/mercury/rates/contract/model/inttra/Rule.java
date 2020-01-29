@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -21,7 +23,7 @@ public class Rule {
     private String specialChargeID;
     private Integer conditionNum;
     private String cycleNum;
-    private Integer effectiveDate;
+    private LocalDate effectiveDate;
     private String tariffCurrencyCode;
     private Float chargeAmountInTariffCurrency;
     private Float adjustedChargeAmountInTariffCurrency;

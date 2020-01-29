@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -20,13 +21,13 @@ public class FreightCalculation {
     private String tariffType;
     private String tariffCurrency;
     private String contractName;
-    private Integer accessDate;
+    private LocalDate accessDate;
     private String commodityCategoryNum;
     private String commoditySequenceNum;
     private String commodityDescription;
     private String tliNum;
-    private Integer tliEffectiveDate;
-    private Integer tliExpirationDate;
+    private LocalDate tliEffectiveDate;
+    private LocalDate tliExpirationDate;
     private Float count1;
     private String countUM;
     private Float ratedCount;
@@ -106,8 +107,8 @@ public class FreightCalculation {
     private String transitTimeLocationCode;
     private String vesselName;
     private String voyageNumber;
-    private Integer departureDate;
-    private Integer arrivalDate;
+    private LocalDate departureDate;
+    private LocalDate arrivalDate;
     private String weightOrMeasure;
     private Integer numberOfContainers;
     private Float tliRate;
