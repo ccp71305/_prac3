@@ -104,7 +104,8 @@ public class CarrierSpotRatesService {
             case "MAERSK":
                 return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, carrierConfig, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
             default:
-                throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
+                log.error("No API found for integration: " + carrierConfig.getIntegration());
+                return null;
         }
     }
 
