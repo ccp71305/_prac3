@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.SpotRateCarrierConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -31,6 +32,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,11 +46,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Slf4j
 public class MaerskApiClient implements ApiClient {
 
-    private static final String SPOT_RATES_URL = "spotRatesURL";
-    private static final String AUTH_TOKEN = "authToken";
     private static final String AUTHORIZATION = "Authorization";
-    private static final String TERMS_AND_CONDITIONS_URL = "termsAndConditionsUrl";
-    private static final String CONTAINER_TYPES_URL = "containerTypesURL";
     private static final int EXPIRES_WITH_IN_DAYS = 7;
     private static final String BRAND_S_DEPARTURE_DATE_S = "/brand/%s/departuredate/%s?";
     private static final String ORIGIN_UN_LOC_CODE = "&originUnLocCode=";
@@ -67,6 +65,7 @@ public class MaerskApiClient implements ApiClient {
     private String containerTypeUrl;
     private List<Container> containerTypes;
     private ContainerCache containerCache;
+    private Map<String, String> languageTermsAndConditions;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
@@ -83,21 +82,30 @@ public class MaerskApiClient implements ApiClient {
         this.spotRateConfig = bookingConfig.getSpotRatesConfig();
         this.containerTypes = Json.fromJsonArrayString(getResourceAsString(SPOT_RATES_CONTAINER_TYPES_JSON), new TypeReference<List<Container>>() {
         });
+        
+        this.languageTermsAndConditions = new HashMap<>();
+        languageTermsAndConditions.put("", "https://terms.maerskline.com/terms-spot-booking");
+        languageTermsAndConditions.put("en", "https://terms.maerskline.com/terms-spot-booking");
+        languageTermsAndConditions.put("es", "https://terms.maerskline.com/terms-spot-booking-spanish");
+        languageTermsAndConditions.put("pt", "https://terms.maerskline.com/terms-spot-booking-portuguese");
+        languageTermsAndConditions.put("zh-cn", "https://terms.maerskline.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("zh-hk", "https://terms.maerskline.com/terms-spot-booking-chinese");
     }
 
     @Override
     public SpotRates getSpotRates(String inttraCompanyId,
                                   String carrierScac,
+                                  SpotRateCarrierConfig carrierConfig,
                                   String departureDate,
                                   List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Container> containers,
                                   String originUnloc,
                                   String destinationUnloc,
+                                  String preferredLanguage,
                                   Audit audit) {
-        Map<String, String> carrierConfig = this.spotRateConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
-        String serviceUri = carrierConfig.get(SPOT_RATES_URL) + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
-        this.authToken = carrierConfig.get(AUTH_TOKEN);
-        String termsAndConditionsURL = carrierConfig.get(TERMS_AND_CONDITIONS_URL);
-        this.containerTypeUrl = carrierConfig.get(CONTAINER_TYPES_URL);
+        String serviceUri = carrierConfig.getSpotRatesURL() + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
+        
+        this.authToken = carrierConfig.getAuthToken();
+        this.containerTypeUrl = carrierConfig.getContainerTypesURL();
 
         if(StringUtils.isBlank(serviceUri) || StringUtils.isBlank(authToken)){
             log.error("Maersk Spot ScheduleRate API Auth URl/Token is not Configured");
@@ -118,6 +126,10 @@ public class MaerskApiClient implements ApiClient {
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
+
+                String termsAndConditionsURL = languageTermsAndConditions.getOrDefault(preferredLanguage, 
+                        languageTermsAndConditions.get(StringUtils.EMPTY)); //Default English.
+
                 spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
                 if (spotRates != null) {
                     try {
@@ -170,7 +182,6 @@ public class MaerskApiClient implements ApiClient {
             }
             i++;
         }
-        //exhausted retries throw Runtime Exception.
         log.warn("Could not connect to external api after 3 retries. API url: " + webTarget.getUri().toString());
         return Optional.empty();
     }

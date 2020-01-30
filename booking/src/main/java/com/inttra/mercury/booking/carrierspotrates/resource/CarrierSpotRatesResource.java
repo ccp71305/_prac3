@@ -62,7 +62,7 @@ public class CarrierSpotRatesResource {
             throw new IllegalArgumentException("Container JSON String is invalid. valid Example: [{\"count\":10,\"isoCode\":\"40DRY\"},{\"count\":10,\"isoCode\":\"20DRY\"}] ");
         }
 
-        return carrierSpotRatesService.getSpotRateOffersForInttraCompanyId(
+        return carrierSpotRatesService.getOffers(
                 actor,
                 inttraCompanyId,
                 scac,
