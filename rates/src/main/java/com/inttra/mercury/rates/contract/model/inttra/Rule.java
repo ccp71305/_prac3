@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.contract.model.inttra;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +24,10 @@ public class Rule {
     private String specialChargeID;
     private Integer conditionNum;
     private String cycleNum;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate effectiveDate;
+
     private String tariffCurrencyCode;
     private Float chargeAmountInTariffCurrency;
     private Float adjustedChargeAmountInTariffCurrency;

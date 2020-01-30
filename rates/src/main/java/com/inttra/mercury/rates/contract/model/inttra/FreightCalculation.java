@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.contract.model.inttra;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,13 +22,21 @@ public class FreightCalculation {
     private String tariffType;
     private String tariffCurrency;
     private String contractName;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate accessDate;
+
     private String commodityCategoryNum;
     private String commoditySequenceNum;
     private String commodityDescription;
     private String tliNum;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate tliEffectiveDate;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate tliExpirationDate;
+
     private Float count1;
     private String countUM;
     private Float ratedCount;
@@ -107,8 +116,13 @@ public class FreightCalculation {
     private String transitTimeLocationCode;
     private String vesselName;
     private String voyageNumber;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate departureDate;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate arrivalDate;
+
     private String weightOrMeasure;
     private Integer numberOfContainers;
     private Float tliRate;
