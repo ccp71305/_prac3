@@ -488,14 +488,12 @@ spotRatesConfig:
   readTimeout: 2000 #in milli seconds
   carrierConfig:
     800008:
-      spotRateCarrierConfig:
-        spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-        containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-        authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
-        termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
+      authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
     800072:
-      spotRateCarrierConfig:
-        spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-        containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-        authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
-        termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
+      authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking

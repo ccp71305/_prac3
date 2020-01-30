@@ -503,14 +503,12 @@ spotRatesConfig:
   carrierCompanyIds: ["800000", "800100"]
   carrierConfig:
     800000:
-      spotRateCarrierConfig:
-        spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-        containerTypesURL: https://offers.api.maersk.com/offers/containers
-        authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
-        termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/containers
+      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
     800100:
-      spotRateCarrierConfig:
-        spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-        containerTypesURL: https://offers.api.maersk.com/offers/containers
-        authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
-        termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
+      containerTypesURL: https://offers.api.maersk.com/offers/containers
+      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
