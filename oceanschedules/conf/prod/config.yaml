@@ -138,6 +138,7 @@ externalServiceDefinitions:
       - CMDU
       - ANNU
       - APLU
+      - CHNL
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST

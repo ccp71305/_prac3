@@ -47,14 +47,15 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
             ImmutableMap.of(
                     "CMDU", "0001",
                     "ANNU", "0002",
+                    "CHNL", "0011",
                     "APLU", "0015");
     private static final ImmutableMap<String, String> shippingCompanyToScac =
             ImmutableMap.of(
                     "0001", "CMDU",
                     "0002", "ANNU",
+                    "0011", "CHNL",
                     "0015", "APLU");
 
-    private static final String CMDU = "CMDU";
     private static final String CMA_ORIGIN_KEY = "portOfLoading";
     private static final String CMA_DESTINATION_KEY = "portOfDischarge";
     private static final String CMA_SHIPPING_COMPANY = "shippingCompany";
