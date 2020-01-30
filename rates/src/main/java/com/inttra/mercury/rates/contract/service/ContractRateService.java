@@ -5,6 +5,8 @@ import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.contract.client.TMClient;
+import com.inttra.mercury.rates.contract.model.inttra.ContractRate;
+import com.inttra.mercury.rates.contract.model.inttra.FreightCalculation;
 import com.inttra.mercury.rates.contract.model.tm.BatchFreightCalculationList;
 import com.inttra.mercury.rates.contract.model.tm.TMContainer;
 import com.inttra.mercury.rates.contract.model.tm.TMContainerDetail;
@@ -49,11 +51,11 @@ public class ContractRateService {
         this.isoContainerToTmContainer = isoContainerToTmContainer;
     }
 
-    public List<BatchFreightCalculationList> getRates(Integer inttraCompanyId,
-                                                      String commodity,
-                                                      String containers,
-                                                      String originUnLoc,
-                                                      String destinationUnloc) {
+    public List<ContractRate> getRates(Integer inttraCompanyId,
+                                       String commodity,
+                                       String containers,
+                                       String originUnLoc,
+                                       String destinationUnloc) {
         String keyword = getFirstKeyword(commodity);
         Set<TMContainerDetail> containerSet = getContainers(containers);
         Geography origin = getLocation(originUnLoc, "Origin");
@@ -64,6 +66,15 @@ public class ContractRateService {
                 .parallelStream()
                 .map(tmContainerDetail -> tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination))
                 .filter(Objects::nonNull)
+                .map(tmRate -> {
+                    try {
+                        ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
+                        return setUnlocCodesInInttraContractRate(inttraContractRate, origin.getUnLocode(), destination.getUnLocode());
+                    } catch (Exception e) {
+                        log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
+                        throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
+                    }
+                })
                 .collect(Collectors.toList());
 
     }
@@ -150,4 +161,256 @@ public class ContractRateService {
         }
         return containerSet;
     }
+
+    private ContractRate convertTmRatesToInttraContractRates(BatchFreightCalculationList tmRates) {
+        com.inttra.mercury.rates.contract.model.tm.FreightCalculationList tmFreightCalculationList = tmRates.getFreightCalculationList();
+        return createInttraContractRate(tmFreightCalculationList);
+    }
+
+    private ContractRate createInttraContractRate(com.inttra.mercury.rates.contract.model.tm.FreightCalculationList tmFreightCalculationList) {
+        return ContractRate.builder()
+                .referenceId(tmFreightCalculationList.getReferenceId())
+                .contactName(tmFreightCalculationList.getContactName())
+                .createDate(tmFreightCalculationList.getCreateDateAsLocalDate())
+                .customerName(tmFreightCalculationList.getCustomerName())
+                .email(tmFreightCalculationList.getEmail())
+                .expirationDate(tmFreightCalculationList.getExpirationDateAsLocalDate())
+                .fax(tmFreightCalculationList.getFax())
+                .phone(tmFreightCalculationList.getPhone())
+                .quoteNum(tmFreightCalculationList.getQuoteNum())
+                .quoteState(tmFreightCalculationList.getQuoteState())
+                .freightCalculations(createInttraFreightCalculationList(tmFreightCalculationList.getFreightCalculations()))
+                .build();
+    }
+
+    private List<com.inttra.mercury.rates.contract.model.inttra.FreightCalculation> createInttraFreightCalculationList(com.inttra.mercury.rates.contract.model.tm.FreightCalculations tmFreightCalculations) {
+        if (tmFreightCalculations == null ||
+                tmFreightCalculations.getFreightCalculation() == null ||
+                tmFreightCalculations.getFreightCalculation().isEmpty()) {
+            return null;
+        }
+        return tmFreightCalculations.getFreightCalculation()
+                .stream()
+                .map(tmFreightCalculation -> FreightCalculation.builder()
+                            .organizationNum(tmFreightCalculation.getOrganizationNum())
+                            .organizationName(tmFreightCalculation.getOrganizationName())
+                            .tariffID(tmFreightCalculation.getTariffID())
+                            .tariffType(tmFreightCalculation.getTariffType())
+                            .tariffCurrency(tmFreightCalculation.getTariffCurrency())
+                            .contractName(tmFreightCalculation.getContractName())
+                            .accessDate(tmFreightCalculation.getAccessDateAsLocalDate())
+                            .commodityCategoryNum(tmFreightCalculation.getCommodityCategoryNum())
+                            .commoditySequenceNum(tmFreightCalculation.getCommoditySequenceNum())
+                            .commodityDescription(tmFreightCalculation.getCommodityDescription())
+                            .tliNum(tmFreightCalculation.getTliNum())
+                            .tliEffectiveDate(tmFreightCalculation.getTliEffectiveDateAsLocalDate())
+                            .tliExpirationDate(tmFreightCalculation.getTliExpirationDateAsLocalDate())
+                            .count1(tmFreightCalculation.getCount1())
+                            .countUM(tmFreightCalculation.getCountUM())
+                            .ratedCount(tmFreightCalculation.getRatedCount())
+                            .ratedCountUM(tmFreightCalculation.getRatedCountUM())
+                            .height(tmFreightCalculation.getHeight())
+                            .heightUM(tmFreightCalculation.getHeightUM())
+                            .length(tmFreightCalculation.getLength())
+                            .lengthUM(tmFreightCalculation.getLengthUM())
+                            .thousandBoardFeet(tmFreightCalculation.getThousandBoardFeet())
+                            .ratedThousandBoard(tmFreightCalculation.getRatedThousandBoard())
+                            .actualValue(tmFreightCalculation.getActualValue())
+                            .ratedValue(tmFreightCalculation.getRatedValue())
+                            .volume(tmFreightCalculation.getVolume())
+                            .volumeUM(tmFreightCalculation.getVolumeUM())
+                            .ratedVolume(tmFreightCalculation.getRatedVolume())
+                            .ratedVolumeUM(tmFreightCalculation.getRatedVolumeUM())
+                            .weight(tmFreightCalculation.getWeight())
+                            .weightUM(tmFreightCalculation.getWeightUM())
+                            .ratedWeight(tmFreightCalculation.getRatedWeight())
+                            .ratedWeightUM(tmFreightCalculation.getRatedWeightUM())
+                            .width(tmFreightCalculation.getWidth())
+                            .widthUM(tmFreightCalculation.getWidthUM())
+                            .count2(tmFreightCalculation.getCount2())
+                            .serviceType(tmFreightCalculation.getServiceType())
+                            .containerSize(tmFreightCalculation.getContainerSize())
+                            .containerTemperatureCode(tmFreightCalculation.getContainerTemperatureCode())
+                            .containerType(tmFreightCalculation.getContainerType())
+                            .packagingType(tmFreightCalculation.getPackagingType())
+                            .rateBasis(tmFreightCalculation.getRateBasis())
+                            .shipperOwned(tmFreightCalculation.getShipperOwned())
+                            .stowageCode(tmFreightCalculation.getStowageCode())
+                            .transShip(tmFreightCalculation.getTransShip())
+                            .strippingMode(tmFreightCalculation.getStrippingMode())
+                            .stuffingMode(tmFreightCalculation.getStuffingMode())
+                            .hazardCode(tmFreightCalculation.getHazardCode())
+                            .inlandDist(tmFreightCalculation.getInlandDist())
+                            .originInlandDist(tmFreightCalculation.getOriginInlandDist())
+                            .destinationInlandDist(tmFreightCalculation.getDestinationInlandDist())
+                            .originInlandMode(tmFreightCalculation.getOriginInlandMode())
+                            .destinationInlandMode(tmFreightCalculation.getDestinationInlandMode())
+                            .carrierCode(tmFreightCalculation.getCarrierCode())
+                            .freightForwarderCode(tmFreightCalculation.getFreightForwarderCode())
+                            .origin(tmFreightCalculation.getOrigin())
+                            .originCode(tmFreightCalculation.getOriginCode())
+                            .originType(tmFreightCalculation.getOriginType())
+                            .originState(tmFreightCalculation.getOriginState())
+                            .originStateCode(tmFreightCalculation.getOriginStateCode())
+                            .originZip(tmFreightCalculation.getOriginZip())
+                            .originCountry(tmFreightCalculation.getOriginCountry())
+                            .originVia(tmFreightCalculation.getOriginVia())
+                            .originViaCode(tmFreightCalculation.getOriginViaCode())
+                            .originViaState(tmFreightCalculation.getOriginViaState())
+                            .originViaStateCode(tmFreightCalculation.getOriginViaStateCode())
+                            .originViaZip(tmFreightCalculation.getOriginViaZip())
+                            .originViaCountry(tmFreightCalculation.getOriginViaCountry())
+                            .destination(tmFreightCalculation.getDestination())
+                            .destinationCode(tmFreightCalculation.getDestinationCode())
+                            .destinationType(tmFreightCalculation.getDestinationType())
+                            .destinationState(tmFreightCalculation.getDestinationState())
+                            .destinationStateCode(tmFreightCalculation.getDestinationStateCode())
+                            .destinationZip(tmFreightCalculation.getDestinationZip())
+                            .destinationCountry(tmFreightCalculation.getDestinationCountry())
+                            .destinationVia(tmFreightCalculation.getDestinationVia())
+                            .destinationViaCode(tmFreightCalculation.getDestinationViaCode())
+                            .destinationViaState(tmFreightCalculation.getDestinationViaState())
+                            .destinationViaStateCode(tmFreightCalculation.getDestinationViaStateCode())
+                            .destinationViaZip(tmFreightCalculation.getDestinationViaZip())
+                            .destinationViaCountry(tmFreightCalculation.getDestinationViaCountry())
+                            .incoterm(tmFreightCalculation.getIncoterm())
+                            .rateType(tmFreightCalculation.getRateType())
+                            .carrier(tmFreightCalculation.getCarrier())
+                            .carrierScac(mapTmCarrierToInttraScac(tmFreightCalculation.getCarrier()))
+                            .transitTime(tmFreightCalculation.getTransitTime())
+                            .lineCode(tmFreightCalculation.getLineCode())
+                            .transitTimeLocationCode(tmFreightCalculation.getTransitTimeLocationCode())
+                            .vesselName(tmFreightCalculation.getVesselName())
+                            .voyageNumber(tmFreightCalculation.getVoyageNumber())
+                            .departureDate(tmFreightCalculation.getDepartureDateAsLocalDate())
+                            .arrivalDate(tmFreightCalculation.getArrivalDateAsLocalDate())
+                            .weightOrMeasure(tmFreightCalculation.getWeightOrMeasure())
+                            .numberOfContainers(tmFreightCalculation.getNumberOfContainers())
+                            .tliRate(tmFreightCalculation.getTliRate())
+                            .tliRateCurrency(tmFreightCalculation.getTliRateCurrency())
+                            .modifiedBOF(tmFreightCalculation.getModifiedBOF())
+                            .bufPaymentTerm(tmFreightCalculation.getBufPaymentTerm())
+                            .bufInTariffCurrency(tmFreightCalculation.getBufInTariffCurrency())
+                            .adjustedBOFInTariffCurrency(tmFreightCalculation.getAdjustedBOFInTariffCurrency())
+                            .bufAlternateCurrencyCode(tmFreightCalculation.getBufAlternateCurrencyCode())
+                            .bufInAlternateCurrency(tmFreightCalculation.getBufInAlternateCurrency())
+                            .adjustedBOFInAlternateCurrency(tmFreightCalculation.getAdjustedBOFInAlternateCurrency())
+                            .total(tmFreightCalculation.getTotal())
+                            .prepaidTotal(tmFreightCalculation.getPrepaidTotal())
+                            .collectTotal(tmFreightCalculation.getCollectTotal())
+                            .adjustedTotal(tmFreightCalculation.getAdjustedTotal())
+                            .adjustedPrepaidTotal(tmFreightCalculation.getAdjustedPrepaidTotal())
+                            .adjustedCollectTotal(tmFreightCalculation.getAdjustedCollectTotal())
+                            .markupDescription(tmFreightCalculation.getMarkupDescription())
+                            .changedLocation(tmFreightCalculation.getChangedLocation())
+                            .changedServiceCode(tmFreightCalculation.getChangedServiceCode())
+                            .changedCommodity(tmFreightCalculation.getChangedCommodity())
+                            .flexAV1(tmFreightCalculation.getFlexAV1())
+                            .flexAV2(tmFreightCalculation.getFlexAV2())
+                            .flexAV3(tmFreightCalculation.getFlexAV3())
+                            .flexAV4(tmFreightCalculation.getFlexAV4())
+                            .flexAV5(tmFreightCalculation.getFlexAV5())
+                            .flexAV6(tmFreightCalculation.getFlexAV6())
+                            .flexAV7(tmFreightCalculation.getFlexAV7())
+                            .flexAV8(tmFreightCalculation.getFlexAV8())
+                            .flexAV9(tmFreightCalculation.getFlexAV9())
+                            .flexAV10(tmFreightCalculation.getFlexAV10())
+                            .calculationErrors(createInttraCalculationErrorList(tmFreightCalculation.getCalculationErrors()))
+                            .rules(createInttraRuleList(tmFreightCalculation.getRules()))
+                            .specialCharges(createInttraSpecialChargeList(tmFreightCalculation.getSpecialCharges()))
+                            .build())
+                .collect(Collectors.toList());
+    }
+
+    //TODO: Add resource map from TM Carrier to INTTRA Scac
+    private String mapTmCarrierToInttraScac(String tmCarrier) {
+        return tmCarrier;
+    }
+
+    private List<com.inttra.mercury.rates.contract.model.inttra.CalculationError> createInttraCalculationErrorList(com.inttra.mercury.rates.contract.model.tm.CalculationErrors tmCalculationErrors) {
+        if (tmCalculationErrors == null ||
+                tmCalculationErrors.getCalculationError() == null ||
+                tmCalculationErrors.getCalculationError().isEmpty()) {
+            return null;
+        }
+        return tmCalculationErrors.getCalculationError()
+                .stream()
+                .map(tmCalculationError -> com.inttra.mercury.rates.contract.model.inttra.CalculationError.builder()
+                        .error(tmCalculationError.getError())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private List<com.inttra.mercury.rates.contract.model.inttra.Rule> createInttraRuleList(com.inttra.mercury.rates.contract.model.tm.Rules tmRules) {
+        if (tmRules == null ||
+                tmRules.getRule() == null ||
+                tmRules.getRule().isEmpty()) {
+            return null;
+        }
+        return tmRules.getRule()
+                .stream()
+                .map(tmRule -> com.inttra.mercury.rates.contract.model.inttra.Rule.builder()
+                        .organizationNum(tmRule.getOrganizationNum())
+                        .organizationName(tmRule.getOrganizationName())
+                        .tariffID(tmRule.getTariffID())
+                        .ruleNum(tmRule.getRuleNum())
+                        .subRule(tmRule.getSubRule())
+                        .ruleTitle(tmRule.getRuleTitle())
+                        .specialChargeID(tmRule.getSpecialChargeID())
+                        .conditionNum(tmRule.getConditionNum())
+                        .cycleNum(tmRule.getCycleNum())
+                        .effectiveDate(tmRule.getEffectiveDateAsLocalDate())
+                        .tariffCurrencyCode(tmRule.getTariffCurrencyCode())
+                        .chargeAmountInTariffCurrency(tmRule.getChargeAmountInTariffCurrency())
+                        .adjustedChargeAmountInTariffCurrency(tmRule.getAdjustedChargeAmountInTariffCurrency())
+                        .alternateCurrencyCode(tmRule.getAlternateCurrencyCode())
+                        .chargeAmountInAlternateCurrency(tmRule.getChargeAmountInAlternateCurrency())
+                        .adjustedChargeAmountInAlternateCurrency(tmRule.getAdjustedChargeAmountInAlternateCurrency())
+                        .addedToTotal(tmRule.getAddedToTotal())
+                        .chargePaymentTerm(tmRule.getChargePaymentTerm())
+                        .userDefinedCharge(tmRule.getUserDefinedCharge())
+                        .modifiedCharge(tmRule.getModifiedCharge())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private List<com.inttra.mercury.rates.contract.model.inttra.SpecialCharge> createInttraSpecialChargeList(com.inttra.mercury.rates.contract.model.tm.SpecialCharges tmSpecialCharges) {
+        if (tmSpecialCharges == null ||
+                tmSpecialCharges.getSpecialCharge() == null ||
+                tmSpecialCharges.getSpecialCharge().isEmpty()) {
+            return null;
+        }
+        return tmSpecialCharges.getSpecialCharge()
+                .stream()
+                .map(tmSpecialCharge -> com.inttra.mercury.rates.contract.model.inttra.SpecialCharge.builder()
+                        .addedToTotal(tmSpecialCharge.getAddedToTotal())
+                        .adjustedChargeAmountInTariffCurrency(tmSpecialCharge.getAdjustedChargeAmountInTariffCurrency())
+                        .alternateCurrencyCode(tmSpecialCharge.getAlternateCurrencyCode())
+                        .chargeAmountInAlternateCurrency(tmSpecialCharge.getChargeAmountInAlternateCurrency())
+                        .chargeAmountInTariffCurrency(tmSpecialCharge.getChargeAmountInTariffCurrency())
+                        .chargePaymentTerm(tmSpecialCharge.getChargePaymentTerm())
+                        .conditionNum(tmSpecialCharge.getConditionNum())
+                        .cycleNum(tmSpecialCharge.getCycleNum())
+                        .effectiveDate(tmSpecialCharge.getEffectiveDateAsLocalDate())
+                        .modifiedCharge(tmSpecialCharge.getModifiedCharge())
+                        .organizationName(tmSpecialCharge.getOrganizationName())
+                        .organizationNum(tmSpecialCharge.getOrganizationNum())
+                        .tariffCurrencyCode(tmSpecialCharge.getTariffCurrencyCode())
+                        .tariffID(tmSpecialCharge.getTariffID())
+                        .userDefinedCharge(tmSpecialCharge.getUserDefinedCharge())
+                        .specialChargeNum(tmSpecialCharge.getSpecialChargeNum())
+                        .specialChargeTitle(tmSpecialCharge.getSpecialChargeTitle())
+                        .adjustedChargeAmountInAlternateCurrency(tmSpecialCharge.getAdjustedChargeAmountInAlternateCurrency())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private ContractRate setUnlocCodesInInttraContractRate(ContractRate inttraContractRate, String originUnloc, String destinationUnloc) {
+        inttraContractRate.getFreightCalculations().forEach(inttraRate ->{
+            inttraRate.setOriginUnloc(originUnloc);
+            inttraRate.setDestinationUnloc(destinationUnloc);
+        });
+        return inttraContractRate;
+    }
+
 }

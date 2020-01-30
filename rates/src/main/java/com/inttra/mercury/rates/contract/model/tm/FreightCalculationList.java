@@ -7,17 +7,23 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
+// NOTE: Date fields defined as an Integer have a format of YYYYMMDD.
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class FreightCalculationList {
+public class FreightCalculationList implements IntegerToLocalDate {
 	@JsonProperty("Reference_ID")
 	@JacksonXmlCData
 	private String referenceId;
 
 	@JsonProperty("CreateDate")
 	private Integer createDate;
+	public LocalDate getCreateDateAsLocalDate() {
+		return integerToLocalDate(createDate);
+	}
 
 	@JsonProperty("UserOrganizationNum")
 	private Integer userOrganizationNum;
@@ -59,6 +65,9 @@ public class FreightCalculationList {
 
 	@JsonProperty("ExpirationDate")
 	private Integer expirationDate;
+	public LocalDate getExpirationDateAsLocalDate() {
+		return integerToLocalDate(expirationDate);
+	}
 
 	@JsonProperty("FreightCalculations")
 	private FreightCalculations freightCalculations;

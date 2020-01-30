@@ -57,7 +57,7 @@
             "schema" : {
               "type" : "array",
               "items" : {
-                "$ref" : "#/definitions/BatchFreightCalculationList"
+                "$ref" : "#/definitions/ContractRate"
               }
             }
           }
@@ -153,33 +153,11 @@
     }
   },
   "definitions" : {
-    "BatchFreightCalculationList" : {
-      "type" : "object",
-      "properties" : {
-        "RequestFreightCalculationFailed" : {
-          "$ref" : "#/definitions/RequestFreightCalculationFailed"
-        },
-        "FreightCalculationList" : {
-          "$ref" : "#/definitions/FreightCalculationList"
-        }
-      }
-    },
     "CalculationError" : {
       "type" : "object",
       "properties" : {
-        "Error" : {
+        "error" : {
           "type" : "string"
-        }
-      }
-    },
-    "CalculationErrors" : {
-      "type" : "object",
-      "properties" : {
-        "CalculationError" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/CalculationError"
-          }
         }
       }
     },
@@ -258,478 +236,478 @@
         }
       }
     },
-    "FreightCalculation" : {
+    "ContractRate" : {
       "type" : "object",
       "properties" : {
-        "OrganizationNum" : {
+        "referenceId" : {
           "type" : "string"
         },
-        "OrganizationName" : {
-          "type" : "string"
+        "createDate" : {
+          "type" : "string",
+          "format" : "date"
         },
-        "TariffID" : {
-          "type" : "string"
-        },
-        "TariffType" : {
-          "type" : "string"
-        },
-        "TariffCurrency" : {
-          "type" : "string"
-        },
-        "ContractName" : {
-          "type" : "string"
-        },
-        "AccessDate" : {
+        "quoteNum" : {
           "type" : "integer",
           "format" : "int32"
         },
-        "CommodityCategoryNum" : {
+        "quoteState" : {
           "type" : "string"
         },
-        "CommoditySequenceNum" : {
+        "customerName" : {
           "type" : "string"
         },
-        "CommodityDescription" : {
+        "fax" : {
           "type" : "string"
         },
-        "TLINum" : {
+        "phone" : {
           "type" : "string"
         },
-        "TLIEffectiveDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "TLIExpirationDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "Count1" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "CountUM" : {
-          "type" : "string"
-        },
-        "RatedCount" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "RatedCountUM" : {
-          "type" : "string"
-        },
-        "Height" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "HeightUM" : {
-          "type" : "string"
-        },
-        "Length" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "LengthUM" : {
-          "type" : "string"
-        },
-        "ThousandBoardFeet" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "RatedThousandBoard" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "ActualValue" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "RatedValue" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "Volume" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "VolumeUM" : {
-          "type" : "string"
-        },
-        "RatedVolume" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "RatedVolumeUM" : {
-          "type" : "string"
-        },
-        "Weight" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "WeightUM" : {
-          "type" : "string"
-        },
-        "RatedWeight" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "RatedWeightUM" : {
-          "type" : "string"
-        },
-        "Width" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "WidthUM" : {
-          "type" : "string"
-        },
-        "Count2" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "ServiceType" : {
-          "type" : "string"
-        },
-        "ContainerSize" : {
-          "type" : "string"
-        },
-        "ContainerTemperatureCode" : {
-          "type" : "string"
-        },
-        "ContainerType" : {
-          "type" : "string"
-        },
-        "PackagingType" : {
-          "type" : "string"
-        },
-        "RateBasis" : {
-          "type" : "string"
-        },
-        "ShipperOwned" : {
-          "type" : "string"
-        },
-        "StowageCode" : {
-          "type" : "string"
-        },
-        "TransShip" : {
-          "type" : "string"
-        },
-        "StrippingMode" : {
-          "type" : "string"
-        },
-        "StuffingMode1" : {
-          "type" : "string"
-        },
-        "HazardCode" : {
-          "type" : "string"
-        },
-        "InlandDist" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "OriginInlandDist" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "DestinationInlandDist" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "OriginInlandMode" : {
-          "type" : "string"
-        },
-        "DestinationInlandMode" : {
-          "type" : "string"
-        },
-        "CarrierCode" : {
-          "type" : "string"
-        },
-        "FreightForwarderCode" : {
-          "type" : "string"
-        },
-        "Origin" : {
-          "type" : "string"
-        },
-        "OriginCode" : {
-          "type" : "string"
-        },
-        "OriginType" : {
-          "type" : "string"
-        },
-        "OriginState" : {
-          "type" : "string"
-        },
-        "OriginStateCode" : {
-          "type" : "string"
-        },
-        "OriginZip" : {
-          "type" : "string"
-        },
-        "OriginCountry" : {
-          "type" : "string"
-        },
-        "OriginVia" : {
-          "type" : "string"
-        },
-        "OriginViaCode" : {
-          "type" : "string"
-        },
-        "OriginViaState" : {
-          "type" : "string"
-        },
-        "OriginViaStateCode" : {
-          "type" : "string"
-        },
-        "OriginViaZip" : {
-          "type" : "string"
-        },
-        "OriginViaCountry" : {
-          "type" : "string"
-        },
-        "Destination" : {
-          "type" : "string"
-        },
-        "DestinationCode" : {
-          "type" : "string"
-        },
-        "DestinationType" : {
-          "type" : "string"
-        },
-        "DestinationState" : {
-          "type" : "string"
-        },
-        "DestinationStateCode" : {
-          "type" : "string"
-        },
-        "DestinationZip" : {
-          "type" : "string"
-        },
-        "DestinationCountry" : {
-          "type" : "string"
-        },
-        "DestinationVia" : {
-          "type" : "string"
-        },
-        "DestinationViaCode" : {
-          "type" : "string"
-        },
-        "DestinationViaState" : {
-          "type" : "string"
-        },
-        "DestinationViaStateCode" : {
-          "type" : "string"
-        },
-        "DestinationViaZip" : {
-          "type" : "string"
-        },
-        "DestinationViaCountry" : {
-          "type" : "string"
-        },
-        "Incoterm" : {
-          "type" : "string"
-        },
-        "RateType" : {
-          "type" : "string"
-        },
-        "Carrier" : {
-          "type" : "string"
-        },
-        "TransitTime" : {
-          "type" : "string"
-        },
-        "LineCode" : {
-          "type" : "string"
-        },
-        "TransitTimeLocationCode" : {
-          "type" : "string"
-        },
-        "VesselName" : {
-          "type" : "string"
-        },
-        "VoyageNumber" : {
-          "type" : "string"
-        },
-        "DepartureDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "ArrivalDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "WeightOrMeasure" : {
-          "type" : "string"
-        },
-        "NumberOfContainers" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "TLIRate" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "TLIRateCurrency" : {
-          "type" : "string"
-        },
-        "ModifiedBOF" : {
-          "type" : "string"
-        },
-        "BOFPaymentTerm" : {
-          "type" : "string"
-        },
-        "BOFInTariffCurrency" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "AdjustedBOFInTariffCurrency" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "BOFAlternateCurrencyCode" : {
-          "type" : "string"
-        },
-        "BOFInAlternateCurrency" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "AdjustedBOFInAlternateCurrency" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "Total" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "PrepaidTotal" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "CollectTotal" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "AdjustedTotal" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "AdjustedPrepaidTotal" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "AdjustedCollectTotal" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "MarkupDescription" : {
-          "type" : "string"
-        },
-        "ChangedLocation" : {
-          "type" : "string"
-        },
-        "ChangedServiceCode" : {
-          "type" : "string"
-        },
-        "ChangedCommodity" : {
-          "type" : "string"
-        },
-        "FlexAV1" : {
-          "type" : "string"
-        },
-        "FlexAV2" : {
-          "type" : "string"
-        },
-        "FlexAV3" : {
-          "type" : "string"
-        },
-        "FlexAV4" : {
-          "type" : "string"
-        },
-        "FlexAV5" : {
-          "type" : "string"
-        },
-        "FlexAV6" : {
-          "type" : "string"
-        },
-        "FlexAV7" : {
-          "type" : "string"
-        },
-        "FlexAV8" : {
-          "type" : "string"
-        },
-        "FlexAV9" : {
-          "type" : "string"
-        },
-        "FlexAV10" : {
-          "type" : "string"
-        },
-        "CalculationErrors" : {
-          "$ref" : "#/definitions/CalculationErrors"
-        },
-        "Rules" : {
-          "$ref" : "#/definitions/Rules"
-        },
-        "SpecialCharges" : {
-          "$ref" : "#/definitions/SpecialCharges"
-        }
-      }
-    },
-    "FreightCalculationList" : {
-      "type" : "object",
-      "properties" : {
-        "Reference_ID" : {
-          "type" : "string"
-        },
-        "CreateDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "UserOrganizationNum" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "UserOrganizationName" : {
-          "type" : "string"
-        },
-        "UserId" : {
-          "type" : "string"
-        },
-        "QuoteNum" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "QuoteState" : {
-          "type" : "string"
-        },
-        "CustomerName" : {
-          "type" : "string"
-        },
-        "Fax" : {
-          "type" : "string"
-        },
-        "Phone" : {
-          "type" : "string"
-        },
-        "E-mail" : {
+        "email" : {
           "type" : "string"
         },
-        "ContactName" : {
+        "contactName" : {
           "type" : "string"
         },
-        "ExpirationDate" : {
-          "type" : "integer",
-          "format" : "int32"
+        "expirationDate" : {
+          "type" : "string",
+          "format" : "date"
         },
-        "FreightCalculations" : {
-          "$ref" : "#/definitions/FreightCalculations"
-        }
-      }
-    },
-    "FreightCalculations" : {
-      "type" : "object",
-      "properties" : {
-        "FreightCalculation" : {
+        "freightCalculations" : {
           "type" : "array",
           "items" : {
             "$ref" : "#/definitions/FreightCalculation"
+          }
+        }
+      }
+    },
+    "FreightCalculation" : {
+      "type" : "object",
+      "properties" : {
+        "organizationNum" : {
+          "type" : "string"
+        },
+        "organizationName" : {
+          "type" : "string"
+        },
+        "tariffID" : {
+          "type" : "string"
+        },
+        "tariffType" : {
+          "type" : "string"
+        },
+        "tariffCurrency" : {
+          "type" : "string"
+        },
+        "contractName" : {
+          "type" : "string"
+        },
+        "accessDate" : {
+          "type" : "string",
+          "format" : "date"
+        },
+        "commodityCategoryNum" : {
+          "type" : "string"
+        },
+        "commoditySequenceNum" : {
+          "type" : "string"
+        },
+        "commodityDescription" : {
+          "type" : "string"
+        },
+        "tliNum" : {
+          "type" : "string"
+        },
+        "tliEffectiveDate" : {
+          "type" : "string",
+          "format" : "date"
+        },
+        "tliExpirationDate" : {
+          "type" : "string",
+          "format" : "date"
+        },
+        "count1" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "countUM" : {
+          "type" : "string"
+        },
+        "ratedCount" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "ratedCountUM" : {
+          "type" : "string"
+        },
+        "height" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "heightUM" : {
+          "type" : "string"
+        },
+        "length" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "lengthUM" : {
+          "type" : "string"
+        },
+        "thousandBoardFeet" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "ratedThousandBoard" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "actualValue" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "ratedValue" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "volume" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "volumeUM" : {
+          "type" : "string"
+        },
+        "ratedVolume" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "ratedVolumeUM" : {
+          "type" : "string"
+        },
+        "weight" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "weightUM" : {
+          "type" : "string"
+        },
+        "ratedWeight" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "ratedWeightUM" : {
+          "type" : "string"
+        },
+        "width" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "widthUM" : {
+          "type" : "string"
+        },
+        "count2" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "serviceType" : {
+          "type" : "string"
+        },
+        "containerSize" : {
+          "type" : "string"
+        },
+        "containerTemperatureCode" : {
+          "type" : "string"
+        },
+        "containerType" : {
+          "type" : "string"
+        },
+        "packagingType" : {
+          "type" : "string"
+        },
+        "rateBasis" : {
+          "type" : "string"
+        },
+        "shipperOwned" : {
+          "type" : "string"
+        },
+        "stowageCode" : {
+          "type" : "string"
+        },
+        "transShip" : {
+          "type" : "string"
+        },
+        "strippingMode" : {
+          "type" : "string"
+        },
+        "stuffingMode" : {
+          "type" : "string"
+        },
+        "hazardCode" : {
+          "type" : "string"
+        },
+        "inlandDist" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "originInlandDist" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "destinationInlandDist" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "originInlandMode" : {
+          "type" : "string"
+        },
+        "destinationInlandMode" : {
+          "type" : "string"
+        },
+        "carrierCode" : {
+          "type" : "string"
+        },
+        "freightForwarderCode" : {
+          "type" : "string"
+        },
+        "origin" : {
+          "type" : "string"
+        },
+        "originUnloc" : {
+          "type" : "string"
+        },
+        "originCode" : {
+          "type" : "string"
+        },
+        "originType" : {
+          "type" : "string"
+        },
+        "originState" : {
+          "type" : "string"
+        },
+        "originStateCode" : {
+          "type" : "string"
+        },
+        "originZip" : {
+          "type" : "string"
+        },
+        "originCountry" : {
+          "type" : "string"
+        },
+        "originVia" : {
+          "type" : "string"
+        },
+        "originViaCode" : {
+          "type" : "string"
+        },
+        "originViaState" : {
+          "type" : "string"
+        },
+        "originViaStateCode" : {
+          "type" : "string"
+        },
+        "originViaZip" : {
+          "type" : "string"
+        },
+        "originViaCountry" : {
+          "type" : "string"
+        },
+        "destination" : {
+          "type" : "string"
+        },
+        "destinationUnloc" : {
+          "type" : "string"
+        },
+        "destinationCode" : {
+          "type" : "string"
+        },
+        "destinationType" : {
+          "type" : "string"
+        },
+        "destinationState" : {
+          "type" : "string"
+        },
+        "destinationStateCode" : {
+          "type" : "string"
+        },
+        "destinationZip" : {
+          "type" : "string"
+        },
+        "destinationCountry" : {
+          "type" : "string"
+        },
+        "destinationVia" : {
+          "type" : "string"
+        },
+        "destinationViaCode" : {
+          "type" : "string"
+        },
+        "destinationViaState" : {
+          "type" : "string"
+        },
+        "destinationViaStateCode" : {
+          "type" : "string"
+        },
+        "destinationViaZip" : {
+          "type" : "string"
+        },
+        "destinationViaCountry" : {
+          "type" : "string"
+        },
+        "incoterm" : {
+          "type" : "string"
+        },
+        "rateType" : {
+          "type" : "string"
+        },
+        "carrier" : {
+          "type" : "string"
+        },
+        "carrierScac" : {
+          "type" : "string"
+        },
+        "transitTime" : {
+          "type" : "string"
+        },
+        "lineCode" : {
+          "type" : "string"
+        },
+        "transitTimeLocationCode" : {
+          "type" : "string"
+        },
+        "vesselName" : {
+          "type" : "string"
+        },
+        "voyageNumber" : {
+          "type" : "string"
+        },
+        "departureDate" : {
+          "type" : "string",
+          "format" : "date"
+        },
+        "arrivalDate" : {
+          "type" : "string",
+          "format" : "date"
+        },
+        "weightOrMeasure" : {
+          "type" : "string"
+        },
+        "numberOfContainers" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "tliRate" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "tliRateCurrency" : {
+          "type" : "string"
+        },
+        "modifiedBOF" : {
+          "type" : "string"
+        },
+        "bufPaymentTerm" : {
+          "type" : "string"
+        },
+        "bufInTariffCurrency" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "adjustedBOFInTariffCurrency" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "bufAlternateCurrencyCode" : {
+          "type" : "string"
+        },
+        "bufInAlternateCurrency" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "adjustedBOFInAlternateCurrency" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "total" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "prepaidTotal" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "collectTotal" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "adjustedTotal" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "adjustedPrepaidTotal" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "adjustedCollectTotal" : {
+          "type" : "number",
+          "format" : "float"
+        },
+        "markupDescription" : {
+          "type" : "string"
+        },
+        "changedLocation" : {
+          "type" : "string"
+        },
+        "changedServiceCode" : {
+          "type" : "string"
+        },
+        "changedCommodity" : {
+          "type" : "string"
+        },
+        "flexAV1" : {
+          "type" : "string"
+        },
+        "flexAV2" : {
+          "type" : "string"
+        },
+        "flexAV3" : {
+          "type" : "string"
+        },
+        "flexAV4" : {
+          "type" : "string"
+        },
+        "flexAV5" : {
+          "type" : "string"
+        },
+        "flexAV6" : {
+          "type" : "string"
+        },
+        "flexAV7" : {
+          "type" : "string"
+        },
+        "flexAV8" : {
+          "type" : "string"
+        },
+        "flexAV9" : {
+          "type" : "string"
+        },
+        "flexAV10" : {
+          "type" : "string"
+        },
+        "calculationErrors" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/CalculationError"
+          }
+        },
+        "rules" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/Rule"
+          }
+        },
+        "specialCharges" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/SpecialCharge"
           }
         }
       }
@@ -800,353 +778,74 @@
         }
       }
     },
-    "RequestFreightCalculation" : {
-      "type" : "object",
-      "properties" : {
-        "UserId" : {
-          "type" : "string"
-        },
-        "Password" : {
-          "type" : "string"
-        },
-        "AccessDate" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "Reference_ID" : {
-          "type" : "string"
-        },
-        "OrgorScac" : {
-          "type" : "string"
-        },
-        "TariffNumber" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "ContractName" : {
-          "type" : "string"
-        },
-        "CommodityNumber" : {
-          "type" : "string"
-        },
-        "CommodityKeyword1" : {
-          "type" : "string"
-        },
-        "LogicalConnection1" : {
-          "type" : "string"
-        },
-        "CommodityKeyword2" : {
-          "type" : "string"
-        },
-        "LogicalConnection2" : {
-          "type" : "string"
-        },
-        "CommodityKeyword3" : {
-          "type" : "string"
-        },
-        "LineCodeKeyword1" : {
-          "type" : "string"
-        },
-        "LineCodeLogicalConnection1" : {
-          "type" : "string"
-        },
-        "LineCodeKeyword2" : {
-          "type" : "string"
-        },
-        "LineCodeLogicalConnection2" : {
-          "type" : "string"
-        },
-        "LineCodeKeyword3" : {
-          "type" : "string"
-        },
-        "ContainerSize" : {
-          "type" : "string"
-        },
-        "ContainerType" : {
-          "type" : "string"
-        },
-        "ContainerISO" : {
-          "type" : "string"
-        },
-        "NumberOfContainers" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "RateBasis" : {
-          "type" : "string"
-        },
-        "ServiceType" : {
-          "type" : "string"
-        },
-        "ContainerTemperatureCode" : {
-          "type" : "string"
-        },
-        "PackagingType" : {
-          "type" : "string"
-        },
-        "StrippingMode" : {
-          "type" : "string"
-        },
-        "StuffingMode" : {
-          "type" : "string"
-        },
-        "StowageCode" : {
-          "type" : "string"
-        },
-        "FreightForwarderCode" : {
-          "type" : "string"
-        },
-        "HazardCode" : {
-          "type" : "string"
-        },
-        "TransShip" : {
-          "type" : "string"
-        },
-        "ShipperOwned" : {
-          "type" : "string"
-        },
-        "CarrierCode" : {
-          "type" : "string"
-        },
-        "ActualMBF" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "ActualValue" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "Length" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "LengthUM" : {
-          "type" : "string"
-        },
-        "Width" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "WidthUM" : {
-          "type" : "string"
-        },
-        "Height" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "HeightUM" : {
-          "type" : "string"
-        },
-        "Volume" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "VolumeUM" : {
-          "type" : "string"
-        },
-        "Weight" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "WeightUM" : {
-          "type" : "string"
-        },
-        "PieceCount" : {
-          "type" : "number",
-          "format" : "float"
-        },
-        "PieceCountUM" : {
-          "type" : "string"
-        },
-        "OriginInlandMode" : {
-          "type" : "string"
-        },
-        "DestinationInlandMode" : {
-          "type" : "string"
-        },
-        "OriginType" : {
-          "type" : "string"
-        },
-        "Origin" : {
-          "type" : "string"
-        },
-        "OriginCountry" : {
-          "type" : "string"
-        },
-        "OriginStateCode" : {
-          "type" : "string"
-        },
-        "OriginZip" : {
-          "type" : "string"
-        },
-        "OriginVia" : {
-          "type" : "string"
-        },
-        "OriginViaCountry" : {
-          "type" : "string"
-        },
-        "OriginViaStateCode" : {
-          "type" : "string"
-        },
-        "DestinationType" : {
-          "type" : "string"
-        },
-        "Destination" : {
-          "type" : "string"
-        },
-        "DestinationCountry" : {
-          "type" : "string"
-        },
-        "DestinationStateCode" : {
-          "type" : "string"
-        },
-        "DestinationZip" : {
-          "type" : "string"
-        },
-        "DestinationVia" : {
-          "type" : "string"
-        },
-        "DestinationViaCountry" : {
-          "type" : "string"
-        },
-        "DestinationViaStateCode" : {
-          "type" : "string"
-        },
-        "Incoterm" : {
-          "type" : "string"
-        },
-        "RateType" : {
-          "type" : "string"
-        },
-        "FlexAV1" : {
-          "type" : "string"
-        },
-        "FlexAV2" : {
-          "type" : "string"
-        },
-        "FlexAV3" : {
-          "type" : "string"
-        },
-        "FlexAV4" : {
-          "type" : "string"
-        },
-        "FlexAV5" : {
-          "type" : "string"
-        },
-        "FlexAV6" : {
-          "type" : "string"
-        },
-        "FlexAV7" : {
-          "type" : "string"
-        },
-        "FlexAV8" : {
-          "type" : "string"
-        },
-        "FlexAV9" : {
-          "type" : "string"
-        },
-        "FlexAV10" : {
-          "type" : "string"
-        },
-        "TLINum" : {
-          "type" : "integer",
-          "format" : "int32"
-        }
-      }
-    },
-    "RequestFreightCalculationFailed" : {
-      "type" : "object",
-      "properties" : {
-        "ValidationErrors" : {
-          "$ref" : "#/definitions/ValidationErrors"
-        },
-        "SearchError" : {
-          "type" : "string"
-        },
-        "RequestFreightCalculation" : {
-          "$ref" : "#/definitions/RequestFreightCalculation"
-        }
-      }
-    },
     "Rule" : {
       "type" : "object",
       "properties" : {
-        "OrganizationNum" : {
+        "organizationNum" : {
           "type" : "string"
         },
-        "OrganizationName" : {
+        "organizationName" : {
           "type" : "string"
         },
-        "TariffID" : {
+        "tariffID" : {
           "type" : "string"
         },
-        "RuleNum" : {
+        "ruleNum" : {
           "type" : "string"
         },
-        "SubRule" : {
+        "subRule" : {
           "type" : "string"
         },
-        "RuleTitle" : {
+        "ruleTitle" : {
           "type" : "string"
         },
-        "SpecialChargeID" : {
+        "specialChargeID" : {
           "type" : "string"
         },
-        "ConditionNum" : {
+        "conditionNum" : {
           "type" : "integer",
           "format" : "int32"
         },
-        "CycleNum" : {
+        "cycleNum" : {
           "type" : "string"
         },
-        "EffectiveDate" : {
-          "type" : "integer",
-          "format" : "int32"
+        "effectiveDate" : {
+          "type" : "string",
+          "format" : "date"
         },
-        "TariffCurrencyCode" : {
+        "tariffCurrencyCode" : {
           "type" : "string"
         },
-        "ChargeAmountInTariffCurrency" : {
+        "chargeAmountInTariffCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AdjustedChargeAmountInTariffCurrency" : {
+        "adjustedChargeAmountInTariffCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AlternateCurrencyCode" : {
+        "alternateCurrencyCode" : {
           "type" : "string"
         },
-        "ChargeAmountInAlternateCurrency" : {
+        "chargeAmountInAlternateCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AdjustedChargeAmountInAlternateCurrency" : {
+        "adjustedChargeAmountInAlternateCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AddedToTotal" : {
+        "addedToTotal" : {
           "type" : "string"
         },
-        "ChargePaymentTerm" : {
+        "chargePaymentTerm" : {
           "type" : "string"
         },
-        "UserDefinedCharge" : {
+        "userDefinedCharge" : {
           "type" : "string"
         },
-        "ModifiedCharge" : {
+        "modifiedCharge" : {
           "type" : "string"
-        }
-      }
-    },
-    "Rules" : {
-      "type" : "object",
-      "properties" : {
-        "Rule" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/Rule"
-          }
         }
       }
     },
@@ -1233,76 +932,65 @@
     "SpecialCharge" : {
       "type" : "object",
       "properties" : {
-        "OrganizationNum" : {
+        "organizationNum" : {
           "type" : "string"
         },
-        "OrganizationName" : {
+        "organizationName" : {
           "type" : "string"
         },
-        "TariffID" : {
+        "tariffID" : {
           "type" : "string"
         },
-        "SpecialChargeTitle" : {
+        "specialChargeTitle" : {
           "type" : "string"
         },
-        "SpecialChargeNum" : {
+        "specialChargeNum" : {
           "type" : "string"
         },
-        "ConditionNum" : {
+        "conditionNum" : {
           "type" : "integer",
           "format" : "int32"
         },
-        "CycleNum" : {
+        "cycleNum" : {
           "type" : "string"
         },
-        "EffectiveDate" : {
-          "type" : "integer",
-          "format" : "int32"
+        "effectiveDate" : {
+          "type" : "string",
+          "format" : "date"
         },
-        "TariffCurrencyCode" : {
+        "tariffCurrencyCode" : {
           "type" : "string"
         },
-        "ChargeAmountInTariffCurrency" : {
+        "chargeAmountInTariffCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AdjustedChargeAmountInTariffCurrency" : {
+        "adjustedChargeAmountInTariffCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AlternateCurrencyCode" : {
+        "alternateCurrencyCode" : {
           "type" : "string"
         },
-        "ChargeAmountInAlternateCurrency" : {
+        "chargeAmountInAlternateCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AdjustedChargeAmountInAlternateCurrency" : {
+        "adjustedChargeAmountInAlternateCurrency" : {
           "type" : "number",
           "format" : "float"
         },
-        "AddedToTotal" : {
+        "addedToTotal" : {
           "type" : "string"
         },
-        "ChargePaymentTerm" : {
+        "chargePaymentTerm" : {
           "type" : "string"
         },
-        "UserDefinedCharge" : {
+        "userDefinedCharge" : {
           "type" : "string"
         },
-        "ModifiedCharge" : {
+        "modifiedCharge" : {
           "type" : "string"
-        }
-      }
-    },
-    "SpecialCharges" : {
-      "type" : "object",
-      "properties" : {
-        "SpecialCharge" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/SpecialCharge"
-          }
         }
       }
     },
@@ -1349,28 +1037,6 @@
         },
         "customerSupportUrl" : {
           "type" : "string"
-        }
-      }
-    },
-    "ValidationError" : {
-      "type" : "object",
-      "properties" : {
-        "ParameterName" : {
-          "type" : "string"
-        },
-        "Error" : {
-          "type" : "string"
-        }
-      }
-    },
-    "ValidationErrors" : {
-      "type" : "object",
-      "properties" : {
-        "ValidationError" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/ValidationError"
-          }
         }
       }
     }
