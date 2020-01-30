@@ -759,7 +759,6 @@ public class ContractRateServiceTest {
             }
         };
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        fail("Should have thrown an exception");
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -775,7 +774,6 @@ public class ContractRateServiceTest {
             }
         };
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        fail("Should have thrown an exception");
     }
 
     @Test
