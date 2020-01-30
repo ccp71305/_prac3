@@ -28,8 +28,8 @@ public class SpotRateConfig {
 
     @Valid
     @NotNull
-    private Map<Integer, Map<String, String>> carrierConfig;
-
+    private Map<Integer, SpotRateCarrierConfig> carrierConfig;
+    
     public boolean isSpotRatesEnabled(){
         try{
             return Boolean.valueOf(this.spotRatesEnabled);

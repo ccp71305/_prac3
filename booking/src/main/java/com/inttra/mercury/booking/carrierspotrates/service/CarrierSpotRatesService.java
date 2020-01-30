@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.SpotRateCarrierConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -52,13 +53,13 @@ public class CarrierSpotRatesService {
         this.spotRatePreference = spotRatePreference;
     }
 
-    public SpotRates getSpotRateOffersForInttraCompanyId(InttraPrincipal actor,
-                                                         String inttraCompanyId,
-                                                         String carrierScac,
-                                                         String departureDate,
-                                                         List<Container> containers,
-                                                         String originUnloc,
-                                                         String destinationUnloc) {
+    public SpotRates getOffers(InttraPrincipal actor,
+                                       String inttraCompanyId,
+                                       String carrierScac,
+                                       String departureDate,
+                                       List<Container> containers,
+                                       String originUnloc,
+                                       String destinationUnloc) {
 
         // check if processing is enabled and required params are available
         if (isSpotRate(inttraCompanyId, String.valueOf(actor.getCompanyId()))) {
@@ -72,15 +73,15 @@ public class CarrierSpotRatesService {
                 }
             }
             Audit audit = new Audit(actor);
-            Map<String, String> carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
-            
-            String preferredLanguage = "";
+            SpotRateCarrierConfig carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
+
+            String preferredLanguage = StringUtils.EMPTY;
             if (actor instanceof User) {
-                preferredLanguage = ( (User) actor).getPreferredLanguage();
+                preferredLanguage = StringUtils.defaultIfBlank(((User) actor).getPreferredLanguage(), StringUtils.EMPTY);
             }
-            
+
             if (carrierConfig != null) {
-               return callCarrierService(inttraCompanyId, carrierScac, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
+                return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
             } else {
                 log.error("Carrier Config not found for inttraCompanyId :" + inttraCompanyId);
             }
@@ -90,17 +91,18 @@ public class CarrierSpotRatesService {
     }
 
     private SpotRates callCarrierService(String inttraCompanyId,
-                                        String scac,
-                                        String departureDate,
-                                        List<Container> containers,
-                                        String originUnloc,
-                                        String destinationUnloc,
-                                        String preferredLanguage,
-                                        Audit audit) {
-        switch (scac.toUpperCase()) {
-            case "MAEU":
-            case "SAFM":
-                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
+                                         String scac,
+                                         SpotRateCarrierConfig carrierConfig,
+                                         String departureDate,
+                                         List<Container> containers,
+                                         String originUnloc,
+                                         String destinationUnloc,
+                                         String preferredLanguage,
+                                         Audit audit) {
+
+        switch (carrierConfig.getIntegration()) {
+            case "MAERSK":
+                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, carrierConfig, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Calling service : " + scac);
         }
