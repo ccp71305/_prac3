@@ -80,11 +80,9 @@ public class CarrierSpotRatesService {
                 preferredLanguage = StringUtils.defaultIfBlank(((User) actor).getPreferredLanguage(), StringUtils.EMPTY);
             }
 
-            if (carrierConfig != null) {
-                return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
-            } else {
-                log.error("Carrier Config not found for inttraCompanyId :" + inttraCompanyId);
-            }
+            return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, departureDate, containers, 
+                    originUnloc, destinationUnloc, preferredLanguage, audit);
+          
         }
         // this carrier doesn't offer any spot rates.
         return null;
@@ -100,13 +98,18 @@ public class CarrierSpotRatesService {
                                          String preferredLanguage,
                                          Audit audit) {
 
-        switch (carrierConfig.getIntegration()) {
-            case "MAERSK":
-                return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, carrierConfig, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage, audit);
-            default:
-                log.error("No API found for integration: " + carrierConfig.getIntegration());
-                return null;
+        if (carrierConfig != null && carrierConfig.getIntegration() != null) {
+            switch (carrierConfig.getIntegration()) {
+                case "MAERSK":
+                    return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, carrierConfig, departureDate, 
+                            containers, originUnloc, destinationUnloc, preferredLanguage, audit);
+                default:
+                    log.error("Spot Rate: No API found for integration: " + carrierConfig.getIntegration());
+            }
+        } else {
+            log.error("Spot Rate: No integration provided for Carrier InttraCompanyID: " + inttraCompanyId);
         }
+        return null;
     }
 
     public boolean saveSpotRateLinkToInttraReference(Audit audit,
