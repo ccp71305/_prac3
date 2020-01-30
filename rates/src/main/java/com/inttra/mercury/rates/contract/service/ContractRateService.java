@@ -1,5 +1,9 @@
 package com.inttra.mercury.rates.contract.service;
 
+import com.fasterxml.jackson.databind.MappingIterator;
+import com.fasterxml.jackson.databind.ObjectReader;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
@@ -20,23 +24,32 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.rates.common.SharedUtil.getResourceAsString;
 
 
 @Singleton
 @Slf4j
 public class ContractRateService {
+    private static final String CARRIER_MAP_RESOURCE_FILE = "contract-rates/TMCarrierToINTTRAScac.csv";
     private static final Pattern FIVE_DIGIT_PATTERN = Pattern.compile("^\\d{1,5}$");
     private final GeographyClient geographyClient;
     private final NetworkParticipantClient networkParticipantClient;
     private final SubscriptionClient subscriptionClient;
     private final TMClient tmClient;
     private final ISOContainerToTmContainer isoContainerToTmContainer;
+    private final Map<String, String> tmCarrierToInttraScacMap;
 
     @Inject
     public ContractRateService(GeographyClient geographyClient,
@@ -49,6 +62,34 @@ public class ContractRateService {
         this.subscriptionClient = subscriptionClient;
         this.tmClient = tmClient;
         this.isoContainerToTmContainer = isoContainerToTmContainer;
+        this.tmCarrierToInttraScacMap = createMapFromResource();
+    }
+
+    private Map<String, String> createMapFromResource() {
+        String csvContent = getResourceAsString(this.getClass().getClassLoader(), CARRIER_MAP_RESOURCE_FILE);
+        if (Strings.isNullOrEmpty(csvContent)) {
+            throw new IllegalArgumentException("Resource file for Carrier Map is missing or empty");
+        }
+        try {
+            Map<String, String> carrierMap = new ConcurrentHashMap<>();
+            CsvMapper csvMapper = new CsvMapper();
+            csvMapper.enable(CsvParser.Feature.WRAP_AS_ARRAY);
+            ObjectReader oReader = csvMapper.readerFor(String[].class);
+            MappingIterator<String[]> iterator = oReader.readValues(csvContent);
+            while (iterator.hasNext()) {
+                String[] values = iterator.next();
+                if (values.length == 2 &&
+                        !Strings.isNullOrEmpty(values[0]) &&
+                        !Strings.isNullOrEmpty(values[1]) ) {
+                    carrierMap.put(values[0].trim().toUpperCase(), values[1].trim());
+                } else {
+                    log.warn(String.format("Invalid data %s", Arrays.asList(values)));
+                }
+            }
+            return carrierMap;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public List<ContractRate> getRates(Integer inttraCompanyId,
@@ -322,9 +363,8 @@ public class ContractRateService {
                 .collect(Collectors.toList());
     }
 
-    //TODO: Add resource map from TM Carrier to INTTRA Scac
     private String mapTmCarrierToInttraScac(String tmCarrier) {
-        return tmCarrier;
+        return tmCarrierToInttraScacMap.getOrDefault(tmCarrier.toUpperCase(), tmCarrier);
     }
 
     private List<com.inttra.mercury.rates.contract.model.inttra.CalculationError> createInttraCalculationErrorList(com.inttra.mercury.rates.contract.model.tm.CalculationErrors tmCalculationErrors) {

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.contract.client.TMClient;
 import com.inttra.mercury.rates.contract.model.inttra.CalculationError;
 import com.inttra.mercury.rates.contract.model.inttra.ContractRate;
@@ -26,6 +27,8 @@ import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.RatesParameters;
 import com.inttra.mercury.subscription.model.Subscription;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
@@ -429,7 +432,7 @@ public class ContractRateServiceTest {
         assertEquals("", rate.getIncoterm());
         assertEquals("S", rate.getRateType());
         assertEquals("HAPAG LLOYD", rate.getCarrier());
-        assertEquals("HAPAG LLOYD", rate.getCarrierScac());
+        assertEquals("HLCU", rate.getCarrierScac());
         assertEquals("0", rate.getTransitTime());
         assertEquals("", rate.getLineCode());
         assertEquals("", rate.getTransitTimeLocationCode());
@@ -741,6 +744,186 @@ public class ContractRateServiceTest {
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
         assertEquals(0, result.size());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void missingResourceFile(@Mocked GeographyClient geographyClient,
+                                    @Mocked NetworkParticipantClient networkParticipantClient,
+                                    @Mocked SubscriptionClient subscriptionClient,
+                                    @Mocked TMClient tmClient,
+                                    @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                throw new IllegalArgumentException("Mocked error");
+            }
+        };
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void emptyResourceFile(@Mocked GeographyClient geographyClient,
+                                   @Mocked NetworkParticipantClient networkParticipantClient,
+                                   @Mocked SubscriptionClient subscriptionClient,
+                                   @Mocked TMClient tmClient,
+                                   @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                return "";
+            }
+        };
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+    }
+
+    @Test
+    public void tooManyColumnsResourceFile(@Mocked GeographyClient geographyClient,
+                                           @Mocked NetworkParticipantClient networkParticipantClient,
+                                           @Mocked SubscriptionClient subscriptionClient,
+                                           @Mocked TMClient tmClient,
+                                           @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                return "TM Carrier,INTTRA SCAC,Bad column";
+            }
+        };
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString);
+            result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString);
+            result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt);
+            result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean);
+            result = subscription;
+            tmClient.submitRequest((Subscription) any, anyString, (TMContainerDetail) any, (Geography) any, (Geography) any);
+            result = batchFreightCalculationList;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<ContractRate> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        ContractRate contractRate = result.get(0);
+        FreightCalculation rate = contractRate.getFreightCalculations().get(0);
+        assertEquals("HAPAG LLOYD", rate.getCarrierScac());
+
+    }
+
+    @Test
+    public void noMatchingCarrierResourceFile(@Mocked GeographyClient geographyClient,
+                                              @Mocked NetworkParticipantClient networkParticipantClient,
+                                              @Mocked SubscriptionClient subscriptionClient,
+                                              @Mocked TMClient tmClient,
+                                              @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                return "TM Carrier,INTTRA SCAC";
+            }
+        };
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString);
+            result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString);
+            result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt);
+            result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean);
+            result = subscription;
+            tmClient.submitRequest((Subscription) any, anyString, (TMContainerDetail) any, (Geography) any, (Geography) any);
+            result = batchFreightCalculationList;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<ContractRate> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        ContractRate contractRate = result.get(0);
+        FreightCalculation rate = contractRate.getFreightCalculations().get(0);
+        assertEquals("HAPAG LLOYD", rate.getCarrierScac());
+
+    }
+
+    @Test
+    public void matchingCarrierResourceFile(@Mocked GeographyClient geographyClient,
+                                            @Mocked NetworkParticipantClient networkParticipantClient,
+                                            @Mocked SubscriptionClient subscriptionClient,
+                                            @Mocked TMClient tmClient,
+                                            @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                return "HAPAG LLOYD, HLCU";
+            }
+        };
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString);
+            result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString);
+            result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt);
+            result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean);
+            result = subscription;
+            tmClient.submitRequest((Subscription) any, anyString, (TMContainerDetail) any, (Geography) any, (Geography) any);
+            result = batchFreightCalculationList;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<ContractRate> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        ContractRate contractRate = result.get(0);
+        FreightCalculation rate = contractRate.getFreightCalculations().get(0);
+        assertEquals("HLCU", rate.getCarrierScac());
+    }
+
+    @Test
+    public void caseinsentiveCarrierMatching(@Mocked GeographyClient geographyClient,
+                                             @Mocked NetworkParticipantClient networkParticipantClient,
+                                             @Mocked SubscriptionClient subscriptionClient,
+                                             @Mocked TMClient tmClient,
+                                             @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        new MockUp<SharedUtil>() {
+            @Mock
+            String getResourceAsString(ClassLoader classLoader, String resource ) {
+                return "HaPaG LLOYD, HLcU";
+            }
+        };
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString);
+            result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString);
+            result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt);
+            result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean);
+            result = subscription;
+            tmClient.submitRequest((Subscription) any, anyString, (TMContainerDetail) any, (Geography) any, (Geography) any);
+            result = batchFreightCalculationList;
+        }};
+
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<ContractRate> result = contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+        ContractRate contractRate = result.get(0);
+        FreightCalculation rate = contractRate.getFreightCalculations().get(0);
+        assertEquals("HLcU", rate.getCarrierScac());
     }
 
     private Geography createGeography() {
