@@ -1,11 +1,5 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.model.Booking;
@@ -16,9 +10,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Data
 @NoArgsConstructor
@@ -218,6 +217,8 @@ public class IndexedBooking implements Record {
 	
 	private String latestShipperReferenceNumber;
 
+	private boolean coreBooking = false;
+
 	public IndexedBooking(Booking booking) {
 		
 		expiresOn = booking.getExpiresOn();
@@ -404,6 +405,8 @@ public class IndexedBooking implements Record {
 		nonInttraBooking = booking.isNonInttraBooking();
 		
 		latestShipperReferenceNumber = booking.calcLatestShipperReferenceNumber();
+
+		coreBooking = booking.isCoreBooking();
 
 	}
 	
