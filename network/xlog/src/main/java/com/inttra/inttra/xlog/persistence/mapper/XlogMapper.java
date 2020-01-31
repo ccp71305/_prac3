@@ -114,14 +114,14 @@ public interface XlogMapper {
 
     @Select("SELECT xlog_revision_id as xlogRevisionId, revision_id as revisionId, xlog_transaction_id as xlogTransactionId, " +
             "created_date as createdDate FROM xlog_revision WHERE xlog_revision_id = #{xlogRevisionId}")
-    XlogRevision getXlogRevision(int xlogRevisionId);
+    List<XlogRevision> getXlogRevisionById(String xlogRevisionId);
 
     @Select("SELECT xlog_revision_id as xlogRevisionId, revision_id as revisionId, xlog_transaction_id as xlogTransactionId, " +
             "created_date as createdDate FROM xlog_revision WHERE revision_id = #{revisionId} AND xlog_transaction_id = #{xlogTransactionId}")
-    List<XlogRevision> getXlogRevisionsByRevisionId(int revisionId, int xlogRevisionId);
+    List<XlogRevision> getXlogRevisionsByRevisionId(String revisionId, BigDecimal xlogRevisionId);
 
     @Insert("INSERT INTO xlog_revision (xlog_revision_id, revision_id, xlog_transaction_id, created_date)" +
-            "  VALUES (#{xlogRevisionId} , #{revisionId}, :#{xlogTransactionId}, sysdate)")
+            "  VALUES (#{xlogRevisionId} , #{revisionId}, #{xlogTransactionId}, sysdate)")
     void insertXlogRevision(XlogRevision xlogRevision);
 
     @Select("SELECT xlog_event_id as xlogEventId, xlog_date as logDate, xlog_id as xlogId, xlog_event_type_id as eventTypeId, " +
@@ -139,6 +139,15 @@ public interface XlogMapper {
             " VALUES(#{xlogEventId}, #{logDate}, #{xlogId}, #{eventTypeId}, #{detailCount}, #{eventStatusId}, #{startDate}, #{endDate})")
     void insertXlogEvent(XlogEvent xlogEvent);
 
+
+    @Select("SELECT xlog_seq.nextval FROM dual")
+    BigDecimal getXlogSequenceFromDB();
+
+    @Select("SELECT xlog_transaction_seq.nextval FROM dual")
+    BigDecimal getXlogTransactionSequenceFromDB();
+
+    @Select("SELECT xlog_revision_seq.nextval FROM dual")
+    BigDecimal getXlogRevisionSequenceFromDB();
 
 
 }
