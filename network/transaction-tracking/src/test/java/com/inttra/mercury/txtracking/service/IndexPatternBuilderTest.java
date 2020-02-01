@@ -31,3 +31,4 @@ public class IndexPatternBuilderTest {
         assertThat(datePattern).isEqualTo("txtrack-event-*");
     }
 }
+
