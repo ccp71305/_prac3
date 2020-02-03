@@ -84,12 +84,12 @@ public class MaerskApiClient implements ApiClient {
         });
         
         this.languageTermsAndConditions = new HashMap<>();
-        languageTermsAndConditions.put("", "https://terms.maerskline.com/terms-spot-booking");
-        languageTermsAndConditions.put("en", "https://terms.maerskline.com/terms-spot-booking");
-        languageTermsAndConditions.put("es", "https://terms.maerskline.com/terms-spot-booking-spanish");
-        languageTermsAndConditions.put("pt", "https://terms.maerskline.com/terms-spot-booking-portuguese");
-        languageTermsAndConditions.put("zh-cn", "https://terms.maerskline.com/terms-spot-booking-chinese");
-        languageTermsAndConditions.put("zh-hk", "https://terms.maerskline.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("", "https://terms.maersk.com/terms-spot-booking");
+        languageTermsAndConditions.put("en", "https://terms.maersk.com/terms-spot-booking");
+        languageTermsAndConditions.put("es", "https://terms.maersk.com/terms-spot-booking-spanish");
+        languageTermsAndConditions.put("pt", "https://terms.maersk.com/terms-spot-booking-portuguese");
+        languageTermsAndConditions.put("zh-cn", "https://terms.maersk.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("zh-hk", "https://terms.maersk.com/terms-spot-booking-chinese");
     }
 
     @Override
