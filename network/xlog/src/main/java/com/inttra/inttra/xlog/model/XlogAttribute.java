@@ -1,20 +1,57 @@
 package com.inttra.inttra.xlog.model;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class XlogAttribute {
 
+    @Getter
+    @Setter
     private BigDecimal attributeId;
+
+    @Getter
     private Date logDate;
+
+    @Getter
     private BigDecimal xlogId;
+
+    @Getter
     private Integer attributeTypeId;
+
+    @Getter
     private String attributeValue;
+
+    @Getter
+    private boolean updated = false;
+
+    public void setLogDate(Date logDate) {
+        this.logDate = logDate;
+        setUpdated();
+    }
+
+    public void setAttributeTypeId(Integer attributeTypeId) {
+        this.attributeTypeId = attributeTypeId;
+        setUpdated();
+    }
+
+    public void setAttributeValue(String attributeValue) {
+        this.attributeValue = attributeValue;
+        setUpdated();
+    }
+
+    public void setXlogId(BigDecimal xlogId) {
+        this.xlogId = xlogId;
+        setUpdated();
+    }
+
+    private void setUpdated() {
+        this.updated = true;
+    }
 }

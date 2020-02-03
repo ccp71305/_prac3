@@ -74,10 +74,11 @@ public interface XlogMapper {
     void updateXlog(Xlog xlog);
 
     @Insert("INSERT INTO  xlog_attr (xlog_attr_id, xlog_date, xlog_id, xlog_attr_type_id, VALUE)" +
-            "  VALUES (xlog_attr_seq.nextval, #{logDate}, #{xlogId}, #{attributeTypeId}, #{attributeValue} )")
+            "  VALUES (#{attributeId}, #{logDate}, #{xlogId}, #{attributeTypeId}, #{attributeValue} )")
     void insertXlogAttribute(XlogAttribute xlogAttribute);
 
-    @Update("update xlog_attr set value = #{attributeValue} where xlog_attr_id = #{attributeId}")
+    @Update("update xlog_attr set xlog_date = #{logDate}, xlog_id = #{xlogId}, xlog_attr_type_id = #{attributeTypeId}," +
+            "  VALUE = #{attributeValue} where xlog_attr_id = #{attributeId}")
     void updateXlogAttribute(XlogAttribute xlogAttribute);
 
     @Select("SELECT xlog_attr_id as attributeId, xlog_date as logDate, xlog_id as xlogId," +
@@ -149,5 +150,7 @@ public interface XlogMapper {
     @Select("SELECT xlog_revision_seq.nextval FROM dual")
     BigDecimal getXlogRevisionSequenceFromDB();
 
+    @Select("SELECT xlog_attr_seq.nextval FROM dual")
+    BigDecimal getXlogAttributeSequenceFromDB();
 
 }

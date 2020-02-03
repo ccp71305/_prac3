@@ -2,6 +2,8 @@ package com.inttra.inttra.xlog.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.inttra.xlog.model.Xlog;
+import com.inttra.inttra.xlog.model.XlogAttribute;
+import com.inttra.inttra.xlog.model.XlogEntity;
 import com.inttra.inttra.xlog.model.XlogEvent;
 import com.inttra.inttra.xlog.model.XlogRevision;
 import com.inttra.inttra.xlog.model.XlogTransaction;
@@ -81,6 +83,26 @@ public class XlogDao {
 
     public void insertXlog(Xlog xlog) {
         xlogMapper.insertXlog(xlog);
+    }
+
+    public void insertXlogAttribute(XlogAttribute xlogAttribute) {
+        xlogMapper.insertXlogAttribute(xlogAttribute);
+    }
+
+    public void updateXlogAttribute(XlogAttribute xlogAttribute) {
+        xlogMapper.updateXlogAttribute(xlogAttribute);
+    }
+
+    public BigDecimal getXlogAttributeSequenceFromDB() {
+        return xlogMapper.getXlogAttributeSequenceFromDB();
+    }
+
+    public void insertXlogEntity(XlogEntity xlogEntity) {
+        xlogMapper.insertXlogEntity(xlogEntity);
+    }
+
+    public void insertXlogEvent(XlogEvent xlogEvent) {
+        xlogMapper.insertXlogEvent(xlogEvent);
     }
 
 }

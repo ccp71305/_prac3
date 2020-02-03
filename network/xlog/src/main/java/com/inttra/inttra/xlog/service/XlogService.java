@@ -10,6 +10,7 @@ import com.inttra.inttra.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 @Slf4j
 public class XlogService {
@@ -19,6 +20,26 @@ public class XlogService {
     @Inject
     public XlogService(XlogDao xlogDao) {
         this.xlogDao = xlogDao;
+    }
+
+
+    public void createXLOG(Xlog xlog) {
+        insertOrUpdateXlogTransaction(xlog);
+        insertOrUpdateLogRevision(xlog);
+        insertXlog(xlog);
+        insertOrUpdateXlogAttributes(xlog);
+        insertXlogEntities(xlog);
+        insertXlogEvents(xlog);
+    }
+
+
+    public void updateXLOG(Xlog xlog) {
+        insertOrUpdateXlogTransaction(xlog);
+        insertOrUpdateLogRevision(xlog);
+        updateXlog(xlog);
+        insertOrUpdateXlogAttributes(xlog);
+        insertXlogEntities(xlog);
+        insertXlogEvents(xlog);
     }
 
 
@@ -61,6 +82,9 @@ public class XlogService {
     }
 
     private void updateXlog(Xlog xlog) {
+        if (xlog.getId() == null) {
+            throw new IllegalArgumentException("Xlog ID cannot be null");
+        }
         xlogDao.updateXlog(xlog);
     }
 
@@ -68,5 +92,40 @@ public class XlogService {
         BigDecimal newXlogId = xlogDao.getXlogSequenceFromDB();
         xlog.setId(newXlogId);
         xlogDao.insertXlog(xlog);
+    }
+
+    private void insertOrUpdateXlogAttributes(Xlog xlog) {
+        if(xlog != null && xlog.getXlogAttributeList() != null) {
+            xlog.getXlogAttributeList().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(xlogAttribute -> {
+                        if (xlogAttribute.getAttributeId() == null) {
+                            xlogAttribute.setAttributeId(xlogDao.getXlogAttributeSequenceFromDB());
+                            xlogDao.insertXlogAttribute(xlogAttribute);
+                        } else {
+                            if (xlogAttribute.isUpdated()) {
+                                xlogDao.updateXlogAttribute(xlogAttribute);
+                            }
+                        }
+                    });
+        }
+    }
+
+    private void insertXlogEntities(Xlog xlog) {
+        if (xlog != null && xlog.getXlogEntityList() != null) {
+            xlog.getXlogEntityList().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(xlogEntity -> {
+                        xlogDao.insertXlogEntity(xlogEntity);
+                    });
+        }
+    }
+
+    private void insertXlogEvents(Xlog xlog) {
+        if (xlog != null && xlog.getXlogEventList() != null) {
+            xlog.getXlogEventList().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(xlogEvent -> xlogDao.insertXlogEvent(xlogEvent));
+        }
     }
 }
