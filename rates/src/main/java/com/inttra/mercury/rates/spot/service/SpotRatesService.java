@@ -67,7 +67,7 @@ public class SpotRatesService {
         return getSpotRateOffers(actor, scacCodes, originUnLoc, destinationUnloc, departureDateValue, containers);
     }
 
-    public List<SpotRates> getSpotRateOffers(InttraPrincipal actor,
+    private List<SpotRates> getSpotRateOffers(InttraPrincipal actor,
                                              Set<String> scacCodes,
                                              String originUnLoc,
                                              String destinationUnloc,

@@ -66,7 +66,7 @@ public class SpotRatesResource {
     })
     @Path("/{inttraCompanyId}")
     public List<SpotRates> getCarrierSpotRateOffersByInttraCompanyId(@Context SecurityContext secContxt,
-                                                                     @ApiParam(name = "inttraCompanyId", value = "INTTRA Company Id of the carrier", required = true) @PathParam("inttraCompanyId") String inttraCompanyId,
+                                                                     @ApiParam(name = "inttraCompanyId", value = "INTTRA Company Id of the carrier offering spot rates", required = true) @PathParam("inttraCompanyId") String inttraCompanyId,
                                                                      @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
                                                                      @ApiParam(name = "departureDate", value = "Date of departure from Origin location)", required = true) @QueryParam("departureDate") String departureDate,
                                                                      @ApiParam(name = "destinationUnloc", value = "UNECE location code of Destination location", required = true) @QueryParam("destinationUnloc") String destinationUnloc,
