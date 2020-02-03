@@ -61,7 +61,8 @@ public class SpotRatesClientFactory {
     }
 
     public SpotRatesClient getSpotRatesClientFromScac(String scac) {
-        return scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase()).getSpotRatesClient();
+        NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
+        return (networkParticipantsWithSpotRates == null) ? null : networkParticipantsWithSpotRates.getSpotRatesClient();
     }
 
     public Set<NetworkParticipant> getNetworkParticipantsWithSpotRates() {
@@ -72,6 +73,7 @@ public class SpotRatesClientFactory {
     }
 
     public NetworkParticipant getNetworkParticipantsWithSpotRatesByScac(String scac) {
-        return scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase()).getNetworkParticipant();
+        NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
+        return (networkParticipantsWithSpotRates == null) ? null : networkParticipantsWithSpotRates.getNetworkParticipant();
     }
 }
