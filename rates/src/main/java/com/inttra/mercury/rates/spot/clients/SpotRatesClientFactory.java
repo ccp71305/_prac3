@@ -5,12 +5,16 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Returns spot rates client for a given scac code
@@ -18,8 +22,15 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 @Slf4j
 public class SpotRatesClientFactory {
-    private final Map<String, SpotRatesClient> spotRatesClientMap = new ConcurrentHashMap<>();
-    private final Map<String, NetworkParticipant> networkParticipantsWithSpotRatesMap = new ConcurrentHashMap<>();
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    private static class NetworkParticipantsWithSpotRates {
+        private SpotRatesClient spotRatesClient;
+        private NetworkParticipant networkParticipant;
+    }
+
+    private final Map<String, NetworkParticipantsWithSpotRates> scacToNetworkParticipantsWithSpotRatesMap = new ConcurrentHashMap<>();
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
@@ -38,8 +49,8 @@ public class SpotRatesClientFactory {
                         scac = scac.toUpperCase().trim();
                         NetworkParticipant networkParticipant = networkParticipantClient.getByScacCode(scac);
                         if (networkParticipant != null) {
-                            spotRatesClientMap.put(scac, client);
-                            networkParticipantsWithSpotRatesMap.put(scac, networkParticipant);
+                            NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = new NetworkParticipantsWithSpotRates(client, networkParticipant);
+                            scacToNetworkParticipantsWithSpotRatesMap.put(scac, networkParticipantsWithSpotRates);
                         } else {
                             log.warn("Invalid scac code {} for client {}", scac, client.getClass().getName());
                         }
@@ -50,14 +61,19 @@ public class SpotRatesClientFactory {
     }
 
     public SpotRatesClient getSpotRatesClientFromScac(String scac) {
-        return spotRatesClientMap.get(scac.toUpperCase());
+        NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
+        return (networkParticipantsWithSpotRates == null) ? null : networkParticipantsWithSpotRates.getSpotRatesClient();
     }
 
-    public Collection<NetworkParticipant> getNetworkParticipantsWithSpotRates() {
-        return networkParticipantsWithSpotRatesMap.values();
+    public Set<NetworkParticipant> getNetworkParticipantsWithSpotRates() {
+        return scacToNetworkParticipantsWithSpotRatesMap.values()
+                .stream()
+                .map(NetworkParticipantsWithSpotRates::getNetworkParticipant)
+                .collect(Collectors.toSet());
     }
 
     public NetworkParticipant getNetworkParticipantsWithSpotRatesByScac(String scac) {
-        return networkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
+        NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
+        return (networkParticipantsWithSpotRates == null) ? null : networkParticipantsWithSpotRates.getNetworkParticipant();
     }
 }
