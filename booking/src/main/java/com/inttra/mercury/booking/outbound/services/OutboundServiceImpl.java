@@ -507,7 +507,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 //Send INTTRA Accepted APERAK to submitter if subscription exists
                 if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                    sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens);
+                    actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                 }
 
                 actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking)));
@@ -843,7 +843,7 @@ public class OutboundServiceImpl implements OutboundService {
         return transactionPartyMap.values().stream().collect(Collectors.toList());
     }
 
-    private void sendOutboundAperakEdi(Contract enrichedContract,
+    private Action sendOutboundAperakEdi(Contract enrichedContract,
                                        MultivaluedHashMap<String, String> errors,
                                        Event event,
                                        Subscription subscription,
@@ -858,11 +858,12 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
-            sendAperakMessageToTranformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
+           return sendAperakMessageToTranformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
+        return new Action();
     }
 
-    private void sendAperakMessageToTranformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+    private Action sendAperakMessageToTranformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
@@ -871,9 +872,10 @@ public class OutboundServiceImpl implements OutboundService {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
-                break;
+                return action;
             }
         }
+       return new Action();
     }
 
     /**
@@ -920,14 +922,14 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    private String getProjectionFromMetaData(MetaData metaData, String key) {
+    String getProjectionFromMetaData(MetaData metaData, String key) {
         if (metaData.getProjections().containsKey(key)) {
             return metaData.getProjections().get(key);
         }
         return null;
     }
 
-    private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
+    boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
