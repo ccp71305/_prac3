@@ -516,7 +516,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
 
-        return actionsPerformed;
+        return actionsPerformed.stream().filter(a -> a.getActionType() != null).collect(Collectors.toList());
     }
 
     private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, Object> conditionValueMap) {
