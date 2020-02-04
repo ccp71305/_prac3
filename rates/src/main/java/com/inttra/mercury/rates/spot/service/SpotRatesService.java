@@ -32,6 +32,8 @@ import java.util.stream.Collectors;
 @Singleton
 @Slf4j
 public class SpotRatesService {
+    private static final String ORIGIN = "Origin";
+    private static final String DESTINATION = "Destination";
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final GeographyClient geographyClient;
     private final SpotRatesClientFactory spotRatesClientFactory;
@@ -73,8 +75,8 @@ public class SpotRatesService {
                                              String departureDateValue,
                                              String containers) {
 
-        Geography origin = validateLocation(originUnLoc, "Origin");
-        Geography destination = validateLocation(destinationUnloc, "Destination");
+        Geography origin = validateLocation(originUnLoc, ORIGIN);
+        Geography destination = validateLocation(destinationUnloc, DESTINATION);
         String departureDate = validateDate(departureDateValue);
         Set<Container> containerSet = splitContainers(containers);
         Audit audit = new Audit(actor);
