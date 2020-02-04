@@ -3,11 +3,11 @@ package com.inttra.mercury.rates.spot.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
-import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.networkservices.participant.model.ParticipantIdentifier;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClientFactory;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
+import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
@@ -28,9 +28,6 @@ import static org.junit.Assert.assertTrue;
 public class SpotRatesServiceTest {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     @Mocked
-    private NetworkParticipantClient networkParticipantClient;
-
-    @Mocked
     private GeographyClient geographyClient;
 
     @Mocked
@@ -43,26 +40,26 @@ public class SpotRatesServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        spotRatesService = new SpotRatesService(networkParticipantClient, geographyClient, spotRatesClientFactory);
+        spotRatesService = new SpotRatesService(geographyClient, spotRatesClientFactory);
     }
 
     @Test
     public void getSpotRateOffersByScacWithEmptyScacList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier = createNetworkParticipant("SCAC");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "SCAC";
         SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
 
         new Expectations() {{
-            networkParticipantClient.getAllScacCodes(); result = Sets.newHashSet(scac);
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
-            spotRatesClientFactory.getSpotRatesClientFromScac(scac); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Sets.newHashSet(carrier);
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
+            spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, "", "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, "", origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
@@ -71,21 +68,21 @@ public class SpotRatesServiceTest {
 
     @Test
     public void getSpotRateOffersByScacWithNullScacList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier = createNetworkParticipant("SCAC");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "SCAC";
         SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
 
         new Expectations() {{
-            networkParticipantClient.getAllScacCodes(); result = Sets.newHashSet(scac);
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
-            spotRatesClientFactory.getSpotRatesClientFromScac(scac); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRates(); result = Sets.newHashSet(carrier);
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
+            spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, null, "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, null, origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
@@ -93,35 +90,36 @@ public class SpotRatesServiceTest {
 
     @Test
     public void getSpotRateOffersByScacWithInvalidScacList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier = createNetworkParticipant("SCAC");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid("APPLE"); result = false;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier.getScacCode()); result = null;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, "APPLE", "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, carrier.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertTrue(actualSpotRates.isEmpty());
     }
 
     @Test
     public void getSpotRateOffersByScacWithValidScac(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier = createNetworkParticipant("SCAC");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "SCAC";
         SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
-
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(scac); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
-            spotRatesClientFactory.getSpotRatesClientFromScac(scac); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac("SCAC"); result = carrier;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
+            spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, carrier.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
@@ -129,21 +127,25 @@ public class SpotRatesServiceTest {
 
     @Test
     public void getSpotRateOffersByScacWithValidScacList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
+        NetworkParticipant carrier2 = createNetworkParticipant("SCAC2");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "SCAC, SCAC2";
         SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
-
+        String containerQtyType = "1x45PC";
+        String scacs = carrier1.getScacCode() + "," +carrier2.getScacCode();
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier2.getScacCode()); result = carrier2;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scacs, origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
+        assertEquals(2, actualSpotRates.size());
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
@@ -151,21 +153,25 @@ public class SpotRatesServiceTest {
 
     @Test
     public void getSpotRateOffersByScacWithValidLowercaseScacList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
+        NetworkParticipant carrier2 = createNetworkParticipant("SCAC2");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
-
+        String containerQtyType = "1x45PC";
+        String scacs = carrier1.getScacCode() + "," +carrier2.getScacCode();
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier2.getScacCode()); result = carrier2;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scacs.toLowerCase(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
+        assertEquals(2, actualSpotRates.size());
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
@@ -173,178 +179,189 @@ public class SpotRatesServiceTest {
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidOring(@Mocked InttraPrincipal actor) {
-        String scac = "scac, scac2";
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
+        Geography origin = createGeography("USNYC");
+        Geography dest = createGeography("AUMEL");
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = null;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = null;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidDestination(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
-        String scac = "scac, scac2";
+        Geography dest = createGeography("AUMEL");
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = null;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = null;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidDepartureDateFormat(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
+        String date = "2020-0301";
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", "2020-0301", "1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidDepartureDateValue(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(-10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidContainerQuantity(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "ax45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "ax45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithZeroContainerQuantity(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "0x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "0x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithNegativeContainerQuantity(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "-1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "-1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidContainerQtyType(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "145PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "145PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithInvalidContainerQtyTypeList(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "scac, scac2";
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC,11";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(anyString); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC,11");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test(expected = WebApplicationException.class)
     public void getSpotRateOffersByScacWithClientFailure(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        String scac = "SCAC";
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
-
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(scac); result = true;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
-            spotRatesClientFactory.getSpotRatesClientFromScac(scac); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = new WebApplicationException("Mocked error");
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(carrier1.getScacCode()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
+            spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = new WebApplicationException("Mocked error");
         }};
-        spotRatesService.getSpotRateOffersByScac(actor, scac, "USNYC", "AUMEL", date, "1x45PC");
+        spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
 
     @Test
     public void getSpotRateOffersByInttraCompanyIdWithValidId(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        SpotRates expectedResult = new SpotRates();
-
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
-
+        String containerQtyType = "1x45PC";
+        SpotRates expectedResult = new SpotRates();
         new Expectations() {{
-            networkParticipantClient.getByInttraCompanyId(networkParticipant.getInttraCompanyId()); result = networkParticipant;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
-            spotRatesClientFactory.getSpotRatesClientFromScac(networkParticipant.getScacCode()); result = spotRatesClient;
-            spotRatesClient.getSpotRates(anyString, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByInttraCompanyId(carrier1.getInttraCompanyId()); result = carrier1;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
+            spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, networkParticipant.getInttraCompanyId().toString(), "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, carrier1.getInttraCompanyId().toString(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
             assertEquals(expectedResult, actualSpotRate);
         }
-
     }
 
     @Test
     public void getSpotRateOffersByInttraCompanyIdWithInvalidId(@Mocked InttraPrincipal actor) {
+        NetworkParticipant carrier1 = createNetworkParticipant("SCAC1");
         Geography origin = createGeography("USNYC");
         Geography dest = createGeography("AUMEL");
-        NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String date = LocalDate.now().plusDays(10).format(DATE_FORMATTER);
+        String containerQtyType = "1x45PC";
         new Expectations() {{
-            networkParticipantClient.getByInttraCompanyId(networkParticipant.getInttraCompanyId()); result = null;
-            geographyClient.getLocationByUncode("USNYC"); result = origin;
-            geographyClient.getLocationByUncode("AUMEL"); result = dest;
+            spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByInttraCompanyId(carrier1.getInttraCompanyId()); result = null;
+            geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
+            geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
         }};
-        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, networkParticipant.getInttraCompanyId().toString(), "USNYC", "AUMEL", date, "1x45PC");
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, carrier1.getInttraCompanyId().toString(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertTrue(actualSpotRates.isEmpty());
     }
 

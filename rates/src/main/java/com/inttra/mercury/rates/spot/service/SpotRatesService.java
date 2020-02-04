@@ -2,13 +2,14 @@ package com.inttra.mercury.rates.spot.service;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
-import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClient;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClientFactory;
+import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,7 @@ import javax.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -31,17 +33,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SpotRatesService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private final NetworkParticipantClient networkParticipantClient;
     private final GeographyClient geographyClient;
     private final SpotRatesClientFactory spotRatesClientFactory;
 
 
     @Inject
-    public SpotRatesService(NetworkParticipantClient networkParticipantClient,
-                            GeographyClient geographyClient,
+    public SpotRatesService(GeographyClient geographyClient,
                             SpotRatesClientFactory spotRatesClientFactory) {
         this.spotRatesClientFactory = spotRatesClientFactory;
-        this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
     }
 
@@ -52,8 +51,8 @@ public class SpotRatesService {
                                                    String departureDateValue,
                                                    String containers) {
 
-        Set<String> scacCodes = splitScacs(scacs);
-        return getSpotRateOffers(actor, scacCodes, originUnLoc, destinationUnloc, departureDateValue, containers);
+        Set<NetworkParticipant> networkParticipants = getValidatedNetworkParticipantsFromScacCodes(scacs);
+        return getSpotRateOffers(actor, networkParticipants, originUnLoc, destinationUnloc, departureDateValue, containers);
     }
 
     public List<SpotRates> getSpotRateOffersByInttraCompanyId(InttraPrincipal actor,
@@ -63,12 +62,12 @@ public class SpotRatesService {
                                                               String departureDateValue,
                                                               String containers) {
 
-        Set<String> scacCodes = getScacByInttraCompanyId(inttraCompanyId);
-        return getSpotRateOffers(actor, scacCodes, originUnLoc, destinationUnloc, departureDateValue, containers);
+        Set<NetworkParticipant> networkParticipants = getValidatedNetworkParticipantsFromInttraCompanyId(inttraCompanyId);
+        return getSpotRateOffers(actor, networkParticipants, originUnLoc, destinationUnloc, departureDateValue, containers);
     }
 
     private List<SpotRates> getSpotRateOffers(InttraPrincipal actor,
-                                             Set<String> scacCodes,
+                                             Set<NetworkParticipant> networkParticipants,
                                              String originUnLoc,
                                              String destinationUnloc,
                                              String departureDateValue,
@@ -78,10 +77,12 @@ public class SpotRatesService {
         Geography destination = validateLocation(destinationUnloc, "Destination");
         String departureDate = validateDate(departureDateValue);
         Set<Container> containerSet = splitContainers(containers);
-        return scacCodes
+        Audit audit = new Audit(actor);
+        return networkParticipants
                 .stream()
-                .map(scac -> {
-                    return collectRates(scac,
+                .map(networkParticipant -> {
+                    return collectRates(networkParticipant,
+                            audit,
                             departureDate,
                             containerSet,
                             origin.getUnLocode(),
@@ -91,12 +92,17 @@ public class SpotRatesService {
                 .collect(Collectors.toList());
     }
 
-    private SpotRates collectRates(String scac, String departureDate, Set<Container> containers, String originUnloc, String destinationUnloc) {
-        SpotRatesClient spotRatesClient = spotRatesClientFactory.getSpotRatesClientFromScac(scac);
+    private SpotRates collectRates(NetworkParticipant networkParticipant,
+                                   Audit audit,
+                                   String departureDate,
+                                   Set<Container> containers,
+                                   String originUnloc,
+                                   String destinationUnloc) {
+        SpotRatesClient spotRatesClient = spotRatesClientFactory.getSpotRatesClientFromScac(networkParticipant.getScacCode());
         if (spotRatesClient == null) {
             return null;
         }
-        return spotRatesClient.getSpotRates(scac, departureDate, containers, originUnloc, destinationUnloc);
+        return spotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
     }
 
     private Set<Container> splitContainers(String containers) {
@@ -125,22 +131,6 @@ public class SpotRatesService {
         return containerSet;
     }
 
-    private Set<String> splitScacs(String scacs) {
-        if (Strings.isNullOrEmpty(scacs)) {
-            return networkParticipantClient.getAllScacCodes();
-        }
-        Set<String> scacSet = new HashSet<>();
-        for (String scac : scacs.toUpperCase().split(",")) {
-            String trimmedScac = scac.trim();
-            if (networkParticipantClient.isScacCodeValid(trimmedScac)) {
-                scacSet.add(trimmedScac);
-            } else {
-                log.error("Could not find SCAC Code {}. Skipping", scac);
-            }
-        }
-        return scacSet;
-    }
-
     private Geography validateLocation(String unloc, String location) {
         Geography geography = geographyClient.getLocationByUncode(unloc);
         if (geography == null) {
@@ -162,16 +152,30 @@ public class SpotRatesService {
         }
     }
 
-    private Set<String> getScacByInttraCompanyId(String inttraCompanyId) {
-        Set<String> scacSet = new HashSet<>();
-        if (NumberUtils.isDigits(inttraCompanyId)) {
-            NetworkParticipant networkParticipant = networkParticipantClient.getByInttraCompanyId(Integer.valueOf(inttraCompanyId));
+    private Set<NetworkParticipant> getValidatedNetworkParticipantsFromScacCodes(String scacs) {
+        if (Strings.isNullOrEmpty(scacs)) {
+            return spotRatesClientFactory.getNetworkParticipantsWithSpotRates();
+        }
+        Set<NetworkParticipant> networkParticipants = new HashSet<>();
+        for (String scac : scacs.toUpperCase().split(",")) {
+            NetworkParticipant networkParticipant = spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByScac(scac.trim());
             if (networkParticipant != null) {
-                scacSet.add(networkParticipant.getScacCode());
+                networkParticipants.add(networkParticipant);
             } else {
-                log.error("Could not find SCAC Code for INNTRA Company Id {}. Skipping", inttraCompanyId);
+                log.error("SCAC Code {} is not a valid carrier who offers Spot Rates. Skipping", scac);
             }
         }
-        return scacSet;
+        return networkParticipants;
+    }
+
+    private Set<NetworkParticipant> getValidatedNetworkParticipantsFromInttraCompanyId(String inttraCompanyId) {
+        if (NumberUtils.isDigits(inttraCompanyId)) {
+            NetworkParticipant networkParticipant = spotRatesClientFactory.getNetworkParticipantsWithSpotRatesByInttraCompanyId(Integer.valueOf(inttraCompanyId));
+            if (networkParticipant != null) {
+                return Sets.newHashSet(networkParticipant);
+            }
+        }
+        log.error("INTTRA Company Id {} is not a valid carrier who offers Spot Rates. Skipping", inttraCompanyId);
+        return Collections.emptySet();
     }
 }
