@@ -37,7 +37,7 @@ public class SpotRatesDetail implements Expires, DynamoHashKey<String> {
     private Audit audit;
 
     @DynamoDBAttribute
-    private String carrierScac;
+    private String carrierId;
 
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = SpotRatesConverter.class)
