@@ -127,6 +127,8 @@ public class MaerskApiClient implements ApiClient {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
                 
+                log.info("PreferredLanguage - " + preferredLanguage);
+                
                 String termsAndConditionsURL = languageTermsAndConditions.getOrDefault(
                         StringUtils.lowerCase(preferredLanguage), 
                         languageTermsAndConditions.get(StringUtils.EMPTY)); //Default English.

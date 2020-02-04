@@ -78,8 +78,9 @@ public class CarrierSpotRatesService {
             String preferredLanguage = StringUtils.EMPTY;
             if (actor instanceof User) {
                 preferredLanguage = StringUtils.defaultIfBlank(((User) actor).getPreferredLanguage(), StringUtils.EMPTY);
+                log.info("Service - Preferred Language - " + preferredLanguage);
             }
-
+            
             return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, departureDate, containers, 
                     originUnloc, destinationUnloc, preferredLanguage, audit);
           
