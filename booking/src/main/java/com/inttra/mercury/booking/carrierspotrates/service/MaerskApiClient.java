@@ -126,8 +126,9 @@ public class MaerskApiClient implements ApiClient {
         if (response.isPresent() && response.get().getOffers().size() > 0) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
-
-                String termsAndConditionsURL = languageTermsAndConditions.getOrDefault(preferredLanguage, 
+                
+                String termsAndConditionsURL = languageTermsAndConditions.getOrDefault(
+                        StringUtils.lowerCase(preferredLanguage), 
                         languageTermsAndConditions.get(StringUtils.EMPTY)); //Default English.
 
                 spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
