@@ -64,7 +64,7 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, "", origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
@@ -87,7 +87,7 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, null, origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
@@ -124,7 +124,7 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(carrier.getScacCode()); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, carrier.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {
@@ -148,8 +148,8 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
-            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scacs, origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertEquals(2, actualSpotRates.size());
@@ -174,8 +174,8 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
-            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier2, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByScac(actor, scacs.toLowerCase(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertEquals(2, actualSpotRates.size());
@@ -330,7 +330,7 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = new WebApplicationException("Mocked error");
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = new WebApplicationException("Mocked error");
         }};
         spotRatesService.getSpotRateOffersByScac(actor, carrier1.getScacCode(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
     }
@@ -348,7 +348,7 @@ public class SpotRatesServiceTest {
             geographyClient.getLocationByUncode(origin.getUnLocode()); result = origin;
             geographyClient.getLocationByUncode(dest.getUnLocode()); result = dest;
             spotRatesClientFactory.getSpotRatesClientFromScac(anyString); result = spotRatesClient;
-            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString); result = expectedResult;
+            spotRatesClient.getSpotRates(carrier1, (Audit)any, anyString, (Set)any, anyString, anyString, anyString); result = expectedResult;
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, carrier1.getInttraCompanyId().toString(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         for (SpotRates actualSpotRate : actualSpotRates) {

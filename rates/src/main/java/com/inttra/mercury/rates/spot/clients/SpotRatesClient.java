@@ -15,5 +15,6 @@ public interface SpotRatesClient {
                            String departureDate,
                            Set<Container> containers,
                            String originUnloc,
-                           String destinationUnloc);
+                           String destinationUnloc,
+                           String preferredLanguage);
 }
