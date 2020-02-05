@@ -72,6 +72,16 @@ public class SpotRatesClientFactory {
                 .collect(Collectors.toSet());
     }
 
+    public NetworkParticipant getNetworkParticipantsWithSpotRatesByInttraCompanyId(Integer inttraCompanyId) {
+        return scacToNetworkParticipantsWithSpotRatesMap
+                .values()
+                .parallelStream()
+                .filter(networkParticipantsWithSpotRates -> networkParticipantsWithSpotRates.getNetworkParticipant().getInttraCompanyId().equals(inttraCompanyId))
+                .map(NetworkParticipantsWithSpotRates::getNetworkParticipant)
+                .findFirst()
+                .orElse(null);
+    }
+
     public NetworkParticipant getNetworkParticipantsWithSpotRatesByScac(String scac) {
         NetworkParticipantsWithSpotRates networkParticipantsWithSpotRates = scacToNetworkParticipantsWithSpotRatesMap.get(scac.toUpperCase());
         return (networkParticipantsWithSpotRates == null) ? null : networkParticipantsWithSpotRates.getNetworkParticipant();

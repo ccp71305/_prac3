@@ -150,6 +150,64 @@
           }
         }
       }
+    },
+    "/spot/{inttraCompanyId}" : {
+      "get" : {
+        "tags" : [ "Carrier Spot ScheduleRate API" ],
+        "summary" : "Get Spot PriceLineItem offers for provided carrier INTTRA Company ID",
+        "description" : "",
+        "operationId" : "getCarrierSpotRateOffersByInttraCompanyId",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "inttraCompanyId",
+          "in" : "path",
+          "description" : "INTTRA Company Id of the carrier offering spot rates",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "originUnloc",
+          "in" : "query",
+          "description" : "UNECE location code of Origin location",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "departureDate",
+          "in" : "query",
+          "description" : "Date of departure from Origin location)",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "destinationUnloc",
+          "in" : "query",
+          "description" : "UNECE location code of Destination location",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "containers",
+          "in" : "query",
+          "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/SpotRates"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "definitions" : {

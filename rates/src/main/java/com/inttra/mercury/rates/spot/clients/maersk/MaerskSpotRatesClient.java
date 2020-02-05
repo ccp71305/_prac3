@@ -2,12 +2,14 @@ package com.inttra.mercury.rates.spot.clients.maersk;
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
-import com.inttra.mercury.rates.config.ExternalServiceDefinition;
 import com.inttra.mercury.rates.common.ExternalClient;
 import com.inttra.mercury.rates.common.ExternalRequest;
+import com.inttra.mercury.rates.config.ExternalServiceDefinition;
+import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClient;
 import com.inttra.mercury.rates.spot.mapping.ContainerMapper;
 import com.inttra.mercury.rates.spot.mapping.MaerskRateMapper;
+import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +41,8 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
     private final ContainerMapper containerMapper;
     private final MultivaluedMap<String, Object> headers;
     private final MaerskRateMapper maerskRateMapper;
+    //TODO: Inject SpotRatesDao
+    //private final SpotRatesDao spotRatesDao;
 
     @Inject
     public MaerskSpotRatesClient(@Named(SERVICE_NAME) final ExternalServiceDefinition spotRatesDefinition,
@@ -65,14 +69,15 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
     }
 
     @Override
-    public SpotRates getSpotRates(String carrierScac,
+    public SpotRates getSpotRates(NetworkParticipant networkParticipant,
+                                  Audit audit,
                                   String departureDate,
                                   Set<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
                                   String originUnloc,
                                   String destinationUnloc) {
 
         String serviceUri;
-        if ( (serviceUri = buildUri(carrierScac, departureDate)) == null) {
+        if ( (serviceUri = buildUri(networkParticipant.getScacCode(), departureDate)) == null) {
             log.error("Maersk Spot ScheduleRate API URL is not Configured");
             return null;
         }
@@ -80,8 +85,14 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         try {
             MultivaluedMap<String, String> params = buildQueryParams(containers, originUnloc, destinationUnloc);
             Offers response = externalRequest.apply(serviceUri, params, headers, spotRatesDefinition.getRetries(), new GenericType<Offers>() {});
-            return maerskRateMapper.map(response);
-
+            SpotRates spotRates = maerskRateMapper.map(response);
+            //TODO: Save Spot Rates
+            /*
+            if (spotRates != null) {
+                spotRatesDao.saveSpotRates(Objects.toString(networkParticipant.getInttraCompanyId()), audit, JsonUtil.toJsonString(response), spotRates);
+            }
+            */
+            return spotRates;
         } catch (IllegalArgumentException | WebApplicationException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }

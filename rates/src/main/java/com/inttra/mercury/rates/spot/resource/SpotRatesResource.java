@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
@@ -51,6 +52,28 @@ public class SpotRatesResource {
         final InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
         return spotRatesService.getSpotRateOffersByScac(actor,
                 scacs,
+                originUnLoc,
+                destinationUnloc,
+                departureDate,
+                containers);
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(value = "Get Spot PriceLineItem offers for provided carrier INTTRA Company ID", response = SpotRates.class, responseContainer = "List")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+    })
+    @Path("/{inttraCompanyId}")
+    public List<SpotRates> getCarrierSpotRateOffersByInttraCompanyId(@Context SecurityContext secContxt,
+                                                                     @ApiParam(name = "inttraCompanyId", value = "INTTRA Company Id of the carrier offering spot rates", required = true) @PathParam("inttraCompanyId") String inttraCompanyId,
+                                                                     @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
+                                                                     @ApiParam(name = "departureDate", value = "Date of departure from Origin location)", required = true) @QueryParam("departureDate") String departureDate,
+                                                                     @ApiParam(name = "destinationUnloc", value = "UNECE location code of Destination location", required = true) @QueryParam("destinationUnloc") String destinationUnloc,
+                                                                     @ApiParam(name = "containers", value = "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma", required = true) @QueryParam("containers") String containers) {
+        final InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
+        return spotRatesService.getSpotRateOffersByInttraCompanyId(actor,
+                inttraCompanyId,
                 originUnLoc,
                 destinationUnloc,
                 departureDate,
