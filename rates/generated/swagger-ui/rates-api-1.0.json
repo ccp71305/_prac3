@@ -151,7 +151,7 @@
         }
       }
     },
-    "/spot/{inttraCompanyId}" : {
+    "/spot/inttraCompanyId/{inttraCompanyId}" : {
       "get" : {
         "tags" : [ "Carrier Spot ScheduleRate API" ],
         "summary" : "Get Spot PriceLineItem offers for provided carrier INTTRA Company ID",
@@ -187,6 +187,40 @@
           "name" : "containers",
           "in" : "query",
           "description" : "Quantity 'x' ISO container type. Multiple containers ( qty 'x' iso type) can be sent, separated by a comma",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/SpotRates"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spot/{hashKey}" : {
+      "get" : {
+        "tags" : [ "Carrier Spot ScheduleRate API" ],
+        "summary" : "Get persisted Spot PriceLineItem offer by key",
+        "description" : "",
+        "operationId" : "findByHashKey",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "hashKey",
+          "in" : "path",
+          "description" : "Unique identifier of persisted spot rates",
           "required" : true,
           "type" : "string"
         }, {

@@ -79,4 +79,16 @@ public class SpotRatesResource {
                 departureDate,
                 containers);
     }
+
+    @GET
+    @Timed
+    @ApiOperation(value = "Get persisted Spot PriceLineItem offer by key", response = SpotRates.class, responseContainer = "List")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+    })
+    @Path("/{hashKey}")
+    public List<SpotRates> findByHashKey(@Context SecurityContext secContxt,
+                                         @ApiParam(name = "hashKey", value = "Unique identifier of persisted spot rates", required = true) @PathParam("hashKey") String hashKey) {
+        return spotRatesService.getSpotRateById(hashKey);
+    }
 }
