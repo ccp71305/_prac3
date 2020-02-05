@@ -61,7 +61,7 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         this.spotRatesDao = spotRatesDao;
 
         this.headers = createHeaderMultivaluedMap(spotRatesDefinition.getHeaders());
-        if ( headers == null) {
+        if (headers == null) {
             throw new IllegalArgumentException("Maersk Spot ScheduleRate API Token is not Configured");
         }
     }
@@ -79,7 +79,7 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
                                   String originUnloc,
                                   String destinationUnloc) {
 
-        String serviceUri = buildUri(spotRatesDefinition.getUri() , networkParticipant.getScacCode(), departureDate);
+        String serviceUri = buildUri(spotRatesDefinition.getUri(), networkParticipant.getScacCode(), departureDate);
         if ( serviceUri == null) {
             log.error("Maersk Spot ScheduleRate API URL is not Configured");
             return null;
@@ -98,11 +98,11 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         }
     }
 
-    private String buildUri(String uri, String carrierScac, String departureDate) {
-        if (StringUtils.isBlank(uri) || StringUtils.isBlank(carrierScac) || StringUtils.isBlank(departureDate)) {
+    private String buildUri(String baseUri, String carrierScac, String departureDate) {
+        if (StringUtils.isBlank(baseUri) || StringUtils.isBlank(carrierScac) || StringUtils.isBlank(departureDate)) {
             return null;
         } else {
-            return  String.format(BRAND_S_DEPARTURE_DATE_S, uri, carrierScac, departureDate);
+            return  String.format(BRAND_S_DEPARTURE_DATE_S, baseUri, carrierScac, departureDate);
         }
     }
 

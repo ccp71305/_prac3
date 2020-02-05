@@ -14,7 +14,6 @@ import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
-import org.junit.Before;
 import org.junit.Test;
 import org.mockito.internal.util.collections.Sets;
 
@@ -47,10 +46,6 @@ public class MaerskSpotRatesClientTest {
 
 
     private Set<String> scacs = Sets.newSet("SCAC1", "SCAC2");
-
-    @Before
-    public void setUp() throws Exception {
-    }
 
     @Test(expected = IllegalArgumentException.class)
     public void nullHeader() {
