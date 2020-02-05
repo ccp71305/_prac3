@@ -4,9 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.rates.common.ExternalClient;
 import com.inttra.mercury.rates.common.ExternalRequest;
+import com.inttra.mercury.rates.common.JsonUtil;
 import com.inttra.mercury.rates.config.ExternalServiceDefinition;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClient;
+import com.inttra.mercury.rates.spot.dynamodb.SpotRatesDao;
 import com.inttra.mercury.rates.spot.mapping.ContainerMapper;
 import com.inttra.mercury.rates.spot.mapping.MaerskRateMapper;
 import com.inttra.mercury.rates.spot.model.Audit;
@@ -20,15 +22,15 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class MaerskSpotRatesClient implements SpotRatesClient {
     private final static String SERVICE_NAME = "maersk-spot-rates";
-    private static final String BRAND_S_DEPARTURE_DATE_S = "/brand/%s/departuredate/%s?";
+    private static final String BRAND_S_DEPARTURE_DATE_S = "%s/brand/%s/departuredate/%s?";
     private static final String INCLUDE_CONTAINER_INFO = "includeContainerInfo";
     private static final String CONTAINERS = "containers";
     private static final String X = "x";
@@ -41,14 +43,14 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
     private final ContainerMapper containerMapper;
     private final MultivaluedMap<String, Object> headers;
     private final MaerskRateMapper maerskRateMapper;
-    //TODO: Inject SpotRatesDao
-    //private final SpotRatesDao spotRatesDao;
+    private final SpotRatesDao spotRatesDao;
 
     @Inject
     public MaerskSpotRatesClient(@Named(SERVICE_NAME) final ExternalServiceDefinition spotRatesDefinition,
                                  MaerskRateMapper maerskRateMapper,
                                  ExternalClient client,
-                                 ContainerMapper containerMapper) {
+                                 ContainerMapper containerMapper,
+                                 SpotRatesDao spotRatesDao) {
         this.spotRatesDefinition = spotRatesDefinition;
         this.client = client;
         this.client.setConnectionTimeout(spotRatesDefinition.getConnectTimeout());
@@ -56,9 +58,10 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         this.externalRequest = client.createRequest(spotRatesDefinition.getMethod());
         this.maerskRateMapper = maerskRateMapper;
         this.containerMapper = containerMapper;
+        this.spotRatesDao = spotRatesDao;
 
-        this.headers = new MultivaluedHashMap<>(spotRatesDefinition.getHeaders());
-        if ( !areHeadersValid(headers)) {
+        this.headers = createHeaderMultivaluedMap(spotRatesDefinition.getHeaders());
+        if ( headers == null) {
             throw new IllegalArgumentException("Maersk Spot ScheduleRate API Token is not Configured");
         }
     }
@@ -76,8 +79,8 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
                                   String originUnloc,
                                   String destinationUnloc) {
 
-        String serviceUri;
-        if ( (serviceUri = buildUri(networkParticipant.getScacCode(), departureDate)) == null) {
+        String serviceUri = buildUri(spotRatesDefinition.getUri() , networkParticipant.getScacCode(), departureDate);
+        if ( serviceUri == null) {
             log.error("Maersk Spot ScheduleRate API URL is not Configured");
             return null;
         }
@@ -86,41 +89,35 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
             MultivaluedMap<String, String> params = buildQueryParams(containers, originUnloc, destinationUnloc);
             Offers response = externalRequest.apply(serviceUri, params, headers, spotRatesDefinition.getRetries(), new GenericType<Offers>() {});
             SpotRates spotRates = maerskRateMapper.map(response);
-            //TODO: Save Spot Rates
-            /*
             if (spotRates != null) {
                 spotRatesDao.saveSpotRates(Objects.toString(networkParticipant.getInttraCompanyId()), audit, JsonUtil.toJsonString(response), spotRates);
             }
-            */
             return spotRates;
         } catch (IllegalArgumentException | WebApplicationException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
-    private String buildUri(String carrierScac, String departureDate) {
-        String serviceUri = spotRatesDefinition.getUri() + String.format(BRAND_S_DEPARTURE_DATE_S, carrierScac, departureDate);
-        if (StringUtils.isBlank(serviceUri)) {
+    private String buildUri(String uri, String carrierScac, String departureDate) {
+        if (StringUtils.isBlank(uri) || StringUtils.isBlank(carrierScac) || StringUtils.isBlank(departureDate)) {
             return null;
+        } else {
+            return  String.format(BRAND_S_DEPARTURE_DATE_S, uri, carrierScac, departureDate);
         }
-        return serviceUri;
     }
 
-    private boolean areHeadersValid(MultivaluedMap<String, Object> headers) {
+    private MultivaluedMap<String, Object>  createHeaderMultivaluedMap(Map<String, String> headers) {
         if (headers == null || headers.isEmpty()) {
-            return false;
+            return null;
         }
-        for (Map.Entry<String, List<Object>> entry : headers.entrySet()) {
-            if (StringUtils.isBlank(entry.getKey()) || entry.getValue() == null || entry.getValue().isEmpty()) {
-                return false;
+        MultivaluedMap<String, Object> multivaluedMap = new MultivaluedHashMap<>();
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            if (StringUtils.isBlank(entry.getKey()) || StringUtils.isBlank(entry.getValue())) {
+                return null;
             }
-            for (Object value : entry.getValue()) {
-                if (StringUtils.isBlank((String) value)) {
-                    return false;
-                }
-            }
+            multivaluedMap.add(entry.getKey(), entry.getValue());
         }
-        return true;
+        return multivaluedMap;
     }
 
     private MultivaluedMap<String, String> buildQueryParams(Set<com.inttra.mercury.rates.spot.model.canonical.Container> containers,

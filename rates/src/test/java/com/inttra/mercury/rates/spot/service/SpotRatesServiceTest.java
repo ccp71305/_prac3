@@ -4,7 +4,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.rates.networkservices.participant.model.ParticipantIdentifier;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClientFactory;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
 import com.inttra.mercury.rates.spot.model.Audit;
@@ -18,10 +17,11 @@ import org.junit.Test;
 import javax.ws.rs.WebApplicationException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+import static com.inttra.mercury.rates.SharedTestUtil.createGeography;
+import static com.inttra.mercury.rates.SharedTestUtil.createNetworkParticipant;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -363,30 +363,6 @@ public class SpotRatesServiceTest {
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, carrier1.getInttraCompanyId().toString(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertTrue(actualSpotRates.isEmpty());
-    }
-
-    private Geography createGeography(String unloc) {
-        Geography geography = new Geography();
-        geography.setUnLocode(unloc);
-        geography.setLocationName(unloc);
-        geography.setCountryName(unloc);
-        geography.setSubdivisionName(unloc);
-        return geography;
-    }
-
-    private NetworkParticipant createNetworkParticipant(String scac) {
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setScacCode(scac);
-        networkParticipant.setId(scac.hashCode());
-        networkParticipant.setInttraCompanyId(scac.hashCode());
-        networkParticipant.setName(scac);
-        List<ParticipantIdentifier> identifiers = Arrays.asList(new ParticipantIdentifier(), new ParticipantIdentifier());
-        identifiers.get(0).setType("scacCode");
-        identifiers.get(0).setValue(scac);
-        identifiers.get(1).setType("inttraCompanyId");
-        identifiers.get(1).setValue(String.valueOf(scac.hashCode()));
-        networkParticipant.setIdentifier(identifiers);
-        return networkParticipant;
     }
 
 }

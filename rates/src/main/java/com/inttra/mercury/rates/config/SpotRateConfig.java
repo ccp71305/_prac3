@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.config;
 
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.Data;
 
 import javax.validation.Valid;
@@ -20,4 +21,8 @@ public class SpotRateConfig {
     public boolean isSpotRatesEnabled(){
         return Boolean.parseBoolean(this.spotRatesEnabled);
     }
+
+    @Valid
+    @NotNull
+    private DynamoDbConfig dynamoDbConfig;
 }
