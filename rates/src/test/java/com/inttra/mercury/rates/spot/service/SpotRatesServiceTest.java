@@ -6,8 +6,10 @@ import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClientFactory;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
+import com.inttra.mercury.rates.spot.dynamodb.SpotRatesDao;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.model.canonical.SpotRatesDetail;
 import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -17,6 +19,8 @@ import org.junit.Test;
 import javax.ws.rs.WebApplicationException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -36,11 +40,14 @@ public class SpotRatesServiceTest {
     @Mocked
     private MaerskSpotRatesClient spotRatesClient;
 
+    @Mocked
+    private SpotRatesDao spotRatesDao;
+
     private SpotRatesService spotRatesService;
 
     @Before
     public void setUp() throws Exception {
-        spotRatesService = new SpotRatesService(geographyClient, spotRatesClientFactory);
+        spotRatesService = new SpotRatesService(geographyClient, spotRatesClientFactory, spotRatesDao);
     }
 
     @Test
@@ -363,5 +370,36 @@ public class SpotRatesServiceTest {
         }};
         List<SpotRates> actualSpotRates = spotRatesService.getSpotRateOffersByInttraCompanyId(actor, carrier1.getInttraCompanyId().toString(), origin.getUnLocode(), dest.getUnLocode(), date, containerQtyType);
         assertTrue(actualSpotRates.isEmpty());
+    }
+
+    @Test
+    public void getSpotRateByIdWithNullResults() {
+        new Expectations() {{
+            spotRatesDao.findBySpotRateId(anyString); result = null;
+        }};
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateById("test");
+        assertTrue(actualSpotRates.isEmpty());
+    }
+
+    @Test
+    public void getSpotRateByIdWithEmptyResults() {
+        new Expectations() {{
+            spotRatesDao.findBySpotRateId(anyString); result = Collections.emptyList();
+        }};
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateById("test");
+        assertTrue(actualSpotRates.isEmpty());
+    }
+
+    @Test
+    public void getSpotRateByIdWithResults() {
+        SpotRates spotRates = new SpotRates();
+        SpotRatesDetail spotRatesDetail = new SpotRatesDetail();
+        spotRatesDetail.setSpotRates(spotRates);
+        List<SpotRatesDetail> spotRateList = Arrays.asList(spotRatesDetail);
+        new Expectations() {{
+            spotRatesDao.findBySpotRateId(anyString); result = spotRateList;
+        }};
+        List<SpotRates> actualSpotRates = spotRatesService.getSpotRateById("test");
+        assertEquals(spotRates , actualSpotRates.get(0));
     }
 }
