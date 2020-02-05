@@ -64,7 +64,7 @@ public class SpotRatesResource {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
-    @Path("/{inttraCompanyId}")
+    @Path("/inttraCompanyId/{inttraCompanyId}")
     public List<SpotRates> getCarrierSpotRateOffersByInttraCompanyId(@Context SecurityContext secContxt,
                                                                      @ApiParam(name = "inttraCompanyId", value = "INTTRA Company Id of the carrier offering spot rates", required = true) @PathParam("inttraCompanyId") String inttraCompanyId,
                                                                      @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
