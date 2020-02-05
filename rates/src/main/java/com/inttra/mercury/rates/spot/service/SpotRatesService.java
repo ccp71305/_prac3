@@ -9,9 +9,11 @@ import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClient;
 import com.inttra.mercury.rates.spot.clients.SpotRatesClientFactory;
+import com.inttra.mercury.rates.spot.dynamodb.SpotRatesDao;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.model.canonical.SpotRatesDetail;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
 
@@ -37,13 +39,16 @@ public class SpotRatesService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final GeographyClient geographyClient;
     private final SpotRatesClientFactory spotRatesClientFactory;
+    private final SpotRatesDao spotRatesDao;
 
 
     @Inject
     public SpotRatesService(GeographyClient geographyClient,
-                            SpotRatesClientFactory spotRatesClientFactory) {
+                            SpotRatesClientFactory spotRatesClientFactory,
+                            SpotRatesDao spotRatesDao) {
         this.spotRatesClientFactory = spotRatesClientFactory;
         this.geographyClient = geographyClient;
+        this.spotRatesDao = spotRatesDao;
     }
 
     public List<SpotRates> getSpotRateOffersByScac(InttraPrincipal actor,
@@ -179,5 +184,16 @@ public class SpotRatesService {
         }
         log.error("INTTRA Company Id {} is not a valid carrier who offers Spot Rates. Skipping", inttraCompanyId);
         return Collections.emptySet();
+    }
+
+    public List<SpotRates> getSpotRateById(String hashKey) {
+        List<SpotRatesDetail> spotRatesDetails = spotRatesDao.findBySpotRateId(hashKey);
+        if (spotRatesDetails == null || spotRatesDetails.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return spotRatesDetails
+                .stream()
+                .map(SpotRatesDetail::getSpotRates)
+                .collect(Collectors.toList());
     }
 }

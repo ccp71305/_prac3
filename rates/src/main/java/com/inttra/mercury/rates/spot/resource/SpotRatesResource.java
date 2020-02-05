@@ -64,7 +64,7 @@ public class SpotRatesResource {
     @ApiImplicitParams({
             @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
     })
-    @Path("/{inttraCompanyId}")
+    @Path("/inttraCompanyId/{inttraCompanyId}")
     public List<SpotRates> getCarrierSpotRateOffersByInttraCompanyId(@Context SecurityContext secContxt,
                                                                      @ApiParam(name = "inttraCompanyId", value = "INTTRA Company Id of the carrier offering spot rates", required = true) @PathParam("inttraCompanyId") String inttraCompanyId,
                                                                      @ApiParam(name = "originUnloc", value = "UNECE location code of Origin location", required = true) @QueryParam("originUnloc") String originUnLoc,
@@ -78,5 +78,17 @@ public class SpotRatesResource {
                 destinationUnloc,
                 departureDate,
                 containers);
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(value = "Get persisted Spot PriceLineItem offer by key", response = SpotRates.class, responseContainer = "List")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+    })
+    @Path("/{hashKey}")
+    public List<SpotRates> findByHashKey(@Context SecurityContext secContxt,
+                                         @ApiParam(name = "hashKey", value = "Unique identifier of persisted spot rates", required = true) @PathParam("hashKey") String hashKey) {
+        return spotRatesService.getSpotRateById(hashKey);
     }
 }
