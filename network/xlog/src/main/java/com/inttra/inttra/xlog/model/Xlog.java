@@ -1,5 +1,6 @@
 package com.inttra.inttra.xlog.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +15,8 @@ import java.util.List;
 public class Xlog {
 
     private BigDecimal id;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
     private BigDecimal overallId;
     private BigDecimal parentId;
@@ -31,6 +34,8 @@ public class Xlog {
     private Integer tpId;
     private Integer envelopeId;
     private Integer formatId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date interfaceDate;
     private BigDecimal revisionId;
     private BigDecimal transactionId;

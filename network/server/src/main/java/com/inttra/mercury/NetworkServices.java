@@ -2,6 +2,8 @@ package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
 import com.google.inject.Injector;
+import com.inttra.inttra.xlog.persistence.mapper.XlogMapper;
+import com.inttra.inttra.xlog.resources.XlogServiceResource;
 import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
@@ -113,7 +115,7 @@ public class NetworkServices {
         List<Class<?>> coreDbMapperClasses = Collections.emptyList();
 
         // Add mapper classes to XlogDB
-        List<Class<?>> xlogDBMapperClasses = Collections.emptyList();
+        List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -142,7 +144,8 @@ public class NetworkServices {
                 BlacklistEmailResource.class,
                 SubscriptionIPFResource.class,
                 OptionalValidationResource.class,
-                UMSServiceResource.class));
+                UMSServiceResource.class,
+                XlogServiceResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

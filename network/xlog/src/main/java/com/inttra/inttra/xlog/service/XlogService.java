@@ -42,6 +42,10 @@ public class XlogService {
         insertXlogEvents(xlog);
     }
 
+    public Xlog getXlog(BigDecimal xlogId) {
+        return xlogDao.getXlog(xlogId);
+    }
+
 
     private void insertOrUpdateXlogTransaction(Xlog xlog) {
         XlogTransaction xlogTransaction = xlog.getXlogTransaction();

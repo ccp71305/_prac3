@@ -30,7 +30,9 @@ public class XlogDao {
             resultXlog.setXlogEntityList(xlogMapper.getXlogEntitiesByXlogId(xlogId));
             resultXlog.setXlogAttributeList(xlogMapper.getXlogAttributeByXlogId(xlogId));
             resultXlog.setXlogEventList(xlogMapper.getXlogEventByXlogId(xlogId));
-            resultXlog.setXlogTransaction(xlogMapper.getXlogTransactionById(resultXlog.getTransactionId()));
+            if( resultXlog.getTransactionId() != null) {
+                resultXlog.setXlogTransaction(xlogMapper.getXlogTransactionById(resultXlog.getTransactionId()));
+            }
         }
         return resultXlog;
     }
