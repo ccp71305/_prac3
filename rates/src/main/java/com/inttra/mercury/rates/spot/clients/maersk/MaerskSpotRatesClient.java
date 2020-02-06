@@ -77,7 +77,8 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
                                   String departureDate,
                                   Set<com.inttra.mercury.rates.spot.model.canonical.Container> containers,
                                   String originUnloc,
-                                  String destinationUnloc) {
+                                  String destinationUnloc,
+                                  String preferredLanguage) {
 
         String serviceUri = buildUri(spotRatesDefinition.getUri(), networkParticipant.getScacCode(), departureDate);
         if ( serviceUri == null) {
@@ -88,7 +89,7 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
         try {
             MultivaluedMap<String, String> params = buildQueryParams(containers, originUnloc, destinationUnloc);
             Offers response = externalRequest.apply(serviceUri, params, headers, spotRatesDefinition.getRetries(), new GenericType<Offers>() {});
-            SpotRates spotRates = maerskRateMapper.map(response);
+            SpotRates spotRates = maerskRateMapper.map(response, preferredLanguage);
             if (spotRates != null) {
                 spotRatesDao.saveSpotRates(Objects.toString(networkParticipant.getInttraCompanyId()), audit, JsonUtil.toJsonString(response), spotRates);
             }

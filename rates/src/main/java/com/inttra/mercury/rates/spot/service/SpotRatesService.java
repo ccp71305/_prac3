@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
@@ -15,6 +16,7 @@ import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRatesDetail;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.inject.Inject;
@@ -84,6 +86,9 @@ public class SpotRatesService {
         String departureDate = validateDate(departureDateValue);
         Set<Container> containerSet = splitContainers(containers);
         Audit audit = new Audit(actor);
+        String preferredLanguage = (actor instanceof User) ?
+                StringUtils.defaultIfBlank(((User) actor).getPreferredLanguage(), "") :
+                "";
         return networkParticipants
                 .stream()
                 .map(networkParticipant -> {
@@ -92,7 +97,9 @@ public class SpotRatesService {
                             departureDate,
                             containerSet,
                             origin.getUnLocode(),
-                            destination.getUnLocode());
+                            destination.getUnLocode(),
+                            preferredLanguage
+                    );
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
@@ -103,12 +110,13 @@ public class SpotRatesService {
                                    String departureDate,
                                    Set<Container> containers,
                                    String originUnloc,
-                                   String destinationUnloc) {
+                                   String destinationUnloc,
+                                   String preferredLanguage) {
         SpotRatesClient spotRatesClient = spotRatesClientFactory.getSpotRatesClientFromScac(networkParticipant.getScacCode());
         if (spotRatesClient == null) {
             return null;
         }
-        return spotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        return spotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, preferredLanguage);
     }
 
     private Set<Container> splitContainers(String containers) {

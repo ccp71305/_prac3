@@ -85,11 +85,12 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
         spotRatesDefinition.setUri(null);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         assertNull(actualSpotRates);
     }
 
@@ -100,11 +101,12 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
         spotRatesDefinition.setUri("");
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         assertNull(actualSpotRates);
     }
 
@@ -115,9 +117,10 @@ public class MaerskSpotRatesClientTest {
         String departureDate = null;
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         assertNull(actualSpotRates);
     }
 
@@ -128,9 +131,10 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         assertNull(actualSpotRates);
     }
 
@@ -142,9 +146,10 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, null);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, null, null);
         new Verifications() {{
             externalRequest.apply(anyString, null, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
         }};
@@ -158,11 +163,12 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         params.add("destinationUnLocCode", destinationUnloc);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, destinationUnloc, language);
         new Verifications() {{
             externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
         }};
@@ -176,12 +182,13 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Set<Container> containers = Sets.newSet(container);
         MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         params.add("destinationUnLocCode", destinationUnloc);
         params.add("originUnLocCode", originUnloc);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, originUnloc, destinationUnloc, language);
         new Verifications() {{
             externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
         }};
@@ -194,6 +201,7 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Container container = createCanonicalContainer(1,"A");
         Set<Container> containers = Sets.newSet(container);
 
@@ -207,10 +215,10 @@ public class MaerskSpotRatesClientTest {
             containerMapper.getContainerNameFromIsoType(container.getIsoCode()); result = container.getIsoCode();
         }};
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         new Verifications() {{
             externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
-            maerskRateMapper.map((Offers)any);
+            maerskRateMapper.map((Offers)any, language);
             spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any);
         }};
     }
@@ -222,6 +230,7 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Container container = createCanonicalContainer(1,"A");
         Set<Container> containers = Sets.newSet(container);
 
@@ -234,10 +243,10 @@ public class MaerskSpotRatesClientTest {
         new Expectations() {{
             containerMapper.getContainerNameFromIsoType(container.getIsoCode()); result = container.getIsoCode();
             externalRequest.apply(anyString, (MultivaluedMap<String, String>)any, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any); result = null;
-            maerskRateMapper.map(null); result = null;
+            maerskRateMapper.map(null, language); result = null;
         }};
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         new Verifications() {{
             spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any); times = 0;
         }};
@@ -250,6 +259,7 @@ public class MaerskSpotRatesClientTest {
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
         String destinationUnloc = "AUMEL";
+        String language = "en";
         Container container = createCanonicalContainer(1,"A");
         Set<Container> containers = Sets.newSet(container);
 
@@ -264,9 +274,9 @@ public class MaerskSpotRatesClientTest {
             externalRequest.apply(anyString, (MultivaluedMap<String, String>)any, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any); result = new WebApplicationException("mocked error");
         }};
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc);
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         new Verifications() {{
-            maerskRateMapper.map((Offers)any); times = 0;
+            maerskRateMapper.map((Offers)any, language); times = 0;
             spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any); times = 0;
         }};
     }
