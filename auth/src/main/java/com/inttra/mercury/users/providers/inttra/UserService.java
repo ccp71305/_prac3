@@ -559,11 +559,12 @@ public class UserService {
 
     private Token fetchOneTimeToken(User newUser, Boolean resendFlag) {
         if (resendFlag) {
-            Token token = tokenService.getActiveOneTimeTokensForUser(newUser.getUserId()).get(0);
-            if (!token.isValid()) {
-                return tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+            List<Token> tokens = tokenService.getActiveOneTimeTokensForUser(newUser.getUserId());
+            if (tokens != null && !tokens.isEmpty() && tokens.get(0).isValid()) {
+                return tokens.get(0);
             }
-            return token;
+            return tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
         } else {
             return tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
         }
