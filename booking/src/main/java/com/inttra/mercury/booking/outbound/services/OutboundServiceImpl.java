@@ -859,14 +859,17 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
-           return sendAperakMessageToTranformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
+           return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
         return new Action();
     }
 
-    private Action sendAperakMessageToTranformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+    private Action sendAperakMessageToTransformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
+
+        log.info("APERAK ==> IB file ediId: " + ediId);
+        log.info("APERAK ==> IB file ftpID: " + mftId   );
 
         for (Action action : subscription.getAperakActions()) {
             if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
@@ -930,7 +933,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
+    private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
@@ -940,6 +943,10 @@ public class OutboundServiceImpl implements OutboundService {
             if (ediIdAttribute.isPresent() && mftIddAttribute.isPresent()) {
                 String subscriptionEdiId = ediIdAttribute.get().getValue();
                 String subscriptionMftId = mftIddAttribute.get().getValue();
+
+                log.info("APERAK ==> subscription EDI id: " + subscriptionEdiId);
+                log.info("APERAK ==> subscription ftp id: " + subscriptionMftId);
+
                 return subscriptionMftId.equalsIgnoreCase(mftId)
                         && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId));
             }
