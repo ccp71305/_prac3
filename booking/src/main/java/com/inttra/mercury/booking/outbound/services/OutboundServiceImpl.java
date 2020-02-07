@@ -934,7 +934,6 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
-        log.info("");
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
