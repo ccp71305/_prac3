@@ -865,6 +865,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private Action sendAperakMessageToTransformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+        log.info("Metadata: " + Json.toJsonString(metaData));
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
