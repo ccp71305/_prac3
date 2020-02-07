@@ -483,9 +483,8 @@ spotRatesConfig:
     SEJJ: MAERSK
     MAEU: MAERSK
     SEAU: MAERSK
-    MCPU: MAERSK
-  connectTimeout: 15000 #in milli seconds
-  readTimeout: 15000 #in milli seconds
+  connectTimeout: 2000 #in milli seconds
+  readTimeout: 2000 #in milli seconds
   integrationConfig:
     MAERSK:
       spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
