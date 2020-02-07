@@ -482,7 +482,7 @@ inttraRefConfig:
     ["850803", "900395"]
 
 spotRatesConfig:
-  spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
+  spotRatesEnabled: ${awsps:/inttra2/cvt/booking/config/spotRates}
   carrierScacWithIntegration:
     SAFM: MAERSK
     SEJJ: MAERSK
@@ -495,5 +495,5 @@ spotRatesConfig:
     MAERSK:
       spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
       containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
+      authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
       termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
