@@ -482,20 +482,18 @@ inttraRefConfig:
     ["850803", "900395"]
 
 spotRatesConfig:
-  spotRatesEnabled: ${awsps:/inttra2/cvt/booking/config/spotRates}
-  carrierCompanyIds: ["800000", "800100"]
-  connectTimeout: 2000 #in milli seconds
-  readTimeout: 2000 #in milli seconds
-  carrierConfig:
-    800008:
+  spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
+  carrierScacWithIntegration:
+    SAFM: MAERSK
+    SEJJ: MAERSK
+    MAEU: MAERSK
+    SEAU: MAERSK
+    MCPU: MAERSK
+  connectTimeout: 15000 #in milli seconds
+  readTimeout: 15000 #in milli seconds
+  integrationConfig:
+    MAERSK:
       spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
       containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-      authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
+      authToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
       termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
-      integration: MAERSK
-    800072:
-      spotRatesURL: https://offers.api.maersk.com/offers/v2/offers
-      containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
-      authToken: ${awsps:/inttra2/cvt/booking/config/maerskAPIToken}
-      termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
-      integration: MAERSK

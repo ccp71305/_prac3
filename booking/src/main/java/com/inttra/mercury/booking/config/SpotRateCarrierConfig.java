@@ -26,8 +26,4 @@ public class SpotRateCarrierConfig {
     @Valid
     @NotNull    
     private String termsAndConditionsUrl;
-    
-    @Valid
-    @NotNull
-    private String integration;
 }
