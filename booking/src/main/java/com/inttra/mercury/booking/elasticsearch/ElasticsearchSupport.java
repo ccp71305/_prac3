@@ -15,6 +15,7 @@ public class ElasticsearchSupport {
 	public static final int MAX_RESULT_SET_SIZE = 1000;
 	
 	public static final String BOOKING_MAPPING_NAME = "Booking";
+	public static String INTTRA_REFERENCE_FIELD = "inttraReferenceNumber";
 
 
 	
@@ -22,9 +23,10 @@ public class ElasticsearchSupport {
 	
 	public static final int DEFAULT_SIZE = 10;
 
-	public static String REQUESTOR_FIELD = "companyId";
+	public static String REQUESTOR_FIELD = "companyIds";
 	public static String LAST_MODIFIED_DATE_FIELD = "lastModifiedDateUtc";
 	public static String DATE_FORMAT = "yyyy/MM/dd HH:mm:ss";
+
 
 	
 	public static final List<String> SIMPLE_SEARCH_FIELDS = CollectionSupport.list("simple");
