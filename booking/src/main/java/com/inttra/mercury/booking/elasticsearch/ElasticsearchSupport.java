@@ -11,8 +11,8 @@ public class ElasticsearchSupport {
 	public static String STATE_FIELD = "state";
 	
 	public static final String INDEX_NAME = "booking";
-	public static final String TYPE_NAME = "booking";
 	public static final int MAX_RESULT_SET_SIZE = 1000;
+	public static final String AGGREGATION_NAME = "summary";
 	
 	public static final String BOOKING_MAPPING_NAME = "Booking";
 	public static String INTTRA_REFERENCE_FIELD = "inttraReferenceNumber";

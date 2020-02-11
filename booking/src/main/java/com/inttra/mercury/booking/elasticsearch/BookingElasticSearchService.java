@@ -7,17 +7,17 @@ import com.inttra.mercury.model.Bucket;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
-import io.searchbox.core.search.aggregation.*;
 import io.searchbox.core.search.aggregation.Aggregation;
+import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation;
-import jdk.nashorn.internal.objects.NativeArray;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.index.query.*;
-import org.elasticsearch.search.aggregations.AggregationBuilder;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.MatchQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -36,31 +36,20 @@ public class BookingElasticSearchService {
     }
 
     public BookingSummaryResponse getBookingSummary(Integer companyId, LocalDateTime fromDateTime) {
-
         SearchSourceBuilder searchSourceBuilder = buildElasticSearchRequest(companyId, fromDateTime);
-        SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME, ElasticsearchSupport.TYPE_NAME);
+        SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME);
         MetricAggregation aggregations = result.getAggregations();
-        String[] aggregationNames = {"summary"};
+        String[] aggregationNames = {ElasticsearchSupport.AGGREGATION_NAME};
         List<TermsAggregation> termsAggregations = Arrays.stream(aggregationNames)
                 .map(aggregations::getTermsAggregation)
                 .collect(toList());
         Map<String, List<Bucket>> bookingAggregation = termsAggregations.stream().collect
                 (Collectors.toMap(Aggregation::getName, e -> e.getBuckets().stream()
         .map(bucket -> new Bucket(bucket.getKey(), bucket.getCount())).collect(toList())));
-        /*
-        Here I need some help where the request generated I hit it through postman
-        but same request through the app is not giving the result
-         */
-
-        long amendedStatusCount=0;
-        long cancelledStatusCount=0;
-        long confirmedStatusCount=0;
-        long declinedStatusCount=0;
-        long pendingStatusCount=0;
-        long replacedStatusCount=0;
-        long requestedStatusCount=0;
-        return new BookingSummaryResponse(amendedStatusCount,cancelledStatusCount,confirmedStatusCount,declinedStatusCount,
-                pendingStatusCount,replacedStatusCount,requestedStatusCount);
+        Map<String, Long> bookingSummaryMap = bookingAggregation.get(ElasticsearchSupport.AGGREGATION_NAME).stream().
+                collect(Collectors.toMap(Bucket :: getKey, Bucket ::getCount));
+        return new BookingSummaryResponse(bookingSummaryMap.get("Cancelled"),bookingSummaryMap.get("Confirmed"),bookingSummaryMap.get("Declined"),
+                bookingSummaryMap.get("Pending"),bookingSummaryMap.get("Replaced"),bookingSummaryMap.get("Requested"),bookingSummaryMap.get("Amended"));
     }
 
     private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
@@ -83,18 +72,13 @@ public class BookingElasticSearchService {
         if (value != null) {
             qBuilder = QueryBuilders
                     .matchQuery(fieldName, value);
-
-            //qBuilder = QueryBuilders.matchQuery(fieldName, value);
-//            qBuilder = queryBuilder.queryName(queryPickupFileName);
-  //          qBuilder = queryBuilder.must(queryPickupFileName);
         }
         return qBuilder;
     }
 
-    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index, String type) {
+    private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index) {
         Search search = new Search.Builder(searchSourceBuilder.toString())
                 .addIndex(index)
-                .addType(type)
                 .build();
         try {
             return client.execute(search);
