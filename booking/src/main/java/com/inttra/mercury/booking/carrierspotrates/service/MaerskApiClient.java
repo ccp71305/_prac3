@@ -90,10 +90,12 @@ public class MaerskApiClient implements ApiClient {
         languageTermsAndConditions.put("pt", "https://terms.maersk.com/terms-spot-booking-portuguese");
         languageTermsAndConditions.put("zh-cn", "https://terms.maersk.com/terms-spot-booking-chinese");
         languageTermsAndConditions.put("zh-hk", "https://terms.maersk.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("zh-tw", "https://terms.maersk.com/terms-spot-booking-chinese");
         
         //Added these to account for non-standard strings used menu & other places. 
         languageTermsAndConditions.put("zh_cn", "https://terms.maersk.com/terms-spot-booking-chinese");
         languageTermsAndConditions.put("zh_hk", "https://terms.maersk.com/terms-spot-booking-chinese");
+        languageTermsAndConditions.put("zh_tw", "https://terms.maersk.com/terms-spot-booking-chinese");
     }
 
     @Override
