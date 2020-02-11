@@ -4,12 +4,14 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.inttra.xlog.model.Service;
 import com.inttra.inttra.xlog.model.Xlog;
+import com.inttra.inttra.xlog.model.XlogEvent;
 import com.inttra.inttra.xlog.model.XlogRevision;
 import com.inttra.inttra.xlog.model.XlogTransaction;
 import com.inttra.inttra.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 
 @Slf4j
@@ -40,6 +42,13 @@ public class XlogService {
         insertOrUpdateXlogAttributes(xlog);
         insertXlogEntities(xlog);
         insertXlogEvents(xlog);
+    }
+
+    public void addEventsToXlog(List<XlogEvent> xlogEvents, Xlog xlog) {
+       if(xlogEvents != null && xlogEvents.isEmpty() && xlog != null) {
+           insertXlogEvents(xlogEvents);
+           updateXlog(xlog);
+       }
     }
 
     public Xlog getXlog(BigDecimal xlogId) {
@@ -128,6 +137,15 @@ public class XlogService {
     private void insertXlogEvents(Xlog xlog) {
         if (xlog != null && xlog.getXlogEventList() != null) {
             xlog.getXlogEventList().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(xlogEvent -> xlogDao.insertXlogEvent(xlogEvent));
+        }
+    }
+
+
+    private void insertXlogEvents(List<XlogEvent> xlogEventList) {
+        if (xlogEventList != null) {
+            xlogEventList.stream()
                     .filter(Objects::nonNull)
                     .forEach(xlogEvent -> xlogDao.insertXlogEvent(xlogEvent));
         }

@@ -1,6 +1,7 @@
 package com.inttra.inttra.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,11 +15,16 @@ import java.util.List;
 @Data
 public class Xlog {
 
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal id;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal overallId;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal parentId;
     private Integer statusId;
     private Integer typeId;
@@ -37,8 +43,14 @@ public class Xlog {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date interfaceDate;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal revisionId;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal transactionId;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal archiveId;
     private String archiveName;
     private Integer archiveSize;

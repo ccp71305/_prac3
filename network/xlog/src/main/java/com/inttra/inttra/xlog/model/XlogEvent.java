@@ -1,5 +1,7 @@
 package com.inttra.inttra.xlog.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,13 +14,22 @@ import java.util.Date;
 @AllArgsConstructor
 public class XlogEvent {
 
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogEventId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogId;
     private Integer eventTypeId;
     private Integer eventStatusId;
     private Integer detailCount;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date startDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date endDate;
 
 }

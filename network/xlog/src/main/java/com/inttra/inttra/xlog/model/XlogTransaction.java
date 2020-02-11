@@ -1,5 +1,7 @@
 package com.inttra.inttra.xlog.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,8 +16,11 @@ import java.util.Date;
 @Builder
 public class XlogTransaction {
 
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogTransactionId;
     private Integer serviceId;
     private String transactionId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
 }

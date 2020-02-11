@@ -1,5 +1,7 @@
 package com.inttra.inttra.xlog.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,12 +16,15 @@ public class XlogAttribute {
 
     @Getter
     @Setter
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal attributeId;
 
     @Getter
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
 
     @Getter
+    @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogId;
 
     @Getter
