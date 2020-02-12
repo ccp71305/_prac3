@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.resources.BookingSummaryResponse;
 import com.inttra.mercury.model.Bucket;
 import io.searchbox.client.JestClient;
@@ -48,8 +47,15 @@ public class BookingElasticSearchService {
         .map(bucket -> new Bucket(bucket.getKey(), bucket.getCount())).collect(toList())));
         Map<String, Long> bookingSummaryMap = bookingAggregation.get(ElasticsearchSupport.AGGREGATION_NAME).stream().
                 collect(Collectors.toMap(Bucket :: getKey, Bucket ::getCount));
-        return new BookingSummaryResponse(bookingSummaryMap.get("Cancelled"),bookingSummaryMap.get("Confirmed"),bookingSummaryMap.get("Declined"),
-                bookingSummaryMap.get("Pending"),bookingSummaryMap.get("Replaced"),bookingSummaryMap.get("Requested"),bookingSummaryMap.get("Amended"));
+        BookingSummaryResponse response = new BookingSummaryResponse(
+                bookingSummaryMap.get("Cancelled"),
+                bookingSummaryMap.get("Confirmed"),
+                bookingSummaryMap.get("Declined"),
+                bookingSummaryMap.get("Pending"),
+                bookingSummaryMap.get("Replaced"),
+                bookingSummaryMap.get("Requested"),
+                bookingSummaryMap.get("Amended"));
+        return response;
     }
 
     private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {

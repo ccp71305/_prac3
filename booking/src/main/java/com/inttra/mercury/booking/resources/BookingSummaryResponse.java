@@ -11,12 +11,12 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BookingSummaryResponse {
 
-    private long amendedStatusCount;
-    private long cancelledStatusCount;
-    private long confirmedStatusCount;
-    private long declinedStatusCount;
-    private long pendingStatusCount;
-    private long replacedStatusCount;
-    private long requestedStatusCount;
+    private Long cancelledStatusCount;
+    private Long confirmedStatusCount;
+    private Long declinedStatusCount;
+    private Long pendingStatusCount;
+    private Long replacedStatusCount;
+    private Long requestedStatusCount;
+    private Long amendedStatusCount;
 
 }
