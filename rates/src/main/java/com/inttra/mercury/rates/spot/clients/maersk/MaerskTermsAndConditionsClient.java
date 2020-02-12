@@ -24,6 +24,10 @@ public class MaerskTermsAndConditionsClient {
         languageTermsAndConditions.put("pt", uri + "-portuguese");
         languageTermsAndConditions.put("zh-cn", uri + "-chinese");
         languageTermsAndConditions.put("zh-hk", uri + "-chinese");
+        languageTermsAndConditions.put("zh-tw", uri + "-chinese");
+        languageTermsAndConditions.put("zh_cn", uri + "-chinese");
+        languageTermsAndConditions.put("zh_hk", uri + "-chinese");
+        languageTermsAndConditions.put("zh_tw", uri + "-chinese");
     }
 
     public String getUrl() {
