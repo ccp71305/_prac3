@@ -1,8 +1,8 @@
-package com.inttra.inttra.xlog.resources;
+package com.inttra.mercury.xlog.resources;
 
 import com.google.inject.Inject;
-import com.inttra.inttra.xlog.model.Xlog;
-import com.inttra.inttra.xlog.service.XlogService;
+import com.inttra.mercury.xlog.model.XlogDetail;
+import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
@@ -27,7 +27,7 @@ public class XlogServiceResource {
 
     @GET
     @Path("/{xlogid}")
-    public Xlog getXlog(@PathParam("xlogid")BigDecimal xlogId) {
-        return xlogService.getXlog(xlogId);
+    public XlogDetail getXlogDetail(@PathParam("xlogid")BigDecimal xlogId) {
+        return xlogService.getXlogDetail(xlogId);
     }
 }

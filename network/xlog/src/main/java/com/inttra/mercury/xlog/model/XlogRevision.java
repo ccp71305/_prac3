@@ -1,4 +1,4 @@
-package com.inttra.inttra.xlog.model;
+package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;

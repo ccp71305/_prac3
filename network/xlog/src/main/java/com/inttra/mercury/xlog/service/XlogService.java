@@ -1,0 +1,236 @@
+package com.inttra.mercury.xlog.service;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.xlog.model.Service;
+import com.inttra.mercury.xlog.model.Xlog;
+import com.inttra.mercury.xlog.model.XlogDetail;
+import com.inttra.mercury.xlog.model.XlogEvent;
+import com.inttra.mercury.xlog.model.XlogEventArchive;
+import com.inttra.mercury.xlog.model.XlogEventAttribute;
+import com.inttra.mercury.xlog.model.XlogEventDetail;
+import com.inttra.mercury.xlog.model.XlogRevision;
+import com.inttra.mercury.xlog.model.XlogTransaction;
+import com.inttra.mercury.xlog.persistence.XlogDao;
+import lombok.extern.slf4j.Slf4j;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+
+@Slf4j
+public class XlogService {
+
+    private XlogDao xlogDao;
+
+    @Inject
+    public XlogService(XlogDao xlogDao) {
+        this.xlogDao = xlogDao;
+    }
+
+
+    public void createXLOG(XlogDetail xlogDetail) {
+        insertOrUpdateXlogTransaction(xlogDetail);
+        insertOrUpdateLogRevision(xlogDetail);
+        insertXlog(xlogDetail.getXlog());
+        insertOrUpdateXlogAttributes(xlogDetail);
+        insertXlogEntities(xlogDetail);
+        insertXlogEvents(xlogDetail);
+    }
+
+
+    public void updateXLOG(XlogDetail xlogDetail) {
+        insertOrUpdateXlogTransaction(xlogDetail);
+        insertOrUpdateLogRevision(xlogDetail);
+        updateXlog(xlogDetail.getXlog());
+        insertOrUpdateXlogAttributes(xlogDetail);
+        insertXlogEntities(xlogDetail);
+        insertXlogEvents(xlogDetail);
+    }
+
+
+    public XlogDetail getXlogDetail(BigDecimal xlogId) {
+        Xlog xlog = xlogDao.getXlog(xlogId);
+        if(xlog != null) {
+            return XlogDetail.builder()
+                    .xlog(xlog)
+                    .xlogEntityList(xlogDao.getXlogEntityListByXlogId(xlogId))
+                    .xlogAttributeList(xlogDao.getXlogAttributelistByXlogId(xlogId))
+                    .xlogEventList(getXlogEvents(xlogId))
+                    .xlogTransaction(xlog.getTransactionId() != null ? xlogDao.getXlogTransactionByTransactionId(xlog.getTransactionId()) : null)
+                    .xlogRevision(xlog.getRevisionId() != null ? xlogDao.getXlogRevisonByRevisionId(xlog.getRevisionId()) : null)
+                    .build();
+        }
+        return null;
+    }
+
+    private void insertOrUpdateXlogTransaction(XlogDetail xlogDetail) {
+        if (xlogDetail != null && xlogDetail.getXlog() != null && xlogDetail.getXlogTransaction() != null) {
+            Xlog xlog = xlogDetail.getXlog();
+            XlogTransaction xlogTransaction = xlogDetail.getXlogTransaction();
+            if (!Strings.isNullOrEmpty(xlogTransaction.getTransactionId()) && xlog.getServiceId() != null && !Service.Unknown.equals(xlog.getServiceId())) {
+                XlogTransaction xlogTransactionFromDB = getXlogTransaction(xlogTransaction.getTransactionId(), xlog.getServiceId());
+                if (xlogTransactionFromDB == null) {
+                    xlogTransactionFromDB = createXlogTransaction(xlogTransaction.getTransactionId(), xlog.getServiceId());
+                }
+                xlog.setTransactionId(xlogTransactionFromDB.getXlogTransactionId());
+                xlogDetail.setXlogTransaction(xlogTransactionFromDB);
+            }
+        }
+    }
+
+    private void insertOrUpdateLogRevision(XlogDetail xlogDetail) {
+        if(xlogDetail != null && xlogDetail.getXlogRevision() != null && xlogDetail.getXlog() != null) {
+            Xlog xlog = xlogDetail.getXlog();
+            XlogRevision xlogRevision = xlogDetail.getXlogRevision();
+            if (Strings.isNullOrEmpty(xlogRevision.getRevisionId()) && xlog.getTransactionId() != null) {
+                XlogRevision xlogRevisionFromDB = getXlogRevision(xlogRevision.getRevisionId(), xlog.getTransactionId());
+                if (xlogRevisionFromDB == null) {
+                    xlogRevisionFromDB = createXlogRevision(xlogRevision.getRevisionId(), xlog.getTransactionId());
+                }
+                xlog.setRevisionId(xlogRevisionFromDB.getXlogRevisionId());
+                xlogDetail.setXlogRevision(xlogRevisionFromDB);
+            }
+        }
+    }
+
+
+    private XlogRevision getXlogRevision(String revisionId, BigDecimal xlogTransactionId) {
+        return xlogDao.getXlogRevisionByRevisionId(revisionId, xlogTransactionId);
+    }
+
+    private XlogRevision createXlogRevision(String revisionId, BigDecimal xlogTransactionId) {
+        xlogDao.insertXlogRevision(XlogRevision.builder().xlogRevisionId(xlogDao.getXlogRevisionSequenceFromDB())
+                .revisionId(revisionId)
+                .xlogTransactionId(xlogTransactionId).build());
+        return getXlogRevision(revisionId, xlogTransactionId);
+    }
+
+
+    private XlogTransaction getXlogTransaction(String transactionId, int serviceId) {
+        return xlogDao.getXlogTransactionByTransactionID(transactionId, serviceId);
+    }
+
+    private XlogTransaction createXlogTransaction(String transactionId, int serviceId) {
+        XlogTransaction xlogTransaction = XlogTransaction.builder()
+                .xlogTransactionId(xlogDao.getXlogTransactionSequenceFromDB())
+                .transactionId(transactionId)
+                .serviceId(serviceId)
+                .build();
+        xlogDao.insertXlogTransaction(xlogTransaction);
+        return getXlogTransaction(transactionId, serviceId);
+    }
+
+
+    private void updateXlog(Xlog xlog) {
+        if (xlog != null && xlog.getId() == null) {
+            throw new IllegalArgumentException("Xlog ID cannot be null");
+        }
+        xlogDao.updateXlog(xlog);
+    }
+
+    private void insertXlog(Xlog xlog) {
+        BigDecimal newXlogId = xlogDao.getXlogSequenceFromDB();
+        xlog.setId(newXlogId);
+        xlogDao.insertXlog(xlog);
+    }
+
+    private void insertOrUpdateXlogAttributes(XlogDetail xlogDetail) {
+        if(xlogDetail != null && xlogDetail.getXlogAttributeList() != null) {
+            xlogDetail.getXlogAttributeList().stream()
+                    .filter(Objects::nonNull)
+                    .forEach(xlogAttribute -> {
+                        if (xlogAttribute.getAttributeId() == null) {
+                            xlogAttribute.setAttributeId(xlogDao.getXlogAttributeSequenceFromDB());
+                            xlogDao.insertXlogAttribute(xlogAttribute);
+                        } else {
+                            if (xlogAttribute.isUpdated()) {
+                                xlogDao.updateXlogAttribute(xlogAttribute);
+                            }
+                        }
+                    });
+        }
+    }
+
+    private void insertXlogEntities(XlogDetail xlogDetail) {
+        if (xlogDetail != null && xlogDetail.getXlogEntityList() != null && xlogDetail.getXlog() != null) {
+            xlogDetail.getXlogEntityList().stream()
+                    .filter(Objects::nonNull)
+                    .filter(xlogEntity -> xlogEntity.getXlogEntityId() == null) // add only new ones
+                    .forEach(xlogEntity -> {
+                        xlogEntity.setXlogEntityId(xlogDao.getXlogEntitySequenceFromDB());
+                        xlogEntity.setXlogId(xlogDetail.getXlog().getId());
+                        xlogDao.insertXlogEntity(xlogEntity);
+                    });
+        }
+    }
+
+    private void insertXlogEvents(XlogDetail xlogDetail) {
+        if (xlogDetail != null && xlogDetail.getXlogEventList() != null && xlogDetail.getXlog() != null) {
+            xlogDetail.getXlogEventList().stream()
+                    .filter(Objects::nonNull)
+                    .filter(xlogEvent -> xlogEvent.getXlogId() == null)
+                    .forEach(xlogEvent -> {
+                        xlogEvent.setXlogEventId(xlogDao.getXlogEventSequenceFromDB());
+                        xlogEvent.setDetailCount(xlogEvent.getXlogEventDetailList() == null ? 0 : xlogEvent.getXlogEventDetailList().size());
+                        xlogEvent.setXlogId(xlogDetail.getXlog().getId());
+                        xlogDao.insertXlogEvent(xlogEvent);
+
+                        // insert xlogEventDetail, xlogEventAttribute, xlogEventArchive
+                        insertXlogEventDetail(xlogEvent);
+                        insertXlogEventArchive(xlogEvent);
+                        insertXlogEventAttribute(xlogEvent);
+                    });
+        }
+    }
+
+
+    private void insertXlogEventDetail(XlogEvent xlogEvent) {
+        if (xlogEvent != null && xlogEvent.getXlogEventDetailList() != null) {
+            for (XlogEventDetail xlogEventDetail : xlogEvent.getXlogEventDetailList()) {
+                xlogEventDetail.setXlogEventDetailId(xlogDao.getXlogEventDetailSequenceFromDB());
+                xlogEventDetail.setXlogEventId(xlogEvent.getXlogEventId());
+                xlogEventDetail.setXlogEventTypeId(xlogEvent.getEventTypeId());
+                xlogEventDetail.setXlogId(xlogEvent.getXlogId());
+                xlogDao.insertXlogEventDetail(xlogEventDetail);
+            }
+        }
+
+    }
+
+    private void insertXlogEventAttribute(XlogEvent xlogEvent) {
+        if (xlogEvent != null && xlogEvent.getXlogEventAttributeList() != null) {
+            for (XlogEventAttribute xlogEventAttribute  : xlogEvent.getXlogEventAttributeList()) {
+                xlogEventAttribute.setXlogEventAttributeId(xlogDao.getXlogEventAttributeSequenceFromDB());
+                xlogEventAttribute.setXlogEventId(xlogEvent.getXlogEventId());
+                xlogEventAttribute.setXlogEventTypeId(xlogEvent.getEventTypeId());
+                xlogEventAttribute.setXlogId(xlogEvent.getXlogId());
+                xlogDao.insertXlogEventAttribute(xlogEventAttribute);
+            }
+        }
+    }
+
+
+    private void insertXlogEventArchive(XlogEvent xlogEvent) {
+        if (xlogEvent != null && xlogEvent.getXlogEventArchiveList() != null) {
+            for (XlogEventArchive xlogEventArchive  : xlogEvent.getXlogEventArchiveList()) {
+                xlogEventArchive.setXlogEventArchiveId(xlogDao.getXlogEventArchiveSequenceFromDB());
+                xlogEventArchive.setXlogEventId(xlogEvent.getXlogEventId());
+                xlogEventArchive.setXlogEventTypeId(xlogEvent.getEventTypeId());
+                xlogEventArchive.setXlogId(xlogEvent.getXlogId());
+                xlogDao.insertXlogEventArchive(xlogEventArchive);
+            }
+        }
+    }
+
+    private List<XlogEvent> getXlogEvents(BigDecimal xlogId) {
+        List<XlogEvent> xlogEventList = xlogDao.getXlogEventListByXlogId(xlogId);
+        xlogEventList.forEach(xlogEvent -> {
+            xlogEvent.setXlogEventDetailList(xlogDao.getXlogEventDetailListByEventId(xlogEvent.getXlogEventId()));
+            xlogEvent.setXlogEventAttributeList(xlogDao.getXlogEventAttributeListByEventId(xlogEvent.getXlogEventId()));
+            xlogEvent.setXlogEventArchiveList(xlogDao.getXlogEventArchiveListByEventId(xlogEvent.getXlogEventId()));
+        });
+
+        return xlogEventList;
+    }
+}

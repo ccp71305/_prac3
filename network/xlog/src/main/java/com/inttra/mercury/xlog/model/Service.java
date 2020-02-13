@@ -1,4 +1,4 @@
-package com.inttra.inttra.xlog.model;
+package com.inttra.mercury.xlog.model;
 
 import lombok.Getter;
 

@@ -1,35 +1,36 @@
-package com.inttra.inttra.xlog.model;
+package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Date;
 
-@Data
-@NoArgsConstructor
 @AllArgsConstructor
-public class XlogEvent {
+@NoArgsConstructor
+@Builder
+@Data
+public class XlogEventDetail {
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
+    private BigDecimal xlogEventDetailId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date xlogDate;
+
+    @JsonSerialize(using = BigDecimalSerializer.class)
+    private BigDecimal xlogId;
+    private Integer xlogEventTypeId;
 
     @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogEventId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date logDate;
-
     @JsonSerialize(using = BigDecimalSerializer.class)
-    private BigDecimal xlogId;
-    private Integer eventTypeId;
-    private Integer eventStatusId;
-    private Integer detailCount;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date startDate;
-
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date endDate;
-
+    private BigDecimal xlogCodeId;
+    private String comments;
+    private String tokenValues;
 }

@@ -2,8 +2,8 @@ package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
 import com.google.inject.Injector;
-import com.inttra.inttra.xlog.persistence.mapper.XlogMapper;
-import com.inttra.inttra.xlog.resources.XlogServiceResource;
+import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
+import com.inttra.mercury.xlog.resources.XlogServiceResource;
 import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;

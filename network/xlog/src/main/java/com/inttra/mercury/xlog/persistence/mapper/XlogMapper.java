@@ -1,12 +1,15 @@
-package com.inttra.inttra.xlog.persistence.mapper;
+package com.inttra.mercury.xlog.persistence.mapper;
 
-import com.inttra.inttra.xlog.model.Xlog;
-import com.inttra.inttra.xlog.model.XlogAttribute;
-import com.inttra.inttra.xlog.model.XlogCode;
-import com.inttra.inttra.xlog.model.XlogEntity;
-import com.inttra.inttra.xlog.model.XlogEvent;
-import com.inttra.inttra.xlog.model.XlogRevision;
-import com.inttra.inttra.xlog.model.XlogTransaction;
+import com.inttra.mercury.xlog.model.Xlog;
+import com.inttra.mercury.xlog.model.XlogAttribute;
+import com.inttra.mercury.xlog.model.XlogCode;
+import com.inttra.mercury.xlog.model.XlogEntity;
+import com.inttra.mercury.xlog.model.XlogEvent;
+import com.inttra.mercury.xlog.model.XlogEventArchive;
+import com.inttra.mercury.xlog.model.XlogEventAttribute;
+import com.inttra.mercury.xlog.model.XlogEventDetail;
+import com.inttra.mercury.xlog.model.XlogRevision;
+import com.inttra.mercury.xlog.model.XlogTransaction;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -97,7 +100,7 @@ public interface XlogMapper {
     List<XlogEntity> getXlogEntitiesByXlogId(BigDecimal xlogId);
 
     @Insert("INSERT INTO xlog_entity (xlog_entity_id, xlog_date, xlog_id, entity_type_id, entity_id)" +
-            "  VALUES (xlog_entity_seq.nextval, #{logDate}, #{xlogId}, #{entityTypeId}, #{entityId})")
+            "  VALUES (, #{logDate}, #{xlogId}, #{entityTypeId}, #{entityId})")
     void insertXlogEntity(XlogEntity xlogEntity);
 
     @Select("SELECT xlog_transaction_id as xlogTransactionId, service_id as serviceId, transaction_id as transactionId, " +
@@ -107,7 +110,7 @@ public interface XlogMapper {
     @Select("SELECT xlog_transaction_id as xlogTransactionId, service_id as serviceId, transaction_id as transactionId, " +
             "created_date as createdDate FROM xlog_transaction " +
             "WHERE transaction_id = #{transactionId} AND service_id = #{serviceId}")
-    List<XlogTransaction> getXlogTransactionsByTransactionId(String transactionId, int serviceId);
+    XlogTransaction getXlogTransactionByTransactionId(String transactionId, int serviceId);
 
     @Insert("INSERT INTO xlog_transaction (xlog_transaction_id, service_id, transaction_id, created_date)" +
             "VALUES (#{xlogTransactionId}, #{serviceId}, #{transactionId}, sysdate )")
@@ -115,11 +118,11 @@ public interface XlogMapper {
 
     @Select("SELECT xlog_revision_id as xlogRevisionId, revision_id as revisionId, xlog_transaction_id as xlogTransactionId, " +
             "created_date as createdDate FROM xlog_revision WHERE xlog_revision_id = #{xlogRevisionId}")
-    List<XlogRevision> getXlogRevisionById(String xlogRevisionId);
+    XlogRevision getXlogRevisionById(BigDecimal xlogRevisionId);
 
     @Select("SELECT xlog_revision_id as xlogRevisionId, revision_id as revisionId, xlog_transaction_id as xlogTransactionId, " +
             "created_date as createdDate FROM xlog_revision WHERE revision_id = #{revisionId} AND xlog_transaction_id = #{xlogTransactionId}")
-    List<XlogRevision> getXlogRevisionsByRevisionId(String revisionId, BigDecimal xlogRevisionId);
+    List<XlogRevision> getXlogRevisionsByRevisionId(String revisionId, BigDecimal xlogTransactionId);
 
     @Insert("INSERT INTO xlog_revision (xlog_revision_id, revision_id, xlog_transaction_id, created_date)" +
             "  VALUES (#{xlogRevisionId} , #{revisionId}, #{xlogTransactionId}, sysdate)")
@@ -140,6 +143,34 @@ public interface XlogMapper {
             " VALUES(#{xlogEventId}, #{logDate}, #{xlogId}, #{eventTypeId}, #{detailCount}, #{eventStatusId}, #{startDate}, #{endDate})")
     void insertXlogEvent(XlogEvent xlogEvent);
 
+    @Insert("INSERT INTO xlog_event_detail (xlog_event_detail_id, xlog_date, xlog_id, xlog_event_type_id, xlog_event_id, xlog_code_id, comments,token_values) " +
+            " VALUES (#{xlogEventDetailId}, #{xlogDate}, #{xlogId}, #{xlogEventTypeId}, #{xlogEventId}, #{xlogCodeId}, #{comments}, #{tokenValues})")
+    void insertXlogEventDetail(XlogEventDetail xlogEventDetail);
+
+    @Select("SELECT XLOG_EVENT_DETAIL_ID as xlogEventDetailId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
+            "XLOG_EVENT_ID as xlogEventId, XLOG_CODE_ID as xlogCodeId, COMMENTS as comments, TOKEN_VALUES as tokenValues" +
+            "FROM XLOG_EVENT_DETAIL WHERE XLOG_EVENT_ID = #{xlogEventId}")
+    List<XlogEventDetail> getXlogEventDetailListByEventId(BigDecimal xlogEventId);
+
+    @Insert("INSERT INTO xlog_event_attr (xlog_event_attr_id, xlog_date,xlog_id, xlog_event_type_id, xlog_event_attr_type_id, xlog_event_id,VALUE)" +
+            " VALUES (#{xlogEventAttributeId}, #{xlogDate}, #{xlogId}, #{xlogEventTypeId}, #{xlogEventAttributeTypeId}, #{xlogEventId}, #{value})")
+    void insertXlogEventAttribute(XlogEventAttribute xlogEventAttribute);
+
+    @Select("SELECT XLOG_EVENT_ATTR_ID as xlogEventAttributeId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
+            "XLOG_EVENT_ATTR_TYPE_ID as xlogEventAttributeTypeId, XLOG_EVENT_ID as xlogEventId, VALUE as value" +
+            "FROM XLOG_EVENT_ATTR WHERE XLOG_EVENT_ID = #{xlogEventId}")
+    List<XlogEventAttribute> getXlogEventAttributeListByEventId(BigDecimal xlogEventId);
+
+
+    @Insert("INSERT INTO XLOG_EVENT_ARCHIVE (XLOG_EVENT_ARCHIVE_ID, XLOG_DATE, XLOG_ID, XLOG_EVENT_TYPE_ID, XLOG_EVENT_ID, XLOG_EVENT_ARCHIVE_TYPE_ID, ARCHIVE_ID, ARCHIVE_SIZE, NAME)" +
+            " VALUES (#{xlogEventArchiveId}, #{xlogDate}, #{xlogId}, #{xlogEventTypeId}, #{xlogEventId}, #{xlogEventArchiveTypeId}, #{archiveId}, #{archiveSize}, #{name} )")
+    void insertXlogEventArchive(XlogEventArchive xlogEventArchive);
+
+    @Select("SELECT XLOG_EVENT_ARCHIVE_ID AS xlogEventArchiveId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
+            "XLOG_EVENT_ID as xlogEventId, XLOG_EVENT_ARCHIVE_TYPE_ID as xlogEventArchiveTypeId, ARCHIVE_ID as archiveId, ARCHIVE_SIZE as archiveSize, NAME as name" +
+            "FROM XLOG_EVENT_ARCHIVE WHERE XLOG_EVENT_ID = #{xlogEventId}")
+    List<XlogEventArchive> getXlogEventArchiveListByEventId(BigDecimal xlogEventId);
+
 
     @Select("SELECT xlog_seq.nextval FROM dual")
     BigDecimal getXlogSequenceFromDB();
@@ -152,5 +183,21 @@ public interface XlogMapper {
 
     @Select("SELECT xlog_attr_seq.nextval FROM dual")
     BigDecimal getXlogAttributeSequenceFromDB();
+
+    @Select("SELECT xlog_entity_seq.nextval FROM dual")
+    BigDecimal getXlogEntitySequenceFromDB();
+
+    @Select("SELECT xlog_event_detail_seq.nextval FROM dual")
+    BigDecimal getXlogEventDetailSequenceFromDB();
+
+    @Select("SELECT xlog_event_attr_seq.nextval FROM dual")
+    BigDecimal getXlogEventAttributeSequenceFromDB();
+
+    @Select("SELECT xlog_event_archive_seq.nextval FROM dual")
+    BigDecimal getXlogEventArchiveSequenceFromDB();
+
+    @Select("SELECT xlog_event_archive_seq.nextval FROM dual")
+    BigDecimal getXlogEventSequenceFromDB();
+
 
 }

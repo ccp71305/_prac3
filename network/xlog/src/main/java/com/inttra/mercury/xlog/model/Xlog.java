@@ -1,18 +1,19 @@
-package com.inttra.inttra.xlog.model;
+package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
+@Builder
 public class Xlog {
 
     @JsonSerialize(using = BigDecimalSerializer.class)
@@ -57,16 +58,5 @@ public class Xlog {
     private Integer channelId;
     private Integer transactionOwnerCompanyId;
     private String transactionOwnerCompanyName;
-
-
-    // Other fields.
-    private XlogStatus xlogStatus = XlogStatus.Processing; // Default value
-    private XlogEventStatus xlogEventHighestStatus = XlogEventStatus.Success; // default value.
-
-    private List<XlogEntity> xlogEntityList;
-    private List<XlogAttribute> xlogAttributeList;
-    private List<XlogEvent> xlogEventList;
-    private XlogTransaction xlogTransaction;
-    private XlogRevision xlogRevision;
 
 }
