@@ -164,8 +164,10 @@ public class PTUIUserService {
 
     private User prepareUser(User inttraUser) {
         //Todo: This is temporary, should me removed in future. Entitlements are built in Userservice
-        inttraUser.setEntitlements(entitlementsService.getEntitlementModulesSet(inttraUser.getCompanyId().toString()));
-        inttraUser.getEntitlements().addAll(DEFAULT_LEGACY_ENTITLEMENTSET);
+        Set<String> entitlementSet = new HashSet<>();
+        entitlementSet.addAll(entitlementsService.getEntitlementModulesSet(inttraUser.getCompanyId().toString()));
+        entitlementSet.addAll(DEFAULT_LEGACY_ENTITLEMENTSET);
+        inttraUser.setEntitlements(entitlementSet);
         if (inttraUser.isLegacyAdmin()) {
             inttraUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "COMPANY_USER_ADMIN")));
         } else {
