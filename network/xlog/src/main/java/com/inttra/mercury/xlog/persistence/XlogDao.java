@@ -47,7 +47,7 @@ public class XlogDao {
         return xlogMapper.getXlogTransactionById(xlogTransactionId);
     }
 
-    public XlogRevision getXlogRevisonByRevisionId(BigDecimal xlogRevisionId) {
+    public XlogRevision getXlogRevisionByRevisionId(BigDecimal xlogRevisionId) {
         return xlogMapper.getXlogRevisionById(xlogRevisionId);
     }
 
@@ -67,7 +67,7 @@ public class XlogDao {
         return xlogMapper.getXlogTransactionSequenceFromDB();
     }
 
-    public XlogTransaction getXlogTransactionByTransactionID(String transactionId, int serviceCode) {
+    public XlogTransaction getXlogTransactionByTransactionId(String transactionId, int serviceCode) {
         return xlogMapper.getXlogTransactionByTransactionId(transactionId, serviceCode);
     }
 

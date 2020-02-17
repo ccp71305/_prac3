@@ -17,8 +17,6 @@ public class XlogDetail {
     @NonNull
     private Xlog xlog;
     private XlogStatus xlogStatus = XlogStatus.Processing; // Default value
-    private XlogEventStatus xlogEventHighestStatus = XlogEventStatus.Success; // default value.
-
     private List<XlogEntity> xlogEntityList;
     private List<XlogAttribute> xlogAttributeList;
     private List<XlogEvent> xlogEventList;

@@ -10,6 +10,7 @@ import com.inttra.mercury.xlog.model.XlogEventArchive;
 import com.inttra.mercury.xlog.model.XlogEventAttribute;
 import com.inttra.mercury.xlog.model.XlogEventDetail;
 import com.inttra.mercury.xlog.model.XlogRevision;
+import com.inttra.mercury.xlog.model.XlogStatus;
 import com.inttra.mercury.xlog.model.XlogTransaction;
 import com.inttra.mercury.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +59,8 @@ public class XlogService {
                     .xlogAttributeList(xlogDao.getXlogAttributelistByXlogId(xlogId))
                     .xlogEventList(getXlogEvents(xlogId))
                     .xlogTransaction(xlog.getTransactionId() != null ? xlogDao.getXlogTransactionByTransactionId(xlog.getTransactionId()) : null)
-                    .xlogRevision(xlog.getRevisionId() != null ? xlogDao.getXlogRevisonByRevisionId(xlog.getRevisionId()) : null)
+                    .xlogRevision(xlog.getRevisionId() != null ? xlogDao.getXlogRevisionByRevisionId(xlog.getRevisionId()) : null)
+                    .xlogStatus(XlogStatus.resolve(xlog.getStatusId()))
                     .build();
         }
         return null;
@@ -108,7 +110,7 @@ public class XlogService {
 
 
     private XlogTransaction getXlogTransaction(String transactionId, int serviceId) {
-        return xlogDao.getXlogTransactionByTransactionID(transactionId, serviceId);
+        return xlogDao.getXlogTransactionByTransactionId(transactionId, serviceId);
     }
 
     private XlogTransaction createXlogTransaction(String transactionId, int serviceId) {
@@ -144,9 +146,7 @@ public class XlogService {
                             xlogAttribute.setAttributeId(xlogDao.getXlogAttributeSequenceFromDB());
                             xlogDao.insertXlogAttribute(xlogAttribute);
                         } else {
-                            if (xlogAttribute.isUpdated()) {
-                                xlogDao.updateXlogAttribute(xlogAttribute);
-                            }
+                            xlogDao.updateXlogAttribute(xlogAttribute);
                         }
                     });
         }

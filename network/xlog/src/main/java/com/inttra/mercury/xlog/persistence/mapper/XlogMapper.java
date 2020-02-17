@@ -41,7 +41,7 @@ public interface XlogMapper {
             "       xlog_revision_id AS revisionId, xlog_transaction_id AS transactionId," +
             "       archive_id AS archiveId, archive_name AS archiveId,archive_size AS archiveSize , channel_id AS channelId," +
             "       tnx_owner_company_id AS transactionOwnerCompanyId , tnx_owner_company_name AS transactionOwnerCompanyName" +
-            "  FROM xlog where xlog_id = #{id}")
+            "       FROM xlog where xlog_id = #{id}")
     Xlog getXlog(BigDecimal id);
 
     @Insert("INSERT INTO xlog" +
@@ -148,8 +148,8 @@ public interface XlogMapper {
     void insertXlogEventDetail(XlogEventDetail xlogEventDetail);
 
     @Select("SELECT XLOG_EVENT_DETAIL_ID as xlogEventDetailId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
-            "XLOG_EVENT_ID as xlogEventId, XLOG_CODE_ID as xlogCodeId, COMMENTS as comments, TOKEN_VALUES as tokenValues" +
-            "FROM XLOG_EVENT_DETAIL WHERE XLOG_EVENT_ID = #{xlogEventId}")
+            " XLOG_EVENT_ID as xlogEventId, XLOG_CODE_ID as xlogCodeId, COMMENTS as comments, TOKEN_VALUES as tokenValues" +
+            " FROM XLOG_EVENT_DETAIL WHERE XLOG_EVENT_ID = #{xlogEventId}")
     List<XlogEventDetail> getXlogEventDetailListByEventId(BigDecimal xlogEventId);
 
     @Insert("INSERT INTO xlog_event_attr (xlog_event_attr_id, xlog_date,xlog_id, xlog_event_type_id, xlog_event_attr_type_id, xlog_event_id,VALUE)" +
@@ -157,8 +157,8 @@ public interface XlogMapper {
     void insertXlogEventAttribute(XlogEventAttribute xlogEventAttribute);
 
     @Select("SELECT XLOG_EVENT_ATTR_ID as xlogEventAttributeId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
-            "XLOG_EVENT_ATTR_TYPE_ID as xlogEventAttributeTypeId, XLOG_EVENT_ID as xlogEventId, VALUE as value" +
-            "FROM XLOG_EVENT_ATTR WHERE XLOG_EVENT_ID = #{xlogEventId}")
+            " XLOG_EVENT_ATTR_TYPE_ID as xlogEventAttributeTypeId, XLOG_EVENT_ID as xlogEventId, VALUE as value" +
+            " FROM XLOG_EVENT_ATTR WHERE XLOG_EVENT_ID = #{xlogEventId}")
     List<XlogEventAttribute> getXlogEventAttributeListByEventId(BigDecimal xlogEventId);
 
 
@@ -167,8 +167,8 @@ public interface XlogMapper {
     void insertXlogEventArchive(XlogEventArchive xlogEventArchive);
 
     @Select("SELECT XLOG_EVENT_ARCHIVE_ID AS xlogEventArchiveId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
-            "XLOG_EVENT_ID as xlogEventId, XLOG_EVENT_ARCHIVE_TYPE_ID as xlogEventArchiveTypeId, ARCHIVE_ID as archiveId, ARCHIVE_SIZE as archiveSize, NAME as name" +
-            "FROM XLOG_EVENT_ARCHIVE WHERE XLOG_EVENT_ID = #{xlogEventId}")
+            " XLOG_EVENT_ID as xlogEventId, XLOG_EVENT_ARCHIVE_TYPE_ID as xlogEventArchiveTypeId, ARCHIVE_ID as archiveId, ARCHIVE_SIZE as archiveSize, NAME as name" +
+            " FROM XLOG_EVENT_ARCHIVE WHERE XLOG_EVENT_ID = #{xlogEventId}")
     List<XlogEventArchive> getXlogEventArchiveListByEventId(BigDecimal xlogEventId);
 
 
