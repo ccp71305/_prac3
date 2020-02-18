@@ -57,7 +57,7 @@ public class XlogService {
 
     public XlogDetail getXlogDetail(BigDecimal xlogId) {
         Xlog xlog = xlogDao.getXlog(xlogId);
-        if(xlog != null) {
+        if (xlog != null) {
             return XlogDetail.builder()
                     .xlog(xlog)
                     .xlogEntityList(xlogDao.getXlogEntityListByXlogId(xlogId))
@@ -87,7 +87,7 @@ public class XlogService {
     }
 
     private void insertOrUpdateLogRevision(XlogDetail xlogDetail) {
-        if(xlogDetail != null && xlogDetail.getXlogRevision() != null && xlogDetail.getXlog() != null) {
+        if (xlogDetail != null && xlogDetail.getXlogRevision() != null && xlogDetail.getXlog() != null) {
             Xlog xlog = xlogDetail.getXlog();
             XlogRevision xlogRevision = xlogDetail.getXlogRevision();
             if (Strings.isNullOrEmpty(xlogRevision.getRevisionId()) && xlog.getTransactionId() != null) {
@@ -100,7 +100,6 @@ public class XlogService {
             }
         }
     }
-
 
     private XlogRevision getXlogRevision(String revisionId, BigDecimal xlogTransactionId) {
         return xlogDao.getXlogRevisionByRevisionId(revisionId, xlogTransactionId);
@@ -145,7 +144,7 @@ public class XlogService {
     }
 
     private void insertOrUpdateXlogAttributes(XlogDetail xlogDetail) {
-        if(xlogDetail != null && xlogDetail.getXlogAttributeList() != null) {
+        if (xlogDetail != null && xlogDetail.getXlogAttributeList() != null) {
             xlogDetail.getXlogAttributeList().stream()
                     .filter(Objects::nonNull)
                     .forEach(xlogAttribute -> {
@@ -262,7 +261,7 @@ public class XlogService {
     }
 
     public void fieldRestrictionCheck(Object object) {
-        if(object != null) {
+        if (object != null) {
             for (Field field: object.getClass().getDeclaredFields()) {
                 Size sizeAnnotation = field.getDeclaredAnnotation(Size.class);
                 if(sizeAnnotation != null && String.class.equals(field.getType())) {
