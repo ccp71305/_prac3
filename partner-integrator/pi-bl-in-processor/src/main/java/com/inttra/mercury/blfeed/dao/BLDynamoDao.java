@@ -34,16 +34,16 @@ public class BLDynamoDao extends DynamoDBCrudRepository<BLVersion, DynamoHashAnd
     public List<BLVersion> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BLVersion> details = query(BLVersion.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "blInttraReferenceNumber = :hashKeyValue");
-        return findBySIs(details.stream().map(BLVersion::getId).collect(Collectors.toSet()));
+        return findByBLs(details.stream().map(BLVersion::getId).collect(Collectors.toSet()));
     }
 
-    public List<BLVersion> findBySIs(Set<String> bookingIds) {
-        return bookingIds.stream()
-                .flatMap(bookingId -> findBySIId(bookingId).stream())
+    public List<BLVersion> findByBLs(Set<String> blIds) {
+        return blIds.stream()
+                .flatMap(blId -> findByBlId(blId).stream())
                 .collect(Collectors.toList());
     }
 
-    public List<BLVersion> findBySIId(String id) {
+    public List<BLVersion> findByBlId(String id) {
         return query(id, "id = :hashKeyValue");
     }
 }

@@ -8,9 +8,6 @@ import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
 
-//import com.inttra.mercury.blfeed.util.EnumValidator;
-//import com.inttra.mercury.blfeed.validation.ValidationContext;
-
 @Data
 @DynamoDBDocument
 public class TransactionParty {
