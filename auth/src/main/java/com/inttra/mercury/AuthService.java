@@ -9,6 +9,8 @@ import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.MyCustomBatisModule;
+import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -26,9 +28,11 @@ import com.inttra.mercury.users.resources.UserPasswordResource;
 import com.inttra.mercury.users.resources.UserProfilePreferenceResource;
 import com.inttra.mercury.users.resources.UserResource;
 import com.inttra.mercury.users.resources.UserRolesResource;
+import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 public class AuthService {
@@ -64,11 +68,14 @@ public class AuthService {
                 IdpServiceResource.class,
                 SpServiceResource.class));
 
+        Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
                 .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
+                .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new SSOModule(c.getSamlConfig(), e)) // Add SSOModule.
