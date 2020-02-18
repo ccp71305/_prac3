@@ -2,8 +2,6 @@ package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
 import com.google.inject.Injector;
-import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
-import com.inttra.mercury.xlog.resources.XlogServiceResource;
 import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
@@ -66,6 +64,8 @@ import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResou
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
+import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
+import com.inttra.mercury.xlog.resources.XlogServiceResource;
 import io.dropwizard.servlets.tasks.Task;
 import org.apache.cxf.interceptor.Interceptor;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
@@ -110,9 +110,6 @@ public class NetworkServices {
                 PartnershipMapper.class,
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
-
-        // Add mapper classes for core DB
-        List<Class<?>> coreDbMapperClasses = Collections.emptyList();
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -166,6 +163,7 @@ public class NetworkServices {
                 .moduleGenerator(JestModule::generator)
                 .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
                 .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle", JdbcHelper.Oracle_Service, c.getCoreDatabase(), e, coreDbMapperClasses, null))
+                .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle-xlog", JdbcHelper.Oracle_Service, c.getXlogDatabase(), e, xlogDBMapperClasses,  null))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))

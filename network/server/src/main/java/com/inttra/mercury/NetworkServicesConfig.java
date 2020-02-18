@@ -26,13 +26,6 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @NotNull
     @Getter
     @Setter
-    private DataSourceFactory coreDatabase;
-
-
-    @Valid
-    @NotNull
-    @Getter
-    @Setter
     private DataSourceFactory xlogDatabase;
 
 

@@ -35,46 +35,15 @@ database:
   maxSize: 35
 
 # Database settings.
-coreDatabase:
-  # the name of the JDBC driver, oracle DB
-  driverClass: oracle.jdbc.driver.OracleDriver
-  # the username
-  user: ${awsps:/inttra/int/mercuryservices/coredb/user}
-  # the password
-  password: ${awsps:/inttra/int/mercuryservices/coredb/password}
-  # the JDBC URL;
-  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
-  properties:
-    trustServerCertificate: true
-    useSSL: true
-    requireSSL: true
-    autoReconnect: true
-    charSet: UTF-8
-    characterEncoding: UTF-8
-  # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 35
-  logValidationErrors: true
-  validationQuery: select 1 from dual
-
-# Database settings.
 xlogDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: log
+  user: ${awsps:/inttra/int/mercuryservices/xlogdb/user}
   # the password
-  password: log
+  password: ${awsps:/inttra/int/mercuryservices/xlogdb/password}
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
-  properties:
-    trustServerCertificate: true
-    useSSL: true
-    requireSSL: true
-    autoReconnect: true
-    charSet: UTF-8
-    characterEncoding: UTF-8
   # Connection pool Settings
   initialSize: 5
   minSize: 5
