@@ -20,7 +20,7 @@ import java.util.List;
  * @since Jul 7,2013
  */
 public class CBKFeedUtil {
-    public static final String FORMAT_CCYYMMDDHHMMSS = "yyyyMMddkkmmss";
+    public static final String FORMAT_CCYYMMDDHHMMSS = "yyyyMMddHHmmss";
 
     public static final HashMap<LocationTypeValues, NLocationType> HEADER_LOCATION_TYPE_MAP = createHeaderLocationTypeMap();
 
