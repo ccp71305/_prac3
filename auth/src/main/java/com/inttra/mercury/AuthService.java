@@ -8,7 +8,6 @@ import com.inttra.mercury.auth.resources.AuthConnectResource;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.resources.ClientResource;
-import com.inttra.mercury.database.MyBatisConfigModule;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
@@ -74,7 +73,6 @@ public class AuthService {
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
-                .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
                 .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
