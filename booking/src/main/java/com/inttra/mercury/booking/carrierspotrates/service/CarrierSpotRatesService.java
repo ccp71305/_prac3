@@ -25,7 +25,6 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Singleton
@@ -60,27 +59,28 @@ public class CarrierSpotRatesService {
                                        List<Container> containers,
                                        String originUnloc,
                                        String destinationUnloc) {
+        if (StringUtils.isBlank(carrierScac)) {
+            Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            if (networkParticipant.isPresent()) {
+                carrierScac = networkParticipant.get().getScacCode();
+            } else {
+                log.error("No Scac found for Inttra Company Id : " + inttraCompanyId);
+                return null;
+            }
+        }
 
         // check if processing is enabled and required params are available
-        if (isSpotRate(inttraCompanyId, String.valueOf(actor.getCompanyId()))) {
-            if (StringUtils.isBlank(carrierScac)) {
-                Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
-                if (networkParticipant.isPresent()) {
-                    carrierScac = networkParticipant.get().getScacCode();
-                } else {
-                    log.error("No Scac found for Inttra Company Id : " + inttraCompanyId);
-                    return null;
-                }
-            }
+        if (isSpotRate(inttraCompanyId, String.valueOf(actor.getCompanyId()), carrierScac)) {
             Audit audit = new Audit(actor);
-            SpotRateCarrierConfig carrierConfig = this.spotRatesConfig.getCarrierConfig().get(Integer.valueOf(inttraCompanyId));
+            String integration = this.spotRatesConfig.getCarrierScacWithIntegration().get(carrierScac);
+            SpotRateCarrierConfig carrierConfig = this.spotRatesConfig.getIntegrationConfig().get(integration);
 
             String preferredLanguage = StringUtils.EMPTY;
             if (actor instanceof User) {
                 preferredLanguage = StringUtils.defaultIfBlank(((User) actor).getPreferredLanguage(), StringUtils.EMPTY);
             }
-
-            return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, departureDate, containers, 
+            
+            return callCarrierService(inttraCompanyId, carrierScac, carrierConfig, integration, departureDate, containers,
                     originUnloc, destinationUnloc, preferredLanguage, audit);
           
         }
@@ -91,6 +91,7 @@ public class CarrierSpotRatesService {
     private SpotRates callCarrierService(String inttraCompanyId,
                                          String scac,
                                          SpotRateCarrierConfig carrierConfig,
+                                         String integration,
                                          String departureDate,
                                          List<Container> containers,
                                          String originUnloc,
@@ -98,13 +99,13 @@ public class CarrierSpotRatesService {
                                          String preferredLanguage,
                                          Audit audit) {
 
-        if (carrierConfig != null && carrierConfig.getIntegration() != null) {
-            switch (carrierConfig.getIntegration()) {
+        if (StringUtils.isNotBlank(integration)) {
+            switch (integration) {
                 case "MAERSK":
                     return this.maerskApiClient.getSpotRates(inttraCompanyId, scac, carrierConfig, departureDate, 
                             containers, originUnloc, destinationUnloc, preferredLanguage, audit);
                 default:
-                    log.error("Spot Rate: No API found for integration: " + carrierConfig.getIntegration());
+                    log.error("Spot Rate: No API found for integration: " + integration);
             }
         } else {
             log.error("Spot Rate: No integration provided for Carrier InttraCompanyID: " + inttraCompanyId);
@@ -160,12 +161,12 @@ public class CarrierSpotRatesService {
         return null;
     }
 
-    private boolean isSpotRate(String carrierId, String bookerId) {
+    private boolean isSpotRate(String carrierId, String bookerId, String carrierScac) {
         try {
             return spotRatesConfig.isSpotRatesEnabled()
                     && carrierId != null
-                    && spotRatesConfig.getCarrierCompanyIds().size() > 0
-                    && spotRatesConfig.getCarrierCompanyIds().contains(carrierId)
+                    && spotRatesConfig.getCarrierScacWithIntegration().size() > 0
+                    && spotRatesConfig.getCarrierScacWithIntegration().containsKey(carrierScac)
                     && spotRatePreference.isSpotRateBookingAllowed(carrierId, bookerId);
         } catch (Exception ex) {
             log.error("Error in checking, whether spot rates is enabled or not for Carrier Id :" + carrierId + "\n Booker Id :" + bookerId, ex);

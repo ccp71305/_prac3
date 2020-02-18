@@ -30,7 +30,10 @@ import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailS
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
@@ -81,6 +84,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
     private IntegrationProfileService integrationProfileService;
+    private IntegrationProfileFormatService integrationProfileFormatService;
     private NetworkParticipantService networkParticipantService;
     private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
@@ -116,7 +120,8 @@ public class OutboundServiceImpl implements OutboundService {
             @Named("outbound") ExecutorService executor,
             MigrationLogic migrationLogic,
             DiffGenerator diffGenerator,
-            WebHookService webHookService) {
+            WebHookService webHookService,
+            IntegrationProfileFormatService integrationProfileFormatService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -134,6 +139,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.migrationLogic = migrationLogic;
         this.diffGenerator = diffGenerator;
         this.webHookService = webHookService;
+        this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
     @Override
@@ -437,6 +443,8 @@ public class OutboundServiceImpl implements OutboundService {
         // Get values from Booking.
         Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
 
+        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
+
         // fetch non-grouped subscriptions.
         List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
         List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
@@ -497,8 +505,10 @@ public class OutboundServiceImpl implements OutboundService {
                     actionsPerformed.addAll(webHookActions);
                 }
 
-                //Send INTTRA Accepted APERAK if subscription exists
-                sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
+                //Send INTTRA Accepted APERAK to submitter if subscription exists
+                if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
+                    actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                }
 
                 actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking)));
 
@@ -506,6 +516,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
 
+        actionsPerformed.removeIf(a -> a.getActionType() == null);
         return actionsPerformed;
     }
 
@@ -659,7 +670,9 @@ public class OutboundServiceImpl implements OutboundService {
                         errorEmailList.addAll(filteredRecipients);
 
                         //Send INTTRA Rejected APERAK if subscription exists
-                        sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        if (IsPartyTheBookerForSubscription(party, subscription)) {
+                            sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        }
                     }
                 }
             }
@@ -667,6 +680,10 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
+    }
+
+    private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
+        return party.calcPartyRole().equals(PartyRole.Booker) && subscription.getInttraCompanyId().equals(Integer.parseInt(party.getPartyId()));
     }
 
     @Override
@@ -827,7 +844,7 @@ public class OutboundServiceImpl implements OutboundService {
         return transactionPartyMap.values().stream().collect(Collectors.toList());
     }
 
-    private void sendOutboundAperakEdi(Contract enrichedContract,
+    private Action sendOutboundAperakEdi(Contract enrichedContract,
                                        MultivaluedHashMap<String, String> errors,
                                        Event event,
                                        Subscription subscription,
@@ -842,10 +859,27 @@ public class OutboundServiceImpl implements OutboundService {
                 aperakMessage.setErrors(listOfErrors);
             }
 
-            // send to transformer
-            transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
-                    metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
+           return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
+        return new Action();
+    }
+
+    private Action sendAperakMessageToTransformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+        String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+        String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
+
+        log.info("APERAK ==> IB file ediId: " + ediId);
+        log.info("APERAK ==> IB file ftpID: " + mftId   );
+
+        for (Action action : subscription.getAperakActions()) {
+            if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
+                // send to transformer
+                transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
+                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
+                return action;
+            }
+        }
+       return new Action();
     }
 
     /**
@@ -892,4 +926,31 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
+    String getProjectionFromMetaData(MetaData metaData, String key) {
+        if (metaData.getProjections().containsKey(key)) {
+            return metaData.getProjections().get(key);
+        }
+        return null;
+    }
+
+    private boolean matchEdiIdMftIdForAperak(String aperakRefId, String ediId, String mftId) {
+        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
+        if (integrationProfileFormat != null) {
+            IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
+            List<IntegrationProfileAttribute> attributes = integrationProfileById.getIntegrationProfileAttributes();
+            Optional<IntegrationProfileAttribute> ediIdAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.EDIID)).findFirst();
+            Optional<IntegrationProfileAttribute> mftIddAttribute = attributes.stream().filter(a -> a.getCode().equalsIgnoreCase(MetaData.Projection.MFT_ID)).findFirst();
+            if (ediIdAttribute.isPresent() && mftIddAttribute.isPresent()) {
+                String subscriptionEdiId = ediIdAttribute.get().getValue();
+                String subscriptionMftId = mftIddAttribute.get().getValue();
+
+                log.info("APERAK ==> subscription EDI id: " + subscriptionEdiId);
+                log.info("APERAK ==> subscription ftp id: " + subscriptionMftId);
+
+                return subscriptionMftId.equalsIgnoreCase(mftId)
+                        && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId));
+            }
+        }
+        return false;
+    }
 }

@@ -3,6 +3,7 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -83,6 +84,7 @@ import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 import java.io.StringWriter;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -524,10 +526,23 @@ public class Utils {
 
     public static BookingDetail getBookingDetail(String bookingId,  Contract messageContract, EnrichedAttributes enrichedAttributes, boolean isNonInttraBooking) {
 
+        LocalDateTime createdDateTime = messageContract.getCreationDate() != null && messageContract.getCreationDate().getLocalDateTime() != null ?
+                messageContract.getCreationDate().getLocalDateTime() : null;
+
+        if (createdDateTime == null) {
+           createdDateTime = LocalDateTime.now();
+        }
+
+        Audit audit = new Audit();
+        audit.setCreatedDateUtc(createdDateTime.atOffset(OffsetDateTime.now().getOffset()));
+        audit.setCreatedByChannel(messageContract.getChannel() != null ? messageContract.getChannel().name() : null);
+
+
+
         BookingDetail bookingDetail = new BookingDetail(bookingId, messageContract.getInttraReference(), messageContract, calcExpiresOn());
         bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
         bookingDetail.setSplitCopy(messageContract.isSplit());
-        bookingDetail.setAudit(null); // Todo: Needs Work
+        bookingDetail.setAudit(audit);
         bookingDetail.setPayloadType(ContractEnum.valueOf(messageContract.getClass()));
         bookingDetail.setBookerId(messageContract.getBookerId());
         bookingDetail.setShipmentId(messageContract.getShipmentId());

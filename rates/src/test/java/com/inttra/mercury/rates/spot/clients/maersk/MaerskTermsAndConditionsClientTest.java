@@ -1,0 +1,72 @@
+package com.inttra.mercury.rates.spot.clients.maersk;
+
+import com.inttra.mercury.rates.config.ExternalServiceDefinition;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+public class MaerskTermsAndConditionsClientTest {
+    private final static String URI = "uri";
+
+    private ExternalServiceDefinition externalServiceDefinition;
+
+    @Before
+    public void setup() {
+        externalServiceDefinition = new ExternalServiceDefinition();
+        externalServiceDefinition.setUri(URI);
+    }
+
+    @Test
+    public void getUrlWithNullUri() {
+        externalServiceDefinition.setUri(null);
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertNull(maerskTermsAndConditionsClient.getUrl());
+    }
+
+    @Test
+    public void getUrlWithEmptyUri() {
+        externalServiceDefinition.setUri("");
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals("", maerskTermsAndConditionsClient.getUrl());
+    }
+
+    @Test
+    public void getUrlWithValidUri() {
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals(URI, maerskTermsAndConditionsClient.getUrl());
+    }
+
+    @Test
+    public void getSpanishUrlWithNullUri() {
+        externalServiceDefinition.setUri(null);
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals("null-spanish", maerskTermsAndConditionsClient.getLanguageSpecificUrl("es"));
+    }
+
+    @Test
+    public void getSpanishUrlWithEmptyUri() {
+        externalServiceDefinition.setUri("");
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals("-spanish", maerskTermsAndConditionsClient.getLanguageSpecificUrl("es"));
+    }
+
+    @Test
+    public void getSpanishUrlWithValidUri() {
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals(URI + "-spanish", maerskTermsAndConditionsClient.getLanguageSpecificUrl("es"));
+    }
+
+    @Test
+    public void getUnknownLanguageUrlWithValidUri() {
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals(URI, maerskTermsAndConditionsClient.getLanguageSpecificUrl("nothing"));
+    }
+
+    @Test
+    public void getNullLanguageUrlWithValidUri() {
+        MaerskTermsAndConditionsClient maerskTermsAndConditionsClient = new MaerskTermsAndConditionsClient(externalServiceDefinition);
+        assertEquals(URI, maerskTermsAndConditionsClient.getLanguageSpecificUrl(null));
+    }
+}

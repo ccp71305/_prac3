@@ -38,7 +38,7 @@ public class MaerskRateMapper {
         this.termsAndConditionsClient = termsAndConditionsClient;
     }
 
-    public SpotRates map(Offers offers) {
+    public SpotRates map(Offers offers, String preferredLanguage) {
         if (offers == null || offers.getOffers() == null || offers.getOffers().isEmpty() || offers.getOffers().get(0) == null) {
             return null;
         }
@@ -66,7 +66,7 @@ public class MaerskRateMapper {
                 .validFromDate(parseDate(offer.getProductOffer().getValidFromDate(), "Valid From Date"))
                 .validToDate(parseDate(offer.getProductOffer().getValidToDate(), "Valid To Date"))
                 .scheduleRates(scheduleRates)
-                .termsAndConditionsUrl(termsAndConditionsClient.getUrl())
+                .termsAndConditionsUrl(termsAndConditionsClient.getLanguageSpecificUrl(preferredLanguage))
                 .build();
     }
 
