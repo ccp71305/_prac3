@@ -101,16 +101,6 @@
                 <version>3.1.1</version>
                 <executions>
                     <execution>
-                        <id>purge-local-repo</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>purge-local-repository</goal>
-                        </goals>
-                        <configuration>
-                            <manualInclude>com.inttra.mercury:shipping-instruction</manualInclude>
-                        </configuration>
-                    </execution>
-                    <execution>
                         <id>get-repo</id>
                         <phase>package</phase>
                         <goals>
