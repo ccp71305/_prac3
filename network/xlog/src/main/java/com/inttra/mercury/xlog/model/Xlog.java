@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -35,7 +36,10 @@ public class Xlog {
     private Integer transactionDirectionId;
     private Integer serviceId;
     private Integer customerCompanyId;
+
+    @Size(max = 80)
     private String customerCompanyName;
+    @Size(max = 80)
     private String carrierCompanyName;
     private Integer carrierCompanyId;
     private Integer tpId;
@@ -53,10 +57,14 @@ public class Xlog {
 
     @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal archiveId;
+
+    @Size(max = 255)
     private String archiveName;
     private Integer archiveSize;
     private Integer channelId;
     private Integer transactionOwnerCompanyId;
+
+    @Size(max = 80)
     private String transactionOwnerCompanyName;
 
 }

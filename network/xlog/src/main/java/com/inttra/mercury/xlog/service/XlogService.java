@@ -15,6 +15,11 @@ import com.inttra.mercury.xlog.model.XlogTransaction;
 import com.inttra.mercury.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.Size;
+import java.beans.IntrospectionException;
+import java.beans.PropertyDescriptor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -128,12 +133,14 @@ public class XlogService {
         if (xlog != null && xlog.getId() == null) {
             throw new IllegalArgumentException("Xlog ID cannot be null");
         }
+        fieldRestrictionCheck(xlog);
         xlogDao.updateXlog(xlog);
     }
 
     private void insertXlog(Xlog xlog) {
         BigDecimal newXlogId = xlogDao.getXlogSequenceFromDB();
         xlog.setId(newXlogId);
+        fieldRestrictionCheck(xlog);
         xlogDao.insertXlog(xlog);
     }
 
@@ -142,6 +149,7 @@ public class XlogService {
             xlogDetail.getXlogAttributeList().stream()
                     .filter(Objects::nonNull)
                     .forEach(xlogAttribute -> {
+                        fieldRestrictionCheck(xlogAttribute);
                         if (xlogAttribute.getAttributeId() == null) {
                             xlogAttribute.setAttributeId(xlogDao.getXlogAttributeSequenceFromDB());
                             xlogDao.insertXlogAttribute(xlogAttribute);
@@ -188,6 +196,7 @@ public class XlogService {
     private void insertXlogEventDetail(XlogEvent xlogEvent) {
         if (xlogEvent != null && xlogEvent.getXlogEventDetailList() != null) {
             for (XlogEventDetail xlogEventDetail : xlogEvent.getXlogEventDetailList()) {
+                fieldRestrictionCheck(xlogEventDetail);
                 xlogEventDetail.setXlogEventDetailId(xlogDao.getXlogEventDetailSequenceFromDB());
                 xlogEventDetail.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventDetail.setXlogEventTypeId(xlogEvent.getEventTypeId());
@@ -201,6 +210,7 @@ public class XlogService {
     private void insertXlogEventAttribute(XlogEvent xlogEvent) {
         if (xlogEvent != null && xlogEvent.getXlogEventAttributeList() != null) {
             for (XlogEventAttribute xlogEventAttribute  : xlogEvent.getXlogEventAttributeList()) {
+                fieldRestrictionCheck(xlogEventAttribute);
                 xlogEventAttribute.setXlogEventAttributeId(xlogDao.getXlogEventAttributeSequenceFromDB());
                 xlogEventAttribute.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventAttribute.setXlogEventTypeId(xlogEvent.getEventTypeId());
@@ -214,6 +224,7 @@ public class XlogService {
     private void insertXlogEventArchive(XlogEvent xlogEvent) {
         if (xlogEvent != null && xlogEvent.getXlogEventArchiveList() != null) {
             for (XlogEventArchive xlogEventArchive  : xlogEvent.getXlogEventArchiveList()) {
+                fieldRestrictionCheck(xlogEventArchive);
                 xlogEventArchive.setXlogEventArchiveId(xlogDao.getXlogEventArchiveSequenceFromDB());
                 xlogEventArchive.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventArchive.setXlogEventTypeId(xlogEvent.getEventTypeId());
@@ -232,5 +243,62 @@ public class XlogService {
         });
 
         return xlogEventList;
+    }
+
+    private Integer getSizeAnnotationMaxLimit(Class<?> clazz, String fieldName)  {
+        if (clazz != null && !Strings.isNullOrEmpty(fieldName)) {
+            Field field = null;
+            try {
+                field = clazz.getField(fieldName);
+            } catch (NoSuchFieldException e) {
+               return null;
+            }
+
+            Size annotation =  field.getAnnotation(Size.class);
+
+            return annotation != null  ? annotation.max() : null;
+        }
+        return null;
+    }
+
+    public void fieldRestrictionCheck(Object object) {
+        if(object != null) {
+            for (Field field: object.getClass().getDeclaredFields()) {
+                Size sizeAnnotation = field.getDeclaredAnnotation(Size.class);
+                if(sizeAnnotation != null && String.class.equals(field.getType())) {
+                    String value = (String) invokeGetter(field, object);
+                    if (!Strings.isNullOrEmpty(value) && value.length() > sizeAnnotation.max()) {
+                        value = value.substring(0, sizeAnnotation.max());
+                        invokeSetter(field, object, value);
+                    }
+                }
+            }
+        }
+    }
+
+    private Object invokeGetter(Field field, Object object) {
+        try {
+            PropertyDescriptor propertyDescriptor = new PropertyDescriptor(field.getName(), object.getClass());
+            return propertyDescriptor.getReadMethod().invoke(object);
+        } catch (IntrospectionException e) {
+            return null;
+        } catch (IllegalAccessException e) {
+            return null;
+        } catch (InvocationTargetException e) {
+            return null;
+        }
+    }
+
+    private void invokeSetter(Field field, Object object, Object newFieldValue) {
+        try {
+            PropertyDescriptor propertyDescriptor = new PropertyDescriptor(field.getName(), object.getClass());
+            propertyDescriptor.getWriteMethod().invoke(object, newFieldValue);
+        } catch (IntrospectionException e) {
+            // do Nothing
+        } catch (IllegalAccessException e) {
+            // do Nothing
+        } catch (InvocationTargetException e) {
+            // do Nothing
+        }
     }
 }

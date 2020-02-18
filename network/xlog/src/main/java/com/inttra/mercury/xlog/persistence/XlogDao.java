@@ -51,13 +51,9 @@ public class XlogDao {
         return xlogMapper.getXlogRevisionById(xlogRevisionId);
     }
 
-
-
-
     public XlogEvent getXlogEvent(BigDecimal xlogEventId) {
         return xlogMapper.getXlogEventByXlogEventId(xlogEventId);
     }
-
 
     public BigDecimal getXlogSequenceFromDB() {
         return xlogMapper.getXlogSequenceFromDB();

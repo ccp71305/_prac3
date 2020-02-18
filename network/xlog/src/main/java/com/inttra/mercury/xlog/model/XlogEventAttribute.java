@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -29,5 +30,7 @@ public class XlogEventAttribute {
 
     @JsonSerialize(using = BigDecimalSerializer.class)
     private BigDecimal xlogEventId;
+
+    @Size(max = 300)
     private String value;
 }

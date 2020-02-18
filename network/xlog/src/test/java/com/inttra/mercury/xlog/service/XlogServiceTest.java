@@ -69,6 +69,19 @@ public class XlogServiceTest {
         assertNotNull(xlogDetail.getXlogStatus());
     }
 
+    @Test
+    public void fieldRestrictionCheck() {
+        Xlog xlog = Xlog.builder().customerCompanyName("customerCompanyNamecustomerCompanyNamecustomerCompanyNamecustomerCompanyNamecustomerCompanyNamecustomerCompanyName")
+                .carrierCompanyName("carrierCompanyName99carrierCompanyName99carrierCompanyName99")
+                .build();
+        xlogService.fieldRestrictionCheck(xlog);
+        assertNotNull(xlog);
+        assertNotNull(xlog.getCustomerCompanyName());
+        assertEquals(80, xlog.getCustomerCompanyName().length());
+        assertNotNull(xlog.getCarrierCompanyName());
+        assertEquals(60, xlog.getCarrierCompanyName().length());
+    }
+
     private <T> T getXlogMockObject(String jsonFile, Class<T> tClass) throws IOException {
         return ResourceHelper.getResourceAsObject(String.format(XLOG_SAMPLES_PATH_PATTERN, jsonFile), tClass);
     }

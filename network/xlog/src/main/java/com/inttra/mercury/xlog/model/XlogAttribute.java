@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -25,5 +26,6 @@ public class XlogAttribute {
 
     private Integer attributeTypeId;
 
+    @Size(max = 200)
     private String attributeValue;
 }
