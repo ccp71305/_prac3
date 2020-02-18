@@ -20,7 +20,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.service.BookingSummaryService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -69,16 +68,14 @@ public class CustomerBookingResource {
 
     private NetworkParticipantService participantService;
 
-    private BookingSummaryService bookingSummaryService;
 
     @Inject
     CustomerBookingResource(BookingService bookingService,
                            ValidationService validationService,
-                           NetworkParticipantService networkParticipantService, BookingSummaryService bookingSummaryService) {
+                           NetworkParticipantService networkParticipantService) {
         this.bookingService = bookingService;
         this.validationService = validationService;
         this.participantService = networkParticipantService;
-        this.bookingSummaryService = bookingSummaryService;
     }
 
     @Timed
@@ -315,15 +312,7 @@ public class CustomerBookingResource {
 		return validationService.calcCarrierRules(actor, String.valueOf(carrierId), String.valueOf(actor.getCompanyId()), placeOfReceiptLocationCode, placeOfDeliveryLocationCode, channel);
 	}
 
-    @GET
-    @Path("/bo/summary")
-    @ApiOperation(value = "Booking Summary - counts of each state ")
-    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    public BookingSummaryResponse getSummaryByCompanyId(@Context SecurityContext sc,
-                                                        @NotNull @QueryParam("rangeInDays") Integer rangeInDays) {
-        InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return bookingSummaryService.getBookingSummary(actor.getCompanyId(), rangeInDays);
-    }
+
 
 }
 

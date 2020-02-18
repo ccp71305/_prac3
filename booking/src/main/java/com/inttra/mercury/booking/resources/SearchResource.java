@@ -20,13 +20,7 @@ import java.util.stream.Collectors;
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
+import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -198,6 +192,16 @@ public class SearchResource {
 			
 			return new SearchResponse(from, 0, 0, null, "[]");
 		}
+	}
+
+	@GET
+	@Path("/summary")
+	@ApiOperation(value = "Booking Summary - counts of each state ")
+	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+	public BookingSummaryResponse getSummaryByCompanyId(@Context SecurityContext sc,
+														@NotNull @QueryParam("rangeInDays") Integer rangeInDays) {
+		InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+		return searcher.getBookingSummary(actor.getCompanyId(), rangeInDays);
 	}
 
 }

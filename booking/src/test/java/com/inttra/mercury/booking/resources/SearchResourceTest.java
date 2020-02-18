@@ -151,5 +151,6 @@ public class SearchResourceTest {
 		Assert.assertNotNull(searchResponse);
 		
 	}
+
 	
 }

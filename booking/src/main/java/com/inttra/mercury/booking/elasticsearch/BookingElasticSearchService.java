@@ -42,11 +42,14 @@ public class BookingElasticSearchService {
         List<TermsAggregation> termsAggregations = Arrays.stream(aggregationNames)
                 .map(aggregations::getTermsAggregation)
                 .collect(toList());
-        Map<String, List<Bucket>> bookingAggregation = termsAggregations.stream().collect
-                (Collectors.toMap(Aggregation::getName, e -> e.getBuckets().stream()
-        .map(bucket -> new Bucket(bucket.getKey(), bucket.getCount())).collect(toList())));
+
+        Map<String, List<Bucket>> bookingAggregation = termsAggregations.stream().filter(Objects :: nonNull).
+                collect(Collectors.toMap(Aggregation::getName, e -> e.getBuckets().stream().filter(Objects :: nonNull)
+                .map(bucket -> new Bucket(bucket.getKey(), bucket.getCount())).collect(toList())));
+
         Map<String, Long> bookingSummaryMap = bookingAggregation.get(ElasticsearchSupport.AGGREGATION_NAME).stream().
                 collect(Collectors.toMap(Bucket :: getKey, Bucket ::getCount));
+
         BookingSummaryResponse response = new BookingSummaryResponse(
                 bookingSummaryMap.get("Cancelled"),
                 bookingSummaryMap.get("Confirmed"),
@@ -63,11 +66,11 @@ public class BookingElasticSearchService {
         searchSourceBuilder.size(ElasticsearchSupport.MAX_RESULT_SET_SIZE);
         BoolQueryBuilder queryBuilder =  QueryBuilders.boolQuery();
         queryBuilder.must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId));
+
         RangeQueryBuilder rangeQueryBuilder = QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD);
         String formattedDate = fromDateTime.format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT));
         rangeQueryBuilder.gt(fromDateTime);
-        TermsAggregationBuilder aggrigationBuilder = AggregationBuilders.terms("summary").field(ElasticsearchSupport.STATE_FIELD);
-        queryBuilder.must(rangeQueryBuilder);
+        TermsAggregationBuilder aggrigationBuilder = AggregationBuilders.terms(ElasticsearchSupport.AGGREGATION_NAME).field(ElasticsearchSupport.STATE_FIELD);
         searchSourceBuilder.query(queryBuilder);
         searchSourceBuilder.aggregation(aggrigationBuilder);
         return searchSourceBuilder;
