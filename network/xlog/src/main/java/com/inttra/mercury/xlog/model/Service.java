@@ -17,13 +17,12 @@ public enum Service {
     Unknown(100),
     Booking2(20),
     BL_Link_1(21),
-    //ICM(22), // Commented for ICM shutdown (QC 696).
-    OSWebService(24), //Added new Service for OceanSchedules Webservices
-    COPLoadUtility(25),	//Added for COP Load Utility
+    OSWebService(24),
+    COPLoadUtility(25),
     Billing(23),
     EDIFlow(27),
-    EIPP_LINK(26),       //Added for EIPP
-    SO_LINK (12),	   // Added for SO Link 1.6 -- change from 30 to 112
+    EIPP_LINK(26),
+    SO_LINK (12),
     SO(30),
     Registration(31),
     Attachment(55);
