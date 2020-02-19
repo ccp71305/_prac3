@@ -131,7 +131,8 @@ public class CannonicalBuilder {
             tp.setPartyRole(party.getRole().value().value());
             if (party.getPartyName() != null && party.getPartyName().size() > 0)
                 tp.setPartyName(party.getPartyName().get(0));
-            tp.setPartyINTTRACompanyId(party.getPartyIdentifier().getValue());
+            if(party.getPartyIdentifier() != null)
+                tp.setPartyINTTRACompanyId(party.getPartyIdentifier().getValue());
             setUnstructuredAddress(party, tp);
             setStructuredAddress(party, tp);
             partyList.add(tp);
