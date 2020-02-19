@@ -20,7 +20,7 @@ public class ResourceHelper {
         }
     }
 
-    public static  <T> T getResourceAsObject(String resource, Class<T> type) throws IOException {
+    public static <T> T getResourceAsObject(String resource, Class<T> type) throws IOException {
         try (InputStream inputStream = ResourceHelper.class.getClassLoader().getResourceAsStream(resource)) {
             return om.readValue(inputStream, type);
         }

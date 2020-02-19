@@ -1,7 +1,6 @@
 package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,18 +9,20 @@ import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 public class XlogAttribute {
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal attributeId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal xlogId;
 
     private Integer attributeTypeId;

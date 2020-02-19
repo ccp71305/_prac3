@@ -244,27 +244,11 @@ public class XlogService {
         return xlogEventList;
     }
 
-    private Integer getSizeAnnotationMaxLimit(Class<?> clazz, String fieldName)  {
-        if (clazz != null && !Strings.isNullOrEmpty(fieldName)) {
-            Field field = null;
-            try {
-                field = clazz.getField(fieldName);
-            } catch (NoSuchFieldException e) {
-               return null;
-            }
-
-            Size annotation =  field.getAnnotation(Size.class);
-
-            return annotation != null  ? annotation.max() : null;
-        }
-        return null;
-    }
-
     public void fieldRestrictionCheck(Object object) {
         if (object != null) {
             for (Field field: object.getClass().getDeclaredFields()) {
                 Size sizeAnnotation = field.getDeclaredAnnotation(Size.class);
-                if(sizeAnnotation != null && String.class.equals(field.getType())) {
+                if (sizeAnnotation != null && String.class.equals(field.getType())) {
                     String value = (String) invokeGetter(field, object);
                     if (!Strings.isNullOrEmpty(value) && value.length() > sizeAnnotation.max()) {
                         value = value.substring(0, sizeAnnotation.max());
@@ -280,10 +264,13 @@ public class XlogService {
             PropertyDescriptor propertyDescriptor = new PropertyDescriptor(field.getName(), object.getClass());
             return propertyDescriptor.getReadMethod().invoke(object);
         } catch (IntrospectionException e) {
+            log.debug("Error while field restriction check - Getter: " , e);
             return null;
         } catch (IllegalAccessException e) {
+            log.debug("Error while field restriction check - Getter: " , e);
             return null;
         } catch (InvocationTargetException e) {
+            log.debug("Error while field restriction check - Getter: " , e);
             return null;
         }
     }
@@ -293,10 +280,13 @@ public class XlogService {
             PropertyDescriptor propertyDescriptor = new PropertyDescriptor(field.getName(), object.getClass());
             propertyDescriptor.getWriteMethod().invoke(object, newFieldValue);
         } catch (IntrospectionException e) {
+            log.debug("Error while field restriction check - Setter: " , e);
             // do Nothing
         } catch (IllegalAccessException e) {
+            log.debug("Error while field restriction check - Setter: " , e);
             // do Nothing
         } catch (InvocationTargetException e) {
+            log.debug("Error while field restriction check - Setter: " , e);
             // do Nothing
         }
     }

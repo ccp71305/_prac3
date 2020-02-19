@@ -1,7 +1,6 @@
 package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,22 +10,24 @@ import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
 @Builder
 public class Xlog {
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal id;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date logDate;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal overallId;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal parentId;
     private Integer statusId;
     private Integer typeId;
@@ -49,13 +50,13 @@ public class Xlog {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date interfaceDate;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal revisionId;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal transactionId;
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal archiveId;
 
     @Size(max = 255)

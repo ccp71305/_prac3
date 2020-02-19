@@ -1,7 +1,6 @@
 package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,13 +9,15 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 public class XlogTransaction {
 
-    @JsonSerialize(using = BigDecimalSerializer.class)
+    @JsonFormat(shape = STRING)
     private BigDecimal xlogTransactionId;
     private Integer serviceId;
     private String transactionId;

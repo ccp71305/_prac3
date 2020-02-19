@@ -35,14 +35,16 @@ public enum Service {
     }
 
     public static Service resolve(int code) {
-        return Arrays.stream(Service.values()).filter(service -> service.code == code)
-                .findFirst().orElseThrow(() ->new RuntimeException("Invalid service code: " + code));
+        return Arrays.stream(Service.values())
+                .filter(service -> service.code == code)
+                .findFirst()
+                .orElseThrow(() ->new RuntimeException("Invalid service code: " + code));
     }
 
     public static Service resolve(String strValue) {
-        Service service = valueOf(Service.class,strValue);
+        Service service = valueOf(Service.class, strValue);
         if (service == null) {
-            throw  new RuntimeException("Invalid service string: " + strValue);
+            throw new RuntimeException("Invalid service string: " + strValue);
         }
         return service;
     }

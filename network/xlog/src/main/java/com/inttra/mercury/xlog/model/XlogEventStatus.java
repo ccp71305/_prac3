@@ -1,16 +1,23 @@
 package com.inttra.mercury.xlog.model;
 
 public enum  XlogEventStatus {
-    Success,
-    SuccessWithWarning,
-    Failure,
-    Fatal;
+    Success(0),
+    SuccessWithWarning(1),
+    Failure(2),
+    Fatal(3);
+
+    private int code;
+
+    private XlogEventStatus(int code) {
+        this.code = code;
+    }
 
     public int getCode() {
-        return ordinal();
+        return code;
     }
+
     public static XlogEventStatus resolve(int code) {
-        if (XlogEventStatus.values().length < code) {
+        if (XlogEventStatus.values().length - 1 < code) {
             throw new RuntimeException("Invalid xlog event status code: " + code);
         }
         return XlogEventStatus.values()[code];
