@@ -16,8 +16,27 @@
 
     <properties>
         <build.number>1.0</build.number>
+        <localrepo.location>${project.basedir}/local-repo</localrepo.location>
+        <oracle.version>19.3.0.0</oracle.version>
     </properties>
-    <dependencies>
+    <repositories>
+        <repository>
+            <id>network-local-repo</id>
+            <name>network-local-repo</name>
+            <url>file:${localrepo.location}</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
+        </repository>
+    </repositories>
+    <dependencies>  
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
@@ -175,8 +194,8 @@
         </dependency>
         <dependency>
             <groupId>com.oracle</groupId>
-            <artifactId>ojdbc6</artifactId>
-            <version>11.2.0</version>
+            <artifactId>ojdbc10</artifactId>
+            <version>${oracle.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
