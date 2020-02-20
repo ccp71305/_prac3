@@ -5,9 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Scopes;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.setup.Environment;
-import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.plugin.Interceptor;
@@ -20,7 +18,6 @@ import java.util.Collection;
 
 @Slf4j
 @Builder
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MyCustomBatisModule extends PrivateModule {
 
     @NonNull
@@ -69,6 +66,7 @@ public class MyCustomBatisModule extends PrivateModule {
             if (interceptors != null && !interceptors.isEmpty()) {
                 addInterceptorsClasses(interceptors);
             }
+            // http://mybatis.org/guice/transactional.html
             if (transactionalServiceClasses != null && !transactionalServiceClasses.isEmpty()) {
                 transactionalServiceClasses.forEach(transactionalServiceClass -> bind(transactionalServiceClass));
             }
