@@ -62,6 +62,18 @@ public class InttraScheduleCollectorTest {
         assertEquals(externalSchedules.get(0), actualSchedules.get(0));
     }
 
+    @Test
+    public void getDistinctSchedulesPart2() {
+        InttraSchedule schedule = createInttraSchedule();
+        schedule.setImoNumber("IMO");
+        List<InttraSchedule> externalSchedules = Arrays.asList(schedule, createInttraSchedule(), createInttraSchedule(), createInttraSchedule());
+        new Expectations() {{
+            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
+        }};
+        List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
+        assertEquals(2, actualSchedules.size());
+    }
+
     private OceanSchedulesConfig createConfig() {
         OceanSchedulesConfig config = new OceanSchedulesConfig();
         ExternalServiceDefinition externalServiceDefinition = new ExternalServiceDefinition();
