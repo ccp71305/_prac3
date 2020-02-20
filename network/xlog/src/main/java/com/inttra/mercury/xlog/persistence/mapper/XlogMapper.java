@@ -44,13 +44,13 @@ public interface XlogMapper {
             "       FROM xlog where xlog_id = #{id}")
     Xlog getXlog(BigDecimal id);
 
-    @Insert("INSERT INTO xlog" +
-            " (xlog_id, xlog_date,  overall_xlog_id, parent_xlog_id, xlog_status_id, xlog_type_id, actor_direction_id, actor_id, interface_id, transaction_direction_id," +
-            "  service_id, customer_company_id, carrier_company_id, tp_id, envelope_id, format_id, interface_date, xlog_revision_id, customer_company_name, carrier_company_name," +
-            "  xlog_transaction_id, archive_id, archive_name,archive_size,channel_id, tnx_owner_company_id , tnx_owner_company_name) " +
+    @Insert("INSERT INTO XLOG " +
+            "(XLOG_ID, XLOG_DATE, OVERALL_XLOG_ID, PARENT_XLOG_ID, XLOG_STATUS_ID, XLOG_TYPE_ID, ACTOR_DIRECTION_ID, ACTOR_ID, INTERFACE_ID, TRANSACTION_DIRECTION_ID, " +
+            " SERVICE_ID, TP_ID, CUSTOMER_COMPANY_ID, CUSTOMER_COMPANY_NAME, CARRIER_COMPANY_ID, CARRIER_COMPANY_NAME, ENVELOPE_ID, FORMAT_ID, INTERFACE_DATE, " +
+            " XLOG_REVISION_ID, XLOG_TRANSACTION_ID, ARCHIVE_ID, ARCHIVE_SIZE, ARCHIVE_NAME, CHANNEL_ID, TNX_OWNER_COMPANY_ID, TNX_OWNER_COMPANY_NAME) " +
             " VALUES (#{id}, #{logDate}, #{overallId}, #{parentId}, #{statusId}, #{typeId}, #{actorDirectionId}, #{actorId}, #{interfaceId}, #{transactionDirectionId}, " +
-            " #{serviceId}, #{customerCompanyId}, #{customerCompanyName}, #{carrierCompanyName}, #{carrierCompanyId}, #{tpId}, #{envelopeId}, #{formatId}, #{interfaceDate}, " +
-            " #{revisionId}, #{transactionId}, #{archiveId}, #{archiveName}, #{archiveSize}, #{channelId}, #{transactionOwnerCompanyId}, #{transactionOwnerCompanyName} )")
+            " #{serviceId}, #{tpId, jdbcType=INTEGER}, #{customerCompanyId}, #{customerCompanyName}, #{carrierCompanyId}, #{carrierCompanyName}, #{envelopeId}, #{formatId}, #{interfaceDate}, " +
+            " #{revisionId}, #{transactionId}, #{archiveId}, #{archiveSize},  #{archiveName}, #{channelId}, #{transactionOwnerCompanyId}, #{transactionOwnerCompanyName})")
     void insertXlog(Xlog xlog);
 
 
