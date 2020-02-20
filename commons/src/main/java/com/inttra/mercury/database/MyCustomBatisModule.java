@@ -5,7 +5,10 @@ import com.google.inject.Provider;
 import com.google.inject.Scopes;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.setup.Environment;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.plugin.Interceptor;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
@@ -16,15 +19,24 @@ import javax.sql.DataSource;
 import java.util.Collection;
 
 @Slf4j
-@AllArgsConstructor
+@Builder
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MyCustomBatisModule extends PrivateModule {
 
+    @NonNull
     private String name;
+
+    @NonNull
     private JdbcHelper jdbcHelper;
+
+    @NonNull
     private DataSourceFactory dataSourceFactory;
+
+    @NonNull
     private Environment environment;
     private Collection<Class<?>> mybatisMapperClasses;
     private Collection<Class<? extends Interceptor>> interceptors;
+    private Collection<Class<?>> transactionalServiceClasses; // Include only those service classes which have transactional support. (@Transactional)
 
     private static final String ENVIRONMENT_ID_KEY = "EnvironementId";
     private static final String DEFAULT_ENVIRONMENTID = "development";
@@ -38,6 +50,9 @@ public class MyCustomBatisModule extends PrivateModule {
         install(new CustomBatisModule());
         if (mybatisMapperClasses != null && !mybatisMapperClasses.isEmpty()) {
             mybatisMapperClasses.forEach(aClass -> expose(aClass));
+        }
+        if (transactionalServiceClasses != null && !transactionalServiceClasses.isEmpty()) {
+            transactionalServiceClasses.forEach(transactionalServiceClass -> expose(transactionalServiceClass));
         }
     }
 
@@ -53,6 +68,9 @@ public class MyCustomBatisModule extends PrivateModule {
             addMapperClasses(mybatisMapperClasses);
             if (interceptors != null && !interceptors.isEmpty()) {
                 addInterceptorsClasses(interceptors);
+            }
+            if (transactionalServiceClasses != null && !transactionalServiceClasses.isEmpty()) {
+                transactionalServiceClasses.forEach(transactionalServiceClass -> bind(transactionalServiceClass));
             }
         }
 
