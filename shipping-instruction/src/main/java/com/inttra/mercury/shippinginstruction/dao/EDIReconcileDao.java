@@ -44,7 +44,7 @@ public class EDIReconcileDao {
                 String carrier_acknowledgement_status = rs.getString("carrier_acknowledgement_status");
                 String carrier_acknowledgement_date = rs.getString("carrier_acknowledgement_date");
                 String internal_reference = rs.getString("internal_reference");
-                EDIReconcile ediReconcile = new EDIReconcile(carrier_acknowledgement_status, carrier_acknowledgement_date, internal_reference);
+                EDIReconcile ediReconcile = new EDIReconcile(internal_reference, carrier_acknowledgement_status, carrier_acknowledgement_date);
                 siRecords.add(ediReconcile);
             }
         } catch (Exception ex) {
