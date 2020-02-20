@@ -78,7 +78,7 @@ public class InttraScheduleCollector {
                             MDC.setContextMap(contextMap);
                             MDC.put(MDC_TAG_ID, mdcTagIdValue);
 
-                            // it was noticed that arriers may send responses
+                            // it was noticed that carriers may send responses
                             //      1. That have scac codes for a carrier which was not requested
                             //      2. The same schedule more than once
                             // Remove schedules with conflicting scac codes.
