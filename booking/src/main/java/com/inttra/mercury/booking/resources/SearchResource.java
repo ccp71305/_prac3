@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
