@@ -176,5 +176,6 @@
         <module>network/optionalvalidations</module>
         <module>network/ums</module>
         <module>shipping-instruction</module>
+        <module>lambda/elasticsearch-purge</module>
     </modules>
 </project>
