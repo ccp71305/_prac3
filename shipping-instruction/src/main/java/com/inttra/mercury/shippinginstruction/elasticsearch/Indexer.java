@@ -25,8 +25,8 @@ public class Indexer {
     }
 
     @Timed
-    public IndexedSI index(SIContract si) {
-        IndexedSI indexedSI = new IndexedSI(si);
+    public IndexedSI index(SIContract si, String siId) {
+        IndexedSI indexedSI = new IndexedSI(si, siId);
         String json = JsonSupport.toJson(indexedSI);
         try {
             jestClient.execute(new Index.Builder(json)

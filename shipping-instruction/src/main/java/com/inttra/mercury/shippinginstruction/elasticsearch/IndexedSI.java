@@ -52,7 +52,7 @@ public class IndexedSI implements Record {
 
     private String siName;
 
-    private String carriershippinginstructionNumber;
+    private List<String> carrierBookingNumbers;
 
     private List<String> shipperReferenceNumbers;
 
@@ -88,6 +88,8 @@ public class IndexedSI implements Record {
                 setShipmentId(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.ShipperReferenceNumber) {
                 setShipperReferenceNumbers(Arrays.asList(SIReference.getReferenceValue()));
+            } else if (SIReference.getReferenceType() == SIReferenceType.BookingNumber) {
+                setCarrierBookingNumbers(Arrays.asList(SIReference.getReferenceValue()));
             }
         }
     }
@@ -130,8 +132,8 @@ public class IndexedSI implements Record {
         }
     }
 
-    public IndexedSI(SIContract contract) {
-        setSiId(contract.getVersionId());
+    public IndexedSI(SIContract contract, String siId) {
+        setSiId(siId);
         setState(contract.getSiState().name());
         setInttraReferenceNumber(contract.getInttraReference());
         setReference(contract.getReferences());
