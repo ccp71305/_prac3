@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-public class 	UpdateByQuery {
+public class UpdateByQuery {
 
 	private Script script;
 	
