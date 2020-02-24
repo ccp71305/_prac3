@@ -292,9 +292,9 @@ public class Searcher {
 		SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 		searchSourceBuilder.size(ElasticsearchSupport.MIN_RESULT_SET_SIZE);
 
-		BoolQueryBuilder queryBuilder =  QueryBuilders.boolQuery();
-		queryBuilder.must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId));
-		searchSourceBuilder.query(queryBuilder);
+		BoolQueryBuilder booleanQueryBuilder =  QueryBuilders.boolQuery();
+		booleanQueryBuilder.must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId));
+		searchSourceBuilder.query(booleanQueryBuilder);
 
 		RangeQueryBuilder rangeQueryBuilder = QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD);
 		rangeQueryBuilder.gt(fromDateTime);
