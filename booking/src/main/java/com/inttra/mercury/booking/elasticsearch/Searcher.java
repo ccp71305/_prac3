@@ -1,16 +1,18 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.resources.BookingSummaryResponse;
+import com.inttra.mercury.booking.resources.FilterMode;
+import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.model.Bucket;
+import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.client.JestClient;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
@@ -21,17 +23,18 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.resources.FilterMode;
-import com.inttra.mercury.booking.resources.SearchFilters;
-import com.inttra.mercury.util.CollectionSupport;
-import com.inttra.mercury.util.JsonSupport;
-
-import io.searchbox.client.JestClient;
-import io.searchbox.core.Search;
-import io.searchbox.core.SearchResult;
+import javax.inject.Inject;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -287,7 +290,7 @@ public class Searcher {
 
 	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
 		SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-		searchSourceBuilder.size(ElasticsearchSupport.MAX_RESULT_SET_SIZE);
+		searchSourceBuilder.size(ElasticsearchSupport.MIN_RESULT_SET_SIZE);
 
 		BoolQueryBuilder queryBuilder =  QueryBuilders.boolQuery();
 		queryBuilder.must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId));

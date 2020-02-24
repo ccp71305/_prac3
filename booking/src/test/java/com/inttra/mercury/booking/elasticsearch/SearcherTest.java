@@ -1,23 +1,5 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
@@ -25,7 +7,6 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -38,17 +19,35 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.resources.BookingSummaryResponse;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
@@ -1128,7 +1127,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		}
 		
 	}
-	
+
 	@Test(groups={"integration"})
 	public void testSimpleSearchWithDefaultBehavior() throws Exception {
 
@@ -1202,6 +1201,44 @@ public class SearcherTest extends AbstractIntegrationTest {
 		private String shipperId;
 		private String shipperName;
 		private User createdBy;
+	}
+
+	@Test
+	public void testBookingSummaryValidStatus() throws Exception {
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_RAC");
+
+		BookingSummaryResponse response = searcher.getBookingSummary(actor.getCompanyId(), 100);
+		Assert.assertNotNull(response);
+		Assert.assertNotNull(response.getCancelledStatusCount());
+		Assert.assertNotNull(response.getConfirmedStatusCount());
+		Assert.assertNotNull(response.getDeclinedStatusCount());
+		Assert.assertNotNull(response.getPendingStatusCount());
+		Assert.assertNotNull(response.getReplacedStatusCount());
+		Assert.assertNotNull(response.getRequestedStatusCount());
+		Assert.assertNotNull(response.getAmendedStatusCount());
+
+	}
+
+	@Test
+	public void testBookingSummaryNullStatus() throws Exception {
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_RAC");
+
+		BookingSummaryResponse response = searcher.getBookingSummary(actor.getCompanyId(), 100);
+		Assert.assertNotNull(response);
+		Assert.assertNotNull(response.getCancelledStatusCount());
+		Assert.assertNotNull(response.getConfirmedStatusCount());
+		Assert.assertNotNull(response.getDeclinedStatusCount());
+		Assert.assertNotNull(response.getPendingStatusCount());
+		Assert.assertNotNull(response.getReplacedStatusCount());
+		Assert.assertNotNull(response.getRequestedStatusCount());
+		Assert.assertNotNull(response.getAmendedStatusCount());
+
 	}
 
 }
