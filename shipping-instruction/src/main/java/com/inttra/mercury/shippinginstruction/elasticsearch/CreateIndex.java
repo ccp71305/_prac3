@@ -49,9 +49,10 @@ public class CreateIndex extends ConfiguredCommand<SIApplicationConfig> {
 				throw new Exception(String.format("Unable to create index: %s", createResult.getErrorMessage()));
 			}
 
+			int count = 0;
 			do {
 				// give Elasticsearch a few seconds to process the create request before defining the mapping
-				int count = 0;
+
 				JestResult waitUntilCreated = client.execute(new IndicesExists.Builder(ElasticsearchSupport.INDEX_NAME).build());
 				if (waitUntilCreated.isSucceeded()) {
 					break;
