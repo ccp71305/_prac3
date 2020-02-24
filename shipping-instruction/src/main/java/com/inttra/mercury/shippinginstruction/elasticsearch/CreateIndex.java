@@ -93,7 +93,4 @@ public class CreateIndex extends ConfiguredCommand<SIApplicationConfig> {
 			return scanner.hasNext() ? scanner.next() : "";
 		}
 	}
-	
-
-
 }
