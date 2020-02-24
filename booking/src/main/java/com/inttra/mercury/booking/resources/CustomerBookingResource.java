@@ -68,7 +68,6 @@ public class CustomerBookingResource {
 
     private NetworkParticipantService participantService;
 
-
     @Inject
     CustomerBookingResource(BookingService bookingService,
                            ValidationService validationService,
@@ -312,8 +311,4 @@ public class CustomerBookingResource {
 		return validationService.calcCarrierRules(actor, String.valueOf(carrierId), String.valueOf(actor.getCompanyId()), placeOfReceiptLocationCode, placeOfDeliveryLocationCode, channel);
 	}
 
-
-
 }
-
-
