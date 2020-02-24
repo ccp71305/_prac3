@@ -20,7 +20,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.resources.BookingSummaryResponse;
+import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
