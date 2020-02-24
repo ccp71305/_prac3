@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.resources;
+package com.inttra.mercury.booking.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
