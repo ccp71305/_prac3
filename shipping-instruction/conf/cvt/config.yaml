@@ -87,5 +87,7 @@ dynamoDbConfig:
 
 siElasticSearch:
   endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com/
+  numberOfShards: 3
+  numberOfReplicas: 1
   region: us-east-1
   service: es
