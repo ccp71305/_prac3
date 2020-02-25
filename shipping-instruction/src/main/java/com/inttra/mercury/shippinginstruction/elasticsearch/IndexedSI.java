@@ -11,9 +11,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -78,18 +77,47 @@ public class IndexedSI implements Record {
 
     private String lastModifiedBy;
 
+    public void addCarrierBookingNumbers(String carrierBookingNumber) {
+        if (this.carrierBookingNumbers == null) {
+            this.carrierBookingNumbers = new ArrayList<>();
+        }
+        this.carrierBookingNumbers.add(carrierBookingNumber);
+    }
+
+    public void addBlReferenceNumbers(String blReferenceNumber) {
+        if (this.blReferenceNumbers == null) {
+            this.blReferenceNumbers = new ArrayList<>();
+        }
+        this.blReferenceNumbers.add(blReferenceNumber);
+    }
+
+    public void addForwarderReferenceNumbers(String forwarderReferenceNumber) {
+        if (this.forwarderReferenceNumbers == null) {
+            this.forwarderReferenceNumbers = new ArrayList<>();
+        }
+        this.forwarderReferenceNumbers.add(forwarderReferenceNumber);
+    }
+
+    public void addShipperReferenceNumbers(String shipperReferenceNumber) {
+        if (this.shipperReferenceNumbers == null) {
+            this.shipperReferenceNumbers = new ArrayList<>();
+        }
+        this.shipperReferenceNumbers.add(shipperReferenceNumber);
+    }
+
+
     private void setReference(List<SIReference> references) {
         for (SIReference SIReference : references) {
             if (SIReference.getReferenceType() == SIReferenceType.BillOfLadingNumber) {
-                setBlReferenceNumbers(Arrays.asList(SIReference.getReferenceValue()));
+                addBlReferenceNumbers(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.FreightForwarderRefNumber) {
-                setForwarderReferenceNumbers(Arrays.asList(SIReference.getReferenceValue()));
+                addForwarderReferenceNumbers(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.ShipmentID) {
                 setShipmentId(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.ShipperReferenceNumber) {
-                setShipperReferenceNumbers(Arrays.asList(SIReference.getReferenceValue()));
+                addShipperReferenceNumbers(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.BookingNumber) {
-                setCarrierBookingNumbers(Arrays.asList(SIReference.getReferenceValue()));
+                addCarrierBookingNumbers(SIReference.getReferenceValue());
             }
         }
     }
@@ -122,6 +150,11 @@ public class IndexedSI implements Record {
             setShipperName(party.getPartyName());
     }
 
+    private void setContractParty(TransactionParty party) {
+        if (ElasticsearchSupport.CONTRACT_PARTY_TYPE.equals(party.getPartyRole()))
+            setContractPartyName(party.getPartyName());
+    }
+
     private void setParties(List<TransactionParty> parties) {
         for (TransactionParty party : parties) {
             setCarrier(party);
@@ -129,6 +162,7 @@ public class IndexedSI implements Record {
             setForwarder(party);
             setRequestor(party);
             setShipper(party);
+            setContractParty(party);
         }
     }
 
@@ -141,8 +175,7 @@ public class IndexedSI implements Record {
         setMainCarriageConveyanceNumber(contract.getTransportCarriage().getConveyanceNumber());
         setMainCarriageVesselName(contract.getTransportCarriage().getVesselName());
         setLastModifiedBy("System");
-        String now = OffsetDateTime.now().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT));
-        setLastModifiedDateUtc(now);
+        setLastModifiedDateUtc(contract.getCreationDate().getLocalDateTime().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT)));
         log.info("Indexed Data -> " + Json.toJsonString(this));
     }
 
