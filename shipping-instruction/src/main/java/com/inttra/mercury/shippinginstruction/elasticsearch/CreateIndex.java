@@ -73,7 +73,7 @@ public class CreateIndex extends ConfiguredCommand<SIApplicationConfig> {
 			logger.info(String.format("Created index %s", ElasticsearchSupport.INDEX_NAME));
 		}
 
-    	String mappingJson = getResourceAsString("elasticsearch/mapping.json");
+    	String mappingJson = getResourceAsString("elasticsearch/mappings.json");
     	
 		JestResult mappingResult = client.execute(new PutMapping.Builder(ElasticsearchSupport.INDEX_NAME,
     			ElasticsearchSupport.MAPPING_NAME,

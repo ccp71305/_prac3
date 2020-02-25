@@ -12,7 +12,8 @@
       "copy_to":"simple"
     },
     "lastModifiedDateUtc" : {
-      "type":"date"
+      "type":"date",
+      "format": "yyyy-MM-dd HH:mm:ss||yyyy-MM-dd||epoch_millis"
     },
     "requestorName":{
       "type":"text",
@@ -69,12 +70,6 @@
       "search_analyzer":"text_search_analyzer"
     },
     "carrierBookingNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
-    },
-    "shipperReferenceNumbers":{
       "type":"text",
       "copy_to":"simple",
       "analyzer":"text_field_analyzer",

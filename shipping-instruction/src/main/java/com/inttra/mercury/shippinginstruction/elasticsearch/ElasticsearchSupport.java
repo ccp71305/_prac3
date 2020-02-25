@@ -16,4 +16,5 @@ public class ElasticsearchSupport {
     public static String CONSIGNEE_PARTY_TYPE = "Consignee";
     public static String FORWARD_PARTY_TYPE = "Forwarder";
     public static String SHIPPER_PARTY_TYPE = "Shipper";
+    public static String CONTRACT_PARTY_TYPE = "ContractParty";
 }
