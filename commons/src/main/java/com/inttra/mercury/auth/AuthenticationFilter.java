@@ -26,11 +26,7 @@ import java.util.List;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    public static final String CLIENT_CREDENTIALS = "client_credentials";
-    public static final String SESSION_KEY = "session_key";
-    public static final String RESOURCE_OWNER = "password";
-    public static final String AUTHORIZATION_CODE = "authorization_code";
-
+    public static final String TOKEN_TYPE_BEARER = "Bearer";
     private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
     private static final List<String> exemptedUrlList = getExemptedPathList();
 
@@ -57,6 +53,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
+        authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
 
         if(Strings.isNullOrEmpty(authToken)) {
             // check if cookies has authtoken
