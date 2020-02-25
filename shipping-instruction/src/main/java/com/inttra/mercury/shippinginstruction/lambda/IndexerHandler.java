@@ -83,7 +83,7 @@ public class IndexerHandler {
                     case MODIFY:
                         new Retry<SIContract, IndexedSI>(maxRetries, new Function<SIContract, IndexedSI>() {
                             public IndexedSI apply(SIContract si) {
-                                return indexer.index(siContract);
+                                return indexer.index(siContract, siVersion.getId());
                             }
                         }).apply(siContract);
                         break;
