@@ -1,0 +1,51 @@
+{
+  "took": 73,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": 2758,
+    "max_score": 0.0,
+    "hits": []
+  },
+  "aggregations": {
+    "summary": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 0,
+      "buckets": [
+        {
+          "key": "Requested",
+          "doc_count": 1294
+        },
+        {
+          "key": "Cancelled",
+          "doc_count": 390
+        },
+        {
+          "key": "Confirmed",
+          "doc_count": 234
+        },
+        {
+          "key": "Amended",
+          "doc_count": 228
+        },
+        {
+          "key": "Declined",
+          "doc_count": 207
+        },
+        {
+          "key": "Replaced",
+          "doc_count": 206
+        },
+        {
+          "key": "Pending",
+          "doc_count": 199
+        }
+      ]
+    }
+  }
+}

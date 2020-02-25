@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -20,12 +21,13 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.client.JestClient;
+import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
@@ -1209,8 +1211,12 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Searcher searcher = getInstance(Searcher.class);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_RAC");
+		JestClient jestClient = getInstance(JestClient.class);
+		Search search = getInstance(Search.class);
 
+		Mockito.when(jestClient.execute(search)).thenReturn(TestSupport.getBookingSummarySearchResult());
 		BookingSummaryResponse response = searcher.getBookingSummary(actor.getCompanyId(), 100);
+
 		Assert.assertNotNull(response);
 		Assert.assertNotNull(response.getCancelledStatusCount());
 		Assert.assertNotNull(response.getConfirmedStatusCount());
@@ -1219,26 +1225,13 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(response.getReplacedStatusCount());
 		Assert.assertNotNull(response.getRequestedStatusCount());
 		Assert.assertNotNull(response.getAmendedStatusCount());
-
-	}
-
-	@Test
-	public void testBookingSummaryNullStatus() throws Exception {
-
-		Searcher searcher = getInstance(Searcher.class);
-
-		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_RAC");
-
-		BookingSummaryResponse response = searcher.getBookingSummary(actor.getCompanyId(), 100);
-		Assert.assertNotNull(response);
-		Assert.assertNotNull(response.getCancelledStatusCount());
-		Assert.assertNotNull(response.getConfirmedStatusCount());
-		Assert.assertNotNull(response.getDeclinedStatusCount());
-		Assert.assertNotNull(response.getPendingStatusCount());
-		Assert.assertNotNull(response.getReplacedStatusCount());
-		Assert.assertNotNull(response.getRequestedStatusCount());
-		Assert.assertNotNull(response.getAmendedStatusCount());
-
+		Assert.assertEquals(response.getCancelledStatusCount(), Long.valueOf(390));
+		Assert.assertEquals(response.getConfirmedStatusCount(), Long.valueOf(234));
+		Assert.assertEquals(response.getDeclinedStatusCount(), Long.valueOf(207));
+		Assert.assertEquals(response.getPendingStatusCount(), Long.valueOf(199));
+		Assert.assertEquals(response.getReplacedStatusCount(), Long.valueOf(206));
+		Assert.assertEquals(response.getRequestedStatusCount(), Long.valueOf(1924));
+		Assert.assertEquals(response.getAmendedStatusCount(), Long.valueOf(228));
 	}
 
 }

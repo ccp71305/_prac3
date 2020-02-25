@@ -41,6 +41,7 @@ import com.inttra.mercury.structuralvalidator.common.structuralvalidation.Struct
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.core.SearchResult;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -555,4 +556,7 @@ public final class TestSupport {
         return seed + (long) (Math.random() * (Long.MAX_VALUE - seed));
     }
 
+    public static final SearchResult getBookingSummarySearchResult() {
+        return getJsonResource("elasticsearch/bookingsummaryresponse.json", SearchResult.class);
+    }
 }
