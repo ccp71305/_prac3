@@ -1,5 +1,8 @@
 package com.inttra.mercury.auth.providers.oauth;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -29,6 +32,11 @@ public class OAuthProvider {
     private final String oauthTokenValidationUri;
     private final String getUserInfoUri;
     private final String inttraPrincipalURL;
+
+    private static final String PRINCIPAL_TYPE_USER = "user";
+    private static final String PRINCIPAL_TYPE_CLIENT = "client";
+
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     @Inject
     public OAuthProvider(Client jerseyClient, ApplicationConfiguration applicationConfiguration) {
@@ -115,6 +123,50 @@ public class OAuthProvider {
             log.error("Load User Exception: " + response.getStatus());
             throw new WebApplicationException(response.getStatus());
         }
+    }
+
+
+    public InttraPrincipal getInttraPrincipal(String accessToken, String rootPath, String sudoCompanyId, String sudoModule) {
+        WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
+        Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
+
+        if (!Strings.isNullOrEmpty(sudoCompanyId) && !Strings.isNullOrEmpty(sudoModule)) {
+            invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+                    .header("Authorization", accessToken)
+                    .header("sudoCompanyId", sudoCompanyId)
+                    .header("sudoModule", sudoModule)
+                    .header("rootPath", rootPath);
+        }
+
+        Response response = invocationBuilder.get();
+
+        if (response.getStatus() == HTTP_SUCCESS_RETURN_CODE) {
+            return getInttraPrincipalFromJson(response.readEntity(JsonNode.class));
+        } else {
+            response.close();
+            log.error("Load User Exception: " + response.getStatus());
+            throw new WebApplicationException(response.getStatus());
+        }
+    }
+
+    private InttraPrincipal getInttraPrincipalFromJson(JsonNode jsonNode) {
+
+        try {
+            String principalType =  jsonNode.get("principalType").asText();
+            switch (principalType.toLowerCase()) {
+                case PRINCIPAL_TYPE_USER:
+                    return objectMapper.treeToValue(jsonNode, User.class);
+
+                case PRINCIPAL_TYPE_CLIENT:
+                    return objectMapper.treeToValue(jsonNode, com.inttra.mercury.auth.model.Client.class);
+
+                default:
+                    throw new WebApplicationException("Invalid principal type");
+            }
+        } catch (JsonProcessingException jpe) {
+            throw new WebApplicationException("Invalid principal type", jpe);
+        }
+
     }
 
 }

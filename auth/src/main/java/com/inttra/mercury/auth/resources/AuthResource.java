@@ -184,62 +184,13 @@ public class AuthResource {
     @Path("/principal")
     public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token,
                                         @HeaderParam("sudoCompanyId") String sudoCompanyId,
-                                        @HeaderParam("sudoModule") String sudoModule) {
+                                        @HeaderParam("sudoModule") String sudoModule,
+                                        @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
-
-        switch (token.getGrantType()) {
-            case SESSION_KEY: {
-                return getUserFromToken(token);
-            }
-            case CLIENT_CREDENTIALS: {
-                return clientService.getInttraPrincipalForClient(getClientFromToken(token), sudoCompanyId, sudoModule);
-            }
-            case PASSWORD: {
-                if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    return getLoggedInPrincipal(sudoCompanyId, token);
-                }
-                switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
-                    case AdminSudo: {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
-                        Set<String> roles = rolesDao.getRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                        return buildSwitchedPrincipal(token, entitlementList, roles);
-                    }
-                    case AdminReadOnly: {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
-                        Set<String> readOnlyRoles = rolesDao.getReadOnlyRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                        return buildSwitchedPrincipal(token, entitlementList, readOnlyRoles);
-                    }
-                    case AdminUserSwitch: {
-                        //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
-                        return userService.getUserByLogin(token.getSwitchLoginName());
-                    }
-                    case UserCompanySwitch: {
-                        User user;
-                        if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
-                            user = userService.getUserByLogin(token.getSwitchLoginName());
-                        } else {
-                            user = userService.getUserById(token.getUserId());
-                        }
-                        UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
-                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
-                        user.setCompanyId(token.getSwitchCompanyId());
-                        user.setCompanyName(userCompany.getCompanyName());
-                        user.setAddress(userCompany.getAddress());
-                        user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
-                        return user;
-                    }
-                    default: {
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    }
-                }
-            }
-            case AUTHORIZATION_CODE: {
-                return getLoggedInPrincipal(sudoCompanyId, token);
-            }
-            default: {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
+        if (!Strings.isNullOrEmpty(rootPath)) {
+           validateRootPath(token, rootPath);
         }
+        return getInttraPrincipal(token, sudoCompanyId, sudoModule);
     }
 
     @GET
@@ -247,17 +198,7 @@ public class AuthResource {
     @Path("/validate")
     public Token validateToken(@HeaderParam("Authorization") String access_token, @HeaderParam("rootPath") String rootPath) {
         Token token = tokenService.validateToken(access_token);
-        if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            Client client = getClientFromToken(token);
-            entitlementsService.checkEntitlements(client.getEntitlements(), rootPath);
-        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
-            User user = getUserFromToken(token);
-            entitlementsService.checkEntitlements(user.getEntitlements(), rootPath);
-        } else if (token.getGrantType().equals(SESSION_KEY)) {
-            entitlementsService.checkEntitlementsForSessionKeyGrant(rootPath);
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
+        validateRootPath(token, rootPath);
         return token;
     }
 
@@ -292,7 +233,7 @@ public class AuthResource {
     public User validateUser(@HeaderParam("Authorization") String authorization) {
         if (!Strings.isNullOrEmpty(authorization)) {
             Token token = tokenService.validateToken(authorization);
-            User user = (User) getPrincipal(authorization, null, null);
+            User user = (User) getInttraPrincipal(token, null, null);
             if (token.getTokenExpiryType().equals(ONE_TIME_USE)) {
                 tokenService.invalidateToken(authorization);
             }
@@ -580,5 +521,83 @@ public class AuthResource {
         }
         return clientJson;
     }
+
+    private InttraPrincipal getInttraPrincipal(Token token, String sudoCompanyId, String sudoModule) {
+
+        if (token == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        switch (token.getGrantType()) {
+            case CLIENT_CREDENTIALS: {
+                return clientService.getInttraPrincipalForClient(getClientFromToken(token), sudoCompanyId, sudoModule);
+            }
+            case PASSWORD: {
+                if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
+                    return getLoggedInPrincipal(sudoCompanyId, token);
+                }
+                switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
+                    case AdminSudo: {
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
+                        Set<String> roles = rolesDao.getRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                        return buildSwitchedPrincipal(token, entitlementList, roles);
+                    }
+                    case AdminReadOnly: {
+                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
+                        Set<String> readOnlyRoles = rolesDao.getReadOnlyRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                        return buildSwitchedPrincipal(token, entitlementList, readOnlyRoles);
+                    }
+                    case AdminUserSwitch: {
+                        //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
+                        return userService.getUserByLogin(token.getSwitchLoginName());
+                    }
+                    case UserCompanySwitch: {
+                        User user;
+                        if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                            user = userService.getUserByLogin(token.getSwitchLoginName());
+                        } else {
+                            user = userService.getUserById(token.getUserId());
+                        }
+                        UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
+                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
+                        user.setCompanyId(token.getSwitchCompanyId());
+                        user.setCompanyName(userCompany.getCompanyName());
+                        user.setAddress(userCompany.getAddress());
+                        user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
+                        return user;
+                    }
+                    default: {
+                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    }
+                }
+            }
+            case AUTHORIZATION_CODE: {
+                return getLoggedInPrincipal(sudoCompanyId, token);
+            }
+            default: {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+        }
+    }
+
+
+    private void validateRootPath(Token token, String rootPath) {
+        if (token == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        if (!Strings.isNullOrEmpty(token.getClientId()) && token.getGrantType().equals(CLIENT_CREDENTIALS)) {
+            Client client = getClientFromToken(token);
+            entitlementsService.checkEntitlements(client.getEntitlements(), rootPath);
+        } else if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
+            User user = getUserFromToken(token);
+            entitlementsService.checkEntitlements(user.getEntitlements(), rootPath);
+        } else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+    }
+
+
+
 
 }
