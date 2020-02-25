@@ -2,10 +2,8 @@ package com.inttra.mercury.SoapSupport;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.MercuryAuthorizer;
-import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.cxf.binding.soap.SoapMessage;
@@ -24,11 +22,6 @@ import javax.xml.namespace.QName;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-
-import static com.inttra.mercury.auth.AuthenticationFilter.AUTHORIZATION_CODE;
-import static com.inttra.mercury.auth.AuthenticationFilter.CLIENT_CREDENTIALS;
-import static com.inttra.mercury.auth.AuthenticationFilter.RESOURCE_OWNER;
-import static com.inttra.mercury.auth.AuthenticationFilter.SESSION_KEY;
 
 /**
  * SoapInInterceptor to for Authenitication.
@@ -59,7 +52,7 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
         if (token == null || !token.isValid()) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
-        SecurityContext securityContext = createPrincipalContext(securityKey, token, ROOT_PATH);
+        SecurityContext securityContext = createPrincipalContext(securityKey, ROOT_PATH);
         soapMessage.put(SecurityContext.class, securityContext);
         log.info("Authenication - Ininterceptor ended");
     }
@@ -79,23 +72,8 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
                 .orElse(null);
     }
 
-    private SecurityContext createPrincipalContext(String authToken, Token token, String path) {
-        String grantType = token.getGrantType();
-
-        switch (grantType) {
-            case SESSION_KEY:
-                return createSecurityContext(oAuthProvider.getUserInfo(authToken));
-
-            case RESOURCE_OWNER:
-            case AUTHORIZATION_CODE:
-                return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, null, null));
-
-            case CLIENT_CREDENTIALS:
-                return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, null, null));
-
-            default:
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
+    private SecurityContext createPrincipalContext(String authToken, String path) {
+        return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, path,null, null));
     }
 
     private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
