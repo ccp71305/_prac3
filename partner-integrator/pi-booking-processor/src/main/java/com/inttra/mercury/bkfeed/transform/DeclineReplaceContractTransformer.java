@@ -8,7 +8,6 @@ import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -46,23 +45,22 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
 
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
-        if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBCPartInt)) {
+        if (bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBCPartInt)) {
             throw new Exception("Invalid ExportBCPartInt message");
-        }
-        else {
+        } else {
 
         }
         DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
         ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) bookingVO.getPartnerObj();
 
-        if(exportBCPartInt.getHeader() != null) {
+        if (exportBCPartInt.getHeader() != null) {
             setHeaderValues(declineReplaceMessage, exportBCPartInt.getHeader());
         }
 
         setChannel(declineReplaceMessage, harmObj);
 
-        if(exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
+        if (exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
@@ -81,7 +79,7 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                 setTransactionContact(declineReplaceMessage, properties.getBCTransactionContact());
             }
 
-            if(content.getDetails() != null) {
+            if (content.getDetails() != null) {
                 PIBCDetailsType details = content.getDetails();
 
                 // set references
@@ -101,10 +99,10 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
             }
         }
 
-        Booking existingBooking = bookingLocator.getBooking(declineReplaceMessage);
-        String bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+        BookingDetail latestVersion = bookingLocator.getLastestVersion(declineReplaceMessage.getInttraReference());
+        String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
-        boolean nonInttraBooking = existingBooking != null ? existingBooking.isNonInttraBooking() : true;
+        boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
         return Utils.getBookingDetail(bookingId, declineReplaceMessage, enrichedAttributes, nonInttraBooking);
     }
 
@@ -117,7 +115,7 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     }
 
     private void setShipmentId(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
-       // No reference for SHIPMENT_ID in BCHDRReferenceType
+        // No reference for SHIPMENT_ID in BCHDRReferenceType
     }
 
     private void setChannel(DeclineReplaceMessage declineReplaceMessage, ValidateAdditionalSync harmObj) {
@@ -139,7 +137,7 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     }
 
     private void setGeneralComments(DeclineReplaceMessage declineReplaceMessage, PIBCPropertiesType.Comments comments) {
-        if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
+        if (comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
             List<String> commentList = comments.getComment().stream().filter(cmt -> PIBCHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                     .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList());
             declineReplaceMessage.setGeneralComments(commentList);
@@ -152,11 +150,11 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     }
 
     private void setReferences(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
-        if(references != null && references.getReference() != null) {
+        if (references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
-                if(piReference != null  && piReference.getType() != null) {
+                if (piReference != null && piReference.getType() != null) {
                     ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
-                    if(referenceType != null) {
+                    if (referenceType != null) {
                         BCReference reference = BCReference.builder()
                                 .referenceType(BCReferenceType.valueOf(referenceType.toString()))
                                 .referenceValue(piReference.getValue())
@@ -174,11 +172,11 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     }
 
     private void setHeaderParties(DeclineReplaceMessage declineReplaceMessage, PIBCHdrPartiesType parties) {
-        if(parties != null && parties.getParty() != null) {
-            parties.getParty().forEach(hdrParty  -> {
-                if(hdrParty != null) {
+        if (parties != null && parties.getParty() != null) {
+            parties.getParty().forEach(hdrParty -> {
+                if (hdrParty != null) {
                     TransactionParty transactionParty = ExportBCHelper.getHeaderParty(hdrParty);
-                    if(transactionParty != null) {
+                    if (transactionParty != null) {
                         declineReplaceMessage.addTransactionParty(transactionParty);
                     }
                 }

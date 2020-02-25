@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -81,11 +80,12 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
             soBookingRequestContract.setInttraReference(requestAmendContract.getInttraReference());
 
-            if(BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
+            if (BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
                 bookingId = Utils.getNewBookingId();
-            }else if (BookingState.AMEND.equals(soBookingRequestContract.getBookingState())) {
-                Booking existingBooking = bookingLocator.getBooking(soBookingRequestContract);
-                bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            } else if (BookingState.AMEND.equals(soBookingRequestContract.getBookingState())) {
+                //Booking existingBooking = bookingLocator.getBookingId(soBookingRequestContract);
+                bookingId = bookingLocator.getBookingId(soBookingRequestContract.getInttraReference()) != null ?
+                        bookingLocator.getBookingId(soBookingRequestContract.getInttraReference()) : Utils.getNewBookingId();
             }
 
             return Utils.getBookingDetail(bookingId, soBookingRequestContract,
@@ -94,8 +94,10 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             if (BookingState.REQUEST.equals(requestAmendContract.getBookingState())) {
                 bookingId = Utils.getNewBookingId();
             } else if (BookingState.AMEND.equals(requestAmendContract.getBookingState())) {
-                Booking existingBooking = bookingLocator.getBooking(requestAmendContract);
-                bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+                //Booking existingBooking = bookingLocator.getBookingId(requestAmendContract);
+                bookingId = bookingLocator.getBookingId(requestAmendContract.getInttraReference()) != null ?
+                        bookingLocator.getBookingId(requestAmendContract.getInttraReference()) : Utils.getNewBookingId();
+
             }
             return Utils.getBookingDetail(bookingId, requestAmendContract,
                     enrichmentService.getEnrichedAttributes(requestAmendContract), false);
@@ -112,8 +114,8 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             BookingRequestContract bookingRequestContract = new BookingRequestContract();
             ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
             StringAttributeTypeType msgIdentifier = getMessageIdentifier(harmObj);
-            if(msgIdentifier != null && "CustomerReference".equalsIgnoreCase(msgIdentifier.getType())) {
-				bookingRequestContract.setShipmentId(msgIdentifier.getValue());
+            if (msgIdentifier != null && "CustomerReference".equalsIgnoreCase(msgIdentifier.getType())) {
+                bookingRequestContract.setShipmentId(msgIdentifier.getValue());
             }
 
             ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
@@ -419,8 +421,8 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         }
     }
 
-    private StringAttributeTypeType getMessageIdentifier(ValidateAdditionalSync harmObj){
-        if( harmObj.getIPayloadBody() != null)
+    private StringAttributeTypeType getMessageIdentifier(ValidateAdditionalSync harmObj) {
+        if (harmObj.getIPayloadBody() != null)
             return harmObj.getIPayloadBody().getTransactions().getTransaction().get(0).getContent().getProperties().getMessageIdentifier();
         return null;
     }

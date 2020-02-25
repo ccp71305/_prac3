@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -65,7 +64,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
 
-        if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBCPartInt)) {
+        if (bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBCPartInt)) {
             throw new Exception("Invalid ExportBCPartInt message");
         }
 
@@ -73,17 +72,17 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) bookingVO.getPartnerObj();
 
-        if(exportBCPartInt.getHeader() != null) {
+        if (exportBCPartInt.getHeader() != null) {
             setHeaderValues(confirmPendingMessage, exportBCPartInt.getHeader());
         }
 
         setChannel(confirmPendingMessage, harmObj);
 
-        if(exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
+        if (exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
 
-            if(content.getDetails() != null) {
+            if (content.getDetails() != null) {
                 PIBCDetailsType details = content.getDetails();
 
                 // set references
@@ -148,10 +147,10 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
             }
         }
 
-        Booking existingBooking = bookingLocator.getBooking(confirmPendingMessage);
-        String bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+        BookingDetail latestVersion = bookingLocator.getLastestVersion(confirmPendingMessage.getInttraReference());
+        String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
-        boolean nonInttraBooking = existingBooking != null ? existingBooking.isNonInttraBooking() : true;
+        boolean nonInttraBooking = latestVersion != null ? latestVersion.isNonInttraBooking() : true;
         return Utils.getBookingDetail(bookingId, confirmPendingMessage, enrichedAttributes, nonInttraBooking);
     }
 
@@ -160,9 +159,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setReason(ConfirmPendingMessage confirmPendingMessage, PIBCPendingDetailsType bcPendingDetails) {
-        if(bcPendingDetails != null && bcPendingDetails.getPendingReason() != null) {
+        if (bcPendingDetails != null && bcPendingDetails.getPendingReason() != null) {
             List<BCPendingReasonType> bcPendingReasonTypeList = new ArrayList<>();
-            bcPendingDetails.getPendingReason().forEach(piBCPendingReasonType  -> {
+            bcPendingDetails.getPendingReason().forEach(piBCPendingReasonType -> {
                 bcPendingReasonTypeList.add(EnumMapper.getInstance().getEnumObject(piBCPendingReasonType));
             });
             confirmPendingMessage.setPendingReason(bcPendingReasonTypeList.stream().filter(Objects::nonNull).collect(Collectors.toList()));
@@ -188,7 +187,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setBookingState(ConfirmPendingMessage confirmPendingMessage, PIBCMessageStateTypeValues stateTypeValues) {
-       confirmPendingMessage.setBookingState(EnumMapper.getInstance().getEnumObject(stateTypeValues));
+        confirmPendingMessage.setBookingState(EnumMapper.getInstance().getEnumObject(stateTypeValues));
     }
 
     private void setBookingDates(ConfirmPendingMessage confirmPendingMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
@@ -198,7 +197,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setComments(ConfirmPendingMessage confirmPendingMessage, PIBCPropertiesType.Comments comments) {
-        if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
+        if (comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
             confirmPendingMessage.setGeneralComments(comments.getComment().stream().filter(cmt ->
                     PIBCHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                     .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
@@ -231,7 +230,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setCargoTypeIndicators(ConfirmPendingMessage confirmPendingMessage, PIBKCargoNatureType cargoNaturTypeIndicators) {
-        if(cargoNaturTypeIndicators != null) {
+        if (cargoNaturTypeIndicators != null) {
             confirmPendingMessage.setCargoHazardousIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getHazardousIndicator()));
 
             confirmPendingMessage.setCargoControlledEnvironmentIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getControlledEnvironmentIndicator()));
@@ -252,15 +251,15 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setHeaderLocations(ConfirmPendingMessage confirmPendingMessage, PIBCHdrLocationsType headerLocations) {
-        if(headerLocations != null && headerLocations.getLocationDetails() != null && !headerLocations.getLocationDetails().isEmpty()) {
-            List<Location> hLocationList =  headerLocations.getLocationDetails().stream().filter(Objects::nonNull)
+        if (headerLocations != null && headerLocations.getLocationDetails() != null && !headerLocations.getLocationDetails().isEmpty()) {
+            List<Location> hLocationList = headerLocations.getLocationDetails().stream().filter(Objects::nonNull)
                     .map(piLocation -> ExportBCHelper.getLocation(piLocation)).collect(Collectors.toList());
             confirmPendingMessage.setTransactionLocations(hLocationList);
         }
     }
 
     private void setCharges(ConfirmPendingMessage confirmPendingMessage, PIBCPropertiesType.AcknowledgedCharges charges) {
-        if(charges != null && charges.getCharge() != null && !charges.getCharge().isEmpty()) {
+        if (charges != null && charges.getCharge() != null && !charges.getCharge().isEmpty()) {
             List<BCCharge> bcChargeList = charges.getCharge().stream().filter(Objects::nonNull)
                     .map(piCharge -> ExportBCHelper.getCharge(piCharge)).collect(Collectors.toList());
             confirmPendingMessage.setAcknowledgedCharges(bcChargeList);
@@ -268,12 +267,12 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setReferences(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
-        if(references != null && references.getReference() != null) {
+        if (references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
-                if(piReference != null  && piReference.getType() != null &&
-                !PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(piReference.getType())) {
+                if (piReference != null && piReference.getType() != null &&
+                        !PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(piReference.getType())) {
                     ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
-                    if(referenceType != null) {
+                    if (referenceType != null) {
                         BCReference reference = BCReference.builder()
                                 .referenceType(BCReferenceType.valueOf(referenceType.toString()))
                                 .referenceValue(piReference.getValue())
@@ -291,11 +290,11 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setHeaderParties(ConfirmPendingMessage confirmPendingMessage, PIBCHdrPartiesType parties) {
-        if(parties != null && parties.getParty() != null) {
-            parties.getParty().forEach(hdrParty  -> {
-                if(hdrParty != null) {
+        if (parties != null && parties.getParty() != null) {
+            parties.getParty().forEach(hdrParty -> {
+                if (hdrParty != null) {
                     TransactionParty transactionParty = ExportBCHelper.getHeaderParty(hdrParty);
-                    if(transactionParty != null) {
+                    if (transactionParty != null) {
                         confirmPendingMessage.addTransactionParty(transactionParty);
                     }
                 }
@@ -305,9 +304,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
 
     private void setTransportLegs(ConfirmPendingMessage confirmPendingMessage, PIBCTransportType transport) {
-        if(transport != null && transport.getLeg() != null) {
+        if (transport != null && transport.getLeg() != null) {
             transport.getLeg().forEach(carriageLeg -> {
-                if(carriageLeg != null) {
+                if (carriageLeg != null) {
                     confirmPendingMessage.addTransportLeg(ExportBCHelper.getTransportLeg(carriageLeg));
                 }
             });
@@ -315,29 +314,28 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
 
-
     private void setPackageDetails(ConfirmPendingMessage confirmPendingMessage, PIBCCargoType pibcCargoType) {
-        if(pibcCargoType != null && pibcCargoType.getCargoLine() != null) {
+        if (pibcCargoType != null && pibcCargoType.getCargoLine() != null) {
             List<PackageDetails> packageDetails = new ArrayList<>();
             pibcCargoType.getCargoLine().forEach(piCargo -> {
-                if(piCargo.getOuterPackage() != null && piCargo.getOuterPackage() != null) {
+                if (piCargo.getOuterPackage() != null && piCargo.getOuterPackage() != null) {
 
                     PIBCPackageDetailsType outerPackage = piCargo.getOuterPackage().getPackageDetails();
-                    if(outerPackage != null) {
+                    if (outerPackage != null) {
                         packageDetails.add(ExportBCHelper.getPackageDetails(outerPackage, PackageType.OUTER, piCargo.getLineNumber()));
                     }
 
                     List<PIBCInnerPackageType> innerPackages = piCargo.getOuterPackage().getInnerPackage();
-                    if(innerPackages != null) {
+                    if (innerPackages != null) {
                         innerPackages.forEach(innerPackage -> {
-                            if(innerPackage != null && innerPackage.getPackageDetails() != null) {
+                            if (innerPackage != null && innerPackage.getPackageDetails() != null) {
                                 packageDetails.add(ExportBCHelper.getPackageDetails(innerPackage.getPackageDetails(),
                                         PackageType.INNER, piCargo.getLineNumber()));
 
                                 List<PIBCInnerInnerPackageType> innerInnerPackages = innerPackage.getInnerInnerPackage();
-                                if(innerInnerPackages != null) {
+                                if (innerInnerPackages != null) {
                                     innerInnerPackages.forEach(innerinnerPackage -> {
-                                        if(innerinnerPackage != null && innerinnerPackage.getPackageDetails() != null) {
+                                        if (innerinnerPackage != null && innerinnerPackage.getPackageDetails() != null) {
                                             packageDetails.add(ExportBCHelper.getPackageDetails(innerinnerPackage.getPackageDetails(),
                                                     PackageType.INNERINNER, piCargo.getLineNumber()));
                                         }
@@ -354,7 +352,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setEquipments(ConfirmPendingMessage confirmPendingMessage, PIBCEquipmentsType pibcEquipments) {
-        if(pibcEquipments != null && pibcEquipments.getEquipment() != null) {
+        if (pibcEquipments != null && pibcEquipments.getEquipment() != null) {
             confirmPendingMessage.setEquipments(pibcEquipments.getEquipment().stream().filter(Objects::nonNull)
                     .map(piEquipment -> ExportBCHelper.getEquipment(piEquipment))
                     .filter(Objects::nonNull)
