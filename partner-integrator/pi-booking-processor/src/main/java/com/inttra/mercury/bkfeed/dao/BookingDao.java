@@ -28,7 +28,7 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
     public String findBookingId(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
-        if (details != null && details.size() > 1)
+        if (details != null && details.size() > 0)
             return details.get(0).getBookingId();
         return null;
     }
@@ -37,7 +37,7 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
     public BookingDetail findLatestVersion(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
-        if (details != null && details.size() > 1)
+        if (details != null && details.size() > 0)
             return findByBookingId(details.get(0).getBookingId()).get(0);
         return null;
     }
