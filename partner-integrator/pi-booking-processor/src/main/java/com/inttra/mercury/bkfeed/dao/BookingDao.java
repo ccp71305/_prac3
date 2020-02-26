@@ -37,7 +37,7 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
         if (details != null && details.size() > 0)
-            return findByBookingId(details.get(0).getBookingId()).get(0);
+            return findByBookingId(details.get(0).getBookingId()).get(details.size()-1);
         return null;
     }
 
