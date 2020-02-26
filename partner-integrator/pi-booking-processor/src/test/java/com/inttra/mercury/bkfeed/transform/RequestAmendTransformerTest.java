@@ -62,8 +62,6 @@ public class RequestAmendTransformerTest {
         bookingVO.setPartnerObj(exportBRPartInt);
         bookingVO.setHarmObj(harmObj);
 
-        Booking booking = mock(Booking.class);
-        when(bookingLocator.findByInttraReferenceNumber(anyString())).thenReturn(booking);
         RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
         Assert.assertNotNull(bookingDetail);
