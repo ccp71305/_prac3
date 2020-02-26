@@ -33,7 +33,6 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         return null;
     }
 
-
     public BookingDetail findLatestVersion(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
