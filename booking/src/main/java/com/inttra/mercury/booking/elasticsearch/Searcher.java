@@ -14,16 +14,15 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
-import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -254,10 +253,10 @@ public class Searcher {
 	}
 
 
-	public BookingSummaryResponse getBookingSummary(Integer companyId, int daysInRange) {
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public BookingSummaryResponse getBookingSummary(Integer companyId, int daysInRange) {
 
-		SearchSourceBuilder searchSourceBuilder = buildElasticSearchRequest(companyId,
-				calculateFromDateTime(daysInRange));
+		SearchSourceBuilder searchSourceBuilder = buildElasticSearchRequest(companyId, calculateFromDateTime(daysInRange));
 
 		SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME);
 
@@ -279,23 +278,19 @@ public class Searcher {
 				bookingSummaryMap.getOrDefault(BookingState.AMEND.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL));
 	}
 
-	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
-		SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-		searchSourceBuilder.size(ElasticsearchSupport.MIN_RESULT_SET_SIZE);
+	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, OffsetDateTime fromDateTime) {
 
-		BoolQueryBuilder booleanQueryBuilder =  QueryBuilders.boolQuery();
-		booleanQueryBuilder.must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId));
-		searchSourceBuilder.query(booleanQueryBuilder);
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery()
+                .must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId))
+                .must(QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD).gte(fromDateTime));
 
-		RangeQueryBuilder rangeQueryBuilder = QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD);
-		rangeQueryBuilder.gt(fromDateTime);
-
-		TermsAggregationBuilder aggrigationBuilder = AggregationBuilders.terms(ElasticsearchSupport.AGGREGATION_NAME).field(ElasticsearchSupport.STATE_FIELD);
-		searchSourceBuilder.aggregation(aggrigationBuilder);
-
-		return searchSourceBuilder;
+	    return SearchSourceBuilder.searchSource()
+                .size(ElasticsearchSupport.MIN_RESULT_SET_SIZE)
+                .query(boolQueryBuilder)
+                .aggregation(AggregationBuilders.terms(ElasticsearchSupport.AGGREGATION_NAME).field(ElasticsearchSupport.STATE_FIELD));
 	}
 
+	@Timed
 	private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index) {
 		Search search = new Search.Builder(searchSourceBuilder.toString())
 				.addIndex(index)
@@ -307,8 +302,8 @@ public class Searcher {
 		}
 	}
 
-	private LocalDateTime calculateFromDateTime(int daysInRange) {
-		return LocalDateTime.now().minusDays(daysInRange);
+	private OffsetDateTime calculateFromDateTime(int daysInRange) {
+		return OffsetDateTime.now(Clock.systemUTC()).minusDays(daysInRange);
 	}
 
 }
