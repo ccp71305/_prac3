@@ -12,7 +12,6 @@ import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
-import io.searchbox.core.search.aggregation.MetricAggregation;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
@@ -26,16 +25,12 @@ import javax.inject.Inject;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.toList;
 
 public class Searcher {
 
@@ -66,6 +61,8 @@ public class Searcher {
 	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
 	
 	public static final Sort DEFAULT_SORT = new Sort(new FieldSortSpec("lastModifiedDateUtc", SortOrder.desc));
+
+	private static final Long SUMMARY_DEFAULT_COUNT_VAL = 0L;
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
 
@@ -264,27 +261,22 @@ public class Searcher {
 
 		SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME);
 
-		MetricAggregation aggregations = result.getAggregations();
-		String[] aggregationNames = {ElasticsearchSupport.AGGREGATION_NAME};
-		List<io.searchbox.core.search.aggregation.TermsAggregation> termsAggregations = Arrays.stream(aggregationNames)
-				.map(aggregations::getTermsAggregation)
-				.collect(toList());
-
-		Map<String, Long> bookingSummaryMap = termsAggregations.stream().filter(Objects::nonNull)
-				.collect(Collectors.toMap(io.searchbox.core.search.aggregation.Aggregation::getName,
-						e -> e.getBuckets().stream().filter(Objects::nonNull)))
-				.get(ElasticsearchSupport.AGGREGATION_NAME)
-				.collect(Collectors.toMap(io.searchbox.core.search.aggregation.TermsAggregation.Entry::getKey,
-						io.searchbox.core.search.aggregation.TermsAggregation.Entry::getCount));
+		Map<String, Long> bookingSummaryMap = new HashMap<>();
+		if (result != null && result.getAggregations() != null) {
+			io.searchbox.core.search.aggregation.TermsAggregation termsAggregation = result.getAggregations().getTermsAggregation(ElasticsearchSupport.AGGREGATION_NAME);
+			if (termsAggregation != null && termsAggregation.getBuckets() != null) {
+				termsAggregation.getBuckets().forEach(bucket -> bookingSummaryMap.put(bucket.getKey(), bucket.getCount()));
+			}
+		}
 
 		return new BookingSummaryResponse(
-				bookingSummaryMap.get(BookingState.CANCEL.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.CONFIRM.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.DECLINE.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.PENDING.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.REPLACE.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.REQUEST.getDisplayCode()),
-				bookingSummaryMap.get(BookingState.AMEND.getDisplayCode()));
+				bookingSummaryMap.getOrDefault(BookingState.CANCEL.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.CONFIRM.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.DECLINE.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.PENDING.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.REPLACE.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.REQUEST.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.AMEND.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL));
 	}
 
 	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
