@@ -3,11 +3,10 @@ package com.inttra.mercury.booking.elasticsearch;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
-import com.inttra.mercury.model.Bucket;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.client.JestClient;
@@ -271,14 +270,14 @@ public class Searcher {
 				.map(aggregations::getTermsAggregation)
 				.collect(toList());
 
-		Map<String, List<Bucket>> bookingAggregation = termsAggregations.stream().filter(Objects :: nonNull).
-				collect(Collectors.toMap(io.searchbox.core.search.aggregation.Aggregation::getName, e -> e.getBuckets().stream().filter(Objects :: nonNull)
-						.map(bucket -> new Bucket(bucket.getKey(), bucket.getCount())).collect(toList())));
+		Map<String, Long> bookingSummaryMap = termsAggregations.stream().filter(Objects::nonNull)
+				.collect(Collectors.toMap(io.searchbox.core.search.aggregation.Aggregation::getName,
+						e -> e.getBuckets().stream().filter(Objects::nonNull)))
+				.get(ElasticsearchSupport.AGGREGATION_NAME)
+				.collect(Collectors.toMap(io.searchbox.core.search.aggregation.TermsAggregation.Entry::getKey,
+						io.searchbox.core.search.aggregation.TermsAggregation.Entry::getCount));
 
-		Map<String, Long> bookingSummaryMap = bookingAggregation.get(ElasticsearchSupport.AGGREGATION_NAME).stream().filter(Objects :: nonNull).
-				collect(Collectors.toMap(Bucket :: getKey, Bucket ::getCount));
-
-		return  new BookingSummaryResponse(
+		return new BookingSummaryResponse(
 				bookingSummaryMap.get(BookingState.CANCEL.getDisplayCode()),
 				bookingSummaryMap.get(BookingState.CONFIRM.getDisplayCode()),
 				bookingSummaryMap.get(BookingState.DECLINE.getDisplayCode()),
