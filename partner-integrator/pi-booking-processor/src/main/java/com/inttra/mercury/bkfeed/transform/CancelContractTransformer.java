@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.SOCancelContract;
@@ -52,13 +51,13 @@ public class CancelContractTransformer implements ContractTransformer {
             soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
             soCancelContract.setInttraReference(cancelMessage.getInttraReference());
 
-            Booking existingBooking = bookingLocator.getBooking(soCancelContract);
-            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            bookingId = bookingLocator.getBookingId(soCancelContract.getInttraReference()) != null ?
+                    bookingLocator.getBookingId(soCancelContract.getInttraReference()) : Utils.getNewBookingId();
             return Utils.getBookingDetail(bookingId, soCancelContract,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         } else {
-            Booking existingBooking = bookingLocator.getBooking(cancelMessage);
-            bookingId = existingBooking != null ? existingBooking.getBookingId() : Utils.getNewBookingId();
+            bookingId = bookingLocator.getBookingId(cancelMessage.getInttraReference()) != null ?
+                    bookingLocator.getBookingId(cancelMessage.getInttraReference()) : Utils.getNewBookingId();
             return Utils.getBookingDetail(bookingId, cancelMessage,
                     enrichmentService.getEnrichedAttributes(cancelMessage), false);
         }
