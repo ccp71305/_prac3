@@ -94,7 +94,6 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             if (BookingState.REQUEST.equals(requestAmendContract.getBookingState())) {
                 bookingId = Utils.getNewBookingId();
             } else if (BookingState.AMEND.equals(requestAmendContract.getBookingState())) {
-                //Booking existingBooking = bookingLocator.getBookingId(requestAmendContract);
                 bookingId = bookingLocator.getBookingId(requestAmendContract.getInttraReference()) != null ?
                         bookingLocator.getBookingId(requestAmendContract.getInttraReference()) : Utils.getNewBookingId();
 
