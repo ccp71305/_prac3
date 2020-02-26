@@ -28,6 +28,7 @@ import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -47,7 +48,7 @@ public class Processor {
     private static final String ELASTIC_SEARCH_SERVICE_NAME = "elasticsearchservicename";
     private static final String MAX_TTL_IN_DAYS = "maxttlindays";
     private static final String MAX_BATCH_SIZE = "maxbatchsize";
-    private static final String MAX_BATCH_NUMBER = "maxbatchnumber";
+    private static final String MAX_NUMBER_OF_BATCHES = "maxnumberofbatches";
     private static final String BOOKING_INDICES = "booking";
     private static final String BOOKING_TYPES = "Booking";
     private static ObjectMapper objectMapper = new ObjectMapper();
@@ -62,7 +63,7 @@ public class Processor {
         String elasticSearchServiceName = getenv(ELASTIC_SEARCH_SERVICE_NAME, x -> x, "es");
         int maxTTL = getenv(MAX_TTL_IN_DAYS, x -> Integer.parseInt(x), 400);
         int maxBatchSize = getenv(MAX_BATCH_SIZE, x -> Integer.parseInt(x), 500);
-        int maxBatchNumber = getenv(MAX_BATCH_NUMBER, x -> Integer.parseInt(x), 5);
+        int maxNumberOfBatches = getenv(MAX_NUMBER_OF_BATCHES, x -> Integer.parseInt(x), 5);
         LambdaLogger logger = context.getLogger();
 
 
@@ -87,7 +88,7 @@ public class Processor {
             logger.log("total hits: " + response.getHits().totalHits);
 
             int counter = 1;
-            while (searchHits != null && searchHits.length > 0 && counter <= maxBatchNumber) {
+            while (searchHits != null && searchHits.length > 0 && counter <= maxNumberOfBatches) {
 
                 Set<String> idSet = getIdSetFromSearchHits(searchHits, dateTimeUpperLimt, logger);
                 logger.log("Deleting from search: count: " + idSet.size());
@@ -133,7 +134,7 @@ public class Processor {
             for (SearchHit hit: searchHits) {
                 JsonNode jsonNode = objectMapper.readValue(hit.toString(), JsonNode.class);
                 String id = jsonNode.get("_id").asText();
-                String created = jsonNode.get("_source").get("createdDateUtc").asText();
+                String created = jsonNode.get("_source").get(CREATED_DATE_UTC_FIELD).asText();
                 try {
                     OffsetDateTime createdDateTime = OffsetDateTime.parse(created);
                     if(createdDateTime.isBefore(dateTimeUpperLimt)) {
@@ -153,6 +154,7 @@ public class Processor {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
                 .query(QueryBuilders.rangeQuery(CREATED_DATE_UTC_FIELD).gte(null).lte(dateTime))
                 .explain(false)
+                .fetchSource(new FetchSourceContext(true, new String[] {CREATED_DATE_UTC_FIELD}, new String[]{}))
                 .size(batchSize);
         return new SearchRequest()
                 .searchType(SearchType.DFS_QUERY_THEN_FETCH)

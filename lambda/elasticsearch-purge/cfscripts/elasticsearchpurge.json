@@ -15,7 +15,7 @@
     "Application": {
       "Description": "Application-specific component for resource names in this stack, e.g. partner-integration",
       "Type": "String",
-      "Default": "partner-integration"
+      "Default": "bk-elasticsearch-purge"
     },
     "AccountId": {
       "Description": "Account Number, e.g. 081020446316, 642960533737",
@@ -25,124 +25,73 @@
     "LambdaCodePath": {
       "Description": "Lambda Code Path",
       "Type": "String"
+    },
+    "LambdaRole" : {
+      "Description": "Lambda Role",
+      "Type": "String"
+    },
+    "ElasticSearchEndpointUrl" : {
+      "Description": "Elastic Search Endpoint url",
+      "Type": "String"
+    },
+    "AWSRegion" : {
+      "Description": "Aws region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "ElasticSearchServiceName" : {
+      "Description": "Elastic Search Service name",
+      "Type": "String",
+      "Default": "es"
+    },
+    "MaxTTLInDays" : {
+      "Description": "Maximum TTL value in days",
+      "Type": "Number",
+      "Default" : 400
+    },
+    "MaxBatchSize" : {
+      "Description": "Max Record in Batch",
+      "Type": "Number",
+      "Default" : 500
+    },
+    "MaxNumberOfBatches" : {
+      "Description": "Maximum number of batches",
+      "Type": "Number",
+      "Default" : 5
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "ScheduledCronExpression" : {
+      "Description": "Cron expression",
+      "Type": "String"
     }
   },
   "Resources": {
-    "ErrorQueue": {
-      "Type": "AWS::SQS::Queue",
-      "Properties": {
-        "QueueName": {
-          "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}-dlq"
-        },
-        "DelaySeconds": 0,
-        "MaximumMessageSize": 262144,
-        "ReceiveMessageWaitTimeSeconds": 5,
-        "VisibilityTimeout": {
-          "Ref": "ErrorQueueVisibilityTimeout"
-        },
-        "MessageRetentionPeriod": {
-          "Ref": "ErrorQueueMessageRetentionPeriod"
-        }
-      }
-    },
-    "ProcessingQueue": {
-      "Type": "AWS::SQS::Queue",
-      "Properties": {
-        "QueueName": {
-          "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}"
-        },
-        "DelaySeconds": 0,
-        "MaximumMessageSize": 262144,
-        "ReceiveMessageWaitTimeSeconds": 5,
-        "VisibilityTimeout": {
-          "Ref": "ProcessingQueueVisibilityTimeout"
-        },
-        "MessageRetentionPeriod": {
-          "Ref": "ProcessingQueueMessageRetentionPeriod"
-        },
-        "RedrivePolicy": {
-          "deadLetterTargetArn": {
-            "Fn::GetAtt": [
-              "ErrorQueue",
-              "Arn"
-            ]
-          },
-          "maxReceiveCount": {
-            "Ref": "ProcessingQueueMaxReceiveCount"
-          }
-        }
-      }
-    },
-    "ProcessSQSPolicy": {
-      "Type": "AWS::SQS::QueuePolicy",
-      "Properties": {
-        "PolicyDocument": {
-          "Id": "ProcessSQSPolicy",
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Sid": "Allow-SendMessage",
-              "Effect": "Allow",
-              "Principal": "*",
-              "Action": "SQS:SendMessage",
-              "Resource": "*",
-              "Condition": {
-                "ArnEquals": {
-                  "aws:SourceArn": {
-                    "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_bookingdetail_TableStreamTopic"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "Queues": [
-          {
-            "Ref": "ProcessingQueue"
-          }
-        ]
-      }
-    },
-    "TableStreamTopicSQSSubscription": {
-      "Type": "AWS::SNS::Subscription",
-      "Properties": {
-        "Endpoint": {
-          "Fn::GetAtt": [
-            "ProcessingQueue",
-            "Arn"
-          ]
-        },
-        "Protocol": "sqs",
-        "TopicArn": {
-          "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_bookingdetail_TableStreamTopic"
-        }
-      }
-    },
-    "PartnerIntegrationLambda": {
+    "ElasticSearchPurgeLambda": {
       "Type": "AWS::Lambda::Function",
       "Properties": {
         "FunctionName": {
-          "Fn::Sub": "${Account}-${Environment}-lambda-booking-${Application}"
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
         },
-        "Runtime": "java8",
-        "Handler": "com.inttra.mercury.partnerintegration.Processor::handleRequest",
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.elasticsearchpurge.Processor::handleRequest",
         "Role": {
-          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${PartnerIntegrationLambdaRole}"
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
         },
         "Timeout": 30,
         "MemorySize": 256,
         "Environment": {
           "Variables": {
-            "clientId": { "Ref": "BookingClientId" },
-            "clientSecretPath": {"Ref": "BookingClientSecretPath"},
-            "authServiceUri": {"Ref": "AuthServiceURI"},
-            "bookingServiceUri": {"Ref": "BookingServiceURI"},
-            "partnerintegrationcompanyid": {"Ref": "PartnerIntegrationCompanyId"}
+            "elasticsearchendpointurl": { "Ref": "ElasticSearchEndpointUrl" },
+            "awsregion": {"Ref": "AWSRegion"},
+            "elasticsearchservicename": {"Ref": "ElasticSearchServiceName"},
+            "maxttlindays": {"Ref": "MaxTTLInDays"},
+            "maxbatchsize": {"Ref": "MaxBatchSize"},
+            "maxnumberofbatches": {"Ref": "MaxNumberOfBatches"}
           }
-        },
-        "VpcConfig": {
-          "SecurityGroupIds" : [ {"Ref":  "SecurityGroupId" } ],
-          "SubnetIds" : [ {"Ref": "SubnetId1" },{"Ref": "SubnetId2" } ]
         },
         "Code": {
           "S3Bucket": "inttra-deployment",
@@ -150,31 +99,38 @@
         }
       }
     },
-    "PartnerIntegrationLambdaEventSource": {
-      "Type": "AWS::Lambda::EventSourceMapping",
-      "Properties": {
-        "BatchSize": 1,
-        "Enabled": true,
-        "EventSourceArn": {
-          "Fn::GetAtt": [
-            "ProcessingQueue",
-            "Arn"
-          ]
-        },
-        "FunctionName": {
-          "Ref": "PartnerIntegrationLambda"
-        }
-      }
-    },
     "LambdaLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
         "LogGroupName": {
-          "Fn::Sub": "/aws/lambda/${PartnerIntegrationLambda}"
+          "Fn::Sub": "/aws/lambda/${ElasticSearchPurgeLambda}"
         },
         "RetentionInDays": {
           "Ref": "LogGroupRetentionInDays"
         }
+      }
+    },
+    "LambdaEventTrigger" : {
+      "Type" : "AWS::Events::Rule",
+      "Properties" : {
+        "Name" : {
+          "Fn::Sub": "${Account}-${Environment}-${Application}-lamdba-trigger"
+        },
+        "ScheduleExpression" : { "Ref": "ScheduledCronExpression" },
+        "State" : "ENABLED",
+        "Targets": [{
+          "Arn": { "Fn::GetAtt": ["ElasticSearchPurgeLambda", "Arn"] },
+          "Id": "ElasticSearchLambdaTarget"
+        }]
+      }
+    },
+    "PermissionForEventsToInvokeLambda": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "ElasticSearchPurgeLambda" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::GetAtt": ["LambdaEventTrigger", "Arn"] }
       }
     }
   }
