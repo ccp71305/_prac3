@@ -66,6 +66,7 @@ import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
 import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
 import com.inttra.mercury.xlog.resources.XlogServiceResource;
+import com.inttra.mercury.xlog.service.XlogService;
 import io.dropwizard.servlets.tasks.Task;
 import org.apache.cxf.interceptor.Interceptor;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
@@ -73,6 +74,7 @@ import org.mybatis.guice.datasource.helper.JdbcHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -161,9 +163,23 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
-                .moduleGenerator((c, e) -> new MyCustomBatisModule("mysql", JdbcHelper.MySQL, c.getDataSourceFactory(), e, myBatisMapperClasses, myBatisInterceptorCollection))
-                .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle", JdbcHelper.Oracle_Service, c.getCoreDatabase(), e, coreDbMapperClasses, null))
-                .moduleGenerator((c, e) -> new MyCustomBatisModule("oracle-xlog", JdbcHelper.Oracle_Service, c.getXlogDatabase(), e, xlogDBMapperClasses,  null))
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mySql-network")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDataSourceFactory())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperClasses)
+                        .interceptors(myBatisInterceptorCollection)
+                        .build())
+
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-xlog")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getXlogDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(xlogDBMapperClasses)
+                        .transactionalServiceClasses(Collections.singletonList(XlogService.class))
+                        .build())
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))

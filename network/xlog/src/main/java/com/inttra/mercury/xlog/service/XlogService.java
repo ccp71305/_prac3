@@ -14,6 +14,7 @@ import com.inttra.mercury.xlog.model.XlogStatus;
 import com.inttra.mercury.xlog.model.XlogTransaction;
 import com.inttra.mercury.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
 import javax.validation.constraints.Size;
 import java.beans.IntrospectionException;
@@ -35,6 +36,7 @@ public class XlogService {
     }
 
 
+    @Transactional
     public void createXLOG(XlogDetail xlogDetail) {
         insertOrUpdateXlogTransaction(xlogDetail);
         insertOrUpdateLogRevision(xlogDetail);
@@ -45,6 +47,7 @@ public class XlogService {
     }
 
 
+    @Transactional
     public void updateXLOG(XlogDetail xlogDetail) {
         insertOrUpdateXlogTransaction(xlogDetail);
         insertOrUpdateLogRevision(xlogDetail);
