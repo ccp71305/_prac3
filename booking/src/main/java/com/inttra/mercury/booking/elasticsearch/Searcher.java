@@ -281,7 +281,7 @@ public class Searcher {
 	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, OffsetDateTime fromDateTime) {
 
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery()
-                .must(QueryBuilders.matchQuery(ElasticsearchSupport.REQUESTOR_FIELD, companyId))
+                .must(QueryBuilders.matchQuery(ElasticsearchSupport.BOOKING_TRANSACTION_COMPANYIDS, companyId))
                 .must(QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD).gte(fromDateTime));
 
 	    return SearchSourceBuilder.searchSource()

@@ -1,9 +1,9 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.Arrays;
 import java.util.List;
-
-import com.inttra.mercury.util.CollectionSupport;
 
 public class ElasticsearchSupport {
 
@@ -25,7 +25,7 @@ public class ElasticsearchSupport {
 	
 	public static final int DEFAULT_SIZE = 10;
 
-	public static String REQUESTOR_FIELD = "companyIds";
+	public static String BOOKING_TRANSACTION_COMPANYIDS = "companyIds";
 	public static String LAST_MODIFIED_DATE_FIELD = "lastModifiedDateUtc";
 	public static String DATE_FORMAT = "yyyy/MM/dd HH:mm:ss";
 
