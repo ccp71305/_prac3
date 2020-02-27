@@ -1,23 +1,35 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.Arrays;
 import java.util.List;
-
-import com.inttra.mercury.util.CollectionSupport;
 
 public class ElasticsearchSupport {
 
 	public static final String AWS_SERVICE_NAME = "es";
+	public static String STATE_FIELD = "state";
 	
 	public static final String INDEX_NAME = "booking";
+	public static final int MAX_RESULT_SET_SIZE = 10000;
+	public static final int MIN_RESULT_SET_SIZE = 0;
+
+	public static final String AGGREGATION_NAME = "summary";
 	
 	public static final String BOOKING_MAPPING_NAME = "Booking";
+	public static String INTTRA_REFERENCE_FIELD = "inttraReferenceNumber";
 
-	public static final int MAX_RESULT_SET_SIZE = 10000;
+
 	
 	public static final int DEFAULT_FROM = 0;
 	
 	public static final int DEFAULT_SIZE = 10;
+
+	public static String BOOKING_TRANSACTION_COMPANYIDS = "companyIds";
+	public static String LAST_MODIFIED_DATE_FIELD = "lastModifiedDateUtc";
+	public static String DATE_FORMAT = "yyyy/MM/dd HH:mm:ss";
+
+
 	
 	public static final List<String> SIMPLE_SEARCH_FIELDS = CollectionSupport.list("simple");
 

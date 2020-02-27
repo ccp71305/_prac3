@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
@@ -22,6 +21,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -41,7 +41,10 @@ import com.inttra.mercury.structuralvalidator.common.structuralvalidation.Struct
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.core.SearchResult;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -66,10 +69,6 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
 
 public final class TestSupport {
 
@@ -555,5 +554,9 @@ public final class TestSupport {
 
     public static  Long genRandomLong(long seed) {
         return seed + (long) (Math.random() * (Long.MAX_VALUE - seed));
+    }
+
+    public static final SearchResult getBookingSummarySearchResult() {
+        return getJsonResource("elasticsearch/bookingsummaryresponse.json", SearchResult.class);
     }
 }
