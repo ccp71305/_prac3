@@ -34,14 +34,20 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
     }
 
     public BookingDetail findLatestVersion(String inttraReferenceNumber) {
-        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+        List<BookingDetail> bookingDetailIds = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
-        if (details != null && details.size() > 0)
-            return findByBookingId(details.get(0).getBookingId()).get(details.size()-1);
+        if (bookingDetailIds != null && bookingDetailIds.size() > 0) {
+            BookingDetail bookingDetailId = bookingDetailIds.get(bookingDetailIds.size() - 1);
+            return findBookingDetail(bookingDetailId.getBookingId(), bookingDetailId.getSequenceNumber());
+        }
         return null;
     }
 
-    public List<BookingDetail> findByBookingId(String bookingId) {
-        return query(bookingId, "bookingId = :hashKeyValue");
+    public BookingDetail findBookingDetail(String bookingId, String sequenceNumber) {
+        List<BookingDetail> bookingDetails =
+                query(bookingId, sequenceNumber, "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue");
+        if (bookingDetails != null && bookingDetails.size() > 0)
+            return bookingDetails.get(0);
+        return null;
     }
 }
