@@ -53,7 +53,7 @@ public class SIService {
     private long getCountByStatus(List<EDIReconcile> records, SIAcknowledgementStatus acknowledgementStatus) {
         return records.stream()
                 .filter(ediReconcile -> ediReconcile.getAckStatus() != null)
-                .filter(ediReconcile -> SIAcknowledgementStatus.valueOf(ediReconcile.getAckStatus()) == acknowledgementStatus)
+                .filter(ediReconcile -> SIAcknowledgementStatus.fromValue(ediReconcile.getAckStatus()) == acknowledgementStatus)
                 .count();
     }
 }
