@@ -41,7 +41,7 @@ public interface XlogMapper {
             "       xlog_revision_id AS revisionId, xlog_transaction_id AS transactionId," +
             "       archive_id AS archiveId, archive_name AS archiveId,archive_size AS archiveSize , channel_id AS channelId," +
             "       tnx_owner_company_id AS transactionOwnerCompanyId , tnx_owner_company_name AS transactionOwnerCompanyName" +
-            "       FROM xlog where xlog_id = #{id}")
+            "       FROM Log.xlog where xlog_id = #{id}")
     Xlog getXlog(BigDecimal id);
 
     @Insert("INSERT INTO XLOG " +
@@ -196,7 +196,7 @@ public interface XlogMapper {
     @Select("SELECT xlog_event_archive_seq.nextval FROM dual")
     BigDecimal getXlogEventArchiveSequenceFromDB();
 
-    @Select("SELECT xlog_event_archive_seq.nextval FROM dual")
+    @Select("SELECT xlog_event_seq.nextval FROM dual")
     BigDecimal getXlogEventSequenceFromDB();
 
 

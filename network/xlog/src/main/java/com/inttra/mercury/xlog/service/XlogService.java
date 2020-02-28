@@ -37,13 +37,14 @@ public class XlogService {
 
 
     @Transactional
-    public void createXLOG(XlogDetail xlogDetail) {
+    public BigDecimal createXLOG(XlogDetail xlogDetail) {
         insertOrUpdateXlogTransaction(xlogDetail);
         insertOrUpdateLogRevision(xlogDetail);
-        insertXlog(xlogDetail.getXlog());
+        BigDecimal xlogId = insertXlog(xlogDetail.getXlog());
         insertOrUpdateXlogAttributes(xlogDetail);
         insertXlogEntities(xlogDetail);
         insertXlogEvents(xlogDetail);
+        return xlogId;
     }
 
 
@@ -93,7 +94,7 @@ public class XlogService {
         if (xlogDetail != null && xlogDetail.getXlogRevision() != null && xlogDetail.getXlog() != null) {
             Xlog xlog = xlogDetail.getXlog();
             XlogRevision xlogRevision = xlogDetail.getXlogRevision();
-            if (Strings.isNullOrEmpty(xlogRevision.getRevisionId()) && xlog.getTransactionId() != null) {
+            if (!Strings.isNullOrEmpty(xlogRevision.getRevisionId()) && xlog.getTransactionId() != null) {
                 XlogRevision xlogRevisionFromDB = getXlogRevision(xlogRevision.getRevisionId(), xlog.getTransactionId());
                 if (xlogRevisionFromDB == null) {
                     xlogRevisionFromDB = createXlogRevision(xlogRevision.getRevisionId(), xlog.getTransactionId());
@@ -139,11 +140,12 @@ public class XlogService {
         xlogDao.updateXlog(xlog);
     }
 
-    private void insertXlog(Xlog xlog) {
+    private BigDecimal insertXlog(Xlog xlog) {
         BigDecimal newXlogId = xlogDao.getXlogSequenceFromDB();
         xlog.setId(newXlogId);
         fieldRestrictionCheck(xlog);
         xlogDao.insertXlog(xlog);
+        return newXlogId;
     }
 
     private void insertOrUpdateXlogAttributes(XlogDetail xlogDetail) {

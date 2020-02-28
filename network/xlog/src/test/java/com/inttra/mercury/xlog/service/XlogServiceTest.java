@@ -14,10 +14,13 @@ import com.inttra.mercury.xlog.model.XlogTransaction;
 import com.inttra.mercury.xlog.persistence.XlogDao;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Collections;
+import java.util.Random;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -25,6 +28,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class XlogServiceTest {
@@ -48,6 +54,16 @@ public class XlogServiceTest {
         when(xlogDao.getXlogRevisionByRevisionId(anyString(), any())).thenReturn(getXlogMockObject("xlogrevision.json", XlogRevision.class));
         when(xlogDao.getXlogTransactionByTransactionId(anyString(), anyInt())).thenReturn(getXlogMockObject("xlogtransaction.json", XlogTransaction.class));
         when(xlogDao.getXlogTransactionByTransactionId(any())).thenReturn(getXlogMockObject("xlogtransaction.json", XlogTransaction.class));
+
+        when(xlogDao.getXlogAttributeSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogEntitySequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogEventArchiveSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogEventAttributeSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogEventDetailSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogEventSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogRevisionSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogSequenceFromDB()).thenReturn(getRandomNumber());
+        when(xlogDao.getXlogTransactionSequenceFromDB()).thenReturn(getRandomNumber());
 
         xlogService = new XlogService(xlogDao);
     }
@@ -84,6 +100,85 @@ public class XlogServiceTest {
 
     private <T> T getXlogMockObject(String jsonFile, Class<T> tClass) throws IOException {
         return ResourceHelper.getResourceAsObject(String.format(XLOG_SAMPLES_PATH_PATTERN, jsonFile), tClass);
+    }
+
+    private BigDecimal getRandomNumber() {
+        return new BigDecimal(new BigInteger(64, new Random()));
+    }
+
+
+    @Test
+    public void createXlg() throws IOException {
+        XlogDetail detail = getXlogMockObject("xlogdetail-create.json", XlogDetail.class);
+
+        Mockito.doReturn(null).doReturn(getXlogMockObject("xlogtransaction.json", XlogTransaction.class))
+                .when(xlogDao).getXlogTransactionByTransactionId(anyString(), anyInt());
+
+        Mockito.doReturn(null).doReturn(getXlogMockObject("xlogrevision.json", XlogRevision.class))
+                .when(xlogDao).getXlogRevisionByRevisionId(anyString(), any());
+
+        xlogService.createXLOG(detail);
+        verify(xlogDao, times(2)).getXlogTransactionByTransactionId(anyString(), anyInt());
+        verify(xlogDao).getXlogTransactionSequenceFromDB();
+        verify(xlogDao).insertXlogTransaction(any(XlogTransaction.class));
+
+
+        verify(xlogDao, times(2)).getXlogRevisionByRevisionId(anyString(), any());
+        verify(xlogDao).getXlogRevisionSequenceFromDB();
+        verify(xlogDao).insertXlogRevision(any(XlogRevision.class));
+
+        verify(xlogDao).getXlogSequenceFromDB();
+        verify(xlogDao).insertXlog(any(Xlog.class));
+
+        verify(xlogDao).getXlogAttributeSequenceFromDB();
+        verify(xlogDao).insertXlogAttribute(any(XlogAttribute.class));
+
+        verify(xlogDao).getXlogEntitySequenceFromDB();
+        verify(xlogDao).insertXlogEntity(any(XlogEntity.class));
+
+        verify(xlogDao).getXlogEventSequenceFromDB();
+        verify(xlogDao).insertXlogEvent(any(XlogEvent.class));
+
+        verify(xlogDao).getXlogEventDetailSequenceFromDB();
+        verify(xlogDao).insertXlogEventDetail(any(XlogEventDetail.class));
+
+        verify(xlogDao).getXlogEventAttributeSequenceFromDB();
+        verify(xlogDao).insertXlogEventAttribute(any(XlogEventAttribute.class));
+
+        verify(xlogDao).getXlogEventArchiveSequenceFromDB();
+        verify(xlogDao).insertXlogEventArchive(any(XlogEventArchive.class));
+
+        verifyNoMoreInteractions(xlogDao);
+
+    }
+
+    @Test
+    public void updateXlog() throws IOException {
+        XlogDetail detail = getXlogMockObject("xlogdetail-update.json", XlogDetail.class);
+        xlogService.updateXLOG(detail);
+
+        verify(xlogDao).getXlogTransactionByTransactionId(anyString(), anyInt());
+        verify(xlogDao).getXlogRevisionByRevisionId(anyString(), any());
+        verify(xlogDao).updateXlog(any(Xlog.class));
+        verify(xlogDao).updateXlogAttribute(any(XlogAttribute.class));
+
+        verify(xlogDao).getXlogEntitySequenceFromDB();
+        verify(xlogDao).insertXlogEntity(any(XlogEntity.class));
+
+        verify(xlogDao).getXlogEventSequenceFromDB();
+        verify(xlogDao).insertXlogEvent(any(XlogEvent.class));
+
+        verify(xlogDao).getXlogEventDetailSequenceFromDB();
+        verify(xlogDao).insertXlogEventDetail(any(XlogEventDetail.class));
+
+        verify(xlogDao).getXlogEventAttributeSequenceFromDB();
+        verify(xlogDao).insertXlogEventAttribute(any(XlogEventAttribute.class));
+
+        verify(xlogDao).getXlogEventArchiveSequenceFromDB();
+        verify(xlogDao).insertXlogEventArchive(any(XlogEventArchive.class));
+
+        verifyNoMoreInteractions(xlogDao);
+
     }
 
 }

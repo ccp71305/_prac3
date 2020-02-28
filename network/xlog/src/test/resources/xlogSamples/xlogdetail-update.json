@@ -1,0 +1,98 @@
+{
+  "xlog" : {
+    "id": "9000000000000000000222087253",
+    "logDate": "2020-02-14 04:09:16",
+    "overallId": "9000000000000000000222087237",
+    "parentId": "9000000000000000000222087237",
+    "statusId": 0,
+    "typeId": 2,
+    "actorDirectionId": 212857,
+    "actorId": 209163,
+    "interfaceId": 3,
+    "transactionDirectionId": 2,
+    "serviceId": 20,
+    "customerCompanyId": 802441,
+    "customerCompanyName": "TESTqaSHIPPER (EDIF)",
+    "carrierCompanyName": "MAERSK LINE",
+    "carrierCompanyId": 800000,
+    "tpId": null,
+    "envelopeId": null,
+    "formatId": 276,
+    "interfaceDate": null,
+    "revisionId": "9000000000000000000000094267",
+    "transactionId": "9000000000000000000000068675",
+    "archiveId": null,
+    "archiveName": null,
+    "archiveSize": null,
+    "channelId": 7,
+    "transactionOwnerCompanyId": 802441,
+    "transactionOwnerCompanyName": "TESTqaSHIPPER (EDIF)"
+  },
+  "xlogEntityList": [
+    {
+      "logDate": "2020-01-22 23:10:38",
+      "entityTypeId": 31,
+      "entityId": 247028
+    }
+  ],
+  "xlogAttributeList" : [
+    {
+      "attributeId": "9000000000000000000000068608",
+      "xlogId": "9000000000000000000000068608",
+      "attributeTypeId": 20,
+      "attributeValue": "attribute test value",
+      "logDate": "2020-01-22 21:12:35"
+    }
+  ],
+  "xlogEventList" : [
+    {
+      "logDate": "2020-02-14 04:09:16",
+      "eventTypeId": 32,
+      "eventStatusId": 0,
+      "detailCount": 0,
+      "startDate": "2020-02-14 04:09:17",
+      "endDate": "2020-02-14 04:09:17",
+      "xlogEventDetailList" : [
+        {
+          "xlogDate": "2020-01-08 21:58:08",
+          "xlogEventTypeId": 40,
+          "xlogCodeId": "312",
+          "comments": "Inbound message failed validation : Segment control count (98) did not match actual segment count (99)",
+          "tokenValues": "message^Segment control count (98) did not match actual segment count (99)~"
+        }
+      ],
+      "xlogEventArchiveList" : [
+        {
+          "xlogDate": "2020-01-22 21:12:39",
+          "xlogEventTypeId": 32,
+          "xlogEventArchiveTypeId": 1,
+          "archiveId": "9000000000000000000163907807",
+          "archiveSize": 1492,
+          "name": "9000000000000000000222086607"
+        }
+      ],
+      "xlogEventAttributeList" : [
+        {
+          "xlogDate": "2020-02-14 04:09:16",
+          "xlogEventTypeId": 32,
+          "xlogEventAttributeTypeId": 9,
+          "value": "user@int.inttra.com"
+        }
+      ]
+    }
+  ],
+  "xlogTransaction" : {
+    "xlogTransactionId": "9000000000000000000000068608",
+    "serviceId": 20,
+    "transactionId": "39592",
+    "createdDate": "2020-01-22 21:12:35"
+  },
+  "xlogRevision" : {
+    "xlogRevisionId": "9000000000000000000000068608",
+    "xlogTransactionId": "9000000000000000000000068608",
+    "revisionId": "39592",
+    "createdDate": "2020-01-22 21:12:35"
+  }
+
+
+}
