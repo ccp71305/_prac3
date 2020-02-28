@@ -50,7 +50,7 @@
       "Default" : 400
     },
     "MaxBatchSize" : {
-      "Description": "Max Record in Batch",
+      "Description": "Max records in Batch",
       "Type": "Number",
       "Default" : 500
     },

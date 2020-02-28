@@ -3,6 +3,7 @@ package com.inttra.mercury.elasticsearchpurge;
 import com.amazonaws.auth.AWS4Signer;
 import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.http.AWSRequestSigningApacheInterceptor;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -130,7 +131,7 @@ public class Processor {
 
     private Set<String> getIdSetFromSearchHits(SearchHit[] searchHits, OffsetDateTime dateTimeUpperLimt, LambdaLogger logger) throws IOException {
         Set<String> idSet = new HashSet<>();
-        if(searchHits != null) {
+        if (searchHits != null) {
             for (SearchHit hit: searchHits) {
                 JsonNode jsonNode = objectMapper.readValue(hit.toString(), JsonNode.class);
                 String id = jsonNode.get("_id").asText();
