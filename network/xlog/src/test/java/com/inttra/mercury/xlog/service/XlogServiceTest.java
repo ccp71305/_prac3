@@ -181,4 +181,9 @@ public class XlogServiceTest {
 
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void fieldValidations() {
+        xlogService.fieldValidations(Xlog.builder().build());
+    }
+
 }

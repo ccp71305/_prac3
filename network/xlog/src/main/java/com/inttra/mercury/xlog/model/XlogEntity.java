@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -16,13 +17,20 @@ import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
 public class XlogEntity {
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal xlogEntityId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @NotNull
     private Date logDate;
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal xlogId;
+
+    @NotNull
     private Integer entityTypeId;
+
+    @NotNull
     private Integer entityId;
 }

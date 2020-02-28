@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -19,22 +20,39 @@ import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
 public class Xlog {
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal id;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @NotNull
     private Date logDate;
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal overallId;
 
     @JsonFormat(shape = STRING)
     private BigDecimal parentId;
+
+    @NotNull
     private Integer statusId;
+
+    @NotNull
     private Integer typeId;
+
+    @NotNull
     private Integer actorDirectionId;
+
+    @NotNull
     private Integer actorId;
+
+    @NotNull
     private Integer interfaceId;
+
+    @NotNull
     private Integer transactionDirectionId;
+
+    @NotNull
     private Integer serviceId;
     private Integer customerCompanyId;
 

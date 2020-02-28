@@ -47,31 +47,31 @@ public interface XlogMapper {
     @Update( "UPDATE Log.xlog" +
             "    SET" +
             "      xlog_status_id        = ${statusId}," +
-            "      customer_company_id   = #{customerCompanyId}," +
-            "      customer_company_name = #{customerCompanyName}," +
-            "      carrier_company_id    = #{carrierCompanyId}," +
-            "      carrier_company_name  = #{carrierCompanyName}," +
-            "      tp_id                 = #{tpId}," +
-            "      format_id             = #{formatId}," +
-            "      interface_date        = #{interfaceDate}," +
-            "      xlog_revision_id      = #{revisionId}," +
-            "      xlog_transaction_id   = #{transactionId}," +
-            "      archive_id            = #{archiveId}," +
-            "      archive_name          = #{archiveName}," +
-            "      archive_size          = #{archiveSize}," +
-            "      channel_id            = #{channelId}," +
+            "      customer_company_id   = #{customerCompanyId, jdbcType=NUMERIC}," +
+            "      customer_company_name = #{customerCompanyName, jdbcType=VARCHAR}," +
+            "      carrier_company_id    = #{carrierCompanyId, jdbcType=NUMERIC}," +
+            "      carrier_company_name  = #{carrierCompanyName, jdbcType=VARCHAR}," +
+            "      tp_id                 = #{tpId, jdbcType=NUMERIC}," +
+            "      format_id             = #{formatId, jdbcType=NUMERIC}," +
+            "      interface_date        = #{interfaceDate, jdbcType=TIMESTAMP}," +
+            "      xlog_revision_id      = #{revisionId, jdbcType=NUMERIC}," +
+            "      xlog_transaction_id   = #{transactionId, jdbcType=NUMERIC}," +
+            "      archive_id            = #{archiveId, jdbcType=NUMERIC}," +
+            "      archive_name          = #{archiveName, jdbcType=VARCHAR}," +
+            "      archive_size          = #{archiveSize, jdbcType=NUMERIC}," +
+            "      channel_id            = #{channelId, jdbcType=NUMERIC}," +
             "      service_id            = #{serviceId}," +
-            "      envelope_id           = #{envelopeId}," +
-            "      tnx_owner_company_id  = #{transactionOwnerCompanyId}," +
-            "      tnx_owner_company_name = #{transactionOwnerCompanyName}  WHERE xlog.xlog_id = #{id}")
+            "      envelope_id           = #{envelopeId, jdbcType=NUMERIC}," +
+            "      tnx_owner_company_id  = #{transactionOwnerCompanyId, jdbcType=NUMERIC}," +
+            "      tnx_owner_company_name = #{transactionOwnerCompanyName, jdbcType=VARCHAR}  WHERE xlog.xlog_id = #{id}")
     void updateXlog(Xlog xlog);
 
     @Insert("INSERT INTO  Log.xlog_attr (xlog_attr_id, xlog_date, xlog_id, xlog_attr_type_id, VALUE)" +
-            "  VALUES (#{attributeId}, #{logDate}, #{xlogId}, #{attributeTypeId}, #{attributeValue} )")
+            "  VALUES (#{attributeId}, #{logDate}, #{xlogId}, #{attributeTypeId}, #{attributeValue, jdbcType=VARCHAR} )")
     void insertXlogAttribute(XlogAttribute xlogAttribute);
 
     @Update("update Log.xlog_attr set xlog_date = #{logDate}, xlog_id = #{xlogId}, xlog_attr_type_id = #{attributeTypeId}," +
-            "  VALUE = #{attributeValue} where xlog_attr_id = #{attributeId}")
+            "  VALUE = #{attributeValue, jdbcType=VARCHAR} where xlog_attr_id = #{attributeId}")
     void updateXlogAttribute(XlogAttribute xlogAttribute);
 
     @Select("SELECT xlog_attr_id as attributeId, xlog_date as logDate, xlog_id as xlogId," +

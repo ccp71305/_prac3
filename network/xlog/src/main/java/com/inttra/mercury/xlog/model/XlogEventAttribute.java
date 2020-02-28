@@ -20,17 +20,25 @@ import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
 public class XlogEventAttribute {
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal xlogEventAttributeId;
 
+    @NotNull
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date xlogDate;
 
+    @NotNull
     @JsonFormat(shape = STRING)
     private BigDecimal xlogId;
+
+    @NotNull
     private Integer xlogEventTypeId;
+
+    @NotNull
     private Integer xlogEventAttributeTypeId;
 
     @JsonFormat(shape = STRING)
+    @NotNull
     private BigDecimal xlogEventId;
 
     @Size(max = 300)
