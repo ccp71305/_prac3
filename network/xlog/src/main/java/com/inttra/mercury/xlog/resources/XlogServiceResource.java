@@ -6,7 +6,7 @@ import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -33,14 +33,14 @@ public class XlogServiceResource {
     }
 
 
-    @PUT
+    @POST
     @Path("/create")
     public XlogDetail createNewXlogDetail(XlogDetail xlogDetail) {
         BigDecimal xlogId = xlogService.createXLOG(xlogDetail);
         return xlogService.getXlogDetail(xlogId);
     }
 
-    @PUT
+    @POST
     @Path("/update")
     public XlogDetail updateXlogDetail(XlogDetail xlogDetail) {
         xlogService.updateXLOG(xlogDetail);

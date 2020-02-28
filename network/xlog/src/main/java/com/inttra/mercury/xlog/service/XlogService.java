@@ -16,12 +16,14 @@ import com.inttra.mercury.xlog.persistence.XlogDao;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -110,9 +112,11 @@ public class XlogService {
     }
 
     private XlogRevision createXlogRevision(String revisionId, BigDecimal xlogTransactionId) {
-        xlogDao.insertXlogRevision(XlogRevision.builder().xlogRevisionId(xlogDao.getXlogRevisionSequenceFromDB())
+        XlogRevision xlogRevision = XlogRevision.builder().xlogRevisionId(xlogDao.getXlogRevisionSequenceFromDB())
                 .revisionId(revisionId)
-                .xlogTransactionId(xlogTransactionId).build());
+                .xlogTransactionId(xlogTransactionId).build();
+        fieldValidations(xlogRevision);
+        xlogDao.insertXlogRevision(xlogRevision);
         return getXlogRevision(revisionId, xlogTransactionId);
     }
 
@@ -127,6 +131,7 @@ public class XlogService {
                 .transactionId(transactionId)
                 .serviceId(serviceId)
                 .build();
+        fieldValidations(xlogTransaction);
         xlogDao.insertXlogTransaction(xlogTransaction);
         return getXlogTransaction(transactionId, serviceId);
     }
@@ -137,6 +142,7 @@ public class XlogService {
             throw new IllegalArgumentException("Xlog ID cannot be null");
         }
         fieldRestrictionCheck(xlog);
+        fieldValidations(xlog);
         xlogDao.updateXlog(xlog);
     }
 
@@ -144,6 +150,7 @@ public class XlogService {
         BigDecimal newXlogId = xlogDao.getXlogSequenceFromDB();
         xlog.setId(newXlogId);
         fieldRestrictionCheck(xlog);
+        fieldValidations(xlog);
         xlogDao.insertXlog(xlog);
         return newXlogId;
     }
@@ -155,9 +162,12 @@ public class XlogService {
                     .forEach(xlogAttribute -> {
                         fieldRestrictionCheck(xlogAttribute);
                         if (xlogAttribute.getAttributeId() == null) {
+                            xlogAttribute.setXlogId(xlogDetail.getXlog().getId());
                             xlogAttribute.setAttributeId(xlogDao.getXlogAttributeSequenceFromDB());
+                            fieldValidations(xlogAttribute);
                             xlogDao.insertXlogAttribute(xlogAttribute);
                         } else {
+                            fieldValidations(xlogAttribute);
                             xlogDao.updateXlogAttribute(xlogAttribute);
                         }
                     });
@@ -172,6 +182,7 @@ public class XlogService {
                     .forEach(xlogEntity -> {
                         xlogEntity.setXlogEntityId(xlogDao.getXlogEntitySequenceFromDB());
                         xlogEntity.setXlogId(xlogDetail.getXlog().getId());
+                        fieldValidations(xlogEntity);
                         xlogDao.insertXlogEntity(xlogEntity);
                     });
         }
@@ -186,6 +197,7 @@ public class XlogService {
                         xlogEvent.setXlogEventId(xlogDao.getXlogEventSequenceFromDB());
                         xlogEvent.setDetailCount(xlogEvent.getXlogEventDetailList() == null ? 0 : xlogEvent.getXlogEventDetailList().size());
                         xlogEvent.setXlogId(xlogDetail.getXlog().getId());
+                        fieldValidations(xlogEvent);
                         xlogDao.insertXlogEvent(xlogEvent);
 
                         // insert xlogEventDetail, xlogEventAttribute, xlogEventArchive
@@ -205,6 +217,7 @@ public class XlogService {
                 xlogEventDetail.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventDetail.setXlogEventTypeId(xlogEvent.getEventTypeId());
                 xlogEventDetail.setXlogId(xlogEvent.getXlogId());
+                fieldValidations(xlogEventDetail);
                 xlogDao.insertXlogEventDetail(xlogEventDetail);
             }
         }
@@ -219,6 +232,7 @@ public class XlogService {
                 xlogEventAttribute.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventAttribute.setXlogEventTypeId(xlogEvent.getEventTypeId());
                 xlogEventAttribute.setXlogId(xlogEvent.getXlogId());
+                fieldValidations(xlogEventAttribute);
                 xlogDao.insertXlogEventAttribute(xlogEventAttribute);
             }
         }
@@ -233,6 +247,7 @@ public class XlogService {
                 xlogEventArchive.setXlogEventId(xlogEvent.getXlogEventId());
                 xlogEventArchive.setXlogEventTypeId(xlogEvent.getEventTypeId());
                 xlogEventArchive.setXlogId(xlogEvent.getXlogId());
+                fieldValidations(xlogEventArchive);
                 xlogDao.insertXlogEventArchive(xlogEventArchive);
             }
         }
@@ -261,6 +276,19 @@ public class XlogService {
                     }
                 }
             }
+        }
+    }
+
+
+    public void fieldValidations(Object object) {
+        if (object != null) {
+            Arrays.stream(object.getClass().getDeclaredFields()).forEach(field -> checkFieldForNullValues(field, object));
+        }
+    }
+
+    private void checkFieldForNullValues(Field field, Object object) {
+        if (field != null && field.isAnnotationPresent(NotNull.class) && invokeGetter(field, object) == null) {
+            throw new IllegalArgumentException(String.format("%s value cannot be null in %s." , field.getName() , object.getClass().getSimpleName()));
         }
     }
 

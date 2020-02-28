@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -33,5 +34,6 @@ public class XlogEventAttribute {
     private BigDecimal xlogEventId;
 
     @Size(max = 300)
+    @NotNull
     private String value;
 }

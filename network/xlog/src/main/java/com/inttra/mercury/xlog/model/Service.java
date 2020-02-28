@@ -30,7 +30,7 @@ public enum Service {
     @Getter
     private int code;
 
-    private Service(int code) {
+    Service(int code) {
         this.code = code;
     }
 
