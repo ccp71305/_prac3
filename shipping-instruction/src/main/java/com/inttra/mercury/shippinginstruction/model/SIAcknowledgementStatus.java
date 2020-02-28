@@ -1,8 +1,23 @@
 package com.inttra.mercury.shippinginstruction.model;
 
 public enum SIAcknowledgementStatus {
-    ACCEPTED,
-    REJECTED,
-    PENDING,
-    NOACK;
+    ACCEPTED("ACCEPTED"),
+    REJECTED("REJECTED"),
+    PENDING("PENDING"),
+    NOACK("N/A");
+
+    private String description;
+
+    SIAcknowledgementStatus(String description) {
+        this.description = description;
+    }
+
+    public static SIAcknowledgementStatus fromValue(String description) {
+        for (SIAcknowledgementStatus status : SIAcknowledgementStatus.values()) {
+            if (status.description.equals(description)) {
+                return status;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
 }
