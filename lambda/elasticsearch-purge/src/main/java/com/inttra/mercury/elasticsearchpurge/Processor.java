@@ -90,7 +90,7 @@ public class Processor {
 
             int counter = 1;
             while (searchHits != null && searchHits.length > 0 && counter <= maxNumberOfBatches) {
-
+                counter++;
                 Set<String> idSet = getIdSetFromSearchHits(searchHits, dateTimeUpperLimt, logger);
                 logger.log("Deleting from search: count: " + idSet.size());
                 if (!idSet.isEmpty()) {
@@ -138,7 +138,7 @@ public class Processor {
                 String created = jsonNode.get("_source").get(CREATED_DATE_UTC_FIELD).asText();
                 try {
                     OffsetDateTime createdDateTime = OffsetDateTime.parse(created);
-                    if(createdDateTime.isBefore(dateTimeUpperLimt)) {
+                    if (createdDateTime.isBefore(dateTimeUpperLimt)) {
                         idSet.add(id);
                     }
 
@@ -174,11 +174,7 @@ public class Processor {
      */
     public <T> T getenv(String key, Function<String, T> convert, T ifMissing) {
         String value = System.getenv(key);
-        if (!Strings.isNullOrEmpty(value)) {
-            return convert.apply(value);
-        } else {
-            return ifMissing;
-        }
+        return !Strings.isNullOrEmpty(value) ? convert.apply(value) : ifMissing;
     }
 
     /**
