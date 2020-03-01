@@ -53,7 +53,6 @@ public class IndexerHandlerTest {
 		Indexer indexer = mock(Indexer.class);
 		BookingDetail bookingDetail = mock(BookingDetail.class);
     	when(bookingDetailDao.findByBookingId(anyString())).thenReturn(Collections.singletonList(bookingDetail));
-
 		IndexerHandler indexerHandler = new IndexerHandler(bookingDetailDao, indexer);
 		indexerHandler.handle(sqsEvent);
 

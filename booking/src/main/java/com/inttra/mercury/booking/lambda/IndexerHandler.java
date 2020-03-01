@@ -91,7 +91,7 @@ public class IndexerHandler {
 					Booking booking = bookingRetry.apply(bookingId);
 
 					// Do not Index if booking source is core and flag not enabled.
-					if(booking.isCoreBooking() && !enableCoreBookingSearch){
+					if (booking.isCoreBooking() && !enableCoreBookingSearch){
 						return true;
 					}
 
