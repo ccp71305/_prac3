@@ -15,7 +15,7 @@ app_dir=booking
 
 rel_name=${app}-${RELEASE}
 
-echo "maven package to upload the latest booking jar to S3 repo (used in partner integration."
+echo "maven package to upload the latest booking jar to S3 repo (used in partner integration"
 $M2_HOME/bin/mvn -q clean package -P booking-model -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
