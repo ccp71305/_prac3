@@ -18,6 +18,6 @@ public enum SIAcknowledgementStatus {
                 return status;
             }
         }
-        throw new IllegalArgumentException();
+        return null;
     }
 }

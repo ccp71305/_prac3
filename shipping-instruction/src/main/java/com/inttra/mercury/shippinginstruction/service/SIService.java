@@ -1,5 +1,6 @@
 package com.inttra.mercury.shippinginstruction.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
@@ -10,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class SIService {
@@ -47,7 +49,7 @@ public class SIService {
                 getCountByStatus(records, SIAcknowledgementStatus.ACCEPTED),
                 getCountByStatus(records, SIAcknowledgementStatus.REJECTED),
                 getCountByStatus(records, SIAcknowledgementStatus.PENDING),
-                getCountByStatus(records, SIAcknowledgementStatus.NOACK));
+                getNAAckCounts(elasticSearchResponse.getInttraRefIds(), records));
     }
 
     private long getCountByStatus(List<EDIReconcile> records, SIAcknowledgementStatus acknowledgementStatus) {
@@ -55,5 +57,16 @@ public class SIService {
                 .filter(ediReconcile -> ediReconcile.getAckStatus() != null)
                 .filter(ediReconcile -> SIAcknowledgementStatus.fromValue(ediReconcile.getAckStatus()) == acknowledgementStatus)
                 .count();
+    }
+
+    private long getNAAckCounts(List<String> siIds, List<EDIReconcile> ediReconciles) {
+        List<String> reconciledSIIds = ediReconciles.stream().map(EDIReconcile::getSiId).collect(Collectors.toList());
+        long nonReconciledSiIdCounts = siIds.stream().filter(siId -> !reconciledSIIds.contains(siId)).count();
+        return nonReconciledSiIdCounts +
+                ediReconciles.stream()
+                        .filter(ediReconcile ->
+                                Strings.isNullOrEmpty(ediReconcile.getAckStatus()) ||
+                                        SIAcknowledgementStatus.fromValue(ediReconcile.getAckStatus()) == SIAcknowledgementStatus.NOACK)
+                        .count();
     }
 }
