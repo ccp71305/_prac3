@@ -120,7 +120,7 @@ public class ExportBRHelper {
             dangerousGoods.setPackageDangerType(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getPackingGroupCode()));
             dangerousGoods.setEmsNumber(piDangerousGoods.getEMSNumber());
             dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
-            dangerousGoods.setAdditionalInformation(null); // Todo: No mapping found
+            dangerousGoods.setAdditionalInformation(piDangerousGoods.getHazardousGoodsComments());
             dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
             dangerousGoods.setHazardInformation(piDangerousGoods.getPlacardInformation());
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
