@@ -222,6 +222,7 @@ public abstract class FlowStep<E extends Contract> {
 		String processedText = template.apply(vars).trim();
 
 		E message = BookingProcessorTask.customDeserialize(clazz, processedText, parseErrors);
+		TestSupport.setDates(message); // apply default dates.
 		applyDefaults(message);
 		loadMessageResult = new LoadMessageResult<E>(message, parseErrors, structuralErrors);
 	}
