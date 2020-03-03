@@ -87,7 +87,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
-            containerRequestContext.setSecurityContext(createPrincipalContext(authToken, path, sudoCompanyId, sudoModule));
+            SecurityContext securityContext = createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, path, sudoCompanyId, sudoModule));
+            containerRequestContext.setSecurityContext(securityContext);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -134,9 +135,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         return false;
     }
 
-    private SecurityContext createPrincipalContext(String authToken, String path, String sudoCompanyId, String sudoModule) {
-        return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, path, sudoCompanyId, sudoModule));
-    }
 
     private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
         return new SecurityContext() {

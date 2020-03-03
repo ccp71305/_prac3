@@ -533,46 +533,51 @@ public class AuthResource {
                 return clientService.getInttraPrincipalForClient(getClientFromToken(token), sudoCompanyId, sudoModule);
             }
             case PASSWORD: {
-                if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
-                    return getLoggedInPrincipal(sudoCompanyId, token);
-                }
-                switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
-                    case AdminSudo: {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
-                        Set<String> roles = rolesDao.getRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                        return buildSwitchedPrincipal(token, entitlementList, roles);
-                    }
-                    case AdminReadOnly: {
-                        List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
-                        Set<String> readOnlyRoles = rolesDao.getReadOnlyRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                        return buildSwitchedPrincipal(token, entitlementList, readOnlyRoles);
-                    }
-                    case AdminUserSwitch: {
-                        //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
-                        return userService.getUserByLogin(token.getSwitchLoginName());
-                    }
-                    case UserCompanySwitch: {
-                        User user;
-                        if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
-                            user = userService.getUserByLogin(token.getSwitchLoginName());
-                        } else {
-                            user = userService.getUserById(token.getUserId());
-                        }
-                        UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
-                        user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
-                        user.setCompanyId(token.getSwitchCompanyId());
-                        user.setCompanyName(userCompany.getCompanyName());
-                        user.setAddress(userCompany.getAddress());
-                        user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
-                        return user;
-                    }
-                    default: {
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    }
-                }
+                return Strings.isNullOrEmpty(token.getContextSwitchType()) ? getLoggedInPrincipal(sudoCompanyId, token)
+                        : getSudoInttraPrincipal(token);
             }
             case AUTHORIZATION_CODE: {
                 return getLoggedInPrincipal(sudoCompanyId, token);
+            }
+            default: {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
+        }
+    }
+
+    private InttraPrincipal getSudoInttraPrincipal(Token token) {
+        if (Strings.isNullOrEmpty(token.getContextSwitchType())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        switch (ContextSwitchType.valueOf(token.getContextSwitchType())) {
+            case AdminSudo: {
+                List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
+                Set<String> roles = rolesDao.getRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                return buildSwitchedPrincipal(token, entitlementList, roles);
+            }
+            case AdminReadOnly: {
+                List<Entitlement> entitlementList = entitlementsService.getEntitlements(String.valueOf(token.getSwitchCompanyId()));
+                Set<String> readOnlyRoles = rolesDao.getReadOnlyRolesForModuleList(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                return buildSwitchedPrincipal(token, entitlementList, readOnlyRoles);
+            }
+            case AdminUserSwitch: {
+                //Note: User switch to take Admin to preferred company of the target user -> Admin then have to do a company switch after context change.
+                return userService.getUserByLogin(token.getSwitchLoginName());
+            }
+            case UserCompanySwitch: {
+                User user;
+                if (!Strings.isNullOrEmpty(token.getSwitchLoginName())) {
+                    user = userService.getUserByLogin(token.getSwitchLoginName());
+                } else {
+                    user = userService.getUserById(token.getUserId());
+                }
+                UserCompany userCompany = userService.getCompany(token.getSwitchCompanyId());
+                user.setLegacyUserId(ptuiUserService.getLegacyUserId(user.getUserId(), token.getSwitchCompanyId()));
+                user.setCompanyId(token.getSwitchCompanyId());
+                user.setCompanyName(userCompany.getCompanyName());
+                user.setAddress(userCompany.getAddress());
+                user.setNetworkParticipantId(userCompany.getNetworkParticipantId());
+                return user;
             }
             default: {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
