@@ -8,6 +8,7 @@ import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ public class SIService {
     }
 
     private LocalDateTime calculateFromDateTime(int daysInRange) {
-        return LocalDateTime.now().minusDays(daysInRange);
+        return LocalDate.now().atStartOfDay().minusDays(daysInRange);
     }
 
     public SummaryResponse getSISummary(Integer companyId, int daysInRange) {

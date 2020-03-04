@@ -28,12 +28,14 @@ import com.inttra.mercury.shippinginstruction.model.SIContract;
 import com.inttra.mercury.shippinginstruction.model.SIState;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIReferenceType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class CannonicalBuilder {
 
     private static ObjectMapper objectMapper = new ObjectMapper();
@@ -57,10 +59,14 @@ public class CannonicalBuilder {
         List<PISIHdrReferenceType> references = exportSIPartInt.getTransactions().getTransaction().getContent().getDetails().getReferences().getReference();
         List<SIReference> siReferences = new ArrayList<>();
         for (PISIHdrReferenceType reference : references) {
-            SIReference siReference = new SIReference();
-            siReference.setReferenceType(SIReferenceType.valueOf(reference.getType().value().value()));
-            siReference.setReferenceValue(reference.getValue());
-            siReferences.add(siReference);
+            try {
+                SIReference siReference = new SIReference();
+                siReference.setReferenceType(SIReferenceType.valueOf(reference.getType().value().value()));
+                siReference.setReferenceValue(reference.getValue());
+                siReferences.add(siReference);
+            } catch(Exception ex){
+                log.error("Invalid References, Ignoring ", ex);
+            }
         }
         contract.setReferences(siReferences);
     }
