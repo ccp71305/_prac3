@@ -177,7 +177,7 @@ public class IndexedSI implements Record {
         setMainCarriageConveyanceNumber(contract.getTransportCarriage().getConveyanceNumber());
         setMainCarriageVesselName(contract.getTransportCarriage().getVesselName());
         setLastModifiedBy("System");
-        setLastModifiedDateUtc(contract.getCreationDate().getLocalDateTime().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT)));
+        setLastModifiedDateUtc(contract.getMessageDate().getLocalDateTime().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT)));
         log.info("Indexed Data -> " + Json.toJsonString(this));
     }
 
