@@ -45,7 +45,7 @@ MESSAGE CONTACT(S)
 2. GENERAL INFORMATION:
 --------------------------------------------------
 Move Type:  Door To Port
-Carrier Response Date:  2019-11-29 18:30
+Carrier Response Date:  {{ carrierResponseDate }}
 
 NATURE OF CARGO
 
@@ -113,7 +113,7 @@ MAIN CARRIAGE:
       Name:  TAURANGA
 
       ESTIMATED DEPARTURE DATE
-         2019-12-11
+         {{ estimatedDepartureDate }}
 
    END LOCATION
       UNLOC:  MYTPP
@@ -135,7 +135,7 @@ MAIN CARRIAGE:
       Name:  HAIPHONG
 
       ESTIMATED ARRIVAL DATE
-         2019-01-07
+         {{ estimatedArrivalDate }}
 
 --------------------------------------------------
 5. CARGO DETAILS:

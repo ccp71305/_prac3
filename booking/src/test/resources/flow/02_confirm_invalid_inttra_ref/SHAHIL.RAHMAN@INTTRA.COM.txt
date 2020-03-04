@@ -23,7 +23,7 @@ TRANSACTION SUMMARY:
 
     INTTRA Reference Number:  2953221005913224
     EDI Details:
-        EDI Message Creation Date:  2019-12-11 16:10
+        EDI Message Creation Date:  {{ ediMessageCreationDate }}
         Sender EDI ID:  
         Sender Company Name:  
         Interchange Control Number:  

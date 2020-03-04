@@ -11,9 +11,10 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
-import java.io.IOException;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.io.IOException;
 
 public class OutboundServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -26,13 +27,13 @@ public class OutboundServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService =  getInstance(BookingService.class);
 
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
         request.setChannel(Channel.WEB);
         BookingResult resRequest = bookingService.request(booker, request, null);
         Assert.assertEquals(BookingDisposition.APPLIED, resRequest.getDisposition());
 
         String inttraReferenceNumber = resRequest.getBooking().getInttraReferenceNumber();
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm6.json", ConfirmPendingMessage.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm6.json", ConfirmPendingMessage.class);
         confirmMessage.setInttraReference(inttraReferenceNumber);
         confirmMessage.setChannel(Channel.WEB);
         BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
