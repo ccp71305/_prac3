@@ -256,9 +256,7 @@ public class Searcher {
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public BookingSummaryResponse getBookingSummary(Integer companyId, int daysInRange) {
 
-		SearchSourceBuilder searchSourceBuilder = buildElasticSearchRequest(companyId, calculateFromDateTime(daysInRange));
-
-		SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME);
+		SearchResult result = invoke(buildElasticSearchRequest(companyId, calculateFromDateTime(daysInRange)));
 
 		Map<String, Long> bookingSummaryMap = new HashMap<>();
 		if (result != null && result.getAggregations() != null) {
@@ -291,9 +289,10 @@ public class Searcher {
 	}
 
 	@Timed
-	private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index) {
+	private SearchResult invoke(SearchSourceBuilder searchSourceBuilder) {
 		Search search = new Search.Builder(searchSourceBuilder.toString())
-				.addIndex(index)
+				.addIndex(ElasticsearchSupport.INDEX_NAME)
+				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
 				.build();
 		try {
 			return jestClient.execute(search);

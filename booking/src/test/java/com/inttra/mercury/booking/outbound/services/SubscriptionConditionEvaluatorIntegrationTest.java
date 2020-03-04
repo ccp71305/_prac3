@@ -15,23 +15,24 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.service.BookingDisposition;
+import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.subscription.model.Condition;
 import com.inttra.mercury.subscription.model.Operator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
-import com.inttra.mercury.booking.service.BookingDisposition;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractIntegrationTest {
 
@@ -69,8 +70,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       setUp();
       User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
       User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
-      BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-      ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm1.json", ConfirmPendingMessage.class);
+      BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+      ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm1.json", ConfirmPendingMessage.class);
       BookingService bookingService = newBookingService();
 
       request.setChannel(Channel.WEB);
@@ -127,8 +128,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         setUp();
         User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm5.json", ConfirmPendingMessage.class);
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm5.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
         request.getTransactionLocations().forEach(location -> location.setCountry(null));
@@ -186,8 +187,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         setUp();
         User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm2.json", ConfirmPendingMessage.class);
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm2.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
@@ -234,8 +235,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         setUp();
         User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm3.json", ConfirmPendingMessage.class);
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm3.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
@@ -285,8 +286,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         setUp();
         User booker = TestSupport.genRandomUser(999999, "BOOKING_USER");
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_USER");
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm4.json", ConfirmPendingMessage.class);
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request.json", BookingRequestContract.class);
+        ConfirmPendingMessage confirmMessage = TestSupport.getBookingContractFromResource("confirm4.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);

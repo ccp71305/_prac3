@@ -26,8 +26,6 @@ import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import io.searchbox.client.JestClient;
-import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
@@ -50,6 +48,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static org.testng.AssertJUnit.assertEquals;
+import static org.testng.AssertJUnit.assertNotNull;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
@@ -1205,33 +1206,29 @@ public class SearcherTest extends AbstractIntegrationTest {
 		private User createdBy;
 	}
 
-	@Test
+	@Test(groups={"integration"})
 	public void testBookingSummaryValidStatus() throws Exception {
 
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker, PartyRole.Shipper);
+		BookingAndValidationContext bookingAndValidationContext0 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+		BookingAndValidationContext bookingAndValidationContext1 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+		BookingAndValidationContext bookingAndValidationContext2 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+
+		Indexer indexer = getInstance(Indexer.class);
+		indexer.index(bookingAndValidationContext0.getBooking());
+		indexer.index(bookingAndValidationContext1.getBooking());
+		indexer.index(bookingAndValidationContext2.getBooking());
+
+		Thread.sleep(3000);
+
 		Searcher searcher = getInstance(Searcher.class);
+		BookingSummaryResponse bookingSummaryResponse = searcher.getBookingSummary(Integer.parseInt(parties.stream().findFirst().get().getPartyId()), 10);
 
-		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_RAC");
-		JestClient jestClient = getInstance(JestClient.class);
-		Search search = getInstance(Search.class);
-
-		Mockito.when(jestClient.execute(search)).thenReturn(TestSupport.getBookingSummarySearchResult());
-		BookingSummaryResponse response = searcher.getBookingSummary(actor.getCompanyId(), 100);
-
-		Assert.assertNotNull(response);
-		Assert.assertNotNull(response.getCancelledStatusCount());
-		Assert.assertNotNull(response.getConfirmedStatusCount());
-		Assert.assertNotNull(response.getDeclinedStatusCount());
-		Assert.assertNotNull(response.getPendingStatusCount());
-		Assert.assertNotNull(response.getReplacedStatusCount());
-		Assert.assertNotNull(response.getRequestedStatusCount());
-		Assert.assertNotNull(response.getAmendedStatusCount());
-		Assert.assertEquals(response.getCancelledStatusCount(), Long.valueOf(390));
-		Assert.assertEquals(response.getConfirmedStatusCount(), Long.valueOf(234));
-		Assert.assertEquals(response.getDeclinedStatusCount(), Long.valueOf(207));
-		Assert.assertEquals(response.getPendingStatusCount(), Long.valueOf(199));
-		Assert.assertEquals(response.getReplacedStatusCount(), Long.valueOf(206));
-		Assert.assertEquals(response.getRequestedStatusCount(), Long.valueOf(1924));
-		Assert.assertEquals(response.getAmendedStatusCount(), Long.valueOf(228));
+		assertNotNull(bookingSummaryResponse);
+		assertEquals(Long.valueOf(3), bookingSummaryResponse.getConfirmedStatusCount());
 	}
 
 }

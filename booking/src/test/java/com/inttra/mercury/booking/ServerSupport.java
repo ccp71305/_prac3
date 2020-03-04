@@ -1,14 +1,13 @@
 package com.inttra.mercury.booking;
 
-import java.net.ServerSocket;
-import java.util.concurrent.TimeUnit;
-
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
-
 import lombok.Getter;
 import pl.allegro.tech.embeddedelasticsearch.EmbeddedElastic;
 import pl.allegro.tech.embeddedelasticsearch.PopularProperties;
+
+import java.net.ServerSocket;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Run in-memory DynamoDB and Elasticsearch servers to support unit tests.
@@ -44,7 +43,7 @@ public class ServerSupport {
     
     void startElasticsearchServer() throws Exception {
     	elasticsearchServer = EmbeddedElastic.builder()
-                .withElasticVersion("6.0.1")
+                .withElasticVersion("6.1.1")
                 .withSetting(PopularProperties.HTTP_PORT, elasticsearchHttpPort)
                 .withSetting(PopularProperties.TRANSPORT_TCP_PORT, elasticsearchTransportPort)
                 .withSetting(PopularProperties.CLUSTER_NAME, "AbstractIntegrationTest")
