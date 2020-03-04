@@ -347,7 +347,7 @@ public class BookingServiceTest {
         Assert.assertEquals(details.size(), 1);
         Assert.assertEquals(
                 details.get(0).getBookingId(), res.getBooking().getBookingId());
-        Assert.assertTrue(details.get(0).getSequenceNumber().endsWith(expectedState.toString()));
+        Assert.assertTrue(details.get(0).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(0).getPayload(), input);
         Assert.assertEquals(details.get(0).getVersion(), new Integer(1));
         Assert.assertNotNull(details.get(0).getAudit());
@@ -736,7 +736,7 @@ public class BookingServiceTest {
         int last = details.size() - 1;
         Assert.assertEquals(
                 details.get(last).getBookingId(), res.getBooking().getBookingId());
-        Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(expectedState.toString()));
+        Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(last).getPayload(), input);
         Assert.assertEquals(details.get(last).getVersion(), new Integer(1));
         Assert.assertNotNull(details.get(last).getAudit());

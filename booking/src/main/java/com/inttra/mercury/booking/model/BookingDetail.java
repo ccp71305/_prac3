@@ -14,6 +14,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
@@ -27,7 +28,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.junit.Ignore;
 
 import java.util.Date;
 
@@ -163,7 +163,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         this.bookingId = bookingId;
         this.payload = payload;
         this.payloadType = ContractEnum.valueOf(payload.getClass());
-        this.sequenceNumber = String.format("m_%d_%s", System.currentTimeMillis(), payload.getBookingStateValue());
+        this.sequenceNumber = String.format("m_%d_%s|%s", System.currentTimeMillis(), payload.getBookingStateValue(), Strings.nullToEmpty(inttraReferenceNumber));
         setExpiresOn(expiresOn);
         this.bookingId = bookingId;
         this.inttraReferenceNumber = inttraReferenceNumber;

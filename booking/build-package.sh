@@ -15,7 +15,8 @@ app_dir=booking
 
 rel_name=${app}-${RELEASE}
 
-#maven booking-model package
+echo "maven package to upload the latest booking jar to S3 repo (used in partner integration"
+$M2_HOME/bin/mvn -q clean package -P booking-model -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml clean package -P dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}

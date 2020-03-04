@@ -8,6 +8,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
@@ -44,6 +45,8 @@ public class IndexerHandler {
 	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
 
 	public static final String ENABLE_CORE_BOOKING_SEARCH = "enableCoreBookingSearch";
+
+	private static final String SPLIT_CHAR_PIPE = "\\|";
 	
 	private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
 	
@@ -79,24 +82,19 @@ public class IndexerHandler {
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();
-
-				// temp fix
-				if (OperationType.REMOVE.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
-					logger.info("Booking Id for Event REMOVE: " + bookingId);
-					return true;
-				}
-
-				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
-				Booking booking = bookingRetry.apply(bookingId);
-
-				// Do not Index if booking source is core and flag not enabled.
-				if(booking.isCoreBooking() && !enableCoreBookingSearch){
-					return true;
-				}
+				String sequenceNumber = keys.get("sequenceNumber").getS();
 
 				switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
 				case INSERT:
 				case MODIFY:
+					Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
+					Booking booking = bookingRetry.apply(bookingId);
+
+					// Do not Index if booking source is core and flag not enabled.
+					if (booking.isCoreBooking() && !enableCoreBookingSearch){
+						return true;
+					}
+
 					new Retry<Booking, IndexedBooking>(maxRetries, new Function<Booking, IndexedBooking>() {
 						public IndexedBooking apply(Booking booking) {
 							return indexer.index(booking);
@@ -106,15 +104,27 @@ public class IndexerHandler {
 				case REMOVE:
 					new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
 						public Boolean apply(String inttraReferenceNumber) {
-							indexer.delete(inttraReferenceNumber);
+							if (!Strings.isNullOrEmpty(inttraReferenceNumber)) {
+								indexer.delete(inttraReferenceNumber);
+							}
 							return true;
 						}
-					}).apply(booking.getInttraReferenceNumber());
+					}).apply(getInttraReferenceNumberFromSequenceNumber(sequenceNumber));
 					break;
 				}
 			}
 		}
 		return true;
+	}
+
+	private String getInttraReferenceNumberFromSequenceNumber(String sequencNumber) {
+		if (!Strings.isNullOrEmpty(sequencNumber)) {
+			String[] splitArr = sequencNumber.split(SPLIT_CHAR_PIPE);
+			if (splitArr != null && splitArr.length > 1) {
+				return splitArr[1];
+			}
+		}
+		return null;
 	}
 	
 	Booking getBooking(String bookingId) {
