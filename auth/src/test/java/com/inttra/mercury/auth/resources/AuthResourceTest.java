@@ -260,24 +260,6 @@ public class AuthResourceTest {
 
     }
 
-    @Test
-    public void getPrincipal() {
-        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
-        assertNotNull(token);
-        assertTrue(token.isValid());
-
-        InttraPrincipal userPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null ,null);
-        assertNotNull(userPrincipal);
-        assertTrue(userPrincipal instanceof User);
-
-        User user = (User) userPrincipal;
-        assertNotNull(user);
-        assertNotNull("100000", user.getUserId());
-        assertEquals("dev", user.getFirstName());
-        assertEquals("test", user.getSurName());
-        assertEquals("INTTRA", user.getCompanyName());
-    }
-
     @AfterClass
     public static void after() {
         clientResource.deleteClient(client.getClientId());
