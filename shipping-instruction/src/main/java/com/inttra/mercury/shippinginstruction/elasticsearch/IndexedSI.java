@@ -131,8 +131,10 @@ public class IndexedSI implements Record {
     }
 
     private void setRequestor(TransactionParty party) {
-        setRequestorName(party.getPartyName());
-        setRequestorId(party.getPartyINTTRACompanyId());
+        if (ElasticsearchSupport.REQUESTOR_PARTY_TYPE.equals(party.getPartyRole())) {
+            setRequestorName(party.getPartyName());
+            setRequestorId(party.getPartyINTTRACompanyId());
+        }
     }
 
     private void setConsignee(TransactionParty party) {
