@@ -1,6 +1,13 @@
 package com.inttra.mercury.auth.resources;
 
-import com.inttra.mercury.auth.model.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
@@ -53,6 +60,7 @@ import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -96,6 +104,8 @@ public class AuthResourceTest {
     private static IdpService idpService;
 
     private static SpService spService;
+
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -194,7 +204,7 @@ public class AuthResourceTest {
     public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, "client_credentials");
         assertTrue(token != null);
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null,null, null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
@@ -225,13 +235,29 @@ public class AuthResourceTest {
 
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
 
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null, null);
         assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());
 
-        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network");
+        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network", null);
         assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
         assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
         assertEquals(4, inttraPrincipalSudo.getRoles().size());
+    }
+
+    @Test
+    public void validateUser() throws JsonProcessingException {
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
+        assertNotNull(token);
+        assertTrue(token.isValid());
+
+        User user = authenticationResource.validateUser(token.getAccessToken());
+        assertNotNull(user);
+        assertEquals("dev", user.getFirstName());
+        assertEquals(Integer.valueOf(100000), user.getUserId());
+        assertEquals("test", user.getSurName());
+        assertEquals("INTTRA", user.getCompanyName());
+        assertEquals(Integer.valueOf(1000), user.getCompanyId());
+
     }
 
     @AfterClass
