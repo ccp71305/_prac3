@@ -4,6 +4,8 @@ set -o pipefail
 
 # external $ReleaseNumber, $BuildNumber $M2_HOME
 
+pwd
+
 if [[ -z $ReleaseNumber || -z $BuildNumber ]]; then
   echo "Please setEnv ReleaseNumber and BuildNumber"
   exit 1
@@ -15,12 +17,11 @@ app_dir=lambda/elasticsearch-purge
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn clean compile package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+
 
 # create release jar.gz
 cd ${app_dir}/target
 pwd
 ls
-echo -e \ "release info: ${rel_name}" > releaseinfo.txt
-#mv ${app}-1.0.0-deployment_package.zip /app/${rel_name}.zip
-#mv releaseinfo.txt /app/${app}-latest.txt
+
