@@ -163,7 +163,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         this.bookingId = bookingId;
         this.payload = payload;
         this.payloadType = ContractEnum.valueOf(payload.getClass());
-        this.sequenceNumber = String.format("m_%d_%s|%s", System.currentTimeMillis(), payload.getBookingStateValue(), Strings.nullToEmpty(inttraReferenceNumber));
+        this.sequenceNumber = String.format("m_%d_%s_%s", System.currentTimeMillis(), payload.getBookingStateValue(), Strings.nullToEmpty(inttraReferenceNumber));
         setExpiresOn(expiresOn);
         this.bookingId = bookingId;
         this.inttraReferenceNumber = inttraReferenceNumber;
