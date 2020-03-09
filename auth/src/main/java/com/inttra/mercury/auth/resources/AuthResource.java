@@ -26,6 +26,7 @@ import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserProfilePreference;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
@@ -50,6 +51,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -141,7 +143,6 @@ public class AuthResource {
         }
 
         User user;
-
         switch (authRequest.getGrantType()) {
             case AUTHORIZATION_CODE: {
                 if (Strings.isNullOrEmpty(authRequest.getClientId()) || Strings.isNullOrEmpty(authRequest.getClientSecret())) {
@@ -160,6 +161,12 @@ public class AuthResource {
                 }
                 try {
                     user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
+
+                    /**
+                     * Allow uses who have not upgraded to the new email based login to still access new cloud APIs
+                     * In effect grandfathering their accounts. 
+                      */
+                    user.setRoles(userService.getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
                 } catch (NotFoundException nfe) {
                     user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
                 }
@@ -433,16 +440,9 @@ public class AuthResource {
     private Token generateTokenForUser(User inttraUser, String grantType) {
         String scope = userService.getScope(inttraUser);
 
-        //TODO: need to validate scope of the authorization_code grant when it comes to access.
-/*        if (grantType.equals(AUTHORIZATION_CODE)) {
-            scope = "Network";
-        }*/
-
         Token token = tokenService.generateToken(inttraUser, grantType, getUserJson(inttraUser), scope);
-
         if (inttraUser.isLegacyUser()) {
-            List<String> migratedModules = userService.getMigratedModulesForCompany(inttraUser.getCompanyId());
-            if (migratedModules.contains("Booking") || inttraUser.getCompanyId().equals(1000) || inttraUser.isForceSecurityUpgrade()) {
+            if (inttraUser.getCompanyId().equals(1000) || inttraUser.isForceSecurityUpgrade()) {
                 token.setForceSecurityUpgrade(true);
             }
         }

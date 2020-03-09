@@ -9,8 +9,8 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
-import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
@@ -20,7 +20,12 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 public class PTUIUserService {
