@@ -27,6 +27,52 @@ import java.util.Optional;
 
 @RunWith(JMockit.class)
 public class EdifactCanonicalScheduleResolverTest {
+    private static final String RESPONSE_STRING = "{\n" +
+            "\"schedules\": [{\n" +
+            "\"interchangeTimestamp\": \"1801040255\",\n" +
+            "\"actionType\": \"18\",\n" +
+            "\"documentDate\": {\n" +
+            "\"dateFormatId\": \"203\",\n" +
+            "\"dateType\": \"137\",\n" +
+            "\"dateValue\": \"201801040255\"\n" +
+            "},\n" +
+            "\"scacCode\": \"CMDU\",\n" +
+            "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+            "\"vesselOwner\": \"CMDU\",\n" +
+            "\"lloydsNumber\": \"9235103\",\n" +
+            "\"vesselName\": \"ANL WAHROONGA\",\n" +
+            "\"voyageNumbers\": [{\n" +
+            "\"voyageType\": \"VON\",\n" +
+            "\"voyageValue\": \"129AJS\"\n" +
+            "}],\n" +
+            "\"serviceName\": [\"A3CANL\"],\n" +
+            "\"ports\": [{\n" +
+            "\"portType\": \"9\",\n" +
+            "\"unLocCode\": \"CNNGB\",\n" +
+            "\"locResponsibleAgencyCode\": \"6\",\n" +
+            "\"name\": \"LAUNCESTON\",\n" +
+            "\"dates\": [{\n" +
+            "\"dateFormatId\": \"203\",\n" +
+            "\"dateType\": \"133\",\n" +
+            "\"dateValue\": \"20180106200000\"\n" +
+            "}]\n" +
+            "},\n" +
+            "{\"portType\": \"11\",\n" +
+            "\"unLocCode\": \"AULST\",\n" +
+            "\"locResponsibleAgencyCode\": \"6\",\n" +
+            "\"name\": \"LAUNCESTON\",\n" +
+            "\"dates\": [{\n" +
+            "\"dateFormatId\": \"203\",\n" +
+            "\"dateType\": \"132\",\n" +
+            "\"dateValue\": \"20180207000000\"\n" +
+            "}]\n" +
+            "}],\n" +
+            "\"nadCodeQualifier\": \"CA\",\n" +
+            "\"nadIdentificationCode\": \"160\",\n" +
+            "\"nadResponsibleAgencyCode\": \"87\",\n" +
+            "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+            "}]\n" +
+            "}";
 
     private EdifactMapper edifactMapper;
 
@@ -840,5 +886,24 @@ public class EdifactCanonicalScheduleResolverTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected 1 schedules", 1, canonicalScheduleList.size());
         Assert.assertEquals("Expected Cancel Status", CanonicalActionType.CANCELLATION.getAttribute(), canonicalScheduleList.get(0).getActionType());
+    }
+
+    @Test
+    public void testNoLloydsCode() throws IOException {
+        String responseString = RESPONSE_STRING.replace("\"lloydsNumber\": \"9235103\",\n", "\"lloydsNumber\": \"\",\n")
+                .replace("\"lloydsResponsibleAgencyCode\": \"11\"\n", "\"lloydsResponsibleAgencyCode\": \"\"\n" );
+
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        Assert.assertEquals("Expected 1 schedules", 1, canonicalScheduleList.size());
+        Assert.assertEquals("Expected default value 9999999 for lloyds number", "9999999", canonicalScheduleList.get(0).getLloydsNumber());
+    }
+
+    @Test
+    public void testInvalidLloydsResponsibleAgencyCode() throws IOException {
+        String responseString = RESPONSE_STRING.replace("\"lloydsResponsibleAgencyCode\": \"11\"\n", "\"lloydsResponsibleAgencyCode\": \"12\"\n" );
+
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        Assert.assertEquals("Expected 1 schedules", 1, canonicalScheduleList.size());
+        Assert.assertTrue("Expected Invalid Lloyds Responsible Agency Code error", canonicalScheduleList.get(0).getErrors().contains("Invalid Lloyds responsible agency code, skipping schedule"));
     }
 }
