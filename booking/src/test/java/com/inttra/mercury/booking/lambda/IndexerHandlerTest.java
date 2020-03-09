@@ -85,7 +85,7 @@ public class IndexerHandlerTest {
 		indexerHandler.handle(sqsEvent);
 		ArgumentCaptor<String> argumentCaptor = ArgumentCaptor.forClass(String.class);
 		verify(indexer).delete(argumentCaptor.capture());
-		assertEquals("INTTRAREFNUMBER_TEST", argumentCaptor.getValue());
+		assertEquals("INTTRAREFNUMBERTEST", argumentCaptor.getValue());
 		verifyNoMoreInteractions(bookingDetailDao, indexer);
 	}
 

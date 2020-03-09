@@ -46,7 +46,7 @@ public class IndexerHandler {
 
 	public static final String ENABLE_CORE_BOOKING_SEARCH = "enableCoreBookingSearch";
 
-	private static final String SPLIT_CHAR_PIPE = "\\|";
+	private static final String SPLIT_CHAR = "_";
 	
 	private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
 	
@@ -119,9 +119,9 @@ public class IndexerHandler {
 
 	private String getInttraReferenceNumberFromSequenceNumber(String sequencNumber) {
 		if (!Strings.isNullOrEmpty(sequencNumber)) {
-			String[] splitArr = sequencNumber.split(SPLIT_CHAR_PIPE);
-			if (splitArr != null && splitArr.length > 1) {
-				return splitArr[1];
+			String[] splitArr = sequencNumber.split(SPLIT_CHAR);
+			if (splitArr != null && splitArr.length > 3) {
+				return splitArr[3];
 			}
 		}
 		return null;
