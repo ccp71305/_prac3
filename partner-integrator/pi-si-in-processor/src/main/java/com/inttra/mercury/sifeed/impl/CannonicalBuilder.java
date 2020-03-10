@@ -207,8 +207,10 @@ public class CannonicalBuilder {
         PISIPropertiesType properties = exportSIPartInt.getTransactions().getTransaction().getContent().getProperties();
         List<PIHdrDateDetailsType> dates = properties.getSITransactionDate();
         setContractDates(contract, dates);
-        contract.setMoveType(MoveType.valueOf(properties.getMoveType().value()));
-        contract.setServiceType(ServiceType.valueOf(properties.getServiceType().value()));
+        if(properties.getMoveType() != null)
+            contract.setMoveType(MoveType.valueOf(properties.getMoveType().value()));
+        if(properties.getServiceType() != null)
+            contract.setServiceType(ServiceType.valueOf(properties.getServiceType().value()));
         contract.setVersionId(getSIVersionId(exportSIPartInt));
         contract.setInttraReference(getSIInttraRef(exportSIPartInt));
         setReferences(contract, exportSIPartInt);
