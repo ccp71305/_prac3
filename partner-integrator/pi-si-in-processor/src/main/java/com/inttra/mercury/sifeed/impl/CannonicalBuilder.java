@@ -164,31 +164,35 @@ public class CannonicalBuilder {
         List<PITransLocLocationType> transLocations = exportSIPartInt.getTransactions().getTransaction().getContent().getDetails().getTransport().getLocations().getLocationDetails();
         for (PITransLocLocationType transLocation : transLocations) {
             Location loc = null;
+            String identifierType =
+                    transLocation.getLocation().getLocationIdentifier()!= null ?
+                    transLocation.getLocation().getLocationIdentifier().getValue() : null;
+
             if (transLocation.getLocationType().value().value().equals("PlaceOfDelivery")) {
                 loc = Location.builder().identifierType(LocationIdentifierType.UNLOC)
                         .locationType(LocationType.PlaceOfDelivery)
-                        .identifierValue(transLocation.getLocation().getLocationIdentifier().getValue())
+                        .identifierValue(identifierType)
                         .city(transLocation.getLocation().getCity())
                         .locationSystemLiteral(transLocation.getLocation().getLocationSystemLiteral())
                         .build();
             } else if (transLocation.getLocationType().value().value().equals("PlaceOfReceipt")) {
                 loc = Location.builder().identifierType(LocationIdentifierType.UNLOC)
                         .locationType(LocationType.PlaceOfReceipt)
-                        .identifierValue(transLocation.getLocation().getLocationIdentifier().getValue())
+                        .identifierValue(identifierType)
                         .city(transLocation.getLocation().getCity())
                         .locationSystemLiteral(transLocation.getLocation().getLocationSystemLiteral())
                         .build();
             } else if (transLocation.getLocationType().value().value().equals("PortOfLoad")) {
                 loc = Location.builder().identifierType(LocationIdentifierType.UNLOC)
                         .locationType(LocationType.PlaceOfLoad)
-                        .identifierValue(transLocation.getLocation().getLocationIdentifier().getValue())
+                        .identifierValue(identifierType)
                         .city(transLocation.getLocation().getCity())
                         .locationSystemLiteral(transLocation.getLocation().getLocationSystemLiteral())
                         .build();
             } else if (transLocation.getLocationType().value().value().equals("PortOfDischarge")) {
                 loc = Location.builder().identifierType(LocationIdentifierType.UNLOC)
                         .locationType(LocationType.PlaceOfDischarge)
-                        .identifierValue(transLocation.getLocation().getLocationIdentifier().getValue())
+                        .identifierValue(identifierType)
                         .city(transLocation.getLocation().getCity())
                         .locationSystemLiteral(transLocation.getLocation().getLocationSystemLiteral())
                         .build();
