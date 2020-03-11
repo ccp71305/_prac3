@@ -2,6 +2,7 @@ package com.inttra.mercury.clients.persistence;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.Status;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
@@ -41,7 +42,7 @@ public class ClientDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
+            Arrays.asList(ClientMapper.class, EntitlementsMapper.class, ClientMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

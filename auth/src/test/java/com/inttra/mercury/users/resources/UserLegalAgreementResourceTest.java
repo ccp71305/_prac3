@@ -16,8 +16,10 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -25,7 +27,10 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
-import org.junit.*;
+import org.junit.Assert;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
@@ -76,7 +81,8 @@ public class UserLegalAgreementResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class, LegalAgreementMapper.class, PTUIUserMapper.class),
+            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class,
+                    LegalAgreementMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

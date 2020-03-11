@@ -1,21 +1,27 @@
 package com.inttra.mercury.users.persistence;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.db.migration.ServiceName;
-import org.junit.*;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class UserDaoTest {
 
@@ -30,7 +36,7 @@ public class UserDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, EntitlementsMapper.class),
+            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesM
 import com.inttra.mercury.auth.resources.AuthConnectResource;
 import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.interceptor.AuroraDBLoadBalancingInterceptor;
@@ -20,7 +21,9 @@ import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.resources.UserLegalAgreementResource;
 import com.inttra.mercury.users.resources.UserOfacResource;
 import com.inttra.mercury.users.resources.UserPasswordResource;
@@ -42,15 +45,21 @@ public class AuthService {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
-        List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+        List<Class<?>> myBatisMapperClassesWithLoadBalancing = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
-                ClientMapper.class,
-                UserMapper.class,
+                ClientMapperReadOnly.class,
+                UserMapperReadOnly.class,
                 EntitlementsMapper.class,
                 RolesMapper.class,
+                PTUIUserMapperReadOnly.class,
                 LegalAgreementMapper.class,
-                UserProfilePreferencesMapper.class,
-                PTUIUserMapper.class));
+                UserProfilePreferencesMapper.class));
+
+        List<Class<?>> myBatisMapperClassesWithNoLoadBalancing = Arrays.asList(
+                ClientMapper.class,
+                UserMapper.class,
+                PTUIUserMapper.class
+        );
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 ClientResource.class,
@@ -74,13 +83,20 @@ public class AuthService {
                 .resources(resourceList)
                 .command(new DynamoTableCommand())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                                           .name("mysql-auth")
+                                           .name("mysql-auth-with-lb")
                                            .jdbcHelper(JdbcHelper.MySQL)
                                            .dataSourceFactory(c.getDataSourceFactory())
                                            .environment(e)
-                                           .mybatisMapperClasses(myBatisMapperClasses)
+                                           .mybatisMapperClasses(myBatisMapperClassesWithLoadBalancing)
                                            .interceptors(myBatisInterceptorCollection)
                                            .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mysql-auth-wo-lb")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDataSourceFactory())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperClassesWithNoLoadBalancing)
+                        .build())
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new SSOModule(c.getSamlConfig(), e)) // Add SSOModule.
