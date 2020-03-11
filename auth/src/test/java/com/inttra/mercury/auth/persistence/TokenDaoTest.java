@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.persistence;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
@@ -36,7 +37,7 @@ public class TokenDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
+            Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, EntitlementsMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
