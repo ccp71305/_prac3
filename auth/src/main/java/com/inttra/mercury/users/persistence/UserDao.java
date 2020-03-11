@@ -11,6 +11,7 @@ import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -24,38 +25,41 @@ public class UserDao {
     @Inject
     private UserMapper mapper;
 
+    @Inject
+    private UserMapperReadOnly mapperReadOnly;
+
     public User getUserById(int userId) {
-        User user = mapper.getUserById(userId);
+        User user = mapperReadOnly.getUserById(userId);
         if (user != null && user.getNetworkParticipantId() != null) {
-            Address address = mapper.getAddress(user.getNetworkParticipantId());
+            Address address = mapperReadOnly.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
         }
         return user;
     }
 
     public User getUserbyLogin(String loginName) {
-        User user = mapper.getUserByLogin(loginName);
+        User user = mapperReadOnly.getUserByLogin(loginName);
         if (user != null) {
-            Address address = mapper.getAddress(user.getNetworkParticipantId());
+            Address address = mapperReadOnly.getAddress(user.getNetworkParticipantId());
             user.setAddress(address);
         }
         return user;
     }
 
     public User validateLoginName(String loginName) {
-        return mapper.validateUserLoginName(loginName);
+        return mapperReadOnly.validateUserLoginName(loginName);
     }
 
     public User getUserForLogin(String loginName) {
-        return mapper.getUserForLogin(loginName);
+        return mapperReadOnly.getUserForLogin(loginName);
     }
 
     public List<User> searchUsers(UserSearchRequest userSearchRequest) {
-        List<User> users = mapper.searchUsers(userSearchRequest);
+        List<User> users = mapperReadOnly.searchUsers(userSearchRequest);
 
         users.forEach(user -> {
             if (user != null && user.getNetworkParticipantId() != null) {
-                Address address = mapper.getAddress(user.getNetworkParticipantId());
+                Address address = mapperReadOnly.getAddress(user.getNetworkParticipantId());
                 user.setAddress(address);
             }
         });
@@ -69,7 +73,7 @@ public class UserDao {
         UserCompany userCompany = UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build();
         mapper.addUserCompany(userCompany);
 
-        User createdUser = getUserById(user.getUserId());
+        User createdUser = getUserByIdForUpsert(user.getUserId());
         if (createdUser.getCompanyId() == null || createdUser.getCompanyId().equals(0)) {
             mapper.deleteUser(createdUser.getUserId());
             throw new IllegalArgumentException("Incorrect Inttra Company Id");
@@ -95,7 +99,7 @@ public class UserDao {
 
     public User updateUser(User user) {
         mapper.updateUser(user);
-        return getUserById(user.getUserId());
+        return getUserByIdForUpsert(user.getUserId());
     }
 
     public void deleteUser (int userId) {
@@ -105,11 +109,11 @@ public class UserDao {
     }
 
     public List<UserRole> getAllRoles() {
-        return mapper.getAllRoles();
+        return mapperReadOnly.getAllRoles();
     }
 
     public List<UserRole> getUserRoles(int userId) {
-        return mapper.getUserRoles(UserCompany.builder().userId(userId).build());
+        return mapperReadOnly.getUserRoles(UserCompany.builder().userId(userId).build());
     }
 
     public void addUserRole(UserRole userRole) {
@@ -126,19 +130,19 @@ public class UserDao {
     }
 
     public List<String> getPasswordCommonWords(String password) {
-        return mapper.getPasswordCommonWordMatches(password);
+        return mapperReadOnly.getPasswordCommonWordMatches(password);
     }
 
     public List<String> getPasswordSequences(String password) {
-        return mapper.getPasswordSequenceMatches("%"+password+"%");
+        return mapperReadOnly.getPasswordSequenceMatches("%"+password+"%");
     }
 
     public List<UserCompany> getUserCompanies(int userId) {
-        List<UserCompany> userCompanies =  mapper.getUserCompanies(userId);
+        List<UserCompany> userCompanies =  mapperReadOnly.getUserCompanies(userId);
         if (userCompanies != null && userCompanies.size() > 0) {
             userCompanies.forEach(userCompany -> {
                 if (userCompany.getNetworkParticipantId() != null && userCompany.getNetworkParticipantId() != 0) {
-                    Address address = mapper.getAddress(userCompany.getNetworkParticipantId());
+                    Address address = mapperReadOnly.getAddress(userCompany.getNetworkParticipantId());
                     userCompany.setAddress(address);
                 }
             });
@@ -159,27 +163,27 @@ public class UserDao {
     }
 
     public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
-        return mapper.getMigratedModulesForCompany(inttraCompanyId);
+        return mapperReadOnly.getMigratedModulesForCompany(inttraCompanyId);
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
-        return mapper.getUserCompanyFunctions(inttraCompanyId);
+        return mapperReadOnly.getUserCompanyFunctions(inttraCompanyId);
     }
 
     public List<UserOfacStatus> getUserOfacStatus() {
-        return mapper.getUserOfacStatus();
+        return mapperReadOnly.getUserOfacStatus();
     }
 
     public List<UserOfacStatus> getUserOfacStatusForUserId(Integer userId) {
-        return mapper.getUserOfacStatusForUser(userId);
+        return mapperReadOnly.getUserOfacStatusForUser(userId);
     }
 
     public UserOfacStatus getLatestUserOfacStatusForUserId(Integer userId) {
-        return mapper.getLatestUserOfacStatusForUser(userId);
+        return mapperReadOnly.getLatestUserOfacStatusForUser(userId);
     }
 
     public UserOfacStatus getUserOfacStatusById(Integer id) {
-        return mapper.getUserOfacStatusById(id);
+        return mapperReadOnly.getUserOfacStatusById(id);
     }
 
     public void addUserOfacStatus(UserOfacStatus userOfacStatus) {
@@ -229,17 +233,17 @@ public class UserDao {
     }
 
     public UserCompany getCompany(Integer inttraCompanyId) {
-        UserCompany userCompany = mapper.getCompanyName(inttraCompanyId);
+        UserCompany userCompany = mapperReadOnly.getCompanyName(inttraCompanyId);
         if (userCompany != null) {
             if ((userCompany.getNetworkParticipantId() != null) && (!userCompany.getNetworkParticipantId().equals(0))) {
-                userCompany.setAddress(mapper.getAddress(userCompany.getNetworkParticipantId()));
+                userCompany.setAddress(mapperReadOnly.getAddress(userCompany.getNetworkParticipantId()));
             }
         }
         return userCompany;
     }
 
     public boolean validateRelatedCompany(Integer sourceParticipantId, Integer targetParticipantId) {
-        List<Integer> relatedCompanies = mapper.getRelatedCompanies(sourceParticipantId);
+        List<Integer> relatedCompanies = mapperReadOnly.getRelatedCompanies(sourceParticipantId);
 
         if (relatedCompanies != null && relatedCompanies.contains(targetParticipantId)) {
             return true;
@@ -262,7 +266,7 @@ public class UserDao {
      * @return GLVParticipantModule
      */
     public GLVParticipantModule getGLVParticipant(int inttraCompanyId) {
-        return mapper.getGLVParticipant(inttraCompanyId);
+        return mapperReadOnly.getGLVParticipant(inttraCompanyId);
     }
 
 
@@ -272,10 +276,20 @@ public class UserDao {
      * @return IDP provider's entityId
      */
     public String getEntityIdForLoginName(String loginName) {
-        User user = mapper.getUserByLogin(loginName);
+        User user = mapperReadOnly.getUserByLogin(loginName);
         if (user != null && !Strings.isNullOrEmpty(user.getIdpProvider())) {
-            return mapper.getEntityIdForProvider(user.getIdpProvider());
+            return mapperReadOnly.getEntityIdForProvider(user.getIdpProvider());
         }
         return null;
+    }
+
+
+    private User getUserByIdForUpsert(int userId) {
+        User user = mapper.getUserById(userId);
+        if (user != null && user.getNetworkParticipantId() != null) {
+            Address address = mapper.getAddress(user.getNetworkParticipantId());
+            user.setAddress(address);
+        }
+        return user;
     }
 }

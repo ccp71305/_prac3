@@ -8,31 +8,37 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
+import com.inttra.mercury.clients.resources.ClientResource;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.config.PartnerDetail;
+import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.entitlements.model.Entitlement;
+import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
-import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.clients.persistence.ClientDao;
-import com.inttra.mercury.entitlements.model.Entitlement;
-import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
-import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.clients.providers.inttra.ClientService;
-import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.clients.resources.ClientResource;
-import com.inttra.mercury.config.*;
-import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
-import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailSender;
@@ -97,7 +103,9 @@ public class OAuthResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, UserProfilePreferencesMapper.class),
+            Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, UserMapper.class, UserMapperReadOnly.class,
+                    EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class,
+                    UserProfilePreferencesMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
