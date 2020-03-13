@@ -186,11 +186,17 @@ public class AuthResource {
                                         @HeaderParam("sudoCompanyId") String sudoCompanyId,
                                         @HeaderParam("sudoModule") String sudoModule,
                                         @HeaderParam("rootPath") String rootPath) {
-        Token token = tokenService.validateToken(access_token);
-        if (!Strings.isNullOrEmpty(rootPath)) {
-           validateRootPath(token, rootPath);
+        if (!Strings.isNullOrEmpty(access_token)) {
+            Token token = tokenService.validateToken(access_token);
+            if (!Strings.isNullOrEmpty(rootPath)) {
+                validateRootPath(token, rootPath);
+            }
+            return getInttraPrincipal(token, sudoCompanyId, sudoModule);
         }
-        return getInttraPrincipal(token, sudoCompanyId, sudoModule);
+        else {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
     }
 
     @GET
@@ -267,7 +273,7 @@ public class AuthResource {
             }
             return user;
         } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
     }
 
