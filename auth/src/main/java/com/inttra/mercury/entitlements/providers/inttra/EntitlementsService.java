@@ -84,6 +84,7 @@ public class EntitlementsService {
         return entitlementsDao.getEntitlements(networkParticipantId);
     }
 
+    //TODO Deprecate this in separate PR. 
     public String getEntitlementsString(String inttraCompanyId) {
         List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(inttraCompanyId);
         Set<String> entitlements = entitlementsList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
@@ -95,6 +96,7 @@ public class EntitlementsService {
         return entitlementsDao.getEntitlements(inttraCompanyId);
     }
 
+    //TODO Deprecate this in separate PR.
     public Set<String> getEntitlementModulesSet(String inttraCompanyId) {
         List<Entitlement> entitlementList = getEntitlements(inttraCompanyId);
         if (entitlementList != null && !entitlementList.isEmpty()) {
@@ -103,6 +105,7 @@ public class EntitlementsService {
         return Collections.emptySet();
     }
 
+    //TODO Deprecate this in separate PR
     public Set<String> getEntitlementModules(String inttraCompanyId) {
         List<Entitlement> entitlements = entitlementsDao.getEntitlements(inttraCompanyId);
         if (entitlements != null && entitlements.size() > 0) {

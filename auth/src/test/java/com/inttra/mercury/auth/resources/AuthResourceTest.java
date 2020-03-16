@@ -63,6 +63,7 @@ import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -181,6 +182,7 @@ public class AuthResourceTest {
 
     @Test
     public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
+        //First class User
         Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
         assertTrue(token != null);
 
@@ -188,12 +190,31 @@ public class AuthResourceTest {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
         }
 
+        //Legacy User
         Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build(), null);
-        assertTrue(token != null);
+        assertTrue(token1 != null);
 
-        if (token != null) {
+        if (token1 != null) {
             assertTrue(!Strings.isNullOrEmpty(token1.getAccessToken()));
         }
+    }
+
+    /**
+     * Test that legacy users are not forced to migrate when booking is migrated. 
+     * @throws Exception
+     */
+    @Test
+    public void authenticate_NoForcedMigration() throws Exception {
+        //Legacy User
+        //Relies on users link to INTTRA CompanyID 119 & Booking Migration Flag.
+        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU2000MIG").password("password").grantType("password").build(), null);
+        assertTrue(token1 != null);
+        
+        if (token1.getForceSecurityUpgrade() != null) {
+            assertFalse(token1.getForceSecurityUpgrade());
+        }
+        System.out.println("SCOPE: " + token1.getScope());
+        
     }
 
     @Test
