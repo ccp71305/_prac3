@@ -177,5 +177,6 @@
         <module>network/ums</module>
         <module>shipping-instruction</module>
         <module>lambda/elasticsearch-purge</module>
+        <module>vas</module>
     </modules>
 </project>
