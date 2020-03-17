@@ -4,7 +4,9 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierRoleValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTransactionTypeValues;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.dao.BookingDao;
 import com.inttra.mercury.sefeed.dao.ContainerEventDao;
@@ -56,11 +58,11 @@ public class SEFeedService {
         log.info("Save ContainerEvent with Id :" + containerEvent.getId());
     }
 
-    public StatusEventHeaderInfo getStatusEventHeaderInfo(String transactionId){
+    public StatusEventHeaderInfo getStatusEventHeaderInfo(String transactionId) {
         return repository.getStatusEventHeaderInfo(transactionId);
     }
 
-    public Booking getBooking(StatusEventHeaderInfo statusEventInfo){
+    public Booking getBooking(StatusEventHeaderInfo statusEventInfo) {
         return getBooking(statusEventInfo.getCarrierId(), statusEventInfo.getCarrierReferenceNum());
     }
 
@@ -246,7 +248,7 @@ public class SEFeedService {
                 location.setLocationSystemLiteral(locationDetail.getLocationSystemLiteral());
                 location.setLocationType(locationDetail.getLocationType());
 
-                if(locationDetail.getLocationDate() != null) {
+                if (locationDetail.getLocationDate() != null) {
                     CLocationDateVO locationDate = new CLocationDateVO();
                     locationDate.setLocationDateFormat(locationDetail.getLocationDate().getLocationDateFormat());
                     locationDate.setLocationDateType(locationDetail.getLocationDate().getLocationDateType());
@@ -295,17 +297,24 @@ public class SEFeedService {
                                                             final Booking booking) throws Exception {
         Set<CPartiesWithAccessVO> partiesWithAccess = new HashSet<>();
         if (booking != null) {
-            Set<Party> parties = booking.calcValidRequestParties();
-            for (Party party : parties) {
+            BookingDetail latestCarrierBookingDetail = booking.getLatestCarrierBookingDetail();
+            BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+            List<TransactionParty> parties = new ArrayList<>();
+            if (latestCarrierBookingDetail != null) {
+                parties.addAll(latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList());
+            }
+            if (latestCustomerBookingDetail != null) {
+                parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList());
+            }
+
+            for (TransactionParty party : parties) {
                 final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
                 partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
                 partyVO.setPartyIdentifierValue(party.getPartyId());
+                partyVO.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
+                partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
                 partiesWithAccess.add(partyVO);
             }
-            final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
-            partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-            partyVO.setPartyIdentifierValue(booking.getCarrierId());
-            partiesWithAccess.add(partyVO);
         }
 
         if (matchIndicator.isSi_match_ind()) {
