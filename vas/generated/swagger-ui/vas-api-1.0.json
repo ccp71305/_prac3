@@ -1,0 +1,9 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "version" : "1.0",
+    "title" : "Value Added Services API"
+  },
+  "basePath" : "/vas",
+  "schemes" : [ "https" ]
+}
