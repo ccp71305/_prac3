@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ReportedLocation {
+public class ReportLocation {
 
     private LocationIdentifierType identifierType;
 
@@ -58,9 +58,18 @@ public class ReportedLocation {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private LocalDateTime closingDate;
 
-    public ReportedLocation(Location location, LocationAdditionalInfo locationAdditionalInfo) {
-        this.locationResolvedAlias = location.getLocationResolvedAlias();
-        this.locationSystemLiteral = location.getLocationSystemLiteral();
+    public ReportLocation(Location location, LocationAdditionalInfo locationAdditionalInfo) {
+        if (location != null) {
+            this.locationResolvedAlias = location.getLocationResolvedAlias();
+            this.locationSystemLiteral = location.getLocationSystemLiteral();
+            this.city = location.getCity();
+            this.identifierType = location.getIdentifierType();
+            this.identifierValue = location.getIdentifierValue();
+            this.subdivision = location.getSubdivision();
+            this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType().name() : null;
+            this.countryCodeValue = location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
+            this.countryName = location.getCountry() != null ? location.getCountry().getCountryName() : null;
+        }
 
         if (locationAdditionalInfo != null) {
             Geography geo = locationAdditionalInfo.getGeography();
@@ -80,17 +89,7 @@ public class ReportedLocation {
                     return true;
                 });
             }
-
-
-        }
-        else {
-            this.city = location.getCity();
-            this.identifierType = location.getIdentifierType();
-            this.identifierValue = location.getIdentifierValue();
-            this.subdivision = location.getSubdivision();
-            this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType().name() : null;
-            this.countryCodeValue = location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
-            this.countryName = location.getCountry() != null ? location.getCountry().getCountryName() : null;
         }
     }
+
 }

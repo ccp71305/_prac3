@@ -1,0 +1,283 @@
+{
+  "audit": {
+    "createdBy": "roger.shipper.one@alpha.com",
+    "createdByChannel": "WEB",
+    "createdByFullName": "Roger Federer",
+    "createdById": "100018",
+    "createdByType": "User",
+    "createdDateUtc": "2019-01-01T00:00:00.000Z"
+  },
+  "bookerId": "666666",
+  "bookerName": "Shipper One Alpha",
+  "bookingId": "4a4802df5ce848c7b92501562745f9e9",
+  "carrierId": "800103",
+  "carrierName": "HAPAG-LLOYD",
+  "carrierScac": "HLCU",
+  "channel": "WEB",
+  "coreBooking": 0,
+  "enrichedAttributes": {
+    "bookingWithMigratedParties": 1,
+    "containerTypeList": [
+      {
+        "description": "Dry bulk containers",
+        "displayCategory": "Dry Bulk",
+        "displayFlag": 1,
+        "groupCode": "22BU",
+        "height": 8.5,
+        "id": 93,
+        "lastModifiedBy": "Admin",
+        "lastModifiedDateUtc": "2018-02-27 16:59:38",
+        "length": 20,
+        "listHeight": "8ft 6in",
+        "listLength": "20ft",
+        "listWidth": "8ft",
+        "nonStandardType": "9",
+        "oogFlag": 0,
+        "shortDescription": "20 Dry Bulk (22B0)",
+        "spareIndicator": 0,
+        "statusCode": "Active",
+        "teu": 1,
+        "typeCategory": "Not Controlled",
+        "typeCode": "22B0",
+        "width": 8
+      }
+    ],
+    "packageTypeList": [
+
+    ],
+    "transactionLocationInfoList": [
+      {
+        "country": {
+          "id": 1860,
+          "identifiers": [
+            {
+              "id": 5542,
+              "type": "ISOAlpha2",
+              "value": "BA"
+            },
+            {
+              "id": 5543,
+              "type": "ISOAlpha3",
+              "value": "BIH"
+            },
+            {
+              "id": 5544,
+              "type": "ISONumericUNM49",
+              "value": "070"
+            }
+          ],
+          "standardName": "BOSNIA AND HERZEGOVINA",
+          "status": "active"
+        },
+        "countryIdentifierValue": "BA",
+        "geography": {
+          "countryCode": "BA",
+          "countryId": 1860,
+          "countryName": "BOSNIA AND HERZEGOVINA",
+          "locationId": 210918,
+          "locationName": "Gracanica",
+          "subdivisionName": "Federacija Bosne i Hercegovine",
+          "unLocode": "BAC6G"
+        },
+        "identifierValue": "BAC6G",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDelivery"
+      },
+      {
+        "country": {
+          "id": 1899,
+          "identifiers": [
+            {
+              "id": 5659,
+              "type": "ISOAlpha2",
+              "value": "DE"
+            },
+            {
+              "id": 5660,
+              "type": "ISOAlpha3",
+              "value": "DEU"
+            },
+            {
+              "id": 5661,
+              "type": "ISONumericUNM49",
+              "value": "276"
+            }
+          ],
+          "standardName": "GERMANY",
+          "status": "active"
+        },
+        "countryIdentifierValue": "DE",
+        "geography": {
+          "countryCode": "DE",
+          "countryId": 1899,
+          "countryName": "GERMANY",
+          "locationId": 231257,
+          "locationName": "Neupetershain",
+          "subdivisionName": "Brandenburg",
+          "unLocode": "DEN22"
+        },
+        "identifierValue": "DEN22",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfReceipt"
+      },
+      {
+        "country": {
+          "id": 1899,
+          "identifiers": [
+            {
+              "id": 5659,
+              "type": "ISOAlpha2",
+              "value": "DE"
+            },
+            {
+              "id": 5660,
+              "type": "ISOAlpha3",
+              "value": "DEU"
+            },
+            {
+              "id": 5661,
+              "type": "ISONumericUNM49",
+              "value": "276"
+            }
+          ],
+          "standardName": "GERMANY",
+          "status": "active"
+        },
+        "countryIdentifierValue": "DE",
+        "geography": {
+          "countryCode": "DE",
+          "countryId": 1899,
+          "countryName": "GERMANY",
+          "locationId": 231257,
+          "locationName": "Neupetershain",
+          "subdivisionName": "Brandenburg",
+          "unLocode": "DEN22"
+        },
+        "identifierValue": "DEN22",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfLoad"
+      },
+      {
+        "country": {
+          "id": 1860,
+          "identifiers": [
+            {
+              "id": 5542,
+              "type": "ISOAlpha2",
+              "value": "BA"
+            },
+            {
+              "id": 5543,
+              "type": "ISOAlpha3",
+              "value": "BIH"
+            },
+            {
+              "id": 5544,
+              "type": "ISONumericUNM49",
+              "value": "070"
+            }
+          ],
+          "standardName": "BOSNIA AND HERZEGOVINA",
+          "status": "active"
+        },
+        "countryIdentifierValue": "BA",
+        "geography": {
+          "countryCode": "BA",
+          "countryId": 1860,
+          "countryName": "BOSNIA AND HERZEGOVINA",
+          "locationId": 210918,
+          "locationName": "Gracanica",
+          "subdivisionName": "Federacija Bosne i Hercegovine",
+          "unLocode": "BAC6G"
+        },
+        "identifierValue": "BAC6G",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDischarge"
+      }
+    ],
+    "transactionPartyList": [
+      {
+        "address": {
+          "city": "30328",
+          "country": {
+            "countryName": "Georgia"
+          },
+          "state": "Atlanta",
+          "unstructuredAddress01": "6195 Barfield Road"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "666666",
+        "partyINTTRACompanyId": "666666",
+        "partyName1": "Shipper One Alpha",
+        "partyRole": "Shipper",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "HAMBURG",
+          "country": {
+            "countryName": "GERMANY"
+          },
+          "postalCode": "D-20095",
+          "state": "HAMBURG",
+          "unstructuredAddress01": "Ballindamm 25"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "800103",
+        "partyINTTRACompanyId": "800103",
+        "partyName1": "HAPAG-LLOYD",
+        "partyRole": "Carrier",
+        "partyScac": "HLCU",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "30328",
+          "country": {
+            "countryName": "Georgia"
+          },
+          "state": "Atlanta",
+          "unstructuredAddress01": "6195 Barfield Road"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "666666",
+        "partyINTTRACompanyId": "666666",
+        "partyName1": "Shipper One Alpha",
+        "partyRole": "Booker",
+        "requestedDocuments": [
+
+        ]
+      }
+    ]
+  },
+  "expiresOn": 1618593016,
+  "inttraReferenceNumber": "2002275006",
+  "nonInttraBooking": 0,
+  "payload": "com.inttra.mercury.booking.model.BookingRequestContract:{\"bookingState\":\"REQUEST\",\"cargoControlledEnvironmentIndicator\":null,\"cargoEnvironmentalPollutantIndicator\":false,\"cargoHazardousIndicator\":false,\"cargoOutofGaugeIndicator\":false,\"carrierReferenceNumber\":null,\"channel\":\"WEB\",\"complianceDetails\":{\"filer\":\"Carrier\",\"filerID\":null},\"contractVersion\":null,\"creationDate\":{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"202003121710\"},\"customerChangeSummary\":[],\"equipments\":[{\"airFlow\":null,\"atmosphere\":null,\"comments\":[],\"count\":1,\"equipmentOutOfGaugeDetails\":null,\"equipmentSizeCode\":{\"sizeCodeType\":\"ISO\",\"sizeCodeValue\":\"22B0\",\"sizeCodeDescription\":\"20 Dry Bulk (22B0)\"},\"fullIndicator\":null,\"haulage\":{\"arrangement\":\"MerchantMerchant\",\"points\":[]},\"identifierIsActual\":false,\"identifierValue\":null,\"netVolume\":null,\"netWeight\":null,\"nonActiveReefer\":false,\"reeferHandling\":null,\"references\":[],\"serviceType\":\"FCLFCL\",\"specialServices\":null,\"supplierType\":null,\"temperature\":null}],\"generalComments\":[],\"globalId\":null,\"inttraReference\":\"2002275006\",\"messageDate\":{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"202003121710\"},\"moveType\":\"PortToPort\",\"notifyMe\":true,\"packageDetails\":[{\"count\":null,\"dangerousGoods\":null,\"goodsClassificationType\":null,\"goodsClassificationValue\":null,\"goodsDescription\":\"ded\",\"goodsGrossVolume\":null,\"goodsGrossWeight\":null,\"goodsReferences\":[],\"inCount\":null,\"inInCount\":null,\"inInTypeCode\":null,\"inInTypeDescription\":null,\"inInTypeValue\":null,\"inTypeCode\":null,\"inTypeDescription\":null,\"inTypeValue\":null,\"lineNumber\":1,\"marks\":[],\"outOfGaugeDetails\":null,\"packageType\":\"OUTER\",\"splitGoodsDetailsList\":[],\"typeCode\":null,\"typeDescription\":null,\"typeValue\":null}],\"parties\":[{\"address\":{\"city\":\"30328\",\"country\":{\"countryCodeType\":null,\"countryCodeValue\":null,\"countryName\":\"Georgia\"},\"postalCode\":null,\"state\":\"Atlanta\",\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"6195 Barfield Road\",\"unstructuredAddress02\":null,\"unstructuredAddress03\":null,\"unstructuredAddress04\":null},\"charges\":[],\"contacts\":[{\"contactType\":\"InformationContact\",\"emails\":[\"prabhdeep.gill@inttra.com\"],\"faxes\":[],\"name\":\"Roger Federer\",\"phones\":[\"+1 (973) 973 9730\"]}],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"666666\",\"partyName\":\"Shipper One Alpha\",\"partyName1\":\"Shipper One Alpha\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Booker\",\"passThroughCode\":null,\"requestedDocuments\":[]},{\"address\":null,\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":\"HLCU\",\"partyINTTRACompanyId\":\"800103\",\"partyName\":\"HAPAG-LLOYD\",\"partyName1\":\"HAPAG-LLOYD\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Carrier\",\"passThroughCode\":null,\"requestedDocuments\":[]},{\"address\":{\"city\":\"30328\",\"country\":{\"countryCodeType\":null,\"countryCodeValue\":null,\"countryName\":\"Georgia\"},\"postalCode\":null,\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"6195 Barfield Road\",\"unstructuredAddress02\":null,\"unstructuredAddress03\":null,\"unstructuredAddress04\":null},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"666666\",\"partyName\":\"Shipper One Alpha\",\"partyName1\":\"Shipper One Alpha\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Shipper\",\"passThroughCode\":null,\"requestedDocuments\":[]}],\"payloadID\":null,\"perContainerReleaseFlag\":false,\"references\":[],\"senderID\":null,\"serviceType\":null,\"shipmentId\":null,\"spotRateId\":null,\"totalEquipmentCount\":null,\"totalGrossVolume\":null,\"totalGrossWeight\":null,\"totalPackageCount\":null,\"transactionContact\":{\"contactType\":\"InformationContact\",\"emails\":[\"prabhdeep.gill@inttra.com\"],\"faxes\":[],\"name\":\"Roger Federer\",\"phones\":[\"+1 (973) 973 9730\"]},\"transactionLocations\":[{\"locationType\":\"PlaceOfReceipt\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"DEN22\",\"city\":\"Neupetershain\",\"subdivision\":\"Brandenburg\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":\"GERMANY\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20200315\",\"type\":\"EarliestDepartureDate\"}],\"locationResolvedAlias\":null},{\"locationType\":\"PlaceOfDelivery\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"BAC6G\",\"city\":\"Gracanica\",\"subdivision\":\"Federacija Bosne i Hercegovine\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"BA\",\"countryName\":\"BOSNIA AND HERZEGOVINA\"},\"locationSystemLiteral\":null,\"locationDates\":null,\"locationResolvedAlias\":null}],\"transportLegs\":[{\"sequenceNumber\":null,\"stage\":\"MainCarriage\",\"carrierScac\":null,\"mode\":\"MaritimeTransport\",\"means\":null,\"vesselName\":null,\"lloydsCode\":null,\"vesselFlagCountry\":null,\"serviceName\":null,\"conveyanceNumber\":null,\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"DEN22\",\"city\":\"Neupetershain\",\"subdivision\":\"Brandenburg\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":\"GERMANY\"},\"locationSystemLiteral\":null,\"locationDates\":null,\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"BAC6G\",\"city\":\"Gracanica\",\"subdivision\":\"Federacija Bosne i Hercegovine\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"BA\",\"countryName\":\"BOSNIA AND HERZEGOVINA\"},\"locationSystemLiteral\":null,\"locationDates\":null,\"locationResolvedAlias\":null},\"meansDescription\":null}]}",
+  "payloadType": "RequestAmend",
+  "sequenceNumber": "m_1584033016569_REQUEST_2002275006",
+  "shipperId": "666666",
+  "shipperName": "Shipper One Alpha",
+  "splitCopy": 0,
+  "state": "REQUEST",
+  "version": 1
+}
