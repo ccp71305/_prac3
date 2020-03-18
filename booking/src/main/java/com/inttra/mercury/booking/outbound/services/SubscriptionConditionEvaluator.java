@@ -113,7 +113,7 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation));
 
         // BookersLocation Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : "");
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, (bookersLocation != null && Strings.isNullOrEmpty(bookersLocation.getCountryCode()))? (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : "") : bookersLocation.getCountryCode());
 
         // Booking State
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
@@ -226,10 +226,10 @@ public class SubscriptionConditionEvaluator {
         try {
             if(!Strings.isNullOrEmpty(booking.getBookerId())) {
                 NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-                if(networkParticipant != null && networkParticipant.getAddress() != null) {
+                if (networkParticipant != null && networkParticipant.getAddress() != null) {
                     String countryName = networkParticipant.getAddress().stream()
                             .map(Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
-                    if(Strings.isNullOrEmpty(countryName)) {
+                    if (!Strings.isNullOrEmpty(countryName)) {
                         return geographyService.getCountryByName(countryName).orElse(null);
                     }
                 }
