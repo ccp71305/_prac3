@@ -1,0 +1,67 @@
+package com.inttra.mercury.vas.networkservices.geography;
+
+import com.google.common.cache.CacheLoader;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.vas.networkservices.NetworkClient;
+import com.inttra.mercury.vas.networkservices.geography.model.Geography;
+import mockit.Expectations;
+import mockit.Mocked;
+import org.junit.Before;
+import org.junit.Test;
+
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Arrays;
+
+import static com.inttra.mercury.vas.TestUtil.createGeography;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+public class GeographyClientTest {
+    @Mocked
+    private NetworkClient networkClient;
+
+    @Mocked
+    private CacheLoader cacheLoader;
+
+    private GeographyClient geographyClient;
+
+    @Before
+    public void setup() {
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setUri("some uri");
+        serviceDefinition.setName("name");
+        geographyClient = new GeographyClient(serviceDefinition, networkClient);
+    }
+
+    @Test
+    public void getLocationByUncode() {
+        Geography geography = createGeography("code");
+        new Expectations() {{
+            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = Arrays.asList(geography);
+        }};
+        Geography actualGeography = geographyClient.getLocationByUncode("code");
+        assertEquals(geography, actualGeography);
+    }
+
+    @Test
+    public void getLocationByUncodeNotFound() {
+        new Expectations() {{
+            networkClient.get(anyString, (MultivaluedHashMap)any, (GenericType)any); result = null;
+        }};
+        Geography actualGeography = geographyClient.getLocationByUncode("code");
+        assertNull(actualGeography);
+    }
+
+    @Test
+    public void getLocationByUncodeNullUncode() {
+        Geography actualGeography = geographyClient.getLocationByUncode(null);
+        assertNull(actualGeography);
+    }
+
+    @Test
+    public void getLocationByUncodeEmptyUncode() {
+        Geography actualGeography = geographyClient.getLocationByUncode("");
+        assertNull(actualGeography);
+    }
+}
