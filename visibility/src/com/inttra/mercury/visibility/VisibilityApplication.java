@@ -1,0 +1,29 @@
+package com.inttra.mercury.visibility;
+
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
+import com.inttra.mercury.visibility.resource.VisibilityResource;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class VisibilityApplication {
+
+	private static final Logger logger = LoggerFactory.getLogger(VisibilityApplication.class);
+
+
+	public static void main(final String[] args) throws Exception {
+	    logger.info("Starting visibility application ...");
+        List<Class<?>> resourceList = new ArrayList<>();
+        resourceList.add(VisibilityResource.class);
+        InttraServer<VisibilityApplicationConfig> server = InttraServer.<VisibilityApplicationConfig>builder()
+                .configurationClass(VisibilityApplicationConfig.class)
+                .resources(resourceList)
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .build();
+        server.run(args);
+	}
+}

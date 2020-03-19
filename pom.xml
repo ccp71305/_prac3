@@ -178,5 +178,6 @@
         <module>shipping-instruction</module>
         <module>lambda/elasticsearch-purge</module>
         <module>vas</module>
+        <module>visibility</module>
     </modules>
 </project>
