@@ -1,15 +1,12 @@
 package com.inttra.mercury.booking.lambda;
 
 import ch.qos.logback.classic.Level;
-import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
@@ -125,11 +122,6 @@ public class HandlerSupport {
 
 	public static String getTntEnabled() {
 		return System.getenv(TNT_ENABLED);
-	}
-
-	public static AmazonS3 getDefaultS3Client(int maxRetry) {
-		return AmazonS3ClientBuilder.standard()
-				.withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(maxRetry)).build();
 	}
 
 }
