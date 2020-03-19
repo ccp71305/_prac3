@@ -113,7 +113,7 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation));
 
         // BookersLocation Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, (bookersLocation != null && Strings.isNullOrEmpty(bookersLocation.getCountryCode()))? (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : "") : bookersLocation.getCountryCode());
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, (!Strings.isNullOrEmpty(getCountryCode(bookersLocation))) ? getCountryCode(bookersLocation) : (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : ""));
 
         // Booking State
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
@@ -287,10 +287,10 @@ public class SubscriptionConditionEvaluator {
     }
 
     private String getCountryCodeFromCountry(Country country) {
-            if(country != null && country.getIdentifiers() != null) {
-                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
-                        .map(CountryIdentifier::getValue).findFirst().orElse("");
-            }
+        if (country != null && country.getIdentifiers() != null) {
+            return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
+        }
         return null;
     }
 }
