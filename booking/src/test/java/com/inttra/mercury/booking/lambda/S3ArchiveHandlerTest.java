@@ -4,24 +4,46 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
+import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class S3ArchiveHandlerTest {
+
+	private static String RESOURCE_FILE_PATH_PATTERN = "lambda/s3Report/%s";
+	private static String BK_S3_REPORT_BUCKET_NAME = "bkS3ReportBucket";
 
 	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Can't find booking .*")
 	public void testHandleBookingNotFound() throws Exception {
@@ -35,9 +57,9 @@ public class S3ArchiveHandlerTest {
 		SQSEvent sqsEvent = new SQSEvent();
 		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
 
-		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
-		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.handle(sqsEvent);
@@ -70,10 +92,10 @@ public class S3ArchiveHandlerTest {
 		bookingDetail.setInttraReferenceNumber("3150222506864641");
 		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
 
-		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(Mockito.eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.handle(sqsEvent);
@@ -106,12 +128,12 @@ public class S3ArchiveHandlerTest {
 		bookingDetail.setInttraReferenceNumber("3150222506864641");
 		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
 
-		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(Mockito.eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled");
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "S3ReportBucket");
 		boolean result = handler.handle(sqsEvent);
 		
 		Assert.assertTrue(result);
@@ -131,9 +153,9 @@ public class S3ArchiveHandlerTest {
 		
 		OffsetDateTime time = OffsetDateTime.parse("2018-09-24T11:53:00+00:00");
 		
-		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
-		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 
@@ -148,5 +170,47 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"coreBooking\":false,\"splitCopy\":false}"));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
+	}
+
+	@Test
+	public void testReportBooking() throws IOException {
+
+		AmazonS3 s3 = mock(AmazonS3.class);
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, null, null, "false", BK_S3_REPORT_BUCKET_NAME);
+
+		ArgumentCaptor<String> bucketNameArgCapture = ArgumentCaptor.forClass(String.class);
+		ArgumentCaptor<String> keyArgCapture = ArgumentCaptor.forClass(String.class);
+		ArgumentCaptor<String> contentArgCapture = ArgumentCaptor.forClass(String.class);
+		String expectedKey = "2019/01/01/00/4a4802df5ce848c7b92501562745f9e9_m_1584033016569_REQUEST_2002275006";
+		SQSEvent sqsEvent = TestSupport.getJsonResource(String.format(RESOURCE_FILE_PATH_PATTERN, "sqsmessage.json"), SQSEvent.class);
+		BookingDetail bookingDetail = getBookingDetail();
+		when(bookingDetailDao.findByBookingId(any())).thenReturn(Collections.singletonList(bookingDetail));
+
+		handler.handle(sqsEvent);
+		verify(bookingDetailDao).findByBookingId(eq(bookingDetail.getBookingId()));
+		verify(s3, times(2)).putObject(bucketNameArgCapture.capture(), keyArgCapture.capture(), contentArgCapture.capture());
+
+		assertEquals(expectedKey, keyArgCapture.getValue());
+		assertEquals(BK_S3_REPORT_BUCKET_NAME, bucketNameArgCapture.getValue());
+		assertNotNull(contentArgCapture.getValue());
+		verifyNoMoreInteractions(bookingDetailDao, s3);
+
+
+	}
+
+	private BookingDetail getBookingDetail() throws IOException {
+		String bookingDetailStr = TestSupport.getResourceAsString(String.format(RESOURCE_FILE_PATH_PATTERN, "bookingdetail_request.json"));
+		ObjectMapper objectMapper = new ObjectMapper();
+		SimpleModule simpleModule = new SimpleModule();
+		simpleModule.addDeserializer(OffsetDateTime.class, new OffsetDateTimeTypeConverter());
+		simpleModule.addDeserializer(Contract.class, new JsonDeserializer<Contract>() {
+			@Override
+			public Contract deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+				return new ContractTypeConverter().unconvert(p.getText());
+			}
+		});
+		objectMapper.registerModule(simpleModule);
+		return objectMapper.readValue(bookingDetailStr, BookingDetail.class);
 	}
 }

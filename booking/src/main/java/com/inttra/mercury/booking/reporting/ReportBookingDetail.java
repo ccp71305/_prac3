@@ -1,34 +1,39 @@
 package com.inttra.mercury.booking.reporting;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.collect.Iterables;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
-import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Data
@@ -41,7 +46,7 @@ public class ReportBookingDetail {
 
     private String sequenceNumber;
 
-    private Set<String> companyIds;
+    private Long versionId;
 
     private OffsetDateTime createdDateUtc;
 
@@ -59,21 +64,17 @@ public class ReportBookingDetail {
 
     private String shipmentId;
 
-    private String parentInttraReferenceNumber;
+    private List<String> shipperReferenceNumbers;
 
-    private List<String> childInttraReferenceNumbers;
+    private List<String> forwarderReferenceNumbers;
 
-    private Set<String> shipperReferenceNumbers;
+    private List<String> purchaseOrderNumbers;
 
-    private Set<String> forwarderReferenceNumbers;
+    private List<String> billOfLadingNumbers;
 
-    private Set<String> purchaseOrderNumbers;
+    private List<String> contractPartyReferenceNumbers;
 
-    private Set<String> billOfLadingNumbers;
-
-    private Set<String> contractPartyReferenceNumbers;
-
-    private Set<String> consigneeReferenceNumbers;
+    private List<String> consigneeReferenceNumbers;
 
     private String mainCarriageVesselName;
 
@@ -83,9 +84,9 @@ public class ReportBookingDetail {
 
     private String firstLegConveyanceNumber;
 
-    private ReportLocation placeOfLoad;
+    private ReportLocation portOfLoad;
 
-    private ReportLocation placeOfDischarge;
+    private ReportLocation portOfDischarge;
 
     private ReportLocation placeOfReceipt;
 
@@ -160,83 +161,112 @@ public class ReportBookingDetail {
 
     private Audit audit;
 
-    public ReportBookingDetail(Booking booking, String sequenceNumberVal) {
+    @JsonIgnore
+    private BookingDetail bookingDetail;
 
-        BookingDetail bookingDetail = booking.getDetails().stream().filter(Objects::nonNull)
-                .filter(bkDetail ->  sequenceNumberVal.equalsIgnoreCase(bkDetail.getSequenceNumber()))
-                .findFirst().orElse(null);
-
-        if(bookingDetail == null) {
-            throw new RuntimeException(String.format("Booking detail not found for bookingId : %s & sequenceNumber %s", booking.getBookingId(), sequenceNumberVal));
+    public ReportBookingDetail(BookingDetail bookingDetail) {
+        this.bookingDetail = bookingDetail;
+        if (bookingDetail == null) {
+            throw new RuntimeException("Booking detail cannot be null");
         }
+        populateField();
+    }
 
-        this.bookingId = booking.getBookingId();
-        this.sequenceNumber = sequenceNumberVal;
-
-        this.companyIds = booking.calcAllCompanyIdsWithAccess();
+    private void populateField(){
+        this.bookingId = bookingDetail.getBookingId();
+        this.sequenceNumber = bookingDetail.getSequenceNumber();
+        this.versionId = bookingDetail.getUniqueVersionId();
 
         if (bookingDetail.getAudit() != null) {
-           this.createdDateUtc = bookingDetail.getAudit().getCreatedDateUtc();
-           this.lastModifiedDateUtc = bookingDetail.getAudit().getLastModifiedDateUtc();
+            this.createdDateUtc = bookingDetail.getAudit().getCreatedDateUtc();
+            this.lastModifiedDateUtc = bookingDetail.getAudit().getLastModifiedDateUtc();
+            this.createdBy = bookingDetail.getAudit().getCreatedBy();
+            this.createdByAndFullName = bookingDetail.getAudit().getCreatedByFullName();
         }
 
         this.state = bookingDetail.getState();
-        this.inttraReferenceNumber = booking.getInttraReferenceNumber();
-        this.carrierReferenceNumber = booking.calcCarrierReferenceNumber();
-        this.contractNumber = booking.calcContractNumber();
-        this.tariffNumber = booking.calcTariffNumber();
-        this.shipmentId = booking.getShipmentId();
-        this.parentInttraReferenceNumber = booking.calcParentInttraReferenceNumber();
-        this.childInttraReferenceNumbers = booking.calcChildInttraReferenceNumbers();
-        this.shipperReferenceNumbers = toSet(booking.calcShipperReferenceNumbers());
-        this.forwarderReferenceNumbers = toSet(booking.calcForwarderReferenceNumbers());
-        this.purchaseOrderNumbers = toSet(booking.calcPurchaseOrderNumbers());
-        this.billOfLadingNumbers = toSet(booking.calcBillOfLadingNumbers());
-        this.contractPartyReferenceNumbers = toSet(booking.calcContractPartyReferenceNumbers());
-        this.consigneeReferenceNumbers = toSet(booking.calcConsigneeReferenceNumbers());
+        this.inttraReferenceNumber = bookingDetail.getInttraReferenceNumber();
+        this.carrierReferenceNumber = bookingDetail.getCarrierReferenceNumber();
+        this.contractNumber = getSingleReferenceValue(ReportPredicates.CONTRACT_NUMBER);
+        this.tariffNumber = getSingleReferenceValue(ReportPredicates.TARIFF_NUMBER);
+        this.shipmentId = bookingDetail.getShipmentId();
+        this.shipperReferenceNumbers = getReferenceValues(ReportPredicates.SHIPPER_REF_NUMBER);
+        this.forwarderReferenceNumbers = getReferenceValues(ReportPredicates.FORWARDER_REF_NUMBER);
+        this.purchaseOrderNumbers = getReferenceValues(ReportPredicates.PURCHASE_ORDER_NUMBER);
+        this.billOfLadingNumbers = getReferenceValues(ReportPredicates.BILL_OF_LADING_NUMBER);
+        this.contractPartyReferenceNumbers = getReferenceValues(ReportPredicates.CONTRACT_PARTY_REF_NUMBER);
+        this.consigneeReferenceNumbers = getReferenceValues(ReportPredicates.CONSIGNEE_REF_NUMBER);
 
-        this.mainCarriageVesselName = booking.calcMainCarriageVesselName();
-        this.mainCarriageConveyanceNumber = booking.calcMainCarriageConveyanceNumber();
-        this.firstLegVesselName = booking.calcFirstLegVesselName();
-        this.firstLegConveyanceNumber = booking.calcFirstLegConveyanceNumber();
+        getMainCarriage().ifPresent(mCarriageLeg -> {
+            this.mainCarriageVesselName = mCarriageLeg.getVesselName();
+            this.mainCarriageConveyanceNumber = mCarriageLeg.getConveyanceNumber();
+            this.portOfLoad = getReportLocation(mCarriageLeg.getStartLocation());
+            this.portOfDischarge = getReportLocation(mCarriageLeg.getEndLocation());
+            this.mainCarriageCutoffDate = getLocationDate(mCarriageLeg.getStartLocation(), LocationDateType.EarliestDepartureDate);
+        });
 
-        this.placeOfLoad = getReportLocation(booking.calcPortOfLoad(), booking);
-        this.placeOfDischarge = getReportLocation(booking.calcPortOfDischarge(), booking) ;
-        this.placeOfReceipt = getReportLocation(booking.calcPlaceOfReceipt(), booking);
-        this.placeOfDelivery = getReportLocation(booking.calcPlaceOfDelivery(), booking);
+        getFirstLeg().ifPresent(firstLeg -> {
+            this.firstLegVesselName = firstLeg.getVesselName();
+            this.firstLegConveyanceNumber = firstLeg.getConveyanceNumber();
 
-        this.vgmCutoffDate = Optional.ofNullable(booking.calcVgmCutoffDate()).map(Date::getLocalDateTime).orElse(null);
-        this.documentationCutoffDate = Optional.ofNullable(booking.calcDocumentationCutoffDate()).map(Date::getLocalDateTime).orElse(null);
-        this.fullContainerDropoffLocationCutoffDate = Optional.ofNullable(booking.calcFullContainerDropoffLocationCutoffDate())
-                .map(Date::getLocalDateTime).orElse(null);
-        this.firstLegCutoffDate = Optional.ofNullable(booking.calcFirstLegCutoffDate()).map(Date::getLocalDateTime).orElse(null);
-        this.mainCarriageCutoffDate = Optional.ofNullable(booking.calcMainCarriageCutoffDate()).map(Date::getLocalDateTime).orElse(null);
+            if (firstLeg.getStartLocation() != null && firstLeg.getStartLocation().getLocationDates() != null) {
+                this.firstLegCutoffDate = getLocationDate(firstLeg.getStartLocation(), LocationDateType.EarliestDepartureDate);
+            }
+        });
 
-        this.channel = booking.getChannel().toString();
-        this.createdBy = booking.calcCreatedBy();
-        this.createdByAndFullName = booking.calcCreatedByFullName();
-        this.nonInttraBooking = booking.isNonInttraBooking();
-        this.coreBooking = booking.isCoreBooking();
-        this.booker = new ReportParty(booking.calcBooker());
-        this.carrier = new ReportParty(booking.calcCarrier());
-        this.shipper = new ReportParty(booking.calcEnrichedParty(PartyRole.Shipper));
-        this.forwarder = new ReportParty(booking.calcEnrichedParty(PartyRole.Forwarder));
-        this.consignee = new ReportParty(booking.calcEnrichedParty(PartyRole.Consignee));
-        this.contractParty = new ReportParty(booking.calcEnrichedParty(PartyRole.ContractParty));
-        this.notifyParty1 = new ReportParty(booking.calcEnrichedParty(PartyRole.FirstAdditionalNotifyParty));
-        this.notifyParty2 = new ReportParty(booking.calcEnrichedParty(PartyRole.SecondAdditionalNotifyParty));
 
-        this.enrichedParties = booking.calcEnrichedParties().stream().map(party -> new ReportParty(party)).collect(Collectors.toSet());
-        this.enrichedLocations = booking.calcEnrichedLocations().stream().map(eLocation -> new ReportLocation(null, eLocation)).collect(Collectors.toSet());
-        this.hasDangerousGoods = booking.hasDangerousGoods();
+        getPlaceOfReceipt().ifPresent(plor -> {
+            this.placeOfReceipt = getReportLocation(plor);
+        });
+
+        getPlaceOfDelivery().ifPresent(plod -> {
+            this.placeOfDelivery = getReportLocation(plod);
+        });
+
+        this.vgmCutoffDate = getLocalDateTime(bookingDetail.getPayload().calcVgmDueDate());
+        this.documentationCutoffDate = getLocalDateTime(bookingDetail.getPayload().calcSiDueDate());
+        this.fullContainerDropoffLocationCutoffDate = calcFullContainerDropoffLocationCutoffDate();
+
+        this.channel = bookingDetail.getChannel().toString();
+
+
+        this.nonInttraBooking = bookingDetail.isNonInttraBooking();
+        this.coreBooking = bookingDetail.isCoreBooking();
+        this.booker = getReportParty(PartyRole.Booker);
+        this.carrier = getReportParty(PartyRole.Carrier);
+        this.shipper = getReportParty(PartyRole.Shipper);
+        this.forwarder = getReportParty(PartyRole.Forwarder);
+        this.consignee = getReportParty(PartyRole.Consignee);
+        this.contractParty = getReportParty(PartyRole.ContractParty);
+        this.notifyParty1 = getReportParty(PartyRole.MainNotifyParty);
+        this.notifyParty2 = getReportParty(PartyRole.FirstAdditionalNotifyParty);
+
+        if (bookingDetail.getEnrichedAttributes() != null) {
+            if (bookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+                this.enrichedParties = bookingDetail.getEnrichedAttributes().getTransactionPartyList()
+                        .stream().map(party -> new ReportParty(party)).collect(Collectors.toSet());
+            }
+        }
+
+        if (bookingDetail.getEnrichedAttributes() != null) {
+            if (bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList() != null) {
+                this.enrichedLocations = bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList()
+                        .stream().map(eLocation -> new ReportLocation(null, eLocation)).collect(Collectors.toSet());
+            }
+        }
+
         this.isSplit = bookingDetail.getPayload().isSplit();
 
-        this.totalEquipmentCount = booking.calcNumContainers();
-        this.totalPackageCount = Optional.ofNullable(booking.getLatestCustomerContract())
-                .map(Contract::calcPackageDetails).orElse(Collections.emptyList()).size();
-        this.transportLegs = booking.calcTransportLegs();
-        this.equipments = booking.calcEquipment();
-        this.serviceType = calcServiceType(booking);
+        this.totalEquipmentCount = bookingDetail.getPayload().calcEquipment().size();
+        this.totalPackageCount = bookingDetail.getPayload().calcPackageDetails().size();
+
+
+        this.transportLegs = bookingDetail.getPayload().calcTrasnportLegs();
+        this.equipments =  bookingDetail.getPayload().calcEquipment();
+        this.serviceType = bookingDetail.getPayload().calcEquipment().stream()
+                                .filter(Objects::nonNull)
+                                .map(Equipment::calcServiceType)
+                                .findFirst().orElse(null);
         this.references = bookingDetail.getPayload().calcTransactionReferences().stream()
                 .filter(Objects::nonNull)
                 .map(transactionReference -> new ReportReference(transactionReference))
@@ -245,18 +275,134 @@ public class ReportBookingDetail {
         this.packageDetails = bookingDetail.getPayload().calcPackageDetails();
         this.containerTypes = bookingDetail.getEnrichedAttributes().getContainerTypeList();
         this.audit = bookingDetail.getAudit();
+        this.hasDangerousGoods = bookingDetail.getPayload().calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
     }
 
-    private <T> Set<T> toSet(Collection<T> collection) {
-        return collection.stream().collect(Collectors.toSet());
+    private ReportLocation getReportLocation(Location location) {
+        return new ReportLocation(location, bookingDetail.getEnrichedAttributes().getLocationAdditionalInfoForLocation(location).orElse(null));
     }
 
-    private ReportLocation getReportLocation(Location location, Booking booking) {
-        return new ReportLocation(location, booking.calcEnrichedLocation(location));
+    private List<String> getReferenceValues(Predicate<TransactionReference> referenceFilter) {
+        return bookingDetail.getPayload()
+                .calcTransactionReferences()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(referenceFilter)
+                .map(TransactionReference::getReferenceValue)
+                .collect(Collectors.toList());
     }
 
-    public ServiceType calcServiceType(Booking booking) {
-        Contract contract = booking.calcState().isCarrierStatus() ? booking.getLatestCarrierContract() : booking.getLatestCustomerContract();
-        return CollectionSupport.lastOrNull(Optional.ofNullable(contract.calcEquipment()).orElse(Collections.emptyList()), Equipment::calcServiceType);
+    private String getSingleReferenceValue(Predicate<TransactionReference> referenceFilter) {
+        List<String> referenceValues = getReferenceValues(referenceFilter);
+        return (referenceValues != null && !referenceValues.isEmpty()) ? referenceValues.get(0) : null;
     }
+
+    private Optional<TransportLeg> getMainCarriage() {
+        return bookingDetail.getPayload().calcTrasnportLegs()
+                .stream()
+                .filter(ReportPredicates.MAIN_CARRIAGE)
+                .findFirst();
+    }
+
+    private Optional<TransportLeg> getFirstLeg() {
+        return bookingDetail.getPayload().calcTrasnportLegs()
+                .stream()
+                .findFirst();
+    }
+
+    private Optional<TransportLeg> getLastLeg() {
+        return Optional.ofNullable(Iterables.getLast(bookingDetail.getPayload().calcTrasnportLegs(), null));
+
+    }
+
+    private Optional<Location> getPlaceOfReceipt() {
+        switch(bookingDetail.getState()) {
+            case REQUEST:
+            case AMEND:
+                return getHeaderLocation(ReportPredicates.PLACE_OF_RECEIPT);
+
+            case PENDING:
+            case CONFIRM:
+                return getFirstLeg().isPresent() ? getFirstLeg().map(TransportLeg::getStartLocation) : Optional.empty();
+
+             default:
+                return Optional.empty();
+        }
+    }
+
+    private Optional<Location> getPlaceOfDelivery() {
+        switch(bookingDetail.getState()) {
+            case REQUEST:
+            case AMEND:
+                return getHeaderLocation(ReportPredicates.PLACE_OF_DELIVERY);
+
+            case PENDING:
+            case CONFIRM:
+                return getLastLeg().isPresent() ? getLastLeg().map(TransportLeg::getEndLocation) : Optional.empty();
+
+            default:
+                return Optional.empty();
+        }
+    }
+
+    private Optional<Location> getHeaderLocation(Predicate<Location> locationPredicate) {
+        List<Location> headerLocations = bookingDetail.getPayload().getTransactionLocations();
+        if (headerLocations != null && !headerLocations.isEmpty()) {
+            return headerLocations.stream()
+                    .filter(locationPredicate)
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    private LocalDateTime getLocalDateTime(Date date) {
+        return Optional.ofNullable(date).map(Date::getLocalDateTime).orElse(null);
+    }
+
+    private LocalDateTime calcFullContainerDropoffLocationCutoffDate() {
+        if (bookingDetail.getState().isActive() && bookingDetail.getState().isCarrierStatus()) { // PENDING & CONFIRM
+            List<Equipment> equipments = bookingDetail.getPayload().calcEquipment();
+            if (equipments != null && !equipments.isEmpty()) {
+                return equipments.stream().filter(Objects::nonNull)
+                        .map(Equipment::getHaulage)
+                        .filter(Objects::nonNull)
+                        .map(EquipmentHaulage::getPoints)
+                        .filter(Objects::nonNull)
+                        .flatMap(List::stream)
+                        .filter(Objects::nonNull)
+                        .filter(haulagePoint -> haulagePoint.getHaulageParty() != null && PartyRole.FullDropOFF.equals(haulagePoint.getHaulageParty().calcPartyRole()))
+                        .map(HaulagePoint::getDates)
+                        .filter(Objects::nonNull)
+                        .flatMap(List::stream)
+                        .filter(Objects::nonNull)
+                        .filter(haulageDate -> BCHaulageDateType.ClosingDate.toString().equals(haulageDate.getHaulageDateType()))
+                        .map(this::getLocalDateTime)
+                        .findFirst().orElse(null);
+
+            }
+        }
+        return null;
+    }
+
+    private ReportParty getReportParty(PartyRole partyRole) {
+        if (bookingDetail.getEnrichedAttributes() != null && bookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
+             Optional<TransactionParty> transactionParty = bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream()
+                                                .filter(tParty -> partyRole.equals(tParty.calcPartyRole()))
+                                                .findFirst();
+            return transactionParty.isPresent() ? new ReportParty(transactionParty.get()) : null;
+        }
+        return null;
+    }
+
+    private LocalDateTime getLocationDate(Location location, LocationDateType locationDateType) {
+        if (location != null && location.getLocationDates() != null) {
+            return location.getLocationDates().stream()
+                    .filter(Objects::nonNull)
+                    .filter(locationDate -> locationDateType.equals(locationDate.getType()))
+                    .map(LocationDate::getLocalDateTime)
+                    .findFirst().orElse(null);
+        }
+        return null;
+    }
+
 }

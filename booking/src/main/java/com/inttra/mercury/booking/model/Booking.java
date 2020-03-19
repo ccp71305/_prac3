@@ -695,13 +695,6 @@ public class Booking {
 						CollectionSupport.allOrEmptyList(details, BookingDetail::getEnrichedAttributes),
 						EnrichedAttributes::getTransactionLocationInfoList));
 	}
-
-	public List<TransactionParty> calcEnrichedParties() {
-		return CollectionSupport.flatten(
-				CollectionSupport.allOrEmptyList(
-						CollectionSupport.allOrEmptyList(details, BookingDetail::getEnrichedAttributes),
-						EnrichedAttributes::getTransactionPartyList));
-	}
 	
 	public LocationAdditionalInfo calcEnrichedLocation(Location location) {
 		if (location != null) {

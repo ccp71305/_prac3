@@ -1,0 +1,190 @@
+{
+  "audit": {
+    "createdBy": "LILY LIU",
+    "createdByFullName": "LILY LIU",
+    "createdDateUtc": "2018-12-04T10:59:08.802Z"
+  },
+  "bookerId": "-1",
+  "bookingId": "58dfc3e37fd2406893045d05ce81e0ff",
+  "carrierId": "800388",
+  "carrierName": "CMA CGM",
+  "carrierReferenceNumber": "CNCT366662",
+  "carrierScac": "CMDU",
+  "channel": "EDI",
+  "consigneeId": "817213",
+  "consigneeName": "Philips Assembly Centre HungaryLtd.",
+  "contractPartyId": "805121",
+  "contractPartyName": "Philips Electronics Nederland B.V.",
+  "enrichedAttributes": {
+    "packageTypeList": [
+
+    ],
+    "transactionLocationInfoList": [
+
+    ],
+    "transactionPartyList": [
+      {
+        "address": {
+          "city": "EINDHOVEN",
+          "country": {
+            "countryName": "NETHERLANDS"
+          },
+          "postalCode": "5600 DA",
+          "unstructuredAddress01": "On behalf of DAP Division",
+          "unstructuredAddress02": "Postbus 218,"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "805121",
+        "partyINTTRACompanyId": "805121",
+        "partyName1": "Philips Electronics Nederland B.V.",
+        "partyRole": "ContractParty",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "SZEKESFEHERVAR",
+          "country": {
+            "countryName": "HUNGARY"
+          },
+          "postalCode": "8002",
+          "unstructuredAddress01": "Holland Fasor 6,",
+          "unstructuredAddress02": "P.O. BOX 204,"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "817213",
+        "partyINTTRACompanyId": "817213",
+        "partyName1": "Philips Assembly Centre Hungary",
+        "partyName2": "Ltd.",
+        "partyRole": "MainNotifyParty",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "Amstelplein",
+          "country": {
+            "countryName": "NETHERLANDS"
+          },
+          "postalCode": "1096 BC",
+          "unstructuredAddress01": "CL Netherlands Reinvoicing (USD)",
+          "unstructuredAddress02": "PO Box 80044",
+          "unstructuredAddress03": "Amstelplein 2,"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "908568",
+        "partyINTTRACompanyId": "908568",
+        "partyName1": "Philips Consumer Lifestyle BV re-",
+        "partyName2": "invoicing (USD)",
+        "partyRole": "FreightPayer",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "MARSEILLE ",
+          "country": {
+            "countryName": "FRANCE"
+          },
+          "postalCode": "13002",
+          "state": "CEDEX 02 ",
+          "unstructuredAddress01": "4, Quai d'Arenc "
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "800388",
+        "partyINTTRACompanyId": "800388",
+        "partyName1": "CMA CGM",
+        "partyRole": "Carrier",
+        "partyScac": "CMDU",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "SZEKESFEHERVAR",
+          "country": {
+            "countryName": "HUNGARY"
+          },
+          "postalCode": "8002",
+          "unstructuredAddress01": "Holland Fasor 6,",
+          "unstructuredAddress02": "P.O. BOX 204,"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "817213",
+        "partyINTTRACompanyId": "817213",
+        "partyName1": "Philips Assembly Centre Hungary",
+        "partyName2": "Ltd.",
+        "partyRole": "Consignee",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "SHANGHAI",
+          "country": {
+            "countryName": "CHINA"
+          },
+          "postalCode": "200013",
+          "state": "SHANGHAI",
+          "unstructuredAddress01": "20th Floor,Tian An Center",
+          "unstructuredAddress02": "No.338 Nanjing Roadtest (West)"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "806451",
+        "partyINTTRACompanyId": "806451",
+        "partyName1": "CTS INTERNATIONAL TRANSPORTATION",
+        "partyName2": "CO.,LTD",
+        "partyRole": "Forwarder",
+        "requestedDocuments": [
+
+        ]
+      }
+    ]
+  },
+  "expiresOn": 1578481148,
+  "forwarderId": "806451",
+  "forwarderName": "CTS INTERNATIONAL TRANSPORTATIONCO.,LTD",
+  "inttraReferenceNumber": "32518393431188",
+  "nonInttraBooking": 1,
+  "payload": "com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage:{\"bookingState\":\"DECLINE\",\"carrierReferenceNumber\":\"CNCT366662\",\"creationDate\":{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201812041038\"},\"generalComments\":[\"BOOKING CANCELLED\",\"VGM CUTOFF DATE : 05/12/2018 11:36\"],\"globalId\":null,\"inttraReference\":\"32518393431188\",\"messageDate\":{\"dateFormat\":\"YYMMDDHHMM\",\"dateValue\":\"1812041038\"},\"parties\":[{\"address\":null,\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":\"CMDU\",\"partyINTTRACompanyId\":null,\"partyName1\":\"CMA-CGM\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Carrier\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"CMA-CGM\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":null,\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"IPAROS UTCA 4,H-2440,\",\"unstructuredAddress02\":\"SZAZHALOMBATTA HUNGARY\",\"unstructuredAddress03\":\"TEL:3623814240\",\"unstructuredAddress04\":\"CONTACT PERSON:PETER BOJTI\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"817213\",\"partyName1\":\"PHILIPS HUNGARY LTD C/O\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Consignee\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"PHILIPS HUNGARY LTD C/O\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":\"5621 BA\",\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"GROENEWOUDSEWEG 1\",\"unstructuredAddress02\":null,\"unstructuredAddress03\":null,\"unstructuredAddress04\":\"EINDHOVEN\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"805121\",\"partyName1\":\"PHILIPS ELECTRONICS BV\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ContractParty\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"PHILIPS ELECTRONICS BV\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":null,\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"N/A\",\"unstructuredAddress02\":null,\"unstructuredAddress03\":null,\"unstructuredAddress04\":null},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"806451\",\"partyName1\":\"60722701-7\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Forwarder\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"60722701-7\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":null,\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"N/A\",\"unstructuredAddress02\":null,\"unstructuredAddress03\":null,\"unstructuredAddress04\":null},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"817213\",\"partyName1\":\"SAME AS CONSIGNEE\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"MainNotifyParty\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"SAME AS CONSIGNEE\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":\"5600 JZ\",\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"NL26 805215 NL RE-INVOICING (USD)\",\"unstructuredAddress02\":\"PO BOX 80044\",\"unstructuredAddress03\":\"5600 JZ EINDHOVEN, NL\",\"unstructuredAddress04\":\"EINDHOVEN\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"908568\",\"partyName1\":\"PHILIPS CONSUMER LIFESTYLE BV\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"FreightPayer\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"PHILIPS CONSUMER LIFESTYLE BV\"},{\"address\":{\"city\":null,\"country\":null,\"postalCode\":null,\"state\":null,\"street01\":null,\"street02\":null,\"unstructuredAddress01\":\"O/B PHILIPS COUSUMER LIFESTYLE BV\",\"unstructuredAddress02\":\"NL28 805222 NL RE-INVOICING (USD)\",\"unstructuredAddress03\":\"AMSTELPLEIN 2 1096 BC AMSTERDAM\",\"unstructuredAddress04\":null},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"SUZHOU EUP ELECTRIC CO LTD\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Shipper\",\"passThroughCode\":\"0000353982\",\"requestedDocuments\":[],\"partyName\":\"SUZHOU EUP ELECTRIC CO LTD\"}],\"payloadID\":null,\"senderID\":null,\"shipmentId\":null,\"split\":false,\"splitDetails\":null,\"transactionContact\":{\"contactType\":\"ConfirmedWith\",\"emails\":[\"shg.liliu@cma-cgm.com\"],\"faxes\":[],\"name\":\"LILY LIU\",\"phones\":[]}}",
+  "payloadType": "DeclineReplace",
+  "sequenceNumber": "m_1543921148802_DECLINE",
+  "shipperName": "SUZHOU EUP ELECTRIC CO LTD",
+  "state": "DECLINE",
+  "version": 1
+}

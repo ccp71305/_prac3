@@ -1,0 +1,624 @@
+{
+  "audit": {
+    "createdBy": "beluga_user@inttra.com",
+    "createdByChannel": "WEB",
+    "createdByFullName": "Tanvi Beluga",
+    "createdById": "100054",
+    "createdByType": "User",
+    "createdDateUtc": "2019-03-07T20:59:29.551Z"
+  },
+  "bookerId": "666666",
+  "bookingId": "7b4178e63e4a4d81ae00aebdd8bdf947",
+  "carrierId": "888999",
+  "carrierName": "Beluga Ocean Logistics",
+  "carrierReferenceNumber": "DIFFBk5",
+  "carrierScac": "0BEL",
+  "channel": "WEB",
+  "enrichedAttributes": {
+    "bookingWithMigratedParties": 1,
+    "containerTypeList": [
+      {
+        "description": "Tank container for non-dangerous liquids - Minimum pressure 45 kPa",
+        "displayCategory": "Tank",
+        "displayFlag": 1,
+        "groupCode": "25TN",
+        "height": 9.5,
+        "id": 335,
+        "lastModifiedBy": "Admin",
+        "length": 20,
+        "listHeight": "9ft 6in",
+        "listLength": "20ft",
+        "listWidth": "8ft",
+        "nonStandardType": "9",
+        "oogFlag": 0,
+        "shortDescription": "20 High Cube Tank (25T0)",
+        "spareIndicator": 0,
+        "statusCode": "Active",
+        "teu": 1,
+        "typeCategory": "Hybrid",
+        "typeCode": "25T0",
+        "width": 8
+      },
+      {
+        "description": "Tank container for non-dangerous liquids - Minimum pressure 45 kPa",
+        "displayCategory": "Tank",
+        "displayFlag": 1,
+        "groupCode": "42TN",
+        "height": 8.5,
+        "id": 881,
+        "lastModifiedBy": "Admin",
+        "length": 40,
+        "listHeight": "8ft 6in",
+        "listLength": "40ft",
+        "listWidth": "8ft",
+        "nonStandardType": "9",
+        "oogFlag": 0,
+        "shortDescription": "40 Tank (42T0)",
+        "spareIndicator": 0,
+        "statusCode": "Active",
+        "teu": 2,
+        "typeCategory": "Hybrid",
+        "typeCode": "42T0",
+        "width": 8
+      }
+    ],
+    "packageTypeList": [
+      {
+        "edifactCode": "CT",
+        "id": 121,
+        "lastModifiedBy": "Admin",
+        "lastModifiedDateUtc": "2018-06-13T12:00:00.000Z",
+        "shortName": "Carton",
+        "standardName": "Carton",
+        "statusCode": "Active",
+        "x12Code": "CTN",
+        "xmlCode": "CT"
+      }
+    ],
+    "transactionLocationInfoList": [
+      {
+        "country": {
+          "id": 1899,
+          "identifiers": [
+            {
+              "id": 5659,
+              "type": "ISOAlpha2",
+              "value": "DE"
+            },
+            {
+              "id": 5660,
+              "type": "ISOAlpha3",
+              "value": "DEU"
+            },
+            {
+              "id": 5661,
+              "type": "ISONumericUNM49",
+              "value": "276"
+            }
+          ],
+          "standardName": "GERMANY",
+          "status": "active"
+        },
+        "countryIdentifierValue": "DE",
+        "geography": {
+          "countryCode": "DE",
+          "countryId": 1899,
+          "countryName": "GERMANY",
+          "locationId": 230231,
+          "locationName": "Langenfeld",
+          "subdivisionName": "Rheinland-Pfalz",
+          "unLocode": "DEL26"
+        },
+        "identifierValue": "DEL26",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfLoad"
+      },
+      {
+        "country": {
+          "id": 1899,
+          "identifiers": [
+            {
+              "id": 5659,
+              "type": "ISOAlpha2",
+              "value": "DE"
+            },
+            {
+              "id": 5660,
+              "type": "ISOAlpha3",
+              "value": "DEU"
+            },
+            {
+              "id": 5661,
+              "type": "ISONumericUNM49",
+              "value": "276"
+            }
+          ],
+          "standardName": "GERMANY",
+          "status": "active"
+        },
+        "countryIdentifierValue": "DE"
+      },
+      {
+        "country": {
+          "id": 1947,
+          "identifiers": [
+            {
+              "id": 5803,
+              "type": "ISOAlpha2",
+              "value": "IN"
+            },
+            {
+              "id": 5804,
+              "type": "ISOAlpha3",
+              "value": "IND"
+            },
+            {
+              "id": 5805,
+              "type": "ISONumericUNM49",
+              "value": "356"
+            }
+          ],
+          "standardName": "INDIA",
+          "status": "active"
+        },
+        "countryIdentifierValue": "IN",
+        "geography": {
+          "countryCode": "IN",
+          "countryId": 1947,
+          "countryName": "INDIA",
+          "locationId": 265779,
+          "locationName": "Mumbai (ex Bombay)",
+          "subdivisionName": "Maharashtra",
+          "unLocode": "INBOM"
+        },
+        "identifierValue": "INBOM",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDischarge"
+      },
+      {
+        "country": {
+          "id": 2075,
+          "identifiers": [
+            {
+              "id": 6187,
+              "type": "ISOAlpha2",
+              "value": "US"
+            },
+            {
+              "id": 6188,
+              "type": "ISOAlpha3",
+              "value": "USA"
+            },
+            {
+              "id": 6189,
+              "type": "ISONumericUNM49",
+              "value": "840"
+            }
+          ],
+          "standardName": "UNITED STATES",
+          "status": "active"
+        },
+        "countryIdentifierValue": "US",
+        "geography": {
+          "countryCode": "US",
+          "countryId": 2075,
+          "countryName": "UNITED STATES",
+          "locationId": 304040,
+          "locationName": "Newark",
+          "subdivisionName": "New Jersey",
+          "unLocode": "USEWR"
+        },
+        "identifierValue": "USEWR",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "FirstForeignPortOfAcceptance"
+      },
+      {
+        "country": {
+          "id": 2075,
+          "identifiers": [
+            {
+              "id": 6187,
+              "type": "ISOAlpha2",
+              "value": "US"
+            },
+            {
+              "id": 6188,
+              "type": "ISOAlpha3",
+              "value": "USA"
+            },
+            {
+              "id": 6189,
+              "type": "ISONumericUNM49",
+              "value": "840"
+            }
+          ],
+          "standardName": "UNITED STATES",
+          "status": "active"
+        },
+        "countryIdentifierValue": "US",
+        "geography": {
+          "countryCode": "US",
+          "countryId": 2075,
+          "countryName": "UNITED STATES",
+          "locationId": 304030,
+          "locationName": "New York",
+          "subdivisionName": "New York",
+          "unLocode": "USNYC"
+        },
+        "identifierValue": "USNYC",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "LastNonUSPort"
+      },
+      {
+        "country": {
+          "id": 1947,
+          "identifiers": [
+            {
+              "id": 5803,
+              "type": "ISOAlpha2",
+              "value": "IN"
+            },
+            {
+              "id": 5804,
+              "type": "ISOAlpha3",
+              "value": "IND"
+            },
+            {
+              "id": 5805,
+              "type": "ISONumericUNM49",
+              "value": "356"
+            }
+          ],
+          "standardName": "INDIA",
+          "status": "active"
+        },
+        "countryIdentifierValue": "IN",
+        "geography": {
+          "countryCode": "IN",
+          "countryId": 1947,
+          "countryName": "INDIA",
+          "locationId": 265250,
+          "locationName": "Cochin",
+          "subdivisionName": "Kerala",
+          "unLocode": "INCOK"
+        },
+        "identifierValue": "INCOK",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "FirstUSPort"
+      },
+      {
+        "country": {
+          "id": 1947,
+          "identifiers": [
+            {
+              "id": 5803,
+              "type": "ISOAlpha2",
+              "value": "IN"
+            },
+            {
+              "id": 5804,
+              "type": "ISOAlpha3",
+              "value": "IND"
+            },
+            {
+              "id": 5805,
+              "type": "ISONumericUNM49",
+              "value": "356"
+            }
+          ],
+          "standardName": "INDIA",
+          "status": "active"
+        },
+        "countryIdentifierValue": "IN",
+        "geography": {
+          "countryCode": "IN",
+          "countryId": 1947,
+          "countryName": "INDIA",
+          "locationId": 265779,
+          "locationName": "Mumbai (ex Bombay)",
+          "subdivisionName": "Maharashtra",
+          "unLocode": "INBOM"
+        },
+        "identifierValue": "INBOM",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfLoad"
+      },
+      {
+        "country": {
+          "id": 1937,
+          "identifiers": [
+            {
+              "id": 5773,
+              "type": "ISOAlpha2",
+              "value": "HK"
+            },
+            {
+              "id": 5774,
+              "type": "ISOAlpha3",
+              "value": "HKG"
+            },
+            {
+              "id": 5775,
+              "type": "ISONumericUNM49",
+              "value": "344"
+            }
+          ],
+          "standardName": "HONG KONG ",
+          "status": "active"
+        },
+        "countryIdentifierValue": "HK",
+        "geography": {
+          "countryCode": "HK",
+          "countryId": 1937,
+          "countryName": "HONG KONG ",
+          "locationId": 262124,
+          "locationName": "Ha Kwai Chung",
+          "unLocode": "HKHKC"
+        },
+        "identifierValue": "HKHKC",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfLoad"
+      },
+      {
+        "country": {
+          "id": 2075,
+          "identifiers": [
+            {
+              "id": 6187,
+              "type": "ISOAlpha2",
+              "value": "US"
+            },
+            {
+              "id": 6188,
+              "type": "ISOAlpha3",
+              "value": "USA"
+            },
+            {
+              "id": 6189,
+              "type": "ISONumericUNM49",
+              "value": "840"
+            }
+          ],
+          "standardName": "UNITED STATES",
+          "status": "active"
+        },
+        "countryIdentifierValue": "US",
+        "geography": {
+          "countryCode": "US",
+          "countryId": 2075,
+          "countryName": "UNITED STATES",
+          "locationId": 298985,
+          "locationName": "Hamden",
+          "subdivisionName": "New York",
+          "unLocode": "USNY3"
+        },
+        "identifierValue": "USNY3",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDischarge"
+      },
+      {
+        "country": {
+          "id": 2075,
+          "identifiers": [
+            {
+              "id": 6187,
+              "type": "ISOAlpha2",
+              "value": "US"
+            },
+            {
+              "id": 6188,
+              "type": "ISOAlpha3",
+              "value": "USA"
+            },
+            {
+              "id": 6189,
+              "type": "ISONumericUNM49",
+              "value": "840"
+            }
+          ],
+          "standardName": "UNITED STATES",
+          "status": "active"
+        },
+        "countryIdentifierValue": "US",
+        "geography": {
+          "countryCode": "US",
+          "countryId": 2075,
+          "countryName": "UNITED STATES",
+          "locationId": 304030,
+          "locationName": "New York",
+          "subdivisionName": "New York",
+          "unLocode": "USNYC"
+        },
+        "identifierValue": "USNYC",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfLoad"
+      },
+      {
+        "country": {
+          "id": 1863,
+          "identifiers": [
+            {
+              "id": 5551,
+              "type": "ISOAlpha2",
+              "value": "BE"
+            },
+            {
+              "id": 5552,
+              "type": "ISOAlpha3",
+              "value": "BEL"
+            },
+            {
+              "id": 5553,
+              "type": "ISONumericUNM49",
+              "value": "056"
+            }
+          ],
+          "standardName": "BELGIUM",
+          "status": "active"
+        },
+        "countryIdentifierValue": "BE",
+        "geography": {
+          "countryCode": "BE",
+          "countryId": 1863,
+          "countryName": "BELGIUM",
+          "locationId": 211076,
+          "locationName": "Antwerpen",
+          "subdivisionName": "Antwerpen",
+          "unLocode": "BEANR"
+        },
+        "identifierValue": "BEANR",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDischarge"
+      },
+      {
+        "country": {
+          "id": 1937,
+          "identifiers": [
+            {
+              "id": 5773,
+              "type": "ISOAlpha2",
+              "value": "HK"
+            },
+            {
+              "id": 5774,
+              "type": "ISOAlpha3",
+              "value": "HKG"
+            },
+            {
+              "id": 5775,
+              "type": "ISONumericUNM49",
+              "value": "344"
+            }
+          ],
+          "standardName": "HONG KONG ",
+          "status": "active"
+        },
+        "countryIdentifierValue": "HK",
+        "geography": {
+          "countryCode": "HK",
+          "countryId": 1937,
+          "countryName": "HONG KONG ",
+          "locationId": 262128,
+          "locationName": "Hong Kong",
+          "unLocode": "HKHKG"
+        },
+        "identifierValue": "HKHKG",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "FinalPortForAMSDocumentation"
+      },
+      {
+        "country": {
+          "id": 1899,
+          "identifiers": [
+            {
+              "id": 5659,
+              "type": "ISOAlpha2",
+              "value": "DE"
+            },
+            {
+              "id": 5660,
+              "type": "ISOAlpha3",
+              "value": "DEU"
+            },
+            {
+              "id": 5661,
+              "type": "ISONumericUNM49",
+              "value": "276"
+            }
+          ],
+          "standardName": "GERMANY",
+          "status": "active"
+        },
+        "countryIdentifierValue": "DE",
+        "geography": {
+          "countryCode": "DE",
+          "countryId": 1899,
+          "countryName": "GERMANY",
+          "locationId": 232943,
+          "locationName": "Singen",
+          "subdivisionName": "Thüringen",
+          "unLocode": "DESNH"
+        },
+        "identifierValue": "DESNH",
+        "locationIdentifierType": "UNLOC",
+        "locationType": "PlaceOfDischarge"
+      }
+    ],
+    "transactionPartyList": [
+      {
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "888999",
+        "partyINTTRACompanyId": "888999",
+        "partyName1": "Beluga Ocean Logistics",
+        "partyRole": "Carrier",
+        "partyScac": "0BEL",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "30328",
+          "country": {
+            "countryName": "Georgia"
+          },
+          "state": "Atlanta",
+          "unstructuredAddress01": "6195 Barfield Road"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "666666",
+        "partyINTTRACompanyId": "666666",
+        "partyName1": "Shipper One Alpha",
+        "partyRole": "Shipper",
+        "requestedDocuments": [
+
+        ]
+      },
+      {
+        "address": {
+          "city": "Parsippany",
+          "country": {
+            "countryName": "USA"
+          },
+          "state": "New Jersey",
+          "unstructuredAddress01": "1 Upper Pond Rd"
+        },
+        "charges": [
+
+        ],
+        "contacts": [
+
+        ],
+        "partyId": "909093",
+        "partyINTTRACompanyId": "909093",
+        "partyName1": "QATest-Booking-Boooker-BR1",
+        "partyName2": "(New jersey)",
+        "partyRole": "IntermediateStopOff",
+        "requestedDocuments": [
+
+        ]
+      }
+    ]
+  },
+  "expiresOn": 1586552260,
+  "inttraReferenceNumber": "2000369001",
+  "nonInttraBooking": 0,
+  "payload": "com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage:{\"acknowledgedCharges\":[{\"chargeNote\":\"AllCharges AllCharges26Chr\",\"chargeType\":\"AllCharges\"},{\"chargeNote\":\"ADDITIONAL CHARGE INFOAN26\",\"chargeType\":\"Additional\"},{\"chargeNote\":\"BASIC CHARGE BASICINFOAN26\",\"chargeType\":\"OceanFreight\"},{\"chargeNote\":\"DestinationHaulage Charges\",\"chargeType\":\"DestinationHaulage\"},{\"chargeNote\":\"Destination Port Charges26\",\"chargeType\":\"DestinationTerminalHandling\"},{\"chargeNote\":\"Origin Port Charges\",\"chargeType\":\"OriginTerminalHandling\"},{\"chargeNote\":\"Origin Haulage Charges\",\"chargeType\":\"OriginHaulage\"}],\"bookingResponseType\":\"Accepted\",\"bookingState\":\"CONFIRM\",\"cargoControlledEnvironmentIndicator\":true,\"cargoEnvironmentalPollutantIndicator\":true,\"cargoHazardousIndicator\":true,\"cargoOutofGaugeIndicator\":true,\"carrierCommoditySummary\":[],\"carrierHazardousSummary\":[],\"carrierReasonForChange\":[\"INTTRA RECOMMENDS carriers send Change Reason (AES) when transaction is a confirmation with changes (BGM, 1225 = 6, 4343 = CA).Free-Form Text Free-Fom Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TextFree-Form Text Free-Fom Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TextFree-Form Text Free-Fom Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TextFree-Form Text Free-Fom Text Fr\"],\"carrierReferenceNumber\":\"DIFFBk5\",\"carrierTermsAndConditions\":[\"FABV-Form Text Terms and Conditions\"],\"channel\":\"WEB\",\"complianceDetails\":null,\"creationDate\":{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201804101455\"},\"equipments\":[{\"airFlow\":{\"type\":\"CBM\",\"value\":10.99},\"atmosphere\":[{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"NITROGEN\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"OXYGEN\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"CARBON_DIOXIDE\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"PercentOfMoistureInAir\",\"gasType\":\"HUMIDITY\",\"settingValue\":\"10.99\"}],\"comments\":[\"CONTAINER GOODS DESCRIPTION Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free\"],\"count\":1,\"equipmentOutOfGaugeDetails\":{\"height\":{\"type\":\"Meter\",\"value\":5.48},\"length\":{\"type\":\"Meter\",\"value\":36.5},\"width\":{\"type\":\"Meter\",\"value\":3.65}},\"equipmentSizeCode\":{\"sizeCodeType\":\"ISO\",\"sizeCodeValue\":\"25T0\",\"sizeCodeDescription\":\"CONTAINERCONTA\"},\"fullIndicator\":true,\"haulage\":{\"arrangement\":\"CarrierCarrier\",\"points\":[{\"dates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"EmptyPositioningDate\"},{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"FullPickUpDateTime\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"SFme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"1 QASFName and Address 35char Field\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ShipFrom\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"1 QASFName and Address 35char Field\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"EstimatedDoorDeliveryDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"STme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"QASTName and Address 35 char Field\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ShipTo\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"QASTName and Address 35 char Field\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"FullPickUpDateTime\"},{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"StopOffPositioningDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"CLme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"Intermediate Export Stop Off Loc CL\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"IntermediateStopOff\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"Intermediate Export Stop Off Loc CL\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"EmptyPickupDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"CKme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"Empty Container pick-up location CK\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"EmptyPickUp\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"Empty Container pick-up location CK\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"EarliestDropOffDate\"},{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180523\",\"haulageDateType\":\"ClosingDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"Name and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"Full Container Drop Off location TR\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"FullDropOFF\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"Full Container Drop Off location TR\"}},{\"dates\":[],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"EVme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"SubcontractorQANIName and Address35\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ReeferSubcontractor\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"SubcontractorQANIName and Address35\"}}]},\"identifierIsActual\":true,\"identifierValue\":\"ABCD1234567\",\"netVolume\":{\"volumeType\":\"FTQ\",\"volumeValue\":\"10.99\"},\"netWeight\":{\"weightType\":\"KGM\",\"weightValue\":\"10.99\"},\"nonActiveReefer\":false,\"reeferHandling\":null,\"references\":[{\"equipmentReferenceType\":\"UniqueConsignmentNumber\",\"equipmentReferenceValue\":\"GOODS DESCRIPTION GOODS DESCRIP UCN\"},{\"equipmentReferenceType\":\"CanadianCargoControlNumber\",\"equipmentReferenceValue\":\"GOODS DESCRIPTION GOODS DESCRIP CCN\"},{\"equipmentReferenceType\":\"ContainerReleaseNumber\",\"equipmentReferenceValue\":\"CONTAINER RELEASE NUMBER\"},{\"equipmentReferenceType\":\"VehicleIdentificationNumber\",\"equipmentReferenceValue\":\"VIN  NUMBER123\"},{\"equipmentReferenceType\":\"VehicleIdentificationNumber\",\"equipmentReferenceValue\":\"VIN  NUMBER222\"},{\"equipmentReferenceType\":\"LogicalContainerNumber\",\"equipmentReferenceValue\":\"LOGICAL CONTAINER NUMBER\"},{\"equipmentReferenceType\":\"CustomerLoadReference\",\"equipmentReferenceValue\":\"CUSTOMER LOAD REFERENCE1\"},{\"equipmentReferenceType\":\"CustomerLoadReference\",\"equipmentReferenceValue\":\"CUSTOMER LOAD REFERENCE2\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"}],\"serviceType\":\"FCLFCL\",\"specialServices\":{\"cleanEquipmentRequested\":true,\"equipmentSubstituted\":true,\"foodGradeEquipmentRequested\":true,\"fumigationRequested\":true,\"garmentOnHangersRequested\":true,\"heavyWeightTestedRequested\":true,\"stowage\":\"AboveDeck\",\"sweptEquipmentRequested\":true},\"supplierType\":\"ShipperSupplied\",\"temperature\":{\"type\":\"CEL\",\"value\":\"031\"}},{\"airFlow\":{\"type\":\"CBM\",\"value\":120.99},\"atmosphere\":[{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"NITROGEN\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"OXYGEN\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"Percent\",\"gasType\":\"CARBON_DIOXIDE\",\"settingValue\":\"9.99\"},{\"atmosphereSettingType\":\"PercentOfMoistureInAir\",\"gasType\":\"HUMIDITY\",\"settingValue\":\"120.99\"}],\"comments\":[\"CONTAINER GOODS DESCRIPTION Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free\"],\"count\":1,\"equipmentOutOfGaugeDetails\":{\"height\":{\"type\":\"Meter\",\"value\":5.48},\"length\":{\"type\":\"Meter\",\"value\":36.5},\"width\":{\"type\":\"Meter\",\"value\":3.65}},\"equipmentSizeCode\":{\"sizeCodeType\":\"ISO\",\"sizeCodeValue\":\"42T0\",\"sizeCodeDescription\":\"CONTAINERCONTA\"},\"fullIndicator\":true,\"haulage\":{\"arrangement\":\"CarrierCarrier\",\"points\":[{\"dates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230012\",\"haulageDateType\":\"EmptyPositioningDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230012\",\"haulageDateType\":\"FullPickUpDateTime\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"SFme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"QASFName andAddress 35 char Field\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ShipFrom\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"QASFName andAddress 35 char Field\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230023\",\"haulageDateType\":\"EstimatedDoorDeliveryDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"STme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"QASTName and Address 35 char Field\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ShipTo\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"QASTName and Address 35 char Field\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230023\",\"haulageDateType\":\"FullPickUpDateTime\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230020\",\"haulageDateType\":\"StopOffPositioningDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"CLme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"909093\",\"partyName1\":\"Intermediate Export Stop Off Loc CL\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"IntermediateStopOff\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"Intermediate Export Stop Off Loc CL\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230023\",\"haulageDateType\":\"EmptyPickupDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"CKme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":\"DUNS\",\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"Empty Container pick-up location CK\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"EmptyPickUp\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"Empty Container pick-up location CK\"}},{\"dates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230203\",\"haulageDateType\":\"EarliestDropOffDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805230203\",\"haulageDateType\":\"ClosingDate\"}],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"TRme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"Full Container Drop Off location TR\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"FullDropOFF\",\"passThroughCode\":\"ABCD001\",\"requestedDocuments\":[],\"partyName\":\"Full Container Drop Off location TR\"}},{\"dates\":[],\"haulageParty\":{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"EVme and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":null,\"partyName1\":\"SubcontractorQANIName and Address35\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"ReeferSubcontractor\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"SubcontractorQANIName and Address35\"}}]},\"identifierIsActual\":true,\"identifierValue\":\"ABCD1234568\",\"netVolume\":{\"volumeType\":\"MTQ\",\"volumeValue\":\"120.99\"},\"netWeight\":{\"weightType\":\"LBR\",\"weightValue\":\"120.99\"},\"nonActiveReefer\":false,\"reeferHandling\":null,\"references\":[{\"equipmentReferenceType\":\"UniqueConsignmentNumber\",\"equipmentReferenceValue\":\"GOODS DESCRIPTION GOODS DESCRIP UCN\"},{\"equipmentReferenceType\":\"CanadianCargoControlNumber\",\"equipmentReferenceValue\":\"GOODS DESCRIPTION GOODS DESCRIP CCN\"},{\"equipmentReferenceType\":\"ContainerReleaseNumber\",\"equipmentReferenceValue\":\"CONTAINER RELEASE NUMBER\"},{\"equipmentReferenceType\":\"VehicleIdentificationNumber\",\"equipmentReferenceValue\":\"VIN  NUMBER123\"},{\"equipmentReferenceType\":\"VehicleIdentificationNumber\",\"equipmentReferenceValue\":\"VIN  NUMBER222\"},{\"equipmentReferenceType\":\"LogicalContainerNumber\",\"equipmentReferenceValue\":\"LOGICAL CONTAINER NUMBER\"},{\"equipmentReferenceType\":\"CustomerLoadReference\",\"equipmentReferenceValue\":\"CUSTOMER LOAD REFERENCE1\"},{\"equipmentReferenceType\":\"CustomerLoadReference\",\"equipmentReferenceValue\":\"CUSTOMER LOAD REFERENCE2\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"equipmentReferenceType\":\"PurchaseOrderNumber\",\"equipmentReferenceValue\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"}],\"serviceType\":\"FCLFCL\",\"specialServices\":{\"cleanEquipmentRequested\":true,\"equipmentSubstituted\":true,\"foodGradeEquipmentRequested\":true,\"fumigationRequested\":true,\"garmentOnHangersRequested\":true,\"heavyWeightTestedRequested\":true,\"stowage\":\"AboveDeck\",\"sweptEquipmentRequested\":true},\"supplierType\":\"ShipperSupplied\",\"temperature\":{\"type\":\"CEL\",\"value\":\"031\"}}],\"generalComments\":[\"Carrier CommentsFree-Form Text Free-Fom Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo\",\"FAAI-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo\",\"FAAI-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo\"],\"globalId\":null,\"inttraReference\":\"2000369001\",\"messageDate\":{\"dateFormat\":\"YYMMDDHHMM\",\"dateValue\":\"1804181406\"},\"moveType\":\"PortToPort\",\"packageDetails\":[{\"count\":23,\"dangerousGoods\":null,\"goodsClassificationType\":\"SchedB\",\"goodsClassificationValue\":\"HARMONIZED HARMONIZED SBSB CODE35CH\",\"goodsDescription\":\"test\",\"goodsGrossVolume\":{\"volumeType\":\"FTQ\",\"volumeValue\":\"11111119999.9999\"},\"goodsGrossWeight\":{\"weightType\":\"KGM\",\"weightValue\":\"11111119999.999\"},\"goodsReferences\":[{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"CanadianCargoControlNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP CCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"UniqueConsignmentNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP UCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE1 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE2 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE1 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE2 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE3 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":\"CCYYMMDD\",\"expiryDate\":\"20180127\",\"issueDate\":\"20180111\",\"type\":\"ExportLicenseNumber\",\"value\":\"EXPORT LICENSE NUMBER NUMBERAN AN35\"}],\"inCount\":null,\"inInCount\":null,\"inInTypeCode\":null,\"inInTypeDescription\":null,\"inInTypeValue\":null,\"inTypeCode\":null,\"inTypeDescription\":null,\"inTypeValue\":null,\"lineNumber\":1,\"marks\":[],\"outOfGaugeDetails\":{\"height\":{\"type\":\"Meter\",\"value\":6.096},\"length\":{\"type\":\"Meter\",\"value\":16.764},\"width\":{\"type\":\"Meter\",\"value\":12.192}},\"packageType\":\"OUTER\",\"splitGoodsDetailsList\":[],\"typeCode\":\"EDI\",\"typeDescription\":\"PACKAGE TYPE AN17 PACKAGE TYPE AN35\",\"typeValue\":\"CT\"},{\"count\":71231,\"dangerousGoods\":null,\"goodsClassificationType\":\"SchedB\",\"goodsClassificationValue\":\"HARMONIZED HARMONIZED SBSB CODE35CH\",\"goodsDescription\":\"Vegetables; mushrooms of the genus Agaricus, whole, cut, sliced, broken or in powder but not further prepared, dried\",\"goodsGrossVolume\":{\"volumeType\":\"MTQ\",\"volumeValue\":\"11111119999.9999\"},\"goodsGrossWeight\":{\"weightType\":\"LBR\",\"weightValue\":\"11111119999.999\"},\"goodsReferences\":[{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"CanadianCargoControlNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP CCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"UniqueConsignmentNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP UCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE1 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE2 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE1 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE2 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE3 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":\"CCYYMMDD\",\"expiryDate\":\"20180127\",\"issueDate\":\"20180111\",\"type\":\"ExportLicenseNumber\",\"value\":\"EXPORT LICENSE NUMBER NUMBERAN AN35\"}],\"inCount\":null,\"inInCount\":null,\"inInTypeCode\":null,\"inInTypeDescription\":null,\"inInTypeValue\":null,\"inTypeCode\":null,\"inTypeDescription\":null,\"inTypeValue\":null,\"lineNumber\":2,\"marks\":[],\"outOfGaugeDetails\":{\"height\":{\"type\":\"Meter\",\"value\":6.096},\"length\":{\"type\":\"Meter\",\"value\":16.764},\"width\":{\"type\":\"Meter\",\"value\":12.192}},\"packageType\":\"OUTER\",\"splitGoodsDetailsList\":[],\"typeCode\":\"EDI\",\"typeDescription\":\"PACKAGE TYPE AN17 PACKAGE TYPE AN35\",\"typeValue\":\"CT\"},{\"count\":71233,\"dangerousGoods\":null,\"goodsClassificationType\":\"SchedB\",\"goodsClassificationValue\":\"HARMONIZED HARMONIZED SBSB CODE35CH\",\"goodsDescription\":\"Vegetables; jelly fungi (Tremella spp)), whole, cut, sliced, broken or in powder but not further prepared, dried\",\"goodsGrossVolume\":{\"volumeType\":\"MTQ\",\"volumeValue\":\"11111119999.9999\"},\"goodsGrossWeight\":{\"weightType\":\"LBR\",\"weightValue\":\"11111119999.999\"},\"goodsReferences\":[{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"CanadianCargoControlNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP CCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"UniqueConsignmentNumber\",\"value\":\"GOODS DESCRIPTION GOODS DESCRIP UCN\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE1 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"StockKeepingUnit\",\"value\":\"ABW NUMBE2 SKU NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE1 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE2 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"VehicleIdentificationNumber\",\"value\":\"AKG NUMBE3 VIN NUMBRSKU NUMBER AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"type\":\"PurchaseOrderNumber\",\"value\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":\"CCYYMMDD\",\"expiryDate\":\"20180127\",\"issueDate\":\"20180111\",\"type\":\"ExportLicenseNumber\",\"value\":\"EXPORT LICENSE NUMBER NUMBERAN AN35\"}],\"inCount\":null,\"inInCount\":null,\"inInTypeCode\":null,\"inInTypeDescription\":null,\"inInTypeValue\":null,\"inTypeCode\":null,\"inTypeDescription\":null,\"inTypeValue\":null,\"lineNumber\":3,\"marks\":[],\"outOfGaugeDetails\":{\"height\":{\"type\":\"Meter\",\"value\":6.096},\"length\":{\"type\":\"Meter\",\"value\":16.764},\"width\":{\"type\":\"Meter\",\"value\":12.192}},\"packageType\":\"OUTER\",\"splitGoodsDetailsList\":[],\"typeCode\":\"EDI\",\"typeDescription\":\"PACKAGE TYPE AN17 PACKAGE TYPE AN35\",\"typeValue\":\"CT\"}],\"parties\":[{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"Name and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"TEST CONTACT NAMEEEEEEEEEEE TES35CH\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]},{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\"],\"name\":\"Test user\",\"phones\":[\"(973) 973 9730\"]}],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"888999\",\"partyName1\":\"QATest-Booking-Carrier1\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Carrier\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"QATest-Booking-Carrier1\"},{\"address\":{\"city\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":null},\"postalCode\":\"Postal code inden\",\"state\":null,\"street01\":\"Street and number 35 characterfield\",\"street02\":\"Street and number 35 characterfield\",\"unstructuredAddress01\":\"Name and Address 35 charactersfield\",\"unstructuredAddress02\":\"Name and Address 35 charactersfield\",\"unstructuredAddress03\":\"Name and Address 35 charactersfield\",\"unstructuredAddress04\":\"Name and Address 35 charactersfield\"},\"charges\":[],\"contacts\":[{\"contactType\":\"InformationContact\",\"emails\":[\"rupam.gogoi@inttra.com\",\"rupam.gogoi@inttra.com\",\"rupam.gogoi@inttra.com\"],\"faxes\":[\"123 456 7890 123 456\",\"123 456 7890 123 456\"],\"name\":\"TEST CONTACT NAMEEEEEEEEEEE TES35CH\",\"phones\":[\"(973) 973 9730\",\"123 456 7890 123 456\",\"(973) 973 9730\",\"123 456 7890 123 456\"]}],\"dunsNumber\":null,\"partyAlias\":null,\"partyINTTRACompanyId\":\"666666\",\"partyName1\":\"QACZ Name and Address 35 char Field\",\"partyName2\":null,\"partyResolvedAlias\":null,\"partyRole\":\"Shipper\",\"passThroughCode\":null,\"requestedDocuments\":[],\"partyName\":\"QACZ Name and Address 35 char Field\"}],\"payloadID\":null,\"pendingDescription\":\"FACD-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo\",\"pendingReason\":[\"ChargeVerification\",\"EquipmentAvailabilityVerification\",\"HazardousCommodityVerification\",\"SlotsAvailabilityVerification\"],\"references\":[{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"CanadianCargoControlNumber\",\"referenceValue\":\"Canadian Cargo Control Number23\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"UniqueConsignmentNumber\",\"referenceValue\":\"UniqueConsignmentReference12\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"PurchaseOrderNumber\",\"referenceValue\":\"PURCHAS1 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"PurchaseOrderNumber\",\"referenceValue\":\"PURCHAS2 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"PurchaseOrderNumber\",\"referenceValue\":\"PURCHAS3 ORDER NUMBER NUMBERAN AN35\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"VehicleIdentificationNumber\",\"referenceValue\":\"VehiRefen1 numberReferencenumberAKG\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"VehicleIdentificationNumber\",\"referenceValue\":\"VehiRefen2 numberReferencenumberAKG\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ContractPartyReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumAGB1\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ContractPartyReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumAGB2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"OutboundBookingAgentRefNumber\",\"referenceValue\":\"Reference numberReferencenumberAGE\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"CarrierSourceBookingNumber\",\"referenceValue\":\"Reference numberReferencenAGO\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ConsigneeReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumANT1\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ConsigneeReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumANT2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"FreightForwarderRefNumber\",\"referenceValue\":\"Reference numberReferencenumberFF1\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"FreightForwarderRefNumber\",\"referenceValue\":\"Reference numberReferencenumberFF2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ShipperReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumberSI\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ShipperReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumberSI2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ShipperReferenceNumber\",\"referenceValue\":\"Reference numberReferencenumberSI3\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"BookingNumber\",\"referenceValue\":\"DIFFBk5\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"BillOfLadingNumber\",\"referenceValue\":\"Reference numberReferencenumberBM1\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"BillOfLadingNumber\",\"referenceValue\":\"Reference numberReferencenumberBM2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"LocalBookingNumber\",\"referenceValue\":\"Reference numberReferencenumberCN1\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"LocalBookingNumber\",\"referenceValue\":\"Reference numberReferencenumberCN2\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ContractLineItemNumber\",\"referenceValue\":\"Reference numberReferencenumberLI\"},{\"dateFormat\":null,\"expiryDate\":null,\"issueDate\":null,\"referenceType\":\"ContractNumber\",\"referenceValue\":\"Reference numberReferencenumberCT1\"},{\"dateFormat\":\"CCYYMMDD\",\"expiryDate\":\"20190102\",\"issueDate\":\"20181212\",\"referenceType\":\"ExportLicenseNumber\",\"referenceValue\":\"Reference numberReferencenumberEX\"}],\"senderID\":null,\"siDueDate\":{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180430\"},\"split\":false,\"splitDetails\":{\"comments\":\"THIS IS SPLIT 1 OF 3 OF ORIGINAL BOOKING REQUEST XYZ\",\"description\":\"FCHG-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Free-Fo\",\"splitReason\":[\"PerContainerRelease\",\"ContainersRolled\",\"Documentation\"]},\"transactionContact\":{\"contactType\":\"ConfirmedWith\",\"emails\":[\"suma.huchanna@e2open.com\"],\"faxes\":[\"01234 534\"],\"name\":\"CODACK, PETER\",\"phones\":[\"0151 331 2316\"]},\"transactionLocations\":[{\"locationType\":\"FirstForeignPortOfAcceptance\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"USEWR\",\"city\":\"ELIZABETH\",\"subdivision\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"United StatesUnited StatesUnited StatesUnitedUnited States States AN70\"},\"locationSystemLiteral\":null,\"locationDates\":null,\"locationResolvedAlias\":null},{\"locationType\":\"LastNonUSPort\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"USNYC\",\"city\":\"New York\",\"subdivision\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"United StatesUnited StatesUnited StatesUnitedUnited States States AN70\"},\"locationSystemLiteral\":null,\"locationDates\":null,\"locationResolvedAlias\":null},{\"locationType\":\"FinalPortForAMSDocumentation\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"HKHKG\",\"city\":\"Hong Kong\",\"subdivision\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"HK\",\"countryName\":\"Hong Kong AN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"44422061740927\",\"type\":\"AMSFilingDueDate\"}],\"locationResolvedAlias\":null},{\"locationType\":\"FirstUSPort\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INCOK\",\"city\":\"Cochin\",\"subdivision\":null,\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"INDIA AN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180622\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null}],\"transportLegs\":[{\"sequenceNumber\":\"1\",\"stage\":\"PreCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL PRE\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM PRE\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INBOM\",\"city\":\"MumbaiPRE\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805010400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805020400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"BEANR\",\"city\":\"New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256\",\"subdivision\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180510\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"2\",\"stage\":\"PreCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL PRE\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM PRE\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INBOM\",\"city\":\"Mumbai\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805010400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805020400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"BEANR\",\"city\":\"New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256\",\"subdivision\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180510\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"3\",\"stage\":\"MainCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"1 VESSEL NAME VESSEL NAME 1S20\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM1\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INBOM\",\"city\":\"Mumbai1ST\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180610\",\"type\":\"EstimatedDepartureDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"BEANR\",\"city\":\"Cochin\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"BE\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180710\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"4\",\"stage\":\"MainCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL 1S20\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM 1ST\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"HKHKC\",\"city\":\"Mumbai2nd\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201806030400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201806040400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"DESNH\",\"city\":\"Cochin\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"BE\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180611\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"5\",\"stage\":\"MainCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL 1S20\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM 1ST\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"DEL26\",\"city\":\"Mumbai3RD\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201806050400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201806060400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"USNY3\",\"city\":\"Cochin\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"BE\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180612\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"6\",\"stage\":\"OnCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL ON\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM ON\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"USNYC\",\"city\":\"New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256\",\"subdivision\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805010400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805020400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INBOM\",\"city\":\"Cochin\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180510\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"},{\"sequenceNumber\":\"7\",\"stage\":\"OnCarriage\",\"carrierScac\":\"SCAC\",\"mode\":\"MaritimeTransport\",\"means\":\"OceanVessel\",\"vesselName\":\"VESSEL NAME VESSEL NAME VESSEL ON\",\"lloydsCode\":\"LLOYDS CD\",\"vesselFlagCountry\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"DE\",\"countryName\":null},\"serviceName\":null,\"conveyanceNumber\":\"VOYAGE NUM ON\",\"startLocation\":{\"locationType\":\"PlaceOfLoad\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"USNYC\",\"city\":\"New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New York City 1City 1New York City 1New York City 1New Y City 1AN256\",\"subdivision\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"US\",\"countryName\":\"UnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedStatesUnitedAN70\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805010400\",\"type\":\"EstimatedDepartureDate\"},{\"dateFormat\":\"CCYYMMDDHHMM\",\"dateValue\":\"201805020400\",\"type\":\"ClosingDate\"}],\"locationResolvedAlias\":null},\"endLocation\":{\"locationType\":\"PlaceOfDischarge\",\"identifierType\":\"UNLOC\",\"identifierValue\":\"INBOM\",\"city\":\"CochinON\",\"subdivision\":\"NameStates\",\"country\":{\"countryCodeType\":\"ISO\",\"countryCodeValue\":\"IN\",\"countryName\":\"Country Name\"},\"locationSystemLiteral\":null,\"locationDates\":[{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180510\",\"type\":\"EstimatedArrivalDate\"}],\"locationResolvedAlias\":null},\"meansDescription\":\"OCEAN VESSEL OCEA\"}],\"vesselRateOfExchange\":[\"1.034 USD\"],\"vgmDueDate\":{\"dateFormat\":\"CCYYMMDD\",\"dateValue\":\"20180501\"}}",
+  "payloadType": "ConfirmPending",
+  "sequenceNumber": "m_1551992369551_CONFIRM",
+  "shipperId": "666666",
+  "shipperName": "Shipper One Alpha",
+  "splitCopy": 0,
+  "state": "CONFIRM",
+  "version": 1
+}
