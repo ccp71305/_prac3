@@ -18,6 +18,7 @@ import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
@@ -127,6 +128,8 @@ public class S3ArchiveHandlerTest {
 		bookingDetail.setPayload(request);
 		bookingDetail.setInttraReferenceNumber("3150222506864641");
 		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
+		bookingDetail.setState(BookingState.REQUEST);
+		bookingDetail.setChannel(Channel.WEB);
 
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(Mockito.eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
@@ -143,9 +146,6 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), 
 				Mockito.eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
 				Mockito.anyString());
-		
-		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
-		
 	}
 
 	@Test

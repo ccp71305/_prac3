@@ -246,13 +246,13 @@ public class BookingDetailReport {
                 this.enrichedParties = bookingDetail.getEnrichedAttributes().getTransactionPartyList()
                         .stream().map(party -> new PartyReport(party)).collect(Collectors.toSet());
             }
-        }
 
-        if (bookingDetail.getEnrichedAttributes() != null) {
             if (bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList() != null) {
                 this.enrichedLocations = bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList()
                         .stream().map(eLocation -> new LocationReport(null, eLocation)).collect(Collectors.toSet());
             }
+
+            this.containerTypes = bookingDetail.getEnrichedAttributes().getContainerTypeList();
         }
 
         this.isSplit = bookingDetail.getPayload().isSplit();
@@ -273,7 +273,6 @@ public class BookingDetailReport {
                 .collect(Collectors.toList());
 
         this.packageDetails = bookingDetail.getPayload().calcPackageDetails();
-        this.containerTypes = bookingDetail.getEnrichedAttributes().getContainerTypeList();
         this.audit = bookingDetail.getAudit();
         this.hasDangerousGoods = bookingDetail.getPayload().calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
     }
