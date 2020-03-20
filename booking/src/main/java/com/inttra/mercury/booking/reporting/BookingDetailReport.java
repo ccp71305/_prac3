@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ReportBookingDetail {
+public class BookingDetailReport {
 
     private String bookingId;
 
@@ -84,13 +84,13 @@ public class ReportBookingDetail {
 
     private String firstLegConveyanceNumber;
 
-    private ReportLocation portOfLoad;
+    private LocationReport portOfLoad;
 
-    private ReportLocation portOfDischarge;
+    private LocationReport portOfDischarge;
 
-    private ReportLocation placeOfReceipt;
+    private LocationReport placeOfReceipt;
 
-    private ReportLocation placeOfDelivery;
+    private LocationReport placeOfDelivery;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private LocalDateTime vgmCutoffDate;
@@ -117,25 +117,25 @@ public class ReportBookingDetail {
 
     private boolean coreBooking;
 
-    private ReportParty booker;
+    private PartyReport booker;
 
-    private ReportParty carrier;
+    private PartyReport carrier;
 
-    private ReportParty shipper;
+    private PartyReport shipper;
 
-    private ReportParty forwarder;
+    private PartyReport forwarder;
 
-    private ReportParty consignee;
+    private PartyReport consignee;
 
-    private ReportParty contractParty;
+    private PartyReport contractParty;
 
-    private ReportParty notifyParty1;
+    private PartyReport notifyParty1;
 
-    private ReportParty notifyParty2;
+    private PartyReport notifyParty2;
 
-    private Set<ReportParty> enrichedParties;
+    private Set<PartyReport> enrichedParties;
 
-    private Set<ReportLocation> enrichedLocations;
+    private Set<LocationReport> enrichedLocations;
 
     private boolean hasDangerousGoods;
 
@@ -151,7 +151,7 @@ public class ReportBookingDetail {
 
     private ServiceType serviceType;
 
-    private List<ReportReference> references;
+    private List<ReferenceReport> references;
 
     private List<PackageDetails> packageDetails;
 
@@ -164,7 +164,7 @@ public class ReportBookingDetail {
     @JsonIgnore
     private BookingDetail bookingDetail;
 
-    public ReportBookingDetail(BookingDetail bookingDetail) {
+    public BookingDetailReport(BookingDetail bookingDetail) {
         this.bookingDetail = bookingDetail;
         if (bookingDetail == null) {
             throw new RuntimeException("Booking detail cannot be null");
@@ -244,14 +244,14 @@ public class ReportBookingDetail {
         if (bookingDetail.getEnrichedAttributes() != null) {
             if (bookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
                 this.enrichedParties = bookingDetail.getEnrichedAttributes().getTransactionPartyList()
-                        .stream().map(party -> new ReportParty(party)).collect(Collectors.toSet());
+                        .stream().map(party -> new PartyReport(party)).collect(Collectors.toSet());
             }
         }
 
         if (bookingDetail.getEnrichedAttributes() != null) {
             if (bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList() != null) {
                 this.enrichedLocations = bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList()
-                        .stream().map(eLocation -> new ReportLocation(null, eLocation)).collect(Collectors.toSet());
+                        .stream().map(eLocation -> new LocationReport(null, eLocation)).collect(Collectors.toSet());
             }
         }
 
@@ -269,7 +269,7 @@ public class ReportBookingDetail {
                                 .findFirst().orElse(null);
         this.references = bookingDetail.getPayload().calcTransactionReferences().stream()
                 .filter(Objects::nonNull)
-                .map(transactionReference -> new ReportReference(transactionReference))
+                .map(transactionReference -> new ReferenceReport(transactionReference))
                 .collect(Collectors.toList());
 
         this.packageDetails = bookingDetail.getPayload().calcPackageDetails();
@@ -278,8 +278,8 @@ public class ReportBookingDetail {
         this.hasDangerousGoods = bookingDetail.getPayload().calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
     }
 
-    private ReportLocation getReportLocation(Location location) {
-        return new ReportLocation(location, bookingDetail.getEnrichedAttributes().getLocationAdditionalInfoForLocation(location).orElse(null));
+    private LocationReport getReportLocation(Location location) {
+        return new LocationReport(location, bookingDetail.getEnrichedAttributes().getLocationAdditionalInfoForLocation(location).orElse(null));
     }
 
     private List<String> getReferenceValues(Predicate<TransactionReference> referenceFilter) {
@@ -384,12 +384,12 @@ public class ReportBookingDetail {
         return null;
     }
 
-    private ReportParty getReportParty(PartyRole partyRole) {
+    private PartyReport getReportParty(PartyRole partyRole) {
         if (bookingDetail.getEnrichedAttributes() != null && bookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
              Optional<TransactionParty> transactionParty = bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream()
                                                 .filter(tParty -> partyRole.equals(tParty.calcPartyRole()))
                                                 .findFirst();
-            return transactionParty.isPresent() ? new ReportParty(transactionParty.get()) : null;
+            return transactionParty.isPresent() ? new PartyReport(transactionParty.get()) : null;
         }
         return null;
     }

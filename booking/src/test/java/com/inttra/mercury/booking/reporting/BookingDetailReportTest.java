@@ -11,7 +11,6 @@ import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Contract;
-import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -20,7 +19,7 @@ import java.time.OffsetDateTime;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-public class ReportBookingDetailTest {
+public class BookingDetailReportTest {
 
     private static String RESOURCE_FILE_PATH_PATTERN = "lambda/s3Report/%s";
 
@@ -41,24 +40,24 @@ public class ReportBookingDetailTest {
 
     void verifyReportBookingDetail(String fileName) throws IOException {
       BookingDetail bookingDetail = getBookingDetail(fileName);
-      ReportBookingDetail reportBookingDetail = new ReportBookingDetail(bookingDetail);
-      assertNotNull(reportBookingDetail);
+      BookingDetailReport bookingDetailReport = new BookingDetailReport(bookingDetail);
+      assertNotNull(bookingDetailReport);
       assertNotNull(bookingDetail);
-      assertEquals(bookingDetail.getBookingId(), reportBookingDetail.getBookingId());
-      assertEquals(bookingDetail.getAudit(), reportBookingDetail.getAudit());
-      assertEquals(bookingDetail.getState(), reportBookingDetail.getState());
-      assertEquals(bookingDetail.getInttraReferenceNumber(), reportBookingDetail.getInttraReferenceNumber());
-      assertEquals(bookingDetail.getCarrierReferenceNumber(), reportBookingDetail.getCarrierReferenceNumber());
+      assertEquals(bookingDetail.getBookingId(), bookingDetailReport.getBookingId());
+      assertEquals(bookingDetail.getAudit(), bookingDetailReport.getAudit());
+      assertEquals(bookingDetail.getState(), bookingDetailReport.getState());
+      assertEquals(bookingDetail.getInttraReferenceNumber(), bookingDetailReport.getInttraReferenceNumber());
+      assertEquals(bookingDetail.getCarrierReferenceNumber(), bookingDetailReport.getCarrierReferenceNumber());
       if(!bookingDetail.getState().isCarrierStatus()) {
-        assertEquals(bookingDetail.getBookerId(), reportBookingDetail.getBooker().getInttraCompanyId());
-        assertEquals(bookingDetail.getBookerName(), reportBookingDetail.getBooker().getPartyName());
+        assertEquals(bookingDetail.getBookerId(), bookingDetailReport.getBooker().getInttraCompanyId());
+        assertEquals(bookingDetail.getBookerName(), bookingDetailReport.getBooker().getPartyName());
       }
 
-      assertEquals(bookingDetail.getCarrierId(), reportBookingDetail.getCarrier().getInttraCompanyId());
-      assertEquals(bookingDetail.getCarrierName(), reportBookingDetail.getCarrier().getPartyName());
-      assertEquals(bookingDetail.getChannel().toString(), reportBookingDetail.getChannel());
-      assertEquals(bookingDetail.getPayload().calcEquipment(), reportBookingDetail.getEquipments());
-      assertEquals(bookingDetail.getPayload().calcPackageDetails(), reportBookingDetail.getPackageDetails());
+      assertEquals(bookingDetail.getCarrierId(), bookingDetailReport.getCarrier().getInttraCompanyId());
+      assertEquals(bookingDetail.getCarrierName(), bookingDetailReport.getCarrier().getPartyName());
+      assertEquals(bookingDetail.getChannel().toString(), bookingDetailReport.getChannel());
+      assertEquals(bookingDetail.getPayload().calcEquipment(), bookingDetailReport.getEquipments());
+      assertEquals(bookingDetail.getPayload().calcPackageDetails(), bookingDetailReport.getPackageDetails());
     }
 
     private BookingDetail getBookingDetail(String fileName) throws IOException {

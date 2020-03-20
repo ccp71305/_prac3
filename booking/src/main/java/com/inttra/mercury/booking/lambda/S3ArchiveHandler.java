@@ -15,7 +15,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.reporting.ReportBookingDetail;
+import com.inttra.mercury.booking.reporting.BookingDetailReport;
 import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -129,6 +129,17 @@ public class S3ArchiveHandler {
 		return true;
 	}
 
+    private void prepBookingDetail(BookingDetail bookingDetail, Booking booking) {
+        // set version Id
+        Long versionId = calcUniqueVersionId(booking, bookingDetail.getSequenceNumber());
+        bookingDetail.setUniqueVersionId(versionId);
+
+        // check split hierarchy
+        if (bookingDetail.getPayload().isSplit()) {
+            bookingDetail.setSplitCopy(calcSplitCopy(booking, bookingDetail.getSequenceNumber()));
+        }
+    }
+
 	private void processArchive(BookingDetail bookingDetail) {
 		boolean enableCoreBookingArchive = HandlerSupport.getenv(ENABLE_CORE_BOOKING_ARCHIVE, str ->  Boolean.valueOf(str), false);
 		// do not send booking to archive if the flag is not enabled.
@@ -151,18 +162,7 @@ public class S3ArchiveHandler {
 	}
 
 	private void processReporting(BookingDetail bookingDetail) {
-		writeToReportS3(new ReportBookingDetail(bookingDetail));
-	}
-
-	private void prepBookingDetail(BookingDetail bookingDetail, Booking booking) {
-		// set version Id
-		Long versionId = calcUniqueVersionId(booking, bookingDetail.getSequenceNumber());
-		bookingDetail.setUniqueVersionId(versionId);
-
-		// check split hierarchy
-		if (bookingDetail.getPayload().isSplit()) {
-			bookingDetail.setSplitCopy(calcSplitCopy(booking, bookingDetail.getSequenceNumber()));
-		}
+		writeToReportS3(new BookingDetailReport(bookingDetail));
 	}
 
 	private void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
@@ -204,7 +204,7 @@ public class S3ArchiveHandler {
 		return url;
 	}
 
-	public void writeToReportS3(ReportBookingDetail bookingDetail) {
+	public void writeToReportS3(BookingDetailReport bookingDetail) {
 		if (bookingDetail.getAudit() != null ) {
 			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
 			String convertedPayload = toS3Json(bookingDetail);

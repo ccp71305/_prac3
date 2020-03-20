@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ReportLocation {
+public class LocationReport {
 
     private LocationIdentifierType identifierType;
 
@@ -60,7 +60,7 @@ public class ReportLocation {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private LocalDateTime closingDate;
 
-    public ReportLocation(Location location, LocationAdditionalInfo locationAdditionalInfo) {
+    public LocationReport(Location location, LocationAdditionalInfo locationAdditionalInfo) {
         if (location != null) {
             this.locationResolvedAlias = location.getLocationResolvedAlias();
             this.locationSystemLiteral = location.getLocationSystemLiteral();

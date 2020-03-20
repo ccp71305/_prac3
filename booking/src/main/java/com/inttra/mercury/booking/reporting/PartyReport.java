@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ReportParty {
+public class PartyReport {
 
     private String inttraCompanyId;
 
@@ -20,7 +20,7 @@ public class ReportParty {
 
     private String partyScac;
 
-    public ReportParty(TransactionParty transactionParty) {
+    public PartyReport(TransactionParty transactionParty) {
         if (transactionParty != null) {
             this.inttraCompanyId = transactionParty.getPartyId();
             this.partyAlias = transactionParty.getPartyAlias();
