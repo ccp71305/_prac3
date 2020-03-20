@@ -24,6 +24,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -114,7 +115,9 @@ public class XlogService {
     private XlogRevision createXlogRevision(String revisionId, BigDecimal xlogTransactionId) {
         XlogRevision xlogRevision = XlogRevision.builder().xlogRevisionId(xlogDao.getXlogRevisionSequenceFromDB())
                 .revisionId(revisionId)
-                .xlogTransactionId(xlogTransactionId).build();
+                .xlogTransactionId(xlogTransactionId)
+                .createdDate(new Date())
+                .build();
         fieldValidations(xlogRevision);
         xlogDao.insertXlogRevision(xlogRevision);
         return getXlogRevision(revisionId, xlogTransactionId);
@@ -130,6 +133,7 @@ public class XlogService {
                 .xlogTransactionId(xlogDao.getXlogTransactionSequenceFromDB())
                 .transactionId(transactionId)
                 .serviceId(serviceId)
+                .createdDate(new Date())
                 .build();
         fieldValidations(xlogTransaction);
         xlogDao.insertXlogTransaction(xlogTransaction);
