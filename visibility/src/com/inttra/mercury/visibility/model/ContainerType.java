@@ -18,12 +18,12 @@ import java.util.Date;
 @DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ContainerType {
-	
-	public static final String TYPE_CATEGORY_REEFER = "Reefer";
-	
-	public static final String TYPE_CATEGORY_HYBRID = "Hybrid";
-	
-	public static final String TYPE_CATEGORY_NOT_CONTROLLED = "Not Controlled";
+
+    public static final String TYPE_CATEGORY_REEFER = "Reefer";
+
+    public static final String TYPE_CATEGORY_HYBRID = "Hybrid";
+
+    public static final String TYPE_CATEGORY_NOT_CONTROLLED = "Not Controlled";
 
     private int id;
 

@@ -7,7 +7,7 @@ import java.util.Date;
 public class DateToEpochSecond implements DynamoDBTypeConverter<Long, Date> {
     @Override
     public Long convert(final Date date) {
-        return date.getTime()/1000;
+        return date.getTime() / 1000;
     }
 
     @Override

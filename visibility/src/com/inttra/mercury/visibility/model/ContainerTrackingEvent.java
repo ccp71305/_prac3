@@ -17,21 +17,21 @@ import java.util.Date;
 @DynamoDBTable(tableName = "container_events")
 @Data
 @NoArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown=true)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ContainerTrackingEvent implements DynamoHashKey<String> {
 
     public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
 
-	@DynamoDBHashKey
+    @DynamoDBHashKey
     private String hashKey;
-	
-	private String bookingNumber;
-	
-	private String carrierId;
 
-	@DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
+    private String bookingNumber;
+
+    private String carrierId;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     private String equipmentIdentifier;
-	
+
     @DynamoDBVersionAttribute
     private Integer version;
 
@@ -47,7 +47,7 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = ContainerTrackingEventMessageConverter.class)
     private ContainerTrackingEventMessage message;
-    
+
     public void setExpiresOn(Date expiresOn) {
         // drop millisec precision
         this.expiresOn = new Date((expiresOn.getTime() / 1000) * 1000);
