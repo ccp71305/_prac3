@@ -6,18 +6,33 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import org.junit.Test;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class BookingDetailReportTest {
 
@@ -28,15 +43,15 @@ public class BookingDetailReportTest {
       verifyReportBookingDetail("bookingdetail_request.json");
     }
 
-  @Test
-  public void testReportBooking_Confirm() throws IOException {
-    verifyReportBookingDetail("bookingdetail_confirm.json");
-  }
+    @Test
+    public void testReportBooking_Confirm() throws IOException {
+      verifyReportBookingDetail("bookingdetail_confirm.json");
+    }
 
-  @Test
-  public void testReportBooking_Decline() throws IOException {
-    verifyReportBookingDetail("bookingdetail_decline.json");
-  }
+    @Test
+    public void testReportBooking_Decline() throws IOException {
+      verifyReportBookingDetail("bookingdetail_decline.json");
+    }
 
     void verifyReportBookingDetail(String fileName) throws IOException {
       BookingDetail bookingDetail = getBookingDetail(fileName);
@@ -48,6 +63,22 @@ public class BookingDetailReportTest {
       assertEquals(bookingDetail.getState(), bookingDetailReport.getState());
       assertEquals(bookingDetail.getInttraReferenceNumber(), bookingDetailReport.getInttraReferenceNumber());
       assertEquals(bookingDetail.getCarrierReferenceNumber(), bookingDetailReport.getCarrierReferenceNumber());
+
+      List<String> referenceValues = bookingDetail.getPayload().calcTransactionReferences()
+              .stream().map(TransactionReference::getReferenceValue).collect(Collectors.toList());
+
+      if(referenceValues != null && !referenceValues.isEmpty()) {
+          assertTrue(referenceValues.contains(bookingDetailReport.getContractNumber()));
+          assertTrue(referenceValues.contains(bookingDetailReport.getPurchaseOrderNumbers().get(0)));
+          assertTrue(referenceValues.contains(bookingDetailReport.getShipperReferenceNumbers().get(0)));
+          assertTrue(referenceValues.contains(bookingDetailReport.getBillOfLadingNumbers().get(0)));
+      }
+
+      Booking booking = new Booking(Collections.singletonList(bookingDetail));
+      verifyLocation(booking.calcPortOfLoad(), bookingDetailReport.getPortOfLoad());
+      verifyLocation(booking.calcPortOfDischarge(), bookingDetailReport.getPortOfDischarge());
+      verifyLocation(booking.calcPlaceOfReceipt(), bookingDetailReport.getPlaceOfReceipt());
+      verifyLocation(booking.calcPlaceOfDelivery(), bookingDetailReport.getPlaceOfDelivery());
       if(!bookingDetail.getState().isCarrierStatus()) {
         assertEquals(bookingDetail.getBookerId(), bookingDetailReport.getBooker().getInttraCompanyId());
         assertEquals(bookingDetail.getBookerName(), bookingDetailReport.getBooker().getPartyName());
@@ -58,6 +89,29 @@ public class BookingDetailReportTest {
       assertEquals(bookingDetail.getChannel().toString(), bookingDetailReport.getChannel());
       assertEquals(bookingDetail.getPayload().calcEquipment(), bookingDetailReport.getEquipments());
       assertEquals(bookingDetail.getPayload().calcPackageDetails(), bookingDetailReport.getPackageDetails());
+    }
+
+    void verifyLocation(Location location, LocationReport locationReport) {
+        if (location == null && locationReport == null) {
+            return;
+        }
+      assertNotNull(location);
+      assertNotNull(locationReport);
+      assertEquals(location.getLocationType(), locationReport.getLocationType());
+      assertEquals(location.getIdentifierValue(), locationReport.getIdentifierValue());
+      assertEquals(location.getIdentifierType(), locationReport.getIdentifierType());
+      assertEqualsIfPresent(location.getLocationResolvedAlias(), locationReport.getLocationResolvedAlias());
+      assertEqualsIfPresent(location.getLocationSystemLiteral(), locationReport.getLocationSystemLiteral());
+
+      if(location.getCountry() != null) {
+          assertEqualsIfPresent(location.getCountry().getCountryCodeValue(), locationReport.getCountryCodeValue());
+      }
+    }
+
+    void assertEqualsIfPresent(String expected, String actual) {
+        if (!Strings.isNullOrEmpty(expected)) {
+          assertEquals(expected, actual);
+        }
     }
 
     private BookingDetail getBookingDetail(String fileName) throws IOException {
@@ -72,6 +126,53 @@ public class BookingDetailReportTest {
         }
       });
       objectMapper.registerModule(simpleModule);
-      return objectMapper.readValue(bookingDetailStr, BookingDetail.class);
+      BookingDetail bookingDetail = objectMapper.readValue(bookingDetailStr, BookingDetail.class);
+      return prepBookingDetail(bookingDetail);
+    }
+
+    private BookingDetail prepBookingDetail(BookingDetail bookingDetail) {
+        Contract contract = bookingDetail.getPayload();
+        contract.calcTransactionReferences().clear();
+
+        if(contract.getBookingStateValue() == BookingState.REQUEST) {
+            BookingRequestContract brContract = (BookingRequestContract) contract;
+            brContract.addReference(BRReference.builder()
+                    .referenceType(BRReferenceType.PurchaseOrderNumber)
+                    .referenceValue(TestSupport.genRandomString("PurchaseOrder_"))
+                    .build());
+            brContract.addReference(BRReference.builder()
+                    .referenceType(BRReferenceType.ShipperReferenceNumber)
+                    .referenceValue(TestSupport.genRandomString("ShipperReferenceNumber_"))
+                    .build());
+            brContract.addReference(BRReference.builder()
+                    .referenceType(BRReferenceType.BillOfLadingNumber)
+                    .referenceValue(TestSupport.genRandomString("BillOfLadingNumber_"))
+                    .build());
+            brContract.addReference(BRReference.builder()
+                    .referenceType(BRReferenceType.ContractNumber)
+                    .referenceValue(TestSupport.genRandomString("ContractNumber_"))
+                    .build());
+        }
+
+        if(contract.getBookingStateValue() == BookingState.CONFIRM) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            confirmPendingMessage.addReference(BCReference.builder()
+                    .referenceType(BCReferenceType.PurchaseOrderNumber)
+                    .referenceValue(TestSupport.genRandomString("PurchaseOrder_"))
+                    .build());
+            confirmPendingMessage.addReference(BCReference.builder()
+                    .referenceType(BCReferenceType.ShipperReferenceNumber)
+                    .referenceValue(TestSupport.genRandomString("ShipperReferenceNumber_"))
+                    .build());
+            confirmPendingMessage.addReference(BCReference.builder()
+                    .referenceType(BCReferenceType.BillOfLadingNumber)
+                    .referenceValue(TestSupport.genRandomString("BillOfLadingNumber_"))
+                    .build());
+            confirmPendingMessage.addReference(BCReference.builder()
+                    .referenceType(BCReferenceType.ContractNumber)
+                    .referenceValue(TestSupport.genRandomString("ContractNumber_"))
+                    .build());
+        }
+        return bookingDetail;
     }
 }

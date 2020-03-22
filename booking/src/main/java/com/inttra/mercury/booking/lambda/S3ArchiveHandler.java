@@ -11,6 +11,7 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -147,7 +148,8 @@ public class S3ArchiveHandler {
 			return;
 		}
 
-		writeToS3(bookingDetail);
+		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+		writeToS3(s3ArchiveBucket, key, bookingDetail);
 	}
 
 	private void processTrackNTrace(BookingDetail bookingDetail) {
@@ -162,7 +164,11 @@ public class S3ArchiveHandler {
 	}
 
 	private void processReporting(BookingDetail bookingDetail) {
-		writeToReportS3(new BookingDetailReport(bookingDetail));
+		if (!Strings.isNullOrEmpty(s3ReportBucket)) {
+			BookingDetailReport bookingDetailReport = new BookingDetailReport(bookingDetail);
+			String key = calcKey(bookingDetailReport.getAudit().getCreatedDateUtc(), bookingDetailReport.getBookingId(), bookingDetailReport.getSequenceNumber());
+			writeToS3(s3ReportBucket, key, bookingDetailReport);
+		}
 	}
 
 	private void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
@@ -183,7 +189,8 @@ public class S3ArchiveHandler {
 			for (BookingDetail detail : details) {
 				Booking booking = getBooking(detail.getBookingId());
 				prepBookingDetail(detail, booking);
-				keys.add(writeToS3(detail));
+				String key = calcKey(detail.getAudit().getCreatedDateUtc(), detail.getBookingId(), detail.getSequenceNumber());
+				keys.add(writeToS3(s3ArchiveBucket, key, detail));
 			}
 		}
 		else {
@@ -192,25 +199,12 @@ public class S3ArchiveHandler {
 		return keys;
 	}
 
-	public String writeToS3(BookingDetail bookingDetail) {
-		String url = null;
-		if (bookingDetail.getAudit() != null ) {
-			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-			String convertedPayload = toS3Json(bookingDetail);
-			s3.putObject(s3ArchiveBucket, key, convertedPayload);
-			url = String.format("s3://%s/%s", s3ArchiveBucket, key);
-			logger.info(String.format("wrote content to location: %s", url));
-		}
+	private String writeToS3(String s3BucketName, String key, Object contentObject) {
+		String convertedPayload = toS3Json(contentObject);
+		s3.putObject(s3BucketName, key, convertedPayload);
+		String url = String.format("s3://%s/%s", s3BucketName, key);
+		logger.info(String.format("wrote content to location: %s", url));
 		return url;
-	}
-
-	public void writeToReportS3(BookingDetailReport bookingDetail) {
-		if (bookingDetail.getAudit() != null ) {
-			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-			String convertedPayload = toS3Json(bookingDetail);
-			s3.putObject(s3ReportBucket, key, convertedPayload);
-			logger.info(String.format(String.format("wrote content to s3://%s/%s", s3ReportBucket, key)));
-		}
 	}
 
 	public static final String calcKey(OffsetDateTime instant, String bookingId, String sequenceNumber) {

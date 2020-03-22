@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -197,15 +199,21 @@ public class BookingDetailReport {
         this.contractPartyReferenceNumbers = getReferenceValues(ReportPredicates.CONTRACT_PARTY_REF_NUMBER);
         this.consigneeReferenceNumbers = getReferenceValues(ReportPredicates.CONSIGNEE_REF_NUMBER);
 
-        getMainCarriage().ifPresent(mCarriageLeg -> {
-            this.mainCarriageVesselName = mCarriageLeg.getVesselName();
-            this.mainCarriageConveyanceNumber = mCarriageLeg.getConveyanceNumber();
-            this.portOfLoad = getReportLocation(mCarriageLeg.getStartLocation());
-            this.portOfDischarge = getReportLocation(mCarriageLeg.getEndLocation());
-            this.mainCarriageCutoffDate = getLocationDate(mCarriageLeg.getStartLocation(), LocationDateType.EarliestDepartureDate);
-        });
+        TransportLeg firstMainCarriageLeg = CollectionSupport.firstOrNull(fetchMainCarriages(), Function.identity());
+        TransportLeg lastMainCarriageLeg = CollectionSupport.lastOrNull(fetchMainCarriages(), Function.identity());
 
-        getFirstLeg().ifPresent(firstLeg -> {
+        if (firstMainCarriageLeg != null) {
+            this.mainCarriageVesselName = firstMainCarriageLeg.getVesselName();
+            this.mainCarriageConveyanceNumber = firstMainCarriageLeg.getConveyanceNumber();
+            this.portOfLoad = getReportLocation(firstMainCarriageLeg.getStartLocation());
+            this.mainCarriageCutoffDate = getLocationDate(firstMainCarriageLeg.getStartLocation(), LocationDateType.EarliestDepartureDate);
+        }
+
+        if (lastMainCarriageLeg != null) {
+            this.portOfDischarge = getReportLocation(lastMainCarriageLeg.getEndLocation());
+        }
+
+        fetchFirstLeg().ifPresent(firstLeg -> {
             this.firstLegVesselName = firstLeg.getVesselName();
             this.firstLegConveyanceNumber = firstLeg.getConveyanceNumber();
 
@@ -215,11 +223,11 @@ public class BookingDetailReport {
         });
 
 
-        getPlaceOfReceipt().ifPresent(plor -> {
+        fetchPlaceOfReceipt().ifPresent(plor -> {
             this.placeOfReceipt = getReportLocation(plor);
         });
 
-        getPlaceOfDelivery().ifPresent(plod -> {
+        fetchPlaceOfDelivery().ifPresent(plod -> {
             this.placeOfDelivery = getReportLocation(plod);
         });
 
@@ -296,25 +304,25 @@ public class BookingDetailReport {
         return (referenceValues != null && !referenceValues.isEmpty()) ? referenceValues.get(0) : null;
     }
 
-    private Optional<TransportLeg> getMainCarriage() {
+    private List<TransportLeg> fetchMainCarriages() {
         return bookingDetail.getPayload().calcTrasnportLegs()
                 .stream()
                 .filter(ReportPredicates.MAIN_CARRIAGE)
-                .findFirst();
+                .collect(Collectors.toList());
     }
 
-    private Optional<TransportLeg> getFirstLeg() {
+    private Optional<TransportLeg> fetchFirstLeg() {
         return bookingDetail.getPayload().calcTrasnportLegs()
                 .stream()
                 .findFirst();
     }
 
-    private Optional<TransportLeg> getLastLeg() {
+    private Optional<TransportLeg> fetchLastLeg() {
         return Optional.ofNullable(Iterables.getLast(bookingDetail.getPayload().calcTrasnportLegs(), null));
 
     }
 
-    private Optional<Location> getPlaceOfReceipt() {
+    private Optional<Location> fetchPlaceOfReceipt() {
         switch(bookingDetail.getState()) {
             case REQUEST:
             case AMEND:
@@ -322,14 +330,14 @@ public class BookingDetailReport {
 
             case PENDING:
             case CONFIRM:
-                return getFirstLeg().isPresent() ? getFirstLeg().map(TransportLeg::getStartLocation) : Optional.empty();
+                return fetchFirstLeg().isPresent() ? fetchFirstLeg().map(TransportLeg::getStartLocation) : Optional.empty();
 
              default:
                 return Optional.empty();
         }
     }
 
-    private Optional<Location> getPlaceOfDelivery() {
+    private Optional<Location> fetchPlaceOfDelivery() {
         switch(bookingDetail.getState()) {
             case REQUEST:
             case AMEND:
@@ -337,7 +345,7 @@ public class BookingDetailReport {
 
             case PENDING:
             case CONFIRM:
-                return getLastLeg().isPresent() ? getLastLeg().map(TransportLeg::getEndLocation) : Optional.empty();
+                return fetchLastLeg().isPresent() ? fetchLastLeg().map(TransportLeg::getEndLocation) : Optional.empty();
 
             default:
                 return Optional.empty();

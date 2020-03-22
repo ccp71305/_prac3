@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
@@ -39,6 +40,8 @@ public class LocationReport {
 
     private String countryName;
 
+    private LocationType locationType;
+
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private LocalDateTime earliestDepartureDate;
 
@@ -71,6 +74,7 @@ public class LocationReport {
             this.countryCodeType = location.getCountry() != null ? location.getCountry().getCountryCodeType().name() : null;
             this.countryCodeValue = location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
             this.countryName = location.getCountry() != null ? location.getCountry().getCountryName() : null;
+            this.locationType = location.getLocationType();
         }
 
         if (locationAdditionalInfo != null) {
