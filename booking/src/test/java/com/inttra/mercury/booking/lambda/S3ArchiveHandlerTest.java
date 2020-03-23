@@ -34,6 +34,7 @@ import java.util.Collections;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -152,22 +153,27 @@ public class S3ArchiveHandlerTest {
 	public void testDateTimeSerialization() {
 		
 		OffsetDateTime time = OffsetDateTime.parse("2018-09-24T11:53:00+00:00");
-		
-		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
-
-		AmazonS3 s3 = mock(AmazonS3.class);
-
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 
 		BookingDetail bookingDetail = new BookingDetail();
-		
+		bookingDetail.setBookingId(TestSupport.genRandomString("BOOKINGID_"));
+		bookingDetail.setSequenceNumber(TestSupport.genRandomString("SEQUENCENUMBER_"));
+		bookingDetail.setInttraReferenceNumber(TestSupport.genRandomNumericString(100, 1000));
+		Contract contract = new BookingRequestContract();
+		bookingDetail.setPayload(contract);
+
 		Audit a = new Audit();
 		a.setCreatedDateUtc(time);
 		bookingDetail.setAudit(a);
 		
+		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+		when(bookingDetailDao.findByBookingId(any())).thenReturn(Collections.singletonList(bookingDetail));
+		AmazonS3 s3 = mock(AmazonS3.class);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.writeToS3(Collections.singletonList(bookingDetail));
+		String key = String.format( "2018/09/24/11/%s_%s", bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
 		
-		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"coreBooking\":false,\"splitCopy\":false}"));
+		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.eq(key), anyString());
+		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq(bookingDetail.getBookingId()));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
 	}
