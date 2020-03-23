@@ -1,9 +1,8 @@
 package com.inttra.mercury.visibility.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
-import com.inttra.mercury.common.exception.ERuntime;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
-import com.inttra.mercury.common.util.CJAXBContextFactory;
+import com.inttra.mercury.visibility.xml.CJAXBContextFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,7 +40,7 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
             marshalledObject = annotatedClass.cast(unmarshaller.unmarshal(reader));
             end = System.currentTimeMillis();
         } catch (JAXBException e) {
-            throw new ERuntime("Error in unmarshalling xml");
+            throw new RuntimeException("Error in unmarshalling xml");
         }
         logger.debug("Partner integrator JAXBContext UnMarshaller takes " + (end - start) + " milliseconds ");
         return marshalledObject;

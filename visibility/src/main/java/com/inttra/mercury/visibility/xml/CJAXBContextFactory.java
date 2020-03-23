@@ -1,7 +1,7 @@
 /*
  * 
  */
-package com.inttra.mercury.common.util;
+package com.inttra.mercury.visibility.xml;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
