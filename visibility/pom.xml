@@ -198,7 +198,6 @@
                             <goal>xjc</goal>
                         </goals>
                         <configuration>
-                           <!-- <outputDirectory>target/generated-sources/jaxb</outputDirectory>-->
                            <packageName>com.inttra.mercury.common.schema.visibility.export.v1</packageName>
                       </configuration>
                     </execution>

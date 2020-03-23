@@ -24,20 +24,20 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
     @Override
     public ExportSEPartInt unconvert(String messagePayload) {
         logger.debug("container_events message payload: {}", messagePayload);
-        return unmarshalPayloadToObject(messagePayload, ExportSEPartInt.class, "com.inttra.mercury.common.schema.visibility.export.v1");
+        return unmarshalPayloadToObject(messagePayload);
     }
 
-    public <T> T unmarshalPayloadToObject(String xml, Class<T> annotatedClass, String packageName) {
+    public ExportSEPartInt unmarshalPayloadToObject(String xml) {
         long start = 0;
         long end = 0;
-        T marshalledObject = null;
+        ExportSEPartInt marshalledObject = null;
         StringReader reader = new StringReader(xml);
         start = System.currentTimeMillis();
         JAXBContext context;
         try {
-            context = CJAXBContextFactory.getJAXBContext(packageName);
+            context = CJAXBContextFactory.getJAXBContext("com.inttra.mercury.common.schema.visibility.export.v1");
             Unmarshaller unmarshaller = context.createUnmarshaller();
-            marshalledObject = annotatedClass.cast(unmarshaller.unmarshal(reader));
+            marshalledObject = (ExportSEPartInt) unmarshaller.unmarshal(reader);
             end = System.currentTimeMillis();
         } catch (JAXBException e) {
             throw new RuntimeException("Error in unmarshalling xml");
