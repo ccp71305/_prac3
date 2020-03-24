@@ -242,6 +242,9 @@ public class UserResourceTest {
         assertEquals(user2.getLoginName(), updatedUser.getLoginName());
         assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress()); // Email Address should be updated for Non-Inttra
 
+        user.setLoginName("joecoder@dev.org");
+        expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
+
 
     }
 
@@ -323,7 +326,7 @@ public class UserResourceTest {
     @Test
     public void listUsers() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 1 user created in the before class.
-        Assert.assertEquals(8, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
+        Assert.assertEquals(9, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
     }
 
     @Test
