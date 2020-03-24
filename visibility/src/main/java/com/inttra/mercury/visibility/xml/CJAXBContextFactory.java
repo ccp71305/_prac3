@@ -14,6 +14,8 @@ import java.util.HashMap;
  */
 public class CJAXBContextFactory {
 
+    public static final String CONTEXT_PATH = "com.inttra.mercury.common.schema.visibility.export.v1";
+
     /**
      * The partner jaxb context.
      */
@@ -56,7 +58,7 @@ public class CJAXBContextFactory {
      */
     public static final JAXBContext getPartnerIntJAXBContext() throws JAXBException {
         if (partnerJaxbContext == null) {
-            partnerJaxbContext = JAXBContext.newInstance("com.inttra.mercury.common.schema.visibility.export.v1");
+            partnerJaxbContext = JAXBContext.newInstance(CONTEXT_PATH);
 
         }
         return partnerJaxbContext;
