@@ -23,7 +23,7 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
 
     public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
 
-    @DynamoDBHashKey
+    @DynamoDBHashKey(attributeName = "id")
     private String hashKey;
 
     private String bookingNumber;
@@ -33,9 +33,6 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     private String equipmentIdentifier;
 
-    @DynamoDBVersionAttribute
-    private Integer version;
-
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
@@ -44,6 +41,8 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     private String bkInttraReferenceNumber;
 
     private String siInttraReferenceNumber;
+
+    private EnrichedAttributes enrichedAttributes;
 
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = ContainerTrackingEventMessageConverter.class)
