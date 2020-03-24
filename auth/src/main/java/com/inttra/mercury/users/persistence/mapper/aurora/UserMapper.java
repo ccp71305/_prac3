@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.UpdateProvider;
 
 import static com.inttra.mercury.users.persistence.mapper.aurora.UserSearchSQLBuilder.SELECT_USER;
 
@@ -40,11 +41,7 @@ public interface UserMapper {
             "VALUES(#{userId}, #{inttraCompanyId}, #{role}, #{effectiveStartDateUtc}, #{effectiveEndDateUtc}, #{lastModifiedBy}, #{lastModifiedDateUtc}) ")
     void addUserRole(UserRole userRole);
 
-    @Update("UPDATE `User` " +
-            "SET firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, secondaryEmailAddress=#{secondaryEmailAddress}, " +
-            "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
-                "lastModifiedBy=#{lastModifiedBy}, preferredLanguage = #{preferredLanguage} " +
-            "WHERE userId=#{userId}")
+    @UpdateProvider(type = UserSqlBuilder.class, method = "buildUserUpdateQuery")
     void updateUser(User user);
 
     @Delete("Delete from UserRole where userId=#{userId}")

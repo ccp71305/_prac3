@@ -112,13 +112,14 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyUserCompany(loggedInUser, user);
 
+        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
+            user.setIdpProvider(IDP_PROVIDER_INTTRA);
+        }
         userService.validateUserBeforeAdd(user);
         userService.validateLoginNotInPTUI(user.getLoginName());
         user.setUserType(NEW_USER);
         user.setCreatedBy(loggedInUser.getId());
-        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
-            user.setIdpProvider(IDP_PROVIDER_INTTRA);
-        }
+
         User newUser = userService.createUser(user);
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser, false);
