@@ -29,7 +29,7 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
             Unmarshaller unmarshaller = context.createUnmarshaller();
             return (ExportSEPartInt) unmarshaller.unmarshal(reader);
         } catch (JAXBException e) {
-            throw new RuntimeException("Error in unmarshalling xml");
+            throw new RuntimeException("Error in unmarshalling xml: " + messagePayload, e);
         }
     }
 
