@@ -1,0 +1,50 @@
+ {
+    "family": "PIBL_IN-latest-dev-Task",
+    "taskRoleArn": "arn:aws:iam::081020446316:role/INTTRA-ECS-INT-PIBL-IN-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "PIBL_IN-dev-Container",
+            "environment": [
+                            {
+                              "name": "ENV",
+                              "value": "int"
+                            },
+                            {
+                              "name": "JVM_Xmx",
+                              "value": "256m"
+                            }
+			],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:PIBL_IN-dev",
+            "command": [
+                          "/app/run.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 256,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+			"logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra-int-lg-pi",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "PIBL_IN-latest-dev-Task"
+			   }
+			}
+        }
+    ]
+ }
+
