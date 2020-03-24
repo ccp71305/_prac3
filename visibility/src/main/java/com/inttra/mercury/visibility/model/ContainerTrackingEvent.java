@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -46,7 +47,7 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = ContainerTrackingEventMessageConverter.class)
-    private ContainerTrackingEventMessage message;
+    private ExportSEPartInt message;
 
     public void setExpiresOn(Date expiresOn) {
         // drop millisec precision
