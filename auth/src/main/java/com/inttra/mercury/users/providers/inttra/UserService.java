@@ -308,7 +308,7 @@ public class UserService {
             user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
-        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
+        List<UserRole> userRoles = getConsolidatedRoleObjects(user); 
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }

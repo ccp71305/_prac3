@@ -1,6 +1,13 @@
 package com.inttra.mercury.auth.resources;
 
-import com.inttra.mercury.auth.model.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.auth.model.AuthRequest;
+import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
@@ -10,6 +17,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -27,8 +35,10 @@ import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
@@ -53,6 +63,8 @@ import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -97,11 +109,15 @@ public class AuthResourceTest {
 
     private static SpService spService;
 
+    private static final ObjectMapper objectMapper = new ObjectMapper();
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, UserMapper.class, EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, UserProfilePreferencesMapper.class),
+            Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, UserMapper.class, UserMapperReadOnly.class,
+                    EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class,
+                    UserProfilePreferencesMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
@@ -166,6 +182,7 @@ public class AuthResourceTest {
 
     @Test
     public void authenticateResourceOwnerGrantAndSessionKeyGrant() throws Exception {
+        //First class User
         Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
         assertTrue(token != null);
 
@@ -173,12 +190,31 @@ public class AuthResourceTest {
             assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
         }
 
+        //Legacy User
         Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build(), null);
-        assertTrue(token != null);
+        assertTrue(token1 != null);
 
-        if (token != null) {
+        if (token1 != null) {
             assertTrue(!Strings.isNullOrEmpty(token1.getAccessToken()));
         }
+    }
+
+    /**
+     * Test that legacy users are not forced to migrate when booking is migrated. 
+     * @throws Exception
+     */
+    @Test
+    public void authenticate_NoForcedMigration() throws Exception {
+        //Legacy User
+        //Relies on users link to INTTRA CompanyID 119 & Booking Migration Flag.
+        Token token1 = authenticationResource.authenticate(AuthRequest.builder().username("CU2000MIG").password("password").grantType("password").build(), null);
+        assertTrue(token1 != null);
+        
+        if (token1.getForceSecurityUpgrade() != null) {
+            assertFalse(token1.getForceSecurityUpgrade());
+        }
+        System.out.println("SCOPE: " + token1.getScope());
+        
     }
 
     @Test
@@ -194,7 +230,7 @@ public class AuthResourceTest {
     public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, "client_credentials");
         assertTrue(token != null);
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null,null, null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
@@ -225,13 +261,29 @@ public class AuthResourceTest {
 
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
 
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null, null);
         assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());
 
-        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network");
+        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network", null);
         assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
         assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
         assertEquals(4, inttraPrincipalSudo.getRoles().size());
+    }
+
+    @Test
+    public void validateUser() throws JsonProcessingException {
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
+        assertNotNull(token);
+        assertTrue(token.isValid());
+
+        User user = authenticationResource.validateUser(token.getAccessToken());
+        assertNotNull(user);
+        assertEquals("dev", user.getFirstName());
+        assertEquals(Integer.valueOf(100000), user.getUserId());
+        assertEquals("test", user.getSurName());
+        assertEquals("INTTRA", user.getCompanyName());
+        assertEquals(Integer.valueOf(1000), user.getCompanyId());
+
     }
 
     @AfterClass

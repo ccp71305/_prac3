@@ -1,0 +1,10 @@
+{
+  "xlogEventDetailId": "9000000000000000000005831894",
+  "xlogDate": "2020-01-08 21:58:08",
+  "xlogId": "9000000000000000000222086496",
+  "xlogEventTypeId": 40,
+  "xlogEventId": "9000000000000000000011083053",
+  "xlogCodeId": "312",
+  "comments": "Inbound message failed validation : Segment control count (98) did not match actual segment count (99)",
+  "tokenValues": "message^Segment control count (98) did not match actual segment count (99)~"
+}

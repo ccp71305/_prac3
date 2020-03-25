@@ -3,10 +3,8 @@ package com.inttra.mercury.auth;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,11 +26,7 @@ import java.util.List;
 @Slf4j
 public class AuthenticationFilter implements ContainerRequestFilter {
 
-    public static final String CLIENT_CREDENTIALS = "client_credentials";
-    public static final String SESSION_KEY = "session_key";
-    public static final String RESOURCE_OWNER = "password";
-    public static final String AUTHORIZATION_CODE = "authorization_code";
-
+    public static final String TOKEN_TYPE_BEARER = "Bearer";
     private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
     private static final List<String> exemptedUrlList = getExemptedPathList();
 
@@ -59,6 +53,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
+        authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
 
         if(Strings.isNullOrEmpty(authToken)) {
             // check if cookies has authtoken
@@ -70,7 +65,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         }
 
-        Token token = null;
         if(isSamlIntegrationPath(path)) {
             /**
              * Bypass authcheck on following scenarios.
@@ -81,7 +75,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             if(Strings.isNullOrEmpty(authToken)) {
                 return;
             } else {
-                token = oAuthProvider.getToken(authToken, rootPath);
+                Token token = oAuthProvider.getToken(authToken, rootPath);
                 if(token == null || !token.isValid()) {
                     return;
                 }
@@ -93,17 +87,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
-            if(token == null) {
-                token = oAuthProvider.validateToken(authToken, rootPath);
-            }
-
-            if (token != null) {
-                if (!(("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
-                    containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
-                }
-            } else {
-                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-            }
+            SecurityContext securityContext = createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, path, sudoCompanyId, sudoModule));
+            containerRequestContext.setSecurityContext(securityContext);
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -150,17 +135,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         return false;
     }
 
-    private SecurityContext createPrincipalContext(String authToken, Token token, String path, String sudoCompanyId, String sudoModule) {
-        if (token.getGrantType().equals(SESSION_KEY)) {
-            return createSecurityContext(oAuthProvider.getUserInfo(authToken));
-        } else if (token.getGrantType().equals(RESOURCE_OWNER) || token.getGrantType().equals(AUTHORIZATION_CODE)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, User.class, sudoCompanyId, sudoModule));
-        } else if (token.getGrantType().equals(CLIENT_CREDENTIALS)) {
-            return createSecurityContext(oAuthProvider.getInttraPrincipal(authToken, Client.class, sudoCompanyId, sudoModule));
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
-    }
 
     private SecurityContext createSecurityContext(InttraPrincipal inttraPrincipal) {
         return new SecurityContext() {
@@ -206,7 +180,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 "/auth/saml/sp/sendauthnrequest",
                 "/auth/saml/sp/post/assertionconsumerservice",
                 "/auth/saml/sp/post/singlelogout",
-                "/auth/saml/sp/redirect/singlelogout"
+                "/auth/saml/sp/redirect/singlelogout",
+                "/auth/validate-user",
+                "/auth/principal"
         );
     }
 

@@ -1,5 +1,28 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.BookingSummaryResponse;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.resources.FilterMode;
+import com.inttra.mercury.booking.resources.SearchFilters;
+import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.client.JestClient;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.inject.Inject;
+import java.io.IOException;
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -7,23 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.resources.FilterMode;
-import com.inttra.mercury.booking.resources.SearchFilters;
-import com.inttra.mercury.util.CollectionSupport;
-import com.inttra.mercury.util.JsonSupport;
-
-import io.searchbox.client.JestClient;
-import io.searchbox.core.Search;
-import io.searchbox.core.SearchResult;
 
 public class Searcher {
 
@@ -54,6 +60,8 @@ public class Searcher {
 	public static final String INTTRA_REFERENCE_NUMBER_FIELD_NAME = "inttraReferenceNumber";
 	
 	public static final Sort DEFAULT_SORT = new Sort(new FieldSortSpec("lastModifiedDateUtc", SortOrder.desc));
+
+	private static final Long SUMMARY_DEFAULT_COUNT_VAL = 0L;
 
 	private static final Logger logger = LoggerFactory.getLogger(Searcher.class);
 
@@ -242,6 +250,59 @@ public class Searcher {
 	@Timed
 	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
 		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)));
+	}
+
+
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public BookingSummaryResponse getBookingSummary(Integer companyId, int daysInRange) {
+
+		SearchResult result = invoke(buildElasticSearchRequest(companyId, calculateFromDateTime(daysInRange)));
+
+		Map<String, Long> bookingSummaryMap = new HashMap<>();
+		if (result != null && result.getAggregations() != null) {
+			io.searchbox.core.search.aggregation.TermsAggregation termsAggregation = result.getAggregations().getTermsAggregation(ElasticsearchSupport.AGGREGATION_NAME);
+			if (termsAggregation != null && termsAggregation.getBuckets() != null) {
+				termsAggregation.getBuckets().forEach(bucket -> bookingSummaryMap.put(bucket.getKey(), bucket.getCount()));
+			}
+		}
+
+		return new BookingSummaryResponse(
+				bookingSummaryMap.getOrDefault(BookingState.CANCEL.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.CONFIRM.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.DECLINE.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.PENDING.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.REPLACE.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.REQUEST.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL),
+				bookingSummaryMap.getOrDefault(BookingState.AMEND.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL));
+	}
+
+	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, OffsetDateTime fromDateTime) {
+
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery()
+                .must(QueryBuilders.matchQuery(ElasticsearchSupport.BOOKING_TRANSACTION_COMPANYIDS, companyId))
+                .must(QueryBuilders.rangeQuery(ElasticsearchSupport.LAST_MODIFIED_DATE_FIELD).gte(fromDateTime));
+
+	    return SearchSourceBuilder.searchSource()
+                .size(ElasticsearchSupport.MIN_RESULT_SET_SIZE)
+                .query(boolQueryBuilder)
+                .aggregation(AggregationBuilders.terms(ElasticsearchSupport.AGGREGATION_NAME).field(ElasticsearchSupport.STATE_FIELD));
+	}
+
+	@Timed
+	private SearchResult invoke(SearchSourceBuilder searchSourceBuilder) {
+		Search search = new Search.Builder(searchSourceBuilder.toString())
+				.addIndex(ElasticsearchSupport.INDEX_NAME)
+				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+				.build();
+		try {
+			return jestClient.execute(search);
+		} catch (IOException e) {
+			throw new RuntimeException("Error while invoking Elastic Search", e);
+		}
+	}
+
+	private OffsetDateTime calculateFromDateTime(int daysInRange) {
+		return OffsetDateTime.now(Clock.systemUTC()).minusDays(daysInRange);
 	}
 
 }

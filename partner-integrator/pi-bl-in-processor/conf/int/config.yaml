@@ -1,0 +1,97 @@
+server:
+  type: default
+  rootPath: /bl
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8090
+  adminConnectors:
+    - type: http
+      port: 8091
+
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # TODO: Need new Credential for BL
+    clientId: 1000-85165
+    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: reference-data-packagetype
+    uri: https://api-alpha.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+
+mqPickupConfig:
+  hostName: 10.1.37.92
+  channel: JBOSS.CHL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: SI.TXN.I.PKP
+  backoutQueue: SI.TXN.ERR.PKP
+  backoutThreshold: 3
+
+listenerThreads: 3
+
+database:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: ikvf
+  password: ikvf
+  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+dynamoDbConfig:
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra_int
+
+  # set this to enable encryption at rest
+  sseEnabled: false

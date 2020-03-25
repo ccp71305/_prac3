@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
+import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -26,7 +27,7 @@ public class PasswordValidationServiceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class),
+            Arrays.asList(UserMapper.class, UserMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

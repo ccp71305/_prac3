@@ -2,9 +2,13 @@ package com.inttra.mercury.clients.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
-import org.apache.ibatis.annotations.*;
-
-import java.util.List;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 /**
  *
@@ -35,13 +39,6 @@ public interface ClientMapper {
           @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     Client selectById(@Param("id") String id, @Param("status") String status);
-
-    @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
-            "c.networkParticipantId, c.status, c.domain, c.callbackUrl, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId where np.inttraCompanyId = #{companyId} " +
-            "AND c.status = #{status}")
-    @ResultMap("ClientResult")
-    List<Client> selectByCompanyId(@Param("companyId") int companyId, @Param("status") String status);
 
     @Insert("INSERT INTO `Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `domain`, `callbackUrl`, `networkParticipantId`, " +
@@ -81,25 +78,6 @@ public interface ClientMapper {
 
     @Delete("Delete from ClientRole where clientId = #{clientId}")
     void deleteClientRoles(String clientId);
-
-    @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
-            "cr.lastModifiedBy, cr.lastModifiedDt FROM ClientRole cr where cr.clientId = #{clientId} and cr.role=#{role}")
-    @Results(id="ClientRoleResult", value = {
-            @Result(column = "clientId", property = "clientId"),
-            @Result(column = "role", property = "role"),
-            @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
-            @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
-            @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
-    })
-    ClientRole getClientRole(String clientId, String role);
-
-    @Select("SELECT cr.clientId, cr.role, cr.effectiveStartDt, cr.effectiveEndDt, " +
-            "cr.lastModifiedBy, cr.lastModifiedDt FROM ClientRole cr where cr.clientId = #{clientId}")
-    @ResultMap("ClientRoleResult")
-    List<ClientRole> getClientRoles(String clientId);
-
-
 }
 
 

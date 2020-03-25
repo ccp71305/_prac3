@@ -1,0 +1,137 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Elastic Search Purge - Lambda",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String",
+      "Default": "inttra"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, cv, qa",
+      "Type": "String",
+      "Default": "int"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. partner-integration",
+      "Type": "String",
+      "Default": "bk-elasticsearch-purge"
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "081020446316"
+    },
+    "LambdaCodePath": {
+      "Description": "Lambda Code Path",
+      "Type": "String"
+    },
+    "LambdaRole" : {
+      "Description": "Lambda Role",
+      "Type": "String"
+    },
+    "ElasticSearchEndpointUrl" : {
+      "Description": "Elastic Search Endpoint url",
+      "Type": "String"
+    },
+    "AWSRegion" : {
+      "Description": "Aws region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "ElasticSearchServiceName" : {
+      "Description": "Elastic Search Service name",
+      "Type": "String",
+      "Default": "es"
+    },
+    "MaxTTLInDays" : {
+      "Description": "Maximum TTL value in days",
+      "Type": "Number",
+      "Default" : 400
+    },
+    "MaxBatchSize" : {
+      "Description": "Max records in Batch",
+      "Type": "Number",
+      "Default" : 500
+    },
+    "MaxNumberOfBatches" : {
+      "Description": "Maximum number of batches",
+      "Type": "Number",
+      "Default" : 5
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "ScheduledCronExpression" : {
+      "Description": "Cron expression",
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "ElasticSearchPurgeLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
+        },
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.elasticsearchpurge.Processor::handleRequest",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
+        },
+        "Timeout": 30,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "elasticsearchendpointurl": { "Ref": "ElasticSearchEndpointUrl" },
+            "awsregion": {"Ref": "AWSRegion"},
+            "elasticsearchservicename": {"Ref": "ElasticSearchServiceName"},
+            "maxttlindays": {"Ref": "MaxTTLInDays"},
+            "maxbatchsize": {"Ref": "MaxBatchSize"},
+            "maxnumberofbatches": {"Ref": "MaxNumberOfBatches"}
+          }
+        },
+        "Code": {
+          "S3Bucket": "inttra-deployment",
+          "S3Key": { "Ref": "LambdaCodePath" }
+        }
+      }
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${ElasticSearchPurgeLambda}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "LambdaEventTrigger" : {
+      "Type" : "AWS::Events::Rule",
+      "Properties" : {
+        "Name" : {
+          "Fn::Sub": "${Account}-${Environment}-${Application}-lamdba-trigger"
+        },
+        "ScheduleExpression" : { "Ref": "ScheduledCronExpression" },
+        "State" : "ENABLED",
+        "Targets": [{
+          "Arn": { "Fn::GetAtt": ["ElasticSearchPurgeLambda", "Arn"] },
+          "Id": "ElasticSearchLambdaTarget"
+        }]
+      }
+    },
+    "PermissionForEventsToInvokeLambda": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "ElasticSearchPurgeLambda" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::GetAtt": ["LambdaEventTrigger", "Arn"] }
+      }
+    }
+  }
+}

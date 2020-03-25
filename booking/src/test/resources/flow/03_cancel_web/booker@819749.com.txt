@@ -9,7 +9,7 @@ BOOKING CANCELLATION SUMMARY:
 --------------------------------------------------
 Booking Status:  Cancelled
 
-Customer Transaction Assembled Date:  2019-11-09
+Customer Transaction Assembled Date:  {{ customerTransactionDate }}
 INTTRA Reference Number:  {{ inttraReferenceNumber }}
 
 CARRIER

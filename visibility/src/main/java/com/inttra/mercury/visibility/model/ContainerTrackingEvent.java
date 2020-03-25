@@ -1,0 +1,56 @@
+package com.inttra.mercury.visibility.model;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Date;
+
+@DynamoDBTable(tableName = "container_events")
+@Data
+@NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class ContainerTrackingEvent implements DynamoHashKey<String> {
+
+    public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
+
+    @DynamoDBHashKey
+    private String hashKey;
+
+    private String bookingNumber;
+
+    private String carrierId;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
+    private String equipmentIdentifier;
+
+    @DynamoDBVersionAttribute
+    private Integer version;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    private Date expiresOn;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
+    private String bkInttraReferenceNumber;
+
+    private String siInttraReferenceNumber;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = ContainerTrackingEventMessageConverter.class)
+    private ExportSEPartInt message;
+
+    public void setExpiresOn(Date expiresOn) {
+        // drop millisec precision
+        this.expiresOn = new Date((expiresOn.getTime() / 1000) * 1000);
+    }
+}

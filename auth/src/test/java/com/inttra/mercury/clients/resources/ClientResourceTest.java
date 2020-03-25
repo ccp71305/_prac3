@@ -4,18 +4,19 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
-import com.inttra.mercury.clients.model.Status;
-import com.inttra.mercury.clients.providers.inttra.ClientService;
-import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.clients.model.ClientRole;
-import com.inttra.mercury.clients.persistence.ClientDao;
-import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
-import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.model.Status;
+import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
@@ -26,17 +27,24 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-import static org.mockito.Mockito.mock;
-
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
@@ -76,7 +84,7 @@ public class ClientResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(ClientMapper.class, EntitlementsMapper.class, RolesMapper.class),
+            Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, EntitlementsMapper.class, RolesMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );

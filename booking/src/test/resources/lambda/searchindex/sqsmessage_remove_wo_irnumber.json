@@ -1,0 +1,21 @@
+{
+  "records": [
+    {
+      "messageId": "19dd0b57-b21e-4ac1-bd88-01bbb068cb78",
+      "receiptHandle": "MessageReceiptHandle",
+      "body": "{\"messageAttributes\":{\"test\":{\"type\":\"String\",\"value\":\"TestString\"},\"testBinary\":{\"type\":\"Binary\",\"value\":\"TestBinary\"}},\"signingCertUrl\":\"EXAMPLE\",\"messageId\":\"95df01b4-ee98-5cb9-9903-4c221d41eb5e\",\"message\":\"{\\\"records\\\":[{\\\"eventID\\\":\\\"1\\\",\\\"eventName\\\":\\\"REMOVE\\\",\\\"eventVersion\\\":\\\"1.0\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"{region}\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":null,\\\"keys\\\":{\\\"bookingId\\\":{\\\"s\\\":\\\"BookingID_TEST\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"ss\\\":null,\\\"ns\\\":null,\\\"bs\\\":null,\\\"null\\\":null,\\\"bool\\\":null},\\\"sequenceNumber\\\":{\\\"s\\\":\\\"m_298201182983_REQUEST\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"ss\\\":null,\\\"ns\\\":null,\\\"bs\\\":null,\\\"null\\\":null,\\\"bool\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"111\\\",\\\"sizeBytes\\\":26,\\\"streamViewType\\\":\\\"NEW_AND_OLD_IMAGES\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:{partition}:dynamodb:{region}:account-id:table/ExampleTableWithStream/stream/2015-06-27T00:48:05.899\\\"}]}\",\"subject\":\"TestInvoke\",\"unsubscribeUrl\":\"EXAMPLE\",\"type\":\"Notification\",\"signatureVersion\":\"1\",\"signature\":\"EXAMPLE\",\"timestamp\":null,\"topicArn\":\"arn:{partition}:sns:EXAMPLE\"}",
+      "md5OfBody": "7b270e59b47ff90a553787216d55d91d",
+      "md5OfMessageAttributes": null,
+      "eventSourceArn": "arn:{partition}:sqs:{region}:123456789012:MyQueue",
+      "eventSource": "aws:sqs",
+      "awsRegion": "{region}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1523232000000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1523232000001"
+      },
+      "messageAttributes": {}
+    }
+  ]
+}

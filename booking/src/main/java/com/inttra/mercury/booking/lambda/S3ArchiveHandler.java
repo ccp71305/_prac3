@@ -11,10 +11,12 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.reporting.BookingDetailReport;
 import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -25,6 +27,7 @@ import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.lambda.HandlerSupport.configureLogging;
@@ -48,6 +51,8 @@ public class S3ArchiveHandler {
 
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
 
+	public static final String S3_REPORT_BUCKET_PROPERTY = "s3ReportBucket";
+
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
 	public static final String ENABLE_CORE_BOOKING_ARCHIVE = "enableCoreBookingArchive";
@@ -67,12 +72,14 @@ public class S3ArchiveHandler {
 
 	private AmazonS3 s3;
 
+	private String s3ReportBucket;
+
 	public S3ArchiveHandler() {
 		this(newBookingDetailDao(), getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 						.withClientConfiguration(new ClientConfiguration()
 								.withMaxErrorRetry(getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-						.build(), getTNTApi(), getTokenEnv(), getTntEnabled());
+						.build(), getTNTApi(), getTokenEnv(), getTntEnabled(), getenv(S3_REPORT_BUCKET_PROPERTY, Function.identity()));
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -82,7 +89,8 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, String tntEnabled) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3
+			, String tntAPI, String tokenEnv, String tntEnabled, String s3ReportBucket) {
 		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
@@ -90,10 +98,10 @@ public class S3ArchiveHandler {
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
 		this.tntEnabled = tntEnabled;
+		this.s3ReportBucket = s3ReportBucket;
 	}
 
 	public boolean handle(SQSEvent sqsEvent) {
-		boolean enableCoreBookingArchive = HandlerSupport.getenv(ENABLE_CORE_BOOKING_ARCHIVE, str ->  Boolean.valueOf(str), false);
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
 			SNS sns = extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = extractDynamoDbEvent(objectMapper, sns);
@@ -106,31 +114,13 @@ public class S3ArchiveHandler {
 					BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
 					if (bookingDetail != null) {
 
-						// do not send booking to archive if the flag is not enabled.
-						if (bookingDetail.isCoreBooking() && !enableCoreBookingArchive) {
-							return true;
-						}
+						// set versionId and SplitCopy
+						prepBookingDetail(bookingDetail, booking);
 
-						Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-						logger.debug(String.format("versionId for this record is %d", versionId));
-						bookingDetail.setUniqueVersionId(versionId);
-						// check split hierarchy
-						if (bookingDetail.getPayload().isSplit()) {
-							bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
-						}
-						writeToS3(bookingDetail);
-						//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-						//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
-						if (Boolean.valueOf(tntEnabled)) {
-							if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-								//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
-								writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-								logger.info(String.format("Sent booking version %d to track and trace", versionId));
-							} else {
-								logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
-								logger.error("Please configure environment variables for track and trace");
-							}
-						}
+						processArchive(bookingDetail);
+						processTrackNTrace(bookingDetail);
+						processReporting(bookingDetail);
+
 					} else {
 						throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
 					}
@@ -140,12 +130,50 @@ public class S3ArchiveHandler {
 		return true;
 	}
 
-	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
+    private void prepBookingDetail(BookingDetail bookingDetail, Booking booking) {
+        // set version Id
+        Long versionId = calcUniqueVersionId(booking, bookingDetail.getSequenceNumber());
+        bookingDetail.setUniqueVersionId(versionId);
 
-		boolean inttraBooking = !bookingDetail.isNonInttraBooking();
-		boolean migratedNonInttra = isNonInttraWithMigratedParty(bookingDetail);
+        // check split hierarchy
+        if (bookingDetail.getPayload().isSplit()) {
+            bookingDetail.setSplitCopy(calcSplitCopy(booking, bookingDetail.getSequenceNumber()));
+        }
+    }
+
+	private void processArchive(BookingDetail bookingDetail) {
+		boolean enableCoreBookingArchive = HandlerSupport.getenv(ENABLE_CORE_BOOKING_ARCHIVE, str ->  Boolean.valueOf(str), false);
+		// do not send booking to archive if the flag is not enabled.
+		if (bookingDetail.isCoreBooking() && !enableCoreBookingArchive) {
+			return;
+		}
+
+		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+		writeToS3(s3ArchiveBucket, key, bookingDetail);
+	}
+
+	private void processTrackNTrace(BookingDetail bookingDetail) {
+		if (Boolean.valueOf(tntEnabled)) {
+			if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+				writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+			} else {
+				logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
+				logger.error("Please configure environment variables for track and trace");
+			}
+		}
+	}
+
+	private void processReporting(BookingDetail bookingDetail) {
+		if (!Strings.isNullOrEmpty(s3ReportBucket)) {
+			BookingDetailReport bookingDetailReport = new BookingDetailReport(bookingDetail);
+			String key = calcKey(bookingDetailReport.getAudit().getCreatedDateUtc(), bookingDetailReport.getBookingId(), bookingDetailReport.getSequenceNumber());
+			writeToS3(s3ReportBucket, key, bookingDetailReport);
+		}
+	}
+
+	private void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
 		// process all inttra Bookings and process non Inttra with migrated parties only
-		if (inttraBooking || migratedNonInttra) {
+		if (!bookingDetail.isNonInttraBooking() || isNonInttraWithMigratedParty(bookingDetail)) {
 			String convertedPayload = toS3Json(bookingDetail);
 			try {
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
@@ -159,12 +187,10 @@ public class S3ArchiveHandler {
 		List<String> keys = new ArrayList<String>();
 		if (details != null && !details.isEmpty()) {
 			for (BookingDetail detail : details) {
-				String bookingId = detail.getBookingId();
-				String sequenceNumber = detail.getSequenceNumber();
-				Booking booking = getBooking(bookingId);
-				Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-				detail.setUniqueVersionId(versionId);
-				keys.add(writeToS3(detail));
+				Booking booking = getBooking(detail.getBookingId());
+				prepBookingDetail(detail, booking);
+				String key = calcKey(detail.getAudit().getCreatedDateUtc(), detail.getBookingId(), detail.getSequenceNumber());
+				keys.add(writeToS3(s3ArchiveBucket, key, detail));
 			}
 		}
 		else {
@@ -173,20 +199,11 @@ public class S3ArchiveHandler {
 		return keys;
 	}
 
-	public String writeToS3(BookingDetail bookingDetail) {
-		if (bookingDetail != null && bookingDetail.getAudit() != null ) {
-			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-			String convertedPayload = toS3Json(bookingDetail);
-			return writeToS3(key, convertedPayload);
-		} else {
-			return "No booking details are available.";
-		}
-	}
-
-	public String writeToS3(String key, String convertedPayload) {
-		s3.putObject(s3ArchiveBucket, key, convertedPayload);
-		String url = String.format("s3://%s/%s", s3ArchiveBucket, key);
-		logger.info(String.format("Wrote %s", url));
+	private String writeToS3(String s3BucketName, String key, Object contentObject) {
+		String convertedPayload = toS3Json(contentObject);
+		s3.putObject(s3BucketName, key, convertedPayload);
+		String url = String.format("s3://%s/%s", s3BucketName, key);
+		logger.info(String.format("wrote content to location: %s", url));
 		return url;
 	}
 

@@ -24,6 +24,11 @@ import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -40,6 +45,7 @@ public class UserServiceTest {
     private final String emailAddress1 = "testOne@email.com";
     private final String emailAddress2 = "testTwo@email.com";
     private final String emailAddress3 = "testThree@email.com";
+    private final int migratedCompany = 834286;
 
 
     @Before
@@ -63,6 +69,29 @@ public class UserServiceTest {
                 mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class),
                 mock(TokenService.class), mock(AccuityValidationService.class), mock(EmailSender.class),
                 emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
+    }
+    
+    @Test
+    public void getRolesForMigratedUser_MigratedBookingRoles() {
+        List<String> migratedModules = Collections.singletonList(UserService.BOOKING_MODULE);
+
+        when(userDao.getMigratedModulesForCompany(migratedCompany)).thenReturn(migratedModules);
+        
+        
+        when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.emptyList());
+        Set<String> roles = userService.getRolesForMigratedUser(migratedCompany, false);
+        
+        Assert.assertTrue(roles.contains(UserService.BOOKING_RAC_ROLE));
+
+        when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.singletonList(UserService.CARRIER_VO_FUNCTION));
+        roles = userService.getRolesForMigratedUser(migratedCompany, false);
+
+        Assert.assertTrue(roles.contains(UserService.BOOKING_CPD_ROLE));
+
+        when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.singletonList(UserService.CARRIER_NVO_FUNCTION));
+        roles = userService.getRolesForMigratedUser(migratedCompany, false);
+
+        Assert.assertTrue(roles.contains(UserService.BOOKING_CPD_ROLE));
     }
 
     @Test

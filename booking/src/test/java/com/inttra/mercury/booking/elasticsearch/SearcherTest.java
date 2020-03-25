@@ -1,31 +1,13 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -38,17 +20,37 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.testng.AssertJUnit.assertEquals;
+import static org.testng.AssertJUnit.assertNotNull;
 
 public class SearcherTest extends AbstractIntegrationTest {
 	
@@ -1128,7 +1130,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		}
 		
 	}
-	
+
 	@Test(groups={"integration"})
 	public void testSimpleSearchWithDefaultBehavior() throws Exception {
 
@@ -1202,6 +1204,31 @@ public class SearcherTest extends AbstractIntegrationTest {
 		private String shipperId;
 		private String shipperName;
 		private User createdBy;
+	}
+
+	@Test(groups={"integration"})
+	public void testBookingSummaryValidStatus() throws Exception {
+
+		Set<SimpleParty> parties = genRandomParties(PartyRole.Carrier, PartyRole.Booker, PartyRole.Shipper);
+		BookingAndValidationContext bookingAndValidationContext0 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+		BookingAndValidationContext bookingAndValidationContext1 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+		BookingAndValidationContext bookingAndValidationContext2 = genRandomBookingAndValidationContext(TestSupport.genRandomString("BOOKING_"),
+				TestSupport.genRandomString("INTTRA_"), parties);
+
+		Indexer indexer = getInstance(Indexer.class);
+		indexer.index(bookingAndValidationContext0.getBooking());
+		indexer.index(bookingAndValidationContext1.getBooking());
+		indexer.index(bookingAndValidationContext2.getBooking());
+
+		Thread.sleep(3000);
+
+		Searcher searcher = getInstance(Searcher.class);
+		BookingSummaryResponse bookingSummaryResponse = searcher.getBookingSummary(Integer.parseInt(parties.stream().findFirst().get().getPartyId()), 10);
+
+		assertNotNull(bookingSummaryResponse);
+		assertEquals(Long.valueOf(3), bookingSummaryResponse.getConfirmedStatusCount());
 	}
 
 }

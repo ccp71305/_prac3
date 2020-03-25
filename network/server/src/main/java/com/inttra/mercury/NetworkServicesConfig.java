@@ -9,6 +9,8 @@ import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
+import lombok.Getter;
+import lombok.Setter;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -19,6 +21,14 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Valid
     @NotNull
     private DataSourceFactory database;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory xlogDatabase;
+
+
     @Valid
     //@NotNull <-- Commented until all environments are setup.
     @JsonProperty("txTrackingElasticSearch")

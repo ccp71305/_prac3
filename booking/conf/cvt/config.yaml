@@ -488,6 +488,7 @@ spotRatesConfig:
     SEJJ: MAERSK
     MAEU: MAERSK
     SEAU: MAERSK
+    MCCQ: MAERSK
   connectTimeout: 2000 #in milli seconds
   readTimeout: 2000 #in milli seconds
   integrationConfig:

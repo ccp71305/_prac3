@@ -10,9 +10,10 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.HumidityPercentage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -22,6 +23,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -29,6 +31,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HumidityPercentageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -41,7 +44,10 @@ import com.inttra.mercury.structuralvalidator.common.structuralvalidation.Struct
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.core.SearchResult;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -62,16 +68,16 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Scanner;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
-
 public final class TestSupport {
+
+    private static final String CURRENT_DATE_TEMPLATE = "${currentdate}";
+    private static final String FUTURE_DATE_TEMPLATE = "${futuredate}";
 
 	public static final Map<String, String> LATIN_1_ACCENTED = CollectionSupport.map(
 			"\u00C0","A",
@@ -555,5 +561,79 @@ public final class TestSupport {
 
     public static  Long genRandomLong(long seed) {
         return seed + (long) (Math.random() * (Long.MAX_VALUE - seed));
+    }
+
+    public static final SearchResult getBookingSummarySearchResult() {
+        return getJsonResource("elasticsearch/bookingsummaryresponse.json", SearchResult.class);
+    }
+
+    public static <E extends Contract> E getBookingContractFromResource(String resource, Class<E> clazz) {
+        Contract contract = getJsonResource(resource, clazz);
+        setDates(contract);
+        return (E) contract;
+    }
+
+    public static void setDates(Contract inputContract) {
+        String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMddHHMM"));
+        String futureTime = LocalDateTime.now().plusDays(50).format(DateTimeFormatter.ofPattern("YYYYMMddHHMM"));
+
+        if (inputContract.getCreationDate() != null) {
+            inputContract.getCreationDate().setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+            inputContract.getCreationDate().setDateValue(currentTime);
+        }
+
+        if (inputContract.getMessageDate() != null) {
+            inputContract.getMessageDate().setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+            inputContract.getMessageDate().setDateValue(currentTime);
+        }
+
+        if (inputContract.calcSiDueDate()!= null) {
+            inputContract.calcSiDueDate().setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+            inputContract.calcSiDueDate().setDateValue(currentTime);
+        }
+
+        if (inputContract.getTransactionLocations() != null) {
+            inputContract.getTransactionLocations().stream().map(Location::getLocationDates).filter(Objects::nonNull)
+                    .flatMap(List::stream).filter(Objects::nonNull).forEach(locationDate -> {
+                locationDate.setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+                if (LocationDateType.LatestDeliveryDate.equals(locationDate.getType())) {
+                    locationDate.setDateValue(futureTime);
+                } else {
+                    locationDate.setDateValue(currentTime);
+                }
+            });
+        }
+
+        if (inputContract.calcEquipment() != null) {
+            inputContract.calcEquipment().stream().map(Equipment::getHaulage).filter(Objects::nonNull)
+                    .map(EquipmentHaulage::getPoints).filter(Objects::nonNull).flatMap(List::stream)
+                    .filter(Objects::nonNull)
+                    .map(HaulagePoint::getDates).filter(Objects::nonNull).flatMap(List::stream)
+                    .filter(Objects::nonNull)
+                    .forEach(haulageDate -> {
+                        haulageDate.setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+                        haulageDate.setDateValue(currentTime);
+                    });
+        }
+
+        if (inputContract.calcTrasnportLegs() != null) {
+            inputContract.calcTrasnportLegs().stream().filter(Objects::nonNull).forEach(transportLeg -> {
+                if (transportLeg.getStartLocation() != null && transportLeg.getStartLocation().getLocationDates() != null) {
+                    transportLeg.getStartLocation().getLocationDates().stream().filter(Objects::nonNull)
+                            .forEach(locationDate -> {
+                                locationDate.setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+                                locationDate.setDateValue(currentTime);
+                            });
+                }
+
+                if (transportLeg.getEndLocation() != null && transportLeg.getEndLocation().getLocationDates() != null) {
+                    transportLeg.getEndLocation().getLocationDates().stream().filter(Objects::nonNull)
+                            .forEach(locationDate -> {
+                                locationDate.setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
+                                locationDate.setDateValue(futureTime);
+                            });
+                }
+            });
+        }
     }
 }

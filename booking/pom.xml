@@ -442,6 +442,11 @@
         <artifactId>javers-core</artifactId>
         <version>5.1.3</version>
     </dependency>
+        <dependency>
+            <groupId>org.elasticsearch</groupId>
+            <artifactId>elasticsearch</artifactId>
+            <version>6.6.2</version>
+        </dependency>
     </dependencies>
     <profiles>
         <profile>
@@ -777,7 +782,7 @@
             <extension>
                 <groupId>com.github.seahen</groupId>
                 <artifactId>maven-s3-wagon</artifactId>
-                <version>1.3.0</version>
+                <version>1.3.1</version>
             </extension>
         </extensions>
     </build>

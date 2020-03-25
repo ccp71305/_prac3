@@ -1,0 +1,64 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /vas
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+      level: ERROR
+    "com.inttra.mercury":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    clientId: ${awsps:/inttra/int/vas/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/vas/mercuryservices/authclientsecret}
+  - name: participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription/Rates
+  - name: packagetype
+    uri: https://api-alpha.inttra.com/network/packagetype
+  - name: containertype
+    uri: https://api-alpha.inttra.com/network/containertype

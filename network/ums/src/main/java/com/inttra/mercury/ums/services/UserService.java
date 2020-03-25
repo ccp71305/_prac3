@@ -133,7 +133,7 @@ public class UserService {
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         try {
-            User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest));
+            User newUser = userClient.createUser(token, getInttraUser(token, userProvisioningRequest, userId));
             userClient.unlockUser(token, newUser);
         } catch (WebApplicationException ex) {
             if(ex.getResponse() != null && Response.Status.PRECONDITION_FAILED.getStatusCode() == ex.getResponse().getStatus()) {
@@ -163,7 +163,7 @@ public class UserService {
                         "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         validateAndGetUser(token, userId);
-        userClient.updateUser(token, getInttraUser(token, userProvisioningRequest));
+        userClient.updateUser(token, getInttraUser(token, userProvisioningRequest, userId));
     }
 
     /**
@@ -353,7 +353,7 @@ public class UserService {
      * @param userProvisioningRequest
      * @return
      */
-    private User getInttraUser(String token, UserProvisioningRequest userProvisioningRequest) {
+    private User getInttraUser(String token, UserProvisioningRequest userProvisioningRequest, String userId) {
         UmsUser umsUser = userProvisioningRequest.getUser();
         // Get primary Company
         Integer primaryCompanyId = getPrimaryCompanyIdFromUserProvisioningRequest(userProvisioningRequest);
@@ -383,7 +383,7 @@ public class UserService {
                 .firstName(umsUser.getFirstName())
                 .surName(umsUser.getLastName())
                 .emailAddress(umsUser.getEmail())
-                .loginName(umsUser.getEmail())
+                .loginName(userId)
                 .companyId(primaryCompanyId)
                 .linkedCompanies(linkedCompanies)
                 .roles(networkRoles)

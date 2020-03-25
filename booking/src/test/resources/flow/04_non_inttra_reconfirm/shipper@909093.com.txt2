@@ -47,8 +47,8 @@ MESSAGE CONTACT(S)
 2. GENERAL INFORMATION:
 --------------------------------------------------
 Move Type:  Door To Port
-Carrier Response Date:  2019-12-11 16:10
-SI Document Due Date:  2019-12-10
+Carrier Response Date:  {{ carrierResponseDate }}
+SI Document Due Date:  {{ siDueDate }}
 
 NATURE OF CARGO
    Booking Contains Hazardous Cargo
@@ -93,17 +93,17 @@ PRE CARRIAGE:
       Name:  RAINHAM
 
       ESTIMATED DEPARTURE DATE
-         2019-12-12
+         {{ estimatedDepartureDate }}
 
       CLOSING DATE
-         2019-12-12
+         {{ closingDate }}
 
    END LOCATION
       UNLOC:  GBLGP
       Name:  LONDON GATEWAY PORT
 
       ESTIMATED ARRIVAL DATE
-         2019-12-12
+         {{ estimatedArrivalDate }}
 
 --------------------------------------------------
 MAIN CARRIAGE:
@@ -122,17 +122,17 @@ MAIN CARRIAGE:
       Name:  LONDON GATEWAY PORT
 
       ESTIMATED DEPARTURE DATE
-         2019-12-14
+         {{ estimatedDepartureDate }}
 
       CLOSING DATE
-         2019-12-13
+         {{ closingDate }}
 
    END LOCATION
       UNLOC:  PAMIT
       Name:  MANZANILLO
 
       ESTIMATED ARRIVAL DATE
-         2019-01-03
+         {{ estimatedArrivalDate }}
 
 --------------------------------------------------
 5. CARGO DETAILS:
@@ -202,7 +202,7 @@ Container Number:  MRKU3975101 (Actual)
        Not Provided
 
       REQUESTED EMPTY POSITIONING DATE
-         2019-12-11 12:00
+         {{ requestedEmptyPositionDate }}
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -215,7 +215,7 @@ Container Number:  MRKU3975101 (Actual)
        Not Provided
 
       EMPTY PICK-UP DATE
-         2019-12-08 12:00
+         {{ emptyPickupDate }}
 
    --------------------------------------------------
       Company Name:  LONDON GATEWAY

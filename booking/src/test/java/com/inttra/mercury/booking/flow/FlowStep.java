@@ -27,7 +27,12 @@ import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
@@ -68,6 +73,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -90,6 +96,9 @@ public abstract class FlowStep<E extends Contract> {
 	private static final DateTimeFormatter ediDate2 = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.systemDefault());
 
 	private static final DateTimeFormatter ediTime1 = DateTimeFormatter.ofPattern("kkmm").withZone(ZoneOffset.systemDefault());
+
+	private static final DateTimeFormatter emailDateTimeFormatter = DateTimeFormatter.ofPattern("YYYY-MM-dd HH:mm");
+	private static final DateTimeFormatter emailDateFormatter = DateTimeFormatter.ofPattern("YYYY-MM-dd");
 
 	private static final Handlebars handlebars = new Handlebars()
 			.with(new ConcurrentMapTemplateCache())
@@ -222,6 +231,7 @@ public abstract class FlowStep<E extends Contract> {
 		String processedText = template.apply(vars).trim();
 
 		E message = BookingProcessorTask.customDeserialize(clazz, processedText, parseErrors);
+		TestSupport.setDates(message); // apply default dates.
 		applyDefaults(message);
 		loadMessageResult = new LoadMessageResult<E>(message, parseErrors, structuralErrors);
 	}
@@ -463,6 +473,8 @@ public abstract class FlowStep<E extends Contract> {
 				Assert.assertNotNull(actualEmailContent);
 
 				Map<String, Object> vars = getTemplateContext();
+				vars.putAll(getMessageDates(message));
+
 
 				if (expectedOutput.getSubject() != null) {
 					Template subjectTemplate = handlebars.compileInline(expectedOutput.getSubject());
@@ -498,6 +510,46 @@ public abstract class FlowStep<E extends Contract> {
 				}
 			}
 		}
+	}
+
+
+	private Map<String, Object> getMessageDates(E message) {
+		Map<String, Object> messageDates = new HashMap<>();
+		messageDates.put("ediMessageCreationDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
+		messageDates.put("customerTransactionDate", message.getMessageDate().getLocalDateTime().format(emailDateFormatter));
+		messageDates.put("carrierResponseDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
+
+		if(message.calcSiDueDate() != null) {
+			messageDates.put("siDueDate", message.getMessageDate().getLocalDateTime().format(emailDateFormatter));
+		}
+
+		message.calcTrasnportLegs().stream().filter(Objects::nonNull)
+				.forEach(transportLeg -> {
+					Optional.ofNullable(transportLeg).map(TransportLeg::getStartLocation)
+							.map(Location::getLocationDate).ifPresent(locationDate -> {
+								messageDates.put("estimatedDepartureDate", locationDate.getLocalDateTime().format(emailDateFormatter));
+								messageDates.put("closingDate", locationDate.getLocalDateTime().format(emailDateFormatter));
+								messageDates.put("currentDateShort", locationDate.getLocalDateTime().format(shortFormat));
+					});
+
+					Optional.ofNullable(transportLeg).map(TransportLeg::getEndLocation)
+							.map(Location::getLocationDate).ifPresent(locationDate -> {
+						messageDates.put("estimatedArrivalDate", locationDate.getLocalDateTime().format(emailDateFormatter));
+						messageDates.put("futureDateShort", locationDate.getLocalDateTime().format(shortFormat));
+					});
+
+				});
+
+		message.calcEquipment().stream().filter(Objects::nonNull).map(Equipment::getHaulage).filter(Objects::nonNull)
+				.map(EquipmentHaulage::getPoints).filter(Objects::nonNull).flatMap(List::stream)
+				.filter(Objects::nonNull)
+				.map(HaulagePoint::getDates).filter(Objects::nonNull).flatMap(List::stream)
+				.filter(Objects::nonNull)
+				.forEach(haulageDate -> {
+					messageDates.put("requestedEmptyPositionDate", haulageDate.getLocalDateTime().format(emailDateTimeFormatter));
+					messageDates.put("emptyPickupDate", haulageDate.getLocalDateTime().format(emailDateTimeFormatter));
+				});
+		return messageDates;
 	}
 
 	String getCarrierReferenceNumber() {

@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
+import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.util.List;
@@ -16,6 +17,9 @@ public class ClientDao {
 
     @Inject
     private ClientMapper mapper;
+
+    @Inject
+    private ClientMapperReadOnly mapperReadOnly;
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);
@@ -46,15 +50,15 @@ public class ClientDao {
     }
 
     public Client getClient(String id) {
-        return mapper.selectById(id, Status.ACTIVE);
+        return mapperReadOnly.selectById(id, Status.ACTIVE);
     }
 
     public Client getClient(String id, String status) {
-        return mapper.selectById(id, status);
+        return mapperReadOnly.selectById(id, status);
     }
 
     public List<Client> getClientbyCompanyId(int companyId, String status) {
-        return mapper.selectByCompanyId(companyId, status);
+        return mapperReadOnly.selectByCompanyId(companyId, status);
     }
 
     public int delete(String id) {
@@ -63,7 +67,7 @@ public class ClientDao {
     }
 
     public List<ClientRole> getClientRoles(String clientId) {
-        return mapper.getClientRoles(clientId);
+        return mapperReadOnly.getClientRoles(clientId);
     }
 
     public void addClientRole(ClientRole clientRole) {
