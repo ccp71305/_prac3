@@ -4,13 +4,14 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 
 import javax.inject.Inject;
 import java.util.List;
+import java.util.stream.Collectors;
 
-public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerTrackingEvent, DynamoHashAndSortKey<String, String>> {
+public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerTrackingEvent, DynamoHashKey<String>> {
 
 	@Inject
 	public ContainerTrackingEventDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -24,7 +25,8 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
 	}
 
 	public List<ContainerTrackingEvent> findByInttraReference(String inttraReference) {
-		return query(ContainerTrackingEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, inttraReference, null, "bkInttraReferenceNumber = :hashKeyValue");
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, inttraReference, null,"bkInttraReferenceNumber = :hashKeyValue");
+		return findAll(containerTrackingEvents.stream().collect(Collectors.toList()));
 	}
 
 }
