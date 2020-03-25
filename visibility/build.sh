@@ -4,6 +4,7 @@ set -e
 set -o pipefail
 
 echo RELEASE_NAME=${RELEASE_NAME}
+echo ${ECR_REPO}
 
 app_dir=visibility
 
@@ -33,4 +34,4 @@ mkdir $docker_build
 tar --owner=root --group=root -czf $docker_build/${RELEASE_NAME}.tar.gz *
 
 echo -e "FROM ${ECR_REPO}:openjre11\n\
-ADD \${RELEASE_NAME}.tar.gz /app/\n" > $docker_build/Dockerfile
+ADD ${RELEASE_NAME}.tar.gz /app/\n" > $docker_build/Dockerfile
