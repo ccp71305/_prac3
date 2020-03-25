@@ -73,7 +73,7 @@ public class PTUIUserService {
         return ptuiUserDao.getLegacyUser(userId, inttraCompanyId);
     }
 
-    public PTUIUserDetails validateLogin(String loginName, String password) {
+    public User validateLogin(String loginName, String password) {
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getUserForLogin(loginName);
 
         if (null == ptuiUserDetailsList || ptuiUserDetailsList.size() == 0) {
@@ -99,7 +99,7 @@ public class PTUIUserService {
                 log.error("MD5 Parse Exception", e);
                 throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
             }
-            return loginAudit(ptuiUserDetails, passwordMatch);
+            return getUserFromLegacyUser(loginAudit(ptuiUserDetails, passwordMatch));
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
@@ -153,7 +153,7 @@ public class PTUIUserService {
         return prepareUser(inttraUser);
     }
 
-    public User getUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
+    private User getUserFromLegacyUser(PTUIUserDetails ptuiUserDetails) {
         User inttraUser = User.builder().loginName(ptuiUserDetails.getLoginName())
                 .userId(ptuiUserDetails.getUserId()).loginName(ptuiUserDetails.getLoginName())
                 .firstName(ptuiUserDetails.getFirstName()).surName(ptuiUserDetails.getSurname())
@@ -166,7 +166,7 @@ public class PTUIUserService {
                 .build();
         return prepareUser(inttraUser);
     }
-
+    
     private User prepareUser(User inttraUser) {
         //Todo: This is temporary, should me removed in future. Entitlements are built in Userservice
         Set<String> entitlementSet = new HashSet<>();
