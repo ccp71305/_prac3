@@ -16,8 +16,6 @@ mv ${app_dir}/target/pi-bl-in-processor-1.0.jar ${bld_dir}/${RELEASE_NAME}.jar
 
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
-mv run.sh ${bld_dir}/
-
 for i in int qa cvt stress prod
 do
   if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
