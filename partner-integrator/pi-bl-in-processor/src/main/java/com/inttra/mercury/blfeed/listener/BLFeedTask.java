@@ -20,13 +20,13 @@ import java.util.List;
 import java.util.UUID;
 
 @Slf4j
-public class SIFeedTask {
+public class BLFeedTask {
 
     private BLFeedService blFeedService;
     private BLDynamoDao blDynamoDao;
 
     @Inject
-    public SIFeedTask(BLFeedService blFeedService, BLDynamoDao blDynamoDao) {
+    public BLFeedTask(BLFeedService blFeedService, BLDynamoDao blDynamoDao) {
         this.blFeedService = blFeedService;
         this.blDynamoDao = blDynamoDao;
     }
