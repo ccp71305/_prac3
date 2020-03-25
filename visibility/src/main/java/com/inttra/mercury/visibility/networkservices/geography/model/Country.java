@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.model;
+package com.inttra.mercury.visibility.networkservices.geography.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -7,26 +7,18 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
-@Builder
+@AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
+@Builder
 @DynamoDBDocument
-public class Geography {
-
-    private Integer locationId;
-
-    private String locationName;
-
-    private String subdivisionName;
-
-    private Integer countryId;
-
-    private String countryName;
-
-    private String unLocode;
-
-    private String countryCode;
-
+public class Country {
+	private Integer id;
+	private String standardName;
+	private List<CountryIdentifier> identifiers = new ArrayList<CountryIdentifier>();
+	private String status;
 }

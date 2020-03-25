@@ -1,0 +1,46 @@
+package com.inttra.mercury.visibility.networkservices.referencedata;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.visibility.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Singleton
+public class ReferenceDataServiceImpl implements ReferenceDataService {
+
+	private static final String CONTAINERTYPE_SERVICE_KEY = "reference-data-containertype";
+	private final NetworkServiceClient client;
+	private final ServiceDefinition containerTypeDefinition;
+
+	@Inject
+	public ReferenceDataServiceImpl(
+			@Named(CONTAINERTYPE_SERVICE_KEY) final ServiceDefinition containerTypeDefinition,
+			final NetworkServiceClient client) {
+		this.client = client;
+		this.containerTypeDefinition = containerTypeDefinition;
+	}
+
+	@Override
+	@ExternalCall
+	public Optional<ContainerType> getContainerGroupType(String typeCode){
+		if(Strings.isNullOrEmpty(typeCode)) {
+			return Optional.empty();
+		}
+		final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+		params.add("typeCode",typeCode);
+		Optional<List<ContainerType>> containerTypeList = client.get(containerTypeDefinition.getUri(),params,new GenericType<List<ContainerType>>(){});
+		return containerTypeList.flatMap(ctl -> (ctl.isEmpty() || ctl.get(0) == null) ? Optional.empty() : Optional.of(ctl.get(0)));
+	}
+
+}

@@ -1,0 +1,40 @@
+package com.inttra.mercury.visibility.networkservices.geography;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.visibility.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.core.GenericType;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Singleton
+public class GeographyServiceImpl implements GeographyService {
+    private static final String GEO_SERVICE_KEY = "geography";
+
+    private final NetworkServiceClient client;
+    private final ServiceDefinition geoDefinition;
+
+    @Inject
+    public GeographyServiceImpl(
+        @Named(GEO_SERVICE_KEY) ServiceDefinition geoDefinition,
+        NetworkServiceClient client) {
+        this.client = client;
+        this.geoDefinition = geoDefinition;
+    }
+
+    @Override
+    @ExternalCall
+    public Optional<Geography> getByLocationCode(String code) {
+        final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+
+        return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
+    }
+
+}
