@@ -1,0 +1,51 @@
+ {
+    "family": "Visibility-latest-dev-Task",
+    "taskRoleArn": "arn:aws:iam::081020446316:role/INTTRA-ECS-INT-Visibility-API-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "Visibility-dev-Container",
+            "environment": [
+                            {
+                              "name": "ENV",
+                              "value": "int"
+                            },
+                            {
+                              "name": "JVM_Xmx",
+                              "value": "256m"
+                            }
+                        ],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:Visibility-dev",
+            "command": [
+                          "/app/run.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 256,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+            "logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra-ecs-logs",
+				 "awslogs-region": "us-east-1",
+                                 "awslogs-multiline-pattern": "^(INFO|ERROR|WARN|DEBUG|(?:\\d{1,3}\\.){3}\\d{1,3})",
+				 "awslogs-stream-prefix": "Visibility-latest-dev"
+			   }
+	    }
+        }
+    ]
+ }
+
