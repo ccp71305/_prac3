@@ -95,6 +95,8 @@ public class CSEFeedHelper {
                 final PIPartyIdentifierType party = new PIPartyIdentifierType();
                 party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                 final String companyId = partyVO.getPartyIdentifierValue();
+                party.setTransactionType(partyVO.getTransactionType());
+                party.setRole(partyVO.getRole());
 
                 // PartyIdentifierValue Maximum Occur=1 check
                 if (null != companyId && !companyId.isEmpty()) {
@@ -207,11 +209,11 @@ public class CSEFeedHelper {
                 // CarrierSCAC Maximum length check
                 /*
                  * if (carrierId.length() == 4) {
-				 * carriage.setCarrierSCAC(carrierId); } else { throw new
-				 * EDataSupplementationException
-				 * (CVisibilityExceptionConstants.SCAC_ERROR +
-				 * CVisibilityExceptionConstants.CARRIER_SCAC_LENGTH_CHK); }
-				 */
+                 * carriage.setCarrierSCAC(carrierId); } else { throw new
+                 * EDataSupplementationException
+                 * (CVisibilityExceptionConstants.SCAC_ERROR +
+                 * CVisibilityExceptionConstants.CARRIER_SCAC_LENGTH_CHK); }
+                 */
             }
 
             TransLocVesselType vesselType = new TransLocVesselType();

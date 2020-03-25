@@ -325,7 +325,15 @@ public class SEFeedService {
             partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId)));
         }
 
-        partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId)));
+        Set<CPartiesWithAccessVO> carrier = buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId))
+                .stream().map(party -> {
+                    if (booking != null) {
+                        party.setRole(PIPartyIdentifierRoleValues.Carrier);
+                        party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                    }
+                    return party;
+                }).collect(Collectors.toSet());
+        partiesWithAccess.addAll(carrier);
         return partiesWithAccess.stream().collect(Collectors.toList());
     }
 
