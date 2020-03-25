@@ -223,7 +223,7 @@ public class UserResourceTest {
             assertTrue(false);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
-            assertTrue(wae.getMessage().equals("New login name you are trying to update already exists."));
+            assertTrue(wae.getMessage().equals("Update failed login already exists."));
         }
 
         user.setLoginName("joecoder2");
