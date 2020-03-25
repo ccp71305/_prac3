@@ -28,6 +28,26 @@ logging:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
   
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
