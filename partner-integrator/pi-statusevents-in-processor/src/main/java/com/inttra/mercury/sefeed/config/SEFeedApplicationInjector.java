@@ -6,6 +6,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.google.inject.Provides;
@@ -17,17 +19,27 @@ import com.inttra.mercury.common.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
 import com.inttra.mercury.common.listener.sqs.SQSListener;
 import com.inttra.mercury.common.messaging.SQSListenerClient;
+import com.inttra.mercury.common.networkservices.GuavaCacheMetrics;
+import com.inttra.mercury.common.networkservices.ServiceCache;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantServiceCacheImpl;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.common.task.TaskFactory;
 import com.inttra.mercury.common.threaddispatcher.AsyncDispatcher;
 import com.inttra.mercury.common.threaddispatcher.Dispatcher;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sefeed.listener.StatusEventFeedTask;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.inject.Named;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
+import static com.inttra.mercury.common.networkservices.LocalCacheModule.PARTICIPANT_CACHE;
 
 @Slf4j
 public class SEFeedApplicationInjector extends AbstractModule {
@@ -35,6 +47,8 @@ public class SEFeedApplicationInjector extends AbstractModule {
     private SEFeedApplicationConfig sePIApplicationConfig;
 
     private Environment environment;
+
+    private final int EXPIRE_DURATION = 5;
 
     SEFeedApplicationInjector(SEFeedApplicationConfig sePIApplicationConfig, Environment environment) {
         this.sePIApplicationConfig = sePIApplicationConfig;
@@ -86,6 +100,14 @@ public class SEFeedApplicationInjector extends AbstractModule {
 
         DynamoDBMapper mapper = newMapper(client, sePIApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
+
+        if (sePIApplicationConfig.getServiceDefinitions() != null) {
+            sePIApplicationConfig.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
     }
 
     public DynamoDBMapperConfig newDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
@@ -104,4 +126,29 @@ public class SEFeedApplicationInjector extends AbstractModule {
                 })
                 .build();
     }
+
+    @Provides
+    @Named(PARTICIPANT_CACHE)
+    @Singleton
+    public ServiceCache<String, NetworkParticipant> provideCompanyIdToParticipantCache(NetworkParticipantServiceImpl networkParticipantService) {
+        CacheLoader<String, Optional<NetworkParticipant>> cacheLoader = new CacheLoader<String, Optional<NetworkParticipant>>() {
+            @Override
+            public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
+                log.debug("Loading {} with key {}", PARTICIPANT_CACHE, inttraCompanyId);
+                return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            }
+        };
+
+        ServiceCache<String, NetworkParticipant> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                PARTICIPANT_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
 }

@@ -78,6 +78,9 @@ public class CEventDetailsVO implements Serializable {
      */
     private String reportingEntity;
 
+
+    private String reportingEntityIdentifier;
+
     /**
      * Gets the event category.
      *
@@ -275,6 +278,21 @@ public class CEventDetailsVO implements Serializable {
     public void setReportingEntity(String reportingEntity) {
         this.reportingEntity = reportingEntity;
     }
+
+
+    public String getReportingEntityIdentifier() {
+        return reportingEntityIdentifier;
+    }
+
+    /**
+     * Sets the reporting entity.
+     *
+     * @param reportingEntityIdentifier the new reporting entity
+     */
+    public void setReportingEntityIdentifier(String reportingEntityIdentifier) {
+        this.reportingEntityIdentifier = reportingEntityIdentifier;
+    }
+
 
     /**
      * Gets the event references.

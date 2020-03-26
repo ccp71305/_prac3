@@ -35,6 +35,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactio
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIReportingEntityIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
@@ -638,6 +639,11 @@ public class CSEFeedHelper {
             throw new EDataSupplementationException(CVisibilityExceptionConstants.ALIAS_RESOLUTION_ERROR
                     + CVisibilityExceptionConstants.INVALID_REPORTING_ENTITY);
         }
+
+        PIReportingEntityIdentifierType reportingEntityIdentifierType = new PIReportingEntityIdentifierType();
+        reportingEntityIdentifierType.setType("SCAC");
+        reportingEntityIdentifierType.setValue(eventDetailVO.getReportingEntityIdentifier());
+        eventDetails.setReportingEntityIdentifier(reportingEntityIdentifierType);
 
         eventDetails.getEventDate().addAll(getEventDates(eventDetailVO));
 
