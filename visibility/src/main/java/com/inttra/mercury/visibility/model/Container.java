@@ -22,11 +22,11 @@ public class Container {
     private Geography latestStatusLocation;
     private Date latestStatusDate;
 
-    public Container(String carrierId, String carrierReferenceNumber, String inttraReferenceNumber, List<ContainerTrackingEventMessage> events) {
+    public Container(String carrierId, String inttraReferenceNumber, List<ContainerTrackingEventMessage> events) {
         this.events = events;
         this.carrierId = carrierId;
-        this.carrierReferenceNumber = carrierReferenceNumber;
         this.inttraReferenceNumber = inttraReferenceNumber;
+        this.carrierReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierReferenceNumber);
         this.equipmentId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
         this.equipmentTypeId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);
         this.equipmentType = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
