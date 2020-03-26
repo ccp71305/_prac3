@@ -63,6 +63,8 @@ public class EventGenerator {
     public static final String TOKEN_IGNORED = "ignored";
     
     public static final String TOKEN_NON_INTTRA_BOOKING = "nonInttraBooking";
+    public static final String TOKEN_PARTNER_INTEGRATOR = "partnerIntegrator";
+
 
 
     private final Clock clock;
