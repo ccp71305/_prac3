@@ -57,6 +57,7 @@ import java.util.List;
         "eventCategory",
         "eventSource",
         "reportingEntity",
+        "reportingEntityIdentifier",
         "eventType",
         "eventLocation",
         "eventDate",
@@ -70,6 +71,8 @@ public class PIEventDetailsType {
     protected EventSourceValues eventSource;
     @XmlElement(name = "ReportingEntity", required = true)
     protected String reportingEntity;
+    @XmlElement(name = "ReportingEntityIdentifier", required = true)
+    protected PIReportingEntityIdentifierType reportingEntityIdentifier;
     @XmlElement(name = "EventType", required = true)
     protected PIEventType eventType;
     @XmlElement(name = "EventLocation")
@@ -138,6 +141,15 @@ public class PIEventDetailsType {
     public void setReportingEntity(String value) {
         this.reportingEntity = value;
     }
+
+    public PIReportingEntityIdentifierType getReportingEntityIdentifier() {
+        return reportingEntityIdentifier;
+    }
+
+    public void setReportingEntityIdentifier(PIReportingEntityIdentifierType value) {
+        this.reportingEntityIdentifier = value;
+    }
+
 
     /**
      * Gets the value of the eventType property.

@@ -35,6 +35,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactio
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIReportingEntityIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
@@ -95,6 +96,8 @@ public class CSEFeedHelper {
                 final PIPartyIdentifierType party = new PIPartyIdentifierType();
                 party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                 final String companyId = partyVO.getPartyIdentifierValue();
+                party.setTransactionType(partyVO.getTransactionType());
+                party.setRole(partyVO.getRole());
 
                 // PartyIdentifierValue Maximum Occur=1 check
                 if (null != companyId && !companyId.isEmpty()) {
@@ -207,11 +210,11 @@ public class CSEFeedHelper {
                 // CarrierSCAC Maximum length check
                 /*
                  * if (carrierId.length() == 4) {
-				 * carriage.setCarrierSCAC(carrierId); } else { throw new
-				 * EDataSupplementationException
-				 * (CVisibilityExceptionConstants.SCAC_ERROR +
-				 * CVisibilityExceptionConstants.CARRIER_SCAC_LENGTH_CHK); }
-				 */
+                 * carriage.setCarrierSCAC(carrierId); } else { throw new
+                 * EDataSupplementationException
+                 * (CVisibilityExceptionConstants.SCAC_ERROR +
+                 * CVisibilityExceptionConstants.CARRIER_SCAC_LENGTH_CHK); }
+                 */
             }
 
             TransLocVesselType vesselType = new TransLocVesselType();
@@ -636,6 +639,11 @@ public class CSEFeedHelper {
             throw new EDataSupplementationException(CVisibilityExceptionConstants.ALIAS_RESOLUTION_ERROR
                     + CVisibilityExceptionConstants.INVALID_REPORTING_ENTITY);
         }
+
+        PIReportingEntityIdentifierType reportingEntityIdentifierType = new PIReportingEntityIdentifierType();
+        reportingEntityIdentifierType.setType("SCAC");
+        reportingEntityIdentifierType.setValue(eventDetailVO.getReportingEntityIdentifier());
+        eventDetails.setReportingEntityIdentifier(reportingEntityIdentifierType);
 
         eventDetails.getEventDate().addAll(getEventDates(eventDetailVO));
 
