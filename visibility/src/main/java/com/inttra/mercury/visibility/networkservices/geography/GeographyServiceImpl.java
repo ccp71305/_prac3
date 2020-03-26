@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.visibility.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +29,6 @@ public class GeographyServiceImpl implements GeographyService {
     }
 
     @Override
-    @ExternalCall
     public Optional<Geography> getByLocationCode(String code) {
         final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
 
