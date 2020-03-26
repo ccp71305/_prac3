@@ -83,7 +83,12 @@ public class MenuResourceTest {
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService, new I18nService());
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000).companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC"))).build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(1000).companyName("Inttra").firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
     }
 
     @Test

@@ -113,7 +113,6 @@ public class UserResource {
         verifyUserCompany(loggedInUser, user);
 
         userService.validateUserBeforeAdd(user);
-        userService.validateLoginNotInPTUI(user.getLoginName());
         user.setUserType(NEW_USER);
         user.setCreatedBy(loggedInUser.getId());
         if (Strings.isNullOrEmpty(user.getIdpProvider())) {
@@ -262,8 +261,8 @@ public class UserResource {
 
         User legacyUserIdToMerge;
         try {
-            legacyUserIdToMerge = ptuiUserService.buildUserFromLegacyUser(ptuiUserService.validateLogin(
-                    mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword()));
+            legacyUserIdToMerge = ptuiUserService.validateLogin(
+                    mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword());
         } catch (WebApplicationException wae) {
             if (wae.getResponse().getStatus() == Response.Status.UNAUTHORIZED.getStatusCode()) {
                 throw new WebApplicationException("Invalid Login Credentials", Response.Status.BAD_REQUEST);

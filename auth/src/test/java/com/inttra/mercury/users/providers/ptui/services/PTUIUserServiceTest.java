@@ -48,7 +48,7 @@ public class PTUIUserServiceTest {
 
     @Test
     public void validateUserLogin() {
-        PTUIUserDetails ptuiUserDetails = instance.validateLogin("CU200000", "password");
+        User ptuiUserDetails = instance.validateLogin("CU200000", "password");
         Assert.assertTrue(ptuiUserDetails != null);
         Assert.assertTrue(ptuiUserDetails.getLoginName().equals("CU200000"));
 
