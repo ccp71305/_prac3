@@ -200,8 +200,7 @@ public class EdifactMapper extends InboundToCanonicalMapper {
                 (!EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier()))) {
             canonicalSchedule.addError(INVALID_NAD_CODE_QUALIFIER);
         }
-        if (!Strings.isNullOrEmpty(edifactSchedule.getLloydsNumber()) &&
-                (Strings.isNullOrEmpty(edifactSchedule.getLloydsResponsibleAgencyCode()) ||
+        if ((Strings.isNullOrEmpty(edifactSchedule.getLloydsResponsibleAgencyCode()) ||
                 !EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode()))) {
             canonicalSchedule.addError(INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE);
         }
