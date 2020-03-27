@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.dao;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -20,7 +21,6 @@ import java.util.stream.IntStream;
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
 
     public final static int NO_OF_CONFIRMATIONS_TO_RETAIN = 10;
-    public final static String SEQUENCE_CONFIRM_STATE_IDENTIFIER = "_CONFIRM";
 
     @Inject
     public BookingDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -77,7 +77,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     private int getLastNonConfirmIndex(List<BookingDetail> bookingDetails) {
         ListIterator listIterator = bookingDetails.listIterator(bookingDetails.size());
         while (listIterator.hasPrevious()) {
-            if (!((BookingDetail) listIterator.previous()).getSequenceNumber().endsWith(SEQUENCE_CONFIRM_STATE_IDENTIFIER)) {
+            if (!((BookingDetail) listIterator.previous()).getSequenceNumber().contains(BookingState.CONFIRM.toString())) {
                 return listIterator.nextIndex();
             }
         }
