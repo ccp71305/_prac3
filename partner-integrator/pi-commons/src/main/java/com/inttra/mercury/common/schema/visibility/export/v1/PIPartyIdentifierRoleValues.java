@@ -30,7 +30,9 @@ public enum PIPartyIdentifierRoleValues {
     @XmlEnumValue("FirstAdditionalNotifyParty")
     FirstAdditionalNotifyParty("FirstAdditionalNotifyParty"),
     @XmlEnumValue("SecondAdditionalNotifyParty")
-    SecondAdditionalNotifyParty("SecondAdditionalNotifyParty");
+    SecondAdditionalNotifyParty("SecondAdditionalNotifyParty"),
+    @XmlEnumValue("BookingOffice")
+    BookingOffice("BookingOffice");
 
     private final String value;
 

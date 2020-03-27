@@ -311,11 +311,21 @@ public class SEFeedService {
             BookingDetail latestCarrierBookingDetail = booking.getLatestCarrierBookingDetail();
             BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
             List<TransactionParty> parties = new ArrayList<>();
-            if (latestCarrierBookingDetail != null) {
-                parties.addAll(latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList());
-            }
+            //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
-                parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList());
+                parties.addAll(latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()
+                        .stream()
+                        .filter(party -> !party.getPartyRole().equals("Carrier"))
+                        .collect(Collectors.toList()));
+            }
+
+            //Get Carrier from Latest Carrier Version, Also party types that are not present in Latest Customer Version
+            if (latestCarrierBookingDetail != null) {
+                for (TransactionParty transactionParty : latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
+                    if (!parties.stream().filter(x -> x.getPartyRole().equals(transactionParty.getPartyRole())).findFirst().isPresent()) {
+                        parties.add(transactionParty);
+                    }
+                }
             }
 
             for (TransactionParty party : parties) {
