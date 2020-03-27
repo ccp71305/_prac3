@@ -5,8 +5,6 @@ import com.inttra.mercury.auth.model.User;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.jdbc.SQL;
 
-import static com.inttra.mercury.users.providers.inttra.UserService.IDP_PROVIDER_INTTRA;
-
 @Slf4j
 public class UserSqlBuilder {
 
@@ -22,7 +20,7 @@ public class UserSqlBuilder {
                     SET("login=#{loginName}");
                 }
 
-                if (!Strings.isNullOrEmpty(user.getEmailAddress()) && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
+                if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
                     SET("emailAddress=#{emailAddress}");
                 }
 
