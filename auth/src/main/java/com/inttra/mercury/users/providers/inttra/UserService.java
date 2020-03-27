@@ -46,7 +46,6 @@ public class UserService {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
-    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
@@ -128,7 +127,7 @@ public class UserService {
         User newUser = null;
         try {
             newUser = createInttraUser(user);
-            createPTUIUserForCompany(user);
+            ptuiUserMgmtService.createUser(user);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
                 userDao.deleteUser(newUser.getUserId());
@@ -142,13 +141,7 @@ public class UserService {
         log.debug("User Created in Network -> " + newUser);
         return getUserById(newUser.getUserId());
     }
-
-    private User createPTUIUserForCompany(User user) {
-        User ptuiLegacyUser = ptuiUserMgmtService.createUser(user);
-        user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
-        return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
-    }
-
+    
     public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
         List<UserCompany> userCompanies = new ArrayList<>();
         newUser.getLinkedCompanies().forEach(linkedCompany -> userCompanies.add(UserCompany.builder().inttraCompanyId(linkedCompany).preferred(false).lastModifiedBy(requestingPrincipal).build()));
@@ -157,12 +150,12 @@ public class UserService {
 
     public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
         User requestingUser = getUserById(requestingUserId);
-        List<UserRole> legacyRoles = ptuiUserMgmtService.getUserRoles(requestingUser.getLegacyUserId(), requestingUser.getUserId(), requestingUser.getCompanyId());
+        List<UserRole> legacyRoles = getLegacyRoleObjects(requestingUser);
         Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
         return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
     }
 
-    public List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
+    private List<UserCompany> addUserCompanies(User requestingUser, List<UserCompany> userCompanies, Set<String> legacyRoles) {
         try {
             log.info("Starting Linking Companies for User: " + requestingUser.getUserId());
             String requestingUserLogin = requestingUser.getLoginName();
@@ -217,7 +210,7 @@ public class UserService {
     private void createLegacyUserForCompany(User requestingUser, UserCompany userCompany) {
         User legUser = requestingUser;
         legUser.setCompanyId(userCompany.getInttraCompanyId());
-        createPTUIUserForCompany(legUser);
+        ptuiUserMgmtService.createUser(legUser);
     }
 
     private List<Integer> getLinkedCompaniesListForUser(User requestingUser) {
@@ -264,7 +257,9 @@ public class UserService {
             }
             return prepareUser(user);
         } else {
-            return ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            return user;       
         }
     }
 
@@ -278,19 +273,20 @@ public class UserService {
             }
             return prepareUser(user);
         } else {
-            return ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            return user;
         }
     }
 
+    // Only used for Email Based Users.
     private User prepareUser(User user) {
-        if (!(user.isLegacyUser())) {
-            setPreferredCompany(user);
-            setUserEntitlementsAndRoles(user);
-            user.setPassword(null);
-            user.setId(user.getUserId().toString());
-            user.setChannel(WEB_CHANNEL);
-            user.setPrincipalType(USER_PRINCIPAL_TYPE);
-        }
+        setPreferredCompany(user);
+        setUserEntitlementsAndRoles(user);
+        user.setPassword(null);
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
         return user;
     }
 
@@ -757,7 +753,7 @@ public class UserService {
 
     /**
      * Check if companyId is part of GVL participants.
-     * @param user
+     * @param inttraCompanyId
      * @return boolean
      */
     public boolean isGLVEnabledForCompanyId(Integer inttraCompanyId) {

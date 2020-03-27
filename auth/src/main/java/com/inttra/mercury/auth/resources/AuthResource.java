@@ -81,7 +81,7 @@ public class AuthResource {
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
 
     public static final String WEB_CHANNEL = "WEB";
-    public static final String LEGACY_USER_PRINCIPAL_TYPE = "LegacyUser";
+    public static final String USER_PRINCIPAL_TYPE = "User";
     public static final Integer INTTRA_COMPANY_ID = 1000;
 
     private final List<PartnerDetail> partnerDetails;
@@ -372,20 +372,6 @@ public class AuthResource {
         return restoredToken;
     }
 
-    private User getLoggedInPrincipal(String sudoInttraCompanyId, Token token) {
-        User user = userService.getUserById(token.getUserId());
-        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
-                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
-            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
-            if (entitlementList != null && entitlementList.size() > 0) {
-                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
-                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
-                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
-            }
-        }
-        return user;
-    }
-
     private Token performUserCompanySwitch(@HeaderParam("Authorization") String authorization, ContextSwitchRequest contextSwitchRequest, User loggedInUser, Set<String> entitlements) {
         if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
@@ -475,7 +461,7 @@ public class AuthResource {
                 }
                 user.setId(user.getUserId().toString());
                 user.setChannel(WEB_CHANNEL);
-                user.setPrincipalType(LEGACY_USER_PRINCIPAL_TYPE);
+                user.setPrincipalType(USER_PRINCIPAL_TYPE);
                 return user;
             } else {
                 throw new WebApplicationException(Response.Status.NO_CONTENT);
@@ -551,6 +537,20 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
+    }
+    
+    private User getLoggedInPrincipal(String sudoInttraCompanyId, Token token) {
+        User user = userService.getUserById(token.getUserId());
+        if (!Strings.isNullOrEmpty(sudoInttraCompanyId)
+                && user.getRoles().contains(SUDO_ADMIN_ROLE)) {
+            List<Entitlement> entitlementList = entitlementsService.getEntitlements(sudoInttraCompanyId);
+            if (entitlementList != null && entitlementList.size() > 0) {
+                user.setEntitlements(entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
+                user.setCompanyId(Integer.getInteger(sudoInttraCompanyId));
+                user.setNetworkParticipantId(entitlementList.get(0).getNetworkParticipantId());
+            }
+        }
+        return user;
     }
 
     private InttraPrincipal getSudoInttraPrincipal(Token token) {

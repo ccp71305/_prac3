@@ -172,6 +172,7 @@ public class User extends InttraPrincipal {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
     }
     
+    @JsonIgnore
     public Set<String> getAllRoles() {
         Set<String> allRoles = new HashSet<>();
         if (roles != null) {
