@@ -1,10 +1,8 @@
 package com.inttra.mercury.visibility.config;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.matcher.Matchers;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.visibility.externalwrapper.guice.ExternalCallAnnotationListener;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
@@ -34,7 +32,6 @@ public class VisibilityApplicationInjector extends AbstractModule {
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
-        bindListener(Matchers.any(), new ExternalCallAnnotationListener());
         bind(GeographyService.class).to(GeographyServiceImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
     }
