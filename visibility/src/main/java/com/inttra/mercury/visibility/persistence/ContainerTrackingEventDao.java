@@ -8,8 +8,8 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerTrackingEvent, DynamoHashKey<String>> {
 
@@ -26,7 +26,7 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
 
 	public List<ContainerTrackingEvent> findByInttraReference(String inttraReference) {
 		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, inttraReference, null,"bkInttraReferenceNumber = :hashKeyValue");
-		List<DynamoHashKey<String>> hashKeys = containerTrackingEvents.stream().collect(Collectors.toList());
+		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
 		return findAll(hashKeys);
 	}
 
