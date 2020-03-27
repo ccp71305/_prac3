@@ -51,13 +51,44 @@ public class ContainerTrackingEventMessage {
     private String statusDescription;
 
     public ContainerTrackingEventMessage(ExportSEPartInt messagePayload) {
-        ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
-        ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
-        PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();
-        PISETransactionDetailsType piseTransactionDetailsType = piseTransactionContentType.getDetails();
-        PISETransactionPropertiesType piseTransactionPropertiesType = piseTransactionContentType.getProperties();
-        if (piseTransactionPropertiesType != null) {
-            PISETransLocType piseTransLocType = piseTransactionPropertiesType.getTransport();
+        ObjectPopulator objectPopulator = new ObjectPopulator();
+        objectPopulator.populateFieldsFrom(messagePayload);
+    }
+
+    private class ObjectPopulator {
+
+        public void populateFieldsFrom(ExportSEPartInt messagePayload) {
+            ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
+            ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
+            PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();
+            PISETransactionDetailsType piseTransactionDetailsType = piseTransactionContentType.getDetails();
+            PISETransactionPropertiesType piseTransactionPropertiesType = piseTransactionContentType.getProperties();
+
+            if (piseTransactionPropertiesType != null) {
+                PISETransLocType piseTransLocType = piseTransactionPropertiesType.getTransport();
+                populateCarriageData(piseTransLocType);
+                populateReferenceNumber(piseTransactionPropertiesType);
+            }
+            if (piseTransactionDetailsType != null) {
+                equipmentId = piseTransactionDetailsType.getEquipmentIdentifier();
+                equipmentTypeId = piseTransactionDetailsType.getEquipmentSizeType().getCode().getValue();
+                populateFullEmptyIndicatorCode(piseTransactionDetailsType);
+                populateEventDetails(piseTransactionDetailsType);
+            }
+        }
+
+        private void populateEventDetails(PISETransactionDetailsType piseTransactionDetailsType) {
+            PIEventDetailsType piEventDetailsType = piseTransactionDetailsType.getEventDetails();
+            PIEventType piEventType = piEventDetailsType.getEventType();
+            if (piEventType != null) {
+                statusCode = piEventType.getEventCode().getValue();
+                statusDescription = piEventType.getDescription();
+            }
+            statusLocationCode = piEventDetailsType.getEventLocation().getLocationIdentifier().getValue();
+            populateEventDate(piEventDetailsType);
+        }
+
+        private void populateCarriageData(PISETransLocType piseTransLocType) {
             if (piseTransLocType != null) {
                 TransLocCarriageType transLocCarriageType = piseTransLocType.getCarriage();
                 if (transLocCarriageType != null) {
@@ -68,7 +99,30 @@ public class ContainerTrackingEventMessage {
                     conveyanceNumber = transLocCarriageType.getConveyanceNumber();
                 }
             }
+        }
 
+        private void populateFullEmptyIndicatorCode(PISETransactionDetailsType piseTransactionDetailsType) {
+            if (piseTransactionDetailsType.getFullIndicator() != null) {
+                if (IndicatorTypeValues.TRUE == piseTransactionDetailsType.getFullIndicator()) {
+                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.L.name();
+                } else if (IndicatorTypeValues.FALSE == piseTransactionDetailsType.getFullIndicator()) {
+                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.E.name();
+                }
+            }
+        }
+
+        private void populateEventDate(PIEventDetailsType piEventDetailsType) {
+            List<PIEventDateType> piEventDateTypes = piEventDetailsType.getEventDate();
+            for (PIEventDateType piEventDateType : piEventDateTypes) {
+                if (PIEventDateTypeValues.EVENT_DATE == piEventDateType.getType()) {
+                    DateFormat dateFormat = DateFormat.valueOf(piEventDateType.getFormat().value());
+                    LocalDateTime localDateTime = dateFormat.toLocalDateTime(piEventDateType.getValue());
+                    statusDate = new Date(localDateTime);
+                }
+            }
+        }
+
+        private void populateReferenceNumber(PISETransactionPropertiesType piseTransactionPropertiesType) {
             PIMatchedCoreTransactionsType piMatchedCoreTransactionsType = piseTransactionPropertiesType.getMatchedCoreTransactions();
             if (piMatchedCoreTransactionsType != null) {
                 List<PIMatchedCoreTransactionType> piMatchedCoreTransactionTypes = piMatchedCoreTransactionsType.getTransaction();
@@ -78,35 +132,6 @@ public class ContainerTrackingEventMessage {
                         if (TransactionIdentifierTypeValues.CARRIER_BOOKING_NUMBER == piMatchedTransactionIdentifiersType.getType().value()) {
                             carrierReferenceNumber = piMatchedTransactionIdentifiersType.getValue();
                         }
-                    }
-                }
-            }
-        }
-
-        if (piseTransactionDetailsType != null) {
-            equipmentId = piseTransactionDetailsType.getEquipmentIdentifier();
-            equipmentTypeId = piseTransactionDetailsType.getEquipmentSizeType().getCode().getValue();
-            if (piseTransactionDetailsType.getFullIndicator() != null) {
-                if (IndicatorTypeValues.TRUE == piseTransactionDetailsType.getFullIndicator()) {
-                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.L.name();
-                } else if (IndicatorTypeValues.FALSE == piseTransactionDetailsType.getFullIndicator()) {
-                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.E.name();
-                }
-            }
-            PIEventDetailsType piEventDetailsType = piseTransactionDetailsType.getEventDetails();
-            if (piEventDetailsType != null) {
-                PIEventType piEventType = piEventDetailsType.getEventType();
-                if (piEventType != null) {
-                    statusCode = piEventType.getEventCode().getValue();
-                    statusDescription = piEventType.getDescription();
-                }
-                statusLocationCode = piEventDetailsType.getEventLocation().getLocationIdentifier().getValue();
-                List<PIEventDateType> piEventDateTypes = piEventDetailsType.getEventDate();
-                for (PIEventDateType piEventDateType : piEventDateTypes) {
-                    if (PIEventDateTypeValues.EVENT_DATE == piEventDateType.getType()) {
-                        DateFormat dateFormat = DateFormat.valueOf(piEventDateType.getFormat().value());
-                        LocalDateTime localDateTime = dateFormat.toLocalDateTime(piEventDateType.getValue());
-                        statusDate = new Date(localDateTime);
                     }
                 }
             }
