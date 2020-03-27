@@ -259,6 +259,7 @@ public class UserService {
         } else {
             User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
             user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
             return user;       
         }
     }
@@ -275,6 +276,7 @@ public class UserService {
         } else {
             User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
             user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
             return user;
         }
     }
