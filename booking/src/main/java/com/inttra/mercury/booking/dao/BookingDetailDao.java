@@ -20,6 +20,7 @@ import java.util.stream.IntStream;
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
 
     public final static int NO_OF_CONFIRMATIONS_TO_RETAIN = 10;
+    public final static String SEQUENCE_CONFIRM_STATE_IDENTIFIER = "_CONFIRM";
 
     @Inject
     public BookingDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -76,13 +77,23 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     private int getLastNonConfirmIndex(List<BookingDetail> bookingDetails) {
         ListIterator listIterator = bookingDetails.listIterator(bookingDetails.size());
         while (listIterator.hasPrevious()) {
-            if (!((BookingDetail) listIterator.previous()).getSequenceNumber().endsWith("_CONFIRM")) {
+            if (!((BookingDetail) listIterator.previous()).getSequenceNumber().endsWith(SEQUENCE_CONFIRM_STATE_IDENTIFIER)) {
                 return listIterator.nextIndex();
             }
         }
         return -1;
     }
 
+    /**
+     * Returns the trimmed list of booking details
+     * For some bookings we receive hundreds of confirmations. The large number of versions lead to
+     * memory and performance issues. This method trims the booking detail list.
+     * This method identifies the latest set of confirmations, and only keeps the
+     * first (NO_OF_CONFIRMATIONS_TO_RETAIN / 2) and last (NO_OF_CONFIRMATIONS_TO_RETAIN / 2)
+     *
+     * @param bookingDetails original list of booking details.
+     * @return the trimmed list of booking details
+     */
     protected List<BookingDetail> trimBookingVersionsList(List<BookingDetail> bookingDetails) {
         try {
             if (bookingDetails != null && bookingDetails.size() > NO_OF_CONFIRMATIONS_TO_RETAIN) {
