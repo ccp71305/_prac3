@@ -10,6 +10,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Set;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
@@ -169,5 +170,16 @@ public class User extends InttraPrincipal {
     @Override
     public String calcFullName() {
     	return String.join(" ",  CollectionSupport.list(firstName, surName));
+    }
+    
+    public Set<String> getAllRoles() {
+        Set<String> allRoles = new HashSet<>();
+        if (roles != null) {
+            allRoles.addAll(roles);
+        }
+        if (legacyRoles != null) {
+            allRoles.addAll(legacyRoles);
+        }
+        return allRoles;
     }
 }

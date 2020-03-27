@@ -259,7 +259,7 @@ public class UserSearchRequestValidator {
                                              String nearbyPortKey) {
         String port = (String)queryParams.get(requestedPortKey);
         Optional<Geography> optGeography = geographyClient.getGeoLocationDataByCode(port);
-        if (!optGeography.isPresent()) {
+        if (optGeography.isEmpty()) {
             log.debug("Invalid uncode: {}", port);
             return true;
         }

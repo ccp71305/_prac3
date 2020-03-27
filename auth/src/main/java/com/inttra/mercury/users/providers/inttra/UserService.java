@@ -308,18 +308,12 @@ public class UserService {
             user.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
-        List<UserRole> userRoles = getConsolidatedRoleObjects(user); 
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
 
         return user;
-    }
-
-    public void validateLoginNotInPTUI(String loginName) {
-        if (ptuiUserService.getUserDetailsByLogin(loginName) != null) {
-            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
-        }
     }
 
     public boolean checkOFACHit(User user, String requestingPrincipalId) {
@@ -394,21 +388,20 @@ public class UserService {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
-
+    
     public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
         List<String> migratedModules = getMigratedModulesForCompany(companyId);
         Set<String> roles;
-
+        roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
+        
         if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equals(companyId))) {
             List<String> companyFunctions = getUserCompanyFunctions(companyId);
             if (companyFunctions != null && companyFunctions.size() > 0
                     && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
-                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_CPD_ROLE));
+                roles.add(BOOKING_CPD_ROLE);
             } else {
-                roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE, BOOKING_RAC_ROLE));
+                roles.add(BOOKING_RAC_ROLE);
             }
-        } else {
-            roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
         }
 
         if (INTTRA_COMPANY_ID.equals(companyId)) {
@@ -457,7 +450,9 @@ public class UserService {
                 throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
-
+        if (ptuiUserService.getUserDetailsByLogin(user.getLoginName()) != null) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
     }
 
     public void validateUserBeforeUpdate(User user) {
@@ -609,13 +604,6 @@ public class UserService {
             legacyRoles.addAll(ptuiUserMgmtService.getUserRoles(user.getLegacyUserId(), user.getUserId(), user.getCompanyId()));
         }
         return legacyRoles;
-    }
-
-    public Set<String> getConsolidatedRoles(User user) {
-        Set<String> legacyRoles = getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet());
-        Set<String> allRoles = user.getRoles();
-        allRoles.addAll(legacyRoles);
-        return allRoles;
     }
 
     public List<String> getUserCompanyFunctions(Integer inttraCompanyId){

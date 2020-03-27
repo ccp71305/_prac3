@@ -131,6 +131,7 @@ public class PTUIUserMgmtService {
         }
     }
 
+    //TODO Optimize performance, validates tokens too frequently, switch to lazy validation retry on 401.  
     public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
         validateToken();
 

@@ -51,6 +51,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -160,13 +161,14 @@ public class AuthResource {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
                 try {
-                    user = ptuiUserService.getUserFromLegacyUser(ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword()));
+                    user = ptuiUserService.validateLogin(authRequest.getUsername(), authRequest.getPassword());
 
                     /**
-                     * Allow uses who have not upgraded to the new email based login to still access new cloud APIs
-                     * In effect grandfathering their accounts. 
+                     * Allow uses who have not upgraded to the new email based login to still access new cloud APIs 
+                     * from the UI in effect grandfathering their accounts. 
                       */
                     user.setRoles(userService.getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
+                    user.setLegacyRoles(userService.getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
                 } catch (NotFoundException nfe) {
                     user = userService.validateUserLogin(authRequest.getUsername(), authRequest.getPassword());
                 }

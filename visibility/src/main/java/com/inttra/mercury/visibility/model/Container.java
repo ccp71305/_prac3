@@ -1,6 +1,8 @@
 package com.inttra.mercury.visibility.model;
 
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
 import lombok.Data;
 
 import java.util.List;

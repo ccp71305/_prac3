@@ -314,11 +314,12 @@ public class OutboundServiceImpl implements OutboundService {
      * */
     public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
         MetaData metadata = eventLogger.logStartRootWorkflowEvent(true);
-        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-PartnerIntegration");
+        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-partnerintegration");
 
         Booking booking = getBooking(bookingId);
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
         Map<String, String> tokenAccumalator = calcTokens(booking);
+        tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
 
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
         if (detail == null) {

@@ -11,6 +11,16 @@ logging:
     - type: console
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
 
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: 1000-85259
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/partner-integration/authclientsecret}
+  - name: network-participant
+    uri: https://api.inttra.com
+  - name: network-participants
+    uri: https://api.inttra.com/network/reference/participants
+
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user

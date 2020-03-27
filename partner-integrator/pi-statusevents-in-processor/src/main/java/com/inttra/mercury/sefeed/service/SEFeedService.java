@@ -5,6 +5,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierRoleValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTransactionTypeValues;
 import com.inttra.mercury.common.vo.ContainerEvent;
@@ -45,12 +47,15 @@ public class SEFeedService {
     private ContainerEventDao seDao;
     private SERepository repository;
     private BookingDao bookingDao;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public SEFeedService(ContainerEventDao seDao, SERepository repository, BookingDao bookingDao) {
+    public SEFeedService(ContainerEventDao seDao, SERepository repository, BookingDao bookingDao,
+                         NetworkParticipantService networkParticipantService) {
         this.seDao = seDao;
         this.repository = repository;
         this.bookingDao = bookingDao;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public void save(ContainerEvent containerEvent) {
@@ -289,6 +294,12 @@ public class SEFeedService {
             contentVO.setCarrierId(reportingEntity.get().getCarrierId());
             String companyName = reportingEntity.get().getCarrierName();
             contentVO.getDetails().getEventDetails().setReportingEntity(companyName);
+
+            Optional<NetworkParticipant> networkParticipant = this.networkParticipantService
+                    .getByInttraCompanyId(reportingEntity.get().getCarrierId());
+            if (networkParticipant.isPresent()) {
+                contentVO.getDetails().getEventDetails().setReportingEntityIdentifier(networkParticipant.get().getScacCode());
+            }
         }
     }
 
@@ -325,7 +336,15 @@ public class SEFeedService {
             partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId)));
         }
 
-        partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId)));
+        Set<CPartiesWithAccessVO> carrier = buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId))
+                .stream().map(party -> {
+                    if (booking != null) {
+                        party.setRole(PIPartyIdentifierRoleValues.Carrier);
+                        party.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                    }
+                    return party;
+                }).collect(Collectors.toSet());
+        partiesWithAccess.addAll(carrier);
         return partiesWithAccess.stream().collect(Collectors.toList());
     }
 

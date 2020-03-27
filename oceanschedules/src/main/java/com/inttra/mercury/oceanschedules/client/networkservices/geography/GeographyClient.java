@@ -73,7 +73,6 @@ public class GeographyClient {
     }
 
     /**
-     * TODO: Change Optional<Geography> to Geography
      * Cache Optional Geography by UN Location Code
      */
     private CacheLoader<String, Optional<Geography>> createCacheLoaderForGeography() {
