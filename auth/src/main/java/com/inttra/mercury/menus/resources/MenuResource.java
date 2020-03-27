@@ -114,9 +114,10 @@ public class MenuResource {
                                                         .findFirst()
                                                         .orElse(null)
                                                 : null;
+            
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
-                    .roles(Joiner.on(" ").join(loggedInUser.getRoles(), loggedInUser.getLegacyRoles()))
+                    .roles(Joiner.on(" ").join(loggedInUser.getAllRoles()))
                     .migratedModules(Joiner.on(" ").join(userService.getMigratedModulesForCompany(loggedInUser.getCompanyId())))
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
@@ -176,7 +177,7 @@ public class MenuResource {
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
                 .userName(displayName)
                 .environmentConfig(environmentConfig)
-                .roles(Joiner.on(" ").join(loggedInUser.getRoles(), loggedInUser.getLegacyRoles()))
+                .roles(Joiner.on(" ").join(loggedInUser.getAllRoles()))
                 .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                 .langBundle(langBundle)
                 .showSwitchCompanyLink(showSwitchCompanyLink)
