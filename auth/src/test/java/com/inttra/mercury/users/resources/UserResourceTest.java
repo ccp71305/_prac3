@@ -45,7 +45,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -234,13 +233,13 @@ public class UserResourceTest {
         user.setEmailAddress("testemail@email.com");
         updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
         assertEquals(user.getLoginName(), updatedUser.getLoginName());
-        assertNotEquals(user.getEmailAddress(), updatedUser.getEmailAddress()); // Email Address should not be updated for IDP-Inttra
+        assertEquals(user.getEmailAddress(), updatedUser.getEmailAddress());
 
         user2.setLoginName("joecoder4");
         user2.setEmailAddress("testemail@email.com");
         updatedUser = userResource.updateUser(securityContext, user2, user2.getUserId());
         assertEquals(user2.getLoginName(), updatedUser.getLoginName());
-        assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress()); // Email Address should be updated for Non-Inttra
+        assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress());
 
         user.setLoginName("joecoder@dev.org");
         expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
