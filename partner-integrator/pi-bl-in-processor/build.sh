@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
-
 set -e
 set -o pipefail
 
 echo RELEASE_NAME=${RELEASE_NAME}
 echo ${ECR_REPO}
-
-app_dir=partner-integrator/pi-bl-in-processor
+echo "app_dir=$app_dir; app_jar=$app_jar"
 
 $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=\${RELEASE_NAME}
 
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/pi-bl-in-processor-1.0.jar ${bld_dir}/${RELEASE_NAME}.jar
+mv ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
 
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
@@ -29,7 +27,7 @@ done
 cd $bld_dir
 chmod a+x run.sh; cat run.sh
 
-docker_build=/src/out/docker_build
+docker_build=/build/src/out/docker_build
 mkdir $docker_build
 tar --owner=root --group=root -czf $docker_build/${RELEASE_NAME}.tar.gz *
 
