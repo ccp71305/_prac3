@@ -24,8 +24,8 @@ dynamoDbTableConfig:
         hashKey: bkInttraReferenceNumber
         sortKey: equipmentIdentifier
         projectionType: KEYS_ONLY
-        readThroughput: 15
-        writeThroughput: 100
+        readThroughput: 10
+        writeThroughput: 40
 
 logging:
   level: INFO
