@@ -31,6 +31,8 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
@@ -38,6 +40,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -74,6 +77,8 @@ public class UserResourceTest {
     protected static TokenService tokenService;
 
     protected static User user;
+
+    protected static User user2; // non-inttra user
 
     protected static AuthServiceConfig applicationConfiguration;
 
@@ -119,7 +124,16 @@ public class UserResourceTest {
                 .build());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-        when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123457).build());
+
+
+        when(ptuiUserMgmtService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+            private Random random = new Random();
+            @Override
+            public User answer(InvocationOnMock invocation) throws Throwable {
+                return User.builder().legacyUserId(random.nextInt(50000)).build();
+            }
+        });
+
 
         Entitlement entitlement = Entitlement.builder().module("Network").build();
         List<Entitlement> entitlements = Arrays.asList(entitlement);
@@ -134,6 +148,7 @@ public class UserResourceTest {
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
         createUser();
+        createUser2();
 
         when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
     }
@@ -150,6 +165,15 @@ public class UserResourceTest {
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
+    }
+
+    private static void createUser2() {
+        user2 = User.builder().userId(2).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder")
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").idpProvider("E2OPEN").build();
+        userRoles.add("NETWORK_USER");
+        userRoles.add("OCEANSCHEDULE_USER");
+        user2.setRoles(userRoles);
+        userResource.addUser(securityContext, user2);
     }
 
     @Test
@@ -191,6 +215,36 @@ public class UserResourceTest {
         User updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
         assertTrue(updatedUser.getFirstName().equals("Joe"));
         assertTrue(updatedUser.getSurName().equals("Co"));
+
+        user.setLoginName("joecoder");
+        try {
+            userResource.updateUser(securityContext, user, user.getUserId());
+            assertTrue(false);
+        } catch (WebApplicationException wae) {
+            assertTrue(400 == wae.getResponse().getStatus());
+            assertTrue(wae.getMessage().equals("Update failed login already exists."));
+        }
+
+        user.setLoginName("joecoder2");
+        updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        assertEquals(user.getLoginName(), updatedUser.getLoginName());
+
+        user.setLoginName("joecoder3");
+        user.setEmailAddress("testemail@email.com");
+        updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        assertEquals(user.getLoginName(), updatedUser.getLoginName());
+        assertEquals(user.getEmailAddress(), updatedUser.getEmailAddress());
+
+        user2.setLoginName("joecoder4");
+        user2.setEmailAddress("testemail@email.com");
+        updatedUser = userResource.updateUser(securityContext, user2, user2.getUserId());
+        assertEquals(user2.getLoginName(), updatedUser.getLoginName());
+        assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress());
+
+        user.setLoginName("joecoder@dev.org");
+        expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
+
+
     }
 
     @Test
@@ -213,14 +267,6 @@ public class UserResourceTest {
         }
 
         user.setCompanyId(1000);
-
-        try {
-            userResource.addUser(securityContext, user);
-        } catch (WebApplicationException wae) {
-            assertTrue(400 == wae.getResponse().getStatus());
-            assertTrue(wae.getMessage().equals(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
-        }
-
         user.setLoginName("joecoder@dev.org");
 
         try {
@@ -279,7 +325,7 @@ public class UserResourceTest {
     @Test
     public void listUsers() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 1 user created in the before class.
-        Assert.assertEquals(8, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
+        Assert.assertEquals(9, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
     }
 
     @Test

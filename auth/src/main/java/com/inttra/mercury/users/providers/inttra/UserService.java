@@ -47,10 +47,10 @@ public class UserService {
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
-    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
+    private static final String NEW_LOGIN_NAME_ALREADY_EXISTS_ERROR_MESSAGE = "Update failed login already exists.";
 
     public static final String NETWORK_USER_ROLE = "NETWORK_USER";
     public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
@@ -233,11 +233,12 @@ public class UserService {
         } return legacyUserCompanyMap;
     }
 
-    public User updateUser(User user, User requestedUser){
-        validateUserBeforeUpdate(user);
-        user.setUserId(requestedUser.getUserId());
-        user.setLegacyUserId(requestedUser.getLegacyUserId());
-        if(requestedUser.isLegacyUser()) {
+    public User updateUser(User user, User existingUser){
+        validateUserBeforeUpdate(user, existingUser);
+        user.setUserId(existingUser.getUserId());
+        user.setLegacyUserId(existingUser.getLegacyUserId());
+        user.setIdpProvider(existingUser.getIdpProvider());
+        if(existingUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
             return userDao.updateUser(user);
@@ -435,10 +436,6 @@ public class UserService {
             throwUserCreationError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
         }
 
-        if (!(emailValidator.validate(user.getLoginName()))) {
-            throwUserCreationError(user, LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
-        }
-
         if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
             throwUserCreationError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
         }
@@ -453,7 +450,7 @@ public class UserService {
         }
     }
 
-    public void validateUserBeforeUpdate(User user) {
+    public void validateUserBeforeUpdate(User user, User userFromDB) {
         if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
             throwUserUpdateError(user, MISSING_USER_NAME);
         }
@@ -467,6 +464,16 @@ public class UserService {
         if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
             if (!validateEmailAddress(user.getSecondaryEmailAddress())) {
                 throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+
+        /*
+        If login name from DB does not match with the request login name
+        request login name already exists
+         */
+        if (!Strings.isNullOrEmpty(user.getLoginName())) {
+            if (!userFromDB.getLoginName().equalsIgnoreCase(user.getLoginName()) && checkLoginExists(user.getLoginName())) {
+                throwUserUpdateError(user, NEW_LOGIN_NAME_ALREADY_EXISTS_ERROR_MESSAGE);
             }
         }
     }

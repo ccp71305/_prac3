@@ -180,15 +180,15 @@ public class SpService extends SamlService {
         validateSAMLMessage(samlResponse);
 
         // NameID validation is already performed in AuthNResponseValidationRule.
-        String userEmailAddress = samlResponse.getAssertions().stream().filter(Objects::nonNull).map(Assertion::getSubject)
+        String userId = samlResponse.getAssertions().stream().filter(Objects::nonNull).map(Assertion::getSubject)
                 .filter(Objects::nonNull).map(Subject::getNameID).filter(Objects::nonNull).findFirst().map(NameIDType::getValue).get();
 
-        if (StringUtils.isEmpty(userEmailAddress)) {
-            throw new ValidationException("EmailAddress is missing in nameId element");
+        if (StringUtils.isEmpty(userId)) {
+            throw new ValidationException("UserId is missing in nameId element");
         }
-        User samlUser = userService.getUserByLogin(userEmailAddress);
+        User samlUser = userService.getUserByLogin(userId);
         if (!isValidUser(samlUser)) {
-            throw new SecurityException("User not found or not active for the given emailAddress: " + userEmailAddress);
+            throw new SecurityException("User not found or not active for the given userId: " + userId);
         }
         Token userToken = getToken(samlUser);
         redirectWithCookie(userToken.getAccessToken(), messageContext.getRelayState(), httpResponse);
