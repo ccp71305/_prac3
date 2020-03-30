@@ -86,6 +86,7 @@ public class SubscriptionConditionEvaluator {
         Geography portOfLoad = getPortOfLoad(booking);
         Geography bookingOffice = getBookingOffice(booking);
         Geography bookersLocation = getBookersLocation(booking);
+        Country bookersCountry = getBookersCountry(booking);
         BookingState bookingState = booking.calcState();
 
         valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, bookingState != null ? bookingState.getContextCode() : "");
@@ -112,7 +113,7 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation));
 
         // BookersLocation Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, getCountryCode(bookersLocation));
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, (!Strings.isNullOrEmpty(getCountryCode(bookersLocation))) ? getCountryCode(bookersLocation) : (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : ""));
 
         // Booking State
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
@@ -221,6 +222,27 @@ public class SubscriptionConditionEvaluator {
         }
     }
 
+    private Country getBookersCountry(Booking booking) {
+        try {
+            if(!Strings.isNullOrEmpty(booking.getBookerId())) {
+                NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
+                if (networkParticipant != null && networkParticipant.getAddress() != null) {
+                    String countryName = networkParticipant.getAddress().stream()
+                            .map(Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
+                    if (!Strings.isNullOrEmpty(countryName)) {
+                        return geographyService.getCountryByName(countryName).orElse(null);
+                    }
+                }
+            }
+            return null;
+        }
+        catch (Exception ex) {
+            log.error("Exception while fetching BookersLocation: ", ex);
+            // do not break the flow if there is issues with fetching the values
+            return null;
+        }
+    }
+
     private Geography getLocationFromTransportLegs(Booking booking, List<BookingState> bookingStateList) {
         List<BookingDetail> filteredBookingDetails = booking.getDetails().stream()
             .filter(x -> bookingStateList.contains(x.getState())).collect(Collectors.toList());
@@ -260,6 +282,14 @@ public class SubscriptionConditionEvaluator {
                 return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
                     .map(CountryIdentifier::getValue).findFirst().orElse("");
             }
+        }
+        return null;
+    }
+
+    private String getCountryCodeFromCountry(Country country) {
+        if (country != null && country.getIdentifiers() != null) {
+            return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                    .map(CountryIdentifier::getValue).findFirst().orElse("");
         }
         return null;
     }
