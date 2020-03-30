@@ -15,6 +15,18 @@ server:
 dynamoDbConfig:
   environment: inttra_int
 
+dynamoDbTableConfig:
+  - tableName: container_events
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: bkInttraReferenceNumber-equipmentIdentifier-index
+        hashKey: bkInttraReferenceNumber
+        sortKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+
 logging:
   level: INFO
   loggers:

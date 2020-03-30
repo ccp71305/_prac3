@@ -19,7 +19,7 @@ import java.util.Date;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ContainerTrackingEvent implements DynamoHashKey<String> {
-
+    public static final String CONTAINER_EVENTS_TABLE_NAME = "container_events";
     public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
 
     @DynamoDBHashKey(attributeName = "id")
