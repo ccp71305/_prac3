@@ -1,14 +1,7 @@
 package com.inttra.mercury.booking.dao;
 
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
-
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -17,10 +10,20 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.util.CollectionSupport;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+
+import static org.mockito.Mockito.mock;
 
 public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
@@ -56,7 +59,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.setBookingState(BookingState.REQUEST);
 
         BookingDetail detail0 = newBookingDetail(bookingId, inttraReference, BookingState.REQUEST, requestContract,
-               Date.from(now.plusDays(400).toInstant()));
+                Date.from(now.plusDays(400).toInstant()));
         detail0.setCarrierScac(carrierScac);
         bookingDetailDao.save(detail0);
 
@@ -78,9 +81,9 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         Assert.assertEquals(bds1.get(1), detail1);
     }
 
-    private List<BookingDetail> genRequestConfirm( String bookingId, String inttraReferenceNumber, String bookerId,
-                                                   String shipmentId, String carrierId, String carrierReferenceNumber,
-                                                   String carrierScac) throws Exception {
+    private List<BookingDetail> genRequestConfirm(String bookingId, String inttraReferenceNumber, String bookerId,
+                                                  String shipmentId, String carrierId, String carrierReferenceNumber,
+                                                  String carrierScac) throws Exception {
 
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -92,7 +95,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         requestContract.getParties().add(TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(String.valueOf(PartyRole.Booker)).build());
 
 
-        BookingDetail detail0 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.REQUEST, requestContract, 
+        BookingDetail detail0 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.REQUEST, requestContract,
                 Date.from(now.plusDays(400).toInstant()));
         detail0.setCarrierId(carrierId);
         detail0.setBookerId(bookerId);
@@ -109,7 +112,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         Thread.sleep(10);
 
         BookingDetail detail1 = newBookingDetail(bookingId, inttraReferenceNumber, BookingState.CONFIRM,
-                confirmPendingMessage,  Date.from(now.plusDays(400).toInstant()));
+                confirmPendingMessage, Date.from(now.plusDays(400).toInstant()));
         detail1.setCarrierId(carrierId);
         detail1.setCarrierReferenceNumber(carrierReferenceNumber);
         detail1.setCarrierScac(carrierScac);
@@ -134,7 +137,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
-        
+
         String carrierScac = TestSupport.genRandomString("SCAC_");
 
         List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId,
@@ -161,7 +164,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
-        
+
         String carrierScac = TestSupport.genRandomString("SCAC_");
 
         Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"),
@@ -279,17 +282,17 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testFindByCarrierScacAndCarrierReferenceNumber() throws Exception {
-    	
+
         BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
 
         String bookerId = TestSupport.genRandomString("SHIPPER_");
 
         String shipmentId = TestSupport.genRandomString("SCAC_");
-        
+
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
-        
+
         String carrierScac = TestSupport.genRandomString("SCAC_");
 
         Set<String> bookingIds = CollectionSupport.set(TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"), TestSupport.genRandomString("BOOKING_"));
@@ -301,7 +304,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
             details.forEach(detail -> bookingDetailDao.save(detail));
             all.addAll(details);
         }
-        
+
         List<BookingDetail> found = bookingDetailDao.findByCarrierScacAndCarrierReferenceNumber(carrierScac, carrierReferenceNumber);
 
         Assert.assertNotNull(found);
@@ -309,5 +312,65 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         Assert.assertTrue(found.containsAll(all));
 
     }
-    
+
+    @Test
+    public void shouldNotTrimOneVersion() {
+        BookingDetailDao bookingDetailDao = new BookingDetailDao(mock(DynamoDBMapper.class), mock(DynamoDBMapperConfig.class));
+        List<BookingDetail> bookingDetails = new ArrayList<>();
+        BookingDetail bookingDetail = new BookingDetail();
+        bookingDetail.setState(BookingState.REQUEST);
+        bookingDetail.setSequenceNumber("m_1571198797978_REQUEST");
+        bookingDetails.add(bookingDetail);
+
+        List<BookingDetail> trimmedBookingDetails = bookingDetailDao.trimBookingVersionsList(bookingDetails);
+
+        Assert.assertEquals(trimmedBookingDetails.size(), 1);
+    }
+
+    @Test
+    public void shouldTrimConfirms() {
+        BookingDetailDao bookingDetailDao = new BookingDetailDao(mock(DynamoDBMapper.class), mock(DynamoDBMapperConfig.class));
+        List<BookingDetail> bookingDetails = new ArrayList<>();
+        BookingDetail bookingDetail;
+        for (int index = 0; index < 15; index++) {
+            bookingDetail = new BookingDetail();
+            bookingDetail.setState(BookingState.CONFIRM);
+            bookingDetail.setSequenceNumber("m_" + index + "_CONFIRM");
+            bookingDetails.add(bookingDetail);
+        }
+
+        List<BookingDetail> bookingDetails2 = bookingDetailDao.trimBookingVersionsList(bookingDetails);
+
+        Assert.assertEquals(bookingDetails2.size(), 10);
+    }
+
+    @Test
+    public void shouldTrimConfirmsMutlipleStates() {
+        BookingDetailDao bookingDetailDao = new BookingDetailDao(mock(DynamoDBMapper.class), mock(DynamoDBMapperConfig.class));
+        List<BookingDetail> bookingDetails = new ArrayList<>();
+        BookingDetail bookingDetail = new BookingDetail();
+        bookingDetail.setState(BookingState.REQUEST);
+        bookingDetail.setSequenceNumber("m_1571198797978_REQUEST");
+        bookingDetails.add(bookingDetail);
+        for (int index = 0; index < 10; index++) {
+            bookingDetail = new BookingDetail();
+            bookingDetail.setState(BookingState.CONFIRM);
+            bookingDetail.setSequenceNumber("m_" + index + "_CONFIRM");
+            bookingDetails.add(bookingDetail);
+        }
+        bookingDetail = new BookingDetail();
+        bookingDetail.setState(BookingState.AMEND);
+        bookingDetail.setSequenceNumber("m_1571198797978_AMEND");
+        bookingDetails.add(bookingDetail);
+        for (int index = 0; index < 25; index++) {
+            bookingDetail = new BookingDetail();
+            bookingDetail.setState(BookingState.CONFIRM);
+            bookingDetail.setSequenceNumber("m_" + index + "_CONFIRM");
+            bookingDetails.add(bookingDetail);
+        }
+
+        List<BookingDetail> bookingDetails2 = bookingDetailDao.trimBookingVersionsList(bookingDetails);
+
+        Assert.assertEquals(bookingDetails2.size(), 22);
+    }
 }
