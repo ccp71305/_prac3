@@ -1,0 +1,319 @@
+<xs:schema elementFormDefault="qualified" id="CARGO_SCREENING_INBOUND_V1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:element name="CARGO_SCREENING_INBOUND_V1">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="INTEGRATION_MESSAGE_CONTROL">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element maxOccurs="1" minOccurs="1" name="ACTION" nillable="false" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="1" name="COMPANY_CODE" nillable="false"
+                                        type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="1" name="ORG_CODE" nillable="false" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="0" name="PRIORITY" nillable="true" type="xs:decimal"/>
+                            <xs:element maxOccurs="1" minOccurs="1" name="MESSAGE_TYPE" nillable="false"
+                                        type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="1" name="USERID" nillable="false" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="0" name="RECEIVER" nillable="true" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="0" name="SENDER" nillable="true" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="0" name="BATCH_ID" nillable="true" type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_SYSTEM_TOKEN" nillable="true"
+                                        type="xs:string"/>
+                            <xs:element maxOccurs="1" minOccurs="1" name="BUS_KEY">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element maxOccurs="1" minOccurs="1" name="ORG_CODE" nillable="false"
+                                                    type="xs:string"/>
+                                        <xs:element maxOccurs="1" minOccurs="1" name="TX_ID" nillable="false"
+                                                    type="xs:string"/>
+                                        <xs:element maxOccurs="1" minOccurs="1" name="TX_TYPE" nillable="false"
+                                                    type="xs:string"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER"
+                            type="TRANSACTION_HEADER_TYPE"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:complexType name="TRANSACTION_HEADER_TYPE">
+        <xs:sequence>
+            <xs:element maxOccurs="1" minOccurs="0" name="AIR_WAYBILL" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="BILL_OF_LADING" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="BOOKING_REFERENCE_NUM" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="BULK_DESCRIPTION" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="BUSINESS_UNIT" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_EXPORT" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_IMPORT" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_ORIGIN" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="DEPARTMENT" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="HAZARD_FLAG" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="HOUSE_AIR_WAYBILL" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="HOUSE_BILL_OF_LADING" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="MASTER_AIR_WAYBILL" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="MASTER_BILL_OF_LADING" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="MODE_OF_TRANSPORT" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="MODE_OF_TRANSPORT_CODE" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="MODE_OF_TRANSPORT_QUALIFIER" nillable="true"
+                        type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="1" name="ORG_CODE" nillable="false" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_CODE" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_NAME" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_QUALIFIER" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SCAC_OR_IATA" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SHIP_DATE" nillable="true" type="xs:date"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_CREATED_DATE" nillable="true" type="xs:date"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_SYSTEM" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_TX_ID" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="TX_CATEGORY" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="TX_DATE" nillable="true" type="xs:date"/>
+            <xs:element maxOccurs="1" minOccurs="1" name="TX_ID" nillable="false" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="TX_STATE" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="1" name="TX_TYPE" nillable="false" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="VESSEL_NAME" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="VESSEL_OPERATOR" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="VOYAGE_OR_FLT_NUM" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_LOC_TYPE" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_LINE">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element maxOccurs="1" minOccurs="0" name="AIR_WAYBILL" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="BILL_OF_LADING" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="BOOKING_REFERENCE_NUM" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="BUSINESS_UNIT" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="CATEGORY" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="COMMON_NAME" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_EXPORT" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_IMPORT" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="CTRY_OF_ORIGIN" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="DEPARTMENT" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="HOUSE_AIR_WAYBILL" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="HOUSE_BILL_OF_LADING" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="LINE_ID" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="LINE_TYPE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="MASTER_AIR_WAYBILL" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="MASTER_BILL_OF_LADING" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="MODEL_DESCRIPTION" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="MODEL_NUM" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_CODE" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_NAME" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_QUALIFIER" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PRODUCT_CATEGORY" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PROD_DESCRIPTION" nillable="false"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PROD_DESCRIPTION_2" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PROD_DESCRIPTION_COMPLIANCE" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="SCAC_OR_IATA" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="SHIP_DATE" nillable="true" type="xs:date"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="VESSEL_NAME" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="VOYAGE_OR_FLT_NUM" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PROD_ID" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PROD_ORG_CODE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PORT_OF_EXPORT_LOC_TYPE" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="IS_HAZARDOUS" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="VESSEL_OPERATOR" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_LINE_LOCATION">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_CODE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="LOCATION_NAME" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_QUALIFIER" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_TYPE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_LOC_TYPE" nillable="true"
+                                                type="xs:string"/>
+                                </xs:sequence>
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_LINE_PARTNER">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE1" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE2" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE3" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE4" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="CITY" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="COUNTRY" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="COUNTRY_CODE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="COUNTY" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="DO_NOT_SCREEN" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="DUNS" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="EMAIL" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="FAX" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="GLN" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="LEGAL_NAME" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="NAME" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="PHONE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="POSTAL_CODE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="SKIP_NEW_DPL" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_SYSTEM_PARTNER_ID"
+                                                nillable="true" type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="STATE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="STATE_CODE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="TAX_IDENTIFICATION_NUM"
+                                                nillable="true" type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="PTNR_ID" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="PTNR_ORG_CODE" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="PTNR_TYPE" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="IMO" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="FREE_TEXT" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="unbounded" minOccurs="0"
+                                                name="TRANSACTION_LINE_PARTNER_NOTE">
+                                        <xs:complexType>
+                                            <xs:sequence>
+                                                <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true"
+                                                            type="xs:string"/>
+                                                <xs:element maxOccurs="1" minOccurs="0" name="NOTE" nillable="true"
+                                                            type="xs:string"/>
+                                                <xs:element maxOccurs="1" minOccurs="1" name="NOTE_CODE"
+                                                            nillable="false" type="xs:string"/>
+                                                <xs:element maxOccurs="1" minOccurs="1" name="NOTE_TYPE"
+                                                            nillable="false" type="xs:string"/>
+                                            </xs:sequence>
+                                        </xs:complexType>
+                                    </xs:element>
+                                </xs:sequence>
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_LINE_NOTE">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="NOTE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="NOTE_CODE" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="NOTE_TYPE" nillable="false"
+                                                type="xs:string"/>
+                                </xs:sequence>
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER_LOCATION">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_CODE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="LOCATION_NAME" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_QUALIFIER" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_TYPE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_LOC_TYPE" nillable="true"
+                                    type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER_PARTNER">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE1" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE2" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE3" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="ADDRESS_LINE4" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="CITY" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="COUNTRY" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="COUNTRY_CODE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="COUNTY" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="DO_NOT_SCREEN" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="DUNS" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="EMAIL" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="FAX" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="GLN" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="LEGAL_NAME" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="NAME" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="PHONE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="POSTAL_CODE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="SKIP_NEW_DPL" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_SYSTEM_PARTNER_ID" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="STATE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="STATE_CODE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="TAX_IDENTIFICATION_NUM" nillable="true"
+                                    type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PTNR_ID" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PTNR_ORG_CODE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="PTNR_TYPE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="IMO" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="FREE_TEXT" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER_PARTNER_NOTE">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="NOTE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="NOTE_CODE" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="NOTE_TYPE" nillable="false"
+                                                type="xs:string"/>
+                                </xs:sequence>
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER_NOTE">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element maxOccurs="1" minOccurs="0" name="IS_ACTIVE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="NOTE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="NOTE_CODE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="NOTE_TYPE" nillable="false" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+</xs:schema>
