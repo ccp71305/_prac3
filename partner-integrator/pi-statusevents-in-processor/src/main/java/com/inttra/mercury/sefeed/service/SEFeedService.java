@@ -313,7 +313,7 @@ public class SEFeedService {
             List<TransactionParty> parties = new ArrayList<>();
             //Get all parties from latest customer version except Carrier
             if (latestCustomerBookingDetail != null) {
-                parties.addAll(latestCarrierBookingDetail.getEnrichedAttributes().getTransactionPartyList()
+                parties.addAll(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList()
                         .stream()
                         .filter(party -> !party.getPartyRole().equals("Carrier"))
                         .collect(Collectors.toList()));
@@ -329,12 +329,16 @@ public class SEFeedService {
             }
 
             for (TransactionParty party : parties) {
-                final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
-                partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-                partyVO.setPartyIdentifierValue(party.getPartyId());
-                partyVO.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
-                partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
-                partiesWithAccess.add(partyVO);
+                try {
+                    final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+                    partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+                    partyVO.setPartyIdentifierValue(party.getPartyId());
+                    partyVO.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
+                    partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                    partiesWithAccess.add(partyVO);
+                } catch(Exception ex){
+                    log.debug("Ignoring unidentified parties ", ex);
+                }
             }
         }
 
