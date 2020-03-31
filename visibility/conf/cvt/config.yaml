@@ -1,0 +1,68 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /visibility
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra2_test
+
+dynamoDbTableConfig:
+  - tableName: container_events
+    readThroughput: 25
+    writeThroughput: 25
+    globalSecondaryIndexes:
+      - indexName: bkInttraReferenceNumber-equipmentIdentifier-index
+        hashKey: bkInttraReferenceNumber
+        sortKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-82958
+    clientSecret: ${awsps:/inttra2/cvt/visibility/mercuryservices/authclientsecret}
+  - name: geography
+    uri: https://api-test.inttra.com/network/reference/geography
+  - name: reference-data-containertype
+    uri: https://api-test.inttra.com/network/containertype
+  
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
