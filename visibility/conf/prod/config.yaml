@@ -13,7 +13,7 @@ server:
       port: 8081
 
 dynamoDbConfig:
-  environment: inttra_pr
+  environment: inttra2_prod
 
 dynamoDbTableConfig:
   - tableName: container_events
