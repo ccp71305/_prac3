@@ -4,21 +4,26 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import io.searchbox.core.SearchResult;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.elasticsearch.common.xcontent.ToXContent;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MultiMatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
+import org.slf4j.Logger;
 
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class GetWorkflowsResolver {
     private static final String FROM_DATE_TIME = "fromDateTime";
     private static final String TO_DATE_TIME = "toDateTime";
@@ -49,9 +54,12 @@ public class GetWorkflowsResolver {
 
         addDynamicQueryParams(queryParams, queryBuilder);
         addStaticQueryParams(queryParams, queryBuilder);
-
+        
         searchSourceBuilder.query(queryBuilder);
         searchSourceBuilder.sort(EventStoreConstants.START_TIMESTAMP, SortOrder.DESC);
+
+        ToXContent.MapParams mapParams = new ToXContent.MapParams(Collections.singletonMap("pretty", "true"));
+        log.debug(searchSourceBuilder.toString(mapParams));
         return searchSourceBuilder;
     }
 
