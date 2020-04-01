@@ -230,7 +230,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         return globalSecondaryIndexes;
     }
 
-    protected void createIndexIfNotExists(List<DynamoDbGsiConfig> dynamoDbGsiConfigs, AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, Class clazz) {
+    protected void createGlobalSecondaryIndexesIfNotExist(List<DynamoDbGsiConfig> dynamoDbGsiConfigs, AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, Class clazz) {
         String tableName = getTableNameWithEnvironmentalPrefix(dynamoDBMapper, clazz);
         List<String> existingIndexNames = fetchExistingIndexNames(client, tableName);
         for (DynamoDbGsiConfig dynamoDbGsiConfig : dynamoDbGsiConfigs) {

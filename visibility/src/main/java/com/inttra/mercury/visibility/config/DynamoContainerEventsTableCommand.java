@@ -23,7 +23,7 @@ public class DynamoContainerEventsTableCommand extends AbstractDynamoCommand<Vis
         DynamoDbTableCreationCommandConfig containerEventsTableConfig = applicationConfig.getTableConfig(ContainerTrackingEvent.CONTAINER_EVENTS_TABLE_NAME);
         execute((client, dynamoDBMapper) -> {
             createTableAndWaitUntilActive(client, dynamoDBMapper, ContainerTrackingEvent.class, containerEventsTableConfig.getReadThroughput(), containerEventsTableConfig.getWriteThroughput(), containerEventsTableConfig.getGlobalSecondaryIndexes());
-            createIndexIfNotExists(containerEventsTableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerTrackingEvent.class);
+            createGlobalSecondaryIndexesIfNotExist(containerEventsTableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerTrackingEvent.class);
         }, applicationConfig.getDynamoDbConfig());
     }
 
