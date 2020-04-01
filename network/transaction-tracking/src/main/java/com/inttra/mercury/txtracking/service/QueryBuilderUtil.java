@@ -1,18 +1,32 @@
 package com.inttra.mercury.txtracking.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.index.query.RangeQueryBuilder;
 
+
+@Slf4j
 public class QueryBuilderUtil {
+
+    public final static String NOT_PREFIX = "not|";
 
     public static BoolQueryBuilder addToQuery(BoolQueryBuilder queryBuilder, String fieldName, String value) {
         BoolQueryBuilder qBuilder = queryBuilder;
         if (value != null) {
-            MatchQueryBuilder queryPickupFileName = QueryBuilders
-                    .matchQuery(fieldName, value);
-            qBuilder = queryBuilder.must(queryPickupFileName);
+            int negIndex = value.indexOf(NOT_PREFIX); 
+            
+            if (negIndex == -1) {
+                MatchQueryBuilder queryPickupFieldName = QueryBuilders
+                        .matchQuery(fieldName, value);
+                qBuilder = queryBuilder.must(queryPickupFieldName);
+            } else {
+                value = value.substring(negIndex+NOT_PREFIX.length());
+                MatchQueryBuilder queryPickupFieldName = QueryBuilders
+                        .matchQuery(fieldName, value);
+                qBuilder = queryBuilder.mustNot(queryPickupFieldName);
+            }
         }
         return qBuilder;
     }
