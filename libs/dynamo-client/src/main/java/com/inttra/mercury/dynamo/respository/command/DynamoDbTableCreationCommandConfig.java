@@ -1,11 +1,11 @@
-package com.inttra.mercury.visibility.config;
+package com.inttra.mercury.dynamo.respository.command;
 
 import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 
 import java.io.Serializable;
 import java.util.List;
 
-public class DynamoDbTableConfig implements Serializable {
+public class DynamoDbTableCreationCommandConfig implements Serializable {
 
     private String tableName;
     private Long readThroughput;

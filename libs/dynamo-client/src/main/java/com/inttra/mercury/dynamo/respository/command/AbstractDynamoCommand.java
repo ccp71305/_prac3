@@ -5,13 +5,20 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
+import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
 import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
 import com.amazonaws.services.dynamodbv2.model.KeyType;
 import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
+import com.amazonaws.services.dynamodbv2.model.TableDescription;
+import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
@@ -25,6 +32,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
@@ -220,6 +228,64 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             globalSecondaryIndexes.add(globalSecondaryIndex.withProjection(projectionType));
         });
         return globalSecondaryIndexes;
+    }
+
+    protected void createIndexIfNotExists(List<DynamoDbGsiConfig> dynamoDbGsiConfigs, AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, Class clazz) {
+        String tableName = getTableNameWithEnvironmentalPrefix(dynamoDBMapper, clazz);
+        List<String> existingIndexNames = fetchExistingIndexNames(client, tableName);
+        for (DynamoDbGsiConfig dynamoDbGsiConfig : dynamoDbGsiConfigs) {
+            if (!existingIndexNames.contains(dynamoDbGsiConfig.getIndexName())) {
+                log.info("Creating index {}", dynamoDbGsiConfig.getIndexName());
+                createGlobalSecondaryIndex(client, tableName, dynamoDbGsiConfig);
+            } else {
+                log.info("Index {} already exists", dynamoDbGsiConfig.getIndexName());
+            }
+        }
+    }
+
+    private List<String> fetchExistingIndexNames(AmazonDynamoDB client, String tableName) {
+        DescribeTableResult describeTableResult = client.describeTable(tableName);
+        TableDescription tableDescription = describeTableResult.getTable();
+        List<GlobalSecondaryIndexDescription> globalSecondaryIndexDescriptions = tableDescription.getGlobalSecondaryIndexes();
+        return globalSecondaryIndexDescriptions.stream().map(GlobalSecondaryIndexDescription::getIndexName).collect(Collectors.toList());
+    }
+
+    private void createGlobalSecondaryIndex(AmazonDynamoDB client, String tableName, DynamoDbGsiConfig dynamoDbGsiConfig) {
+        GlobalSecondaryIndexUpdate gsiUpdates = generateGSIUpdates(dynamoDbGsiConfig);
+        List<AttributeDefinition> attributeDefinitions = generateAttributeDefinitions(dynamoDbGsiConfig);
+        UpdateTableRequest updateTableRequest = new UpdateTableRequest().withTableName(tableName).withGlobalSecondaryIndexUpdates(gsiUpdates).withAttributeDefinitions(attributeDefinitions);
+        client.updateTable(updateTableRequest);
+    }
+
+    private List<AttributeDefinition> generateAttributeDefinitions(DynamoDbGsiConfig dynamoDbGsiConfig) {
+        List<AttributeDefinition> attributeDefinitions = new ArrayList<>();
+        AttributeDefinition hashKeyAttributeDefinition = new AttributeDefinition().withAttributeName(dynamoDbGsiConfig.getHashKey()).withAttributeType("S");
+        AttributeDefinition sortKeyAttributeDefinition = new AttributeDefinition().withAttributeName(dynamoDbGsiConfig.getSortKey()).withAttributeType("S");
+        attributeDefinitions.add(hashKeyAttributeDefinition);
+        if (dynamoDbGsiConfig.getSortKey() != null) {
+            attributeDefinitions.add(sortKeyAttributeDefinition);
+        }
+        return attributeDefinitions;
+    }
+
+    private GlobalSecondaryIndexUpdate generateGSIUpdates(DynamoDbGsiConfig gsiConfig) {
+        CreateGlobalSecondaryIndexAction createGlobalSecondaryIndexAction = new CreateGlobalSecondaryIndexAction()
+                    .withIndexName(gsiConfig.getIndexName())
+                    .withProjection(new Projection().withProjectionType(gsiConfig.getProjectionType()))
+                    .withProvisionedThroughput(new ProvisionedThroughput(gsiConfig.getReadThroughput(), gsiConfig.getWriteThroughput()));
+        KeySchemaElement hashKeyType = new KeySchemaElement().withAttributeName(gsiConfig.getHashKey()).withKeyType(KeyType.HASH);
+        if (gsiConfig.getSortKey() == null) {
+            createGlobalSecondaryIndexAction.withKeySchema(hashKeyType);
+        } else {
+            KeySchemaElement sortKeyType = new KeySchemaElement().withAttributeName(gsiConfig.getSortKey()).withKeyType(KeyType.RANGE);
+            createGlobalSecondaryIndexAction.withKeySchema(hashKeyType, sortKeyType);
+        }
+        return new GlobalSecondaryIndexUpdate().withCreate(createGlobalSecondaryIndexAction);
+    }
+
+    protected String getTableNameWithEnvironmentalPrefix(DynamoDBMapper dynamoDBMapper, Class clazz) {
+        CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz);
+        return createTableRequest.getTableName();
     }
 
     @FunctionalInterface

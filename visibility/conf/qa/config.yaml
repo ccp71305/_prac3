@@ -15,7 +15,7 @@ server:
 dynamoDbConfig:
   environment: inttra_qa
 
-dynamoDbTableConfig:
+dynamoDbTableCreationCommandConfig:
   - tableName: container_events
     readThroughput: 25
     writeThroughput: 200
