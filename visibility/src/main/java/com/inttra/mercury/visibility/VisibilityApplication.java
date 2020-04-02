@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
@@ -25,6 +26,7 @@ public class VisibilityApplication {
                 .configurationClass(VisibilityApplicationConfig.class)
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .command(new DynamoContainerEventsTableCommand())
                 .build();
         server.run(args);
 	}
