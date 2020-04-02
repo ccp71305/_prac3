@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -37,6 +38,22 @@ import static org.junit.Assert.assertTrue;
 public class BookingDetailReportTest {
 
     private static String RESOURCE_FILE_PATH_PATTERN = "lambda/s3Report/%s";
+
+    private ObjectMapper objectMapper;
+
+    @Before
+    public void setUp() {
+        objectMapper = new ObjectMapper();
+        SimpleModule simpleModule = new SimpleModule();
+        simpleModule.addDeserializer(OffsetDateTime.class, new OffsetDateTimeTypeConverter());
+        simpleModule.addDeserializer(Contract.class, new JsonDeserializer<Contract>() {
+            @Override
+            public Contract deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+                return new ContractTypeConverter().unconvert(p.getText());
+            }
+        });
+        objectMapper.registerModule(simpleModule);
+    }
 
     @Test
     public void testReportBooking_Request() throws IOException {
@@ -116,16 +133,6 @@ public class BookingDetailReportTest {
 
     private BookingDetail getBookingDetail(String fileName) throws IOException {
       String bookingDetailStr = TestSupport.getResourceAsString(String.format(RESOURCE_FILE_PATH_PATTERN, fileName));
-      ObjectMapper objectMapper = new ObjectMapper();
-      SimpleModule simpleModule = new SimpleModule();
-      simpleModule.addDeserializer(OffsetDateTime.class, new OffsetDateTimeTypeConverter());
-      simpleModule.addDeserializer(Contract.class, new JsonDeserializer<Contract>() {
-        @Override
-        public Contract deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-          return new ContractTypeConverter().unconvert(p.getText());
-        }
-      });
-      objectMapper.registerModule(simpleModule);
       BookingDetail bookingDetail = objectMapper.readValue(bookingDetailStr, BookingDetail.class);
       return prepBookingDetail(bookingDetail);
     }
