@@ -274,6 +274,7 @@ public class BookingDetailReport {
         this.serviceType = bookingDetail.getPayload().calcEquipment().stream()
                                 .filter(Objects::nonNull)
                                 .map(Equipment::calcServiceType)
+                                .filter(Objects::nonNull)
                                 .findFirst().orElse(null);
         this.references = bookingDetail.getPayload().calcTransactionReferences().stream()
                 .filter(Objects::nonNull)
