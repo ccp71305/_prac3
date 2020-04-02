@@ -31,6 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -247,7 +248,11 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         DescribeTableResult describeTableResult = client.describeTable(tableName);
         TableDescription tableDescription = describeTableResult.getTable();
         List<GlobalSecondaryIndexDescription> globalSecondaryIndexDescriptions = tableDescription.getGlobalSecondaryIndexes();
-        return globalSecondaryIndexDescriptions.stream().map(GlobalSecondaryIndexDescription::getIndexName).collect(Collectors.toList());
+        if (globalSecondaryIndexDescriptions != null) {
+            return globalSecondaryIndexDescriptions.stream().map(GlobalSecondaryIndexDescription::getIndexName).collect(Collectors.toList());
+        } else {
+            return Collections.emptyList();
+        }
     }
 
     private void createGlobalSecondaryIndex(AmazonDynamoDB client, String tableName, DynamoDbGsiConfig dynamoDbGsiConfig) {
