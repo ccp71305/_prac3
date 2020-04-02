@@ -9,9 +9,10 @@
     <packaging>jar</packaging>
 
     <parent>
-        <artifactId>mercury-services</artifactId>
+        <artifactId>cargo-screening</artifactId>
         <groupId>com.inttra.mercury</groupId>
         <version>1.0</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <repositories>
