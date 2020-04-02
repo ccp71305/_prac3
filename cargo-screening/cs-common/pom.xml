@@ -7,6 +7,13 @@
     <version>1.0</version>
     <packaging>jar</packaging>
 
+    <parent>
+        <artifactId>cargo-screening</artifactId>
+        <groupId>com.inttra.mercury</groupId>
+        <version>1.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    
     <properties>
         <java.version>11</java.version>
         <jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
