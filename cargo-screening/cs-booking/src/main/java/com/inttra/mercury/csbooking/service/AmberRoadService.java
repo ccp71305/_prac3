@@ -1,10 +1,7 @@
 package com.inttra.mercury.csbooking.service;
 
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
-import com.inttra.mercury.csbooking.elasticsearch.Indexer;
 import com.inttra.mercury.csbooking.lambda.HandlerSupport;
-import com.inttra.mercury.module.JestModule;
-import io.searchbox.client.JestClient;
 import org.glassfish.jersey.client.authentication.HttpAuthenticationFeature;
 
 import javax.ws.rs.client.Client;
@@ -15,11 +12,10 @@ import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
-import static com.inttra.mercury.csbooking.lambda.IndexerHandler.*;
-import static com.inttra.mercury.csbooking.lambda.IndexerHandler.READ_TIMEOUT_MILLIS_PROPERTY;
+import static com.inttra.mercury.csbooking.lambda.CargoScreenHandler.CONN_TIMEOUT_MILLIS_PROPERTY;
+import static com.inttra.mercury.csbooking.lambda.CargoScreenHandler.READ_TIMEOUT_MILLIS_PROPERTY;
 
 public class AmberRoadService {
-
     private String endpointUrl;
     private String userId;
     private String password;

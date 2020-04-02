@@ -26,15 +26,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RequestTransaformer {
+public class BookingTransformer {
     public static final String COMPANY_CODE = "INTTRA";
     public static final String USER_ID = "INTTRA_ADMIN";
 
-    public CARGOSCREENINGINBOUNDV1 requestTransform(BookingDetail bookingDetail) throws Exception {
-        CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = buildRequest(bookingDetail);
-        //String response = callService(cargoScreeningInbound);
-        return cargoScreeningInbound;
-    }
 
     private static CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL buildIntegrationMessageControl(String txId) {
         CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL integrationMessageControl = new CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL();
@@ -51,19 +46,6 @@ public class RequestTransaformer {
         busKey.setTXTYPE("EXPORT_SHIPMENT");
         integrationMessageControl.setBUSKEY(busKey);
         return integrationMessageControl;
-    }
-
-
-    private static List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION> buildTransactionHeaderLocations(Contract request) {
-        List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION>
-                transactionHeaderLocations = new ArrayList<>();
-
-        for (Location location : request.getTransactionLocations()) {
-            TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION transactionHeaderLocation = new TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION();
-            transactionHeaderLocation.setLOCATIONNAME(location.getFormattedLocation());
-            transactionHeaderLocations.add(transactionHeaderLocation);
-        }
-        return transactionHeaderLocations;
     }
 
 
@@ -99,8 +81,6 @@ public class RequestTransaformer {
 
     private static TRANSACTIONHEADERTYPE buildTransactionHeaderType(Contract request) {
         TRANSACTIONHEADERTYPE transactionHeaderType = new TRANSACTIONHEADERTYPE();
-        transactionHeaderType.getTRANSACTIONHEADERLOCATION().addAll(buildTransactionHeaderLocations(request));
-
         transactionHeaderType.setCTRYOFEXPORT(new JAXBElement<>(new QName("CTRY_OF_EXPORT"), String.class, getPlaceOfReceiptCountryCode(request)));
         transactionHeaderType.setCTRYOFIMPORT(new JAXBElement<>(new QName("CTRY_OF_IMPORT"), String.class, getPlaceOfDeliveryCountryCode(request)));
 
@@ -114,13 +94,12 @@ public class RequestTransaformer {
     }
 
 
-    private static CARGOSCREENINGINBOUNDV1 buildRequest(BookingDetail bookingDetail ) throws Exception {
-        Contract contract = (Contract)bookingDetail.getPayload();
+    public  CARGOSCREENINGINBOUNDV1 buildRequest(BookingDetail bookingDetail ) throws Exception {
+        Contract contract = bookingDetail.getPayload();
         CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = new CARGOSCREENINGINBOUNDV1();
         cargoScreeningInbound.setINTEGRATIONMESSAGECONTROL(buildIntegrationMessageControl(contract.getInttraReference()));
         TRANSACTIONHEADERTYPE aa = buildTransactionHeaderType(contract);
         cargoScreeningInbound.getTRANSACTIONHEADER().add(aa);
-
 
         JAXBContext context = JAXBContext.newInstance(CARGOSCREENINGINBOUNDV1.class);
         Marshaller mar = context.createMarshaller();
@@ -130,7 +109,5 @@ public class RequestTransaformer {
         System.out.println(payloadWriter.toString());
         return cargoScreeningInbound;
     }
-
-
 }
 

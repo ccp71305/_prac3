@@ -7,6 +7,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.csbooking.service.CargoScreening;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
@@ -34,7 +35,14 @@ public class CargoScreenHandler {
 
     private int maxRetries = 5;
 
+    private CargoScreening cargoScreening;
+
     public CargoScreenHandler() {
+        this(new CargoScreening());
+    }
+
+    public CargoScreenHandler(CargoScreening cargoScreening) {
+        this.cargoScreening = cargoScreening;
         this.maxRetries = HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
     }
 
@@ -53,9 +61,8 @@ public class CargoScreenHandler {
                 switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     case INSERT:
                     case MODIFY:
-                        /*
-                        TODO : Add Code here
-                         */
+                        cargoScreening.process(keys.get("id").getS(),
+                                keys.get("sequenceNumber").getS());
                         break;
                     case REMOVE:
                         break;
