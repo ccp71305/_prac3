@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.util.JsonSupport;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -106,6 +107,8 @@ public class BookingDetailReportTest {
       assertEquals(bookingDetail.getChannel().toString(), bookingDetailReport.getChannel());
       assertEquals(bookingDetail.getPayload().calcEquipment(), bookingDetailReport.getEquipments());
       assertEquals(bookingDetail.getPayload().calcPackageDetails(), bookingDetailReport.getPackageDetails());
+
+      String jsonString = JsonSupport.toS3Json(bookingDetailReport);
     }
 
     void verifyLocation(Location location, LocationReport locationReport) {
