@@ -424,7 +424,7 @@ public class PartyValidations {
 
       // Rule 200134 - Party Information Contact Phone numbers cannot consist entirely of dots ('.')
       // and spaces
-      if (phoneNumber.matches(dotRegex)) {
+      if (StringUtils.isNotBlank(phoneNumber) && phoneNumber.matches(dotRegex)) {
         errors.add(
             ValidationError.builder(messages, ERROR_200134)
                 .partyRole(partyRole.getDescription())
@@ -446,7 +446,7 @@ public class PartyValidations {
     for (String email : emails) {
 
       // Rule 200135
-      if (email.length() > 512) {
+      if (StringUtils.isNotBlank(email) && email.length() > 512) {
         errors.add(
             ValidationError.builder(messages, key)
                 .partyRole(partyRole.getDescription())
@@ -466,7 +466,7 @@ public class PartyValidations {
 
       // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
       // and spaces.
-      if (fax.matches(dotRegex)) {
+      if (StringUtils.isNotBlank(fax) && fax.matches(dotRegex)) {
         errors.add(
             ValidationError.builder(messages, ERROR_200138)
                 .partyRole(partyRole.getDescription())
