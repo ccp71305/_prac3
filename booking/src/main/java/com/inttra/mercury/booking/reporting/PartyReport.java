@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.reporting;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -20,12 +21,15 @@ public class PartyReport {
 
     private String partyScac;
 
+    private PartyRole partyRole;
+
     public PartyReport(TransactionParty transactionParty) {
         if (transactionParty != null) {
             this.inttraCompanyId = transactionParty.getPartyId();
             this.partyAlias = transactionParty.getPartyAlias();
             this.partyName = transactionParty.getPartyName();
             this.partyScac = transactionParty.getPartyScac();
+            this.partyRole = transactionParty.calcPartyRole();
         }
     }
 }
