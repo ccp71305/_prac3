@@ -60,7 +60,10 @@ import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMappe
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
+import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraCompanyMapper;
+import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraUserMapper;
 import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
+import com.inttra.mercury.registration.service.InttraCompanyService;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
@@ -117,7 +120,7 @@ public class NetworkServices {
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
         // Add mapper classes to inttraDB
-        List<Class<?>> inttraDBMapperClasses = new ArrayList<>();
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class, InttraUserMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -190,6 +193,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
+                        .transactionalServiceClasses(Collections.singletonList(InttraCompanyService.class))
                         .build())
 
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
