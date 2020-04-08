@@ -47,7 +47,5 @@ steps:
   - action: CONFIRM
     channel: EDI
     resource: SplitWithIR.txt
-    expectedDisposition: REJECTED
+    expectedDisposition: APPLIED
     expectedState: CONFIRM
-    expectedErrors:
-      - 200065
