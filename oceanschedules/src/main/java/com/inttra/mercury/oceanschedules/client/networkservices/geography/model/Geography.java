@@ -6,6 +6,7 @@ import lombok.Data;
 import org.elasticsearch.common.Strings;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +44,10 @@ public class Geography implements Serializable {
 
         if (this.getIdentifiers() != null) {
             this.getIdentifiers().forEach(identifier -> {
-                if (identifier != null && !Strings.isNullOrEmpty(identifier.getValue())) {
+                if (identifier != null &&
+                        !Strings.isNullOrEmpty(identifier.getValue()) &&
+                        (identifier.getEffectiveUntilUtc() == null ||
+                            identifier.getEffectiveUntilUtc().before(new Date()))) {
                     unlocs.add(identifier.getValue());
                 }
             });
@@ -51,7 +55,9 @@ public class Geography implements Serializable {
 
         if (this.getIdentifierAssociations() != null) {
             this.getIdentifierAssociations().forEach(identifier -> {
-                if (identifier != null && !Strings.isNullOrEmpty(identifier.getValue())) {
+                if (identifier != null &&
+                        !Strings.isNullOrEmpty(identifier.getValue()) &&
+                        identifier.isActive()) {
                     unlocs.add(identifier.getValue());
                 }
             });
