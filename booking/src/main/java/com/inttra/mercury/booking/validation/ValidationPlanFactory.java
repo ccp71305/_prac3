@@ -207,9 +207,6 @@ public class ValidationPlanFactory {
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
-        if(confirmPendingMessage.isSplit()) {
-            rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
-        }
         rules.add(confirmPendingLegValidations::checkTransportLeg);
         rules.add(confirmPendingHeaderValidations::checkForMessageDate);
         rules.add(confirmPendingHeaderValidations::mustExistCreationDate);

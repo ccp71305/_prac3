@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
@@ -99,8 +98,9 @@ public class ReferenceValidations {
             if (bookings != null && bookings.size() > 0) {
                 if (bookings
                         .stream()
-                        .filter(x -> x.calcState().isActive() &&
-                                (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
+                        .filter(x -> x.calcState().isActive()
+                                && !x.isCoreBooking()
+                                && (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
                                 && !x.getInttraReferenceNumber().equals(inttraRef))
                         .collect(Collectors.toList())
                         .size()
