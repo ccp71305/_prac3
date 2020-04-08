@@ -209,7 +209,9 @@ public class ValidationPlanFactory {
         }
         if(confirmPendingMessage.isSplit()) {
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
-        }
+        } else {
+			rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
+		}
         rules.add(confirmPendingLegValidations::checkTransportLeg);
         rules.add(confirmPendingHeaderValidations::checkForMessageDate);
         rules.add(confirmPendingHeaderValidations::mustExistCreationDate);
@@ -222,7 +224,6 @@ public class ValidationPlanFactory {
 		rules.add(bookerValidations::checkForBookerParty);
 		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
 		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
-		rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
         rules.add(partyValidations::checkForContactMaxOccurance);
         rules.add(partyValidations::checkForHaulageParties);
         rules.add(confirmPendingEquipmentValidations::reeferValidations);
