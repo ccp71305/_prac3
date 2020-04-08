@@ -98,8 +98,8 @@ public class ReferenceValidations {
             if (bookings != null && bookings.size() > 0) {
                 if (bookings
                         .stream()
-                        .filter(x -> x.calcState().isActive()
-                                && (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
+                        .filter(x -> x.calcState().isActive() &&
+                                (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
                                 && !x.getInttraReferenceNumber().equals(inttraRef))
                         .collect(Collectors.toList())
                         .size()
