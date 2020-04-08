@@ -99,7 +99,6 @@ public class ReferenceValidations {
                 if (bookings
                         .stream()
                         .filter(x -> x.calcState().isActive()
-                                && !x.isCoreBooking()
                                 && (x.getCarrierId().equals(context.getCarrier().getPartyId()) && x.getCarrierReferenceNumber().equals(confirmPendingMessage.getCarrierReferenceNumber()))
                                 && !x.getInttraReferenceNumber().equals(inttraRef))
                         .collect(Collectors.toList())
