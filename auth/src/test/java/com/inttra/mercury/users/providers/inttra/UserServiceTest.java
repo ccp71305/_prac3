@@ -23,8 +23,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
-
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -121,5 +119,10 @@ public class UserServiceTest {
     @Test
     public void getEntityIdForLoginName() {
         Assert.assertEquals("TEST.IDP.COM", userService.getEntityIdForLoginName("TestLoginName"));
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void validateEmptyLoginName() {
+        userService.validateUserBeforeAdd(User.builder().loginName(" ").build());
     }
 }
