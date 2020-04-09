@@ -34,7 +34,7 @@ public class Indexer {
 
     @Timed
     public JestResult updateCargoScreenStatus(String inttraReference, boolean status) {
-        String str = "{ \"doc\" : " + Json.toJsonString(Collections.singletonMap("cargoScreenStatus", status)) + //TODO:refactor
+        String str = "{ \"doc\" : " + Json.toJsonString(Collections.singletonMap("cargoScreenStatus", status)) +
                 ", \"doc_as_upsert\" : true}";
         Action action = new Update.Builder(str).index("booking")
                 .type("Booking")
@@ -50,8 +50,7 @@ public class Indexer {
             result = (JestResult) retryer.call(() -> submitInternal(clientRequest));
             log.info(result.getJsonString());
         } catch (ExecutionException | RetryException e) {
-            //throw new RecoverableException(e);
-            throw new RuntimeException();
+            throw new RuntimeException(e);
         }
         return result;
     }
@@ -93,7 +92,6 @@ public class Indexer {
                         }
                     }
                 });
-
         return retryerBuilder.build();
     }
 }
