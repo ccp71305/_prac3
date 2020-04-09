@@ -25,7 +25,6 @@ public class Indexer {
     private final JestClient client;
     private final Retryer retryer;
 
-
     @Inject
     public Indexer(JestClient client) {
         this.client = client;
