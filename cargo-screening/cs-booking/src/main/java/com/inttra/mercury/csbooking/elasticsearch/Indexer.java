@@ -29,14 +29,14 @@ public class Indexer {
     @Inject
     public Indexer(JestClient client) {
         this.client = client;
-        this.retryer =getRetryer();
+        this.retryer = getRetryer();
     }
 
     @Timed
     public JestResult updateCargoScreenStatus(String inttraReference, boolean status) {
         String str = "{ \"doc\" : " + Json.toJsonString(Collections.singletonMap("cargoScreenStatus", status)) + //TODO:refactor
                 ", \"doc_as_upsert\" : true}";
-        Action action= new Update.Builder(str).index("booking")
+        Action action = new Update.Builder(str).index("booking")
                 .type("Booking")
                 .id(inttraReference)
                 //.setParameter("retry_on_conflict", 3)
@@ -48,6 +48,7 @@ public class Indexer {
         JestResult result;
         try {
             result = (JestResult) retryer.call(() -> submitInternal(clientRequest));
+            log.info(result.getJsonString());
         } catch (ExecutionException | RetryException e) {
             //throw new RecoverableException(e);
             throw new RuntimeException();

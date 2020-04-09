@@ -1,0 +1,253 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Booking - Cargo Screen",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String",
+      "Default": "inttra"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, cv, qa",
+      "Type": "String",
+      "Default": "int"
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "081020446316"
+    },
+    "ErrorQueueMessageRetentionPeriod": {
+      "Description": "Automatically delete unprocessed messages after this many seconds",
+      "Type": "Number",
+      "Default": 1209600
+    },
+    "ErrorQueueVisibilityTimeout": {
+      "Description": "Max time in seconds before a message becomes available for reprocessing",
+      "Type": "Number",
+      "Default": 30
+    },
+    "ProcessingQueueMessageRetentionPeriod": {
+      "Description": "Automatically delete unprocessed messages after this many seconds",
+      "Type": "Number",
+      "Default": 345600
+    },
+    "ProcessingQueueMaxReceiveCount": {
+      "Description": "Number of times to attempt processing before a message is sent to the error queue",
+      "Type": "Number",
+      "Default": 10
+    },
+    "ProcessingQueueVisibilityTimeout": {
+      "Description": "Max time in seconds before a message becomes available for reprocessing",
+      "Type": "Number",
+      "Default": 300
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "LambdaRole": {
+      "Description": "Lambda Role for Partner-Integration",
+      "Type": "String",
+      "Default": ""
+    },
+    "CodeS3Bucket": {
+      "Description": "S3 bucket containing the code assets",
+      "Type": "String"
+    },
+    "CodeS3Key": {
+      "Description": "Name of the JAR file containing Lambda code",
+      "Type": "String",
+      "Default": "cs-booking-1.0.jar"
+    },
+    "ElasticsearchDomainEndpoint": {
+      "Description": "Endpoint of the Elasticsearch domain to update",
+      "Type": "String"
+    },
+    "AmberRoadUserId": {
+      "Description": "AmberRoad UserId SSM Parameter",
+      "Type": "String"
+    },
+    "AmberRoadPassword": {
+      "Description": "AmberRoad Password SSM Parameter",
+      "Type": "String"
+    },
+    "AmberRoadEndPoint": {
+      "Description": "AmberRoad Endpoint",
+      "Type": "String"
+    },
+    "DynamoDbEnvironment": {
+      "Description": "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
+      "Type": "String"
+    },
+    "TableStreamSNSTopic": {
+      "Description": "ARN of the topic that publishes streaming events",
+      "Type": "String"
+    }
+  },
+  "Resources": {
+    "ErrorQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": {
+          "Fn::Sub": "${Account}_${Environment}_sqs_booking_cargo_screen_dlq"
+        },
+        "DelaySeconds": 0,
+        "MaximumMessageSize": 262144,
+        "ReceiveMessageWaitTimeSeconds": 5,
+        "VisibilityTimeout": {
+          "Ref": "ErrorQueueVisibilityTimeout"
+        },
+        "MessageRetentionPeriod": {
+          "Ref": "ErrorQueueMessageRetentionPeriod"
+        }
+      }
+    },
+    "ProcessingQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": {
+          "Fn::Sub": "${Account}_${Environment}_sqs_booking_cargo_screen"
+        },
+        "DelaySeconds": 0,
+        "MaximumMessageSize": 262144,
+        "ReceiveMessageWaitTimeSeconds": 5,
+        "VisibilityTimeout": {
+          "Ref": "ProcessingQueueVisibilityTimeout"
+        },
+        "MessageRetentionPeriod": {
+          "Ref": "ProcessingQueueMessageRetentionPeriod"
+        },
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": [
+              "ErrorQueue",
+              "Arn"
+            ]
+          },
+          "maxReceiveCount": {
+            "Ref": "ProcessingQueueMaxReceiveCount"
+          }
+        }
+      }
+    },
+    "ProcessSQSPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "PolicyDocument": {
+          "Id": "ProcessSQSPolicy",
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Allow-SendMessage",
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "SQS:SendMessage",
+              "Resource": "*",
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "TableStreamSNSTopic"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Queues": [
+          {
+            "Ref": "ProcessingQueue"
+          }
+        ]
+      }
+    },
+    "TableStreamTopicSQSSubscription": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Endpoint": {
+          "Fn::GetAtt": [
+            "ProcessingQueue",
+            "Arn"
+          ]
+        },
+        "Protocol": "sqs",
+        "TopicArn": {
+          "Ref": "TableStreamSNSTopic"
+        }
+      }
+    },
+    "BookingCargoScreenLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-bookingdetail-CargoScreen"
+        },
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.csbooking.lambda.CargoScreenHandler::handle",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
+        },
+        "Timeout": 300,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "sqsArn": {
+              "Ref": "ProcessingQueue"
+            },
+            "dynamoDbEnvironment": {
+              "Fn::Sub": "${DynamoDbEnvironment}"
+            },
+            "elasticsearchEndpointUrl": {
+              "Ref": "ElasticsearchDomainEndpoint"
+            },
+            "amberRoadUserId": {
+              "Ref": "AmberRoadUserId"
+            },
+            "amberRoadPassword": {
+              "Ref": "AmberRoadPassword"
+            },
+            "amberRoadEndPoint": {
+              "Ref": "AmberRoadEndPoint"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
+          "S3Key": {
+            "Ref": "CodeS3Key"
+          }
+        }
+      }
+    },
+    "ElasticsearchLambdaEventSource": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 1,
+        "Enabled": true,
+        "EventSourceArn": {
+          "Fn::GetAtt": [
+            "ProcessingQueue",
+            "Arn"
+          ]
+        },
+        "FunctionName": {
+          "Ref": "BookingCargoScreenLambda"
+        }
+      }
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${BookingCargoScreenLambda}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    }
+  }
+}

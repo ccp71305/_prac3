@@ -71,6 +71,10 @@ public class HandlerSupport {
         return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
     }
 
+    static DynamodbEvent extractDynamoDbEvent(ObjectMapper objectMapper, SNS sns) {
+        return JsonSupport.fromJson(objectMapper, sns.getMessage(), DynamodbEvent.class);
+    }
+
     public static BookingDetailDao bookingDetailDao() {
         String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
         if (!StringUtils.isBlank(dynamoDbEnvironment)) {
