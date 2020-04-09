@@ -426,7 +426,7 @@ public class UserService {
     }
 
     public void validateUserBeforeAdd(User user) {
-        if (Strings.isNullOrEmpty(user.getLoginName())) {
+        if (Strings.isNullOrEmpty(Strings.nullToEmpty(user.getLoginName()).trim())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
