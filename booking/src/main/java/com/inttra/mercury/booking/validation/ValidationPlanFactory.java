@@ -207,6 +207,13 @@ public class ValidationPlanFactory {
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
+
+        /* bookerValidations::carrierReferenceNumberMustBeUnique handles one specific use case.
+		  1. CONFIRM/Pending (C/P), both INTTRA and NON INTTRA, comes in with OCBN1 and gets saved with INTTRAREF1
+		  2. C/P comes in with SPLIT , INTTRAREF1 and OCBN1 as Booking Number instead of Carrier Source Booking Number
+		  3. This is expected to fail, because, we cannot create new booking witn new INTTRAREF2 since OCBN1 is alreadr assigned to INTTRAREF1.
+		  4. remaining all OCBN unique checks are handled by confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique
+		*/
         if(confirmPendingMessage.isSplit()) {
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
         } else {

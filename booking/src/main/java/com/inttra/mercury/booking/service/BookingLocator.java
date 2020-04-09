@@ -56,6 +56,7 @@ public class BookingLocator {
                 .values()
                 .stream()
                 .map(details -> new Booking(details))
+                .filter(booking -> !booking.isCoreBooking())
                 .collect(Collectors.toList());
 
         return bookings;
