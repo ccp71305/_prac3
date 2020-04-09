@@ -355,6 +355,18 @@ public class UserService {
      */
     private User getInttraUser(String token, UserProvisioningRequest userProvisioningRequest, String userId) {
         UmsUser umsUser = userProvisioningRequest.getUser();
+
+        if(userProvisioningRequest.getSelections() == null) {
+            // for updates
+            return  User.builder()
+                    .firstName(umsUser.getFirstName())
+                    .surName(umsUser.getLastName())
+                    .emailAddress(umsUser.getEmail())
+                    .preferredLanguage(umsUser.getPreferredLocale())
+                    .idpProvider(IDP_PROVIDER_E2OPEN)
+                    .build();
+        }
+
         // Get primary Company
         Integer primaryCompanyId = getPrimaryCompanyIdFromUserProvisioningRequest(userProvisioningRequest);
 
