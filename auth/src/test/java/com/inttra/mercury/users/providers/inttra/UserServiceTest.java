@@ -9,6 +9,7 @@ import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.GLVParticipantModule;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
@@ -30,6 +31,8 @@ import java.util.Set;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class UserServiceTest {
@@ -39,6 +42,9 @@ public class UserServiceTest {
     private EmailValidator emailValidator;
     private UserDao userDao;
     private ApplicationConfiguration applicationConfiguration;
+    private PTUIUserService ptuiUserService;
+    private PTUIUserMgmtService ptuiUserMgmtService;
+    private EntitlementsService entitlementsService;
 
     private final String emailAddress1 = "testOne@email.com";
     private final String emailAddress2 = "testTwo@email.com";
@@ -52,10 +58,16 @@ public class UserServiceTest {
         emailValidator = mock(EmailValidator.class);
         userDao = mock(UserDao.class);
         applicationConfiguration = mock(ApplicationConfiguration.class);
+        ptuiUserService = mock(PTUIUserService.class);
+        ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        entitlementsService = mock(EntitlementsService.class);
         when(emailValidator.validate(emailAddress1)).thenReturn(true);
         when(emailValidator.validate(emailAddress2)).thenReturn(false);
         when(emailValidator.validate(emailAddress3)).thenReturn(true);
         when(userDao.validateLoginName(emailAddress1)).thenReturn(new User());
+        when(userDao.getUserById(1000)).thenReturn(User.builder().userId(1000).build());
+        when(userDao.getUserCompanies(1000)).thenReturn(Collections.singletonList(UserCompany.builder()
+                .inttraCompanyId(80000).networkParticipantId(123).preferred(true).build()));
         when(userDao.validateLoginName(emailAddress3)).thenReturn(null);
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
@@ -64,7 +76,7 @@ public class UserServiceTest {
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
 
         userService = new UserService(applicationConfiguration, userDao,
-                mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class),
+                entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), mock(AccuityValidationService.class), mock(EmailSender.class),
                 emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
     }
@@ -124,5 +136,18 @@ public class UserServiceTest {
     @Test(expected = WebApplicationException.class)
     public void validateEmptyLoginName() {
         userService.validateUserBeforeAdd(User.builder().loginName(" ").build());
+    }
+
+    @Test
+    public void getUserById() {
+        int userId = 1000;
+        User user = userService.getUserById(userId);
+        Assert.assertNotNull(user);
+        verify(ptuiUserService).getUserDetailsByUserId(userId);
+        verify(userDao).getUserById(userId);
+        verify(userDao).getUserCompanies(userId);
+        verify(entitlementsService).getEntitlements(123);
+        verify(userDao).getUserRoles(userId);
+        verifyNoMoreInteractions(userDao, ptuiUserService, entitlementsService);
     }
 }
