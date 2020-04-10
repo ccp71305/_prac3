@@ -1,9 +1,9 @@
-package com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types;
+package com.inttra.mercury.shippinginstruction.model.request.types;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public enum BillOfLadingClauseType {
+public enum SIBillOfLadingClauseType {
     Clause_1(1,"Shippers Load and Count"),
     Clause_2(2,"Shippers Load, Stowage and Count"),
     Clause_3(3,"Laden on Board"),
@@ -49,26 +49,27 @@ public enum BillOfLadingClauseType {
     Clause_43(43,"Delivery Order Liability Clause"),
     Clause_44(44,"General System of Preferences (GSP)"),
     Clause_45(45,"Israeli Free Trade Agreement"),
-    Clause_46(46,"North American Free Trade Agreement (NAFTA)"),
-    Clause_47(47,"User provided clause"),
-    Clause_48(48,"Non Inttra clause");
+    Clause_46(46,"North American Free Trade Agreement (NAFTA)");
 
     private Integer id;
     private String description;
-    private Map<Integer, BillOfLadingClauseType> clauseById = new HashMap<>();
+    private Map<Integer, SIBillOfLadingClauseType> clauseById = new HashMap<>();
 
-    BillOfLadingClauseType(Integer id, String description) {
+    SIBillOfLadingClauseType(Integer id, String description) {
         this.id = id;
         this.description = description;
         clauseById.put(id, this);
     }
 
-    public BillOfLadingClauseType getById(Integer id) {
-        BillOfLadingClauseType blClauseType = clauseById.get(id);
+    public SIBillOfLadingClauseType getById(Integer id) {
+        SIBillOfLadingClauseType blClauseType = clauseById.get(id);
         if( blClauseType == null) {
             throw new IllegalArgumentException("BL Clause ID " + id + " does not exist");
         }
         return blClauseType;
     }
 
+    public String getDescription() {
+        return this.description;
+    }
 }

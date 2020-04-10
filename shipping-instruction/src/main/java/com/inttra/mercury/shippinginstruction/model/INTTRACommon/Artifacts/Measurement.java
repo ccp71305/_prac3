@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 public class Measurement<T extends Enum<T>> {
-    private double value;
+    private Double value;
     @DynamoDBTypeConvertedEnum
     private T uom;
 }

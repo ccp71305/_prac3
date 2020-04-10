@@ -1,6 +1,7 @@
 package com.inttra.mercury.shippinginstruction.model.request.types;
 
-public enum SICommentType {
-    General,
-    EquipmentComments
+public enum SIPackageLevelType {
+    OUTER,
+    INNER,
+    INNER_INNER
 }

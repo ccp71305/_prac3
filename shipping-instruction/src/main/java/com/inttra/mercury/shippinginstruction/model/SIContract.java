@@ -2,24 +2,26 @@ package com.inttra.mercury.shippinginstruction.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Charge;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Date;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Amount;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.BillOfLadingClause;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ServiceType;
-import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIComment;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIBillOfLadingClause;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SICargo;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIEquipment;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SITransport;
+import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
+import com.inttra.mercury.shippinginstruction.model.request.types.SIType;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -28,79 +30,72 @@ import java.util.List;
 @NoArgsConstructor
 @ApiModel(description = "The payload model for REQUEST and AMEND Shipping Instruction.")
 public class SIContract {
-    @Valid
     @DynamoDBTypeConvertedEnum
     @ApiModelProperty
-    private SIState siState;
+    private SIType siType;
 
-    @JsonProperty
-    @DynamoDBTypeConvertedEnum
-    @ApiModelProperty(readOnly = true, value = "Submitted channel")
-    private Channel channel;
-
-    @JsonProperty
-    @Valid
-    @ApiModelProperty(value = "Date/time the message was received")
-    private Date messageDate;
-
-    @JsonProperty
-    @Valid
-    @ApiModelProperty(value = "Date/time transaction was created")
-    private Date creationDate;
-
-    @JsonProperty
-    @ApiModelProperty(readOnly = true, value = "Unique identifier for the first (Original) shippinginstruction - auto generated")
+    @ApiModelProperty("Unique identifier for the first (Original) Shipping Instruction - auto generated")
     private String inttraReference;
 
-    @JsonProperty
-    @ApiModelProperty(readOnly = true, value = "Unique identifier for the current version of this shippinginstruction - auto generated - will be the same as inttraReference for an Original SI")
+    @ApiModelProperty(value = "Unique identifier for the current version of this Shipping Instruction - auto generated - will be the same as inttraReference for an Original SI")
     private String versionId;
 
-    @JsonProperty
+    @ApiModelProperty(value = "Consecutive sequence number, starting with 1. Increments by 1 for each version of a Shipping Instruction")
+    private Integer sequence;
+
     @DynamoDBTypeConvertedEnum
+    @ApiModelProperty(value = "Shipping Instruction state")
+    private SIStateType siStateType;
+
+    @ApiModelProperty(value = "Date/time when the Shipping Instruction was received")
+    private Date messageDatetime;
+
+    @ApiModelProperty(value = "Date/time when the Shipping Instruction was created")
+    private Date creationDatetime;
+
+    @ApiModelProperty(value = "General comments")
+    private List<String> comments;
+
     @Valid
-    @ApiModelProperty(required = true)
+    private com.inttra.mercury.shippinginstruction.model.request.artifacts.SIControlTotal SIControlTotal;
+
+    @DynamoDBTypeConvertedEnum
     private MoveType moveType;
 
-    @JsonProperty
     @DynamoDBTypeConvertedEnum
-    @Valid
     @ApiModelProperty(value = "Indicates full container load or less than container load")
     private ServiceType serviceType;
 
     @Valid
-    @JsonProperty
-    private List<SIReference> references = new ArrayList<>();
+    private List<Location> transactionLocations;
 
     @Valid
-    @JsonProperty
-    private List<TransactionParty> parties = new ArrayList<TransactionParty>();
+    List<Charge> charges;
 
     @Valid
-    @JsonProperty
-    private Transport transportCarriage;
+    Amount shipmentDeclaredValue;
 
     @Valid
-    @JsonProperty
-    private List<Location> transactionLocations = new ArrayList<Location>();
+    List<SIBillOfLadingClause> SIBillOfLadingClauses;
 
     @Valid
-    @JsonProperty
-    private List<SIComment> SIComments = new ArrayList<>();
+    private List<SIReference> references;
 
     @Valid
-    @JsonProperty
-    private ControlTotal controlTotal;
+    private List<TransactionParty> parties;
 
     @Valid
-    @JsonProperty
-    List<Charge> charges = new ArrayList<>();
+    private SITransport transport;
 
     @Valid
-    @JsonProperty
-    List<Amount> amounts = new ArrayList<>();
+    private List<SICargo> cargo;
 
     @Valid
-    @JsonProperty
-    List<BillOfLadingClause> billOfLadingClauses = new ArrayList<>();
+    private List<SIEquipment> equipment;
+
+    //TODO: how is this determined
+    @DynamoDBTypeConvertedEnum
+    @ApiModelProperty(value = "Submitted channel")
+    private Channel channel;
+
 }

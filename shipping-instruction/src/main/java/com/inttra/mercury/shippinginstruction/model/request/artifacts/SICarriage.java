@@ -1,6 +1,7 @@
-package com.inttra.mercury.shippinginstruction.model;
+package com.inttra.mercury.shippinginstruction.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.TransportStageType;
 import lombok.AllArgsConstructor;
@@ -15,19 +16,21 @@ import javax.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-public class Carriage {
+public class SICarriage {
 
+    @DynamoDBTypeConvertedEnum
     private TransportStageType stage;
 
     @Size(max = 4)
     private String carrierScac;
 
+    @DynamoDBTypeConvertedEnum
     private TransportModeType mode;
 
     @Size(max = 35)
     private String vesselName;
 
-    @Size(max = 35)
+    @Size(max = 11)
     private String lloydsCode;
 
     @Size(max = 17)

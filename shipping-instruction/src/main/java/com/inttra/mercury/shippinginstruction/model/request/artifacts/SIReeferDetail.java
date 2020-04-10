@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
+import javax.validation.Valid;
 import java.util.List;
 
 @Data
@@ -18,7 +18,11 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 public class SIReeferDetail {
+    @Valid
     private Measurement<TemperatureUomType> temperature;
+
+    @Valid
     private Measurement<AirFlowUomType> airFlow;
-    private List<String> temperatureControlInstructions = new ArrayList<>();
+
+    private List<String> temperatureControlInstructions;
 }

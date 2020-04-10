@@ -1,4 +1,4 @@
-package com.inttra.mercury.shippinginstruction.model;
+package com.inttra.mercury.shippinginstruction.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Measurement;
@@ -9,14 +9,21 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+
 @Data
-@Builder
-@AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-public class ControlTotal {
-    private Integer totalEquipmentCount;
-    private Integer totalPackageCount;
-    private Measurement<WeightUomType> totalGrossWeight;
-    private Measurement<VolumeUomType> totalGrossVolume;
+@Builder
+@AllArgsConstructor
+public class SISplitGoods {
+    private String containerNumber;
+    private Integer packageCount;
+
+    @Valid
+    private Measurement<WeightUomType> grossWeight;
+
+    @Valid
+    private Measurement<VolumeUomType> grossVolume;
+
 }

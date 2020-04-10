@@ -1,18 +1,19 @@
 package com.inttra.mercury.shippinginstruction.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.EquipmentSize;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Measurement;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.VolumeUomType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.WeightUomType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIContainerSupplierType;
-import com.inttra.mercury.shippinginstruction.model.request.types.SISealType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
+import javax.validation.Valid;
 import java.util.List;
 
 @Data
@@ -20,18 +21,35 @@ import java.util.List;
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
-public class SIContainer {
-    private String containerNumber;
-    //TODO: Consider using enum
-    private String containerType;
-    private String containerTypeDescription;
+public class SIEquipment {
+    private String equipmentIdentifier;
+
+    @Valid
+    private EquipmentSize equipmentSizeType;
+
+    @DynamoDBTypeConvertedEnum
     private SIContainerSupplierType containerSupplier;
+
+    @Valid
     private Measurement<WeightUomType> tareWeight;
+
+    @Valid
     private Measurement<WeightUomType> grossWeight;
+
+    @Valid
     private Measurement<VolumeUomType> grossVolume;
-    private List<SIReference> references = new ArrayList<>();
-    private List<SISealType> seals = new ArrayList<>();
-    private List<Location> locations = new ArrayList<>();
-    private List<SIComment> comments = new ArrayList<>();
+
+    @Valid
+    private List<SIReference> references;
+
+    @Valid
+    private List<SISeal> seals;
+
+    @Valid
+    private List<Location> locations;
+
+    private List<String> comments;
+
+    @Valid
     private SIReeferDetail reeferDetail;
 }

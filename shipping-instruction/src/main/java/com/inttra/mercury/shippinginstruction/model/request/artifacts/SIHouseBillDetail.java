@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
+import javax.validation.Valid;
 import java.util.List;
 
 @Data
@@ -18,6 +18,10 @@ import java.util.List;
 public class SIHouseBillDetail {
     private String houseBillNumber;
     private String carrierBookingNumber;
-    private List<SIManifestFilingDetail> manifestFilingDetails = new ArrayList<>();
+
+    @Valid
+    private List<SIManifestFilingDetail> manifestFilingDetails;
+
+    @Valid
     private List<TransactionParty> parties;
 }

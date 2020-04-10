@@ -1,8 +1,8 @@
-package com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts;
+package com.inttra.mercury.shippinginstruction.model.request.artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.CargoClassificationType;
+import com.inttra.mercury.shippinginstruction.model.request.types.SIBillOfLadingClauseType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,8 +13,8 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
-public class CargoClassification {
+public class SIBillOfLadingClause {
     @DynamoDBTypeConvertedEnum
-    private CargoClassificationType classificationType;
-    private String classificationId;
+    private SIBillOfLadingClauseType clauseType;
+    private String clause;
 }

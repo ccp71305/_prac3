@@ -8,7 +8,6 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.shippinginstruction.model.Common.Types.ContactType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.shippinginstruction.model.Party;
 import com.inttra.mercury.shippinginstruction.util.EnumValidator;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

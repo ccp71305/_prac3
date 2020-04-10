@@ -2,7 +2,7 @@ package com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.BillOfLadingClauseType;
+import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.GoodsClassificationType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,8 +13,9 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
-public class BillOfLadingClause {
+public class GoodsClassification {
     @DynamoDBTypeConvertedEnum
-    private BillOfLadingClauseType clauseType;
-    private String clause;
+    private GoodsClassificationType classificationType;
+
+    private String classificationId;
 }

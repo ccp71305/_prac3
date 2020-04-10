@@ -10,14 +10,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
-@DynamoDBDocument
 @Builder
 @AllArgsConstructor
-public class SICargoContainer {
-    private String containerNumber;
-    private Integer packageCount;
-    private Measurement<WeightUomType> grossWeight;
-    private Measurement<VolumeUomType> grossVolume;
-
+@NoArgsConstructor
+@DynamoDBDocument
+public class SIControlTotal {
+    private Integer totalEquipmentCount;
+    private Integer totalPackageCount;
+    private Measurement<WeightUomType> totalGrossWeight;
+    private Measurement<VolumeUomType> totalGrossVolume;
 }
