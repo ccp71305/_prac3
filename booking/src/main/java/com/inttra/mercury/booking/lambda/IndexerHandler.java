@@ -85,32 +85,32 @@ public class IndexerHandler {
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 
 				switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
-					case INSERT:
-					case MODIFY:
-						Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
-						Booking booking = bookingRetry.apply(bookingId);
+				case INSERT:
+				case MODIFY:
+					Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
+					Booking booking = bookingRetry.apply(bookingId);
 
-						// Do not Index if booking source is core and flag not enabled.
-						if (booking.isCoreBooking() && !enableCoreBookingSearch){
+					// Do not Index if booking source is core and flag not enabled.
+					if (booking.isCoreBooking() && !enableCoreBookingSearch){
+						return true;
+					}
+
+					new Retry<Booking, IndexedBooking>(maxRetries, new Function<Booking, IndexedBooking>() {
+						public IndexedBooking apply(Booking booking) {
+							return indexer.index(booking);
+						}
+					}).apply(booking);
+					break;
+				case REMOVE:
+					new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
+						public Boolean apply(String inttraReferenceNumber) {
+							if (!Strings.isNullOrEmpty(inttraReferenceNumber)) {
+								indexer.delete(inttraReferenceNumber);
+							}
 							return true;
 						}
-
-						new Retry<Booking, IndexedBooking>(maxRetries, new Function<Booking, IndexedBooking>() {
-							public IndexedBooking apply(Booking booking) {
-								return indexer.index(booking);
-							}
-						}).apply(booking);
-						break;
-					case REMOVE:
-						new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
-							public Boolean apply(String inttraReferenceNumber) {
-								if (!Strings.isNullOrEmpty(inttraReferenceNumber)) {
-									indexer.delete(inttraReferenceNumber);
-								}
-								return true;
-							}
-						}).apply(getInttraReferenceNumberFromSequenceNumber(sequenceNumber));
-						break;
+					}).apply(getInttraReferenceNumberFromSequenceNumber(sequenceNumber));
+					break;
 				}
 			}
 		}
