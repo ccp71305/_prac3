@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.util;
 
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorContextImpl;
 
 import javax.validation.Constraint;
@@ -11,7 +12,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.util.ArrayList;
 import java.util.List;
 
 @Target(ElementType.FIELD)
@@ -39,7 +39,7 @@ public @interface StringListPattern {
             if (items != null) {
 
                 for (String item : items) {
-                    if (item.length() > max) {
+                    if (StringUtils.isNotBlank(item) && item.length() > max) {
                         ((ConstraintValidatorContextImpl)ctx).addExpressionVariable("invalidValue", item);
                         return false;
                     }

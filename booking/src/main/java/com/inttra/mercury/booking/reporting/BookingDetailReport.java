@@ -94,19 +94,19 @@ public class BookingDetailReport {
 
     private LocationReport placeOfDelivery;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime vgmCutoffDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime documentationCutoffDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime fullContainerDropoffLocationCutoffDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime firstLegCutoffDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime mainCarriageCutoffDate;
 
     private String channel;
@@ -274,6 +274,7 @@ public class BookingDetailReport {
         this.serviceType = bookingDetail.getPayload().calcEquipment().stream()
                                 .filter(Objects::nonNull)
                                 .map(Equipment::calcServiceType)
+                                .filter(Objects::nonNull)
                                 .findFirst().orElse(null);
         this.references = bookingDetail.getPayload().calcTransactionReferences().stream()
                 .filter(Objects::nonNull)

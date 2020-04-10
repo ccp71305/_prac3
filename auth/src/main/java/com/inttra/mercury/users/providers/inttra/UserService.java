@@ -127,7 +127,7 @@ public class UserService {
         User newUser = null;
         try {
             newUser = createInttraUser(user);
-            ptuiUserMgmtService.createUser(user);
+            createPTUIUserForCompany(user);
         } catch (WebApplicationException wae) {
             if (newUser != null) {
                 userDao.deleteUser(newUser.getUserId());
@@ -140,6 +140,12 @@ public class UserService {
         newUser.setPassword("");
         log.debug("User Created in Network -> " + newUser);
         return getUserById(newUser.getUserId());
+    }
+
+    private User createPTUIUserForCompany(User user) {
+        User ptuiLegacyUser = ptuiUserMgmtService.createUser(user);
+        user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
+        return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
     }
     
     public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
@@ -210,7 +216,7 @@ public class UserService {
     private void createLegacyUserForCompany(User requestingUser, UserCompany userCompany) {
         User legUser = requestingUser;
         legUser.setCompanyId(userCompany.getInttraCompanyId());
-        ptuiUserMgmtService.createUser(legUser);
+        createPTUIUserForCompany(legUser);
     }
 
     private List<Integer> getLinkedCompaniesListForUser(User requestingUser) {
@@ -311,7 +317,7 @@ public class UserService {
         if (userRoles != null) {
             user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
         }
-
+        user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
         return user;
     }
 
@@ -420,7 +426,7 @@ public class UserService {
     }
 
     public void validateUserBeforeAdd(User user) {
-        if (Strings.isNullOrEmpty(user.getLoginName())) {
+        if (Strings.isNullOrEmpty(Strings.nullToEmpty(user.getLoginName()).trim())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
