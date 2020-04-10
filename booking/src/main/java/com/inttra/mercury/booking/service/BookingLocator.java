@@ -56,6 +56,7 @@ public class BookingLocator {
                 .values()
                 .stream()
                 .map(details -> new Booking(details))
+                .filter(booking -> !booking.isCoreBooking())
                 .collect(Collectors.toList());
 
         return bookings;
@@ -71,6 +72,7 @@ public class BookingLocator {
                 .stream()
                 .map(details -> new Booking(details))
                 .filter(booking -> booking.calcCarrierReferenceNumber() != null && booking.calcCarrierReferenceNumber().equals(carrierReferenceNumber))
+                .filter(booking -> !booking.isCoreBooking())
                 .collect(Collectors.toList());
 
         return bookings;
@@ -85,6 +87,7 @@ public class BookingLocator {
             .stream()
             .map(details -> new Booking(details))
             .filter(booking -> booking.calcState().isActive())
+            .filter(booking -> !booking.isCoreBooking())
             .collect(Collectors.toList());
         return bookings;
     }
