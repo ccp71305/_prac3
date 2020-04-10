@@ -27,6 +27,9 @@ public class Carriage {
     @Size(max = 35)
     private String vesselName;
 
+    @Size(max = 35)
+    private String lloydsCode;
+
     @Size(max = 17)
     private String conveyanceNumber;
 }
