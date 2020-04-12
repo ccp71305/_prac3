@@ -47,7 +47,7 @@ public class SIAcknowledgementResource {
         if (siVersions == null || siVersions.isEmpty()) {
             throw new NotFoundException("SI not found " + req.getSiInttraReference());
         } else {
-            if (actor.getCompanyId() != Integer.valueOf(siVersions.get(0).getCarrierId())) {
+            if (!actor.getCompanyId().equals(Integer.valueOf(siVersions.get(0).getCarrierId()))) {
                 throw new ForbiddenException("No permission to update this SI");
             }
         }
