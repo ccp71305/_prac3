@@ -1,9 +1,13 @@
 package com.inttra.mercury.shippinginstruction.config;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.shippinginstruction.dao.DynamoSupport;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.skife.jdbi.v2.DBI;
@@ -12,12 +16,12 @@ import java.time.Clock;
 
 public class SIApplicationInjector extends AbstractModule {
 
-    private SIApplicationConfig siPIApplicationConfig;
+    private SIApplicationConfig siApplicationConfig;
 
     private Environment environment;
 
     SIApplicationInjector(SIApplicationConfig siPIApplicationConfig, Environment environment) {
-        this.siPIApplicationConfig = siPIApplicationConfig;
+        this.siApplicationConfig = siPIApplicationConfig;
         this.environment = environment;
     }
 
@@ -29,19 +33,28 @@ public class SIApplicationInjector extends AbstractModule {
     public void configure() {
         final DBIFactory factory = new DBIFactory();
         try {
-            DBI jdbi = factory.build(environment, siPIApplicationConfig.getDataSourceFactory(), "oracle");
+            DBI jdbi = factory.build(environment, siApplicationConfig.getDataSourceFactory(), "oracle");
             bind(DBI.class).toInstance(jdbi);
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
+        AmazonDynamoDB client = DynamoSupport.newClient(siApplicationConfig.getDynamoDbConfig());
+        bind(AmazonDynamoDB.class).toInstance(client);
 
-        if (siPIApplicationConfig.getServiceDefinitions() != null) {
-            siPIApplicationConfig.getServiceDefinitions()
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(siApplicationConfig.getDynamoDbConfig());
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
+
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, siApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
+        bind(DynamoDBMapper.class).toInstance(mapper);
+
+
+        if (siApplicationConfig.getServiceDefinitions() != null) {
+            siApplicationConfig.getServiceDefinitions()
                     .forEach(sd -> bind(ServiceDefinition.class)
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
         bind(Clock.class).toInstance(Clock.systemUTC());
-        install(new JestModule(siPIApplicationConfig.getSiElasticSearch()));
+        install(new JestModule(siApplicationConfig.getSiElasticSearch()));
     }
 }
