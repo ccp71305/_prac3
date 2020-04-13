@@ -47,7 +47,7 @@ public class Geography implements Serializable {
                 if (identifier != null &&
                         !Strings.isNullOrEmpty(identifier.getValue()) &&
                         (identifier.getEffectiveUntilUtc() == null ||
-                            identifier.getEffectiveUntilUtc().before(new Date()))) {
+                            identifier.getEffectiveUntilUtc().after(new Date()))) {
                     unlocs.add(identifier.getValue());
                 }
             });
