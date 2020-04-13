@@ -78,8 +78,7 @@ securityResources:
   resetPasswordUri: https://login.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login.inttra.com>
-  cfastLandingPage: https://cfast.inttra.com/#!/dashboard
-  shipLandingPage: https://ship.inttra.com/portal/v1#/myINTTRA
+  landingPage: https://my.inttra.com/
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer.inttra.com>

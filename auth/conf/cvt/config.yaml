@@ -80,8 +80,7 @@ securityResources:
   resetPasswordUri: https://login-test.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login-test.inttra.com>
-  cfastLandingPage: https://cfast-test.inttra.com/#!/dashboard
-  shipLandingPage: https://test.inttra.com/portal/v1#/myINTTRA
+  landingPage: https://my-test.inttra.com
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-test.inttra.com>

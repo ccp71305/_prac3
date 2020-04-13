@@ -80,8 +80,7 @@ securityResources:
   resetPasswordUri: https://login-gamma.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login-gamma.inttra.com>
-  cfastLandingPage: https://cfast-gamma.inttra.com/#!/dashboard
-  shipLandingPage: https://gamma.inttra.com/portal/v1#/myINTTRA
+  landingPage: https://my-gamma.inttra.com
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-gamma.inttra.com>

@@ -56,7 +56,6 @@ public class UserPasswordResource {
     private final int resetTokenTTLSeconds;
     private final PTUIUserService ptuiUserService;
     private final PasswordValidationService passwordValidator;
-    private final String cfastLandingPage;
     private final String shipLandingPage;
 
     @Inject
@@ -69,8 +68,7 @@ public class UserPasswordResource {
         this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
         this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
-        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
-        this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
+        this.shipLandingPage = applicationConfiguration.getSecurityResources().getLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
         this.passwordValidator = passwordValidator;
@@ -90,15 +88,10 @@ public class UserPasswordResource {
             try {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
                 Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
-
-                String landingPage = shipLandingPage;
-                if (user.getEntitlements().contains(CFAST_ENTITLEMENT)) {
-                    landingPage = cfastLandingPage;
-                }
-
+                
                 String resetPwdLink = resetPasswordLink
                         + "?token=" + token.getAccessToken()
-                        + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                        + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
                         + "&preferredLanguage=" + user.getPreferredLanguage();
                 emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                         user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
