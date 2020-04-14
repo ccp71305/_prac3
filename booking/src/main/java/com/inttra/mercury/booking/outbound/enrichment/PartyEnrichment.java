@@ -5,29 +5,38 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
+import com.inttra.mercury.booking.networkservices.geography.GeographyService;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.mysql.cj.util.StringUtils;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 
 public class PartyEnrichment {
 
     private NetworkParticipantService networkParticipantService;
     private ParticipantsAliasService participantsAliasService;
+    private GeographyService geographyService;
     final String STR_EMPTY = "";
 
     @Inject
-    public PartyEnrichment(NetworkParticipantService networkParticipantService, ParticipantsAliasService participantsAliasService) {
+    public PartyEnrichment(NetworkParticipantService networkParticipantService,
+                           ParticipantsAliasService participantsAliasService,
+                           GeographyService geographyService) {
         this.networkParticipantService = networkParticipantService;
         this.participantsAliasService = participantsAliasService;
+        this.geographyService =  geographyService;
     }
 
     public void enrichTransactionParties(
@@ -99,9 +108,45 @@ public class PartyEnrichment {
                     party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
                 }
             }
+
+            setCountryCode(party);
         }
         return party;
     }
+
+    private void setCountryCode(TransactionParty party) {
+        if (party.getAddress() != null && party.getAddress().getCountry() != null) {
+            Country country = party.getAddress().getCountry();
+            if (!StringUtils.isNullOrEmpty(country.getCountryName()) && StringUtils.isNullOrEmpty(country.getCountryCodeValue())) {
+                 this.geographyService.getCountryByName(country.getCountryName()).ifPresent(
+                         c -> party.getAddress().setCountry(getCountry(c))
+                 );
+            }
+        }
+
+    }
+    
+
+    private Country getCountry(com.inttra.mercury.booking.networkservices.geography.model.Country country) {
+       return Country.builder()
+                .countryCodeType(CountryCodeType.ISO)
+                .countryName(country.getStandardName())
+                .countryCodeValue(getCountryCode(country.getIdentifiers()))
+                .build();
+    }
+
+    
+    private String getCountryCode(List<CountryIdentifier> identifiers) {
+        if (identifiers != null) {
+            return identifiers.stream()
+                    .filter(identifier -> identifier.getType().equals(CountryIdentifierType.ISOAlpha2))
+                    .findFirst()
+                    .map(CountryIdentifier::getValue)
+                    .orElse("");
+        }
+        return "";
+    }
+    
 
     private String getPartyAlias(Party party, Integer ownerNetworkId) {
         Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(party.getPartyId());

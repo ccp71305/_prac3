@@ -121,6 +121,7 @@ public class OutboundServiceTest {
     S3WorkspaceService s3Service;
     private BookingRequestContract bookingRequestContract;
     private NetworkParticipantServiceImpl networkParticipantService;
+    private GeographyService geographyService;
     ReferenceDataService referenceDataService;
     String equipmentSizeCodeValue;
     String equipmentGroupCodeValue;
@@ -151,6 +152,7 @@ public class OutboundServiceTest {
         migrationLogic = mock(MigrationLogic.class);
         when(migrationLogic.isParticipantMigrated(any())).thenReturn(true);
         integrationProfileFormatService = mock(IntegrationProfileFormatService.class);
+        geographyService = mock(GeographyService.class);
     }
 
     private void setUpBookingDetail() {
@@ -235,7 +237,7 @@ public class OutboundServiceTest {
         when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
                 .thenReturn(Optional.ofNullable(containerType));
 
-        PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService);
+        PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService, geographyService);
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         PackageEnrichment packageEnrichment = new PackageEnrichment();
         EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);
