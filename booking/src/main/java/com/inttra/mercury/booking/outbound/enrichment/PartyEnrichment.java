@@ -135,6 +135,7 @@ public class PartyEnrichment {
                 .build();
     }
 
+    
     private String getCountryCode(List<CountryIdentifier> identifiers) {
         if (identifiers != null) {
             return identifiers.stream()
