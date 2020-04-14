@@ -5,6 +5,7 @@ import com.inttra.mercury.shippinginstruction.util.MessageSupport;
 import java.util.Locale;
 
 public enum LocationDateType {
+    BillOfLadingDate,
     EarliestDepartureDate,
     LatestDeliveryDate,
     BLReleaseDate,

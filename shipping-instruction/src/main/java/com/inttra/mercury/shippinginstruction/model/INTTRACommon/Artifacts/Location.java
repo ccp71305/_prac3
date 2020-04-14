@@ -30,35 +30,19 @@ import static java.util.stream.Collectors.joining;
 @DynamoDBDocument
 @JsonPropertyOrder({
         "locationType",
-        "locationDate",
         "identifierType",
         "identifierValue",
         "city",
         "subdivision",
         "country",
-        "locationSystemLiteral"})
+        "locationSystemLiteral",
+        "locationDate",})
 public class Location {
 
     public static final String ERROR_999990 = "999990";
 
-    @ApiModelProperty(value =
-            "PlaceOfReceipt - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
-                    "PlaceOfDelivery - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
-                    "ProhibitedTransshipmentLocation - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
-                    "RequestedTransshipmentLocation - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
-                    "BookingOffice - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
-                    "PlaceOfPayment - Accepted for Charge\n" +
-                    "PlaceOfLoad - Acceptable for Leg\n" +
-                    "PlaceOfDischarge - Acceptable for Leg\n" +
-                    "BLReleaseOffice\n" +
-                    "GoodsOrigin\n" +
-                    "LastNonUSPort\n" +
-                    "FirstUSPort\n" +
-                    "FirstForeignPortOfAcceptance\n" +
-                    "FinalPortForAMSDocumentation\n")
+    @ApiModelProperty
     private LocationType locationType;
-
-    private List<LocationDate> locationDates;
 
     @ApiModelProperty(value = "UNLOC / PartnerAlias")
     private LocationIdentifierType identifierType;
@@ -82,6 +66,7 @@ public class Location {
     @ApiModelProperty(value = "Internal only.")
     private String locationResolvedAlias;
 
+    private List<LocationDate> locationDates;
 
     @JsonIgnore
     public LocationDate getLocationDate() {
