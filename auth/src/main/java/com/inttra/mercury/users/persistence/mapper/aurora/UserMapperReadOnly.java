@@ -29,11 +29,12 @@ public interface UserMapperReadOnly {
     @Select(SELECT_USER + "where u.login = #{loginName}")
     User validateUserLoginName(String loginName);
 
-    @Select("SELECT u.userId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
+    @Select("SELECT u.userId, LU.USER_ID as legacyUserId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
             "u.firstName, u.surName, u.emailAddress, u.primaryPhone, u.preferredLanguage, u.idpProvider " +
             "FROM `User` u " +
             "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
             "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId " +
             "where u.login = #{loginName}")
     User getUserForLogin(String loginName);
 

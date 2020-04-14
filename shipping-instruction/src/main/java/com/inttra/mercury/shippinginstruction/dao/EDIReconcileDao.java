@@ -1,11 +1,13 @@
 package com.inttra.mercury.shippinginstruction.dao;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.skife.jdbi.v2.DBI;
 import org.skife.jdbi.v2.Handle;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -30,6 +32,15 @@ public class EDIReconcileDao {
             "   (select MAX(edi_reconcile_id) FROM inttra.EDI_RECONCILE where " +
             "   internal_reference in (#INTTRA_REF_IDS)" +
             "   group by internal_reference )";
+
+    private static String UPDATE_RECONCILE_SQL = "UPDATE inttra.edi_reconcile " +
+            "   SET in_ack_status = ? , " +
+            "   OUT_ACK_FLAG = 'X', " +
+            "   modified_date_time = SYSDATE, " +
+            "   in_ack_date_time = SYSDATE, " +
+            "   in_ack_message = 'Carrier confirmed thru INTTRA' " +
+            "   WHERE in_ack_status = 'PENDING' " +
+            "   AND internal_reference = ? ";
 
     public List<EDIReconcile> getEDIReconcile(List<String> siIdList) {
         Handle handle = jdbi.open();
@@ -70,5 +81,42 @@ public class EDIReconcileDao {
                 }
         }
         return siRecords;
+    }
+
+    public boolean updateReconcile(String siInttraRef, SIAcknowledgementStatus status) {
+        Handle handle = jdbi.open();
+        Connection conn = handle.getConnection();
+        PreparedStatement stmt = null;
+        int updatedRowcount;
+        try {
+            stmt = conn.prepareStatement(UPDATE_RECONCILE_SQL);
+            stmt.setString(1, status.toString());
+            stmt.setString(2, siInttraRef);
+            updatedRowcount = stmt.executeUpdate();
+            log.info("updateReconcile : count -" + updatedRowcount);
+        } catch (Exception ex) {
+            log.error("Error in EDIReconcileDao", ex);
+            throw new RuntimeException(ex);
+        } finally {
+            try {
+                if (stmt != null)
+                    stmt.close();
+            } catch (Exception ex) {
+            }
+            try {
+                conn.close();
+            } catch (SQLException e) {
+                log.error("Error while closing callable", e);
+            }
+            if (handle != null)
+                try {
+                    handle.close();
+                } catch (Exception e) {
+                    log.error("Error while closing callable", e);
+                }
+        }
+        if (updatedRowcount > 0)
+            return true;
+        return false;
     }
 }

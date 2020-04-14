@@ -4,6 +4,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationConfig;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationInjector;
 import com.inttra.mercury.shippinginstruction.elasticsearch.CreateIndex;
+import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource;
 import com.inttra.mercury.shippinginstruction.resources.SIResource;
 import com.inttra.mercury.util.CollectionSupport;
 import org.slf4j.Logger;
@@ -19,7 +20,7 @@ public class SIApplication {
                 .command(new CreateIndex())
                 .moduleGenerator(SIApplicationInjector::generator)
                 .resources(CollectionSupport.list(
-                        SIResource.class))
+                        SIResource.class, SIAcknowledgementResource.class))
                 .build();
     }
 
