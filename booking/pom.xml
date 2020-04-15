@@ -31,6 +31,7 @@
         <surefire.excluded.groups>integration,canary</surefire.excluded.groups>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
+        <jackson.dataformat.xml.version>2.9.9</jackson.dataformat.xml.version>
     </properties>
     
     <distributionManagement>
@@ -449,6 +450,11 @@
             <groupId>org.elasticsearch</groupId>
             <artifactId>elasticsearch</artifactId>
             <version>6.6.2</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-xml</artifactId>
+            <version>${jackson.dataformat.xml.version}</version>
         </dependency>
     </dependencies>
     <profiles>
