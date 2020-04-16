@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<CARGO_SCREENING_INBOUND_V1>
+    <INTEGRATION_MESSAGE_CONTROL>
+        <ACTION>FULL_UPDATE</ACTION>
+        <COMPANY_CODE>INTTRA</COMPANY_CODE>
+        <ORG_CODE>INTTRA</ORG_CODE>
+        <MESSAGE_TYPE>INBOUND_ENTITY_INTEGRATION</MESSAGE_TYPE>
+        <RECEIVER>TA</RECEIVER>
+        <BUS_KEY>
+            <ORG_CODE>INTTRA</ORG_CODE>
+            <TX_TYPE>EXPORT_SHIPMENT</TX_TYPE>
+        </BUS_KEY>
+    </INTEGRATION_MESSAGE_CONTROL>
+    <TRANSACTION_HEADER>
+        <CTRY_OF_EXPORT xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+        <CTRY_OF_IMPORT xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+        <IS_ACTIVE>Y</IS_ACTIVE>
+        <ORG_CODE>INTTRA</ORG_CODE>
+        <SHIP_DATE xsi:type="xs:dateTime" xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">2020-01-20T23:15:30
+        </SHIP_DATE>
+        <TX_STATE>OPEN</TX_STATE>
+        <TX_TYPE>EXPORT_SHIPMENT</TX_TYPE>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SYDNEY</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>HONG KONG</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SINGAPORE</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>HONG KONG</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>COCHIN</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>CHENNAI (EX MADRAS)</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party2</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>EmptyPickUp</PTNR_TYPE>
+            <FREETEXT>INTTRA1 upper pond road, , Parsippany , NJ , 07869</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>802435</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>BookingOffice</PTNR_TYPE>
+            <FREETEXT>Booking Office 11 Upper Pond Road, , Parsippany , 07869 Contact 1</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+    </TRANSACTION_HEADER>
+</CARGO_SCREENING_INBOUND_V1>

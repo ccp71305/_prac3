@@ -16,6 +16,7 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 import java.io.StringReader;
+import java.time.Clock;
 
 import static com.inttra.mercury.csbooking.lambda.CargoScreenHandler.*;
 import static com.inttra.mercury.csbooking.service.APIConstants.STATUS_PASS;
@@ -31,7 +32,7 @@ public class CargoScreening {
 
     public CargoScreening() {
         this(HandlerSupport.bookingDetailDao(), new Indexer(newJestClient()),
-                new AmberRoadService(), new BookingMapper()
+                new AmberRoadService(), new BookingMapper(Clock.systemUTC())
         );
     }
 
@@ -80,5 +81,16 @@ public class CargoScreening {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public static void main(String[] args) {
+        CargoScreening cargoScreening = new CargoScreening();
+        try {
+            System.out.println("+++++++++++++++++++++++++++++++++++start of request +++++++++++++++++++++++++++++++++++");
+            cargoScreening.process("e0d3c51454ed48058901d688393aea39", "m_1586883710474_CONFIRM_1022597");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

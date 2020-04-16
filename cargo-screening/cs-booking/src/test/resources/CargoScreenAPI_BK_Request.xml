@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<CARGO_SCREENING_INBOUND_V1>
+    <INTEGRATION_MESSAGE_CONTROL>
+        <ACTION>FULL_UPDATE</ACTION>
+        <COMPANY_CODE>INTTRA</COMPANY_CODE>
+        <ORG_CODE>INTTRA</ORG_CODE>
+        <MESSAGE_TYPE>INBOUND_ENTITY_INTEGRATION</MESSAGE_TYPE>
+        <RECEIVER>TA</RECEIVER>
+        <BUS_KEY>
+            <ORG_CODE>INTTRA</ORG_CODE>
+            <TX_TYPE>EXPORT_SHIPMENT</TX_TYPE>
+        </BUS_KEY>
+    </INTEGRATION_MESSAGE_CONTROL>
+    <TRANSACTION_HEADER>
+        <CTRY_OF_EXPORT>SG</CTRY_OF_EXPORT>
+        <CTRY_OF_IMPORT>HK</CTRY_OF_IMPORT>
+        <IS_ACTIVE>Y</IS_ACTIVE>
+        <ORG_CODE>INTTRA</ORG_CODE>
+        <SHIP_DATE xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:type="xs:dateTime">2020-01-20T23:15:30
+        </SHIP_DATE>
+        <TX_STATE>OPEN</TX_STATE>
+        <TX_TYPE>EXPORT_SHIPMENT</TX_TYPE>
+        <TRANSACTION_LINE>
+            <CTRY_OF_ORIGIN>SG</CTRY_OF_ORIGIN>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <LINE_ID>1</LINE_ID>
+            <LINE_TYPE>MAIN</LINE_TYPE>
+            <PROD_DESCRIPTION>cargo description</PROD_DESCRIPTION>
+            <PROD_ID>1</PROD_ID>
+            <PROD_ORG_CODE>INTTRA</PROD_ORG_CODE>
+        </TRANSACTION_LINE>
+        <TRANSACTION_LINE>
+            <CTRY_OF_ORIGIN>SG</CTRY_OF_ORIGIN>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <LINE_ID>2</LINE_ID>
+            <LINE_TYPE>MAIN</LINE_TYPE>
+            <PROD_DESCRIPTION>Fresh or chilled : Hams, shoulders and cuts thereof, with bone in</PROD_DESCRIPTION>
+            <PROD_ID>2</PROD_ID>
+            <PROD_ORG_CODE>INTTRA</PROD_ORG_CODE>
+        </TRANSACTION_LINE>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SINGANALLUR</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SINGAPORE</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>HONG KONG</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SYDNEY</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>HONG KONG</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>SINGAPORE</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>HONG KONG</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>COCHIN</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_LOCATION>
+            <LOCATION_NAME>CHENNAI (EX MADRAS)</LOCATION_NAME>
+        </TRANSACTION_HEADER_LOCATION>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party2</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>EmptyPickUp</PTNR_TYPE>
+            <FREETEXT>Empty Pickup CompanyAddress 1 , Address 2 , Parsippany, NJ</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>852028</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>Forwarder</PTNR_TYPE>
+            <FREETEXT>A A DUBERT LIMITEDP.O BOX 8832 TAKORADI,null,031 REX KOFI AIDOO</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party4</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>SecondAdditionalNotifyParty</PTNR_TYPE>
+            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>855928</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>Shipper</PTNR_TYPE>
+            <FREETEXT>2 Ocean Marine ServicesCalle Williamson Place, 764B La , Boca, Balboa Panama
+                Panama,null,0823-01510 Roberto Ramirez
+            </FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party6</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>MainNotifyParty</PTNR_TYPE>
+            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party7</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>ContractParty</PTNR_TYPE>
+            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>864026</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>Consignee</PTNR_TYPE>
+            <FREETEXT>AB ZeroBridge Street Castries Michel Jacob</FREETEXT>
+        </TRANSACTION_HEADER_PARTNER>
+    </TRANSACTION_HEADER>
+</CARGO_SCREENING_INBOUND_V1>

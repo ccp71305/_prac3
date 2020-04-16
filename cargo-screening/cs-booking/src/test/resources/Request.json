@@ -1,0 +1,686 @@
+{
+  "bookingState": "REQUEST",
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoHazardousIndicator": null,
+  "cargoOutofGaugeIndicator": null,
+  "carrierReferenceNumber": null,
+  "channel": "WEB",
+  "complianceDetails": null,
+  "contractVersion": "206400",
+  "creationDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200414164520"
+  },
+  "customerChangeSummary": [
+  ],
+  "equipments": [
+    {
+      "airFlow": null,
+      "atmosphere": null,
+      "comments": null,
+      "count": 1,
+      "equipmentOutOfGaugeDetails": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22P1",
+        "sizeCodeDescription": "20 Flat Rack (22P1)"
+      },
+      "fullIndicator": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "dates": [
+              {
+                "dateFormat": "CCYYMMDD",
+                "dateValue": "20200415",
+                "haulageDateType": "RequestedEmptyPickUpDate"
+              }
+            ],
+            "haulageParty": {
+              "address": {
+                "city": null,
+                "country": null,
+                "postalCode": null,
+                "state": null,
+                "street01": null,
+                "street02": null,
+                "unstructuredAddress01": "Address 1",
+                "unstructuredAddress02": "Address 2",
+                "unstructuredAddress03": "Parsippany, NJ",
+                "unstructuredAddress04": null
+              },
+              "charges": [
+              ],
+              "contacts": null,
+              "dunsNumber": null,
+              "partyAlias": null,
+              "partyINTTRACompanyId": null,
+              "partyName": "Empty Pickup Company",
+              "partyName1": "Empty Pickup Company",
+              "partyName2": null,
+              "partyResolvedAlias": null,
+              "partyRole": "EmptyPickUp",
+              "passThroughCode": null,
+              "requestedDocuments": [
+              ]
+            }
+          }
+        ]
+      },
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "netVolume": null,
+      "netWeight": null,
+      "nonActiveReefer": false,
+      "reeferHandling": null,
+      "references": [
+      ],
+      "serviceType": null,
+      "specialServices": null,
+      "supplierType": null,
+      "temperature": null
+    }
+  ],
+  "generalComments": [
+  ],
+  "globalId": null,
+  "inttraReference": "1022597",
+  "messageDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200414164520"
+  },
+  "moveType": "PortToPort",
+  "notifyMe": false,
+  "packageDetails": [
+    {
+      "count": 12,
+      "dangerousGoods": [
+        {
+          "acidConcentration": null,
+          "additionalInformation": null,
+          "code": "2.2",
+          "contacts": null,
+          "emptyUncleanedReceptacle": false,
+          "emsNumber": null,
+          "hazardInformation": null,
+          "imoCode1": null,
+          "imoCode2": null,
+          "inhalantHazard": false,
+          "limitedQuantities": false,
+          "marinePollutant": null,
+          "netNetWeight": null,
+          "netVolume": null,
+          "packageDangerType": null,
+          "packagingInformation": null,
+          "radioActiveAdditionalInformation": null,
+          "radioactivity": null,
+          "regulatoryInformation": null,
+          "shipmentFlashPointType": null,
+          "shipmentFlashpoint": null,
+          "shippingName": "shipping name",
+          "splitGoodsDetails": [
+          ],
+          "substanceNumber": null,
+          "substanceType": null,
+          "technicalName": null,
+          "termCardNumber": null,
+          "undgNumber": "1234",
+          "versionNumber": null
+        }
+      ],
+      "goodsClassificationType": null,
+      "goodsClassificationValue": null,
+      "goodsDescription": "cargo description",
+      "goodsGrossVolume": null,
+      "goodsGrossWeight": null,
+      "goodsReferences": [
+      ],
+      "inCount": null,
+      "inInCount": null,
+      "inInTypeCode": null,
+      "inInTypeDescription": null,
+      "inInTypeValue": null,
+      "inTypeCode": null,
+      "inTypeDescription": null,
+      "inTypeValue": null,
+      "lineNumber": 1,
+      "marks": null,
+      "outOfGaugeDetails": null,
+      "packageType": "OUTER",
+      "splitGoodsDetailsList": [
+      ],
+      "typeCode": "EDI",
+      "typeDescription": "Ammo Pack",
+      "typeValue": "AMM"
+    },
+    {
+      "count": 1212,
+      "dangerousGoods": [
+      ],
+      "goodsClassificationType": "WCO",
+      "goodsClassificationValue": "020312",
+      "goodsDescription": "Fresh or chilled : Hams, shoulders and cuts thereof, with bone in",
+      "goodsGrossVolume": null,
+      "goodsGrossWeight": null,
+      "goodsReferences": [
+      ],
+      "inCount": null,
+      "inInCount": null,
+      "inInTypeCode": null,
+      "inInTypeDescription": null,
+      "inInTypeValue": null,
+      "inTypeCode": null,
+      "inTypeDescription": null,
+      "inTypeValue": null,
+      "lineNumber": 2,
+      "marks": null,
+      "outOfGaugeDetails": null,
+      "packageType": "OUTER",
+      "splitGoodsDetailsList": [
+      ],
+      "typeCode": "EDI",
+      "typeDescription": "Ammo Pack",
+      "typeValue": "AMM"
+    }
+  ],
+  "parties": [
+    {
+      "address": {
+        "city": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "GH",
+          "countryName": null
+        },
+        "postalCode": "031",
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "P.O BOX 8832 TAKORADI",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [
+      ],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "technologyqateam@inttra.com"
+          ],
+          "faxes": [
+            "0022333127532"
+          ],
+          "name": "REX KOFI AIDOO",
+          "phones": [
+            "0022333127532"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "852028",
+      "partyName": "A A DUBERT LIMITED",
+      "partyName1": "A A DUBERT LIMITED",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Forwarder",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": [
+        {
+          "contactType": "NotificationContact",
+          "emails": [
+            "qatest2@inttra.com"
+          ],
+          "faxes": [
+          ],
+          "name": "TestqaEDIF01 Shipper",
+          "phones": [
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802441",
+      "partyName": "TESTqaSHIPPER (EDIF)",
+      "partyName1": "TESTqaSHIPPER (EDIF)",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Booker",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": null,
+      "partyName": "Notity party 1,Address 1 Address 2 Parsippany, NJ",
+      "partyName1": "Notity party 1,",
+      "partyName2": "Address 1 Address 2 Parsippany, NJ",
+      "partyResolvedAlias": null,
+      "partyRole": "SecondAdditionalNotifyParty",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802435",
+      "partyName": "TESTqaCARRIER EDIF",
+      "partyName1": "TESTqaCARRIER EDIF",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Carrier",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": {
+        "city": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "PA",
+          "countryName": null
+        },
+        "postalCode": "0823-01510",
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "Calle Williamson Place, 764B La",
+        "unstructuredAddress02": "Boca, Balboa Panama Panama",
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [
+      ],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "technologyqateam@inttra.com"
+          ],
+          "faxes": [
+            "507 314 1124"
+          ],
+          "name": "Roberto Ramirez",
+          "phones": [
+            "507 314 1123"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "855928",
+      "partyName": "2 Ocean Marine Services",
+      "partyName1": "2 Ocean Marine Services",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Shipper",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": null,
+      "partyName": "Notity party 1,Address 1 Address 2 Parsippany, NJ",
+      "partyName1": "Notity party 1,",
+      "partyName2": "Address 1 Address 2 Parsippany, NJ",
+      "partyResolvedAlias": null,
+      "partyRole": "MainNotifyParty",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": null,
+      "partyName": "Notity party 1,Address 1 Address 2 Parsippany, NJ",
+      "partyName1": "Notity party 1,",
+      "partyName2": "Address 1 Address 2 Parsippany, NJ",
+      "partyResolvedAlias": null,
+      "partyRole": "ContractParty",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": {
+        "city": null,
+        "country": null,
+        "postalCode": null,
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "Bridge Street Castries",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [
+        {
+          "chargeType": "Additional",
+          "paymentTerm": "Prepaid",
+          "chargeLocation": null
+        }
+      ],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "technologyqateam@inttra.com"
+          ],
+          "faxes": [
+            "758 459 0098"
+          ],
+          "name": "Michel Jacob",
+          "phones": [
+            "758 459 0898"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "864026",
+      "partyName": "AB Zero",
+      "partyName1": "AB Zero",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Consignee",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    }
+  ],
+  "payloadID": "95f4d16e-754a-428e-aa7e-020137005eff",
+  "perContainerReleaseFlag": false,
+  "references": [
+    {
+      "referenceType": "ContractNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "Contract12345"
+    }
+  ],
+  "senderID": "INTTRA",
+  "serviceType": null,
+  "shipmentId": null,
+  "spotRateId": null,
+  "totalEquipmentCount": null,
+  "totalGrossVolume": null,
+  "totalGrossWeight": null,
+  "totalPackageCount": null,
+  "transactionContact": {
+    "contactType": "InformationContact",
+    "emails": [
+      "qatest2@inttra.com"
+    ],
+    "faxes": [
+      "454537"
+    ],
+    "name": "TestqaEDIF01 Shipper",
+    "phones": [
+      "54545656565333"
+    ]
+  },
+  "transactionLocations": [
+    {
+      "locationType": "BookingOffice",
+      "identifierType": "UNLOC",
+      "identifierValue": "INSIR",
+      "city": "SINGANALLUR",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "IN",
+        "countryName": "INDIA"
+      },
+      "locationSystemLiteral": "SINGANALLUR,,INDIA",
+      "locationDates": [
+        null
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "SGSIN",
+      "city": "SINGAPORE",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "SG",
+        "countryName": "SINGAPORE"
+      },
+      "locationSystemLiteral": "SINGAPORE,,SINGAPORE",
+      "locationDates": [
+        {
+          "dateFormat": "CCYYMMDD",
+          "dateValue": "20200415",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "HONG KONG",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "HK",
+        "countryName": "HONG KONG"
+      },
+      "locationSystemLiteral": "HONG KONG,,HONG KONG",
+      "locationDates": [
+        {
+          "dateFormat": "CCYYMMDD",
+          "dateValue": "20200420",
+          "type": "LatestDeliveryDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    }
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": "1",
+      "stage": "PreCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "AUSYD",
+        "city": "SYDNEY",
+        "subdivision": "NEW SOUTH WALES",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "AU",
+          "countryName": "AUSTRALIA"
+        },
+        "locationSystemLiteral": "SYDNEY,NEW SOUTH WALES,AUSTRALIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200415",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": "HONG KONG,,HONG KONG",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200418",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": "2",
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": "MaritimeTransport",
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "SGSIN",
+        "city": "SINGAPORE",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "SG",
+          "countryName": "SINGAPORE"
+        },
+        "locationSystemLiteral": "SINGAPORE,,SINGAPORE",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200420",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": "HONG KONG,,HONG KONG",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200423",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": "3",
+      "stage": "OnCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "INCOK",
+        "city": "COCHIN",
+        "subdivision": "KERALA",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IN",
+          "countryName": "INDIA"
+        },
+        "locationSystemLiteral": "COCHIN,KERALA,INDIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200425",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "INMAA",
+        "city": "CHENNAI (EX MADRAS)",
+        "subdivision": "TAMIL NADU",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IN",
+          "countryName": "INDIA"
+        },
+        "locationSystemLiteral": "CHENNAI (EX MADRAS),TAMIL NADU,INDIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200430",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ]
+}

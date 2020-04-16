@@ -51,6 +51,7 @@ public class AmberRoadService {
         if (response.getStatus() == 200) {
             return response.readEntity(String.class);
         } else {
+            log.error(response.toString());
             //TODO : Retry
         }
         return null;

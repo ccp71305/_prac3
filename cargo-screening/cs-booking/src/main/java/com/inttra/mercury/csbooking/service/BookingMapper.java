@@ -8,6 +8,9 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -21,6 +24,7 @@ import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import javax.xml.namespace.QName;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,6 +37,12 @@ import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
 @Slf4j
 public class BookingMapper extends BaseMapper {
+
+    private final Clock clock;
+
+    public BookingMapper(Clock clock) {
+        this.clock = clock;
+    }
 
     private String getLocationCountryCode(BookingDetail bookingDetail, LocationType locationType) {
         return bookingDetail.getPayload().getTransactionLocations()
@@ -53,7 +63,7 @@ public class BookingMapper extends BaseMapper {
                     .filter(location -> location.getType() == LocationDateType.EstimatedDepartureDate)
                     .map(Date::getLocalDateTime)
                     .findFirst()
-                    .orElse(LocalDateTime.now());
+                    .orElse(LocalDateTime.now(clock));
             return DatatypeFactory.newInstance().newXMLGregorianCalendar(localDateTime.toString());
         } catch (DatatypeConfigurationException e) {
             log.error("Error in getSailDate", e);
@@ -84,68 +94,114 @@ public class BookingMapper extends BaseMapper {
                 transactionHeaderLocations = new ArrayList<>();
 
         for (Location location : bookingDetail.getPayload().getTransactionLocations()) {
-            TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION transactionHeaderLocation = new TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION();
-            transactionHeaderLocation.setLOCATIONNAME(location.getCity());
-            transactionHeaderLocations.add(transactionHeaderLocation);
+            transactionHeaderLocations.add(buildLocation(location));
+        }
+
+        List<Leg> legs = getLegs(bookingDetail);
+
+        for (Leg leg : legs) {
+            if (leg.getStartLocation() != null)
+                transactionHeaderLocations.add(buildLocation(leg.getStartLocation()));
+            if (leg.getEndLocation() != null)
+                transactionHeaderLocations.add(buildLocation(leg.getEndLocation()));
         }
         return transactionHeaderLocations;
     }
 
+    private TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION buildLocation(Location location) {
+        TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION transactionHeaderLocation = new TRANSACTIONHEADERTYPE.TRANSACTIONHEADERLOCATION();
+        transactionHeaderLocation.setLOCATIONNAME(location.getCity());
+        return transactionHeaderLocation;
+    }
+
+    private List<Equipment> getEquipments(BookingDetail bookingDetail) {
+        if (bookingDetail.getState() == BookingState.REQUEST || bookingDetail.getState() == BookingState.AMEND) {
+            return ((BookingRequestContract) bookingDetail.getPayload()).getEquipments();
+        } else if (bookingDetail.getState() == BookingState.CONFIRM || bookingDetail.getState() == BookingState.PENDING) {
+            return ((ConfirmPendingMessage) bookingDetail.getPayload()).getEquipments();
+        }
+        throw new RuntimeException("Deactivating state.");
+    }
+
+    private List<PackageDetails> getPackageDetails(BookingDetail bookingDetail) {
+        if (bookingDetail.getState() == BookingState.REQUEST || bookingDetail.getState() == BookingState.AMEND) {
+            return ((BookingRequestContract) bookingDetail.getPayload()).getPackageDetails();
+        } else if (bookingDetail.getState() == BookingState.CONFIRM || bookingDetail.getState() == BookingState.PENDING) {
+            return ((ConfirmPendingMessage) bookingDetail.getPayload()).getPackageDetails();
+        }
+        throw new RuntimeException("Deactivating state.");
+    }
+
+    private List<Leg> getLegs(BookingDetail bookingDetail) {
+        if (bookingDetail.getState() == BookingState.REQUEST || bookingDetail.getState() == BookingState.AMEND) {
+            return ((BookingRequestContract) bookingDetail.getPayload()).getTransportLegs();
+        } else if (bookingDetail.getState() == BookingState.CONFIRM || bookingDetail.getState() == BookingState.PENDING) {
+            return ((ConfirmPendingMessage) bookingDetail.getPayload()).getTransportLegs();
+        }
+        throw new RuntimeException("Deactivating state.");
+    }
+
     private List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> buildTransactionHeaderPartners(BookingDetail bookingDetail) {
+        List<Equipment> equipments = getEquipments(bookingDetail);
         List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> transactionHeaderPartners = new ArrayList<>();
         int index = 0;
-        for (TransactionParty party : bookingDetail.getEnrichedAttributes().getTransactionPartyList()) {
-            TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER transactionHeaderPartner = new TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER();
-            transactionHeaderPartner.setISACTIVE(new JAXBElement<>(new QName(APIConstants.IS_ACTIVE),
-                    String.class, ACTIVE_Y));
-            transactionHeaderPartner.setPTNRTYPE(party.getPartyRole());
-            transactionHeaderPartner.setPTNRORGCODE(COMPANY_CODE);
-            transactionHeaderPartner.setPTNRID(bookingDetail.getInttraReferenceNumber() + PARTY_ID_STRING + (++index));
-            transactionHeaderPartner.setFREETEXT(new JAXBElement<>(new QName(APIConstants.FREE_TEXT),
-                    String.class, buildPartyDetails(party)));
-            transactionHeaderPartners.add(transactionHeaderPartner);
+
+        for (Equipment equipment : equipments) {
+            List<HaulagePoint> points = equipment.getHaulage().getPoints();
+            for (HaulagePoint point : points) {
+                if (point.getHaulageParty() != null)
+                    transactionHeaderPartners.add(buildTransactionParty(point.getHaulageParty(), bookingDetail.getInttraReferenceNumber(), ++index));
+            }
+        }
+
+        for (TransactionParty party : (bookingDetail.getPayload()).getTransactionParties()) {
+            if (!("Booker".equals(party.getPartyRole()) || "Carrier".equals(party.getPartyRole())))
+                transactionHeaderPartners.add(buildTransactionParty(party, bookingDetail.getInttraReferenceNumber(), ++index));
         }
         return transactionHeaderPartners;
     }
 
-    private String buildPartyDetails(TransactionParty party) {
-        String address = "";
-        if (party.getAddress() == null) {
-            return address;
+    private TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER buildTransactionParty(TransactionParty party, String inttraRef, int index) {
+        TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER transactionHeaderPartner = new TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER();
+        transactionHeaderPartner.setISACTIVE(new JAXBElement<>(new QName(APIConstants.IS_ACTIVE),
+                String.class, ACTIVE_Y));
+        transactionHeaderPartner.setPTNRTYPE(party.getPartyRole());
+        transactionHeaderPartner.setPTNRORGCODE(COMPANY_CODE);
+        String partyId = party.getPartyId() != null ? party.getPartyId() : (inttraRef + PARTY_ID_STRING + (++index));
+        transactionHeaderPartner.setPTNRID(partyId);
+        transactionHeaderPartner.setFREETEXT(new JAXBElement<>(new QName(APIConstants.FREE_TEXT),
+                String.class, buildPartyFreeText(party)));
+        return transactionHeaderPartner;
+    }
+
+    private String buildPartyFreeText(TransactionParty party) {
+        String freeText = "";
+
+        if (party.getPartyName() != null) {
+            freeText = freeText + party.getPartyName();
         }
 
-        if (party.getAddress().getStreet01() != null) {
-            address = address + party.getAddress().getStreet01();
-            if (party.getAddress().getStreet02() != null) {
-                address = address + " , " + party.getAddress().getStreet01();
-            }
-        } else if (party.getAddress().getUnstructuredAddress01() != null) {
-            address = address + party.getAddress().getUnstructuredAddress01();
-            if (party.getAddress().getUnstructuredAddress02() != null) {
-                address = address + " , " + party.getAddress().getUnstructuredAddress02();
-            }
-            if (party.getAddress().getUnstructuredAddress03() != null) {
-                address = address + " , " + party.getAddress().getUnstructuredAddress03();
-            }
-            if (party.getAddress().getUnstructuredAddress04() != null) {
-                address = address + " , " + party.getAddress().getUnstructuredAddress04();
-            }
-        }
-
-        if (party.getAddress().getCity() != null) {
-            address = address + "," + party.getAddress().getCity();
-        }
-
-        if (party.getAddress().getCountry() != null) {
-            address = address + "," + party.getAddress().getCountry().getCountryName();
-        }
-
-        if (party.getAddress().getPostalCode() != null) {
-            address = address + "," + party.getAddress().getPostalCode();
-        }
-
-        if (party.getAddress().getState() != null) {
-            address = address + "," + party.getAddress().getState();
+        if (party.getAddress() != null) {
+            if (party.getAddress().getUnstructuredAddress01() != null)
+                freeText = freeText + party.getAddress().getUnstructuredAddress01();
+            if (party.getAddress().getUnstructuredAddress02() != null)
+                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress02();
+            if (party.getAddress().getUnstructuredAddress03() != null)
+                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress03();
+            if (party.getAddress().getUnstructuredAddress04() != null)
+                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress04();
+            if (party.getAddress().getStreet01() != null)
+                freeText = freeText + party.getAddress().getStreet01();
+            if (party.getAddress().getStreet02() != null)
+                freeText = freeText + " , " + party.getAddress().getStreet01();
+            if (party.getAddress().getCity() != null)
+                freeText = freeText + "," + party.getAddress().getCity();
+            if (party.getAddress().getCountry() != null)
+                freeText = freeText + "," + party.getAddress().getCountry().getCountryName();
+            if (party.getAddress().getPostalCode() != null)
+                freeText = freeText + "," + party.getAddress().getPostalCode();
+            if (party.getAddress().getState() != null)
+                freeText = freeText + "," + party.getAddress().getState();
         }
 
         String contacts = Optional.ofNullable(party.getContacts())
@@ -154,22 +210,35 @@ public class BookingMapper extends BaseMapper {
                 .map(Contact::getName)
                 .collect(Collectors.joining(","));
 
-        address = address + "," + contacts;
-        return address;
+        freeText = freeText + " " + contacts;
+        return freeText;
+    }
+
+    private String getCountryOfOriginConfirm(BookingDetail bookingDetail) {
+        ConfirmPendingMessage confirm = (ConfirmPendingMessage) bookingDetail.getPayload();
+        if (confirm.getTransportLegs() != null && !confirm.getTransportLegs().isEmpty()) {
+            Location location = confirm.getTransportLegs().get(0).getStartLocation();
+            if (location != null) {
+                if (location.getCountry() != null) {
+                    return location.getCountry().getCountryCodeValue();
+                }
+
+            }
+        }
+        return null;
     }
 
     private List<TRANSACTIONHEADERTYPE.TRANSACTIONLINE> buildTransactionLine(BookingDetail bookingDetail) {
         List<TRANSACTIONHEADERTYPE.TRANSACTIONLINE> transactionlines = new ArrayList<>();
 
         Contract request = bookingDetail.getPayload();
-        List<PackageDetails> packageDetails = null;
+        List<PackageDetails> packageDetails;
         String countryOfOrigin = null;
+        packageDetails = getPackageDetails(bookingDetail);
         if (request.getBookingStateValue() == BookingState.REQUEST | request.getBookingStateValue() == BookingState.AMEND) {
-            packageDetails = ((BookingRequestContract) request).getPackageDetails();
             countryOfOrigin = getLocationCountryCode(bookingDetail, LocationType.PlaceOfReceipt);
         } else if (request.getBookingStateValue() == BookingState.CONFIRM) {
-            packageDetails = ((ConfirmPendingMessage) request).getPackageDetails();
-            countryOfOrigin = null;//TODO
+            countryOfOrigin = getCountryOfOriginConfirm(bookingDetail);
         }
 
         if (packageDetails != null) {
@@ -207,4 +276,3 @@ public class BookingMapper extends BaseMapper {
         return transactionHeaderType;
     }
 }
-
