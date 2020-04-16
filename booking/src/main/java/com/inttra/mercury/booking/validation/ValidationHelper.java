@@ -20,8 +20,11 @@ public class ValidationHelper {
     // Regex -> One or more digits + "." (dot) +  1-2 digits EG: XX.XXX
     static final String REGEX_2_DEC_POINT = "^(\\d+)(\\.)(\\d{1,2})$";
 
-    // Regex -> One or more digits + "." (dot) +  1-3 digits EG: XX.XXX
-    static final String REGEX_3_DEC_POINT = "^(\\d+)(\\.)(\\d{1,3})$";
+    // Regex -> Zero or more digits + "." (dot) +  1-3 digits EG: XX.XXX
+    static final String REGEX_3_DEC_POINT = "^(\\d?)(\\.)(\\d{1,3})$";
+
+    // Regex -> Zero digits + "." (dot) +  1-3 digits EG: XX.XXX
+    static final String REGEX_0_DIGIT_WITH_DEC_POINT = "^(\\.)(\\d{1,})$";
 
     static final String REGEX_4_DEC_POINT = "^(\\d+)(\\.)(\\d{1,4})$";
 
@@ -65,5 +68,10 @@ public class ValidationHelper {
 
     public boolean checkForTwoDecimalPoint(String numberValue) {
         return numberValue.matches(REGEX_2_DEC_POINT);
+    }
+
+    public boolean checkForThreeDecimalPointWithZeroDigit(String numberValue) {
+        // Note: Check for null or empty value in the source.
+        return numberValue.matches(REGEX_0_DIGIT_WITH_DEC_POINT);
     }
 }
