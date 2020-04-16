@@ -22,7 +22,5 @@ public class UserProvisioningRequest {
     @Valid
     private UmsUser user;
 
-    @NonNull
-    @Valid
     private List<Selection> selections;
 }
