@@ -31,41 +31,41 @@ public class IndexerHandler {
 	static {
 		HandlerSupport.configureLogging();
 	}
-	
+
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
-	
+
 	public static final String CONN_TIMEOUT_MILLIS_PROPERTY = "connTimeoutMillis";
-	
+
 	public static final String READ_TIMEOUT_MILLIS_PROPERTY = "readTimeoutMillis";
-	
+
 	public static final String AWS_DEFAULT_REGION_PROPERTY = "AWS_DEFAULT_REGION";
-	
+
 	public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
-	
+
 	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
 
 	public static final String ENABLE_CORE_BOOKING_SEARCH = "enableCoreBookingSearch";
 
 	private static final String SPLIT_CHAR = "_";
-	
+
 	private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
-	
+
 	private Indexer indexer;
-	
+
 	private BookingDetailDao bookingDetailDao;
-	
+
 	private int maxRetries = 5;
-	
+
 	public IndexerHandler() {
 		this(HandlerSupport.newBookingDetailDao(), new Indexer(newJestClient()));
 	}
-	
+
 	public IndexerHandler(BookingDetailDao bookingDetailDao, Indexer indexer) {
 		this.bookingDetailDao = bookingDetailDao;
 		this.indexer = indexer;
 		this.maxRetries = HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
 	}
-	
+
 	static final JestClient newJestClient() {
 		String endpointUrl = HandlerSupport.getenv(ELASTICSEARCH_ENDPOINT_URL_PROPERTY, x -> x);
 		String region = HandlerSupport.getenv(AWS_DEFAULT_REGION_PROPERTY, x -> x);
@@ -73,7 +73,7 @@ public class IndexerHandler {
 		int readTimeoutMillis = HandlerSupport.getenv(READ_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 10000);
 		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis, null); // no retryHandler as this code has its own mechanism
 	}
-	
+
 	public boolean handle(SQSEvent sqsEvent) {
 		boolean enableCoreBookingSearch = HandlerSupport.getenv(ENABLE_CORE_BOOKING_SEARCH, str ->  Boolean.valueOf(str), false);
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
@@ -126,7 +126,7 @@ public class IndexerHandler {
 		}
 		return null;
 	}
-	
+
 	Booking getBooking(String bookingId) {
 		List<BookingDetail> details = bookingDetailDao.findByBookingId(bookingId);
 		if (details != null && !details.isEmpty()) {
@@ -136,5 +136,5 @@ public class IndexerHandler {
 			throw new IllegalArgumentException(String.format("Can't find details for booking %s", bookingId));
 		}
 	}
-	
+
 }

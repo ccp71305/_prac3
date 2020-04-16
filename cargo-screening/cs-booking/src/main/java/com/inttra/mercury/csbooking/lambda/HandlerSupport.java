@@ -1,6 +1,9 @@
 package com.inttra.mercury.csbooking.lambda;
 
 import ch.qos.logback.classic.Level;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
@@ -8,6 +11,9 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.csbooking.dao.BookingDetailDao;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.JsonSupport;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -63,6 +69,24 @@ public class HandlerSupport {
 
     static SNS extractSns(ObjectMapper objectMapper, SQSMessage sqsMessage) {
         return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
+    }
+
+    static DynamodbEvent extractDynamoDbEvent(ObjectMapper objectMapper, SNS sns) {
+        return JsonSupport.fromJson(objectMapper, sns.getMessage(), DynamodbEvent.class);
+    }
+
+    public static BookingDetailDao bookingDetailDao() {
+        String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
+        if (!StringUtils.isBlank(dynamoDbEnvironment)) {
+            AmazonDynamoDB client = DynamoSupport.newClient();
+            DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
+            dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
+            DynamoDBMapperConfig mapperConfig = DynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
+            DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
+            return new BookingDetailDao(mapper, mapperConfig);
+        } else {
+            throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
+        }
     }
 
 }

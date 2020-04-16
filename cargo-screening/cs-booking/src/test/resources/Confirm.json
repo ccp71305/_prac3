@@ -1,0 +1,400 @@
+{
+  "acknowledgedCharges": [
+  ],
+  "bookingResponseType": "Accepted",
+  "bookingState": "CONFIRM",
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoHazardousIndicator": null,
+  "cargoOutofGaugeIndicator": null,
+  "carrierCommoditySummary": [
+  ],
+  "carrierHazardousSummary": [
+  ],
+  "carrierReasonForChange": [
+  ],
+  "carrierReferenceNumber": "Carrier12345",
+  "carrierTermsAndConditions": [
+  ],
+  "channel": "WEB",
+  "complianceDetails": null,
+  "creationDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200414164520"
+  },
+  "equipments": [
+    {
+      "airFlow": null,
+      "atmosphere": null,
+      "comments": null,
+      "count": 1,
+      "equipmentOutOfGaugeDetails": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22P1",
+        "sizeCodeDescription": "20 Flat Rack (22P1)"
+      },
+      "fullIndicator": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "dates": [
+            ],
+            "haulageParty": {
+              "address": {
+                "city": null,
+                "country": null,
+                "postalCode": null,
+                "state": null,
+                "street01": null,
+                "street02": null,
+                "unstructuredAddress01": "1 upper pond road,",
+                "unstructuredAddress02": "Parsippany",
+                "unstructuredAddress03": "NJ",
+                "unstructuredAddress04": "07869"
+              },
+              "charges": [
+              ],
+              "contacts": null,
+              "dunsNumber": null,
+              "partyAlias": null,
+              "partyINTTRACompanyId": null,
+              "partyName": "INTTRA",
+              "partyName1": "INTTRA",
+              "partyName2": null,
+              "partyResolvedAlias": null,
+              "partyRole": "EmptyPickUp",
+              "passThroughCode": null,
+              "requestedDocuments": [
+              ]
+            }
+          }
+        ]
+      },
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "netVolume": null,
+      "netWeight": null,
+      "nonActiveReefer": false,
+      "reeferHandling": null,
+      "references": [
+      ],
+      "serviceType": null,
+      "specialServices": null,
+      "supplierType": null,
+      "temperature": null
+    }
+  ],
+  "generalComments": [
+  ],
+  "globalId": null,
+  "inttraReference": "1022597",
+  "messageDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200414170148"
+  },
+  "moveType": "PortToPort",
+  "packageDetails": null,
+  "parties": [
+    {
+      "address": null,
+      "charges": [
+      ],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802441",
+      "partyName": "TESTqaSHIPPER (EDIF)",
+      "partyName1": "TESTqaSHIPPER (EDIF)",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Booker",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": {
+        "city": null,
+        "country": null,
+        "postalCode": null,
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "1 Upper Pond Road,",
+        "unstructuredAddress02": "Parsippany",
+        "unstructuredAddress03": "07869",
+        "unstructuredAddress04": null
+      },
+      "charges": [
+      ],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "abc@ddd.com"
+          ],
+          "faxes": [
+          ],
+          "name": "Contact 1",
+          "phones": [
+            "111-222-333"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802435",
+      "partyName": "Booking Office 1",
+      "partyName1": "Booking Office 1",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "BookingOffice",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    },
+    {
+      "address": {
+        "city": null,
+        "country": null,
+        "postalCode": null,
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "3432'311111'- 325325",
+        "unstructuredAddress02": "33",
+        "unstructuredAddress03": "33",
+        "unstructuredAddress04": null
+      },
+      "charges": [
+      ],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "test@inttra.com"
+          ],
+          "faxes": [
+          ],
+          "name": "TESTqaCARRIER EDIF CA2000bb last na",
+          "phones": [
+            "1234567100"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802435",
+      "partyName": "TESTqaCARRIER EDIF",
+      "partyName1": "TESTqaCARRIER EDIF",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Carrier",
+      "passThroughCode": null,
+      "requestedDocuments": [
+      ]
+    }
+  ],
+  "payloadID": "15470534-5f02-4110-93b3-d37c0e8af3d9",
+  "pendingDescription": null,
+  "pendingReason": null,
+  "references": [
+    {
+      "dateFormat": null,
+      "expiryDate": null,
+      "issueDate": null,
+      "referenceType": "BookingNumber",
+      "referenceValue": "Carrier12345"
+    }
+  ],
+  "senderID": "INTTRA",
+  "siDueDate": null,
+  "split": false,
+  "splitDetails": null,
+  "transactionContact": {
+    "contactType": "InformationContact",
+    "emails": [
+      "test@inttra.com"
+    ],
+    "faxes": [
+    ],
+    "name": "TESTqaCARRIER EDIF CA2000bb last na",
+    "phones": [
+      "1234567100"
+    ]
+  },
+  "transactionLocations": [
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": "1",
+      "stage": "PreCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "AUSYD",
+        "city": "SYDNEY",
+        "subdivision": "NEW SOUTH WALES",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "AU",
+          "countryName": "AUSTRALIA"
+        },
+        "locationSystemLiteral": "SYDNEY,NEW SOUTH WALES,AUSTRALIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200415",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": "HONG KONG,,HONG KONG",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200418",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": "2",
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": "MaritimeTransport",
+      "means": null,
+      "vesselName": "Vessel1",
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": "voyage",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "SGSIN",
+        "city": "SINGAPORE",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "SG",
+          "countryName": "SINGAPORE"
+        },
+        "locationSystemLiteral": "SINGAPORE,,SINGAPORE",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200420",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "HONG KONG",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": "HONG KONG,,HONG KONG",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200423",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": "3",
+      "stage": "OnCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "INCOK",
+        "city": "COCHIN",
+        "subdivision": "KERALA",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IN",
+          "countryName": "INDIA"
+        },
+        "locationSystemLiteral": "COCHIN,KERALA,INDIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200425",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "INMAA",
+        "city": "CHENNAI (EX MADRAS)",
+        "subdivision": "TAMIL NADU",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IN",
+          "countryName": "INDIA"
+        },
+        "locationSystemLiteral": "CHENNAI (EX MADRAS),TAMIL NADU,INDIA",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200430",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ],
+  "vesselRateOfExchange": [
+  ],
+  "vgmDueDate": null
+}

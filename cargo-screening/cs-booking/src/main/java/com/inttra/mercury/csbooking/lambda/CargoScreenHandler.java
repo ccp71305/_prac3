@@ -2,11 +2,13 @@ package com.inttra.mercury.csbooking.lambda;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.csbooking.service.CargoScreening;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
@@ -18,6 +20,7 @@ public class CargoScreenHandler {
         HandlerSupport.configureLogging();
     }
 
+
     public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
     public static final String CONN_TIMEOUT_MILLIS_PROPERTY = "connTimeoutMillis";
@@ -28,41 +31,44 @@ public class CargoScreenHandler {
 
     public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
 
-    public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
+    public static final String AMBER_ROAD_USERID_PROPERTY = "amberRoadUserId";
+
+    public static final String AMBER_ROAD_PASSWORD_PROPERTY = "amberRoadPassword";
+
+    public static final String AMBER_ROAD_ENDPOINT_URL_PROPERTY = "amberRoadEndPoint";
 
     private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
 
     private int maxRetries = 5;
 
+    private CargoScreening cargoScreening;
+
     public CargoScreenHandler() {
+        this(new CargoScreening());
+    }
+
+    public CargoScreenHandler(CargoScreening cargoScreening) {
+        this.cargoScreening = cargoScreening;
         this.maxRetries = HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
     }
 
     public boolean handle(SQSEvent sqsEvent) {
         for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
             SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
-            DynamodbStreamRecord dynamodbStreamRecord = HandlerSupport.extractDynamoDbStreamRecord(objectMapper, sns);
+            DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
+            for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
+                Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
+                String bookingId = keys.get("bookingId").getS();
+                String sequenceNumber = keys.get("sequenceNumber").getS();
 
-            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-            if (!keys.keySet().contains("id")) {
-                throw new RuntimeException("id key not found.");
-            }
-            try {
-                log.info("Id -> " + keys.get("id").getS());
-                log.info("SequenceNumber -> " + keys.get("sequenceNumber").getS());
-                switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+                switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
                     case INSERT:
                     case MODIFY:
-                        /*
-                        TODO : Add Code here
-                         */
+                        cargoScreening.process(bookingId, sequenceNumber);
                         break;
                     case REMOVE:
                         break;
                 }
-            } catch (Exception ex) {
-                log.error("Error in CargoScreenHandler, Keys - " + keys.get("id").getS()
-                        + ", SequenceNumber - " + keys.get("sequenceNumber").getS(), ex);
             }
         }
         return true;
