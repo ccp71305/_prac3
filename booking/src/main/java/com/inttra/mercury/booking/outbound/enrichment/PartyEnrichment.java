@@ -108,9 +108,10 @@ public class PartyEnrichment {
                     party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
                 }
             }
-
-            setCountryCode(party);
         }
+
+        //resolves country code for both coded and non coded parties
+        setCountryCode(party);
         return party;
     }
 
