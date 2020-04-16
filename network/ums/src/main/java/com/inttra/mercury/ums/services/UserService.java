@@ -84,7 +84,7 @@ public class UserService {
     public Users getAllManagedUsers(String token,
                                     String currentUser,
                                     String adminSelectionsEncoded) {
-        log.info(String.format("GetManagedUsers using paramters: currentUser: '%s', " +
+        log.debug(String.format("GetManagedUsers using paramters: currentUser: '%s', " +
                 "adminSelectionEncoded: '%s',", currentUser, adminSelectionsEncoded));
         Selection adminSelections = getAdminSelectionsFromEncodedString(adminSelectionsEncoded);
         String primaryCompanyId = getFirstPrimaryCompanyFromSelections(adminSelections);
@@ -129,7 +129,7 @@ public class UserService {
                         boolean useOptionsName,
                         String userId,
                         UserProvisioningRequest userProvisioningRequest) {
-        log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.debug(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         try {
@@ -159,11 +159,13 @@ public class UserService {
                                   boolean useOptionsName,
                                   String userId,
                                   UserProvisioningRequest userProvisioningRequest) {
-        log.info(String.format("Update userprofile using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.debug(String.format("Update userprofile using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
-        validateAndGetUser(token, userId);
-        userClient.updateUser(token, getInttraUser(token, userProvisioningRequest, userId));
+        User userFromDB = validateAndGetUser(token, userId);
+        User userFromRequest = getInttraUser(token, userProvisioningRequest, userId);
+        userFromRequest.setUserId(userFromDB.getUserId());
+        userClient.updateUser(token, userFromRequest);
     }
 
     /**
@@ -182,7 +184,7 @@ public class UserService {
                                  boolean useOptionsName,
                                  ProvisioningRequest provisioningRequest) {
 
-        log.info(String.format("Add new UserSelections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.debug(String.format("Add new UserSelections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', provisioningRequest: '%s',", currentUser,
                 adminSelectionsEncoded, useOptionsName, userId, getJsonString(provisioningRequest)));
 
@@ -232,7 +234,7 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  DeprovisioningRequest deprovisioningRequest) {
-        log.info(String.format("Delete User Selections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.debug(String.format("Delete User Selections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', deprovisioningRequest: '%s',", currentUser,
                 adminSelectionsEncoded, useOptionsName, userId, getJsonString(deprovisioningRequest)));
 
@@ -268,7 +270,7 @@ public class UserService {
                                             String adminSelections,
                                             String appRefId,
                                             String userId) throws NotFoundException {
-        log.info(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
+        log.debug(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
                 "appRefId: '%s', userId: '%s',", currentUser, adminSelections, appRefId, userId));
         User user = validateAndGetUser(token, userId);
         // check if the user was created by UMS
@@ -364,6 +366,7 @@ public class UserService {
                     .emailAddress(umsUser.getEmail())
                     .preferredLanguage(umsUser.getPreferredLocale())
                     .idpProvider(IDP_PROVIDER_E2OPEN)
+                    .loginName(userId)
                     .build();
         }
 
