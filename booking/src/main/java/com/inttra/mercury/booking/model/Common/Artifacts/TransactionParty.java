@@ -11,6 +11,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.EnumValidator;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -18,12 +24,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
-
-import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
 
 @Data
 @DynamoDBDocument
@@ -186,9 +186,12 @@ public class TransactionParty implements Party {
     @JsonIgnore
     @DynamoDBIgnore
     public List<Contact> getInformationContacts() {
-        return this.contacts.stream()
-            .filter(c -> c.getContactType() == ContactType.InformationContact)
-            .collect(Collectors.toList());
+        if (contacts != null) {
+          return this.contacts.stream()
+              .filter(c -> c.getContactType() == ContactType.InformationContact)
+              .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     @JsonIgnore
