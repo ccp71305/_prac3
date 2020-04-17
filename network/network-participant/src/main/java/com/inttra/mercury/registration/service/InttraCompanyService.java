@@ -2,6 +2,7 @@ package com.inttra.mercury.registration.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.registration.model.AggregatedValidationException;
 import com.inttra.mercury.registration.model.CompanyAccessPassword;
 import com.inttra.mercury.registration.model.ExceptionBlock;
 import com.inttra.mercury.registration.model.ExceptionType;
@@ -19,6 +20,7 @@ import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAcce
 import com.inttra.mercury.registration.persistence.inttra.model.InttraCarrier;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.xlog.model.XlogDetail;
+import com.inttra.mercury.xlog.model.XlogEventDetail;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.validator.routines.BigDecimalValidator;
@@ -27,6 +29,7 @@ import org.mybatis.guice.transactional.Transactional;
 import javax.validation.ValidationException;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -80,14 +83,10 @@ public class InttraCompanyService {
             log.debug("External Id: " + externalId);
 
             xlogDetail = getXlogDetails(externalId);
-            log.debug("XlogDetails fetched..");
-
             xlogDetail.startEvent(REGISTRTION_EVENT_TYPE_ID);
             log.debug("Registration XlogEvent started.");
 
-            if (!validFields(account, result, xlogDetail)) {
-                return result;
-            }
+            validFields(account, result, xlogDetail);
 
             //Business Validations
             validatePrimaryBusinessFunctionValue(account.getPrimaryBusinessFunction());
@@ -98,24 +97,35 @@ public class InttraCompanyService {
             Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword.getDbPassword());
             log.info("Request for access inserted: RequestForAccessId: " + requestForAccessId);
 
-            ESApproveProcess approveResult = approveCompanyReqquest(requestForAccessId, account);
-            log.info("Company Approval resonse: " + approveResult.getResponseMessage());
+            ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account);
             log.info("Approve company completed: response: " + JsonSupport.toJson(approveResult));
 
-            result.setIwLogin(account.getContactInformation().getIwLogin());
-            result.setIwuserID(nullOrStringValue(approveResult.getUserId()));
-            result.setContactID(nullOrStringValue(approveResult.getContactId()));
-            result.setCompanyINTTRAID(nullOrStringValue(approveResult.getCompanyId()));
-            result.setPasswordLink(companyAccessPassword.getPassword());
+            setResultResponse(account, approveResult, result);
+            xlogDetail.getXlog().setCustomerCompanyId(Integer.valueOf(approveResult.getCompanyId().toString()));
 
+        }
+        catch (AggregatedValidationException aEx) {
+            log.error("Exception occured during validation:", aEx);
+            aEx.getValidationExceptionSet().forEach(exception -> addException(result, exception.getMessage()));
         }
         catch (ValidationException vEx) {
             log.error("Exception occured during validation:", vEx);
             addException(result, vEx.getMessage());
-            populateXlogErrors(xlogDetail, result);
         }
 
+        if (xlogDetail != null) {
+            populateXlogErrors(xlogDetail, result);
+            xlogDetail.endEvent();
+            xlogService.updateXLOG(xlogDetail);
+        }
         return result;
+    }
+
+    private void setResultResponse(ReqAccessCompany account, ESApproveProcess approveResult, ReqAccessResult result) {
+        result.setIwLogin(account.getContactInformation().getIwLogin());
+        result.setIwuserID(nullOrStringValue(approveResult.getUserId()));
+        result.setContactID(nullOrStringValue(approveResult.getContactId()));
+        result.setCompanyINTTRAID(nullOrStringValue(approveResult.getCompanyId()));
     }
 
     private String nullOrStringValue(Object object) {
@@ -123,21 +133,23 @@ public class InttraCompanyService {
     }
 
 
-    private boolean validFields(ReqAccessCompany account, ReqAccessResult result, XlogDetail xlogDetail) {
+    private void validFields(ReqAccessCompany account, ReqAccessResult result, XlogDetail xlogDetail) {
         Set<ValidationException> validationExceptionSet = ValidationSupport.validateFields(account);
         log.debug("Object validation completed.");
-        if (validationExceptionSet != null && !validationExceptionSet.isEmpty()) {
-            validationExceptionSet.forEach(vException -> addException(result, vException.getMessage()));
-            populateXlogErrors(xlogDetail, result);
-            return false;
+        if(validationExceptionSet != null && !validationExceptionSet.isEmpty()) {
+            throw new AggregatedValidationException(validationExceptionSet);
         }
-        return true;
     }
 
 
     private void populateXlogErrors(XlogDetail xlogDetail, ReqAccessResult result) {
-        if(xlogDetail != null) {
-            // Todo
+        if(xlogDetail != null && result != null && result.getExceptionBlock() != null && result.getExceptionBlock().getException() != null) {
+            for (ExceptionType  exceptionType:  result.getExceptionBlock().getException()) {
+                XlogEventDetail xlogEventDetail = XlogEventDetail.builder().xlogEventTypeId(REGISTRTION_EVENT_TYPE_ID)
+                        .xlogCodeId(new BigDecimal(REG_XLOG_ERROR_CODE))
+                        .xlogDate(new Date()).comments(exceptionType.getDetail()).build();
+                xlogDetail.addEventDetail(xlogEventDetail);
+            }
         }
     }
 
@@ -169,8 +181,8 @@ public class InttraCompanyService {
         }
     }
 
-    private void validatePrimaryBusinessFunctionValue(String primaryBusinessFuncation) {
-        if ("Other".equalsIgnoreCase(primaryBusinessFuncation)) {
+    private void validatePrimaryBusinessFunctionValue(String primaryBusinessFunction) {
+        if ("Other".equalsIgnoreCase(primaryBusinessFunction)) {
            throw new ValidationException("Primary Business Function value 'Other' is not a supported Activity Type.");
         }
     }
@@ -216,7 +228,7 @@ public class InttraCompanyService {
         return esRequestForAccess.getRequestForAccessId();
     }
 
-    private ESApproveProcess approveCompanyReqquest(Long requestForAccessId, ReqAccessCompany account) {
+    private ESApproveProcess approveCompanyRequest(Long requestForAccessId, ReqAccessCompany account) {
         ESApproveProcess approvalResponse =  inttraCompanyDao.approveCompany(ESApproveProcess.builder()
                 .requestAccessId(requestForAccessId)
                 .sessionUserId(account.getApproverId())

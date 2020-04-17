@@ -11,6 +11,7 @@ import javax.jws.WebMethod;
 import javax.jws.WebParam;
 import javax.jws.WebService;
 import javax.jws.soap.SOAPBinding;
+import javax.validation.constraints.NotNull;
 
 @WebService(name = "CompanyRegistrationServicePortType", serviceName = "CompanyRegistrationServiceResource", targetNamespace = "http://xml.inttra.com/registration/services/01")
 @SOAPBinding
@@ -26,7 +27,7 @@ public class CompanyRegistrationServiceResource {
     }
 
     @WebMethod(operationName = "approveAccount", action = "approveAccount")
-    public ApproveAccountResponse approveAccount(@WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
+    public ApproveAccountResponse approveAccount(@NotNull @WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
         return companyRegistrationService.approveAmount(registrationRequest);
     }
 

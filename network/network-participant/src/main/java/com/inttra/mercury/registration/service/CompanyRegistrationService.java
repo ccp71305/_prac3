@@ -2,16 +2,23 @@ package com.inttra.mercury.registration.service;
 
 
 import com.google.inject.Inject;
+import com.inttra.mercury.registration.model.AggregatedValidationException;
 import com.inttra.mercury.registration.model.ApproveAccountResponse;
 import com.inttra.mercury.registration.model.RegistrationRequestType;
 import com.inttra.mercury.registration.model.RegistrationResponseType;
 import com.inttra.mercury.registration.model.ReqAccessCompany;
+import com.inttra.mercury.registration.model.ReqAccessResult;
 import com.inttra.mercury.registration.model.RequestHeaderType;
 import com.inttra.mercury.registration.model.ResponseHeaderType;
 import com.inttra.mercury.registration.model.ResponsePayload;
 import com.inttra.mercury.registration.model.ResponseStatusValue;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
+
+import javax.validation.ValidationException;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Slf4j
@@ -25,11 +32,15 @@ public class CompanyRegistrationService {
     }
 
     public ApproveAccountResponse approveAmount(RegistrationRequestType registrationRequest) {
+        log.debug("Approve Company request received: " + JsonSupport.toJson(registrationRequest));
+        validateRegistrationRequest(registrationRequest);
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);
         for (ReqAccessCompany request : registrationRequest.getRequestPayload().getPartyGroup()) {
+            ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(request);
             approveAccountResponse.getRegistrationResponse().getResponsePayload()
-                    .getReqAccessResult().add(inttraCompanyService.createAccount(request));
+                    .getReqAccessResult().add(reqAccessResult);
         }
+        log.debug("Approve company response sent: " + JsonSupport.toJson(approveAccountResponse));
         return approveAccountResponse;
     }
 
@@ -58,4 +69,23 @@ public class CompanyRegistrationService {
                 .build();
     }
 
+    private void validateRegistrationRequest(RegistrationRequestType registrationRequestType) {
+        AggregatedValidationException aggregatedValidationException = null;
+        Set<ValidationException> validationExceptionSet = new HashSet<>();
+        validationExceptionSet.addAll(ValidationSupport.validateFields(registrationRequestType));
+
+        if(!validationExceptionSet.isEmpty()) {
+            aggregatedValidationException = new AggregatedValidationException(validationExceptionSet);
+            log.error("Error while validating reqistration:  " , aggregatedValidationException);
+           throw aggregatedValidationException;
+        }
+        else {
+            validationExceptionSet.addAll(ValidationSupport.validateFields(registrationRequestType.getRequestPayload()));
+            if(!validationExceptionSet.isEmpty()) {
+                aggregatedValidationException = new AggregatedValidationException(validationExceptionSet);
+                log.error("Error while validating reqistration:  " , aggregatedValidationException);
+                throw aggregatedValidationException;
+            }
+        }
+    }
 }
