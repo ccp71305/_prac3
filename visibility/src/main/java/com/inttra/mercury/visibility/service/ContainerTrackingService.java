@@ -37,24 +37,51 @@ public class ContainerTrackingService {
         this.geographyService = geographyService;
     }
 
-    public List<Container> getContainers(String inttraReferenceNumber) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByInttraReference(inttraReferenceNumber);
-        if (events != null && !events.isEmpty()) {
-            String carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEvent::getCarrierId);
-            Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
-                    .map(ContainerTrackingEvent::getMessage)
-                    .filter(Objects::nonNull)
-                    .map(ContainerTrackingEventMessage::new)
-                    .map(this::enrichFullEmptyIndicatorDescription)
-                    .map(this::enrichStatusLocation)
-                    .map(this::enrichContainerType)
-                    .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
+    public List<Container> searchContainerEventsByBkInttraReference(String inttraReferenceNumber) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReferenceNumber(inttraReferenceNumber);
+        String carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEvent::getCarrierId);
+        return enrichAndGroupingEvents(carrierId, inttraReferenceNumber, events);
+    }
 
+    public List<Container> searchContainerEventsByEquipmentId(String equipmentId) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(equipmentId);
+        return enrichAndGroupingEvents(null, null, events);
+    }
+
+    public List<Container> searchContainerEventsByBookingNumberOrBillOfLading(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumberOrBillOfLading(id);
+        return enrichAndGroupingEvents(null, null, events);
+    }
+
+    public List<Container> searchContainerEventsThroughAllKeys(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReferenceNumber(id);
+        if (events.isEmpty()) {
+            events = containerTrackingEventDao.findBySiReferenceNumber(id);
+        }
+        if (events.isEmpty()) {
+            events = containerTrackingEventDao.findByBookingNumberOrBillOfLading(id);
+        }
+        if (events.isEmpty()) {
+            events = containerTrackingEventDao.findByEquipmentId(id);
+        }
+        return enrichAndGroupingEvents(null, null, events);
+    }
+
+    private List<Container> enrichAndGroupingEvents(String carrierId, String inttraReferenceNumber, List<ContainerTrackingEvent> events) {
+        if (events != null && !events.isEmpty()) {
+            Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
+                .map(ContainerTrackingEvent::getMessage)
+                .filter(Objects::nonNull)
+                .map(ContainerTrackingEventMessage::new)
+                .map(this::enrichFullEmptyIndicatorDescription)
+                .map(this::enrichStatusLocation)
+                .map(this::enrichContainerType)
+                .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
                     .map(e -> new Container(carrierId, inttraReferenceNumber, e))
                     .collect(Collectors.toList());
         } else {
-            logger.info("No events for inttra reference: {}", inttraReferenceNumber);
+            logger.info("No event found.");
         }
         return Collections.emptyList();
     }

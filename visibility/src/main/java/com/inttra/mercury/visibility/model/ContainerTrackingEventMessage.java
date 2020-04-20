@@ -31,7 +31,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ContainerTrackingEventMessage {
+public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
     private long txSetHdrNumber;
     private String carrierScac;
     private String statusCode;
@@ -53,6 +53,14 @@ public class ContainerTrackingEventMessage {
     public ContainerTrackingEventMessage(ExportSEPartInt messagePayload) {
         ObjectPopulator objectPopulator = new ObjectPopulator();
         objectPopulator.populateFieldsFrom(messagePayload);
+    }
+
+    @Override
+    public int compareTo(ContainerTrackingEventMessage other) {
+        if (this.statusDate != null & other != null && other.statusDate != null) {
+            return this.statusDate.getLocalDateTime().compareTo(other.statusDate.getLocalDateTime());
+        }
+        return -1;
     }
 
     private class ObjectPopulator {
