@@ -37,14 +37,14 @@ public class ContainerTrackingService {
         this.geographyService = geographyService;
     }
 
-    public List<Container> searchContainerEventsByBkInttraReference(String inttraReferenceNumber) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReferenceNumber(inttraReferenceNumber);
+    public List<Container> searchContainerEventsByBkInttraReference(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
         String carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEvent::getCarrierId);
-        return enrichAndGroupingEvents(carrierId, inttraReferenceNumber, events);
+        return enrichAndGroupingEvents(carrierId, id, events);
     }
 
-    public List<Container> searchContainerEventsByEquipmentId(String equipmentId) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(equipmentId);
+    public List<Container> searchContainerEventsByEquipmentId(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
         return enrichAndGroupingEvents(null, null, events);
     }
 
@@ -54,7 +54,7 @@ public class ContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReferenceNumber(id);
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
         if (events.isEmpty()) {
             events = containerTrackingEventDao.findBySiReferenceNumber(id);
         }
