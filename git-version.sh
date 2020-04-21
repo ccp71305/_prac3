@@ -1,8 +1,13 @@
+# read key/value pair from $1 - git.properties
+# write commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
+# used as version info in mercury services/ping
+ 
 while IFS='=' read -r key value
 do
   eval ${key//[.-]/}=\${value}
 done < "$1"
 
+# read gitcommitmessagefull key and escape \n \ "
 gitcommitmessagefull=${gitcommitmessagefull//\\n/ }
 gitcommitmessagefull=${gitcommitmessagefull//\\/}
 gitcommitmessagefull=${gitcommitmessagefull//\"/}
@@ -25,4 +30,3 @@ public class AppVersion {\n\
 }\n" > commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 
 cat commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
-
