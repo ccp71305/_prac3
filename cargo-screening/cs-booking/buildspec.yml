@@ -11,4 +11,3 @@ artifacts:
     - /app/*.zip
     - /app/*.txt
   discard-paths: yes
-
