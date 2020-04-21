@@ -113,19 +113,14 @@ public class SearchResource {
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
 		boolean cargoScreenTrialPeriod = bookingConfig.isCargoScreenTrialPeriod();
-		Optional<List<String>> excludePattern;
-		if(cargoScreenTrialPeriod) {
-			excludePattern = Optional.of(Arrays.asList("cargoScreenStatus"));
-		} else {
-			excludePattern = Optional.empty();
-		}
+
 		SearchResult result = searcher.simpleSearch(actor, 
 				req.getFrom(), 
 				req.getSize(), 
 				Optional.ofNullable(req.getSort()), 
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
 				Searcher.calcQueryComponents(req.getFilters()),
-				excludePattern);
+				cargoScreenTrialPeriod ? Arrays.asList("cargoScreenStatus") : Collections.EMPTY_LIST);
 		
 		return newSearchResponse(result, req.getFrom());
 	}

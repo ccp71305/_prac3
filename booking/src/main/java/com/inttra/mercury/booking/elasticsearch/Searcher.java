@@ -202,7 +202,7 @@ public class Searcher {
 	}
 	
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must, Optional<List<String>> excludeFieldPatterns) throws Exception {
+	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must, List<String> excludeFieldPatterns) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
 		
@@ -233,12 +233,7 @@ public class Searcher {
 				.addIndex(ElasticsearchSupport.INDEX_NAME)
 				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
 
-		if(excludeFieldPatterns.isPresent()) {
-			for (String pattern : excludeFieldPatterns.get()) {
-				searchBuilder.addSourceExcludePattern(pattern);
-			}
-		}
-
+		excludeFieldPatterns.stream().map(pattern -> searchBuilder.addSourceExcludePattern(pattern));
 		SearchResult result = jestClient.execute(searchBuilder.build());
 
 		return result;
@@ -246,7 +241,7 @@ public class Searcher {
 	}
 	
 	@Timed
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters, Optional<List<String>> excludePattern) throws Exception {
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters, List<String> excludePattern) throws Exception {
 		List<QueryComponent<?>> must = filters != null ? filters : new ArrayList<QueryComponent<?>>();
 		if (queryString.isPresent()) {
 			must.add(new SimpleQueryString(queryString.get(), ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
@@ -256,7 +251,7 @@ public class Searcher {
 
 	@Timed
 	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
-		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)),Optional.empty());
+		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)),Collections.emptyList());
 	}
 
 
