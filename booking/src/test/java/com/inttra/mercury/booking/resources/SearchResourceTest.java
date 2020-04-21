@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.resources;
 
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -56,10 +57,12 @@ public class SearchResourceTest {
 		Indexer indexer = Mockito.mock(Indexer.class);
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
+
+		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
 		
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
 		
 		Entry entryWithName = Mockito.mock(Entry.class);
 		Mockito.when(entryWithName.getKey()).thenReturn("888999|Beluga Ocean Logistics");
@@ -98,6 +101,8 @@ public class SearchResourceTest {
 		Indexer indexer = Mockito.mock(Indexer.class);
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
+
+		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
 		
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByInttraCompanyId("888999")).thenReturn(Optional.of(NetworkParticipant.builder().inttraCompanyId("888999").name("Beluga Ocean Logistics").build()));
@@ -109,7 +114,7 @@ public class SearchResourceTest {
 		
 		SearchResult result = newMockSearchResult(CollectionSupport.list(entryWithoutName), 1L);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
 		
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		
@@ -138,13 +143,15 @@ public class SearchResourceTest {
 		Indexer indexer = Mockito.mock(Indexer.class);
 		
 		BookingService bookingService = Mockito.mock(BookingService.class);
+
+		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
 		
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByInttraCompanyId("888999")).thenReturn(Optional.of(NetworkParticipant.builder().inttraCompanyId("888999").name("Beluga Ocean Logistics").build()));
 		
 		SearchResult result = newMockSearchResult(Collections.emptyList(), null);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
 
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		

@@ -51,9 +51,19 @@ public class BookingConfig extends ApplicationConfiguration {
 	private SpotRateConfig spotRatesConfig;
 
 	@NotNull
+	private String cargoScreenTrialPeriod;
+
+	@NotNull
 	private String nonInttraEnabled;
 
 	@NotNull
 	private String useSequenceId;
 
+	public boolean isCargoScreenTrialPeriod(){
+		try{
+			return Boolean.valueOf(this.cargoScreenTrialPeriod);
+		}catch (Exception ex){
+			return  false;
+		}
+	}
 }

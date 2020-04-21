@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
@@ -34,6 +35,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -55,13 +57,16 @@ public class SearchResource {
 	private BookingService bookingService;
 	
 	private NetworkParticipantService networkParticipantService;
+
+	private BookingConfig bookingConfig;
 	
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService, BookingConfig bookingConfig) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
+		this.bookingConfig = bookingConfig;
 	}
 	
 	@GET
@@ -107,13 +112,20 @@ public class SearchResource {
 	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-
+		boolean cargoScreenTrialPeriod = bookingConfig.isCargoScreenTrialPeriod();
+		Optional<List<String>> excludePattern;
+		if(cargoScreenTrialPeriod) {
+			excludePattern = Optional.of(Arrays.asList("cargoScreenStatus"));
+		} else {
+			excludePattern = Optional.empty();
+		}
 		SearchResult result = searcher.simpleSearch(actor, 
 				req.getFrom(), 
 				req.getSize(), 
 				Optional.ofNullable(req.getSort()), 
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
-				Searcher.calcQueryComponents(req.getFilters()));
+				Searcher.calcQueryComponents(req.getFilters()),
+				excludePattern);
 		
 		return newSearchResponse(result, req.getFrom());
 	}
