@@ -4,20 +4,16 @@ set -o pipefail
 
 # external $ReleaseNumber, $BuildNumber $M2_HOME
 
-if [[ -z $ReleaseNumber || -z $BuildNumber ]]; then
-  echo "Please setEnv ReleaseNumber and BuildNumber"
-  exit 1
-fi
+echo RELEASE_NAME=${RELEASE_NAME}
+echo ${ECR_REPO}
+echo "app_dir=$app_dir; app_jar=$app_jar"
 
-app=cs-booking
-app_dir=cargo-screening/cs-booking
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=\${RELEASE_NAME}
 
-src_dir=$(pwd)
-rel_name=${app}-${ReleaseNumber}.${BuildNumber}
+pwd;
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+ls ${app_dir}/target/;
 
-cd ${app_dir}/target
-echo -e \ "release info: ${rel_name}" > releaseinfo.txt
-mv ${app}-1.0-deployment_package.zip /app/${rel_name}.zip
-mv releaseinfo.txt /app/${app}-latest.txt
+mv ${app_dir}/target/${app}-1.0.jar ./out/${RELEASE_NAME}.jar
+
+
