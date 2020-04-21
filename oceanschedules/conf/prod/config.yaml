@@ -54,7 +54,7 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - ocean-schedules-prod            # Optional. Defaults to (empty)
+        - ocean-schedules:prod            # Optional. Defaults to (empty)
       #includes:                             # Optional. Defaults to (all).
       excludes:
         - ch.qos
