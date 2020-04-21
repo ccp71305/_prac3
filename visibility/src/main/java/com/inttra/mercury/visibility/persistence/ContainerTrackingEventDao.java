@@ -16,18 +16,35 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
 	@Inject
 	public ContainerTrackingEventDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                    .builder()
-                    .domainType(ContainerTrackingEvent.class)
-                    .build()
-            );
+			dynamoDBMapperConfig,
+			DynamoRepositoryConfig
+				.builder()
+				.domainType(ContainerTrackingEvent.class)
+				.build()
+		);
 	}
 
-	public List<ContainerTrackingEvent> findByInttraReference(String inttraReference) {
-		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, inttraReference, null,"bkInttraReferenceNumber = :hashKeyValue");
+	public List<ContainerTrackingEvent> findByBkInttraReference(String id) {
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, id, null,"bkInttraReferenceNumber = :hashKeyValue");
 		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
 		return findAll(hashKeys);
 	}
 
+	public List<ContainerTrackingEvent> findBySiInttraReference(String id) {
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.SI_REFERENCE_NUMBER_INDEX, id, null,"siInttraReferenceNumber = :hashKeyValue");
+		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
+		return findAll(hashKeys);
+	}
+
+	public List<ContainerTrackingEvent> findByEquipmentId(String id) {
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.EQUIPMENT_IDENTIFIER_INDEX, id, null,"equipmentIdentifier = :hashKeyValue");
+		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
+		return findAll(hashKeys);
+	}
+
+	public List<ContainerTrackingEvent> findByBookingNumberOrBillOfLading(String id) {
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BOOKING_NUMBER_INDEX, id, null,"bookingNumber = :hashKeyValue");
+		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
+		return findAll(hashKeys);
+	}
 }

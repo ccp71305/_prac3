@@ -26,6 +26,21 @@ dynamoDbTableCreationCommandConfig:
         projectionType: KEYS_ONLY
         readThroughput: 8
         writeThroughput: 8
+      - indexName: bookingNumber-index
+        hashKey: bookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: siInttraReferenceNumber-index
+        hashKey: siInttraReferenceNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
+      - indexName: equipmentIdentifier-index
+        hashKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 8
+        writeThroughput: 8
 
 logging:
   level: INFO
