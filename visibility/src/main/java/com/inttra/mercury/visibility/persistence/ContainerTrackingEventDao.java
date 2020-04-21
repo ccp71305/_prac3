@@ -30,7 +30,7 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
 		return findAll(hashKeys);
 	}
 
-	public List<ContainerTrackingEvent> findBySiReferenceNumber(String id) {
+	public List<ContainerTrackingEvent> findBySiInttraReference(String id) {
 		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.SI_REFERENCE_NUMBER_INDEX, id, null,"siInttraReferenceNumber = :hashKeyValue");
 		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
 		return findAll(hashKeys);

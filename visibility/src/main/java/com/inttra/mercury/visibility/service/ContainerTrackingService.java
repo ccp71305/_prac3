@@ -56,7 +56,7 @@ public class ContainerTrackingService {
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
         if (events.isEmpty()) {
-            events = containerTrackingEventDao.findBySiReferenceNumber(id);
+            events = containerTrackingEventDao.findBySiInttraReference(id);
         }
         if (events.isEmpty()) {
             events = containerTrackingEventDao.findByBookingNumberOrBillOfLading(id);
