@@ -57,10 +57,10 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     @Override
     public int compareTo(ContainerTrackingEventMessage other) {
-        if (this.statusDate != null & other != null && other.statusDate != null) {
-            return this.statusDate.getLocalDateTime().compareTo(other.statusDate.getLocalDateTime());
+        if (statusDate == null || other == null || other.statusDate == null) {
+            throw new IllegalStateException("Missing required fields for comparison: " + statusDate + " " + other + " " + other.statusDate);
         }
-        return -1;
+        return statusDate.getLocalDateTime().compareTo(other.statusDate.getLocalDateTime());
     }
 
     private class ObjectPopulator {
