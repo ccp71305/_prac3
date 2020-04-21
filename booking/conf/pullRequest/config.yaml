@@ -499,7 +499,6 @@ inttraRefConfig:
     ["850803", "900395"]
 
 cargoScreenTrialPeriod: ${awsps:/inttra/int/booking/config/cargoScreenTrialPeriod}
-# true -> enabled for trial ; false -> trial period is over
 
 spotRatesConfig:
   spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
