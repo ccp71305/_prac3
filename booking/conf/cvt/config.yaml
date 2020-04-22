@@ -481,6 +481,9 @@ inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
 
+cargoScreenTrialPeriod: ${awsps:/inttra2/cvt/booking/config/cargoScreenTrialPeriod}
+# true -> enabled for trial ; false -> trial period is over
+
 spotRatesConfig:
   spotRatesEnabled: ${awsps:/inttra2/cvt/booking/config/spotRates}
   carrierScacWithIntegration:

@@ -17,53 +17,53 @@ import java.util.Map;
 @EqualsAndHashCode(callSuper = false)
 public class BookingConfig extends ApplicationConfiguration {
 
-	@Valid
-	@NotNull
-	private DynamoDbConfig dynamoDbConfig;
-	
-	@Valid
-	@NotNull
-	private ElasticsearchConfig elasticsearchConfig;
-	
-	private boolean enableSwaggerUI = false;
-	
-	@Valid
-	@NotNull
-	private String s3ArchiveBucket;
+    @Valid
+    @NotNull
+    private DynamoDbConfig dynamoDbConfig;
 
-	@Valid
+    @Valid
+    @NotNull
+    private ElasticsearchConfig elasticsearchConfig;
+
+    private boolean enableSwaggerUI = false;
+
+    @Valid
+    @NotNull
+    private String s3ArchiveBucket;
+
+    @Valid
     @NotNull
     private AppianWayConfig appianWayConfig;
 
-	@NotNull
-	private EmailSenderConfig emailSenderConfig;
-	
-	@NotNull
-	private ContainerTrackingConfig containerEventsConfig;
-	
-	@NotNull
-	private CustomizationConfig customizationConfig;
+    @NotNull
+    private EmailSenderConfig emailSenderConfig;
 
-	@NotNull
-	private Map<String, List<String>> inttraRefConfig;
+    @NotNull
+    private ContainerTrackingConfig containerEventsConfig;
 
-	@NotNull
-	private SpotRateConfig spotRatesConfig;
+    @NotNull
+    private CustomizationConfig customizationConfig;
 
-	@NotNull
-	private String cargoScreenTrialPeriod;
+    @NotNull
+    private Map<String, List<String>> inttraRefConfig;
 
-	@NotNull
-	private String nonInttraEnabled;
+    @NotNull
+    private SpotRateConfig spotRatesConfig;
 
-	@NotNull
-	private String useSequenceId;
+    @NotNull
+    private String cargoScreenTrialPeriod;
 
-	public boolean isCargoScreenTrialPeriod(){
-		try{
-			return Boolean.valueOf(this.cargoScreenTrialPeriod);
-		}catch (Exception ex){
-			return  false;
-		}
-	}
+    @NotNull
+    private String nonInttraEnabled;
+
+    @NotNull
+    private String useSequenceId;
+
+    public boolean isCargoScreenTrialPeriod() {
+        try {
+            return Boolean.valueOf(this.cargoScreenTrialPeriod);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
 }

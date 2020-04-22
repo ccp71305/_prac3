@@ -48,6 +48,8 @@ import java.util.stream.Collectors;
 @Api(value = "Search API")
 public class SearchResource {
 
+	private static final String CARGO_SCREEN_STATUS_ES_FIELD = "cargoScreenStatus";
+
     private static final MessageSupport messages = new MessageSupport("BookingResource");
 
 	private Searcher searcher;
@@ -120,7 +122,7 @@ public class SearchResource {
 				Optional.ofNullable(req.getSort()), 
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
 				Searcher.calcQueryComponents(req.getFilters()),
-				cargoScreenTrialPeriod ? Arrays.asList("cargoScreenStatus") : Collections.EMPTY_LIST);
+				cargoScreenTrialPeriod ? Arrays.asList(CARGO_SCREEN_STATUS_ES_FIELD) : Collections.EMPTY_LIST);
 		
 		return newSearchResponse(result, req.getFrom());
 	}
