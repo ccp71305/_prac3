@@ -246,7 +246,7 @@ public class Searcher {
 		if (queryString.isPresent()) {
 			must.add(new SimpleQueryString(queryString.get(), ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
 		}
-		return doSearch(actor, from, size, sort, must,excludePattern);
+		return doSearch(actor, from, size, sort, must, excludePattern);
 	}
 
 	@Timed
