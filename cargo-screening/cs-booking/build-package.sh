@@ -7,6 +7,7 @@ set -o pipefail
 echo RELEASE_NAME=${RELEASE_NAME}
 echo ${ECR_REPO}
 echo "app_dir=$app_dir; app_jar=$app_jar"
+echo ${app}
 
 $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=\${RELEASE_NAME}
 
