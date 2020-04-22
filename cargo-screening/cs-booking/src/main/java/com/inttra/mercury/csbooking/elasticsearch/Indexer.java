@@ -32,7 +32,7 @@ public class Indexer {
     }
 
     @Timed
-    public JestResult updateCargoScreenStatus(String inttraReference, boolean status) {
+    public JestResult updateCargoScreenStatus(String inttraReference, String status) {
         String str = "{ \"doc\" : " + Json.toJsonString(Collections.singletonMap("cargoScreenStatus", status)) +
                 ", \"doc_as_upsert\" : true}";
         Action action = new Update.Builder(str).index("booking")
