@@ -498,6 +498,8 @@ inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
 
+cargoScreenTrialPeriod: ${awsps:/inttra/int/booking/config/cargoScreenTrialPeriod}
+
 spotRatesConfig:
   spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
   carrierScacWithIntegration:

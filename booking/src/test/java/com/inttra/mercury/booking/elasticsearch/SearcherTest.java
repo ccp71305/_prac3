@@ -41,6 +41,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -363,7 +364,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.empty(),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult0);
 		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
@@ -380,7 +382,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.empty(),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult0);
 		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
@@ -405,7 +408,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.ofNullable(query),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult0);
 		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
@@ -430,7 +434,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.ofNullable(x),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 		
 		Assert.assertNotNull(searchResult1);
 		Assert.assertTrue(searchResult1.isSucceeded(), searchResult0.getErrorMessage());
@@ -536,7 +541,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.ofNullable(spec.getShipperName()),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult);
 		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
@@ -645,7 +651,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.ofNullable(query),
-				Searcher.calcQueryComponents(searchFilters));
+				Searcher.calcQueryComponents(searchFilters),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult0);
 		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());
@@ -916,7 +923,8 @@ public class SearcherTest extends AbstractIntegrationTest {
 				ElasticsearchSupport.MAX_RESULT_SET_SIZE, 
 				Optional.empty(), 
 				Optional.ofNullable(spec.getShipperId()),
-				new ArrayList<>());
+				new ArrayList<>(),
+				Collections.emptyList());
 
 		Assert.assertNotNull(searchResult0);
 		Assert.assertTrue(searchResult0.isSucceeded(), searchResult0.getErrorMessage());

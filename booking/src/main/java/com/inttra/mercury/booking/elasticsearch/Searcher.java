@@ -202,7 +202,7 @@ public class Searcher {
 	}
 	
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must) throws Exception {
+	private SearchResult doSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sortFields, List<QueryComponent<?>> must, List<String> excludeFieldPatterns) throws Exception {
 		
 		Optional<CompositeQuery> companyIds = buildCompanyIdQuery(actor);
 		
@@ -228,28 +228,30 @@ public class Searcher {
 		q.setSort(sortFields.map(x -> new Sort(x)).orElse(DEFAULT_SORT));
 		
 		String request = JsonSupport.toJson(q);
-		
-		SearchResult result = jestClient.execute(new Search.Builder(request)
+
+		Search.Builder searchBuilder  = new Search.Builder(request)
 				.addIndex(ElasticsearchSupport.INDEX_NAME)
-				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
-				.build());
+				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
+
+		excludeFieldPatterns.stream().map(pattern -> searchBuilder.addSourceExcludePattern(pattern));
+		SearchResult result = jestClient.execute(searchBuilder.build());
 
 		return result;
 		
 	}
 	
 	@Timed
-	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters) throws Exception {
+	public SearchResult simpleSearch(InttraPrincipal actor, long from, long size, Optional<List<FieldSortSpec>> sort, Optional<String> queryString, List<QueryComponent<?>> filters, List<String> excludePattern) throws Exception {
 		List<QueryComponent<?>> must = filters != null ? filters : new ArrayList<QueryComponent<?>>();
 		if (queryString.isPresent()) {
 			must.add(new SimpleQueryString(queryString.get(), ElasticsearchSupport.SIMPLE_SEARCH_FIELDS));
 		}
-		return doSearch(actor, from, size, sort, must);
+		return doSearch(actor, from, size, sort, must, excludePattern);
 	}
 
 	@Timed
 	public SearchResult findByInttraReferenceNumber(InttraPrincipal actor, String inttraReferenceNumber) throws Exception {
-		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)));
+		return doSearch(actor, 0, 1, Optional.empty(), CollectionSupport.list(new Term<String>(INTTRA_REFERENCE_NUMBER_FIELD_NAME, inttraReferenceNumber)), Collections.emptyList());
 	}
 
 

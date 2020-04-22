@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
@@ -34,6 +35,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +48,8 @@ import java.util.stream.Collectors;
 @Api(value = "Search API")
 public class SearchResource {
 
+	private static final String CARGO_SCREEN_STATUS_ES_FIELD = "cargoScreenStatus";
+
     private static final MessageSupport messages = new MessageSupport("BookingResource");
 
 	private Searcher searcher;
@@ -55,13 +59,16 @@ public class SearchResource {
 	private BookingService bookingService;
 	
 	private NetworkParticipantService networkParticipantService;
+
+	private BookingConfig bookingConfig;
 	
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService, BookingConfig bookingConfig) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
+		this.bookingConfig = bookingConfig;
 	}
 	
 	@GET
@@ -107,13 +114,15 @@ public class SearchResource {
 	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
+		boolean cargoScreenTrialPeriod = bookingConfig.isCargoScreenTrialPeriod();
 
 		SearchResult result = searcher.simpleSearch(actor, 
 				req.getFrom(), 
 				req.getSize(), 
 				Optional.ofNullable(req.getSort()), 
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
-				Searcher.calcQueryComponents(req.getFilters()));
+				Searcher.calcQueryComponents(req.getFilters()),
+				cargoScreenTrialPeriod ? Arrays.asList(CARGO_SCREEN_STATUS_ES_FIELD) : Collections.EMPTY_LIST);
 		
 		return newSearchResponse(result, req.getFrom());
 	}
