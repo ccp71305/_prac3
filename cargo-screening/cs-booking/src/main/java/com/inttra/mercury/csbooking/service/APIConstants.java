@@ -14,6 +14,7 @@ public class APIConstants {
     static final String CTRY_OF_ORIGIN = "CTRY_OF_ORIGIN";
     final static String STATUS_XPATH = "/CARGO_SCREENING_OUTBOUND_V1/TRANSACTION_HEADER/EX_STATUS";
     final static String STATUS_PASS = "PASS";
+    final static String STATUS_HOLD = "HOLD";
     final static String PARTY_ID_STRING = "_Party";
     final static String LINE_TYPE_MAIN = "MAIN";
 
