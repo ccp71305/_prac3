@@ -1,198 +1,163 @@
 {
-  "booking/": [
-    "partner-integrator/pi-booking-processor/", 
-    "partner-integrator/pi-statusevents-in-processor/", 
-    "partner-integrator/pi-statusevents-out-processor/", 
-    "partner-integrator/pi-si-out-processor/", 
-    "cargo-screening/cs-booking/"
+  "booking": [
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "cargo-screening/cs-booking"
   ], 
-  "cargo-screening/cs-common/": [
-    "cargo-screening/cs-booking/"
+  "cargo-screening/cs-common": [
+    "cargo-screening/cs-booking"
   ], 
-  "cfast/cam/": [
-    "cfast/cfast-batch/"
+  "commons": [
+    "libs/email-sender", 
+    "libs/dynamo-client", 
+    "libs/integration-test-commons", 
+    "db-migration", 
+    "auth", 
+    "lambda/auth-tokens-archive", 
+    "network/blacklist-email", 
+    "network/network-participant", 
+    "network/geography", 
+    "network/server", 
+    "oceanschedules", 
+    "network/subscriptions", 
+    "network/transaction-tracking", 
+    "network/message-register", 
+    "network/configuration-service", 
+    "booking", 
+    "oceanschedules-process/common", 
+    "partner-integrator/pi-commons", 
+    "network/referencedata", 
+    "shipment", 
+    "rates", 
+    "network/ums", 
+    "shipping-instruction", 
+    "vas", 
+    "visibility"
   ], 
-  "cfast/cfast-update-trigger/": [
-    "cfast/cam/"
+  "db-migration": [
+    "libs/integration-test-commons"
   ], 
-  "commons/": [
-    "libs/email-sender/", 
-    "libs/dynamo-client/", 
-    "libs/integration-test-commons/", 
-    "db-migration/", 
-    "auth/", 
-    "lambda/auth-tokens-archive/", 
-    "network/blacklist-email/", 
-    "network/network-participant/", 
-    "network/geography/", 
-    "network/server/", 
-    "oceanschedules/", 
-    "network/subscriptions/", 
-    "network/transaction-tracking/", 
-    "network/message-register/", 
-    "network/configuration-service/", 
-    "cfast/cam/", 
-    "cfast/cfast-dashboards/", 
-    "booking/", 
-    "oceanschedules-process/common/", 
-    "partner-integrator/pi-commons/", 
-    "network/referencedata/", 
-    "shipment/", 
-    "rates/", 
-    "kibisis-iot/kibisis-iot-api/", 
-    "aw-uploads/", 
-    "network/ums/", 
-    "shipping-instruction/", 
-    "vas/", 
-    "visibility/"
+  "libs/atlantida/atlantida-commons": [
+    "libs/atlantida/atlantida-sqs", 
+    "libs/atlantida/atlantida-s3", 
+    "libs/atlantida/atlantida-network-client", 
+    "libs/atlantida/atlantida-appianway", 
+    "libs/atlantida/atlantida-dynamo", 
   ], 
-  "db-migration/": [
-    "libs/integration-test-commons/"
+  "libs/atlantida/atlantida-dynamo": [
+    "libs/atlantida/atlantida-bbtests", 
   ], 
-  "kibisis-iot/kibisis-iot-api/": [
-    "kibisis-iot/kibisis-iot-integrationtests/"
+  "libs/atlantida/atlantida-sqs": [
+    "libs/atlantida/atlantida-bbtests", 
   ], 
-  "libs/atlantida/atlantida-appianway/": [
-    "cfast/cfast-batch/"
+  "libs/authhelper": [
+    "lambda/partner-integration"
   ], 
-  "libs/atlantida/atlantida-bbtests/": [
-    "cfast/cam/", 
-    "cfast/cfast-batch/", 
-    "kibisis-iot/kibisis-iot-integrationtests/", 
-    "aw-uploads/"
+  "libs/dynamo-client": [
+    "libs/integration-test-commons", 
+    "auth", 
+    "network/blacklist-email", 
+    "network/server", 
+    "network/subscriptions", 
+    "network/message-register", 
+    "booking", 
+    "partner-integrator/pi-commons", 
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-bl-in-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "shipment", 
+    "rates", 
+    "network/optionalvalidations", 
+    "shipping-instruction", 
+    "visibility", 
+    "cargo-screening/cs-booking"
   ], 
-  "libs/atlantida/atlantida-commons/": [
-    "libs/atlantida/atlantida-sqs/", 
-    "libs/atlantida/atlantida-s3/", 
-    "libs/atlantida/atlantida-network-client/", 
-    "libs/atlantida/atlantida-appianway/", 
-    "libs/atlantida/atlantida-dynamo/", 
-    "cfast/cam/"
+  "libs/email-sender": [
+    "auth", 
+    "network/server", 
+    "booking"
   ], 
-  "libs/atlantida/atlantida-dynamo/": [
-    "libs/atlantida/atlantida-bbtests/", 
-    "cfast/cfast-batch/", 
-    "kibisis-iot/kibisis-iot-api/", 
-    "aw-uploads/"
+  "libs/embedded-mysql": [
+    "libs/integration-test-commons", 
+    "db-migration"
   ], 
-  "libs/atlantida/atlantida-network-client/": [
-    "kibisis-iot/kibisis-iot-api/", 
-    "aw-uploads/"
+  "libs/integration-test-commons": [
+    "auth", 
+    "network/network-participant", 
+    "network/geography", 
+    "oceanschedules", 
+    "network/subscriptions", 
+    "network/configuration-service", 
+    "network/referencedata", 
+    "network/optionalvalidations", 
+    "network/ums", 
+    "network/xlog"
   ], 
-  "libs/atlantida/atlantida-s3/": [
-    "cfast/cfast-batch/", 
-    "aw-uploads/"
+  "libs/subscriptionhelper": [
+    "booking", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "rates"
   ], 
-  "libs/atlantida/atlantida-sqs/": [
-    "libs/atlantida/atlantida-bbtests/", 
-    "cfast/cfast-batch/"
+  "network/blacklist-email": [
+    "network/server"
   ], 
-  "libs/authhelper/": [
-    "lambda/partner-integration/"
+  "network/configuration-service": [
+    "network/server"
   ], 
-  "libs/dynamo-client/": [
-    "libs/integration-test-commons/", 
-    "auth/", 
-    "network/blacklist-email/", 
-    "network/server/", 
-    "network/subscriptions/", 
-    "network/message-register/", 
-    "booking/", 
-    "partner-integrator/pi-commons/", 
-    "partner-integrator/pi-booking-processor/", 
-    "partner-integrator/pi-statusevents-in-processor/", 
-    "partner-integrator/pi-statusevents-out-processor/", 
-    "partner-integrator/pi-statusevents-poller/", 
-    "partner-integrator/pi-si-in-processor/", 
-    "partner-integrator/pi-bl-in-processor/", 
-    "partner-integrator/pi-si-out-processor/", 
-    "shipment/", 
-    "rates/", 
-    "network/optionalvalidations/", 
-    "shipping-instruction/", 
-    "visibility/", 
-    "cargo-screening/cs-booking/"
+  "network/geography": [
+    "network/server"
   ], 
-  "libs/email-sender/": [
-    "auth/", 
-    "network/server/", 
-    "booking/"
+  "network/message-register": [
+    "network/server"
   ], 
-  "libs/embedded-mysql/": [
-    "libs/integration-test-commons/", 
-    "db-migration/"
+  "network/network-participant": [
+    "network/server", 
+    "network/ums"
   ], 
-  "libs/integration-test-commons/": [
-    "auth/", 
-    "network/network-participant/", 
-    "network/geography/", 
-    "oceanschedules/", 
-    "network/subscriptions/", 
-    "network/configuration-service/", 
-    "network/referencedata/", 
-    "network/optionalvalidations/", 
-    "network/ums/", 
-    "network/xlog/"
+  "network/optionalvalidations": [
+    "network/server"
   ], 
-  "libs/subscriptionhelper/": [
-    "booking/", 
-    "partner-integrator/pi-statusevents-out-processor/", 
-    "partner-integrator/pi-si-out-processor/", 
-    "rates/"
+  "network/referencedata": [
+    "network/server"
   ], 
-  "network/blacklist-email/": [
-    "network/server/"
+  "network/subscriptions": [
+    "network/server"
   ], 
-  "network/configuration-service/": [
-    "network/server/"
+  "network/transaction-tracking": [
+    "network/server"
   ], 
-  "network/geography/": [
-    "network/server/"
+  "network/ums": [
+    "network/server"
   ], 
-  "network/message-register/": [
-    "network/server/"
+  "network/xlog": [
+    "network/server"
   ], 
-  "network/network-participant/": [
-    "network/server/", 
-    "network/ums/"
+  "oceanschedules-process/common": [
+    "oceanschedules-process/inbound", 
+    "oceanschedules-process/outbound", 
+    "oceanschedules-process/loader", 
+    "oceanschedules-process/staging", 
+    "oceanschedules-process/reporter", 
+    "oceanschedules-process/osInitialLoad"
   ], 
-  "network/optionalvalidations/": [
-    "network/server/"
+  "partner-integrator/pi-commons": [
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-bl-in-processor", 
+    "partner-integrator/pi-si-out-processor"
   ], 
-  "network/referencedata/": [
-    "network/server/"
-  ], 
-  "network/subscriptions/": [
-    "network/server/"
-  ], 
-  "network/transaction-tracking/": [
-    "network/server/"
-  ], 
-  "network/ums/": [
-    "network/server/"
-  ], 
-  "network/xlog/": [
-    "network/server/"
-  ], 
-  "oceanschedules-process/common/": [
-    "oceanschedules-process/inbound/", 
-    "oceanschedules-process/outbound/", 
-    "oceanschedules-process/loader/", 
-    "oceanschedules-process/staging/", 
-    "oceanschedules-process/reporter/", 
-    "oceanschedules-process/osInitialLoad/"
-  ], 
-  "partner-integrator/pi-commons/": [
-    "partner-integrator/pi-booking-processor/", 
-    "partner-integrator/pi-statusevents-in-processor/", 
-    "partner-integrator/pi-statusevents-out-processor/", 
-    "partner-integrator/pi-statusevents-poller/", 
-    "partner-integrator/pi-si-in-processor/", 
-    "partner-integrator/pi-bl-in-processor/", 
-    "partner-integrator/pi-si-out-processor/"
-  ], 
-  "shipping-instruction/": [
-    "partner-integrator/pi-si-in-processor/", 
-    "partner-integrator/pi-si-out-processor/"
+  "shipping-instruction": [
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-si-out-processor"
   ]
 }
