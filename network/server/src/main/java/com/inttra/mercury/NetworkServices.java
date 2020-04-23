@@ -116,6 +116,9 @@ public class NetworkServices {
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
+        // Add mapper classes to inttraDB
+        List<Class<?>> inttraDBMapperClasses = new ArrayList<>();
+
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
                 CountryResource.class,
@@ -180,6 +183,15 @@ public class NetworkServices {
                         .mybatisMapperClasses(xlogDBMapperClasses)
                         .transactionalServiceClasses(Collections.singletonList(XlogService.class))
                         .build())
+
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-inttradb")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getInttraDatabase())
+                        .environment(e)
+                        .mybatisMapperClasses(inttraDBMapperClasses)
+                        .build())
+
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))

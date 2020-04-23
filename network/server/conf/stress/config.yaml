@@ -51,6 +51,23 @@ xlogDatabase:
   logValidationErrors: true
   validationQuery: select 1 from dual
 
+# Database settings.
+inttraDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra2/stress/mercuryservices/inttradb/user}
+  # the password
+  password: ${awsps:/inttra2/stress/mercuryservices/inttradb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@172.17.20.20:1521/stress.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
 dynamoDbConfig:
   environment: inttra2_st_network_service
 
