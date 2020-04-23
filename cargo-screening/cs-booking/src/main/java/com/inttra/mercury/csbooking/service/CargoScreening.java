@@ -19,8 +19,7 @@ import java.io.StringReader;
 import java.time.Clock;
 
 import static com.inttra.mercury.csbooking.lambda.CargoScreenHandler.*;
-import static com.inttra.mercury.csbooking.service.APIConstants.STATUS_PASS;
-import static com.inttra.mercury.csbooking.service.APIConstants.STATUS_XPATH;
+import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
 
 @Slf4j
@@ -61,9 +60,9 @@ public class CargoScreening {
 
                 com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = transformer.buildRequest(bookingDetail);
                 String response = amberRoadService.callService(cargoScreeningInbound);
-                boolean status = evaluateCargoScreenStatus(response);
-                log.info("Status -> " + status);
-                indexer.updateCargoScreenStatus(bookingDetail.getInttraReferenceNumber(), status);
+                boolean complianceRisk = evaluateComplianceRisk(response);
+                log.info("Status -> " + complianceRisk);
+                indexer.updateCargoScreenStatus(bookingDetail.getInttraReferenceNumber(), complianceRisk);
             } else if (bookingDetail.getState() == BookingState.DECLINE ||
                     bookingDetail.getState() == BookingState.CANCEL) {
                 //TODO : Close Records
@@ -71,16 +70,16 @@ public class CargoScreening {
         }
     }
 
-    private boolean evaluateCargoScreenStatus(String response) {
+    private boolean evaluateComplianceRisk(String response) {
         InputSource inputXML = new InputSource(new StringReader(response));
         XPath xPath = XPathFactory.newInstance().newXPath();
         try {
             String status = xPath.evaluate(STATUS_XPATH, inputXML);
-            return STATUS_PASS.equals(status);
+            return STATUS_HOLD.equalsIgnoreCase(status);
         } catch (XPathExpressionException e) {
-            e.printStackTrace();
+            log.error("Error Parsing response -" + response, e);
         }
-        return false;
+        throw new RuntimeException("Error Parsing response" + response);
     }
 
     public static void main(String[] args) {
