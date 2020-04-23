@@ -262,7 +262,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         try {
             client.updateTable(updateTableRequest);
         } catch (Exception e) {
-            log.info("Please execute the command to create one index at a time. " + e.getMessage());
+            log.info("The command will create one index at a time and the rest of the new indexes are ignored. Please wait until the indexing finished for another one." + e.getMessage());
         }
     }
 
