@@ -44,13 +44,13 @@
     "libs/atlantida/atlantida-s3", 
     "libs/atlantida/atlantida-network-client", 
     "libs/atlantida/atlantida-appianway", 
-    "libs/atlantida/atlantida-dynamo", 
+    "libs/atlantida/atlantida-dynamo" 
   ], 
   "libs/atlantida/atlantida-dynamo": [
-    "libs/atlantida/atlantida-bbtests", 
+    "libs/atlantida/atlantida-bbtests" 
   ], 
   "libs/atlantida/atlantida-sqs": [
-    "libs/atlantida/atlantida-bbtests", 
+    "libs/atlantida/atlantida-bbtests" 
   ], 
   "libs/authhelper": [
     "lambda/partner-integration"
