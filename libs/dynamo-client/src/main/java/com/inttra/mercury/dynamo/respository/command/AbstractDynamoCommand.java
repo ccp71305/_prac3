@@ -259,7 +259,11 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         GlobalSecondaryIndexUpdate gsiUpdates = generateGSIUpdates(dynamoDbGsiConfig);
         List<AttributeDefinition> attributeDefinitions = generateAttributeDefinitions(dynamoDbGsiConfig);
         UpdateTableRequest updateTableRequest = new UpdateTableRequest().withTableName(tableName).withGlobalSecondaryIndexUpdates(gsiUpdates).withAttributeDefinitions(attributeDefinitions);
-        client.updateTable(updateTableRequest);
+        try {
+            client.updateTable(updateTableRequest);
+        } catch (Exception e) {
+            log.info("Please execute the command to create one index at a time. " + e.getMessage());
+        }
     }
 
     private List<AttributeDefinition> generateAttributeDefinitions(DynamoDbGsiConfig dynamoDbGsiConfig) {
