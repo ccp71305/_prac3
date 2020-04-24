@@ -46,7 +46,7 @@ public class AmberRoadService {
                 = webTarget.request(MediaType.APPLICATION_XML);
         Response response
                 = invocationBuilder
-                .post(Entity.entity(cargoScreeningInbound, MediaType.APPLICATION_XML));
+                .post(Entity.xml(JAXBUtil.getString(cargoScreeningInbound)));
 
         if (response.getStatus() == 200) {
             return response.readEntity(String.class);
@@ -56,5 +56,4 @@ public class AmberRoadService {
         }
         return null;
     }
-
 }
