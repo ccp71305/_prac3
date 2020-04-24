@@ -1,0 +1,68 @@
+package com.inttra.mercury.registration.persistence.inttra;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraCompanyMapper;
+import com.inttra.mercury.registration.persistence.inttra.model.ESApproveProcess;
+import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccess;
+import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccessAddress;
+import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccessCarriers;
+import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccessContact;
+import com.inttra.mercury.registration.persistence.inttra.model.InttraCarrier;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Set;
+
+@Slf4j
+public class InttraCompanyDao {
+
+    private InttraCompanyMapper mapper;
+
+    private static String SEQUENCE_NAME_ES_REQ_ACCESS_CONTACT_INFO_SEQ = "ES_REQ_ACCESS_CONTACT_INFO_SEQ";
+    private static String SEQUENCE_NAME_ES_REQ_FOR_ACCESS_SEQ = "ES_REQ_FOR_ACCESS_SEQ";
+
+    @Inject
+    public InttraCompanyDao(InttraCompanyMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    public boolean requestAccountFoundByExternalId(String externalId) {
+        return mapper.getRequestAccessCountByExternalId(externalId) > 0;
+    }
+
+    public Long getNextSequenceNumberForESRequestForAccess(){
+        return mapper.getNextSequenceNumber(SEQUENCE_NAME_ES_REQ_FOR_ACCESS_SEQ);
+    }
+
+    public void insertESRequestForAccess(ESRequestForAccess esRequestForAccess) {
+        mapper.insertESRequestForAccess(esRequestForAccess);
+    }
+
+    public int getIndustryIdByName(String industryName) {
+        return mapper.getIndustryIdByName(industryName.toUpperCase());
+    }
+
+    public void insertESRequestForAccessAddress(ESRequestForAccessAddress esRequestForAccessAddress) {
+        mapper.insertESRequestForAccessAddress(esRequestForAccessAddress);
+    }
+
+    public Long getNextSequenceNumberForESReqAccessContactInfo(){
+        return mapper.getNextSequenceNumber(SEQUENCE_NAME_ES_REQ_ACCESS_CONTACT_INFO_SEQ);
+    }
+
+    public void insertESRequestForAccessContactInfo(ESRequestForAccessContact esRequestForAccessContact){
+        mapper.insertESRequestForAccessContactInfo(esRequestForAccessContact);
+    }
+
+    public Set<InttraCarrier> getInttraCarrierSet() {
+        return mapper.getInttraCarriers();
+    }
+
+    public void insertESRequestAccessCarriers(Set<ESRequestForAccessCarriers> esRequestForAccessCarriersSet) {
+        esRequestForAccessCarriersSet.forEach(esRequestForAccessCarriers -> mapper.insertESRequestForAccessCarriers(esRequestForAccessCarriers));
+    }
+
+    public ESApproveProcess approveCompany(ESApproveProcess esApproveProcess){
+        mapper.approveCompany(esApproveProcess);
+        return esApproveProcess;
+    }
+}
