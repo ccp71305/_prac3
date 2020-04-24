@@ -1,30 +1,60 @@
 package com.inttra.mercury.registration.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
+import org.hibernate.validator.constraints.NotEmpty;
+import org.joda.time.DateTime;
 
-import javax.xml.datatype.XMLGregorianCalendar;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ReqAccessCompany {
 
-    @JsonProperty(required = true)
+    @XmlElement(required = true)
+    @NotEmpty(message = "ExternalReferenceId is empty or null.")
     private String externalReferenceId;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotEmpty(message = "Sales force Account Creation Status is required")
+    @AcceptedValues(acceptedValues = {"Successfully created", "Rejected"}, message = "Sales force Account Creation Status value can be either 'Successfully created' or 'Rejected' only")
     private String salesForceAccountCreationStatus;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotEmpty(message = "CompanyName is required.")
     private String companyName;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotEmpty(message = "Primary Business Function is required.")
     private String primaryBusinessFunction;
+
     private String governmentId;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotNull(message = "Address group is required")
+    @Valid
     private RegAccessAddress addressInformation;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotNull(message = "Contact group is required")
+    @Valid
     private RegAccessContact contactInformation;
-    @JsonProperty(required = true)
-    private XMLGregorianCalendar dateOrTime;
+
+    @XmlElement(required = true)
+    @NotNull(message = "Date Or Time is required.")
+    private DateTime dateOrTime;
+
     private String carrier;
-    @JsonProperty(required = true)
+
+    @XmlElement(required = true)
+    @NotEmpty(message = "Approve inttra UserName is required")
     private String approveINTTRAUserName;
+
+    private Long approverId;
 }
 

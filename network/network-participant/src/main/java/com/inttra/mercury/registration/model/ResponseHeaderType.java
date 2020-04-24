@@ -2,13 +2,15 @@
 package com.inttra.mercury.registration.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
 import lombok.Data;
+import org.joda.time.DateTime;
 
-import javax.xml.datatype.XMLGregorianCalendar;
 import java.math.BigInteger;
 import java.util.List;
 
 @Data
+@Builder
 public class ResponseHeaderType {
 
     @JsonProperty(value = "SenderId", required = true)
@@ -18,7 +20,7 @@ public class ResponseHeaderType {
     @JsonProperty(value = "CorrelationId", required = true)
     private String correlationId;
     @JsonProperty(value = "ResponseDateTimeStamp", required = true)
-    private XMLGregorianCalendar responseDateTimeStamp;
+    private DateTime responseDateTimeStamp;
     @JsonProperty(value = "ResponseMessageVersion", required = true)
     private String responseMessageVersion;
     @JsonProperty(value = "ResponseStatus", required = true)

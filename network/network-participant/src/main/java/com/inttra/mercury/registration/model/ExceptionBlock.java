@@ -1,14 +1,19 @@
 package com.inttra.mercury.registration.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 import java.util.ArrayList;
 import java.util.List;
 
 @Data
+@NoArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ExceptionBlock {
 
-    @JsonProperty(value = "Exception", required = true)
+    @XmlElement(name = "Exception", required = true)
     private List<ExceptionType> exception = new ArrayList<>();
 }
