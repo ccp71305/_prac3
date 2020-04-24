@@ -86,8 +86,7 @@ mailConfig:
 
 environmentConfig:
   shipmentPortalURL: https://ship.inttra.com
-  cfastPortalURL: https://cfast.inttra.com
-  osPortalURL: https://os.inttra.com
+  osPortalURL: https://ship.inttra.com/#/schedules
   bookingPortalURL: https://booking.inttra.com
   myAdminPortalURL: https://myadmin.inttra.com
   myAccountPortalURL: https://myaccount.inttra.com
