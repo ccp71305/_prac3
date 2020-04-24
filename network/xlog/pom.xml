@@ -9,8 +9,9 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
-
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>xlog</artifactId>
+    <version>1.0.0</version>
 
     <dependencies>
         <dependency>

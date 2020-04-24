@@ -1,12 +1,15 @@
 package com.inttra.mercury.xlog.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -15,6 +18,7 @@ import static com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class XlogEvent {
 
     @JsonFormat(shape = STRING)
@@ -49,5 +53,30 @@ public class XlogEvent {
     private List<XlogEventDetail> xlogEventDetailList;
     private List<XlogEventArchive> xlogEventArchiveList;
     private List<XlogEventAttribute> xlogEventAttributeList;
+
+
+    @JsonIgnore
+    public void addXlogEventDetail(XlogEventDetail xlogEventDetail) {
+        if(xlogEventDetailList == null) {
+            xlogEventDetailList = new ArrayList<>();
+        }
+        xlogEventDetailList.add(xlogEventDetail);
+    }
+
+    @JsonIgnore
+    public void addXlogEventArchive(XlogEventArchive xlogEventArchive) {
+        if(xlogEventArchiveList == null) {
+            xlogEventArchiveList = new ArrayList<>();
+        }
+        xlogEventArchiveList.add(xlogEventArchive);
+    }
+
+    @JsonIgnore
+    public void addXlogEventAttribute(XlogEventAttribute xlogEventAttribute) {
+        if(xlogEventAttributeList == null) {
+            xlogEventAttributeList = new ArrayList<>();
+        }
+        xlogEventAttributeList.add(xlogEventAttribute);
+    }
 
 }
