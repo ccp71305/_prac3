@@ -3,12 +3,8 @@ package com.inttra.mercury.csbooking.service;
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBElement;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
 import javax.xml.namespace.QName;
-import java.io.StringWriter;
 
 import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
@@ -33,18 +29,4 @@ class BaseMapper {
         return integrationMessageControl;
     }
 
-
-    protected void print(CARGOSCREENINGINBOUNDV1 cargoScreeningInbound) {
-        try {
-            JAXBContext context = JAXBContext.newInstance(CARGOSCREENINGINBOUNDV1.class);
-            Marshaller mar;
-            mar = context.createMarshaller();
-            mar.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-            StringWriter payloadWriter = new StringWriter();
-            mar.marshal(cargoScreeningInbound, payloadWriter);
-            log.info(payloadWriter.toString());
-        } catch (JAXBException e) {
-            e.printStackTrace();
-        }
-    }
 }
