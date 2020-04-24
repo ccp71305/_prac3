@@ -17,8 +17,8 @@ public class InttraCompanyDao {
 
     private InttraCompanyMapper mapper;
 
-    private static String SEQUENCE_NAME_ES_REQ_ACCESS_CONTACT_INFO_SEQ = "ES_REQ_ACCESS_CONTACT_INFO_SEQ";
-    private static String SEQUENCE_NAME_ES_REQ_FOR_ACCESS_SEQ = "ES_REQ_FOR_ACCESS_SEQ";
+    private static final String SEQUENCE_NAME_ES_REQ_ACCESS_CONTACT_INFO_SEQ = "ES_REQ_ACCESS_CONTACT_INFO_SEQ";
+    private static final String SEQUENCE_NAME_ES_REQ_FOR_ACCESS_SEQ = "ES_REQ_FOR_ACCESS_SEQ";
 
     @Inject
     public InttraCompanyDao(InttraCompanyMapper mapper) {
