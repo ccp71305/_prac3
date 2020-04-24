@@ -134,7 +134,9 @@ public interface XlogMapper {
     void insertXlogEvent(XlogEvent xlogEvent);
 
     @Insert("INSERT INTO Log.xlog_event_detail (xlog_event_detail_id, xlog_date, xlog_id, xlog_event_type_id, xlog_event_id, xlog_code_id, comments,token_values) " +
-            " VALUES (#{xlogEventDetailId}, #{xlogDate}, #{xlogId}, #{xlogEventTypeId}, #{xlogEventId}, #{xlogCodeId}, #{comments}, #{tokenValues})")
+            " VALUES (#{xlogEventDetailId, jdbcType=NUMERIC}, #{xlogDate, jdbcType=DATE}, #{xlogId, jdbcType=NUMERIC}, " +
+            " #{xlogEventTypeId, jdbcType=NUMERIC}, #{xlogEventId, jdbcType=NUMERIC}, #{xlogCodeId, jdbcType=NUMERIC}, " +
+            " #{comments, jdbcType=VARCHAR}, #{tokenValues, jdbcType=VARCHAR})")
     void insertXlogEventDetail(XlogEventDetail xlogEventDetail);
 
     @Select("SELECT XLOG_EVENT_DETAIL_ID as xlogEventDetailId, XLOG_DATE as xlogDate, XLOG_ID as xlogId, XLOG_EVENT_TYPE_ID as xlogEventTypeId, " +
