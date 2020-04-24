@@ -21,16 +21,13 @@
           - itemName: bookFromSchedule
             itemLabel: ${langBundle['header.label.booking.os']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
-          - itemName: bookings
-            itemLabel: ${langBundle['header.label.workspace']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspace#/workspace/{ts}
           - itemName: bookingTemplates
             itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
     </#if>
-          - itemName: bookingSearch
-            itemLabel: ${langBundle['header.label.search']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}
+          - itemName: bookings
+            itemLabel: ${langBundle['header.label.workspace']}
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingnewsub
         itemLabel: ${langBundle['header.label.booking']} (New)
