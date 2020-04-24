@@ -41,7 +41,6 @@ import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
 @Slf4j
 public class UserService {
 
-    public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
     public static final Integer INTTRA_COMPANY_ID = 1000;
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
@@ -90,7 +89,6 @@ public class UserService {
     private final String activateLinkExpiryDays;
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
-    private final String cfastLandingPage;
     private final String shipLandingPage;
     private final CryptoLib cryptoLib;
     private final XlogService xlogService;
@@ -116,8 +114,7 @@ public class UserService {
         this.activateLink = applicationConfiguration.getSecurityResources().getActivateUri();
         this.activateLinkExpiryDays = applicationConfiguration.getSecurityResources().getActivateLinkExpiryDays();
         this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
-        this.cfastLandingPage = applicationConfiguration.getSecurityResources().getCfastLandingPage();
-        this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
+        this.shipLandingPage = applicationConfiguration.getSecurityResources().getLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.cryptoLib = cryptoLib;
         this.xlogService = xlogService;
@@ -551,11 +548,10 @@ public class UserService {
     public void sendMigrationEmail(User newUser, Boolean resendFlag) {
         Token token = fetchOneTimeToken(newUser, resendFlag);
 
-        String landingPage = determineLandingPage(newUser);
         String activationLink = activateLink
                 + "?token=" + token.getAccessToken()
                 + "&activate=true"
-                + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
                 + "&preferredLanguage=" + newUser.getPreferredLanguage();
 
         emailSender.sendUserMigrationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
@@ -582,9 +578,8 @@ public class UserService {
         }
         Token token = fetchOneTimeToken(newUser, resendFlag);
 
-        String landingPage = determineLandingPage(newUser);
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
                 + "&preferredLanguage=" + newUser.getPreferredLanguage();
 
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
@@ -623,14 +618,6 @@ public class UserService {
             userCompanyFunctions.add("INTTRA");
         }
         return userCompanyFunctions;
-    }
-
-    private String determineLandingPage(User newUser) {
-        String landingPage = shipLandingPage;
-        if (newUser.getEntitlements() != null && newUser.getEntitlements().contains(CFAST_ENTITLEMENT) && (!newUser.getCompanyId().equals(INTTRA_COMPANY_ID))) {
-            landingPage = cfastLandingPage;
-        }
-        return landingPage;
     }
 
     public User validateUserLogin(String loginName, String password) {

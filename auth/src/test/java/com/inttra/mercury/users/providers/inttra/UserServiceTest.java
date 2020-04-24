@@ -70,7 +70,7 @@ public class UserServiceTest {
                 .inttraCompanyId(80000).networkParticipantId(123).preferred(true).build()));
         when(userDao.validateLoginName(emailAddress3)).thenReturn(null);
         applicationConfiguration = mock(AuthServiceConfig.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
         when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");

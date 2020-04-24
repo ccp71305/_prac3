@@ -80,8 +80,7 @@ securityResources:
   resetPasswordUri: https://login-beta.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 1
   userMgmtCommEmailAddress: INTTRA <no-reply@login-beta.inttra.com>
-  cfastLandingPage: https://cfast-beta.inttra.com/#!/dashboard
-  shipLandingPage: https://beta.inttra.com/portal/v1#/myINTTRA
+  landingPage: https://my-beta.inttra.com
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
@@ -89,8 +88,7 @@ mailConfig:
 
 environmentConfig:
   shipmentPortalURL: https://beta.inttra.com
-  cfastPortalURL: https://cfast-beta.inttra.com
-  osPortalURL: https://os-beta.inttra.com
+  osPortalURL: https://beta.inttra.com/#/schedules
   bookingPortalURL: https://booking-beta.inttra.com
   myAdminPortalURL: https://myadmin-beta.inttra.com
   myAccountPortalURL: https://myaccount-beta.inttra.com
