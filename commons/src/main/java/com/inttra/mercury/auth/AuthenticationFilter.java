@@ -53,7 +53,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
-        authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
 
         if(Strings.isNullOrEmpty(authToken)) {
             // check if cookies has authtoken
@@ -63,6 +62,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                     authToken = tokenCookie.getValue();
                 }
             }
+        }
+
+        if(!Strings.isNullOrEmpty(authToken)) {
+            authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
         }
 
         if(isSamlIntegrationPath(path)) {
