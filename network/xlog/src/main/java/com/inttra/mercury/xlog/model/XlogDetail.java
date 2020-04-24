@@ -33,7 +33,7 @@ public class XlogDetail {
     @JsonIgnore
     public void startEvent(int eventTypeId){
         if (currentEvent != null) {
-            throw new RuntimeException("XlogEvent already started.");
+            throw new IllegalStateException("XlogEvent already started.");
         }
         currentEvent = XlogEvent.builder()
                 .eventTypeId(eventTypeId)
@@ -45,7 +45,7 @@ public class XlogDetail {
     @JsonIgnore
     public void endEvent() {
         if (currentEvent == null) {
-            throw new RuntimeException("XlogEvent not yet started.");
+            throw new IllegalStateException("XlogEvent not yet started.");
         }
 
         currentEvent.setEndDate(new Date());
@@ -56,7 +56,7 @@ public class XlogDetail {
     @JsonIgnore
     public void addEventDetail(XlogEventDetail xlogEventDetail) {
         if (currentEvent == null) {
-            throw new RuntimeException("XlogEvent not yet started.");
+            throw new IllegalStateException("XlogEvent not yet started.");
         }
         currentEvent.addXlogEventDetail(xlogEventDetail);
     }
@@ -64,7 +64,7 @@ public class XlogDetail {
     @JsonIgnore
     public void addEventArchive(XlogEventArchive xlogEventArchive) {
         if (currentEvent == null) {
-            throw new RuntimeException("XlogEvent not yet started.");
+            throw new IllegalStateException("XlogEvent not yet started.");
         }
         currentEvent.addXlogEventArchive(xlogEventArchive);
     }
@@ -72,7 +72,7 @@ public class XlogDetail {
     @JsonIgnore
     public void addEventAttribute(XlogEventAttribute xlogEventAttribute) {
         if (currentEvent == null) {
-            throw new RuntimeException("XlogEvent not yet started.");
+            throw new IllegalStateException("XlogEvent not yet started.");
         }
         currentEvent.addXlogEventAttribute(xlogEventAttribute);
     }

@@ -57,7 +57,7 @@ public class XlogEvent {
 
     @JsonIgnore
     public void addXlogEventDetail(XlogEventDetail xlogEventDetail) {
-        if(xlogEventDetailList == null) {
+        if (xlogEventDetailList == null) {
             xlogEventDetailList = new ArrayList<>();
         }
         xlogEventDetailList.add(xlogEventDetail);
@@ -65,7 +65,7 @@ public class XlogEvent {
 
     @JsonIgnore
     public void addXlogEventArchive(XlogEventArchive xlogEventArchive) {
-        if(xlogEventArchiveList == null) {
+        if (xlogEventArchiveList == null) {
             xlogEventArchiveList = new ArrayList<>();
         }
         xlogEventArchiveList.add(xlogEventArchive);
@@ -73,7 +73,7 @@ public class XlogEvent {
 
     @JsonIgnore
     public void addXlogEventAttribute(XlogEventAttribute xlogEventAttribute) {
-        if(xlogEventAttributeList == null) {
+        if (xlogEventAttributeList == null) {
             xlogEventAttributeList = new ArrayList<>();
         }
         xlogEventAttributeList.add(xlogEventAttribute);

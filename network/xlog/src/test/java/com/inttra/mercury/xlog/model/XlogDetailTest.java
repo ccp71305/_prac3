@@ -23,7 +23,7 @@ public class XlogDetailTest {
     Assert.assertNotNull(xlogDetail.getCurrentEvent().getStartDate());
   }
 
-  @Test(expected = RuntimeException.class)
+  @Test(expected = IllegalStateException.class)
   public void startEventException() {
     xlogDetail.startEvent(100);
     xlogDetail.startEvent(101);
@@ -38,7 +38,7 @@ public class XlogDetailTest {
     Assert.assertEquals(1, xlogDetail.getXlogEventList().size());
   }
 
-  @Test(expected = RuntimeException.class)
+  @Test(expected = IllegalStateException.class)
   public void endEventException() {
     xlogDetail.endEvent();
   }
