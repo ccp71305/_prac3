@@ -100,12 +100,7 @@ public class CargoValidationsTest {
     @Test
     public void testCheckForPackageCount() {
         List<ValidationError> errors =  new ArrayList<>();
-        PackageDetails packageDetails = PackageDetails.builder().typeValue(TestSupport.genRandomString("CODEVAL_"))
-            .typeDescription(TestSupport.genRandomString("DESC_")).build();
-        cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
-        Assert.assertEquals(errors.get(0).getKey(), "221110");
+        PackageDetails packageDetails;
 
         errors =  new ArrayList<>();
         packageDetails = PackageDetails.builder().count(10).build();
