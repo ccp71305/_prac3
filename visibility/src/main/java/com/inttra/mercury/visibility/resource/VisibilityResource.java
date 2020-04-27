@@ -35,8 +35,10 @@ public class VisibilityResource {
     @GET
     @Timed
     @Path("/containers")
-    @ApiOperation(value = "Fetch all containers and associated events for a given booking")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    @ApiOperation(value = "Fetch all events that associated with an identifier which can be either inttra_reference, bill_of_lading, booking_number or equipment_id. " +
+     "Events are grounded by different containers. Note: Using broad_search_key param will search through all types of indexes, while inttra_reference, bill_of_lading, " +
+     "booking_number or equipment_id param will search a specific index type.")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> getContainers(@Context SecurityContext sc,
                                          @QueryParam("inttra_reference") String inttraReference,
