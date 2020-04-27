@@ -19,6 +19,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransactionIdentifierTypeValues;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
+import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +32,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ApiModel
 public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
     private long txSetHdrNumber;
     private String carrierScac;

@@ -3,10 +3,12 @@ package com.inttra.mercury.visibility.model;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
+import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
 import java.util.List;
 
+@ApiModel
 @Data
 public class Container {
 
