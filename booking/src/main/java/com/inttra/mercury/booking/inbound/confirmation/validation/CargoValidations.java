@@ -59,6 +59,7 @@ public class CargoValidations {
     }
 
     public void checkForCargoPackageCount(PackageDetails packageDetails, int loopIndex, List<ValidationError> errors ) {
+        //Commented out the validation as part of Cargo count relaxation for carrier YML
         /*if (!Strings.isNullOrEmpty(packageDetails.getTypeValue()) || !Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
             if(packageDetails.getCount() == null || packageDetails.getCount() == 0) {
                 errors.add(ValidationError.builder(cargoMessages, ERROR_221110).actualLength(loopIndex + 1).build());
