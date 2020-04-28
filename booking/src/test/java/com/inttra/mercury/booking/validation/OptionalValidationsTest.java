@@ -4,18 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
-import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
-import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
@@ -1349,6 +1338,59 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233182);
 		Assert.assertTrue(errors.get(0).getMessage().endsWith("all DG Cargos or All non-DG Cargos in a Booking."));
 
+	}
+
+	@Test
+	public void validateShipperOrForwarderAddressProvidedWithAddressNotProvided() {
+
+		TransactionParty party = TransactionParty.builder()
+				.partyRole(PartyRole.Shipper.name())
+				.partyName1("MSC")
+				.build();
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setParties(CollectionSupport.list(party));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getCarrier()).thenReturn(party);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+
+		List<ValidationError<BookingRequestContract>> errors = optional.validateShipperOrForwarderAddressProvided(null, contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+
+		errors.forEach(x -> x.calcMessage(contract, context));
+
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233181);
+		Assert.assertEquals(errors.get(0).getMessage(),"MSC requires you to provide Address.");
+
+	}
+
+	@Test
+	public void validateShipperOrForwarderAddressProvidedWithAddressProvided() {
+		Address address = Address.builder().street01("Big Street").build();
+		TransactionParty party = TransactionParty.builder()
+				.partyRole(PartyRole.Shipper.name())
+				.partyName1("MSC")
+				.address(address)
+				.build();
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setParties(CollectionSupport.list(party));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getCarrier()).thenReturn(party);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+
+		List<ValidationError<BookingRequestContract>> errors = optional.validateShipperOrForwarderAddressProvided(null, contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
 	}
 
 }
