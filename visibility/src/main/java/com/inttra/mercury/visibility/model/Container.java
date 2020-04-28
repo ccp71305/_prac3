@@ -30,7 +30,7 @@ public class Container {
 
     public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.inttraReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierId);
+        this.inttraReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getInttraReferenceNumber);
         this.carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierId);
         this.billOfLading = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBillOfLading);
         this.bookingNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBookingNumber);

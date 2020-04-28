@@ -32,6 +32,9 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_INDEX)
     private String bookingNumber;
 
+    @DynamoDBAttribute(attributeName = "blNumber")
+    private String billOfLading;
+
     private String carrierId;
 
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
