@@ -34,7 +34,11 @@ import java.util.List;
 @Builder
 @ApiModel
 public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
+    // TODO: remove
+    private long txSetHdrNumber;
     private String carrierScac;
+    private String zip;
+
     private String statusCode;
     private Date statusDate;
     private String statusLocationCode;
