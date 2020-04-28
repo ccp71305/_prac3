@@ -41,6 +41,11 @@ dynamoDbTableCreationCommandConfig:
         projectionType: KEYS_ONLY
         readThroughput: 30
         writeThroughput: 100
+      - indexName: blNumber-index
+        hashKey: blNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 30
+        writeThroughput: 100
 
 logging:
   level: INFO

@@ -48,8 +48,13 @@ public class ContainerTrackingService {
         return enrichAndGroupingEvents(null, null, events);
     }
 
-    public List<Container> searchContainerEventsByBookingNumberOrBillOfLading(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumberOrBillOfLading(id);
+    public List<Container> searchContainerEventsByBookingNumber(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumber(id);
+        return enrichAndGroupingEvents(null, null, events);
+    }
+
+    public List<Container> searchContainerEventsByBillOfLading(String id) {
+        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBillOfLading(id);
         return enrichAndGroupingEvents(null, null, events);
     }
 
@@ -59,7 +64,10 @@ public class ContainerTrackingService {
             events = containerTrackingEventDao.findBySiInttraReference(id);
         }
         if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByBookingNumberOrBillOfLading(id);
+            events = containerTrackingEventDao.findByBookingNumber(id);
+        }
+        if (events.isEmpty()) {
+            events = containerTrackingEventDao.findByBillOfLading(id);
         }
         if (events.isEmpty()) {
             events = containerTrackingEventDao.findByEquipmentId(id);

@@ -48,10 +48,10 @@ public class VisibilityResource {
                                          @QueryParam("broad_search_key") String broadSearchKey) {
         if (inttraReference != null) {
             return containerTrackingService.searchContainerEventsByBkInttraReference(inttraReference);
-        } else if (billOfLading != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumberOrBillOfLading(billOfLading);
         } else if (bookingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumberOrBillOfLading(bookingNumber);
+            return containerTrackingService.searchContainerEventsByBookingNumber(bookingNumber);
+        } else if (billOfLading != null) {
+            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLading);
         } else if (equipmentId != null) {
             return containerTrackingService.searchContainerEventsByEquipmentId(equipmentId);
         } else if (broadSearchKey != null) {

@@ -42,8 +42,14 @@ public class ContainerTrackingEventDao extends DynamoDBCrudRepository<ContainerT
 		return findAll(hashKeys);
 	}
 
-	public List<ContainerTrackingEvent> findByBookingNumberOrBillOfLading(String id) {
+	public List<ContainerTrackingEvent> findByBookingNumber(String id) {
 		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BOOKING_NUMBER_INDEX, id, null,"bookingNumber = :hashKeyValue");
+		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
+		return findAll(hashKeys);
+	}
+
+		public List<ContainerTrackingEvent> findByBillOfLading(String id) {
+		List<ContainerTrackingEvent> containerTrackingEvents = query(ContainerTrackingEvent.BL_NUMBER_INDEX, id, null,"blNumber = :hashKeyValue");
 		List<DynamoHashKey<String>> hashKeys = new ArrayList<>(containerTrackingEvents);
 		return findAll(hashKeys);
 	}
