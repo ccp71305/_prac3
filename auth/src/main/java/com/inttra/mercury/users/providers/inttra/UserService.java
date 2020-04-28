@@ -13,6 +13,7 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
@@ -23,6 +24,7 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
+import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang.StringEscapeUtils;
@@ -84,6 +86,7 @@ public class UserService {
     private final TokenService tokenService;
     private final PasswordValidationService passwordValidator;
     private final EmailSender emailSender;
+    private final InttraUserDao inttraUserDao;
 
     private final String resetPasswordLink;
     private final String resetPasswordLinkExpiryDays;
@@ -102,7 +105,7 @@ public class UserService {
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
                        EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib,
-                       XlogService xlogService) {
+                       XlogService xlogService, InttraUserDao inttraUserDao) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.accuityValidationService = accuityValidationService;
@@ -122,6 +125,7 @@ public class UserService {
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.cryptoLib = cryptoLib;
         this.xlogService = xlogService;
+        this.inttraUserDao = inttraUserDao;
     }
 
     public User createUser(User user) {

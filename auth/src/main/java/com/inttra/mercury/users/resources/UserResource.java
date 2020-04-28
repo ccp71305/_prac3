@@ -587,6 +587,12 @@ public class UserResource {
         return userService.createCurrentUser(user);
     }
 
+    private void verifyInttraUserCompany(InttraPrincipal loggedInUser, InttraCurrentUser user) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
     private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
         List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
         if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
