@@ -18,6 +18,8 @@
     <properties>
         <build.number>1.0</build.number>
         <jackson.annotations.version>2.9.9</jackson.annotations.version>
+        <localrepo.location>${project.basedir}/local-repo</localrepo.location>
+        <oracle.version>19.3.0.0</oracle.version>
     </properties>
 
     <dependencies>
@@ -37,7 +39,7 @@
             <version>1.0</version>
         </dependency>
         <dependency>
-                 
+
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
             <version>1.0</version>
@@ -199,6 +201,11 @@
             <version>1.10.2</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.oracle</groupId>
+            <artifactId>ojdbc10</artifactId>
+            <version>${oracle.version}</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>
@@ -209,6 +216,21 @@
             <id>shibboleth</id>
             <name>shibboleth</name>
             <url>https://build.shibboleth.net/nexus/content/repositories/releases/</url>
+        </repository>
+        <repository>
+            <id>auth-local-repo</id>
+            <name>auth-local-repo</name>
+            <url>file:${localrepo.location}</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
         </repository>
     </repositories>
     <build>
