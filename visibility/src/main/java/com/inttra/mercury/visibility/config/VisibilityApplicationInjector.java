@@ -5,6 +5,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
+import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataServiceImpl;
 import io.dropwizard.setup.Environment;
@@ -34,6 +36,7 @@ public class VisibilityApplicationInjector extends AbstractModule {
         }
         bind(GeographyService.class).to(GeographyServiceImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
     }
 
 }
