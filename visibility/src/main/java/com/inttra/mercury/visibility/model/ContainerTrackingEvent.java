@@ -32,7 +32,7 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_INDEX)
     private String bookingNumber;
 
-    @DynamoDBAttribute(attributeName = "blNumber")
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BL_NUMBER_INDEX, attributeName = "blNumber")
     private String billOfLading;
 
     private String carrierId;
@@ -50,9 +50,6 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SI_REFERENCE_NUMBER_INDEX)
     private String siInttraReferenceNumber;
-
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = BL_NUMBER_INDEX)
-    private String blNumber;
 
     private EnrichedAttributes enrichedAttributes;
 
