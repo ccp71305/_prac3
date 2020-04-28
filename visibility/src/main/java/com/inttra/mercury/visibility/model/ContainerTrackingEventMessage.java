@@ -34,7 +34,7 @@ import java.util.List;
 @Builder
 @ApiModel
 public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
-
+    private String carrierScac;
     private String statusCode;
     private Date statusDate;
     private String statusLocationCode;
