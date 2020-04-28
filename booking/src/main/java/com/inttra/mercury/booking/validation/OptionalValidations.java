@@ -2,7 +2,16 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
@@ -547,18 +556,16 @@ public class OptionalValidations {
 	public List<ValidationError<BookingRequestContract>> validateShipperOrForwarderAddressProvided(RuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
-			BookingRequestContract request = (BookingRequestContract)contract;
-			for(TransactionParty party : request.getParties()){
-				if(StringUtils.isNotEmpty(party.getPartyName()) &&
-						(PartyRole.Shipper.name().equals(party.getPartyRole()) || PartyRole.Forwarder.name().equals(party.getPartyRole()))){
-					if(party.getAddress() == null){
+			BookingRequestContract request = (BookingRequestContract) contract;
+			for (TransactionParty party : request.getParties()) {
+				if (StringUtils.isNotEmpty(party.getPartyName()) &&
+						(PartyRole.Shipper.name().equals(party.getPartyRole()) || PartyRole.Forwarder.name().equals(party.getPartyRole()))) {
+					if (party.getAddress() == null) {
 						errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
-						System.out.println("error value:"+ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
 					}
 				}
 			}
 		}
-
 		return errors;
 	}
 
