@@ -30,11 +30,13 @@ import com.inttra.mercury.users.resources.UserPasswordResource;
 import com.inttra.mercury.users.resources.UserProfilePreferenceResource;
 import com.inttra.mercury.users.resources.UserResource;
 import com.inttra.mercury.users.resources.UserRolesResource;
+import com.inttra.mercury.xlog.service.XlogService;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 public class AuthService {
@@ -78,6 +80,8 @@ public class AuthService {
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraUserMapper.class);
+
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
@@ -96,6 +100,14 @@ public class AuthService {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMapperClassesWithNoLoadBalancing)
+                        .build())
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("oracle-xlog")
+                        .jdbcHelper(JdbcHelper.Oracle_Service)
+                        .dataSourceFactory(c.getInttraDataSourceFactory())
+                        .environment(e)
+                        .mybatisMapperClasses(inttraDBMapperClasses)
+                        .transactionalServiceClasses(Collections.singletonList(XlogService.class))
                         .build())
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))

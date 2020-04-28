@@ -23,6 +23,7 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -571,6 +572,18 @@ public class UserResource {
 
         userRoles.addAll(legacyUserRoles);
         return userRoles;
+    }
+
+    @PUT
+    @Timed
+    @Path("/inttrauser")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Valid InttraCurrentUser user) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        verifyInttraUserCompany(loggedInUser, user);
+        user.setCompanyId(loggedInUser.getCompanyId());
+        user.setLoginName(loggedInUser.getName());
+        return userService.createCurrentUser(user);
     }
 
     private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {

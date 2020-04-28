@@ -794,4 +794,21 @@ public class UserService {
         }
         return scope;
     }
+
+    public InttraCurrentUser createCurrentUser(@Validated InttraCurrentUser user) {
+        try {
+            user.setCurrentUserId(inttraUserDao.getCurrentUserSequenceFromDB());
+            if (null == user.getLoginDate()) {
+                user.setLoginDate(new Date());
+            }
+            user.setLastRequestDate(new Date());
+
+            user.setIwSessionKey(user.getSessionKey());
+
+            return inttraUserDao.createUser(user);
+        } catch (PersistenceException pe) {
+            log.error("Persistence Error", pe);
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
 }
