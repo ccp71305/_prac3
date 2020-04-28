@@ -22,6 +22,10 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @NotNull
     private DataSourceFactory database;
 
+    @Valid
+    @NonNull
+    private DataSourceFactory inttraDatabase;
+
     private EnvironmentConfig environmentConfig;
 
     private AccuityConfig accuityConfig;
@@ -103,5 +107,15 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     public void setSamlConfig(SamlConfig samlConfig) {
         this.samlConfig = samlConfig;
+    }
+
+    @JsonProperty("inttraDatabase")
+    public void setInttraDataSourceFactory(DataSourceFactory factory) {
+        this.inttraDatabase = factory;
+    }
+
+    @JsonProperty("inttraDatabase")
+    public DataSourceFactory getInttraDataSourceFactory() {
+        return inttraDatabase;
     }
 }
