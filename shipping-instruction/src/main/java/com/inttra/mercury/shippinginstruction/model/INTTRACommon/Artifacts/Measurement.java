@@ -7,13 +7,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @DynamoDBDocument
 @Builder
 @AllArgsConstructor
 public class Measurement<T extends Enum<T>> {
-    private Double value;
+    private BigDecimal value;
     @DynamoDBTypeConvertedEnum
     private T uom;
 }
