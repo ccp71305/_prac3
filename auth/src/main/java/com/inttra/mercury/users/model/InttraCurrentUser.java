@@ -10,6 +10,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -28,6 +29,7 @@ public class InttraCurrentUser {
 
     @Valid
     @NotEmpty
+    @Size(max = 64)
     private String sessionKey;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -39,6 +41,7 @@ public class InttraCurrentUser {
     private int companyId;
     private String iwSessionKey;
 
+    @Size(max = 64)
     private String loginName;
     private String server;
     private BigDecimal behalfUserId;
