@@ -31,6 +31,7 @@ public class EventGenerator {
     
     public static final String TOKEN_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber";
     public static final String TOKEN_BOOKING_ID = "bookingId";
+    public static final String TOKEN_BOOKING_SEQUNCE_NR = "sequenceNr";
     public static final String TOKEN_SHIPMENT_ID = "shipmentId";
     public static final String TOKEN_CARRIER_REF = "carrierReferenceNumber";
     public static final String TOKEN_SHIPPER_REF = "shipperReferenceNumber";
