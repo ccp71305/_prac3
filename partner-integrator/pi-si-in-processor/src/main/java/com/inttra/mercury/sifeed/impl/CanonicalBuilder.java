@@ -27,6 +27,7 @@ import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReferenc
 import com.inttra.mercury.shippinginstruction.model.request.types.SIReferenceType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -34,10 +35,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
-public class CannonicalBuilder {
+public class CanonicalBuilder {
 
     private static ObjectMapper objectMapper = new ObjectMapper();
     private static String DATE_FORMAT = "yyyyMMddHHmmss";
+
+    /**
+     * Map Partner Integrator SI Enum to SI Contract Enum, by enum value
+     * @param siContractEnumClass SI Contract Enum Class
+     * @param enumValue PI Enum value (as string)
+     * @param element Description of element to be mapped
+     * @param <E> Type of SI Contract Enum
+     * @return SI Contract Enum of type E
+     */
+    private <E extends Enum<E>> E getSIContractEnumByValue(Class<E> siContractEnumClass, String enumValue, String element) {
+        E siContractType = EnumUtils.getEnum(siContractEnumClass, enumValue);
+        if (siContractType == null) {
+            throw new SIContractMappingException(String.format("Could not map Partner Integrator Enum Type '%s' to SI Contract Enum Type for element '%s'", enumValue, element));
+        }
+        return siContractType;
+    }
 
     private void setContractDates(SIContract contract, List<PIHdrDateDetailsType> dates) {
         for (PIHdrDateDetailsType date : dates) {
