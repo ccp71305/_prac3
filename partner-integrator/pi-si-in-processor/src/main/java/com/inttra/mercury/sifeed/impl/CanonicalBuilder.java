@@ -305,9 +305,9 @@ public class CanonicalBuilder {
         if (pisiTransactionIdentifiersType != null) {
             for (PITransactionIdentifiersType identifier : pisiTransactionIdentifiersType) {
                 if (identifier != null) {
-                    if (PITransactionIdentifierTypeValues.INTTRA_REFERENCE.equals(identifier.getType())) {
+                    if (PITransactionIdentifierTypeValues.INTTRA_REFERENCE == identifier.getType()) {
                         siContract.setInttraReference(identifier.getValue());
-                    } else if (PITransactionIdentifierTypeValues.CURRENT_VERSION_IDENTIFIER.equals(identifier.getType())) {
+                    } else if (PITransactionIdentifierTypeValues.CURRENT_VERSION_IDENTIFIER == identifier.getType()) {
                         siContract.setVersionId(identifier.getValue());
                     } else {
                         log.warn("Partner Integrator SI has an unknown transaction identifier type '{}'", identifier.getType());
@@ -338,10 +338,10 @@ public class CanonicalBuilder {
         if (pisiHeaderDateDetailsType != null) {
             for (PIHdrDateDetailsType date : pisiHeaderDateDetailsType) {
                 if (date != null) {
-                    if (PISIHdrDateTypeValues.CREATION_DATE.equals(date.getType())) {
+                    if (PISIHdrDateTypeValues.CREATION_DATE == date.getType()) {
                         Date siDate = createDateTime(date.getValue(), date.getFormat(), "Transaction Creation Date");
                         siContract.setCreationDatetime(siDate);
-                    } else if (date.getType() == PISIHdrDateTypeValues.MESSAGE_DATE) {
+                    } else if (PISIHdrDateTypeValues.MESSAGE_DATE == date.getType()) {
                         Date siDate = createDateTime(date.getValue(), date.getFormat(), "Transaction Message Date");
                         siContract.setMessageDatetime(siDate);
                     }
@@ -355,11 +355,10 @@ public class CanonicalBuilder {
             List<String> siComments = new ArrayList<>();
             for (PISIHdrCommentType pisiComment: psisComments.getComment()) {
                 if (pisiComment != null) {
-                    if (PISIHdrCommentTypeValues.GENERAL_COMMENTS.equals(pisiComment.getType())) {
-                        siComments.add(pisiComment.getValue());
-                    } else {
-                        log.warn("Partner Integrator SI Comment has an invalid comment type '{}'", pisiComment.getType());
+                    if (PISIHdrCommentTypeValues.GENERAL_COMMENTS != pisiComment.getType()) {
+                        throw new SIContractMappingException(String.format("Partner Integrator SI Comment Type '%s' is invalid", pisiComment.getType()));
                     }
+                    siComments.add(pisiComment.getValue());
                 }
             }
             siContract.setComments(siComments);
@@ -443,7 +442,7 @@ public class CanonicalBuilder {
         if (pisiAmountsType != null && pisiAmountsType.getAmount() != null) {
             PISIAmountType pisiAmountType = pisiAmountsType.getAmount();
 
-            if (!PISIAmountTypeValues.SHIPMENT_DECLARED_VALUE.equals(pisiAmountType.getType())) {
+            if (PISIAmountTypeValues.SHIPMENT_DECLARED_VALUE != pisiAmountType.getType()) {
                 throw new SIContractMappingException(String.format("Amount Type '%s' is invalid", pisiAmountType.getType()));
             }
 
@@ -562,7 +561,7 @@ public class CanonicalBuilder {
         element += " - Identifier Type";
         if (pisiPartyIdentifier == null) {
             return null;
-        } else if (PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID.equals(pisiPartyIdentifier.getType())) {
+        } else if (PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID == pisiPartyIdentifier.getType()) {
             return pisiPartyIdentifier.getValue();
         } else {
             throw new SIContractMappingException(String.format("Partner Integrator SI '%s' has an invalid value '%s'", element, pisiPartyIdentifier.getType()));
@@ -627,7 +626,7 @@ public class CanonicalBuilder {
         element += " - Regulatory Identifier Type";
         if (pisiTaxIdIdentifier == null || pisiTaxIdIdentifier.getRegulatoryIdentifier() == null ) {
             return null;
-        } else if (PISIRegulatoryIdTypeValues.TAX_ID_NUMBER.equals(pisiTaxIdIdentifier.getRegulatoryIdentifier().getType())) {
+        } else if (PISIRegulatoryIdTypeValues.TAX_ID_NUMBER == pisiTaxIdIdentifier.getRegulatoryIdentifier().getType()) {
             return pisiTaxIdIdentifier.getRegulatoryIdentifier().getValue();
         } else {
             throw new SIContractMappingException(String.format("Partner Integrator SI '%s' has an invalid value '%s'", element, pisiTaxIdIdentifier.getRegulatoryIdentifier().getType()));
