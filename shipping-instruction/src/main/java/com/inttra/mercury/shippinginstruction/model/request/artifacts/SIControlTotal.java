@@ -15,8 +15,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBDocument
 public class SIControlTotal {
-    private Integer totalEquipmentCount;
-    private Integer totalPackageCount;
+    private Long totalEquipmentCount;
+    private Long totalPackageCount;
     private Measurement<WeightUomType> totalGrossWeight;
     private Measurement<VolumeUomType> totalGrossVolume;
 }

@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import java.util.List;
 
 @Data
 @Builder
@@ -19,6 +18,6 @@ public class SICargo {
     private Integer lineNumber;
 
     @Valid
-    @ApiModelProperty(value = "List of outermost packaging for goods")
-    private List<SIGoodsDetail> goodsDetails;
+    @ApiModelProperty(value = "Outermost goods")
+    private SIGoodsDetail goodsDetails;
 }
