@@ -3,7 +3,6 @@ package com.inttra.mercury.users.providers.inttra;
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.InttraCurrentUser;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -12,7 +11,14 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.GLVParticipantModule;
+import com.inttra.mercury.users.model.InttraCurrentUser;
+import com.inttra.mercury.users.model.OfacStatusType;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -24,7 +30,6 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
-import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang.StringEscapeUtils;
@@ -34,7 +39,14 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -800,7 +812,7 @@ public class UserService {
         return scope;
     }
 
-    public InttraCurrentUser createCurrentUser(@Validated InttraCurrentUser user) {
+    public InttraCurrentUser createCurrentUser(InttraCurrentUser user) {
         try {
             user.setCurrentUserId(inttraUserDao.getCurrentUserSequenceFromDB());
             if (null == user.getLoginDate()) {

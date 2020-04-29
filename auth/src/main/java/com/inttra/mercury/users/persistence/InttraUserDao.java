@@ -1,6 +1,6 @@
 package com.inttra.mercury.users.persistence;
 
-import com.inttra.mercury.auth.model.InttraCurrentUser;
+import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 
 import javax.inject.Inject;

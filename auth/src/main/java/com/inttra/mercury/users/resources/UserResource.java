@@ -4,13 +4,13 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.InttraCurrentUser;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.model.UserCompany;
@@ -21,6 +21,7 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -578,8 +579,8 @@ public class UserResource {
     @PUT
     @Timed
     @Path("/inttrauser")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Valid InttraCurrentUser user) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Validated InttraCurrentUser user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyInttraUserCompany(loggedInUser, user);
         user.setCompanyId(loggedInUser.getCompanyId());
