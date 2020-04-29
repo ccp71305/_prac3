@@ -12,7 +12,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PITransLocLocationT
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageType;
-import com.inttra.mercury.shippinginstruction.model.Carriage;
 import com.inttra.mercury.shippinginstruction.model.Channel;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Address;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Country;
@@ -23,11 +22,10 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.LocationI
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ServiceType;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.shippinginstruction.model.SIContract;
-import com.inttra.mercury.shippinginstruction.model.SIState;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIReferenceType;
+import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
@@ -46,11 +44,11 @@ public class CannonicalBuilder {
             if (date.getType() == PISIHdrDateTypeValues.CREATION_DATE) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_FORMAT);
                 LocalDateTime dateTime = LocalDateTime.parse(date.getValue(), formatter);
-                contract.setCreationDate(new com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Date(dateTime));
+                contract.setCreationDatetime(new com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Date(dateTime));
             } else if (date.getType() == PISIHdrDateTypeValues.MESSAGE_DATE) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_FORMAT);
                 LocalDateTime dateTime = LocalDateTime.parse(date.getValue(), formatter);
-                contract.setMessageDate(new com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Date(dateTime));
+                contract.setMessageDatetime(new com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Date(dateTime));
             }
         }
     }
@@ -148,6 +146,7 @@ public class CannonicalBuilder {
 
     private void setCarriage(SIContract contract, ExportSIPartInt exportSIPartInt) {
         TransLocCarriageType transportLoc = exportSIPartInt.getTransactions().getTransaction().getContent().getDetails().getTransport().getCarriage();
+        /*
         Carriage carriage = new Carriage();
         carriage.setCarrierScac(transportLoc.getCarrierSCAC());
         carriage.setConveyanceNumber(transportLoc.getConveyanceNumber());
@@ -157,6 +156,7 @@ public class CannonicalBuilder {
             carriage.setVesselName(transportLoc.getVessel().getVesselName());
         carriage.setConveyanceNumber(transportLoc.getConveyanceNumber());
         contract.setTransportCarriage(carriage);
+        */
     }
 
     private void setTransactionLocation(SIContract contract, ExportSIPartInt exportSIPartInt) {
@@ -206,7 +206,7 @@ public class CannonicalBuilder {
     public String buildContract(ExportSIPartInt exportSIPartInt) throws Exception {
         SIContract contract = new SIContract();
         CoreTransactionStateValues state = getSITransactionState(exportSIPartInt);
-        contract.setSiState(state.value().equals("SIOriginal") ? SIState.ORIGINAL : SIState.REPLACE);
+        contract.setSiStateType(state.value().equals("SIOriginal") ? SIStateType.ORIGINAL : SIStateType.REPLACE);
         contract.setChannel(Channel.EDI);
         PISIPropertiesType properties = exportSIPartInt.getTransactions().getTransaction().getContent().getProperties();
         List<PIHdrDateDetailsType> dates = properties.getSITransactionDate();
