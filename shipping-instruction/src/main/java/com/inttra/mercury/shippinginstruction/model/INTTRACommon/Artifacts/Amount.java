@@ -8,13 +8,15 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Amount {
     @ApiModelProperty(value = "Monetary value in provided currency code")
-    private Double value;
+    private BigDecimal value;
 
     @DynamoDBTypeConvertedEnum
     @ApiModelProperty(value = "ISO type")

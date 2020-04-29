@@ -60,5 +60,5 @@ public class SIGoodsDetail {
 
     @Valid
     @ApiModelProperty(value = "List of inner and inner-inner packaging")
-    private List<SIGoodsDetail> nextlevelGoodsDetails;
+    private List<SIGoodsDetail> internalGoodsDetails;
 }

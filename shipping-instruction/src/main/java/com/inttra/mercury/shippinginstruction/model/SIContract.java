@@ -70,13 +70,13 @@ public class SIContract {
     private List<Location> transactionLocations;
 
     @Valid
-    List<Charge> charges;
+    private List<Charge> charges;
 
     @Valid
-    Amount shipmentDeclaredValue;
+    private Amount shipmentDeclaredValue;
 
     @Valid
-    List<SIBillOfLadingClause> SIBillOfLadingClauses;
+    private List<SIBillOfLadingClause> SIBillOfLadingClauses;
 
     @Valid
     private List<SIReference> references;
@@ -93,7 +93,7 @@ public class SIContract {
     @Valid
     private List<SIEquipment> equipment;
 
-    //TODO: how is this determined
+    //TODO: how is this determined?
     @DynamoDBTypeConvertedEnum
     @ApiModelProperty(value = "Submitted channel")
     private Channel channel;
