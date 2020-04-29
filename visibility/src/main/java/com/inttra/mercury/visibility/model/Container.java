@@ -14,6 +14,10 @@ public class Container {
 
     private List<ContainerTrackingEventMessage> events;
     private String carrierId;
+    private String carrierScac;
+    private String carrierName;
+    private String billOfLading;
+    private String bookingNumber;
     private String carrierReferenceNumber;
     private String inttraReferenceNumber;
     private String equipmentId;
@@ -24,10 +28,12 @@ public class Container {
     private Geography latestStatusLocation;
     private Date latestStatusDate;
 
-    public Container(String carrierId, String inttraReferenceNumber, List<ContainerTrackingEventMessage> events) {
+    public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.carrierId = carrierId;
-        this.inttraReferenceNumber = inttraReferenceNumber;
+        this.inttraReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getInttraReferenceNumber);
+        this.carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierId);
+        this.billOfLading = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBillOfLading);
+        this.bookingNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBookingNumber);
         this.carrierReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierReferenceNumber);
         this.equipmentId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
         this.equipmentTypeId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);

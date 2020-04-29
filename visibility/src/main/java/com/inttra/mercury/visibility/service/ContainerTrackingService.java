@@ -6,6 +6,8 @@ import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.persistence.ContainerTrackingEventDao;
@@ -16,7 +18,6 @@ import javax.inject.Inject;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -29,12 +30,14 @@ public class ContainerTrackingService {
     private ContainerTrackingEventDao containerTrackingEventDao;
     private ReferenceDataService referenceDataService;
     private GeographyService geographyService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ReferenceDataService referenceDataService, GeographyService geographyService) {
+    public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ReferenceDataService referenceDataService, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
         this.containerTrackingEventDao = containerTrackingEventDao;
         this.referenceDataService = referenceDataService;
         this.geographyService = geographyService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
@@ -78,15 +81,15 @@ public class ContainerTrackingService {
     private List<Container> enrichAndGroupingEvents(String carrierId, String inttraReferenceNumber, List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
             Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
-                .map(ContainerTrackingEvent::getMessage)
-                .filter(Objects::nonNull)
+                .filter(e -> e.getMessage() != null)
                 .map(ContainerTrackingEventMessage::new)
                 .map(this::enrichFullEmptyIndicatorDescription)
                 .map(this::enrichStatusLocation)
                 .map(this::enrichContainerType)
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
-                    .map(e -> new Container(carrierId, inttraReferenceNumber, e))
+                    .map(e -> new Container(e))
+                    .map(this::enrichCarrierInfo)
                     .collect(Collectors.toList());
         } else {
             logger.info("No event found.");
@@ -103,6 +106,7 @@ public class ContainerTrackingService {
     private ContainerTrackingEventMessage enrichContainerType(ContainerTrackingEventMessage containerTrackingEventMessage) {
         String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
         if (equipmentTypeId != null) {
+            // TODO: might need a cache?
             Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentTypeId);
             containerType.ifPresent(containerTrackingEventMessage::setEquipmentType);
         }
@@ -116,6 +120,18 @@ public class ContainerTrackingService {
             statusLocation.ifPresent(containerTrackingEventMessage::setStatusLocation);
         }
         return containerTrackingEventMessage;
+    }
+
+    private Container enrichCarrierInfo(Container container) {
+        String carrierId = container.getCarrierId();
+        if (carrierId != null) {
+            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(carrierId);
+            networkParticipant.ifPresent(p -> {
+                container.setCarrierName(p.getName());
+                container.setCarrierScac(p.getScacCode());
+            });
+        }
+        return container;
     }
 
 }

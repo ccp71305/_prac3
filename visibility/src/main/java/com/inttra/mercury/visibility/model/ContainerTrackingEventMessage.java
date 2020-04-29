@@ -49,10 +49,16 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private ContainerType equipmentType;
     private String fullEmptyIndicatorDescription;
     private String statusDescription;
+    private String inttraReferenceNumber;
+    private String carrierId;
+    private String billOfLading;
+    private String bookingNumber;
 
-    public ContainerTrackingEventMessage(ExportSEPartInt messagePayload) {
+
+
+    public ContainerTrackingEventMessage(ContainerTrackingEvent containerTrackingEvent) {
         ObjectPopulator objectPopulator = new ObjectPopulator();
-        objectPopulator.populateFieldsFrom(messagePayload);
+        objectPopulator.populateFieldsFrom(containerTrackingEvent);
     }
 
     @Override
@@ -65,7 +71,13 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     private class ObjectPopulator {
 
-        public void populateFieldsFrom(ExportSEPartInt messagePayload) {
+        public void populateFieldsFrom(ContainerTrackingEvent containerTrackingEvent) {
+            carrierId = containerTrackingEvent.getCarrierId();
+            inttraReferenceNumber = containerTrackingEvent.getBkInttraReferenceNumber() != null ? containerTrackingEvent.getBkInttraReferenceNumber() : containerTrackingEvent.getSiInttraReferenceNumber();
+            bookingNumber = containerTrackingEvent.getBookingNumber();
+            billOfLading = containerTrackingEvent.getBillOfLading();
+
+            ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
             ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
             ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
             PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();

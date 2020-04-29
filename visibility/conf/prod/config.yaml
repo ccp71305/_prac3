@@ -80,7 +80,9 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/geography
   - name: reference-data-containertype
     uri: https://api.inttra.com/network/containertype
-  
+  - name: network-participants
+    uri: https://api.inttra.com/network/reference/participants
+
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
