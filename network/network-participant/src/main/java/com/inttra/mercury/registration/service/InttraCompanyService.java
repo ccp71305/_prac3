@@ -3,7 +3,6 @@ package com.inttra.mercury.registration.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.registration.model.AggregatedValidationException;
-import com.inttra.mercury.registration.model.CompanyAccessPassword;
 import com.inttra.mercury.registration.model.ExceptionBlock;
 import com.inttra.mercury.registration.model.ExceptionType;
 import com.inttra.mercury.registration.model.RegAccessAddress;
@@ -72,7 +71,7 @@ public class InttraCompanyService {
 
     @Transactional()
     public ReqAccessResult createAccount(ReqAccessCompany account){
-        log.info("Create inttra account started - request: "  + JsonSupport.toJson(account));
+        log.debug("Create inttra account started - request: "  + JsonSupport.toJson(account));
         ReqAccessResult result = new ReqAccessResult();
         result.setExternalReferenceId(account.getExternalReferenceId().trim());
         XlogDetail xlogDetail = null;
@@ -93,12 +92,12 @@ public class InttraCompanyService {
             setApproverId(account);
             log.debug("Business Validation completed.");
 
-            CompanyAccessPassword companyAccessPassword = generateCompanyPassword();
-            Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword.getDbPassword());
-            log.info("Request for access inserted: RequestForAccessId: " + requestForAccessId);
+            String companyAccessPassword = generateCompanyPassword();
+            Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword);
+            log.debug("Request for access inserted: RequestForAccessId: " + requestForAccessId);
 
             ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account);
-            log.info("Approve company completed: response: " + JsonSupport.toJson(approveResult));
+            log.debug("Approve company completed: response: " + JsonSupport.toJson(approveResult));
 
             setResultResponse(account, approveResult, result);
             xlogDetail.getXlog().setCustomerCompanyId(Integer.valueOf(approveResult.getCompanyId().toString()));
@@ -296,14 +295,12 @@ public class InttraCompanyService {
 
     }
 
-    private CompanyAccessPassword generateCompanyPassword() {
-        String password = null;
+    private String generateCompanyPassword() {
         String dbPassword = null;
         for (int index = 0; index < MAX_PASSWORD_GENERATION_RETRY; index++) {
-           password = CMD5Digest.generateDigest(UUID.randomUUID().toString());
-           dbPassword = CMD5Digest.generateDigest(password);
+            dbPassword = CMD5Digest.generateDoubleDigest(UUID.randomUUID().toString());
             if (!inttraUserDao.doesUserPasswordExists(dbPassword)) {
-                return CompanyAccessPassword.builder().password(password).dbPassword(dbPassword).build();
+                return dbPassword;
             }
         }
         throw  new RuntimeException("Error : Exceeded max retry attempts to created unqiue password.");

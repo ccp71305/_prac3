@@ -1,5 +1,6 @@
 package com.inttra.mercury.registration.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,6 +29,7 @@ public class RequestHeaderType {
     private String requestId;
 
     @XmlElement(name = "RequestDateTimeStamp", required = true)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private DateTime requestDateTimeStamp;
 
     @XmlElement(name = "RequestType", required = true)

@@ -1,0 +1,69 @@
+{
+  "xlog": {
+    "id": "9000000000000000000222088362",
+    "logDate": "2020-02-13 23:09:16",
+    "overallId": "9000000000000000000222087237",
+    "parentId": "9000000000000000000222087237",
+    "statusId": 0,
+    "typeId": 2,
+    "actorDirectionId": 212857,
+    "actorId": 209163,
+    "interfaceId": 3,
+    "transactionDirectionId": 2,
+    "serviceId": 20,
+    "customerCompanyId": 878423,
+    "customerCompanyName": "TESTqaSHIPPER (EDIF)",
+    "carrierCompanyName": "MAERSK LINE",
+    "carrierCompanyId": 800000,
+    "tpId": null,
+    "envelopeId": null,
+    "formatId": 276,
+    "interfaceDate": null,
+    "revisionId": "9000000000000000000000094311",
+    "transactionId": "9000000000000000000000068608",
+    "archiveId": null,
+    "archiveName": null,
+    "archiveSize": null,
+    "channelId": 7,
+    "transactionOwnerCompanyId": 802441,
+    "transactionOwnerCompanyName": "TESTqaSHIPPER (EDIF)"
+  },
+  "xlogStatus": "Success",
+  "xlogEntityList": [],
+  "xlogAttributeList": [
+    {
+      "attributeId": "9000000000000000000006058428",
+      "logDate": "2020-01-22 16:12:35",
+      "xlogId": "9000000000000000000222088362",
+      "attributeTypeId": 20,
+      "attributeValue": "attribute test value"
+    }
+  ],
+  "xlogEventList": [
+    {
+      "xlogEventId": "9000000000000000000011089343",
+      "logDate": "2020-04-22 22:36:42",
+      "xlogId": "9000000000000000000222088362",
+      "eventTypeId": 150,
+      "eventStatusId": 0,
+      "detailCount": 0,
+      "startDate": "2020-04-22 22:36:42",
+      "endDate": "2020-04-22 22:36:42",
+      "xlogEventDetailList": [],
+      "xlogEventArchiveList": [],
+      "xlogEventAttributeList": []
+    }
+  ],
+  "xlogTransaction": {
+    "xlogTransactionId": "9000000000000000000000068608",
+    "serviceId": 20,
+    "transactionId": "39592",
+    "createdDate": "2020-01-22 16:12:35"
+  },
+  "xlogRevision": {
+    "xlogRevisionId": "9000000000000000000000094311",
+    "xlogTransactionId": "9000000000000000000000068608",
+    "revisionId": "39592",
+    "createdDate": "2020-02-28 18:13:45"
+  }
+}

@@ -1,7 +1,9 @@
 package com.inttra.mercury.registration.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 import org.joda.time.DateTime;
 
@@ -14,6 +16,7 @@ import javax.xml.bind.annotation.XmlElement;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 @XmlAccessorType(XmlAccessType.FIELD)
+@NoArgsConstructor
 public class ReqAccessCompany {
 
     @XmlElement(required = true)
@@ -47,6 +50,7 @@ public class ReqAccessCompany {
 
     @XmlElement(required = true)
     @NotNull(message = "Date Or Time is required.")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private DateTime dateOrTime;
 
     private String carrier;
