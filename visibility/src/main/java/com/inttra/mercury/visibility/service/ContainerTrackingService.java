@@ -18,7 +18,6 @@ import javax.inject.Inject;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -127,8 +126,10 @@ public class ContainerTrackingService {
         String carrierId = container.getCarrierId();
         if (carrierId != null) {
             Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(carrierId);
-            networkParticipant.ifPresent(p -> container.setCarrierName(p.getName()));
-            networkParticipant.ifPresent(p -> container.setCarrierScac(p.getScacCode()));
+            networkParticipant.ifPresent(p -> {
+                container.setCarrierName(p.getName());
+                container.setCarrierScac(p.getScacCode());
+            });
         }
         return container;
     }
