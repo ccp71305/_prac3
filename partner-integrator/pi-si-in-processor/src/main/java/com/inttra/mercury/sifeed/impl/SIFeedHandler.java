@@ -43,13 +43,13 @@ public class SIFeedHandler extends CFeedHandler {
     private static final String SI_HARM_PACKAGE = "com.inttra.mercury.common.schema.sivalidate.v1";
     private SIFeedService siFeedService;
     private CAliasService aliasService;
-    private CannonicalBuilder cannonicalBuilder;
+    private CanonicalBuilder canonicalBuilder;
 
     @Inject
-    public SIFeedHandler(SIFeedService siFeedService, CAliasService aliasService, CannonicalBuilder cannonicalBuilder) {
+    public SIFeedHandler(SIFeedService siFeedService, CAliasService aliasService, CanonicalBuilder canonicalBuilder) {
         this.siFeedService = siFeedService;
         this.aliasService = aliasService;
-        this.cannonicalBuilder = cannonicalBuilder;
+        this.canonicalBuilder = canonicalBuilder;
     }
 
     @Override
@@ -59,7 +59,7 @@ public class SIFeedHandler extends CFeedHandler {
             Long startTime = new Date().getTime();
             ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext);
             SIVersion siVersion = buildSIWrapper(exportSIPartInt);
-            siVersion.setContract(cannonicalBuilder.buildContract(exportSIPartInt));
+            siVersion.setContract(canonicalBuilder.buildContract(exportSIPartInt));
             siFeedService.save(siVersion);
 
             Long endTime = new Date().getTime();
