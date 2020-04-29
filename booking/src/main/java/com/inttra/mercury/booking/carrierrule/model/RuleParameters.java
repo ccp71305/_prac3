@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.carrierrule.model;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,4 +17,5 @@ public class RuleParameters {
 
 	private List<ChargeType> chargeTypes;
 
+	private List<PartyRole> partyRoles;
 }

@@ -1353,7 +1353,7 @@ public class OptionalValidationsTest {
 	}
 
 	@Test
-	public void validateShipperOrForwarderAddressProvidedWithAddressNotProvided() {
+	public void validatePartyAddressWithOutAddress() {
 
 		TransactionParty party = TransactionParty.builder()
 				.partyRole(PartyRole.Shipper.name())
@@ -1369,7 +1369,10 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.validateShipperOrForwarderAddressProvided(null, contract, context);
+		RuleParameters params = new RuleParameters();
+		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -1382,7 +1385,7 @@ public class OptionalValidationsTest {
 	}
 
 	@Test
-	public void validateShipperOrForwarderAddressProvidedWithAddressProvided() {
+	public void validatePartyAddressWithAddress() {
 		Address address = Address.builder().street01("Big Street").build();
 		TransactionParty party = TransactionParty.builder()
 				.partyRole(PartyRole.Shipper.name())
@@ -1399,7 +1402,10 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.validateShipperOrForwarderAddressProvided(null, contract, context);
+		RuleParameters params = new RuleParameters();
+		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);

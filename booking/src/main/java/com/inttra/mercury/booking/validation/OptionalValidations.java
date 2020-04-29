@@ -552,21 +552,21 @@ public class OptionalValidations {
         return errors;
     }
 
-	@ValidationRuleInfo(ruleName = "validateShipperOrForwarderAddressProvided")
-	public List<ValidationError<BookingRequestContract>> validateShipperOrForwarderAddressProvided(RuleParameters params, Contract contract, ValidationContext context) {
-		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-		if (contract instanceof BookingRequestContract) {
-			BookingRequestContract request = (BookingRequestContract) contract;
-			for (TransactionParty party : request.getParties()) {
-				if (StringUtils.isNotEmpty(party.getPartyName()) &&
-						(PartyRole.Shipper.name().equals(party.getPartyRole()) || PartyRole.Forwarder.name().equals(party.getPartyRole()))) {
-					if (party.getAddress() == null) {
-						errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
-					}
-				}
+    @ValidationRuleInfo(ruleName = "partyAddressRequired")
+    public List<ValidationError<BookingRequestContract>> partyAddressRequired(RuleParameters params, Contract contract, ValidationContext context) {
+        List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+        for (TransactionParty party : contract.getTransactionParties()) {
+			Set<String> partyRoleNames = new HashSet<String>();
+        	for(PartyRole partyRole:params.getPartyRoles()){
+				partyRoleNames.add(partyRole.name());
 			}
-		}
-		return errors;
-	}
+            if (StringUtils.isNotEmpty(party.getPartyName()) && partyRoleNames.contains(party.getPartyRole())) {
+                if (party.getAddress() == null) {
+                    errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
+                }
+            }
+        }
+        return errors;
+    }
 
 }
