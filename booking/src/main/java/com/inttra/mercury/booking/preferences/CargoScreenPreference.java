@@ -23,7 +23,7 @@ public class CargoScreenPreference {
             if (companyPreferences != null && companyPreferences.size() > 0) {
                 return companyPreferences
                         .stream()
-                        .filter(preference -> preference.getRuleName().equalsIgnoreCase(CARGO_SCREEN_BOOKING_ENABLED))
+                        .filter(preference -> CARGO_SCREEN_BOOKING_ENABLED.equalsIgnoreCase(preference.getRuleName()))
                         .findFirst()
                         .isPresent();
             }
