@@ -102,7 +102,6 @@ public class OutboundServiceImpl implements OutboundService {
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
 
-
     @Inject
     public OutboundServiceImpl(
             EnrichmentService enrichmentService,
@@ -167,8 +166,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         Contract inputContract = detail.getPayload();
-
-        Map<String, String> tokenAccumalator = calcTokens(booking);
+        
+        Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
@@ -318,7 +317,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         Booking booking = getBooking(bookingId);
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
-        Map<String, String> tokenAccumalator = calcTokens(booking);
+        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
 
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
@@ -362,7 +361,7 @@ public class OutboundServiceImpl implements OutboundService {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
         } else {
@@ -374,7 +373,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptionList.size() > 0) {
             Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
         } else {
@@ -398,7 +397,7 @@ public class OutboundServiceImpl implements OutboundService {
             List<Action> emailActions = CollectionSupport.list(Action.builder().actionType(ActionType.EMAIL).refId(email).build());
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
-            Map<String, String> tokens = new HashMap<String, String>();
+            Map<String, String> tokens = new HashMap();
             List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking));
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
@@ -408,10 +407,11 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    Map<String, String> calcTokens(Booking booking) {
+    Map<String, String> calcTokens(Booking booking, String sequenceNumber) {
         Map<String, String> tokenAccumulator = new HashMap<>();
         tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
         tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
+        tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_SEQUNCE_NR, sequenceNumber);
         tokenAccumulator.put(EventGenerator.TOKEN_SHIPMENT_ID, booking.getShipmentId());
         tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
         tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_REF,
@@ -680,7 +680,6 @@ public class OutboundServiceImpl implements OutboundService {
         }
         tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
-
     }
 
     private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
