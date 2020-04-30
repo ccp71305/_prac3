@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.preferences.CargoScreenPreference;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -61,8 +62,10 @@ public class SearchResourceTest {
 		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
 		
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+
+		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
 		
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
 		
 		Entry entryWithName = Mockito.mock(Entry.class);
 		Mockito.when(entryWithName.getKey()).thenReturn("888999|Beluga Ocean Logistics");
@@ -114,7 +117,9 @@ public class SearchResourceTest {
 		
 		SearchResult result = newMockSearchResult(CollectionSupport.list(entryWithoutName), 1L);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
+		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
+
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
 		
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		
@@ -151,7 +156,9 @@ public class SearchResourceTest {
 		
 		SearchResult result = newMockSearchResult(Collections.emptyList(), null);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig);
+		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
+
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
 
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		
