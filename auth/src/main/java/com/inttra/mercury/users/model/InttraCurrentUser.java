@@ -29,7 +29,7 @@ public class InttraCurrentUser {
 
     @Valid
     @NotEmpty
-    @Size(max = 64)
+    @Size(max = 64, message = "Session Key cannot exceed 64 characters")
     private String sessionKey;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -41,7 +41,7 @@ public class InttraCurrentUser {
     private int companyId;
     private String iwSessionKey;
 
-    @Size(max = 64)
+    @Size(max = 64, message = "LoginName cannot exceed 64 characters")
     private String loginName;
     private String server;
     private BigDecimal behalfUserId;
