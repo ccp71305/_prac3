@@ -11,6 +11,7 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
@@ -78,7 +79,7 @@ public class UserServiceTest {
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), mock(AccuityValidationService.class), mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class));
     }
     
     @Test

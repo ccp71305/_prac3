@@ -16,6 +16,7 @@ import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
@@ -78,7 +79,7 @@ public class MenuResourceTest {
         UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),
                 mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
                 mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
-                mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
+                mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class));
 
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService, new I18nService());
 
