@@ -1,4 +1,4 @@
-package com.inttra.mercury.csbooking.service;
+package com.inttra.mercury.csbooking.service.mapper;
 
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -34,7 +34,7 @@ public class BookingMapperTest {
     public void shouldMatchBookingRequest() throws Exception {
         //given
         Clock currentDate = Clock.fixed(Instant.parse("2020-01-20T23:15:30.00Z"), UTC);
-        BookingMapper mapper = new BookingMapper(currentDate);
+        BookingMapper mapper = new BookingMapper(new LocationMapper(), new PartnerMapper(), new LineMapper(), currentDate);
         BookingDetail detail = mock(BookingDetail.class);
         BookingRequestContract request = Json.fromJsonString(getFileContents("Request.json"),
                 BookingRequestContract.class);
@@ -56,7 +56,7 @@ public class BookingMapperTest {
     public void shouldMatchBookingConfirm() throws Exception {
         //given
         Clock currentDate = Clock.fixed(Instant.parse("2020-01-20T23:15:30.00Z"), UTC);
-        BookingMapper mapper = new BookingMapper(currentDate);
+        BookingMapper mapper = new BookingMapper(new LocationMapper(), new PartnerMapper(), new LineMapper(), currentDate);
         BookingDetail detail = mock(BookingDetail.class);
         ConfirmPendingMessage confirm = Json.fromJsonString(getFileContents("Confirm.json"),
                 ConfirmPendingMessage.class);

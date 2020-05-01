@@ -9,6 +9,7 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.csbooking.service.CargoScreening;
+import com.inttra.mercury.csbooking.service.NonRecoverableException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
@@ -21,35 +22,30 @@ public class CargoScreenHandler {
     }
 
 
-    public static final String MAX_RETRIES_PROPERTY = "maxRetries";
-
     public static final String CONN_TIMEOUT_MILLIS_PROPERTY = "connTimeoutMillis";
-
     public static final String READ_TIMEOUT_MILLIS_PROPERTY = "readTimeoutMillis";
-
     public static final String AWS_DEFAULT_REGION_PROPERTY = "AWS_DEFAULT_REGION";
-
     public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
 
+
+    private static final String AMBER_ROAD_ENABLE_PROPERTY = "amberRoadUserId";
     public static final String AMBER_ROAD_USERID_PROPERTY = "amberRoadUserId";
-
     public static final String AMBER_ROAD_PASSWORD_PROPERTY = "amberRoadPassword";
-
     public static final String AMBER_ROAD_ENDPOINT_URL_PROPERTY = "amberRoadEndPoint";
+    public static final String AMBER_ROAD_CONN_TIMEOUT_MILLIS = "connTimeoutMillis";
+    public static final String AMBER_ROAD_READ_TIMEOUT_MILLIS = "readTimeoutMillis";
 
     private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
-
-    private int maxRetries = 5;
-
-    private CargoScreening cargoScreening;
+    private boolean enableCargoScreen;
+    private CargoScreening cargoScreeningService;
 
     public CargoScreenHandler() {
-        this(new CargoScreening());
+        this(new CargoScreening(), HandlerSupport.getenv(AMBER_ROAD_ENABLE_PROPERTY, x -> x));
     }
 
-    public CargoScreenHandler(CargoScreening cargoScreening) {
-        this.cargoScreening = cargoScreening;
-        this.maxRetries = HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
+    public CargoScreenHandler(CargoScreening cargoScreeningService, String enableCargoScreening) {
+        this.cargoScreeningService = cargoScreeningService;
+        this.enableCargoScreen = Boolean.valueOf(SSMParameterLookUp.lookup(enableCargoScreening));
     }
 
     public boolean handle(SQSEvent sqsEvent) {
@@ -64,7 +60,13 @@ public class CargoScreenHandler {
                 switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
                     case INSERT:
                     case MODIFY:
-                        cargoScreening.process(bookingId, sequenceNumber);
+                        try {
+                            if (enableCargoScreen)
+                                cargoScreeningService.process(bookingId, sequenceNumber);
+                        } catch (NonRecoverableException ex) {
+                            log.error(String.format("Error processing id: %S , sequence: %S ",
+                                    bookingId, sequenceNumber), ex);
+                        }
                         break;
                     case REMOVE:
                         break;

@@ -1,6 +1,7 @@
-package com.inttra.mercury.csbooking.service;
+package com.inttra.mercury.csbooking.service.mapper;
 
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
+import com.inttra.mercury.csbooking.service.APIConstants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.xml.bind.JAXBElement;
@@ -11,7 +12,7 @@ import static com.inttra.mercury.csbooking.service.APIConstants.*;
 @Slf4j
 class BaseMapper {
 
-    protected static CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL buildIntegrationMessageControl(String txId) {
+    CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL buildIntegrationMessageControl(String txId) {
         CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL integrationMessageControl =
                 new CARGOSCREENINGINBOUNDV1.INTEGRATIONMESSAGECONTROL();
         integrationMessageControl.setACTION(ACTION_VALUE);
@@ -28,5 +29,4 @@ class BaseMapper {
         integrationMessageControl.setBUSKEY(busKey);
         return integrationMessageControl;
     }
-
 }
