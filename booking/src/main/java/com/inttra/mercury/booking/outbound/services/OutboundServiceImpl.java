@@ -342,18 +342,21 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId, String rootWorkflowId, String parentWorkflowId, String workflowId) {
+    public void reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId, String rootWorkflowId, String parentWorkflowId, String workflowId) {
         MetaData metaData = eventLogger.buildInitialMetaData(
                 StringUtils.isBlank(rootWorkflowId) ? workflowId : rootWorkflowId,
                 StringUtils.isBlank(parentWorkflowId) ? workflowId : parentWorkflowId,
                 workflowId);
-        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
+        withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
         {
             if (subscriptionHashKey != null) {
-                return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+                processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+            } else if (inttraCompanyId != null) {
+                processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId);
             } else {
-                return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId);
+                process(booking, metaData);
             }
+            return null;
         });
     }
 
@@ -368,7 +371,7 @@ public class OutboundServiceImpl implements OutboundService {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
     }
-
+        
     List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId) {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptionList.size() > 0) {

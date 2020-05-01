@@ -23,7 +23,7 @@ public interface OutboundService {
 
     public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber);
     
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId, String rootWorkflowId, String parentWorkflowId, String workflowId);
+    public void reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId, String rootWorkflowId, String parentWorkflowId, String workflowId);
 
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer inttraCompanyId, String email);
 
