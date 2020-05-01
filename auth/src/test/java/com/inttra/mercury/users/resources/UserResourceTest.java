@@ -93,6 +93,7 @@ public class UserResourceTest {
 
     protected static InttraUserDao inttraUserDao;
 
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
