@@ -2,14 +2,9 @@ package com.inttra.mercury.csbooking.service.mapper;
 
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
 import com.amberroad.cargoscreening.TRANSACTIONHEADERTYPE;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.csbooking.service.APIConstants;
@@ -25,7 +20,6 @@ import javax.xml.namespace.QName;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 
 import static com.inttra.mercury.csbooking.service.APIConstants.ACTIVE_Y;
@@ -69,26 +63,6 @@ public class BookingMapper extends BaseMapper {
         return null;
     }
 
-    private List<Equipment> getEquipments(BookingDetail bookingDetail) {
-        if (bookingDetail.getState() == BookingState.REQUEST || bookingDetail.getState() == BookingState.AMEND) {
-            BookingRequestContract requestContract = (BookingRequestContract) bookingDetail.getPayload();
-            return requestContract.getEquipments();
-        } else if (bookingDetail.getState() == BookingState.CONFIRM || bookingDetail.getState() == BookingState.PENDING) {
-            ConfirmPendingMessage confirmContract = (ConfirmPendingMessage) bookingDetail.getPayload();
-            return confirmContract.getEquipments();
-        }
-        throw new RuntimeException("Error in getEquipments");
-    }
-
-    private List<PackageDetails> getPackageDetails(BookingDetail bookingDetail) {
-        if (bookingDetail.getState() == BookingState.REQUEST || bookingDetail.getState() == BookingState.AMEND) {
-            return ((BookingRequestContract) bookingDetail.getPayload()).getPackageDetails();
-        } else if (bookingDetail.getState() == BookingState.CONFIRM || bookingDetail.getState() == BookingState.PENDING) {
-            return ((ConfirmPendingMessage) bookingDetail.getPayload()).getPackageDetails();
-        }
-        throw new RuntimeException("Error in getPackageDetails");
-    }
-
     public CARGOSCREENINGINBOUNDV1 buildRequest(BookingDetail bookingDetail) {
         CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = new CARGOSCREENINGINBOUNDV1();
         cargoScreeningInbound.setINTEGRATIONMESSAGECONTROL(buildIntegrationMessageControl(bookingDetail.getInttraReferenceNumber()));
@@ -102,10 +76,11 @@ public class BookingMapper extends BaseMapper {
         transactionHeaderType.getTRANSACTIONHEADERLOCATION().addAll(locationMapper.buildTransactionHeaderLocations(bookingDetail));
         transactionHeaderType.getTRANSACTIONHEADERPARTNER().addAll(partnerMapper.buildTransactionHeaderPartners(
                 bookingDetail.getInttraReferenceNumber(),
-                getEquipments(bookingDetail),
+                bookingDetail.getPayload().calcEquipment(),
                 bookingDetail.getPayload().getTransactionParties()
         ));
-        transactionHeaderType.getTRANSACTIONLINE().addAll(lineMapper.buildTransactionLine(getPackageDetails(bookingDetail), getCountryOfOrigin(bookingDetail)));
+        transactionHeaderType.getTRANSACTIONLINE().addAll(lineMapper
+                .buildTransactionLine(bookingDetail.getPayload().calcPackageDetails(), getCountryOfOrigin(bookingDetail)));
         return transactionHeaderType;
     }
 

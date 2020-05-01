@@ -24,7 +24,7 @@ public class PartnerMapper {
         List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> transactionHeaderPartners = new ArrayList<>();
         int index = 0;
         for (Equipment equipment : equipments) {
-            List<HaulagePoint> points = equipment.getHaulage().getPoints();
+            List<HaulagePoint> points = equipment.getHaulage() != null ? equipment.getHaulage().getPoints() : Collections.emptyList();
             for (HaulagePoint point : points) {
                 if (point.getHaulageParty() != null)
                     transactionHeaderPartners.add(buildTransactionParty(point.getHaulageParty(), inttraReference, ++index));

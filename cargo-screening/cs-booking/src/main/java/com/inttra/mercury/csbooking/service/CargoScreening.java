@@ -92,16 +92,4 @@ public class CargoScreening {
         }
         throw new RuntimeException("Error Parsing response" + response);
     }
-
-    public static void main(String[] args) {
-        CargoScreening cargoScreening = new CargoScreening();
-        try {
-            System.out.println("+++++++++++++++++++++++++++++++++++start of request +++++++++++++++++++++++++++++++++++");
-            //cargoScreening.process("0a7de1152fb74b94a6959bfdcd0ba1eb", "m_1587558800322_REQUEST_152935230");
-            cargoScreening.process("0a7de1152fb74b94a6959bfdcd0ba1eb", "m_1587561221745_CONFIRM_152935230");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }
