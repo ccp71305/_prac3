@@ -33,6 +33,7 @@ import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
@@ -160,7 +161,7 @@ public class AuthResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class));
+                mock(XlogService.class), mock(InttraUserDao.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
