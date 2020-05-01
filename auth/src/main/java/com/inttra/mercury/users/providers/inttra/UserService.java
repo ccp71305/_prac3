@@ -63,8 +63,8 @@ public class UserService {
     public static final String USER_PRINCIPAL_TYPE = "User";
     public static final String BOOKING_MODULE = "Booking";
 
-    public static final String CARRIER_VO_FUNCTION = "CARRIER_VO";
-    public static final String CARRIER_NVO_FUNCTION = "CARRIER_NVO";
+    public static final String CARRIER_VO_FUNCTION = "Carrier_VO";
+    public static final String CARRIER_NVO_FUNCTION = "Carrier_NVO";
 
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
