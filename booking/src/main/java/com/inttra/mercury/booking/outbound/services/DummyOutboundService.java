@@ -46,8 +46,9 @@ public class DummyOutboundService implements OutboundService {
     }
 
 	@Override
-	public void reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId,
+	public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId,
 			String rootWorkflowId, String parentWorkflowId, String workflowId) {
+        return Collections.emptyList();
 	}
     
 	@Override
