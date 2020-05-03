@@ -1,15 +1,24 @@
 package com.inttra.mercury.registration.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlType;
+
 @Data
+@XmlType(name = "", propOrder = {"requestHeader", "requestPayload"})
+@XmlAccessorType(XmlAccessType.FIELD)
 public class RegistrationRequestType {
 
-    @JsonProperty(value="RequestHeader", required = true)
+    @XmlElement(name = "RequestHeader", required = true)
+    @NotNull(message = "Request header  cannot be null")
     private RequestHeaderType requestHeader;
 
-    @JsonProperty(value = "RequestPayload", required = true)
+    @XmlElement(name = "RequestPayload", required = true)
+    @NotNull(message = "Request payload cannot be null")
     private RequestPayload requestPayload;
 
 }

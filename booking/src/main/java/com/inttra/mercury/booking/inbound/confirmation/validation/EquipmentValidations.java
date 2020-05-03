@@ -130,6 +130,9 @@ public class EquipmentValidations {
                                 .orElse(""))
                             .build());
                     }
+                    if (validationErrorList.size() == 0  && validationHelper.checkForThreeDecimalPointWithZeroDigit(weightValue)) {
+                        equipment.getNetWeight().setWeightValue("0".concat(weightValue));
+                    }
                 }
             }
         }

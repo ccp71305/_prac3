@@ -1,4 +1,4 @@
-package com.inttra.mercury.shippinginstruction.model;
+package com.inttra.mercury.shippinginstruction.model.Common.Artifacts;
 
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole;
 

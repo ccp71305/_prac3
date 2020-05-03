@@ -12,9 +12,7 @@ import lombok.NoArgsConstructor;
 public class EnvironmentConfig {
 
     private String shipmentPortalURL;
-
-    private String cfastPortalURL;
-
+    
     private String osPortalURL;
 
     private String bookingPortalURL;

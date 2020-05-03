@@ -78,8 +78,7 @@ securityResources:
   resetPasswordUri: https://login-alpha.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 1
   userMgmtCommEmailAddress: INTTRA <no-reply@login-alpha.inttra.com>
-  cfastLandingPage: https://cfast-alpha.inttra.com/#!/dashboard
-  shipLandingPage: https://alpha.inttra.com/portal/v1#/myINTTRA
+  landingPage: https://my-alpha.inttra.com
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-alpha.inttra.com>
@@ -87,8 +86,7 @@ mailConfig:
 
 environmentConfig:
   shipmentPortalURL: https://alpha.inttra.com
-  cfastPortalURL: https://cfast-alpha.inttra.com
-  osPortalURL: https://os-alpha.inttra.com
+  osPortalURL: https://alpha.inttra.com/#/schedules
   bookingPortalURL: https://booking-alpha.inttra.com
   myAdminPortalURL: https://myadmin-alpha.inttra.com
   myAccountPortalURL: https://myaccount-alpha.inttra.com

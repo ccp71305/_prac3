@@ -28,6 +28,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Setter
     private DataSourceFactory xlogDatabase;
 
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory inttraDatabase;
+
 
     @Valid
     //@NotNull <-- Commented until all environments are setup.

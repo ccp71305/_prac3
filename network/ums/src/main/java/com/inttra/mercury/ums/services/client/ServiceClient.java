@@ -49,7 +49,7 @@ public class ServiceClient {
      * @return
      */
     public  <T, U> T post(final String token, final String url, final U payload, final Class<T> response) {
-        return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+        return restInternalCall(token, url, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response)).orElse(null);
     }
 
     /**
@@ -63,12 +63,19 @@ public class ServiceClient {
      * @return
      */
     public  <T, U> T post(final String token, final String url, final U payload, final GenericType<T> response) {
-        return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+        return restInternalCall(token, url, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response)).orElse(null);
     }
 
     public void post(final String token, final String url, final Object payload) {
-        postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON)));
+        restInternalCall(token, url,null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON)));
     }
+
+
+    public void put(final String token, final String url, final Object payload) {
+        restInternalCall(token, url,null, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON)));
+    }
+
+
 
     /**
      * REST API GET
@@ -81,7 +88,7 @@ public class ServiceClient {
      * @return
      */
     public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
-        return getInternal(token, url, params, (request) -> request.get(response));
+        return restInternalCall(token, url, params, (request) -> request.get(response));
     }
 
     /**
@@ -95,7 +102,7 @@ public class ServiceClient {
      * @return
      */
     public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
-        return getInternal(token, url, params, (request) -> request.get(response));
+        return restInternalCall(token, url, params, (request) -> request.get(response));
     }
 
 
@@ -134,7 +141,7 @@ public class ServiceClient {
     Rest API Call  GET
      */
     @Timed
-    private <T, P> Optional<T> getInternal(final String token, final String path,
+    private <T, P> Optional<T> restInternalCall(final String token, final String path,
                                            final MultivaluedMap<String, P> params,
                                            final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
@@ -146,64 +153,26 @@ public class ServiceClient {
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
                 if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.info("SocketTimeOutException occurred while calling following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
                     //Retry for now.
-                    log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
+                    log.error("ProcessingException occurred while calling following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
             } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.info("ServerErrorException occurred while calling following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
             } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
+                log.info("NotFoundException occurred while calling following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 return Optional.empty();
             } catch (WebApplicationException wae) {
-                log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                log.error("WebApplicationException occurred while calling following service: " + webTarget.getUri().toString(), wae);
                 throw wae;
             }
         }
 
         //exhausted retries throw InternalServer Exception.
         throw new RuntimeException("Could not connect / retrieve " + path  + " from network after 3 retries.", lastException);
-    }
-
-    /*
-    Rest API Call POST
-     */
-    @Timed
-    private <T> T postInternal(final String token, final String url, final Function<Invocation.Builder, T> function) {
-        //college retry
-        final WebTarget webTarget = prepareWebTarget(url, null);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
-        Exception lastException = null;
-        for (int i = 0; i < 3; i++) {
-            try {
-                T response = function.apply(preparedRequest);
-                return response;
-            } catch (ProcessingException pe) {
-                if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
-                } else {
-                    //Retry for now.
-                    log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
-                }
-                lastException = pe;
-            } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                lastException = wae;
-            } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                lastException = wae;
-            } catch (WebApplicationException wae) {
-                log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
-                throw wae;
-            }
-        }
-
-
-        //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + url  + " from network after 3 retries.for service : ", lastException);
     }
 
 }

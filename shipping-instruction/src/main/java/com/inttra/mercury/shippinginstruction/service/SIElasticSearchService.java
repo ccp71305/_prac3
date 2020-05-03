@@ -2,7 +2,7 @@ package com.inttra.mercury.shippinginstruction.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.elasticsearch.ElasticsearchSupport;
-import com.inttra.mercury.shippinginstruction.model.SIState;
+import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -44,10 +44,10 @@ public class SIElasticSearchService {
         SearchResult result = invoke(searchSourceBuilder, ElasticsearchSupport.INDEX_NAME, ElasticsearchSupport.TYPE_NAME);
         List<SearchResult.Hit<Map, Void>> hits = result.getHits(Map.class);
         long submittedCount = hits.stream()
-                .filter(si -> SIState.valueOf((String) si.source.get(ElasticsearchSupport.STATE_FIELD)) == SIState.ORIGINAL)
+                .filter(si -> SIStateType.valueOf((String) si.source.get(ElasticsearchSupport.STATE_FIELD)) == SIStateType.ORIGINAL)
                 .count();
         long replacedCount = hits.stream()
-                .filter(si -> SIState.valueOf((String) si.source.get(ElasticsearchSupport.STATE_FIELD)) == SIState.REPLACE)
+                .filter(si -> SIStateType.valueOf((String) si.source.get(ElasticsearchSupport.STATE_FIELD)) == SIStateType.REPLACE)
                 .count();
         List inttraRefIds = hits.stream()
                 .map(x -> x.source.get(ElasticsearchSupport.INTTRA_REFERENCE_FIELD))

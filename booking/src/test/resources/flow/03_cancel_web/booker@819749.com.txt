@@ -27,6 +27,7 @@ BOOKER
       259 West 30th Street
 
    Postal Code:  11223
+   Country Code:  US
 
 MESSAGE CONTACT(S)
    Name:  ROSE CONTAINER

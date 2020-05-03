@@ -21,15 +21,24 @@ import java.util.Date;
 public class ContainerTrackingEvent implements DynamoHashKey<String> {
     public static final String CONTAINER_EVENTS_TABLE_NAME = "container_events";
     public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
+    public static final String BOOKING_NUMBER_INDEX = "bookingNumber-index";
+    public static final String EQUIPMENT_IDENTIFIER_INDEX = "equipmentIdentifier-index";
+    public static final String SI_REFERENCE_NUMBER_INDEX = "siInttraReferenceNumber-index";
+    public static final String BL_NUMBER_INDEX = "blNumber-index";
 
     @DynamoDBHashKey(attributeName = "id")
     private String hashKey;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_INDEX)
     private String bookingNumber;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BL_NUMBER_INDEX, attributeName = "blNumber")
+    private String billOfLading;
 
     private String carrierId;
 
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = EQUIPMENT_IDENTIFIER_INDEX)
     private String equipmentIdentifier;
 
     @DynamoDBAttribute
@@ -39,6 +48,7 @@ public class ContainerTrackingEvent implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     private String bkInttraReferenceNumber;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SI_REFERENCE_NUMBER_INDEX)
     private String siInttraReferenceNumber;
 
     private EnrichedAttributes enrichedAttributes;

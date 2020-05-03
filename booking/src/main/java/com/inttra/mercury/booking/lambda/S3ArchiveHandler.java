@@ -10,11 +10,15 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.SOBookingRequestContract;
+import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.reporting.BookingDetailReport;
 import lombok.Getter;
@@ -51,6 +55,8 @@ public class S3ArchiveHandler {
 
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
 
+	public static final String SO_S3_ARCHIVE_BUCKET_PROPERTY = "soS3ArchiveBucket";
+
 	public static final String S3_REPORT_BUCKET_PROPERTY = "s3ReportBucket";
 
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
@@ -70,12 +76,18 @@ public class S3ArchiveHandler {
 	@Getter
 	private String s3ArchiveBucket;
 
+	@Getter
+	private String soS3ArchiveBucket;
+
 	private AmazonS3 s3;
 
 	private String s3ReportBucket;
 
+	private XmlMapper xmlMapper = new XmlMapper();
+
 	public S3ArchiveHandler() {
 		this(newBookingDetailDao(), getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
+				getenv(SO_S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 						.withClientConfiguration(new ClientConfiguration()
 								.withMaxErrorRetry(getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
@@ -89,10 +101,11 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, String soS3ArchiveBucket, AmazonS3 s3
 			, String tntAPI, String tokenEnv, String tntEnabled, String s3ReportBucket) {
 		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
+		this.soS3ArchiveBucket = soS3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
@@ -149,7 +162,13 @@ public class S3ArchiveHandler {
 		}
 
 		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-		writeToS3(s3ArchiveBucket, key, bookingDetail);
+		convertXMLPayloadToJSON(bookingDetail);
+		if(bookingDetail.getPayload() instanceof SOBookingRequestContract
+				|| bookingDetail.getPayload() instanceof SOCancelContract){
+			writeToS3(soS3ArchiveBucket, key, bookingDetail);
+		}else {
+			writeToS3(s3ArchiveBucket, key, bookingDetail);
+		}
 	}
 
 	private void processTrackNTrace(BookingDetail bookingDetail) {
@@ -168,6 +187,34 @@ public class S3ArchiveHandler {
 			BookingDetailReport bookingDetailReport = new BookingDetailReport(bookingDetail);
 			String key = calcKey(bookingDetailReport.getAudit().getCreatedDateUtc(), bookingDetailReport.getBookingId(), bookingDetailReport.getSequenceNumber());
 			writeToS3(s3ReportBucket, key, bookingDetailReport);
+		}
+	}
+
+	private void convertXMLPayloadToJSON(BookingDetail bookingDetail) {
+		if(bookingDetail.getPayload() instanceof SOBookingRequestContract
+				|| bookingDetail.getPayload() instanceof SOCancelContract){
+			try {
+				if (bookingDetail.getPayload() instanceof SOBookingRequestContract) {
+					SOBookingRequestContract contract = (SOBookingRequestContract)
+							bookingDetail.getPayload();
+					if (contract.getXmlPayload() != null){
+						JsonNode jsonNode = xmlMapper.readTree(contract.getXmlPayload());
+						String value = objectMapper.writeValueAsString(jsonNode);
+						contract.setXmlPayload(value);
+						bookingDetail.setPayload(contract);
+					}
+				} else {
+					SOCancelContract contract = (SOCancelContract) bookingDetail.getPayload();
+					if(contract.getXmlPayload() != null) {
+						JsonNode jsonNode = xmlMapper.readTree(contract.getXmlPayload());
+						String value = objectMapper.writeValueAsString(jsonNode);
+						contract.setXmlPayload(value);
+						bookingDetail.setPayload(contract);
+					}
+				}
+			}catch (Exception ex) {
+				logger.error("Exception during XML to JSON conversion"+ex.getMessage());
+			}
 		}
 	}
 
@@ -190,7 +237,12 @@ public class S3ArchiveHandler {
 				Booking booking = getBooking(detail.getBookingId());
 				prepBookingDetail(detail, booking);
 				String key = calcKey(detail.getAudit().getCreatedDateUtc(), detail.getBookingId(), detail.getSequenceNumber());
-				keys.add(writeToS3(s3ArchiveBucket, key, detail));
+				if(detail.getPayload() instanceof SOBookingRequestContract
+						|| detail.getPayload() instanceof SOCancelContract){
+					keys.add(writeToS3(soS3ArchiveBucket, key, detail));
+				}else {
+					keys.add(writeToS3(s3ArchiveBucket, key, detail));
+				}
 			}
 		}
 		else {

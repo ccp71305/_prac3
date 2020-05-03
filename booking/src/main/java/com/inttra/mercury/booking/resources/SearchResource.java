@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.preferences.CargoScreenPreference;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import io.searchbox.core.SearchResult;
@@ -61,14 +62,19 @@ public class SearchResource {
 	private NetworkParticipantService networkParticipantService;
 
 	private BookingConfig bookingConfig;
-	
+
+	private CargoScreenPreference cargoScreenPreference;
+
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService, BookingConfig bookingConfig) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService,
+                          BookingConfig bookingConfig, CargoScreenPreference cargoScreenPreference
+                          ) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;
 		this.networkParticipantService = networkParticipantService;
 		this.bookingConfig = bookingConfig;
+		this.cargoScreenPreference = cargoScreenPreference;
 	}
 	
 	@GET
@@ -114,7 +120,8 @@ public class SearchResource {
 	public SearchResponse simpleSearch(@Context SecurityContext sc, @NotNull SimpleSearchRequest req) throws Exception { 
 
 		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-		boolean cargoScreenTrialPeriod = bookingConfig.isCargoScreenTrialPeriod();
+        boolean cargoScreenEnabled = bookingConfig.isCargoScreenTrialPeriod() ||
+                cargoScreenPreference.isCargoScreenBookingAllowed(actor.getCompanyId().toString());
 
 		SearchResult result = searcher.simpleSearch(actor, 
 				req.getFrom(), 
@@ -122,11 +129,11 @@ public class SearchResource {
 				Optional.ofNullable(req.getSort()), 
 				StringUtils.isBlank(req.getQuery()) ? Optional.empty() : Optional.of(req.getQuery()),
 				Searcher.calcQueryComponents(req.getFilters()),
-				cargoScreenTrialPeriod ? Collections.EMPTY_LIST : Arrays.asList(COMPLIANCE_RISK_ES_FIELD));
+                cargoScreenEnabled ? Collections.EMPTY_LIST : Arrays.asList(COMPLIANCE_RISK_ES_FIELD));
 		
 		return newSearchResponse(result, req.getFrom());
 	}
-	
+
 	@Timed
 	SearchResponse newSearchResponse(SearchResult result, long from) {
 		

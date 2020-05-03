@@ -26,11 +26,11 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -103,21 +103,22 @@ public class ContractRateService {
         Geography destination = getLocation(destinationUnloc, "Destination");
         Subscription subscription = getSubscription(inttraCompanyId);
 
-        return containerSet
+        List<ContractRate> inttraContractRates = new ArrayList<>();
+        containerSet
                 .parallelStream()
-                .map(tmContainerDetail -> tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination))
-                .filter(Objects::nonNull)
-                .map(tmRate -> {
-                    try {
-                        ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
-                        return setUnlocCodesInInttraContractRate(inttraContractRate, origin.getUnLocode(), destination.getUnLocode());
-                    } catch (Exception e) {
-                        log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
-                        throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
+                .forEach(tmContainerDetail -> {
+                    BatchFreightCalculationList tmRateResult = tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination);
+                    if (tmRateResult != null) {
+                        try {
+                            ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRateResult);
+                            inttraContractRates.add(updateInttraContractRateLocationsAndContainers(inttraContractRate, origin.getUnLocode(), destination.getUnLocode(), tmContainerDetail.getContainerISOCode()));
+                        } catch (Exception e) {
+                            log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
+                            throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
+                        }
                     }
-                })
-                .collect(Collectors.toList());
-
+                });
+        return inttraContractRates;
     }
 
     private String getFirstKeyword(String commodity) {
@@ -181,7 +182,7 @@ public class ContractRateService {
         Set<TMContainerDetail> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
-            String[] parts = containerQtyType.split("x");
+            String[] parts = containerQtyType.split("x",2);
             if (parts.length != 2) {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and ISO Container Code", containerQtyType));
                 continue;
@@ -195,7 +196,7 @@ public class ContractRateService {
                 errorMessage.append(String.format("Could not resolve ISO Container Code '%s' into a TM Container", parts[1]));
                 continue;
             }
-            containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize()));
+            containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize(), parts[1].toUpperCase()));
         }
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
@@ -445,11 +446,17 @@ public class ContractRateService {
                 .collect(Collectors.toList());
     }
 
-    private ContractRate setUnlocCodesInInttraContractRate(ContractRate inttraContractRate, String originUnloc, String destinationUnloc) {
-        inttraContractRate.getFreightCalculations().forEach(inttraRate ->{
-            inttraRate.setOriginUnloc(originUnloc);
-            inttraRate.setDestinationUnloc(destinationUnloc);
-        });
+    private ContractRate updateInttraContractRateLocationsAndContainers(ContractRate inttraContractRate,
+                                                                        String originUnloc,
+                                                                        String destinationUnloc,
+                                                                        String containerISOCode) {
+        if (inttraContractRate.getFreightCalculations() != null) {
+            inttraContractRate.getFreightCalculations().forEach(inttraRate -> {
+                inttraRate.setOriginUnloc(originUnloc);
+                inttraRate.setDestinationUnloc(destinationUnloc);
+                inttraRate.setContainerISOCode(containerISOCode);
+            });
+        }
         return inttraContractRate;
     }
 

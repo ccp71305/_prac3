@@ -15,11 +15,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import org.mockito.ArgumentCaptor;
@@ -137,7 +133,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "S3ReportBucket");
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "S3ReportBucket");
 		boolean result = handler.handle(sqsEvent);
 		
 		Assert.assertTrue(result);
@@ -183,7 +179,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = mock(AmazonS3.class);
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, null, null, "false", BK_S3_REPORT_BUCKET_NAME);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, null, null, "false", BK_S3_REPORT_BUCKET_NAME);
 
 		ArgumentCaptor<String> bucketNameArgCapture = ArgumentCaptor.forClass(String.class);
 		ArgumentCaptor<String> keyArgCapture = ArgumentCaptor.forClass(String.class);
@@ -218,5 +214,92 @@ public class S3ArchiveHandlerTest {
 		});
 		objectMapper.registerModule(simpleModule);
 		return objectMapper.readValue(bookingDetailStr, BookingDetail.class);
+	}
+
+	@Test
+	public void testHandle_SOBookingRequestContract() throws Exception {
+
+		SNS sns = new SNS();
+		sns.setMessage(TestSupport.getResourceAsString("dynamo_lambda.json"));
+
+		SQSMessage sqsMessage = new SQSMessage();
+		sqsMessage.setBody(JsonSupport.toJson(HandlerSupport.newObjectMapper(), sns));
+
+		SQSEvent sqsEvent = new SQSEvent();
+		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
+
+		SOBookingRequestContract request = new SOBookingRequestContract();
+		request.setBookingState(BookingState.REQUEST);
+		request.setXmlPayload(TestSupport.getResourceAsString("sobookingrequest-input.xml"));
+		BookingDetail bookingDetail = new BookingDetail();
+		bookingDetail.setBookingId("BOOKING_1naHIlb");
+		bookingDetail.setSequenceNumber("m_2682894366034433_REQUEST");
+		bookingDetail.setState(BookingState.REQUEST);
+		bookingDetail.setChannel(Channel.WEB);
+		bookingDetail.setPayload(request);
+		bookingDetail.setInttraReferenceNumber("3150222506864641");
+		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
+
+		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		when(bookingDetailDao.findByBookingId(Mockito.eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
+
+		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "S3ReportBucket");
+		boolean result = handler.handle(sqsEvent);
+
+		Assert.assertTrue(result);
+
+		if(bookingDetail.getPayload() instanceof SOBookingRequestContract){
+			SOBookingRequestContract contract = (SOBookingRequestContract) bookingDetail.getPayload();
+			Assert.assertEquals(contract.getXmlPayload(),TestSupport.getResourceAsString("sobookingrequest-output.json"));
+		}
+		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq("BOOKING_1naHIlb"));
+		Mockito.verify(s3).putObject(Mockito.eq("SOS3ArchiveHandlerTest"),
+				Mockito.eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
+				Mockito.anyString());
+	}
+
+	@Test
+	public void testHandle_SOCancelContract() throws Exception {
+
+		SNS sns = new SNS();
+		sns.setMessage(TestSupport.getResourceAsString("dynamo_lambda.json"));
+
+		SQSMessage sqsMessage = new SQSMessage();
+		sqsMessage.setBody(JsonSupport.toJson(HandlerSupport.newObjectMapper(), sns));
+
+		SQSEvent sqsEvent = new SQSEvent();
+		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
+
+		SOCancelContract request = new SOCancelContract();
+		request.setXmlPayload(TestSupport.getResourceAsString("sobookingrequest-input.xml"));
+		BookingDetail bookingDetail = new BookingDetail();
+		bookingDetail.setBookingId("BOOKING_1naHIlb");
+		bookingDetail.setSequenceNumber("m_2682894366034433_REQUEST");
+		bookingDetail.setState(BookingState.REQUEST);
+		bookingDetail.setChannel(Channel.WEB);
+		bookingDetail.setPayload(request);
+		bookingDetail.setInttraReferenceNumber("3150222506864641");
+		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
+
+		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+		when(bookingDetailDao.findByBookingId(Mockito.eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
+
+		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
+
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "S3ReportBucket");
+		boolean result = handler.handle(sqsEvent);
+
+		Assert.assertTrue(result);
+
+		if(bookingDetail.getPayload() instanceof SOCancelContract){
+			SOCancelContract contract = (SOCancelContract) bookingDetail.getPayload();
+			Assert.assertEquals(contract.getXmlPayload(),TestSupport.getResourceAsString("sobookingrequest-output.json"));
+		}
+		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq("BOOKING_1naHIlb"));
+		Mockito.verify(s3).putObject(Mockito.eq("SOS3ArchiveHandlerTest"),
+				Mockito.eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
+				Mockito.anyString());
 	}
 }

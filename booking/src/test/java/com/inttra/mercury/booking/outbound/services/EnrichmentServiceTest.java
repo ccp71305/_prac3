@@ -131,7 +131,7 @@ public class EnrichmentServiceTest {
       Mockito.when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
           .thenReturn(Optional.ofNullable(containerType));
 
-      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService);
+      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService, geographyService);
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
       PackageEnrichment packageEnrichment = new PackageEnrichment();
       EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);

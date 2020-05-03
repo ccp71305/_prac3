@@ -218,6 +218,8 @@ public class IndexedBooking implements Record {
 	private String latestShipperReferenceNumber;
 
 	private boolean coreBooking = false;
+	
+	private Boolean complianceRisk;
 
 	public IndexedBooking(Booking booking) {
 		

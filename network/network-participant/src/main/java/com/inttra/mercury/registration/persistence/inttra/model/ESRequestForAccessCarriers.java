@@ -1,0 +1,34 @@
+package com.inttra.mercury.registration.persistence.inttra.model;
+
+import lombok.Builder;
+import lombok.Data;
+import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+import java.util.Date;
+
+@Data
+@Builder
+public class ESRequestForAccessCarriers {
+
+    @NotNull
+    private Long requestAccessId;
+
+    @NotNull
+    private Long carrierId;
+
+    @NotEmpty
+    @Size(max = 80)
+    private String carrierName;
+
+    @NotNull
+    private Integer memberFlag;
+
+    @Size(max = 80)
+    private String creatorUserName;
+
+    private Long createdByCompanyId;
+    private Date createdDate;
+    private Long creatorUserId;
+}

@@ -17,6 +17,7 @@ public enum PartyRole {
     Requestor("Requestor"),
     Exporter("Exporter"),
     UltimateConsignee("Ultimate Consignee"),
+    OriginalShipper("Original Shipper"),
     ShipAgentParty("Ship Agent Party"),
     Carrier_CounterParty("Carrier_Counter Party"),
     ReeferSubcontractor("Reefer Subcontractor"),

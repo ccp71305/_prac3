@@ -1,48 +1,65 @@
 package com.inttra.mercury.registration.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.joda.time.DateTime;
 
-import javax.xml.datatype.XMLGregorianCalendar;
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
 import java.math.BigInteger;
 
 @Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class RequestHeaderType {
 
-    @JsonProperty(value = "SenderId", required = true)
+    @XmlElement(name = "SenderId", required = true)
     private String senderId;
-    @JsonProperty(value = "ReceiverId", required = true)
+
+    @XmlElement(name = "ReceiverId", required = true)
     private String receiverId;
-    @JsonProperty(value = "RequestId", required = true)
+
+    @XmlElement(name = "RequestId", required = true)
     private String requestId;
-    @JsonProperty(value = "RequestDateTimeStamp", required = true)
-    private XMLGregorianCalendar requestDateTimeStamp;
-    @JsonProperty(value = "RequestType", required = true)
+
+    @XmlElement(name = "RequestDateTimeStamp", required = true)
+    private DateTime requestDateTimeStamp;
+
+    @XmlElement(name = "RequestType", required = true)
     private RequestTypeValue requestType;
-    @JsonProperty(value = "RequestTarget", required = true, defaultValue = "Production")
+
+    @XmlElement(name = "RequestTarget", required = true, defaultValue = "Production")
     private RequestTargetValue requestTarget;
-    @JsonProperty(value = "RequestXlogID")
+
+    @XmlElement(name = "RequestXlogID", required = true)
     private BigInteger requestXlogID;
-    @JsonProperty(value = "RequestMessageVersion", required = true)
+
+    @XmlElement(name = "RequestMessageVersion", required = true)
     private String requestMessageVersion;
-    @JsonProperty(value = "RequestActionIndicator")
+
+    @XmlElement(name = "RequestActionIndicator")
     private RequestActionIndicatorValue requestActionIndicator;
-    @JsonProperty(value = "TransactionType")
+
+    @XmlElement(name = "TransactionType")
     private TransactionTypeValue transactionType;
-    @JsonProperty(value = "TransactionChannel")
+
+    @XmlElement(name = "TransactionChannel")
     private TransactionChannelValue transactionChannel;
-    @JsonProperty(value = "TransactionVersion")
+
+    @XmlElement(name = "TransactionVersion")
     private String transactionVersion;
-    @JsonProperty(value = "TransactionActionIndicator")
+
+    @XmlElement(name = "TransactionActionIndicator")
     private TransactionActionIndicatorValue transactionActionIndicator;
-    @JsonProperty(value = "SubmitterID")
+
+    @XmlElement(name = "SubmitterID")
     private String submitterID;
-    @JsonProperty(value = "SubmitterPassword")
+
+    @XmlElement(name = "SubmitterPassword")
     private String submitterPassword;
 }

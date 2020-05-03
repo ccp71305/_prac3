@@ -15,6 +15,7 @@ import com.inttra.mercury.users.providers.ptui.model.PTUIUser;
 import com.inttra.mercury.users.providers.ptui.model.UserCreateRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleResponse;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.ProcessingException;
@@ -186,7 +187,7 @@ public class PTUIUserMgmtService {
                             .build())
                     .build();
         }
-
+        log.info("UpdateUserRoles- Request" + JsonSupport.toJson(userRoleRequest));
         Invocation.Builder invocationBuilder = jerseyClient.target(PTUI_UPDATE_ROLE_SERVICE_URL).request();
         Entity requestEntity = Entity.entity(userRoleRequest, MediaType.APPLICATION_JSON);
         Response response = invocationBuilder.cookie("TOKEN", accessToken).post(requestEntity);

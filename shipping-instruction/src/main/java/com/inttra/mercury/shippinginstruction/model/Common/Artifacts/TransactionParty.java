@@ -8,7 +8,6 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.shippinginstruction.model.Common.Types.ContactType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.shippinginstruction.model.Party;
 import com.inttra.mercury.shippinginstruction.util.EnumValidator;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -85,7 +84,11 @@ public class TransactionParty implements Party {
     @JsonIgnore
     private String partyScac;
 
-    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName1, String partyName2, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+    @Valid
+    @JsonProperty
+    private String taxIdNumber;
+
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName1, String partyName2, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac, String taxIdNumber) {
         this.partyRole = partyRole;
         this.partyINTTRACompanyId = partyINTTRACompanyId;
         this.partyAlias = partyAlias;
@@ -101,10 +104,11 @@ public class TransactionParty implements Party {
         this.charges = charges;
         this.partyResolvedAlias = partyResolvedAlias;
         this.partyScac = partyScac;
+        this.taxIdNumber = taxIdNumber;
     }
 
     // Contructor for partyName this will be removed , once UI changes are completed
-    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
+    public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac, String taxIdNumber) {
         this.partyRole = partyRole;
         this.partyINTTRACompanyId = partyINTTRACompanyId;
         this.partyAlias = partyAlias;
@@ -117,6 +121,7 @@ public class TransactionParty implements Party {
         this.charges = charges;
         this.partyResolvedAlias = partyResolvedAlias;
         this.partyScac = partyScac;
+        this.taxIdNumber = taxIdNumber;
     }
 
     public TransactionParty() {
@@ -225,6 +230,7 @@ public class TransactionParty implements Party {
         ;
         protected String partyResolvedAlias;
         protected String partyScac;
+        protected String taxIdNumber;
 
         protected TransactionPartyBuilder() {
         }
@@ -294,8 +300,13 @@ public class TransactionParty implements Party {
             return this;
         }
 
+        public TransactionPartyBuilder taxIdNumber(String taxIdNumber) {
+            this.taxIdNumber = taxIdNumber;
+            return this;
+        }
+
         public TransactionParty build() {
-            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName1, partyName2, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac);
+            return new TransactionParty(partyRole, partyINTTRACompanyId, partyAlias, partyName1, partyName2, dunsNumber, passThroughCode, address, contacts, requestedDocuments, charges, partyResolvedAlias, partyScac, taxIdNumber);
         }
 
         public String toString() {
