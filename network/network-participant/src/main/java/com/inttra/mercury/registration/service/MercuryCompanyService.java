@@ -1,0 +1,142 @@
+package com.inttra.mercury.registration.service;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.registration.persistence.inttra.InttraCompanyDao;
+import com.inttra.mercury.registration.persistence.inttra.model.ESAddress;
+import com.inttra.mercury.registration.persistence.inttra.model.ESCompany;
+import com.inttra.mercury.registration.persistence.inttra.model.ESContact;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+@Slf4j
+public class MercuryCompanyService {
+
+    private final InttraCompanyDao inttraCompanyDao;
+    private final NetworkParticipantDao networkParticipantDao;
+
+    @Inject
+    public MercuryCompanyService(InttraCompanyDao inttraCompanyDao, NetworkParticipantDao networkParticipantDao){
+        this.inttraCompanyDao = inttraCompanyDao;
+        this.networkParticipantDao = networkParticipantDao;
+    }
+
+    public void createAccount(InttraPrincipal loggedInUser, String inttraCompanyId) {
+        try {
+            NetworkParticipant networkParticipant = buildNetworkParticipant(loggedInUser,inttraCompanyId);
+            networkParticipantDao.addNetworkParticipant(networkParticipant);
+        }
+        catch (Exception ex) {
+            log.error("Error while creating company in Networks: " , ex);
+        }
+    }
+
+    private NetworkParticipant buildNetworkParticipant(InttraPrincipal loggedInUser, String inttraCompanyId) {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .inttraCompanyId(Integer.valueOf(inttraCompanyId))
+                .createdDateUtc(new Date())
+                .createdBy(loggedInUser.calcFullName())
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(loggedInUser.calcFullName())
+                .build();
+        buildCompanyInfo(networkParticipant);
+        buildCompanyAddress(networkParticipant);
+        buildCompanyContact(networkParticipant);
+        return networkParticipant;
+    }
+
+    private void buildCompanyInfo(NetworkParticipant networkParticipant) {
+        ESCompany esCompany = inttraCompanyDao.getESCompany(Long.valueOf(networkParticipant.getInttraCompanyId()));
+        if (esCompany == null) {
+            throw new IllegalArgumentException("No company found for inttraCompanyId: " + networkParticipant.getInttraCompanyId());
+        }
+        networkParticipant.setNetworkFunction(Collections.singletonList(NetworkFunction.builder()
+                .functionCode(NetworkFunctionCodeType.valueOf(esCompany.getCompanyFunction()))
+                .active(true)
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build()));
+        networkParticipant.setName(esCompany.getCompanyName());
+        networkParticipant.setRegistered(true);
+        networkParticipant.setHeadquarter(esCompany.getParentId() == null); // Headquarter when parentid == null
+        networkParticipant.setGlobalId(esCompany.getGlobalId() != null ? esCompany.getGlobalId().toString() : null);
+
+        //NetworkParticipantIdentifiers
+        buildNetworkParticipantIdentifiers(networkParticipant, esCompany);
+    }
+
+    private void buildCompanyContact(NetworkParticipant networkParticipant) {
+        ESContact esContact = inttraCompanyDao.getESCompanyContact(Long.valueOf(networkParticipant.getInttraCompanyId()));
+        if (esContact == null) {
+            throw new IllegalArgumentException("Company Contact cannot be empty for inttraCompanyId: " + networkParticipant.getInttraCompanyId());
+        }
+        networkParticipant.setContact(Contact.builder()
+                .firstName(esContact.getFirstName())
+                .surname(esContact.getSurName())
+                .emailAddress(esContact.getEmailAddress())
+                .primaryPhone(esContact.getPrimaryPhone())
+                .mobilePhone(esContact.getMobilePhone())
+                .fax(esContact.getFax())
+                .position(esContact.getPosition())
+                .department(esContact.getDepartment())
+                .preferredLanguage(esContact.getPrefLanguage())
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build());
+    }
+
+    private void buildCompanyAddress(NetworkParticipant networkParticipant) {
+        ESAddress esAddress = inttraCompanyDao.getESCompanyAddress(Long.valueOf(networkParticipant.getInttraCompanyId()));
+        if (esAddress == null) {
+            throw new IllegalArgumentException("Company Address cannot be empty for inttraCompanyId: " + networkParticipant.getInttraCompanyId());
+        }
+        networkParticipant.setAddress(Collections.singletonList(Address.builder()
+                .street1(esAddress.getStreet1())
+                .street2(esAddress.getStreet2())
+                .street3(esAddress.getStreet3())
+                .postalCode(esAddress.getPostalCode())
+                .city(esAddress.getCity())
+                .subdivision(esAddress.getSubDivision())
+                .country(esAddress.getCountryName())
+                .type(Address.AddressType.Primary)
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build()));
+    }
+
+    private void buildNetworkParticipantIdentifiers(NetworkParticipant networkParticipant, ESCompany esCompany) {
+        List<Identifier<NetworkParticipantIdentifierType>> identifierList = new ArrayList<>();
+        identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
+                .type(NetworkParticipantIdentifierType.inttraCompanyId)
+                .value(networkParticipant.getInttraCompanyId().toString())
+                .build());
+
+        if (!Strings.isNullOrEmpty(esCompany.getScac())) {
+            identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
+                    .type(NetworkParticipantIdentifierType.scacCode)
+                    .value(esCompany.getScac())
+                    .build());
+        }
+
+        if (esCompany.getCarrierId() != null && esCompany.getCarrierId() != 0) {
+            identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
+                    .type(NetworkParticipantIdentifierType.carrierId)
+                    .value(esCompany.getCarrierId().toString())
+                    .build());
+        }
+        networkParticipant.setIdentifier(identifierList);
+    }
+}

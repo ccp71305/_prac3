@@ -2,6 +2,7 @@ package com.inttra.mercury.registration.service;
 
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.registration.model.AggregatedValidationException;
 import com.inttra.mercury.registration.model.ApproveAccountResponse;
 import com.inttra.mercury.registration.model.RegistrationRequestType;
@@ -25,18 +26,25 @@ import java.util.Set;
 public class CompanyRegistrationService {
 
     private InttraCompanyService inttraCompanyService;
+    private MercuryCompanyService mercuryCompanyService;
 
     @Inject
-    public CompanyRegistrationService(InttraCompanyService inttraCompanyService) {
+    public CompanyRegistrationService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService) {
         this.inttraCompanyService = inttraCompanyService;
+        this.mercuryCompanyService = mercuryCompanyService;
     }
 
-    public ApproveAccountResponse approveAccount(RegistrationRequestType registrationRequest) {
+    public ApproveAccountResponse approveAmount(InttraPrincipal loggedInUser, RegistrationRequestType registrationRequest) {
         log.debug("Approve Company request received: " + JsonSupport.toJson(registrationRequest));
         validateRegistrationRequest(registrationRequest);
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);
         for (ReqAccessCompany request : registrationRequest.getRequestPayload().getPartyGroup()) {
             ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(request);
+            if(reqAccessResult.getExceptionBlock() == null ||
+                    reqAccessResult.getExceptionBlock().getException() == null ||
+                    reqAccessResult.getExceptionBlock().getException().isEmpty()) {
+                mercuryCompanyService.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
+            }
             approveAccountResponse.getRegistrationResponse().getResponsePayload()
                     .getReqAccessResult().add(reqAccessResult);
         }
