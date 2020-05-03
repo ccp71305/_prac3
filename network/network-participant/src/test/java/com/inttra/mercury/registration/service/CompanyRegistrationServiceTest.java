@@ -36,7 +36,7 @@ public class CompanyRegistrationServiceTest {
     ReqAccessCompany reqAccessCompany = ResourceHelper.getXmlResourceAsObject("registration/requestaccesscompany.xml", ReqAccessCompany.class);
     RegistrationRequestType registrationRequestType = new RegistrationRequestType();
     registrationRequestType.setRequestPayload(RequestPayload.builder().partyGroup(Collections.singletonList(reqAccessCompany)).build());
-    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAmount(registrationRequestType);
+    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAccount(registrationRequestType);
   }
 
   @Test
@@ -46,7 +46,7 @@ public class CompanyRegistrationServiceTest {
     RegistrationRequestType registrationRequestType = new RegistrationRequestType();
     registrationRequestType.setRequestPayload(RequestPayload.builder().partyGroup(Collections.singletonList(reqAccessCompany)).build());
     registrationRequestType.setRequestHeader(RequestHeaderType.builder().build());
-    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAmount(registrationRequestType);
+    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAccount(registrationRequestType);
     assertNotNull(approveAccountResponse);
   }
 }

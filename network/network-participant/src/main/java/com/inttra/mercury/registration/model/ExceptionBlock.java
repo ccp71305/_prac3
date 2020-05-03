@@ -13,9 +13,9 @@ import java.util.List;
 
 @Data
 @NoArgsConstructor
-@XmlAccessorType(XmlAccessType.FIELD)
 @AllArgsConstructor
 @Builder
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ExceptionBlock {
 
     @XmlElement(name = "Exception", required = true)

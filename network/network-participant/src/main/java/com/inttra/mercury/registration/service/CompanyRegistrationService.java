@@ -31,7 +31,7 @@ public class CompanyRegistrationService {
         this.inttraCompanyService = inttraCompanyService;
     }
 
-    public ApproveAccountResponse approveAmount(RegistrationRequestType registrationRequest) {
+    public ApproveAccountResponse approveAccount(RegistrationRequestType registrationRequest) {
         log.debug("Approve Company request received: " + JsonSupport.toJson(registrationRequest));
         validateRegistrationRequest(registrationRequest);
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);

@@ -28,7 +28,7 @@ public class CompanyRegistrationServiceResource {
 
     @WebMethod(operationName = "approveAccount", action = "approveAccount")
     public ApproveAccountResponse approveAccount(@NotNull @WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
-        return companyRegistrationService.approveAmount(registrationRequest);
+        return companyRegistrationService.approveAccount(registrationRequest);
     }
 
     @WebMethod(operationName = "getServiceStatus")
