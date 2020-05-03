@@ -392,20 +392,22 @@ public class UserService {
     }
     
     public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
-        List<String> migratedModules = getMigratedModulesForCompany(companyId);
+
+        List<String> companyFunctions = getUserCompanyFunctions(companyId);
+
         Set<String> roles;
         roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
-        
-        if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equals(companyId))) {
-            List<String> companyFunctions = getUserCompanyFunctions(companyId);
-            if (companyFunctions != null && companyFunctions.size() > 0
-                    && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
-                roles.add(BOOKING_CPD_ROLE);
-            } else {
+
+        if (companyFunctions != null && companyFunctions.size() > 0
+                && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
+            roles.add(BOOKING_CPD_ROLE);
+        } else {
+            List<String> migratedModules = getMigratedModulesForCompany(companyId);
+            if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equals(companyId))) {
                 roles.add(BOOKING_RAC_ROLE);
             }
         }
-
+        
         if (INTTRA_COMPANY_ID.equals(companyId)) {
             roles.add(NETWORK_ADMIN_ROLE);
             roles.add(SUDO_ADMIN_ROLE);
