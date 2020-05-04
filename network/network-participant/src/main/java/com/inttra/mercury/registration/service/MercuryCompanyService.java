@@ -6,16 +6,19 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.registration.persistence.inttra.InttraCompanyDao;
 import com.inttra.mercury.registration.persistence.inttra.model.ESAddress;
 import com.inttra.mercury.registration.persistence.inttra.model.ESCompany;
 import com.inttra.mercury.registration.persistence.inttra.model.ESContact;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,18 +29,20 @@ import java.util.List;
 public class MercuryCompanyService {
 
     private final InttraCompanyDao inttraCompanyDao;
-    private final NetworkParticipantDao networkParticipantDao;
+    private final NetworkParticipantService networkParticipantService;
 
     @Inject
-    public MercuryCompanyService(InttraCompanyDao inttraCompanyDao, NetworkParticipantDao networkParticipantDao){
+    public MercuryCompanyService(InttraCompanyDao inttraCompanyDao, NetworkParticipantService networkParticipantService){
         this.inttraCompanyDao = inttraCompanyDao;
-        this.networkParticipantDao = networkParticipantDao;
+        this.networkParticipantService = networkParticipantService;
     }
 
+    @Transactional
     public void createAccount(InttraPrincipal loggedInUser, String inttraCompanyId) {
         try {
             NetworkParticipant networkParticipant = buildNetworkParticipant(loggedInUser,inttraCompanyId);
-            networkParticipantDao.addNetworkParticipant(networkParticipant);
+            NetworkParticipant newNetworkParticipant = networkParticipantService.addNetworkParticipant(networkParticipant);
+            getBaseEntitlements(newNetworkParticipant.getId()).forEach(entitlement -> networkParticipantService.addEntitlement(entitlement));
         }
         catch (Exception ex) {
             log.error("Error while creating company in Networks: " , ex);
@@ -51,6 +56,7 @@ public class MercuryCompanyService {
                 .createdBy(loggedInUser.calcFullName())
                 .lastModifiedDateUtc(new Date())
                 .lastModifiedBy(loggedInUser.calcFullName())
+                .status("Active")
                 .build();
         buildCompanyInfo(networkParticipant);
         buildCompanyAddress(networkParticipant);
@@ -139,4 +145,32 @@ public class MercuryCompanyService {
         }
         networkParticipant.setIdentifier(identifierList);
     }
+
+    private List<Entitlement> getBaseEntitlements(int networkParticipantId) {
+        List<Entitlement> baseEntitlements = new ArrayList<>();
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.Booking)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.Network)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.OceanSchedule)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+        return baseEntitlements;
+    }
+
+
+
 }
