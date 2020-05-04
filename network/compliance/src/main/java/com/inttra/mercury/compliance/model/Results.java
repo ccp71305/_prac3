@@ -4,17 +4,22 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class Results {
+
+    @XmlElement(name = "FailuresReported", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
     private boolean failureReported;
 
-    @XmlElement(name = "", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Messages", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
     private Messages messages;
 
-    @XmlElement(name = "", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ExceptionBlock", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
     private ExceptionBlock exceptionBlock;
 }
