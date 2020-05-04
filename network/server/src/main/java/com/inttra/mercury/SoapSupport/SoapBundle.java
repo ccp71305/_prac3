@@ -19,7 +19,7 @@ public class SoapBundle implements Bundle {
 
     private JAXWSBundle<Object> jaxwsBundle;
     private ApplicationConfiguration applicationConfiguration;
-    private static final String DEFAULT_ROOT_PATH = "/network/inttraparticipants";
+    private static final String DEFAULT_ROOT_PATH = "/network/mercury";
 
     public SoapBundle() {
         jaxwsBundle = new JAXWSBundle<>(DEFAULT_ROOT_PATH);

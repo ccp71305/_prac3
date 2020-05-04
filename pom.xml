@@ -182,5 +182,6 @@
         <module>visibility</module>
         <module>network/xlog</module>
         <module>cargo-screening</module>
+        <module>network/compliance</module>
     </modules>
 </project>
