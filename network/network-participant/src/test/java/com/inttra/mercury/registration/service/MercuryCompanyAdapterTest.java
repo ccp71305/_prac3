@@ -32,12 +32,6 @@ public class MercuryCompanyAdapterTest {
     this.loggedInUser = mock(InttraPrincipal.class);
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void createAccountNoCompanyFound() {
-      String inttraCompanyId = "12345";
-      mercuryCompanyAdapter.createAccount(loggedInUser, inttraCompanyId);
-  }
-
   @Test
   public void createAccount() {
     String inttraCompanyId = "12345";
