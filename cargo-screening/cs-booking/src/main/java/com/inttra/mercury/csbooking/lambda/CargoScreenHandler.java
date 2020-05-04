@@ -28,19 +28,19 @@ public class CargoScreenHandler {
     public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
 
 
-    private static final String AMBER_ROAD_ENABLE_PROPERTY = "amberRoadUserId";
+    private static final String AMBER_ROAD_CALL_ENABLE_PROPERTY = "amberRoadCallEnabled";
     public static final String AMBER_ROAD_USERID_PROPERTY = "amberRoadUserId";
     public static final String AMBER_ROAD_PASSWORD_PROPERTY = "amberRoadPassword";
     public static final String AMBER_ROAD_ENDPOINT_URL_PROPERTY = "amberRoadEndPoint";
-    public static final String AMBER_ROAD_CONN_TIMEOUT_MILLIS = "connTimeoutMillis";
-    public static final String AMBER_ROAD_READ_TIMEOUT_MILLIS = "readTimeoutMillis";
+    public static final String AMBER_ROAD_CONN_TIMEOUT_MILLIS = "amberRoadConnTimeoutMillis";
+    public static final String AMBER_ROAD_READ_TIMEOUT_MILLIS = "amberRoadReadTimeoutMillis";
 
     private ObjectMapper objectMapper = HandlerSupport.newObjectMapper();
     private boolean enableCargoScreen;
     private CargoScreening cargoScreeningService;
 
     public CargoScreenHandler() {
-        this(new CargoScreening(), HandlerSupport.getenv(AMBER_ROAD_ENABLE_PROPERTY, x -> x));
+        this(new CargoScreening(), HandlerSupport.getenv(AMBER_ROAD_CALL_ENABLE_PROPERTY, x -> x));
     }
 
     public CargoScreenHandler(CargoScreening cargoScreeningService, String enableCargoScreening) {

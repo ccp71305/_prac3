@@ -22,8 +22,8 @@ public class AmberRoadService {
     private final String endpointUrl;
     private final String userId;
     private final String password;
-    private final long connectionTimeoutInMillis;
-    private final long readTimeoutInMillis;
+    private final int connectionTimeoutInMillis;
+    private final int readTimeoutInMillis;
 
     private static final Integer MAX_RETRIES = 2;
 
@@ -41,8 +41,8 @@ public class AmberRoadService {
         this.endpointUrl = endpointUrl;
         this.userId = SSMParameterLookUp.lookup(userIdParameter);
         this.password = SSMParameterLookUp.lookup(passwordParameter);
-        this.connectionTimeoutInMillis = Long.parseLong(connectionTimeoutInMillis);
-        this.readTimeoutInMillis = Long.parseLong(readTimeoutInMillis);
+        this.connectionTimeoutInMillis = Integer.parseInt(connectionTimeoutInMillis);
+        this.readTimeoutInMillis = Integer.parseInt(readTimeoutInMillis);
     }
 
     public String callService(CARGOSCREENINGINBOUNDV1 cargoScreeningInbound) {

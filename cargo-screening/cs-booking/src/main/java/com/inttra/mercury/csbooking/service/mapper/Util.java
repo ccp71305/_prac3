@@ -51,8 +51,7 @@ class Util {
             List<TransportLeg> transportLegs = bookingDetail.getPayload().calcTrasnportLegs();
             if (transportLegs != null && transportLegs.size() > 0) {
                 Location endLocation = transportLegs.get(transportLegs.size() - 1).getEndLocation();
-                if (endLocation != null && endLocation.getCountry() != null)
-                    return getCountryCode(endLocation);
+                return getCountryCode(endLocation);
             }
         }
         throw new RequiredFieldException("CountryOfImport not found");

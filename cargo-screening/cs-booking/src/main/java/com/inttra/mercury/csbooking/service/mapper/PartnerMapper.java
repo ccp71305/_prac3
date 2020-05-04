@@ -3,16 +3,19 @@ package com.inttra.mercury.csbooking.service.mapper;
 import com.amberroad.cargoscreening.TRANSACTIONHEADERTYPE;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.csbooking.service.APIConstants;
 
 import javax.xml.bind.JAXBElement;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.csbooking.service.APIConstants.*;
@@ -22,18 +25,21 @@ public class PartnerMapper {
                                                                                         List<Equipment> equipments,
                                                                                         List<TransactionParty> parties) {
         List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> transactionHeaderPartners = new ArrayList<>();
-        int index = 0;
-        for (Equipment equipment : equipments) {
-            List<HaulagePoint> points = equipment.getHaulage() != null ? equipment.getHaulage().getPoints() : Collections.emptyList();
-            for (HaulagePoint point : points) {
-                if (point.getHaulageParty() != null)
-                    transactionHeaderPartners.add(buildTransactionParty(point.getHaulageParty(), inttraReference, ++index));
-            }
-        }
-        for (TransactionParty party : parties) {
-            if (!("Booker".equals(party.getPartyRole()) || "Carrier".equals(party.getPartyRole())))
-                transactionHeaderPartners.add(buildTransactionParty(party, inttraReference, ++index));
-        }
+        AtomicInteger index = new AtomicInteger();
+        transactionHeaderPartners = equipments.stream()
+                .map(Equipment::getHaulage)
+                .filter(Objects::nonNull)
+                .map(EquipmentHaulage::getPoints)
+                .flatMap(Collection::stream)
+                .filter(point -> Objects.nonNull(point.getHaulageParty()))
+                .map(point -> buildTransactionParty(point.getHaulageParty(), inttraReference, index.incrementAndGet()))
+                .collect(Collectors.toList());
+
+        transactionHeaderPartners.addAll(parties.stream()
+                .filter(party -> !("Booker".equals(party.getPartyRole()) || "Carrier".equals(party.getPartyRole())))
+                .map(party -> buildTransactionParty(party, inttraReference, index.incrementAndGet()))
+                .collect(Collectors.toList()));
+
         return transactionHeaderPartners;
     }
 
