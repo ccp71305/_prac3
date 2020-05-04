@@ -58,7 +58,6 @@ public class PartnerMapper {
 
     private String buildPartyFreeText(TransactionParty party) {
         String freeText = "";
-
         if (party.getPartyName() != null) {
             freeText = freeText + party.getPartyName();
         }

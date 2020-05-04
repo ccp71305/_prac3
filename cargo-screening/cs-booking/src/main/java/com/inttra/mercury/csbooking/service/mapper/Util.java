@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 class Util {
+
     private static boolean isCustomerActiveStates(BookingDetail bookingDetail) {
         return bookingDetail.getState() == BookingState.REQUEST |
                 bookingDetail.getState() == BookingState.AMEND;

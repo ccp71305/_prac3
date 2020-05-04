@@ -21,13 +21,10 @@ public class CargoScreenHandler {
         HandlerSupport.configureLogging();
     }
 
-
     public static final String CONN_TIMEOUT_MILLIS_PROPERTY = "connTimeoutMillis";
     public static final String READ_TIMEOUT_MILLIS_PROPERTY = "readTimeoutMillis";
     public static final String AWS_DEFAULT_REGION_PROPERTY = "AWS_DEFAULT_REGION";
     public static final String ELASTICSEARCH_ENDPOINT_URL_PROPERTY = "elasticsearchEndpointUrl";
-
-
     private static final String AMBER_ROAD_CALL_ENABLE_PROPERTY = "amberRoadCallEnabled";
     public static final String AMBER_ROAD_USERID_PROPERTY = "amberRoadUserId";
     public static final String AMBER_ROAD_PASSWORD_PROPERTY = "amberRoadPassword";
