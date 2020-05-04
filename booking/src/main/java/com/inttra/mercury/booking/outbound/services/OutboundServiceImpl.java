@@ -351,8 +351,12 @@ public class OutboundServiceImpl implements OutboundService {
         {
             if (subscriptionHashKey != null) {
                 return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
-            } else {
+            } else if (inttraCompanyId != null) {
                 return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId);
+            } else {
+                //Improve in future to respond with executed Actions.  
+                process(booking, metaData);
+                return Collections.emptyList();
             }
         });
     }
@@ -368,7 +372,7 @@ public class OutboundServiceImpl implements OutboundService {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
     }
-
+        
     List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId) {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptionList.size() > 0) {
