@@ -12,8 +12,8 @@
         </BUS_KEY>
     </INTEGRATION_MESSAGE_CONTROL>
     <TRANSACTION_HEADER>
-        <CTRY_OF_EXPORT xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
-        <CTRY_OF_IMPORT xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+        <CTRY_OF_EXPORT>AU</CTRY_OF_EXPORT>
+        <CTRY_OF_IMPORT>IN</CTRY_OF_IMPORT>
         <IS_ACTIVE>Y</IS_ACTIVE>
         <ORG_CODE>INTTRA</ORG_CODE>
         <SHIP_DATE xsi:type="xs:dateTime" xmlns:xs="http://www.w3.org/2001/XMLSchema"
