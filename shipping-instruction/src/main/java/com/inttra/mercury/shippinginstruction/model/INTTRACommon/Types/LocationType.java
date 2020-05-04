@@ -17,8 +17,9 @@ public enum LocationType {
     FirstUSPort,
     FirstForeignPortOfAcceptance,
     FinalPortForAMSDocumentation,
-    PlaceOfLoad,
-    PlaceOfDischarge;
+    PortOfLoad,
+    PortOfDischarge,
+    ContainerStuffingLocation;
 
     private static final MessageSupport descriptions = new MessageSupport("LocationType");
 

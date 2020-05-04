@@ -18,6 +18,8 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 public class SIReeferDetail {
+    private Boolean inactive;
+
     @Valid
     private Measurement<TemperatureUomType> temperature;
 

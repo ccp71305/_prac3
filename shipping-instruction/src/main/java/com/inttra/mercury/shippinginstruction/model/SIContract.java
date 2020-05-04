@@ -11,7 +11,9 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIBillOfLadingClause;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SICargo;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIControlTotal;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIEquipment;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIManifestFilingDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SITransport;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
@@ -57,7 +59,7 @@ public class SIContract {
     private List<String> comments;
 
     @Valid
-    private com.inttra.mercury.shippinginstruction.model.request.artifacts.SIControlTotal SIControlTotal;
+    private SIControlTotal controlTotal;
 
     @DynamoDBTypeConvertedEnum
     private MoveType moveType;
@@ -76,7 +78,10 @@ public class SIContract {
     private Amount shipmentDeclaredValue;
 
     @Valid
-    private List<SIBillOfLadingClause> SIBillOfLadingClauses;
+    private List<SIManifestFilingDetail> manifestFilingDetails;
+
+    @Valid
+    private List<SIBillOfLadingClause> billOfLadingClauses;
 
     @Valid
     private List<SIReference> references;
