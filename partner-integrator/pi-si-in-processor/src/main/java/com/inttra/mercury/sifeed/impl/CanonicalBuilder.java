@@ -173,11 +173,7 @@ import java.util.List;
 @Slf4j
 public class CanonicalBuilder {
     private static final String XML_DATE_TIME_PATTERN = "yyyyMMddHHmmss";
-    private static final String DATE_TIME_NO_SECONDS_PATTERN = "yyyyMMddHHmm";
-    private static final String DATE_PATTERN = "yyyyMMdd";
     private static final DateTimeFormatter XML_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(XML_DATE_TIME_PATTERN);
-    private static final DateTimeFormatter DATE_TIME_NO_SECONDS_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_NO_SECONDS_PATTERN);
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final String CARGO_LINE_ERROR_PREFIX = "Partner Integrator SI Cargo Line '%s'";
 
@@ -204,22 +200,20 @@ public class CanonicalBuilder {
         if (datePattern == null) {
             throw new SIContractMappingException(String.format("Partner Integrator SI '%s' Date Format is null or missing", element));
         }
-        DateTimeFormatter dateTimeFormatter;
         switch(datePattern) {
             case CCYYMMDDHHMMSS:
-                dateTimeFormatter = XML_DATE_TIME_FORMATTER;
                 break;
             case CCYYMMDDHHMM:
-                dateTimeFormatter = DATE_TIME_NO_SECONDS_FORMATTER;
+                dateValue += "00";
                 break;
             case CCYYMMDD:
-                dateTimeFormatter = DATE_FORMATTER;
+                dateValue += "000000";
                 break;
             default:
                 throw new SIContractMappingException(String.format("Partner Integrator SI '%s' has an invalid Date Format '%s'", element, datePattern));
         };
         try {
-            LocalDateTime dateTime = LocalDateTime.parse(dateValue, dateTimeFormatter);
+            LocalDateTime dateTime = LocalDateTime.parse(dateValue, XML_DATE_TIME_FORMATTER);
             return new Date(dateTime);
         } catch (DateTimeParseException e) {
             throw new SIContractMappingException(String.format("Partner Integrator SI '%s' date value count not be converted using format '%s'", element, datePattern), e);
@@ -326,8 +320,10 @@ public class CanonicalBuilder {
             switch (pisiMessageStateTypeValues) {
                 case SI_REPLACE:
                     siContract.setSiStateType(SIStateType.REPLACE);
+                    break;
                 case SI_ORIGINAL:
                     siContract.setSiStateType(SIStateType.ORIGINAL);
+                    break;
                 default:
                     throw new SIContractMappingException(String.format("Partner Integrator SI State Type '%s' is not valid", pisiMessageStateTypeValues));
             }
