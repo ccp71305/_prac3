@@ -50,6 +50,7 @@ public class UserServiceTest {
     private final String emailAddress2 = "testTwo@email.com";
     private final String emailAddress3 = "testThree@email.com";
     private final int migratedCompany = 834286;
+    private final int nonMigratedCompany = 834288;
 
 
     @Before
@@ -92,6 +93,8 @@ public class UserServiceTest {
         Set<String> roles = userService.getRolesForMigratedUser(migratedCompany, false);
         
         Assert.assertTrue(roles.contains(UserService.BOOKING_RAC_ROLE));
+        
+        when(userDao.getMigratedModulesForCompany(nonMigratedCompany)).thenReturn(Collections.emptyList());
 
         when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.singletonList(UserService.CARRIER_VO_FUNCTION));
         roles = userService.getRolesForMigratedUser(migratedCompany, false);
