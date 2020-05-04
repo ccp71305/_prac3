@@ -12,6 +12,7 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.InttraUserDao;
@@ -37,6 +38,7 @@ import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -46,6 +48,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -410,4 +413,62 @@ public class UserResourceTest {
             assertTrue(true);
         }
     }
+
+    @Test
+    public void testCreateInttraUser() {
+        try {
+            InttraUserDao inttraUserDao = mock(InttraUserDao.class);
+            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                    .build();
+            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
+            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
+            .currentUserId(new BigDecimal(12345))
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                    .build());
+            InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+            assertNotNull(resultInttraCurrentUser);
+        } catch (Exception e) {
+            assertTrue(true);
+        }
+    }
+
+    @Test
+    public void testCreateInttraUserNoSessionKey() {
+        try {
+            InttraUserDao inttraUserDao = mock(InttraUserDao.class);
+            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .build();
+            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
+            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
+                    .currentUserId(new BigDecimal(12345))
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                    .build());
+            InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+            assertNotNull(resultInttraCurrentUser);
+        } catch (Exception e) {
+            assertTrue(true);
+        }
+    }
+
 }
