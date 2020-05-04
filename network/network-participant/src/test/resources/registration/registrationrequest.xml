@@ -1,0 +1,61 @@
+<RegistrationRequest>
+    <RequestHeader>
+        <SenderId>802441</SenderId>
+        <ReceiverId>1001</ReceiverId>
+        <RequestId>1000</RequestId>
+        <RequestDateTimeStamp>2020-04-03 00:00:00</RequestDateTimeStamp>
+        <RequestType>CreateRegistration</RequestType>
+        <RequestTarget>Production</RequestTarget>
+        <RequestXlogID>9000000000000000000222088362</RequestXlogID>
+        <RequestMessageVersion>1.0</RequestMessageVersion>
+        <!--Optional:-->
+        <RequestActionIndicator>Original</RequestActionIndicator>
+        <!--Optional:-->
+        <TransactionType>Registration</TransactionType>
+        <!--Optional:-->
+        <TransactionChannel>DirectWebService</TransactionChannel>
+        <!--Optional:-->
+        <TransactionVersion>1.0</TransactionVersion>
+        <!--Optional:-->
+        <TransactionActionIndicator>Original</TransactionActionIndicator>
+        <!--Optional:-->
+        <SubmitterID>?</SubmitterID>
+        <!--Optional:-->
+        <SubmitterPassword>?</SubmitterPassword>
+    </RequestHeader>
+    <RequestPayload>
+        <!--Zero or more repetitions:-->
+        <PartyGroup>
+            <externalReferenceId>9000000000000000000222088362</externalReferenceId>
+            <salesForceAccountCreationStatus>Successfully created</salesForceAccountCreationStatus>
+            <companyName>TestCompany2321</companyName>
+            <primaryBusinessFunction>Shipper</primaryBusinessFunction>
+            <!--Optional:-->
+            <governmentId>9819982902</governmentId>
+            <addressInformation>
+                <address1>12A</address1>
+                <!--Optional:-->
+                <address2>Vixtoria Ave</address2>
+                <!--Optional:-->
+                <address3>Knoll Garders</address3>
+                <city>Lake Hiawatha</city>
+                <!--Optional:-->
+                <stateOrProvince>New Jersey</stateOrProvince>
+                <country>US</country>
+                <!--Optional:-->
+                <postalCode>07034</postalCode>
+            </addressInformation>
+            <contactInformation>
+                <emailAddress>SandeepGonthkar@gmail.com</emailAddress>
+                <firstName>SandeepGonthkar1</firstName>
+                <lastName>Gonthkar2</lastName>
+                <telephoneNumber>29283928912</telephoneNumber>
+                <iwLogin>SandeepGonthkar33</iwLogin>
+            </contactInformation>
+            <dateOrTime>2020-04-03 00:00:00</dateOrTime>
+            <!--Optional:-->
+            <carrier>MSC</carrier>
+            <approveINTTRAUserName>delphiAdmin</approveINTTRAUserName>
+        </PartyGroup>
+    </RequestPayload>
+</RegistrationRequest>

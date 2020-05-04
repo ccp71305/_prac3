@@ -2,16 +2,18 @@ package com.inttra.mercury.registration.resources;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.ServicePath;
-import com.inttra.mercury.registration.model.ApproveAccount;
 import com.inttra.mercury.registration.model.ApproveAccountResponse;
+import com.inttra.mercury.registration.model.RegistrationRequestType;
 import com.inttra.mercury.registration.service.CompanyRegistrationService;
 import lombok.NoArgsConstructor;
 
 import javax.jws.WebMethod;
+import javax.jws.WebParam;
 import javax.jws.WebService;
 import javax.jws.soap.SOAPBinding;
+import javax.validation.constraints.NotNull;
 
-@WebService(name = "CompanyRegistrationServicePortType", serviceName = "CompanyRegistrationServiceResource", targetNamespace = "http://api.inttra.com/companyregistration")
+@WebService(name = "CompanyRegistrationServicePortType", serviceName = "CompanyRegistrationServiceResource", targetNamespace = "http://xml.inttra.com/registration/services/01")
 @SOAPBinding
 @NoArgsConstructor
 @ServicePath(value = "/registration")
@@ -24,12 +26,12 @@ public class CompanyRegistrationServiceResource {
         this.companyRegistrationService = companyRegistrationService;
     }
 
-    @WebMethod
-    public ApproveAccountResponse approveAmount(ApproveAccount approveAccount) {
-        return companyRegistrationService.approveAmount(approveAccount);
+    @WebMethod(operationName = "approveAccount", action = "approveAccount")
+    public ApproveAccountResponse approveAccount(@NotNull @WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
+        return companyRegistrationService.approveAccount(registrationRequest);
     }
 
-    @WebMethod
+    @WebMethod(operationName = "getServiceStatus")
     public String getServiceStatus() {
         return companyRegistrationService.getServiceStatus();
     }

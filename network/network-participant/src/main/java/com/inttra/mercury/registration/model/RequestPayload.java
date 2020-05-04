@@ -1,6 +1,9 @@
 package com.inttra.mercury.registration.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -12,6 +15,9 @@ import java.util.List;
 
 @Data
 @XmlAccessorType(XmlAccessType.FIELD)
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class RequestPayload {
 
     @XmlElement(name = "PartyGroup", required = true)
