@@ -26,15 +26,15 @@ import java.util.Set;
 public class CompanyRegistrationService {
 
     private InttraCompanyService inttraCompanyService;
-    private MercuryCompanyService mercuryCompanyService;
+    private MercuryCompanyAdaptor mercuryCompanyAdaptor;
 
     @Inject
-    public CompanyRegistrationService(InttraCompanyService inttraCompanyService, MercuryCompanyService mercuryCompanyService) {
+    public CompanyRegistrationService(InttraCompanyService inttraCompanyService, MercuryCompanyAdaptor mercuryCompanyAdaptor) {
         this.inttraCompanyService = inttraCompanyService;
-        this.mercuryCompanyService = mercuryCompanyService;
+        this.mercuryCompanyAdaptor = mercuryCompanyAdaptor;
     }
 
-    public ApproveAccountResponse approveAmount(InttraPrincipal loggedInUser, RegistrationRequestType registrationRequest) {
+    public ApproveAccountResponse approveAccount(InttraPrincipal loggedInUser, RegistrationRequestType registrationRequest) {
         log.debug("Approve Company request received: " + JsonSupport.toJson(registrationRequest));
         validateRegistrationRequest(registrationRequest);
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);
@@ -43,7 +43,7 @@ public class CompanyRegistrationService {
             if (reqAccessResult.getExceptionBlock() == null ||
                     reqAccessResult.getExceptionBlock().getException() == null ||
                     reqAccessResult.getExceptionBlock().getException().isEmpty()) {
-                mercuryCompanyService.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
+                mercuryCompanyAdaptor.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
             }
             approveAccountResponse.getRegistrationResponse().getResponsePayload()
                     .getReqAccessResult().add(reqAccessResult);

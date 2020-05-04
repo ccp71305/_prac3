@@ -17,25 +17,25 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
-public class MercuryCompanyServiceTest {
+public class MercuryCompanyAdaptorTest {
 
   private InttraCompanyDao inttraCompanyDao;
   private NetworkParticipantService networkParticipantService;
-  private MercuryCompanyService mercuryCompanyService;
+  private MercuryCompanyAdaptor mercuryCompanyAdaptor;
   private InttraPrincipal loggedInUser;
 
   @Before
   public void setUp() throws Exception {
     this.inttraCompanyDao = mock(InttraCompanyDao.class);
     this.networkParticipantService = mock(NetworkParticipantService.class);
-    this.mercuryCompanyService = new MercuryCompanyService(inttraCompanyDao, networkParticipantService);
+    this.mercuryCompanyAdaptor = new MercuryCompanyAdaptor(inttraCompanyDao, networkParticipantService);
     this.loggedInUser = mock(InttraPrincipal.class);
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void createAccountNoCompanyFound() {
       String inttraCompanyId = "12345";
-      mercuryCompanyService.createAccount(loggedInUser, inttraCompanyId);
+      mercuryCompanyAdaptor.createAccount(loggedInUser, inttraCompanyId);
   }
 
   @Test
@@ -71,7 +71,7 @@ public class MercuryCompanyServiceTest {
     when(inttraCompanyDao.getESCompanyAddress(any())).thenReturn(esAddress);
     when(inttraCompanyDao.getESCompanyContact(any())).thenReturn(esContact);
     when(networkParticipantService.addNetworkParticipant(any())).thenReturn(NetworkParticipant.builder().id(123).build());
-    mercuryCompanyService.createAccount(loggedInUser, inttraCompanyId);
+    mercuryCompanyAdaptor.createAccount(loggedInUser, inttraCompanyId);
     verify(inttraCompanyDao, times(1)).getESCompany(any());
     verify(inttraCompanyDao, times(1)).getESCompanyAddress(any());
     verify(inttraCompanyDao, times(1)).getESCompanyContact(any());

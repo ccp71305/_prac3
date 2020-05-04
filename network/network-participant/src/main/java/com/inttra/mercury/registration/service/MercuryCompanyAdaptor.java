@@ -26,13 +26,13 @@ import java.util.Date;
 import java.util.List;
 
 @Slf4j
-public class MercuryCompanyService {
+public class MercuryCompanyAdaptor {
 
     private final InttraCompanyDao inttraCompanyDao;
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
-    public MercuryCompanyService(InttraCompanyDao inttraCompanyDao, NetworkParticipantService networkParticipantService){
+    public MercuryCompanyAdaptor(InttraCompanyDao inttraCompanyDao, NetworkParticipantService networkParticipantService){
         this.inttraCompanyDao = inttraCompanyDao;
         this.networkParticipantService = networkParticipantService;
     }

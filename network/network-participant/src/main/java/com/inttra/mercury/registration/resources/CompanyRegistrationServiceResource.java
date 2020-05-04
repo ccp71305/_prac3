@@ -38,7 +38,7 @@ public class CompanyRegistrationServiceResource {
     @WebMethod(operationName = "approveAccount", action = "approveAccount")
     public ApproveAccountResponse approveAccount(@NotNull @WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) serviceContext.getUserPrincipal();
-        return companyRegistrationService.approveAmount(loggedInUser, registrationRequest);
+        return companyRegistrationService.approveAccount(loggedInUser, registrationRequest);
     }
 
     @WebMethod(operationName = "getServiceStatus")

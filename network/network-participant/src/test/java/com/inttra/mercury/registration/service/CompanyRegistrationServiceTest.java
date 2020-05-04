@@ -24,15 +24,15 @@ public class CompanyRegistrationServiceTest {
 
   private InttraCompanyService inttraCompanyService;
   private CompanyRegistrationService companyRegistrationService;
-  private MercuryCompanyService mercuryCompanyService;
+  private MercuryCompanyAdaptor mercuryCompanyAdaptor;
   private InttraPrincipal inttraPrincipal;
 
   @Before
   public void setUp() throws Exception {
     inttraCompanyService = mock(InttraCompanyService.class);
-    mercuryCompanyService = mock(MercuryCompanyService.class);
+    mercuryCompanyAdaptor = mock(MercuryCompanyAdaptor.class);
     inttraPrincipal = mock(InttraPrincipal.class);
-    companyRegistrationService = new CompanyRegistrationService(inttraCompanyService, mercuryCompanyService);
+    companyRegistrationService = new CompanyRegistrationService(inttraCompanyService, mercuryCompanyAdaptor);
   }
 
   @Test(expected = AggregatedValidationException.class)
@@ -41,7 +41,7 @@ public class CompanyRegistrationServiceTest {
     ReqAccessCompany reqAccessCompany = ResourceHelper.getXmlResourceAsObject("registration/requestaccesscompany.xml", ReqAccessCompany.class);
     RegistrationRequestType registrationRequestType = new RegistrationRequestType();
     registrationRequestType.setRequestPayload(RequestPayload.builder().partyGroup(Collections.singletonList(reqAccessCompany)).build());
-    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAmount(inttraPrincipal, registrationRequestType);
+    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAccount(inttraPrincipal, registrationRequestType);
   }
 
   @Test
@@ -51,7 +51,7 @@ public class CompanyRegistrationServiceTest {
     RegistrationRequestType registrationRequestType = new RegistrationRequestType();
     registrationRequestType.setRequestPayload(RequestPayload.builder().partyGroup(Collections.singletonList(reqAccessCompany)).build());
     registrationRequestType.setRequestHeader(RequestHeaderType.builder().build());
-    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAmount(inttraPrincipal, registrationRequestType);
+    ApproveAccountResponse approveAccountResponse = companyRegistrationService.approveAccount(inttraPrincipal, registrationRequestType);
     assertNotNull(approveAccountResponse);
   }
 }
