@@ -70,4 +70,9 @@ public class SIService {
                                         SIAcknowledgementStatus.fromValue(ediReconcile.getAckStatus()) == SIAcknowledgementStatus.NOACK)
                         .count();
     }
+
+    public boolean updateSIAcknowledge(String siInttraRef, String status) {
+        log.info(String.format("SI InttraReference : %s, Status : %s", siInttraRef, status));
+        return ediReconcileDao.updateReconcile(siInttraRef, SIAcknowledgementStatus.valueOf(status.toUpperCase()));
+    }
 }

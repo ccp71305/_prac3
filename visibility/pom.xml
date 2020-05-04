@@ -19,6 +19,8 @@
         <jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
+        <swagger.version>1.5.15</swagger.version>
+        <swagger.compile.version>3.1.7</swagger.compile.version>
     </properties>
 
     <dependencies>
@@ -103,6 +105,11 @@
             <artifactId>metrics-annotation</artifactId>
             <version>4.0.5</version>
         </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -168,6 +175,39 @@
                         <configuration>
                            <packageName>com.inttra.mercury.common.schema.visibility.export.v1</packageName>
                       </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.github.kongchen</groupId>
+                <artifactId>swagger-maven-plugin</artifactId>
+                <version>${swagger.compile.version}</version>
+                <configuration>
+                    <apiSources>
+                        <apiSource>
+                            <springmvc>false</springmvc>
+                            <locations>
+                                <location>com.inttra.mercury.visibility.resource</location>
+                            </locations>
+                            <basePath>/visibility</basePath>
+                            <info>
+                                <title>Visibility API</title>
+                                <version>1.0</version>
+                            </info>
+                            <jsonExampleValues>true</jsonExampleValues>
+                            <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
+                            <swaggerFileName>visibility-1.0</swaggerFileName>
+                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
+                        </apiSource>
+                    </apiSources>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

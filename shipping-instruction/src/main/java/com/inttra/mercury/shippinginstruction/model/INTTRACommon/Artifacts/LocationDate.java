@@ -19,15 +19,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class LocationDate extends Date {
 
-    @ApiModelProperty(value =
-            "BLReleaseDate - Not valid for Request/Amend\n" +
-                    "EstimatedArrivalDate - Not valid for Request/Amend\n" +
-                    "AMSFilingDueDate - Not valid for Request/Amend\n" +
-                    "EstimatedDepartureDate - Not valid for Request/Amend\n" +
-                    "ClosingDate - Not valid for Request/Amend\n" +
-                    "EarliestDepartureDate\n" +
-                    "LatestDeliveryDate"
-    )
+    @ApiModelProperty
     private LocationDateType type;
 
     public LocationDate(LocationDateType type, String dateValue, DateFormat dateFormat) {

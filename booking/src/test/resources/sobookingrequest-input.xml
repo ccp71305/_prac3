@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<ns2:ExportBRPartInt xmlns:ns2="http://xml.inttra.com/core/services/01">
+    <Header>
+        <SenderId>INTTRA</SenderId>
+        <PayloadId>648b67c2-a786-4a41-bd4c-b873499b9f03</PayloadId>
+        <DateTimeStamp>2019-10-25T06:04:19.220Z</DateTimeStamp>
+    </Header>
+    <Transactions>
+        <Transaction>
+            <CoreTransactionType>BookingRequest</CoreTransactionType>
+            <ContentSchemaVersion>1.0</ContentSchemaVersion>
+            <PartiesWithAccess>
+                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+            </PartiesWithAccess>
+            <Content>
+                <Properties>
+                    <BRType>ShippingOrderRequest</BRType>
+                    <BRTransactionIdentifiers Type="CurrentVersionIdentifier">202959</BRTransactionIdentifiers>
+                    <BRTransactionIdentifiers Type="INTTRAReference">167562</BRTransactionIdentifiers>
+                    <BKTransactionSequence>2</BKTransactionSequence>
+                    <BRTransactionState>BookingAmendment</BRTransactionState>
+                    <BRTransactionDate Type="CreationDate" Format="CCYYMMDDHHMMSS">20191025060248</BRTransactionDate>
+                    <BRTransactionDate Type="MessageDate" Format="CCYYMMDDHHMMSS">20191025060416</BRTransactionDate>
+                    <BRTransactionContact Type="InformationContact">
+                        <Name>Requestor</Name>
+                        <CommunicationDetails>
+                            <Phone>001-973-265-2270</Phone>
+                            <Fax>001-973-265-2271</Fax>
+                            <Email>priya.kumari@inttra.com</Email>
+                        </CommunicationDetails>
+                    </BRTransactionContact>
+                    <Comments>
+                        <Comment Type="GeneralComments">PLEASE CHECK FOR EXTRA INFORMATION</Comment>
+                        <Comment Type="RoutingInstructions">ROUTING INSTRUCTIONS</Comment>
+                    </Comments>
+                    <ControlTotals>
+                        <TotalEquipmentCount>2</TotalEquipmentCount>
+                        <TotalPackageCount>6</TotalPackageCount>
+                        <TotalGrossWeight UOM="KGM">22529.6</TotalGrossWeight>
+                        <TotalGrossVolume UOM="MTQ">225.6</TotalGrossVolume>
+                    </ControlTotals>
+                    <MoveType>PortToPort</MoveType>
+                    <ServiceType>FCLFCL</ServiceType>
+                    <Locations>
+                        <LocationDetails>
+                            <LocationType>BLReleaseOffice</LocationType>
+                            <Location>
+                                <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                <City>New York</City>
+                                <LocationSystemLiteral>NEW YORK,NEW YORK,UNITED STATES</LocationSystemLiteral>
+                            </Location>
+                            <LocationDate Type="BLReleaseDate" Format="CCYYMMDDHHMM">201909080000</LocationDate>
+                        </LocationDetails>
+                        <LocationDetails>
+                            <LocationType>PlaceOfDelivery</LocationType>
+                            <Location>
+                                <LocationIdentifier Type="UNLOC">HKHKG</LocationIdentifier>
+                                <City>NEWYORK NEWYORK  CHARACTER</City>
+                                <LocationSystemLiteral>HONG KONG,,HONG KONG</LocationSystemLiteral>
+                            </Location>
+                        </LocationDetails>
+                        <LocationDetails>
+                            <LocationType>PlaceOfReceipt</LocationType>
+                            <Location>
+                                <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                <City>ROTTERDAM    ROTTERDAM RO</City>
+                                <LocationSystemLiteral>NEWARK,NEW JERSEY,UNITED STATES</LocationSystemLiteral>
+                            </Location>
+                        </LocationDetails>
+                    </Locations>
+                    <Charges>
+                        <Charge>
+                            <ChargeType>OceanFreight</ChargeType>
+                            <PaymentTerm>Collect</PaymentTerm>
+                        </Charge>
+                        <Charge>
+                            <ChargeType>DestinationHaulage</ChargeType>
+                            <PaymentTerm>Prepaid</PaymentTerm>
+                        </Charge>
+                        <Charge>
+                            <ChargeType>DestinationTerminalHandling</ChargeType>
+                            <PaymentTerm>PayableElsewhere</PaymentTerm>
+                        </Charge>
+                        <Charge>
+                            <ChargeType>OriginTerminalHandling</ChargeType>
+                            <PaymentTerm>ThirdPartyToPay</PaymentTerm>
+                        </Charge>
+                    </Charges>
+                </Properties>
+                <Details>
+                    <References>
+                        <Reference Type="BillOfLadingNumber">SO_25_10_2019Dha001</Reference>
+                        <Reference Type="ShipperReferenceNumber">SO_25_10_2019Dha001</Reference>
+                        <Reference Type="BookingNumber">SO_25_10_2019Dha001</Reference>
+                        <Reference Type="PurchaseOrderNumber">CustON_PRD3</Reference>
+                        <Reference Type="ContractPartyReferenceNumber">CustAGB_PRD1</Reference>
+                        <Reference Type="ConsigneeOrderNumber">CustCG_PRD1</Reference>
+                        <Reference Type="ContractNumber">CustCT_PRD1</Reference>
+                        <Reference Type="FreightForwarderRefNumber">SO_25_10_2019Dha001</Reference>
+                        <Reference Type="GovtAssignedIdentifier">CustGN_PRD1</Reference>
+                        <Reference Type="InvoiceNumber">CustIV_PRD1</Reference>
+                        <Reference Type="InternalTransactionNumber">CustTN_PRD1</Reference>
+                        <Reference Type="ExportLicenseNumber">CustEX_PRD1</Reference>
+                        <Reference Type="ShipmentID">SO_25_10_2019Dha001</Reference>
+                        <Reference Type="INTTRAReferenceNumber">1020215</Reference>
+                    </References>
+                    <Parties>
+                        <Party>
+                            <Role>Consignee</Role>
+                            <PartyName>CNgg</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>Booker</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                            <PartyName>CTS CO</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>Carrier</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                            <PartyName>TestqaCarrier EDIF</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>Shipper</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                            <PartyName>CTS</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>Forwarder</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                            <PartyName>CTS INTL</PartyName>
+                        </Party>
+                        <Party>
+                            <Role>MainNotifyParty</Role>
+                            <PartyName>NI LTD</PartyName>
+                            <RequestedDocuments>
+                                <Document>
+                                    <BLType>BillOfLadingOriginal</BLType>
+                                    <BLStatus>Freighted</BLStatus>
+                                    <Quantity>1</Quantity>
+                                </Document>
+                                <Document>
+                                    <BLType>BillOfLadingCopy</BLType>
+                                    <BLStatus>Freighted</BLStatus>
+                                    <Quantity>5</Quantity>
+                                </Document>
+                            </RequestedDocuments>
+                        </Party>
+                        <Party>
+                            <Role>Requestor</Role>
+                            <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                            <PartyName>CTS CO</PartyName>
+                            <Contacts>
+                                <Contact Type="InformationContact">
+                                    <Name>Requestor</Name>
+                                    <CommunicationDetails>
+                                        <Phone>001-973-265-2270</Phone>
+                                        <Fax>001-973-265-2271</Fax>
+                                        <Email>priya.kumari@inttra.com</Email>
+                                    </CommunicationDetails>
+                                </Contact>
+                            </Contacts>
+                        </Party>
+                        <Party>
+                            <Role>MessageRecipient</Role>
+                            <Contacts>
+                                <Contact Type="NotificationContact">
+                                    <Name>BOOKING NOTIFICATION</Name>
+                                    <CommunicationDetails>
+                                        <Email>sudheer.rallabandi@e2open.com</Email>
+                                    </CommunicationDetails>
+                                </Contact>
+                            </Contacts>
+                        </Party>
+                    </Parties>
+                    <Transport>
+                        <Leg SequenceNo="1">
+                            <TransportStage>PreCarriage</TransportStage>
+                            <CarrierSCAC>CA20</CarrierSCAC>
+                            <Mode>RailTransport</Mode>
+                            <Means>ContainerShip</Means>
+                            <Vessel>
+                                <VesselName>VVESSELVVESSELVVESSEL NAME NAMEAN35</VesselName>
+                                <LloydsCode>LLOYDSCOD</LloydsCode>
+                            </Vessel>
+                            <ConveyanceNumber>VOYAGENUMBER AN17</ConveyanceNumber>
+                            <Locations>
+                                <StartLocation>
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <City>NEWYORK  ANNNEWYORK AN AN 256</City>
+                                    <LocationSystemLiteral>NEWARK,NEW JERSEY,UNITED STATES</LocationSystemLiteral>
+                                    <Dates Type="EstimatedDepartureDate" Format="CCYYMMDDHHMM">201909280000</Dates>
+                                </StartLocation>
+                                <EndLocation>
+                                    <LocationIdentifier Type="UNLOC">GBLCL</LocationIdentifier>
+                                    <City>256</City>
+                                    <LocationSystemLiteral>LONDON COLNEY,HERTFORDSHIRE,UNITED KINGDOM</LocationSystemLiteral>
+                                </EndLocation>
+                            </Locations>
+                        </Leg>
+                        <Leg SequenceNo="2">
+                            <TransportStage>MainCarriage</TransportStage>
+                            <CarrierSCAC>CA20</CarrierSCAC>
+                            <Mode>RailTransport</Mode>
+                            <Means>ContainerShip</Means>
+                            <Vessel>
+                                <VesselName>VVESSELVVESSELVVESSEL NAME NAMEAN35</VesselName>
+                                <LloydsCode>LLOYDSCOD</LloydsCode>
+                            </Vessel>
+                            <ConveyanceNumber>VOYAGENUMBER AN17</ConveyanceNumber>
+                            <Locations>
+                                <StartLocation>
+                                    <LocationIdentifier Type="UNLOC">GBLCL</LocationIdentifier>
+                                    <City>NEWYORK  ANNNEWYORK AN AN 256</City>
+                                    <LocationSystemLiteral>LONDON COLNEY,HERTFORDSHIRE,UNITED KINGDOM</LocationSystemLiteral>
+                                    <Dates Type="EstimatedDepartureDate" Format="CCYYMMDDHHMM">201909280000</Dates>
+                                </StartLocation>
+                                <EndLocation>
+                                    <LocationIdentifier Type="UNLOC">SGSIN</LocationIdentifier>
+                                    <City>256</City>
+                                    <LocationSystemLiteral>SINGAPORE,,SINGAPORE</LocationSystemLiteral>
+                                </EndLocation>
+                            </Locations>
+                        </Leg>
+                        <Leg SequenceNo="3">
+                            <TransportStage>OnCarriage</TransportStage>
+                            <CarrierSCAC>CA20</CarrierSCAC>
+                            <Mode>RailTransport</Mode>
+                            <Means>ContainerShip</Means>
+                            <Vessel>
+                                <VesselName>VVESSELVVESSELVVESSEL NAME NAMEAN35</VesselName>
+                                <LloydsCode>LLOYDSCOD</LloydsCode>
+                            </Vessel>
+                            <ConveyanceNumber>VOYAGENUMBER AN17</ConveyanceNumber>
+                            <Locations>
+                                <StartLocation>
+                                    <LocationIdentifier Type="UNLOC">SGSIN</LocationIdentifier>
+                                    <City>NEWYORK  ANNNEWYORK AN AN 256</City>
+                                    <LocationSystemLiteral>SINGAPORE,,SINGAPORE</LocationSystemLiteral>
+                                    <Dates Type="EstimatedDepartureDate" Format="CCYYMMDDHHMM">201909280000</Dates>
+                                </StartLocation>
+                                <EndLocation>
+                                    <LocationIdentifier Type="UNLOC">HKHKG</LocationIdentifier>
+                                    <City>256</City>
+                                    <LocationSystemLiteral>HONG KONG,,HONG KONG</LocationSystemLiteral>
+                                </EndLocation>
+                            </Locations>
+                        </Leg>
+                    </Transport>
+                    <Cargo>
+                        <CargoLine LineNumber="1">
+                            <OuterPackage>
+                                <PackageDetails>
+                                    <PackageCount>30</PackageCount>
+                                    <PackageType Code="PK">Package</PackageType>
+                                    <GoodsDescription>FREE TEXT 1 FREE TEXT 1 FREE TEXT 1 FREE TEXT 1</GoodsDescription>
+                                    <GoodsClassification>
+                                        <Classification Type="WCO">HARMONIED CODE</Classification>
+                                    </GoodsClassification>
+                                    <GoodsGrossWeight UOM="KGM">10000.001</GoodsGrossWeight>
+                                    <GoodsGrossVolume UOM="MTQ">61.1234</GoodsGrossVolume>
+                                    <GoodsReferences>
+                                        <Reference Type="PurchaseOrderNumber">PO12345</Reference>
+                                        <Reference Type="StockKeepingUnit">SKU number 1</Reference>
+                                        <Reference Type="StockKeepingUnit">SKU number 2 thirty characters</Reference>
+                                    </GoodsReferences>
+                                    <PackageMarks>
+                                        <Marks>PENCILS and SHARPENERSMADE IN CHINA</Marks>
+                                        <Marks>PENCILS and SHARPENERSMADE IN</Marks>
+                                        <Marks>PENCILS and SHARPENERSMADE IN CHINA</Marks>
+                                    </PackageMarks>
+                                </PackageDetails>
+                                <InnerPackage>
+                                    <PackageDetails>
+                                        <PackageCount>31</PackageCount>
+                                        <PackageType Code="CT">Carton</PackageType>
+                                    </PackageDetails>
+                                    <InnerInnerPackage>
+                                        <PackageDetails>
+                                            <PackageCount>32</PackageCount>
+                                            <PackageType Code="BG">Bag</PackageType>
+                                            <HazardousDetails>
+                                                <HazardousGoods>
+                                                    <IMOClassCode>3</IMOClassCode>
+                                                    <PackingGroupCode>GreatDanger</PackingGroupCode>
+                                                    <UNDGNumber>4056</UNDGNumber>
+                                                    <ProperShippingName>PROPER SHIPPING NAMEshouldbreakin 30 bytesotherwiseit a problem</ProperShippingName>
+                                                    <FlashpointTemperature UOM="FAH">36</FlashpointTemperature>
+                                                    <PlacardInformation>FLAMMABLE</PlacardInformation>
+                                                    <HazardousGoodsComments>HANDLE VERY CAREFULLY U CLUMSY</HazardousGoodsComments>
+                                                    <HazardousGoodsContacts>
+                                                        <Contact>
+                                                            <Name>KING BOB</Name>
+                                                            <Phone>800 555-7777</Phone>
+                                                        </Contact>
+                                                    </HazardousGoodsContacts>
+                                                </HazardousGoods>
+                                            </HazardousDetails>
+                                        </PackageDetails>
+                                    </InnerInnerPackage>
+                                </InnerPackage>
+                            </OuterPackage>
+                        </CargoLine>
+                    </Cargo>
+                    <Equipments>
+                        <Equipment>
+                            <EquipmentCount>999</EquipmentCount>
+                            <EquipmentSizeType>
+                                <Code Type="ISO">42R1</Code>
+                                <Description>Thermal Refrigerated/Heated</Description>
+                            </EquipmentSizeType>
+                            <EquipmentSupplier>CarrierSupplied</EquipmentSupplier>
+                            <EquipmentNetWeight UOM="LBR">200000019476.123</EquipmentNetWeight>
+                            <Comments Type="EquipmentComments">THis is just for the information</Comments>
+                            <ReeferDetails>
+                                <Temperature UOM="CEL">10.2</Temperature>
+                                <TemperatureControlInstructions>TEMPERATURE settings must be turned ON</TemperatureControlInstructions>
+                            </ReeferDetails>
+                        </Equipment>
+                    </Equipments>
+                </Details>
+            </Content>
+        </Transaction>
+    </Transactions>
+</ns2:ExportBRPartInt>

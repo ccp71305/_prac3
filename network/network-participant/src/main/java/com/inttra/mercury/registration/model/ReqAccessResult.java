@@ -1,19 +1,23 @@
 
 package com.inttra.mercury.registration.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+
 @Data
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ReqAccessResult {
 
-    @JsonProperty(required = true)
+    @XmlElement(required = true)
     private String externalReferenceId;
     private String iwLogin;
     private String iwuserID;
     private String contactID;
     private String companyINTTRAID;
     private String passwordLink;
-    @JsonProperty(value = "ExceptionBlock")
+    @XmlElement(name = "ExceptionBlock")
     private ExceptionBlock exceptionBlock;
 }

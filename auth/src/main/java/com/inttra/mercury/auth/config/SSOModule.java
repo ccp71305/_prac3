@@ -59,6 +59,7 @@ public class SSOModule extends AbstractModule {
     private static final String E2OPEN_STAGING_IDP_RESOURCE = "sso/saml/metadata/idp/idp.staging.e2Open.com.xml";
     private static final String E2OPEN_PROD_SP_RESOURCE = "sso/saml/metadata/sp/logisticssolution_e2open.xml";
     private static final String E2OPEN_PROD_IDP_RESOURCE = "sso/saml/metadata/idp/idp.e2open.com.xml";
+    private static final String TRADING_AUTOMATION_SP_RESOURCE = "sso/saml/metadata/sp/trade_automation.xml";
 
     private StaticBasicParserPool parserPool;
     private MetadataManager metadataManager = null;
@@ -144,7 +145,7 @@ public class SSOModule extends AbstractModule {
      */
     private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
         for (String metadataFileName : Arrays.asList(E2OPEN_STAGING_SP_RESOURCE, E2OPEN_STAGING_IDP_RESOURCE,
-                E2OPEN_PROD_SP_RESOURCE, E2OPEN_PROD_IDP_RESOURCE)) {
+                E2OPEN_PROD_SP_RESOURCE, E2OPEN_PROD_IDP_RESOURCE, TRADING_AUTOMATION_SP_RESOURCE)) {
             metadataProviders.add(new ResourceMetadataProvider(metadataFileName, parserPool));
         }
     }

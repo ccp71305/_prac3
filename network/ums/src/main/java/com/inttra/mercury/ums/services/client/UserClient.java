@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.ums.model.user.UserCompany;
 import com.inttra.mercury.ums.model.user.UserRole;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -87,9 +88,9 @@ public class UserClient {
      * @param user
      * @return user
      */
-    public User updateUser(String token, User user) {
-        return serviceClient.post(token, String.format(PATH_UPDATE_USER_PATTERN,  definition.getUri(),
-                user.getId()), user, User.class);
+    public void updateUser(String token, User user) {
+        serviceClient.put(token, String.format(PATH_UPDATE_USER_PATTERN,  definition.getUri(),
+                user.getUserId()), JsonSupport.toJson(user));
     }
 
     /**
@@ -100,7 +101,7 @@ public class UserClient {
      */
     public List<UserCompany> getLinkedCompaniesForUser(String token, User user) {
         Optional<List<UserCompany>> userLinkedCompanies = serviceClient.get(token, String.format(PATH_USER_COMPANY_PATTERN,
-                definition.getUri(), user.getId()), null, new GenericType<List<UserCompany>>(){});
+                definition.getUri(), user.getUserId()), null, new GenericType<List<UserCompany>>(){});
         return userLinkedCompanies.orElse(Collections.emptyList());
     }
 
@@ -111,7 +112,7 @@ public class UserClient {
      * @param user
      */
     public void linkCompanies(String token, Set<UserCompany> companiesTobelinked, User user) {
-        serviceClient.post(token, String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getId()),
+        serviceClient.post(token, String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getUserId()),
                 companiesTobelinked, new GenericType<Set<UserCompany>>(){});
     }
 

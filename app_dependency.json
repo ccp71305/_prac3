@@ -1,0 +1,163 @@
+{
+  "booking": [
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "cargo-screening/cs-booking"
+  ], 
+  "cargo-screening/cs-common": [
+    "cargo-screening/cs-booking"
+  ], 
+  "commons": [
+    "libs/email-sender", 
+    "libs/dynamo-client", 
+    "libs/integration-test-commons", 
+    "db-migration", 
+    "auth", 
+    "lambda/auth-tokens-archive", 
+    "network/blacklist-email", 
+    "network/network-participant", 
+    "network/geography", 
+    "network/server", 
+    "oceanschedules", 
+    "network/subscriptions", 
+    "network/transaction-tracking", 
+    "network/message-register", 
+    "network/configuration-service", 
+    "booking", 
+    "oceanschedules-process/common", 
+    "partner-integrator/pi-commons", 
+    "network/referencedata", 
+    "shipment", 
+    "rates", 
+    "network/ums", 
+    "shipping-instruction", 
+    "vas", 
+    "visibility"
+  ], 
+  "db-migration": [
+    "libs/integration-test-commons"
+  ], 
+  "libs/atlantida/atlantida-commons": [
+    "libs/atlantida/atlantida-sqs", 
+    "libs/atlantida/atlantida-s3", 
+    "libs/atlantida/atlantida-network-client", 
+    "libs/atlantida/atlantida-appianway", 
+    "libs/atlantida/atlantida-dynamo" 
+  ], 
+  "libs/atlantida/atlantida-dynamo": [
+    "libs/atlantida/atlantida-bbtests" 
+  ], 
+  "libs/atlantida/atlantida-sqs": [
+    "libs/atlantida/atlantida-bbtests" 
+  ], 
+  "libs/authhelper": [
+    "lambda/partner-integration"
+  ], 
+  "libs/dynamo-client": [
+    "libs/integration-test-commons", 
+    "auth", 
+    "network/blacklist-email", 
+    "network/server", 
+    "network/subscriptions", 
+    "network/message-register", 
+    "booking", 
+    "partner-integrator/pi-commons", 
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-bl-in-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "shipment", 
+    "rates", 
+    "network/optionalvalidations", 
+    "shipping-instruction", 
+    "visibility", 
+    "cargo-screening/cs-booking"
+  ], 
+  "libs/email-sender": [
+    "auth", 
+    "network/server", 
+    "booking"
+  ], 
+  "libs/embedded-mysql": [
+    "libs/integration-test-commons", 
+    "db-migration"
+  ], 
+  "libs/integration-test-commons": [
+    "auth", 
+    "network/network-participant", 
+    "network/geography", 
+    "oceanschedules", 
+    "network/subscriptions", 
+    "network/configuration-service", 
+    "network/referencedata", 
+    "network/optionalvalidations", 
+    "network/ums", 
+    "network/xlog"
+  ], 
+  "libs/subscriptionhelper": [
+    "booking", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-si-out-processor", 
+    "rates"
+  ], 
+  "network/blacklist-email": [
+    "network/server"
+  ], 
+  "network/configuration-service": [
+    "network/server"
+  ], 
+  "network/geography": [
+    "network/server"
+  ], 
+  "network/message-register": [
+    "network/server"
+  ], 
+  "network/network-participant": [
+    "network/server", 
+    "network/ums"
+  ], 
+  "network/optionalvalidations": [
+    "network/server"
+  ], 
+  "network/referencedata": [
+    "network/server"
+  ], 
+  "network/subscriptions": [
+    "network/server"
+  ], 
+  "network/transaction-tracking": [
+    "network/server"
+  ], 
+  "network/ums": [
+    "network/server"
+  ], 
+  "network/xlog": [
+    "network/server"
+  ], 
+  "oceanschedules-process/common": [
+    "oceanschedules-process/inbound", 
+    "oceanschedules-process/outbound", 
+    "oceanschedules-process/loader", 
+    "oceanschedules-process/staging", 
+    "oceanschedules-process/reporter", 
+    "oceanschedules-process/osInitialLoad"
+  ], 
+  "partner-integrator/pi-commons": [
+    "partner-integrator/pi-booking-processor", 
+    "partner-integrator/pi-statusevents-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor", 
+    "partner-integrator/pi-statusevents-poller", 
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-bl-in-processor", 
+    "partner-integrator/pi-si-out-processor"
+  ], 
+  "shipping-instruction": [
+    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-si-out-processor"
+  ]
+}

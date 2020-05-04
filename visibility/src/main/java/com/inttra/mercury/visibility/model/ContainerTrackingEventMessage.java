@@ -19,6 +19,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransactionIdentifierTypeValues;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
+import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,8 +32,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ContainerTrackingEventMessage {
-    private long txSetHdrNumber;
+@ApiModel
+public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
     private String carrierScac;
     private String statusCode;
     private Date statusDate;
@@ -44,20 +45,39 @@ public class ContainerTrackingEventMessage {
     private String vesselName;
     private String conveyanceNumber;
     private String fullEmptyIndicatorCode;
-    private String zip;
     private Geography statusLocation;
     private ContainerType equipmentType;
     private String fullEmptyIndicatorDescription;
     private String statusDescription;
+    private String inttraReferenceNumber;
+    private String carrierId;
+    private String billOfLading;
+    private String bookingNumber;
 
-    public ContainerTrackingEventMessage(ExportSEPartInt messagePayload) {
+
+
+    public ContainerTrackingEventMessage(ContainerTrackingEvent containerTrackingEvent) {
         ObjectPopulator objectPopulator = new ObjectPopulator();
-        objectPopulator.populateFieldsFrom(messagePayload);
+        objectPopulator.populateFieldsFrom(containerTrackingEvent);
+    }
+
+    @Override
+    public int compareTo(ContainerTrackingEventMessage other) {
+        if (statusDate == null || other == null || other.statusDate == null) {
+            throw new IllegalStateException("Missing required fields for comparison: " + statusDate + " " + other + " " + other.statusDate);
+        }
+        return statusDate.getLocalDateTime().compareTo(other.statusDate.getLocalDateTime());
     }
 
     private class ObjectPopulator {
 
-        public void populateFieldsFrom(ExportSEPartInt messagePayload) {
+        public void populateFieldsFrom(ContainerTrackingEvent containerTrackingEvent) {
+            carrierId = containerTrackingEvent.getCarrierId();
+            inttraReferenceNumber = containerTrackingEvent.getBkInttraReferenceNumber() != null ? containerTrackingEvent.getBkInttraReferenceNumber() : containerTrackingEvent.getSiInttraReferenceNumber();
+            bookingNumber = containerTrackingEvent.getBookingNumber();
+            billOfLading = containerTrackingEvent.getBillOfLading();
+
+            ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
             ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
             ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
             PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();

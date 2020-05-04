@@ -170,14 +170,14 @@ public class IndexedSI implements Record {
 
     public IndexedSI(SIContract contract, String siId) {
         setSiId(siId);
-        setState(contract.getSiState().name());
+        setState(contract.getSiStateType().name());
         setInttraReferenceNumber(contract.getInttraReference());
         setReference(contract.getReferences());
         setParties(contract.getParties());
-        setMainCarriageConveyanceNumber(contract.getTransportCarriage().getConveyanceNumber());
-        setMainCarriageVesselName(contract.getTransportCarriage().getVesselName());
+        setMainCarriageConveyanceNumber(contract.getTransport().getCarriage().getConveyanceNumber());
+        setMainCarriageVesselName(contract.getTransport().getCarriage().getVesselName());
         setLastModifiedBy("System");
-        setLastModifiedDateUtc(contract.getMessageDate().getLocalDateTime().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT)));
+        setLastModifiedDateUtc(contract.getMessageDatetime().getLocalDateTime().format(DateTimeFormatter.ofPattern(ElasticsearchSupport.DATE_FORMAT)));
         log.info("Indexed Data -> " + Json.toJsonString(this));
     }
 

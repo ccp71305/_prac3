@@ -108,7 +108,7 @@ public class SEFeedHandler extends CFeedHandler {
                 containerEvent.setBookingNumber(refType.getValue());
             }
             if (refType.getType().value().value().equals("BillOfLadingNumber")) {
-                containerEvent.setBookingNumber(refType.getValue());
+                containerEvent.setBlNumber(refType.getValue());
             }
         }
         String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();

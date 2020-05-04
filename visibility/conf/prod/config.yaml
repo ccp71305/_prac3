@@ -26,6 +26,26 @@ dynamoDbTableCreationCommandConfig:
         projectionType: KEYS_ONLY
         readThroughput: 30
         writeThroughput: 100
+      - indexName: bookingNumber-index
+        hashKey: bookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 30
+        writeThroughput: 100
+      - indexName: siInttraReferenceNumber-index
+        hashKey: siInttraReferenceNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 30
+        writeThroughput: 100
+      - indexName: equipmentIdentifier-index
+        hashKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 30
+        writeThroughput: 100
+      - indexName: blNumber-index
+        hashKey: blNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 30
+        writeThroughput: 100
 
 logging:
   level: INFO
@@ -60,7 +80,9 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/geography
   - name: reference-data-containertype
     uri: https://api.inttra.com/network/containertype
-  
+  - name: network-participants
+    uri: https://api.inttra.com/network/reference/participants
+
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user

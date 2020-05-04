@@ -15,8 +15,10 @@ import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -85,10 +87,11 @@ public class GeographyClientTest {
         Geography geography = new Geography();
         geography.setUnLocode(unLocCode);
         geography.setLocationId(id);
+        geography.setIdentifierAssociations(new ArrayList<>());
         LocationIdentifierAssociation locationIdentifierAssociation = new LocationIdentifierAssociation();
         locationIdentifierAssociation.setActive(true);
         locationIdentifierAssociation.setValue(unLocCode + "_alt1");
-        geography.setIdentifierAssociations(Arrays.asList(locationIdentifierAssociation));
+        geography.getIdentifierAssociations().add(locationIdentifierAssociation);
 
         geography.setIdentifiers(new ArrayList<>());
         GeographyIdentifier<LocationIdentifierType> geographyIdentifier = new GeographyIdentifier<>();
@@ -97,10 +100,12 @@ public class GeographyClientTest {
         geographyIdentifier.setValue(unLocCode);
         geography.getIdentifiers().add(geographyIdentifier);
 
+        java.util.Date date = java.sql.Date.valueOf(LocalDate.now().plusMonths(360));
         geographyIdentifier = new GeographyIdentifier<>();
         geographyIdentifier.setId(id * -1);
         geographyIdentifier.setType(LocationIdentifierType.UNLOCODE);
         geographyIdentifier.setValue(unLocCode + "_alt2");
+        geographyIdentifier.setEffectiveUntilUtc(date);
         geography.getIdentifiers().add(geographyIdentifier);
 
         List<Geography> geoList = Arrays.asList(geography);
@@ -126,6 +131,55 @@ public class GeographyClientTest {
         assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt1"));
         assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt2"));
 
+    }
+
+    @Test
+    public void getAllAlternateIdentifiersWithInactiveIdentifier() {
+        Map<String, List<Geography>> geoMap = createGeographyList(1, "USNYC");
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2020, Calendar.APRIL,1);
+        GeographyIdentifier<LocationIdentifierType> geographyIdentifier = new GeographyIdentifier<>();
+        geographyIdentifier.setId(100);
+        geographyIdentifier.setType(LocationIdentifierType.UNLOCODE);
+        geographyIdentifier.setValue("inactive");
+        geographyIdentifier.setEffectiveUntilUtc(calendar.getTime());
+        geoMap.forEach((key, value) -> value.get(0).getIdentifiers().add(geographyIdentifier));
+
+        new Expectations() {{
+            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
+            result = geoMap.values().stream().findFirst().get();
+        }};
+        Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
+        assertEquals(3, actualGeography.get().getIdentifiers().size());
+        assertEquals(1, actualGeography.get().getIdentifierAssociations().size());
+
+        assertEquals(3, actualGeography.get().getIdentifiersAndAssociations().size());
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC"));
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt1"));
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt2"));
+    }
+
+    @Test
+    public void getAllAlternateIdentifiersWithInactiveAssociation() {
+        Map<String, List<Geography>> geoMap = createGeographyList(1, "USNYC");
+
+        LocationIdentifierAssociation locationIdentifierAssociation = new LocationIdentifierAssociation();
+        locationIdentifierAssociation.setActive(false);
+        locationIdentifierAssociation.setValue("inactive");
+        geoMap.forEach((key, value) -> value.get(0).getIdentifierAssociations().add(locationIdentifierAssociation));
+
+        new Expectations() {{
+            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
+            result = geoMap.values().stream().findFirst().get();
+        }};
+        Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
+        assertEquals(2, actualGeography.get().getIdentifiers().size());
+        assertEquals(2, actualGeography.get().getIdentifierAssociations().size());
+
+        assertEquals(3, actualGeography.get().getIdentifiersAndAssociations().size());
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC"));
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt1"));
+        assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC_alt2"));
     }
 }
 
