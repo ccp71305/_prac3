@@ -40,7 +40,7 @@ public class CompanyRegistrationService {
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);
         for (ReqAccessCompany request : registrationRequest.getRequestPayload().getPartyGroup()) {
             ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(request);
-            if(reqAccessResult.getExceptionBlock() == null ||
+            if (reqAccessResult.getExceptionBlock() == null ||
                     reqAccessResult.getExceptionBlock().getException() == null ||
                     reqAccessResult.getExceptionBlock().getException().isEmpty()) {
                 mercuryCompanyService.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
