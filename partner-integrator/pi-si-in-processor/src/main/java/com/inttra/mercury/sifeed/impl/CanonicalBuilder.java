@@ -1,11 +1,13 @@
 package com.inttra.mercury.sifeed.impl;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
@@ -13,9 +15,11 @@ import com.inttra.mercury.common.schema.visibility.core.v1.SITypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.SealingPartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAirFlowType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAmountsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICommodityClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
@@ -45,6 +49,8 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISIChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIClassificationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIEquipmentCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIEquipmentCommentTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIEquipmentLocTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIEquipmentLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIEquipmentRefTypeValues;
@@ -81,6 +87,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISIMessageStateTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIOuterPackageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIPackageDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIReeferDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIRegulatoryIdTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIRegulatoryIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIServiceTypeValues;
@@ -118,6 +125,7 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Goods
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Measurement;
+import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.AirFlowUomType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.BillOfLadingStatusType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.BillOfLadingType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ChargeType;
@@ -146,6 +154,7 @@ import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIGoodsDet
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIHazardousGoodsDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIHouseBillDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIManifestFilingDetail;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReeferDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISeal;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISplitGoods;
@@ -164,17 +173,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
 public class CanonicalBuilder {
     private static final String XML_DATE_TIME_PATTERN = "yyyyMMddHHmmss";
+    private static final String DATE_TIME_NO_SECONDS_PATTERN = "yyyyMMddHHmm";
+    private static final String DATE_PATTERN = "yyyyMMdd";
     private static final DateTimeFormatter XML_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(XML_DATE_TIME_PATTERN);
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final DateTimeFormatter DATE_TIME_NO_SECONDS_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_NO_SECONDS_PATTERN);
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
     private static final String CARGO_LINE_ERROR_PREFIX = "Partner Integrator SI Cargo Line '%s'";
 
     /**
@@ -191,33 +202,6 @@ public class CanonicalBuilder {
             throw new SIContractMappingException(String.format("Could not map Partner Integrator Enum Type '%s' to SI Contract Enum Type for element '%s'", enumValue, element));
         }
         return siContractType;
-    }
-
-    private Date createDateTime(String dateValue, PIDateFormatValues datePattern, String element) {
-        if (Strings.isNullOrEmpty(dateValue)) {
-            throw new SIContractMappingException(String.format("Partner Integrator SI '%s' Date Value is null or missing", element));
-        }
-        if (datePattern == null) {
-            throw new SIContractMappingException(String.format("Partner Integrator SI '%s' Date Format is null or missing", element));
-        }
-        switch(datePattern) {
-            case CCYYMMDDHHMMSS:
-                break;
-            case CCYYMMDDHHMM:
-                dateValue += "00";
-                break;
-            case CCYYMMDD:
-                dateValue += "000000";
-                break;
-            default:
-                throw new SIContractMappingException(String.format("Partner Integrator SI '%s' has an invalid Date Format '%s'", element, datePattern));
-        };
-        try {
-            LocalDateTime dateTime = LocalDateTime.parse(dateValue, XML_DATE_TIME_FORMATTER);
-            return new Date(dateTime);
-        } catch (DateTimeParseException e) {
-            throw new SIContractMappingException(String.format("Partner Integrator SI '%s' date value count not be converted using format '%s'", element, datePattern), e);
-        }
     }
 
     private <E extends Enum<E>> Measurement<E> createMeasurement(Class<E> siContractUomEnum, String pisiUom, BigDecimal pisiValue, String element) {
@@ -252,6 +236,18 @@ public class CanonicalBuilder {
         return null;
     }
 
+    private Measurement<AirFlowUomType> getAirFlowMeasurement(PIAirFlowType pisiAitFlowType, String element) {
+        if (pisiAitFlowType != null) {
+            String pisiUom = (pisiAitFlowType.getUOM() == null) ? null : pisiAitFlowType.getUOM().value();
+            return createMeasurement(AirFlowUomType.class, pisiUom, pisiAitFlowType.getValue(), element);
+        }
+        return null;
+    }
+
+    private DateFormat getDateFormat(PIDateFormatValues pisiLocationDateFormat, String element) {
+        return (pisiLocationDateFormat == null) ? null : getSIContractEnumByValue(DateFormat.class, pisiLocationDateFormat.value(), element + " - Date Format");
+    }
+
     private LocationType getLocationTypeFromHeaderLocation(PISIHdrLocationTypeValues pisiHdrLocationType, String element) {
         return (pisiHdrLocationType == null) ? null : getSIContractEnumByValue(LocationType.class, pisiHdrLocationType.value().value(), element + " - Location Type");
     }
@@ -278,8 +274,8 @@ public class CanonicalBuilder {
             return null;
         }
         LocationDateType locationDateType = getLocationDateType(pisiLocationDateDetails.getType(), element);
-        Date locationDateValue = createDateTime(pisiLocationDateDetails.getValue(), pisiLocationDateDetails.getFormat(), element);
-        return new LocationDate(locationDateType, locationDateValue.getLocalDateTime());
+        DateFormat dateFormat =  getDateFormat(pisiLocationDateDetails.getFormat(), "Header Location");
+        return new LocationDate(locationDateType, pisiLocationDateDetails.getValue(), dateFormat);
     }
 
     private void setChannel(SIContract siContract, PISIPropertiesType pisiProperties) {
@@ -335,11 +331,11 @@ public class CanonicalBuilder {
             for (PIHdrDateDetailsType date : pisiHeaderDateDetailsType) {
                 if (date != null) {
                     if (PISIHdrDateTypeValues.CREATION_DATE == date.getType()) {
-                        Date siDate = createDateTime(date.getValue(), date.getFormat(), "Transaction Creation Date");
-                        siContract.setCreationDatetime(siDate);
+                        DateFormat dateFormat = getDateFormat(date.getFormat(), "Transaction Creation Date");
+                        siContract.setCreationDatetime(new Date(date.getValue(), dateFormat));
                     } else if (PISIHdrDateTypeValues.MESSAGE_DATE == date.getType()) {
-                        Date siDate = createDateTime(date.getValue(), date.getFormat(), "Transaction Message Date");
-                        siContract.setMessageDatetime(siDate);
+                        DateFormat dateFormat = getDateFormat(date.getFormat(), "Transaction Message Date");
+                        siContract.setMessageDatetime(new Date(date.getValue(), dateFormat));
                     }
                 }
             }
@@ -368,7 +364,7 @@ public class CanonicalBuilder {
             controlTotal.setTotalPackageCount(psisControlTotalType.getTotalPackageCount());
             controlTotal.setTotalGrossVolume(getVolumeMeasurement(psisControlTotalType.getTotalGrossVolume(), "Control Total-Total Gross Volume"));
             controlTotal.setTotalGrossWeight(getWeightMeasurement(psisControlTotalType.getTotalGrossWeight(), "Control Total-Total Gross Weight"));
-            siContract.setSIControlTotal(controlTotal);
+            siContract.setControlTotal(controlTotal);
         }
     }
 
@@ -448,6 +444,33 @@ public class CanonicalBuilder {
         }
     }
 
+    private List<SIManifestFilingDetail> getManifestFilingDetails(List<PISIManifestFilingStatusType> pisiSIManifestFilingDetails, String element) {
+        if (pisiSIManifestFilingDetails == null) {
+            return null;
+        }
+        List<SIManifestFilingDetail> manifestFilingDetails = new ArrayList<>();
+        for (PISIManifestFilingStatusType pisiManifestFiling : pisiSIManifestFilingDetails) {
+            if (pisiManifestFiling != null) {
+                SIManifestFilingDetail siManifestFiling = new SIManifestFilingDetail();
+                siManifestFiling.setFilerId(pisiManifestFiling.getFilerID());
+                siManifestFiling.setFiler(getManifestFiler(pisiManifestFiling.getFiler(), element));
+                if (pisiManifestFiling.getFilingCountry() != null) {
+                    siManifestFiling.setFilingCountryCodeType(getCountryCodeType(pisiManifestFiling.getFilingCountry().getType(), element));
+                    siManifestFiling.setFilingCountryCode(pisiManifestFiling.getFilingCountry().getValue());
+                }
+                manifestFilingDetails.add(siManifestFiling);
+            }
+        }
+        return manifestFilingDetails;
+    }
+
+    private void setComplianceDetails(SIContract siContract, PIComplianceDetailsType pisiComplianceDetailsType) {
+        if (pisiComplianceDetailsType != null) {
+            siContract.setManifestFilingDetails(getManifestFilingDetails(pisiComplianceDetailsType.getManifestFilingStatus(), "Header Compliance Details"));
+        }
+
+
+    }
     private SIBillOfLadingClauseType getBLClauseType(PISIBLClauseType pisiblClauseType) {
         SIBillOfLadingClauseType siBillOfLadingClauseType = null;
         if (pisiblClauseType != null && pisiblClauseType.getType() != null) {
@@ -468,12 +491,8 @@ public class CanonicalBuilder {
                     siBillOfLadingClauses.add(new SIBillOfLadingClause(siBillOfLadingClauseType, pisiblClauseType.getValue()));
                 }
             }
-            siContract.setSIBillOfLadingClauses(siBillOfLadingClauses);
+            siContract.setBillOfLadingClauses(siBillOfLadingClauses);
         }
-    }
-
-    private DateFormat getReferenceDateFormat(PIDateFormatValues pisiDateFormat, String element) {
-        return pisiDateFormat == null ? null : getSIContractEnumByValue(DateFormat.class, pisiDateFormat.value(), element + " - Date Format");
     }
 
     private SIReferenceType getHeaderReferenceType(PISIHdrReferenceTypeValues pisiHeaderReferenceType, String element) {
@@ -489,7 +508,7 @@ public class CanonicalBuilder {
                     SIReference siTransactionReference = new SIReference();
                     siTransactionReference.setReferenceType( getHeaderReferenceType(pisiHeaderReference.getType(), element));
                     siTransactionReference.setReferenceValue(pisiHeaderReference.getValue());
-                    siTransactionReference.setDateFormat(getReferenceDateFormat(pisiHeaderReference.getDateFormat(), element));
+                    siTransactionReference.setDateFormat(getDateFormat(pisiHeaderReference.getDateFormat(), element));
                     siTransactionReference.setIssueDate(pisiHeaderReference.getIssueDate());
                     siTransactionReference.setExpiryDate(pisiHeaderReference.getExpiryDate());
 
@@ -840,24 +859,11 @@ public class CanonicalBuilder {
     }
 
     private List<SIManifestFilingDetail> getGoodsManifestFiling(PIGoodsComplianceDetailsType pisiGoodsManifestFilingDetails, String element) {
-        List<SIManifestFilingDetail> siGoodsManifestFiling = null;
-        if (pisiGoodsManifestFilingDetails != null && pisiGoodsManifestFilingDetails.getManifestFilingStatus() != null) {
+        if (pisiGoodsManifestFilingDetails != null) {
             element += " - Manifest Filing Details";
-            siGoodsManifestFiling = new ArrayList<>();
-            for (PISIManifestFilingStatusType pisiManifestFiling : pisiGoodsManifestFilingDetails.getManifestFilingStatus()) {
-                if (pisiManifestFiling != null) {
-                    SIManifestFilingDetail siManifestFiling = new SIManifestFilingDetail();
-                    siManifestFiling.setFilerId(pisiManifestFiling.getFilerID());
-                    siManifestFiling.setFiler(getManifestFiler(pisiManifestFiling.getFiler(), element));
-                    if (pisiManifestFiling.getFilingCountry() != null) {
-                        siManifestFiling.setFilingCountryCodeType(getCountryCodeType(pisiManifestFiling.getFilingCountry().getType(), element));
-                        siManifestFiling.setFilingCountryCode(pisiManifestFiling.getFilingCountry().getValue());
-                    }
-                    siGoodsManifestFiling.add(siManifestFiling);
-                }
-            }
+            return getManifestFilingDetails(pisiGoodsManifestFilingDetails.getManifestFilingStatus(), element);
         }
-        return siGoodsManifestFiling;
+        return null;
     }
 
     private PartyRole getGoodsPartyRole(PISIGoodsPartyTypeValues pisiGoodsPartyRole, String element) {
@@ -957,7 +963,7 @@ public class CanonicalBuilder {
             for (PISIInnerPackageType pisiInnerPackage : psisInnerPackageTypes) {
                 if (pisiInnerPackage != null) {
                     SIGoodsDetail siInnerPackage = getGoodsDetails(pisiInnerPackage.getPackageDetails(), pisiInnerPackage.getHouseBillDetails(), SIPackageLevelType.INNER, element);
-                    siInnerPackage.setInternalGoodsDetails(getInnerInnerPackages(pisiInnerPackage.getInnerInnerPackage(), element));
+                    siInnerPackage.setInnerGoodsDetails(getInnerInnerPackages(pisiInnerPackage.getInnerInnerPackage(), element));
                     siInnerPackages.add(siInnerPackage);
                 }
             }
@@ -976,7 +982,7 @@ public class CanonicalBuilder {
                     if (pisiOuterPackge != null) {
                         String element = String.format(CARGO_LINE_ERROR_PREFIX, siCargo.getLineNumber());
                         SIGoodsDetail siOuterPackage = getGoodsDetails(pisiOuterPackge.getPackageDetails(), pisiOuterPackge.getHouseBillDetails(), SIPackageLevelType.OUTER, element);
-                        siOuterPackage.setInternalGoodsDetails(getInnerPackages(pisiOuterPackge.getInnerPackage(), element));
+                        siOuterPackage.setInnerGoodsDetails(getInnerPackages(pisiOuterPackge.getInnerPackage(), element));
                         siCargo.setGoodsDetails(siOuterPackage);
                     }
                     siCargoList.add(siCargo);
@@ -992,6 +998,19 @@ public class CanonicalBuilder {
 
     private String getEquipmentSizeCode(PIEquipmentCodeType pisiEquipmentCodeType) {
         return (pisiEquipmentCodeType == null) ? null : pisiEquipmentCodeType.getValue();
+    }
+
+    private List<String> getEquipmentComments(PISIEquipmentType.Comments pisiEquipmentComments, String element) {
+        List<String> comments = null;
+        if (pisiEquipmentComments != null && pisiEquipmentComments.getComment() != null) {
+            comments = new ArrayList<>();
+            for ( PISIEquipmentCommentType comment : pisiEquipmentComments.getComment()) {
+                if (PISIEquipmentCommentTypeValues.EQUIPMENT_COMMENTS == comment.getType()) {
+                    comments.add(comment.getValue());
+                }
+            }
+        }
+        return comments;
     }
 
     private EquipmentSize getEquipmentSizeType(PIEquipmentTypeType pisiEquipmentSizeType, String element) {
@@ -1074,6 +1093,32 @@ public class CanonicalBuilder {
         return siEquipmentLocations;
     }
 
+    private Boolean getReeferStatus(IndicatorTypeValues pisiReeferStatus, String element) {
+        Boolean siReeferStatus = null;
+        if (pisiReeferStatus != null) {
+            if (IndicatorTypeValues.TRUE == pisiReeferStatus) {
+                siReeferStatus = true;
+            } else if (IndicatorTypeValues.FALSE == pisiReeferStatus) {
+                siReeferStatus = false;
+            } else {
+                throw new SIContractMappingException(String.format("Partner Integrator SI '%s' has an invalid value '%s'", element, pisiReeferStatus));
+            }
+        }
+        return siReeferStatus;
+    }
+
+    private SIReeferDetail getReeferDetails(PISIReeferDetailsType pisiReeferDetailsType, String element) {
+        SIReeferDetail siReeferDetail = null;
+        if (pisiReeferDetailsType != null) {
+            siReeferDetail = new SIReeferDetail();
+            siReeferDetail.setAirFlow(getAirFlowMeasurement(pisiReeferDetailsType.getAirFlow(), element + " - Reefer Air Flow"));
+            siReeferDetail.setTemperature(getTemperatureMeasurement(pisiReeferDetailsType.getTemperature(), "Reefer Temperature"));
+            siReeferDetail.setTemperatureControlInstructions(pisiReeferDetailsType.getTemperatureControlInstructions());
+            siReeferDetail.setInactive(getReeferStatus(pisiReeferDetailsType.getInactiveReeferIndicator(), element + " - Reefer Status Indicator"));
+        }
+        return siReeferDetail;
+    }
+
     private void setEquipment(SIContract siContract, PISIEquipmentsType pisiEquipmentsType) {
         if (pisiEquipmentsType != null && pisiEquipmentsType.getEquipment() != null) {
             List<SIEquipment> siEquipmentList = new ArrayList<>();
@@ -1083,6 +1128,7 @@ public class CanonicalBuilder {
                     SIEquipment siEquipment = new SIEquipment();
                     siEquipment.setEquipmentIdentifier(pisiEquipment.getEquipmentIdentifier());
                     siEquipment.setEquipmentSizeType(getEquipmentSizeType(pisiEquipment.getEquipmentSizeType(), element));
+                    siEquipment.setComments(getEquipmentComments(pisiEquipment.getComments(), element));
                     siEquipment.setContainerSupplier(getEquipmentContainerSupplier(pisiEquipment.getEquipmentSupplier(), element));
                     siEquipment.setTareWeight(getWeightMeasurement(pisiEquipment.getEquipmentTareWeight(), element + " - Tare Weight"));
                     siEquipment.setGrossWeight(getWeightMeasurement(pisiEquipment.getEquipmentGrossWeight(), element + " - Gross Weight"));
@@ -1090,6 +1136,7 @@ public class CanonicalBuilder {
                     siEquipment.setReferences(getEquipmentReferences(pisiEquipment.getEquipmentReferences(), element));
                     siEquipment.setSeals(getEquipmentSeals(pisiEquipment.getEquipmentSeals(), element));
                     siEquipment.setLocations(getEquipmentLocations(pisiEquipment.getEquipmentLocations(), element));
+                    siEquipment.setReeferDetail(getReeferDetails(pisiEquipment.getReeferDetails(), element));
                     siEquipmentList.add(siEquipment);
                 }
             }
@@ -1137,6 +1184,7 @@ public class CanonicalBuilder {
         setTransactionLocations(siContract, properties.getLocations());
         setCharges(siContract, properties.getCharges());
         setShipmentDeclaredValue(siContract, properties.getAmounts());
+        setComplianceDetails(siContract, properties.getComplianceDetails());
         setSiBillOfLadingClauses(siContract, properties.getBLClauses());
         setReferences(siContract, details.getReferences());
         setParties(siContract, details.getParties());

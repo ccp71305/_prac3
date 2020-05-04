@@ -26,7 +26,8 @@ public enum SIReferenceType {
     OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number"),
     BrokerReferenceNumber("Broker Reference Number"),
     LetterOfCreditNumber("Letter Of Credit Number"),
-    StockKeepingUnit("Stock Keeping Unit (SKU)");
+    StockKeepingUnit("Stock Keeping Unit (SKU)"),
+    CustomsReleaseCode("Customs Release Code");
 
 
     private String description;

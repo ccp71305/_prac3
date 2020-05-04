@@ -21,6 +21,10 @@ public enum PartyRole {
     ShipAgentParty("Ship Agent Party"),
     Carrier_CounterParty("Carrier_Counter Party"),
     ReeferSubcontractor("Reefer Subcontractor"),
+    Consolidator("Consolidator"),
+    Importer("Importer"),
+    Supplier("Supplier"),
+    ShipToDoor("ShipToDoor"),
 
     // haulage party
     ShipFrom("Ship From"),
