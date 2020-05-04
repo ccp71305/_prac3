@@ -16,6 +16,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.mapping.StatementType;
 
+import java.util.List;
 import java.util.Set;
 
 public interface InttraCompanyMapper {
@@ -99,7 +100,7 @@ public interface InttraCompanyMapper {
           " EC.CNPJ cnpj," +
           " EC.GOVERNMENT_ID governmentId" +
           " FROM INTTRA.ES_COMPANY EC WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  ESCompany getESCompanyByInttraCompanyId(Long inttraCompanyId);
+  ESCompany getESCompanyByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
 
   @Select("SELECT replace(EA.address_1,chr(10),' ') street1," +
           " nvl(replace(EA.address_2,chr(10),' '), 'NULL') street2," +
@@ -111,10 +112,10 @@ public interface InttraCompanyMapper {
           " EGA.COUNTRY_NAME countryName " +
           " FROM INTTRA.ES_COMPANY EC " +
           " INNER JOIN INTTRA.ES_SHIPPING_ADDRESS ESA ON EC.COMPANY_ID = ESA.COMPANY_ID " +
-          " INNER JOIN INTTRA.ES_ADDRESS ES ON ESA.ADDRESS_ID = EA.ADDRESS_ID " +
+          " INNER JOIN INTTRA.ES_ADDRESS EA ON ESA.ADDRESS_ID = EA.ADDRESS_ID " +
           " LEFT OUTER JOIN INTTRA.ES_GEOGRAPHY_AREA EGA ON EA.GEOGRAPHY_AREA_ID = EGA.GEOGRAPHY_AREA_ID " +
           " WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  ESAddress getESCompanyAddressByInttraCompanyId(Long inttraCompanyId);
+  List<ESAddress> getESCompanyAddressesByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
 
   @Select("SELECT ECON.first_name firstName," +
           " ECON.surname surName," +
@@ -129,6 +130,6 @@ public interface InttraCompanyMapper {
           " INNER JOIN INTTRA.ES_CONTACT ECON ON ECCON.CONTACT_ID = ECON.CONTACT_ID" +
           " LEFT OUTER JOIN INTTRA.\"LANGUAGE\" LAN ON ECON.preferred_language_id = LAN.LANGUAGE_ID " +
           " WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  ESContact getESCompanyContactByInttraCompanyId(Long inttraCompanyId);
+  List<ESContact> getESCompanyContactsByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
 
 }

@@ -13,6 +13,7 @@ import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAcce
 import com.inttra.mercury.registration.persistence.inttra.model.InttraCarrier;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
 import java.util.Set;
 
 @Slf4j
@@ -73,11 +74,11 @@ public class InttraCompanyDao {
         return mapper.getESCompanyByInttraCompanyId(inttraCompanyId);
     }
 
-    public ESAddress getESCompanyAddress(Long inttraCompanyId) {
-        return mapper.getESCompanyAddressByInttraCompanyId(inttraCompanyId);
+    public List<ESAddress> getESCompanyAddress(Long inttraCompanyId) {
+        return mapper.getESCompanyAddressesByInttraCompanyId(inttraCompanyId);
     }
 
-    public ESContact getESCompanyContact(Long inttraCompanyId) {
-        return mapper.getESCompanyContactByInttraCompanyId(inttraCompanyId);
+    public List<ESContact> getESCompanyContact(Long inttraCompanyId) {
+        return mapper.getESCompanyContactsByInttraCompanyId(inttraCompanyId);
     }
 }

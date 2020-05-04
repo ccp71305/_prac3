@@ -40,9 +40,12 @@ public class MercuryCompanyAdapter {
     @Transactional
     public void createAccount(InttraPrincipal loggedInUser, String inttraCompanyId) {
         try {
+            log.info("Network Participant creation started for companyId: " + inttraCompanyId);
             NetworkParticipant networkParticipant = buildNetworkParticipant(loggedInUser,inttraCompanyId);
             NetworkParticipant newNetworkParticipant = networkParticipantService.addNetworkParticipant(networkParticipant);
+            log.info("Entitlements for : " + inttraCompanyId);
             getBaseEntitlements(newNetworkParticipant.getId()).forEach(entitlement -> networkParticipantService.addEntitlement(entitlement));
+            log.info("Network Participant creation ended for companyId: " + inttraCompanyId);
         }
         catch (Exception ex) {
             log.error("Error while creating company in Networks: ESCompanyId:  " + inttraCompanyId , ex);
@@ -85,10 +88,11 @@ public class MercuryCompanyAdapter {
     }
 
     private void buildCompanyContact(NetworkParticipant networkParticipant) {
-        ESContact esContact = inttraCompanyDao.getESCompanyContact(Long.valueOf(networkParticipant.getInttraCompanyId()));
-        if (esContact == null) {
+        List<ESContact> esContactList = inttraCompanyDao.getESCompanyContact(Long.valueOf(networkParticipant.getInttraCompanyId()));
+        if (esContactList == null || esContactList.isEmpty()) {
             throw new IllegalArgumentException("Company Contact cannot be empty for inttraCompanyId: " + networkParticipant.getInttraCompanyId());
         }
+        ESContact esContact = esContactList.get(0);
         networkParticipant.setContact(Contact.builder()
                 .firstName(esContact.getFirstName())
                 .surname(esContact.getSurName())
@@ -105,10 +109,11 @@ public class MercuryCompanyAdapter {
     }
 
     private void buildCompanyAddress(NetworkParticipant networkParticipant) {
-        ESAddress esAddress = inttraCompanyDao.getESCompanyAddress(Long.valueOf(networkParticipant.getInttraCompanyId()));
-        if (esAddress == null) {
+        List<ESAddress> esAddressList = inttraCompanyDao.getESCompanyAddress(Long.valueOf(networkParticipant.getInttraCompanyId()));
+        if (esAddressList == null || esAddressList.isEmpty()) {
             throw new IllegalArgumentException("Company Address cannot be empty for inttraCompanyId: " + networkParticipant.getInttraCompanyId());
         }
+        ESAddress esAddress = esAddressList.get(0);
         networkParticipant.setAddress(Collections.singletonList(Address.builder()
                 .street1(esAddress.getStreet1())
                 .street2(esAddress.getStreet2())
@@ -128,12 +133,14 @@ public class MercuryCompanyAdapter {
         identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
                 .type(NetworkParticipantIdentifierType.inttraCompanyId)
                 .value(networkParticipant.getInttraCompanyId().toString())
+                .effectiveFromUtc(new Date())
                 .build());
 
         if (!Strings.isNullOrEmpty(esCompany.getScac())) {
             identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
                     .type(NetworkParticipantIdentifierType.scacCode)
                     .value(esCompany.getScac())
+                    .effectiveFromUtc(new Date())
                     .build());
         }
 
@@ -141,6 +148,7 @@ public class MercuryCompanyAdapter {
             identifierList.add(Identifier.<NetworkParticipantIdentifierType>builder()
                     .type(NetworkParticipantIdentifierType.carrierId)
                     .value(esCompany.getCarrierId().toString())
+                    .effectiveFromUtc(new Date())
                     .build());
         }
         networkParticipant.setIdentifier(identifierList);

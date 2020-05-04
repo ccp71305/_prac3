@@ -10,6 +10,8 @@ import com.inttra.mercury.registration.persistence.inttra.model.ESContact;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Collections;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -62,8 +64,8 @@ public class MercuryCompanyAdapterTest {
             .build();
 
     when(inttraCompanyDao.getESCompany(any())).thenReturn(esCompany);
-    when(inttraCompanyDao.getESCompanyAddress(any())).thenReturn(esAddress);
-    when(inttraCompanyDao.getESCompanyContact(any())).thenReturn(esContact);
+    when(inttraCompanyDao.getESCompanyAddress(any())).thenReturn(Collections.singletonList(esAddress));
+    when(inttraCompanyDao.getESCompanyContact(any())).thenReturn(Collections.singletonList(esContact));
     when(networkParticipantService.addNetworkParticipant(any())).thenReturn(NetworkParticipant.builder().id(123).build());
     mercuryCompanyAdapter.createAccount(loggedInUser, inttraCompanyId);
     verify(inttraCompanyDao, times(1)).getESCompany(any());
