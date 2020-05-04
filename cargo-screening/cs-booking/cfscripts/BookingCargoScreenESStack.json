@@ -77,6 +77,18 @@
       "Description": "AmberRoad Endpoint",
       "Type": "String"
     },
+    "AmberRoadReadTimeoutMillis": {
+      "Description": "AmberRoad ReadTimeoutMillis",
+      "Type": "Number"
+    },
+    "AmberRoadConnTimeoutMillis": {
+      "Description": "AmberRoad ConnTimeoutMillis",
+      "Type": "Number"
+    },
+    "AmberRoadCallEnabled": {
+      "Description": "AmberRoad Call Enable/Disable Flag",
+      "Type": "String"
+    },
     "DynamoDbEnvironment": {
       "Description": "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
       "Type": "String"
@@ -209,6 +221,15 @@
             },
             "amberRoadEndPoint": {
               "Ref": "AmberRoadEndPoint"
+            },
+            "amberRoadReadTimeoutMillis": {
+              "Ref": "AmberRoadReadTimeoutMillis"
+            },
+            "amberRoadConnTimeoutMillis": {
+              "Ref": "AmberRoadConnTimeoutMillis"
+            },
+            "amberRoadCallEnabled": {
+              "Ref": "AmberRoadCallEnabled"
             }
           }
         },
