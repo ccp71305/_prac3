@@ -24,15 +24,15 @@ public class CompanyRegistrationServiceTest {
 
   private InttraCompanyService inttraCompanyService;
   private CompanyRegistrationService companyRegistrationService;
-  private MercuryCompanyAdaptor mercuryCompanyAdaptor;
+  private MercuryCompanyAdapter mercuryCompanyAdapter;
   private InttraPrincipal inttraPrincipal;
 
   @Before
   public void setUp() throws Exception {
     inttraCompanyService = mock(InttraCompanyService.class);
-    mercuryCompanyAdaptor = mock(MercuryCompanyAdaptor.class);
+    mercuryCompanyAdapter = mock(MercuryCompanyAdapter.class);
     inttraPrincipal = mock(InttraPrincipal.class);
-    companyRegistrationService = new CompanyRegistrationService(inttraCompanyService, mercuryCompanyAdaptor);
+    companyRegistrationService = new CompanyRegistrationService(inttraCompanyService, mercuryCompanyAdapter);
   }
 
   @Test(expected = AggregatedValidationException.class)

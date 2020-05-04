@@ -26,12 +26,12 @@ import java.util.Set;
 public class CompanyRegistrationService {
 
     private InttraCompanyService inttraCompanyService;
-    private MercuryCompanyAdaptor mercuryCompanyAdaptor;
+    private MercuryCompanyAdapter mercuryCompanyAdapter;
 
     @Inject
-    public CompanyRegistrationService(InttraCompanyService inttraCompanyService, MercuryCompanyAdaptor mercuryCompanyAdaptor) {
+    public CompanyRegistrationService(InttraCompanyService inttraCompanyService, MercuryCompanyAdapter mercuryCompanyAdapter) {
         this.inttraCompanyService = inttraCompanyService;
-        this.mercuryCompanyAdaptor = mercuryCompanyAdaptor;
+        this.mercuryCompanyAdapter = mercuryCompanyAdapter;
     }
 
     public ApproveAccountResponse approveAccount(InttraPrincipal loggedInUser, RegistrationRequestType registrationRequest) {
@@ -43,7 +43,7 @@ public class CompanyRegistrationService {
             if (reqAccessResult.getExceptionBlock() == null ||
                     reqAccessResult.getExceptionBlock().getException() == null ||
                     reqAccessResult.getExceptionBlock().getException().isEmpty()) {
-                mercuryCompanyAdaptor.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
+                mercuryCompanyAdapter.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
             }
             approveAccountResponse.getRegistrationResponse().getResponsePayload()
                     .getReqAccessResult().add(reqAccessResult);

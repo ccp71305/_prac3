@@ -26,13 +26,13 @@ import java.util.Date;
 import java.util.List;
 
 @Slf4j
-public class MercuryCompanyAdaptor {
+public class MercuryCompanyAdapter {
 
     private final InttraCompanyDao inttraCompanyDao;
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
-    public MercuryCompanyAdaptor(InttraCompanyDao inttraCompanyDao, NetworkParticipantService networkParticipantService){
+    public MercuryCompanyAdapter(InttraCompanyDao inttraCompanyDao, NetworkParticipantService networkParticipantService){
         this.inttraCompanyDao = inttraCompanyDao;
         this.networkParticipantService = networkParticipantService;
     }
@@ -45,7 +45,7 @@ public class MercuryCompanyAdaptor {
             getBaseEntitlements(newNetworkParticipant.getId()).forEach(entitlement -> networkParticipantService.addEntitlement(entitlement));
         }
         catch (Exception ex) {
-            log.error("Error while creating company in Networks: " , ex);
+            log.error("Error while creating company in Networks: ESCompanyId:  " + inttraCompanyId , ex);
         }
     }
 
