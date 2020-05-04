@@ -582,16 +582,9 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Validated InttraCurrentUser user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyInttraUserCompany(loggedInUser, user);
         user.setCompanyId(loggedInUser.getCompanyId());
         user.setLoginName(loggedInUser.getName());
         return userService.createCurrentUser(user);
-    }
-
-    private void verifyInttraUserCompany(InttraPrincipal loggedInUser, InttraCurrentUser user) {
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
     }
 
     private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
