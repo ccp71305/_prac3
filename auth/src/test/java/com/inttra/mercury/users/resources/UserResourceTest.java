@@ -470,6 +470,7 @@ public class UserResourceTest {
 
             InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
 
+
             verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
 
