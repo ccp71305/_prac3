@@ -26,11 +26,11 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -103,22 +103,24 @@ public class ContractRateService {
         Geography destination = getLocation(destinationUnloc, "Destination");
         Subscription subscription = getSubscription(inttraCompanyId);
 
-        List<ContractRate> inttraContractRates = new ArrayList<>();
-        containerSet
+        return containerSet
                 .parallelStream()
-                .forEach(tmContainerDetail -> {
-                    BatchFreightCalculationList tmRateResult = tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination);
-                    if (tmRateResult != null) {
+                .map(tmContainerDetail -> {
+                    ContractRate inttraContractRate = null;
+                    BatchFreightCalculationList tmRate = tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination);
+                    if (tmRate != null) {
                         try {
-                            ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRateResult);
-                            inttraContractRates.add(updateInttraContractRateLocationsAndContainers(inttraContractRate, origin.getUnLocode(), destination.getUnLocode(), tmContainerDetail.getContainerISOCode()));
+                            inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
+                            updateInttraContractRateLocationsAndContainers(inttraContractRate, origin.getUnLocode(), destination.getUnLocode(), tmContainerDetail.getContainerISOCode());
                         } catch (Exception e) {
                             log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
                             throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
                         }
                     }
-                });
-        return inttraContractRates;
+                    return inttraContractRate;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     private String getFirstKeyword(String commodity) {
@@ -143,10 +145,15 @@ public class ContractRateService {
             throw new WebApplicationException("Could not find Network Participant for current user", Response.Status.NOT_FOUND);
         }
 
-        // If current networkParticipant has a global parent Id
+        // find subscription for current company
+        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
+
+        // if a subscription was not found
+        // AND the current networkParticipant has a global parent Id
         // AND the global parent ID does not reference itself,
         // Then get network participant for the global parent id
-        if (networkParticipant.getGlobalParentId() != null &&
+        if (subscription == null &&
+                networkParticipant.getGlobalParentId() != null &&
                 networkParticipant.getGlobalParentId() != networkParticipant.getId()) {
             NetworkParticipant parent = networkParticipantClient.getById(networkParticipant.getGlobalParentId());
             if (parent == null) {
@@ -160,8 +167,7 @@ public class ContractRateService {
             return getSubscription(parent.getInttraCompanyId());
         }
 
-        // Found the highest level parent. So now get the Rates Subscription
-        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
+        // Validate subscription
         if (subscription == null ||
                 subscription.getWebHookActions() == null ||
                 subscription.getWebHookActions().isEmpty() ||
