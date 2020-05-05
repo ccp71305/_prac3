@@ -52,6 +52,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class UserResourceTest {
@@ -426,6 +428,7 @@ public class UserResourceTest {
                     .behalfCompanyId(new BigDecimal(1000))
                     .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
                     .build();
+
             when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
             when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
             .currentUserId(new BigDecimal(12345))
@@ -436,8 +439,12 @@ public class UserResourceTest {
                     .behalfCompanyId(new BigDecimal(1000))
                     .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
                     .build());
+
             InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+
+            verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
+
         } catch (Exception e) {
             assertTrue(true);
         }
@@ -454,6 +461,7 @@ public class UserResourceTest {
                     .behalfUserId(new BigDecimal(854375))
                     .behalfCompanyId(new BigDecimal(1000))
                     .build();
+
             when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
             when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
                     .currentUserId(new BigDecimal(12345))
@@ -464,8 +472,12 @@ public class UserResourceTest {
                     .behalfCompanyId(new BigDecimal(1000))
                     .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
                     .build());
+
             InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+
+            verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
+
         } catch (Exception e) {
             assertTrue(true);
         }
