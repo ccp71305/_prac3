@@ -67,7 +67,9 @@ public class MercuryCompanyAdapterTest {
     when(inttraCompanyDao.getESCompanyAddress(any())).thenReturn(Collections.singletonList(esAddress));
     when(inttraCompanyDao.getESCompanyContact(any())).thenReturn(Collections.singletonList(esContact));
     when(networkParticipantService.addNetworkParticipant(any())).thenReturn(NetworkParticipant.builder().id(123).build());
+
     mercuryCompanyAdapter.createAccount(loggedInUser, inttraCompanyId);
+
     verify(inttraCompanyDao, times(1)).getESCompany(any());
     verify(inttraCompanyDao, times(1)).getESCompanyAddress(any());
     verify(inttraCompanyDao, times(1)).getESCompanyContact(any());
