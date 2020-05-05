@@ -19,6 +19,7 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -36,6 +37,10 @@ import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 import java.math.BigDecimal;
@@ -98,6 +103,10 @@ public class UserResourceTest {
 
     protected static InttraUserDao inttraUserDao;
 
+    protected static ValidatorFactory validatorFactory;
+
+    protected static Validator validator;
+
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -118,6 +127,10 @@ public class UserResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
         xlogService = databaseRule.getInstance(XlogService.class);
+        inttraUserDao = mock(InttraUserDao.class);
+
+        validatorFactory = Validation.buildDefaultValidatorFactory();
+        validator = validatorFactory.getValidator();
 
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
@@ -418,8 +431,8 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
-            InttraUserDao inttraUserDao = mock(InttraUserDao.class);
             InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                    .currentUserId(new BigDecimal(12345))
                     .userId(new BigDecimal(854375))
                     .companyId(1000)
                     .server("server")
@@ -441,14 +454,13 @@ public class UserResourceTest {
 
             InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
 
-            verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
+            verify(userResource).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
 
     }
 
-    @Test(expected = RuntimeException.class)
+    @Test
     public void testCreateInttraUserNoSessionKey() {
-            InttraUserDao inttraUserDao = mock(InttraUserDao.class);
             InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
                     .userId(new BigDecimal(854375))
                     .companyId(1000)
@@ -457,22 +469,10 @@ public class UserResourceTest {
                     .behalfCompanyId(new BigDecimal(1000))
                     .build();
 
-            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
-            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
-                    .currentUserId(new BigDecimal(12345))
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
-                    .build());
+        Set<ConstraintViolation<InttraCurrentUser>> violations
+                = validator.validate(inttraCurrentUser);
 
-            InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
-
-
-            verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
-            assertNotNull(resultInttraCurrentUser);
+        assertEquals(violations.size(), 1);
 
     }
 
