@@ -14,6 +14,7 @@ import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserLegalAgreement;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
@@ -77,6 +78,8 @@ public class UserLegalAgreementResourceTest {
 
     protected static SecurityContext securityContext;
 
+    protected static InttraUserDao inttraUserDao;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -111,7 +114,7 @@ public class UserLegalAgreementResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(),
-                databaseRule.getInstance(XlogService.class));
+                databaseRule.getInstance(XlogService.class), inttraUserDao);
 
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);

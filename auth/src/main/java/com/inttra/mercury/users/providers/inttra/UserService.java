@@ -11,7 +11,15 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.model.*;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.GLVParticipantModule;
+import com.inttra.mercury.users.model.InttraCurrentUser;
+import com.inttra.mercury.users.model.OfacStatusType;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
@@ -31,7 +39,14 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -82,6 +97,7 @@ public class UserService {
     private final TokenService tokenService;
     private final PasswordValidationService passwordValidator;
     private final EmailSender emailSender;
+    private final InttraUserDao inttraUserDao;
 
     private final String resetPasswordLink;
     private final String resetPasswordLinkExpiryDays;
@@ -99,7 +115,7 @@ public class UserService {
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
                        EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib,
-                       XlogService xlogService) {
+                       XlogService xlogService, InttraUserDao inttraUserDao) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.accuityValidationService = accuityValidationService;
@@ -118,6 +134,7 @@ public class UserService {
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.cryptoLib = cryptoLib;
         this.xlogService = xlogService;
+        this.inttraUserDao = inttraUserDao;
     }
 
     public User createUser(User user) {
@@ -782,5 +799,22 @@ public class UserService {
             scope = scope + " " + GLV_ENABLED_SCOPE_VALUE;
         }
         return scope;
+    }
+
+    public InttraCurrentUser createCurrentUser(InttraCurrentUser user) {
+        try {
+            user.setCurrentUserId(inttraUserDao.getCurrentUserSequenceFromDB());
+            if (null == user.getLoginDate()) {
+                user.setLoginDate(new Date());
+            }
+            user.setLastRequestDate(new Date());
+
+            user.setIwSessionKey(user.getSessionKey());
+
+            return inttraUserDao.createUser(user);
+        } catch (PersistenceException pe) {
+            log.error("Persistence Error", pe);
+            throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
+        }
     }
 }

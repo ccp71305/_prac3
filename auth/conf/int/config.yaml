@@ -32,6 +32,23 @@ database:
   minSize: 5
   maxSize: 35
 
+# Database settings.
+inttraDatabase:
+   # the name of the JDBC driver, oracle DB
+   driverClass: oracle.jdbc.driver.OracleDriver
+   # the username
+   user: ${awsps:/inttra/int/mercuryservices/auth/inttradb/user}
+   # the password
+   password: ${awsps:/inttra/int/mercuryservices/auth/inttradb/password}
+   # the JDBC URL;
+   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
+   # Connection pool Settings
+   initialSize: 5
+   minSize: 5
+   maxSize: 35
+   logValidationErrors: true
+   validationQuery: select 1 from dual
+
 dynamoDbConfig:
   environment: inttra_int_auth
   sseEnabled: false

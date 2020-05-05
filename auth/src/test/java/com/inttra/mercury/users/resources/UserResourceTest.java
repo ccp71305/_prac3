@@ -12,11 +12,14 @@ import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -34,8 +37,13 @@ import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -45,9 +53,12 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class UserResourceTest {
@@ -90,6 +101,13 @@ public class UserResourceTest {
 
     protected static XlogService xlogService;
 
+    protected static InttraUserDao inttraUserDao;
+
+    protected static ValidatorFactory validatorFactory;
+
+    protected static Validator validator;
+
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -109,6 +127,10 @@ public class UserResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
         xlogService = databaseRule.getInstance(XlogService.class);
+        inttraUserDao = mock(InttraUserDao.class);
+
+        validatorFactory = Validation.buildDefaultValidatorFactory();
+        validator = validatorFactory.getValidator();
 
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
@@ -142,7 +164,7 @@ public class UserResourceTest {
         when(entitlementsService.getEntitlements(new Integer(1000))).thenReturn(entitlements);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService);
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao);
 
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
@@ -406,4 +428,53 @@ public class UserResourceTest {
             assertTrue(true);
         }
     }
+
+    @Test
+    public void testCreateInttraUser() {
+            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                    .currentUserId(new BigDecimal(12345))
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                    .build();
+
+            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
+            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
+            .currentUserId(new BigDecimal(12345))
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                    .build());
+
+            InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+
+            verify(inttraUserDao).createUser(inttraCurrentUser);
+
+            assertNotNull(resultInttraCurrentUser);
+
+    }
+
+    @Test
+    public void testCreateInttraUserNoSessionKey() {
+            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                    .userId(new BigDecimal(854375))
+                    .companyId(1000)
+                    .server("server")
+                    .behalfUserId(new BigDecimal(854375))
+                    .behalfCompanyId(new BigDecimal(1000))
+                    .build();
+
+        Set<ConstraintViolation<InttraCurrentUser>> violations
+                = validator.validate(inttraCurrentUser);
+
+        assertEquals(violations.size(), 1);
+
+    }
+
 }

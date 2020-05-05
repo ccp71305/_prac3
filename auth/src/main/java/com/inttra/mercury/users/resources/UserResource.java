@@ -10,6 +10,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.model.UserCompany;
@@ -20,9 +21,11 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -571,6 +574,17 @@ public class UserResource {
 
         userRoles.addAll(legacyUserRoles);
         return userRoles;
+    }
+
+    @PUT
+    @Timed
+    @Path("/inttrauser")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Valid InttraCurrentUser user) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        user.setCompanyId(loggedInUser.getCompanyId());
+        user.setLoginName(loggedInUser.getName());
+        return userService.createCurrentUser(user);
     }
 
     private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {

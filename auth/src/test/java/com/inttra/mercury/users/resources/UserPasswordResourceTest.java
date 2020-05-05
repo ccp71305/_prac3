@@ -14,6 +14,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
@@ -93,7 +94,7 @@ public class UserPasswordResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib(),
-                mock(XlogService.class));
+                mock(XlogService.class), mock(InttraUserDao.class));
 
         instance = new UserPasswordResource(applicationConfiguration, userService,
                 databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);

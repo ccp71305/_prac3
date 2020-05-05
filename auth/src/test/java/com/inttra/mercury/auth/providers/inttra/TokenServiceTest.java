@@ -15,6 +15,7 @@ import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -138,7 +139,7 @@ public class TokenServiceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class));
+                mock(XlogService.class), mock(InttraUserDao.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
 
