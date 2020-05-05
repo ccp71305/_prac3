@@ -418,7 +418,6 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
-        try {
             InttraUserDao inttraUserDao = mock(InttraUserDao.class);
             InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
                     .userId(new BigDecimal(854375))
@@ -445,14 +444,10 @@ public class UserResourceTest {
             verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
 
-        } catch (Exception e) {
-            assertTrue(true);
-        }
     }
 
-    @Test
+    @Test(expected = RuntimeException.class)
     public void testCreateInttraUserNoSessionKey() {
-        try {
             InttraUserDao inttraUserDao = mock(InttraUserDao.class);
             InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
                     .userId(new BigDecimal(854375))
@@ -478,9 +473,6 @@ public class UserResourceTest {
             verify(userResource, times(1)).createInttraUser(securityContext, inttraCurrentUser);
             assertNotNull(resultInttraCurrentUser);
 
-        } catch (Exception e) {
-            assertTrue(true);
-        }
     }
 
 }

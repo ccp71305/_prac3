@@ -580,7 +580,7 @@ public class UserResource {
     @Timed
     @Path("/inttrauser")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Validated InttraCurrentUser user) {
+    public InttraCurrentUser createInttraUser(@Context SecurityContext securityContext, @Valid InttraCurrentUser user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         user.setCompanyId(loggedInUser.getCompanyId());
         user.setLoginName(loggedInUser.getName());
