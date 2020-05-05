@@ -797,16 +797,17 @@ public class OutboundServiceImpl implements OutboundService {
         if (actions == null) {
             return false;
         }
-        return actions.stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.EMAIL)
-                .findFirst().isPresent();
+        return actions.stream().anyMatch(action -> action.getActionType() == ActionType.EDI
+                || action.getActionType() == ActionType.EMAIL
+                || action.getActionType() == ActionType.APERAK_EDI);
     }
 
     private boolean failurePredicate(List<Action> actions) {
         if (actions == null) {
             return false;
         }
-        return actions.stream().filter(action -> action.getActionType() == ActionType.ERROR_EMAIL)
-                .findFirst().isPresent();
+        return actions.stream().anyMatch(action -> action.getActionType() == ActionType.ERROR_EMAIL
+                || action.getActionType() == ActionType.APERAK_EDI);
     }
 
     private List<TransactionParty> getAllHeaderParties(Booking booking) {
