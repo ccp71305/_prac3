@@ -13,11 +13,11 @@ import org.apache.cxf.headers.Header;
 import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;
+import org.apache.cxf.security.SecurityContext;
 import org.w3c.dom.Element;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import javax.xml.namespace.QName;
 import java.security.Principal;
 import java.util.List;
@@ -54,6 +54,7 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
         }
         SecurityContext securityContext = createPrincipalContext(securityKey, ROOT_PATH);
         soapMessage.put(SecurityContext.class, securityContext);
+
         log.info("Authenication - Ininterceptor ended");
     }
 
@@ -86,16 +87,6 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
             @Override
             public boolean isUserInRole(String role) {
                 return mercuryAuthorizer.authorize(inttraPrincipal, role);
-            }
-
-            @Override
-            public boolean isSecure() {
-                return false;
-            }
-
-            @Override
-            public String getAuthenticationScheme() {
-                return SecurityContext.BASIC_AUTH;
             }
         };
     }

@@ -2,7 +2,10 @@ package com.inttra.mercury.registration.persistence.inttra;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraCompanyMapper;
+import com.inttra.mercury.registration.persistence.inttra.model.ESAddress;
 import com.inttra.mercury.registration.persistence.inttra.model.ESApproveProcess;
+import com.inttra.mercury.registration.persistence.inttra.model.ESCompany;
+import com.inttra.mercury.registration.persistence.inttra.model.ESContact;
 import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccess;
 import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccessAddress;
 import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAccessCarriers;
@@ -10,6 +13,7 @@ import com.inttra.mercury.registration.persistence.inttra.model.ESRequestForAcce
 import com.inttra.mercury.registration.persistence.inttra.model.InttraCarrier;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
 import java.util.Set;
 
 @Slf4j
@@ -64,5 +68,17 @@ public class InttraCompanyDao {
     public ESApproveProcess approveCompany(ESApproveProcess esApproveProcess){
         mapper.approveCompany(esApproveProcess);
         return esApproveProcess;
+    }
+
+    public ESCompany getESCompany(Long inttraCompanyId) {
+        return mapper.getESCompanyByInttraCompanyId(inttraCompanyId);
+    }
+
+    public List<ESAddress> getESCompanyAddress(Long inttraCompanyId) {
+        return mapper.getESCompanyAddressesByInttraCompanyId(inttraCompanyId);
+    }
+
+    public List<ESContact> getESCompanyContact(Long inttraCompanyId) {
+        return mapper.getESCompanyContactsByInttraCompanyId(inttraCompanyId);
     }
 }
