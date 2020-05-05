@@ -21,7 +21,7 @@ import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLI
 @WebService(name = "complianceservicePortType", serviceName = "complianceservice", targetNamespace = "http://xml.inttra.com/compliance/services/01" )
 public class ComplianceResource {
 
-    @WebMethod
+    @WebMethod()
     public ComplianceListScreenResponse doCompliance(
             @NotNull @WebParam( name = "ComplianceListScreenRequest", targetNamespace = XML_NAMESPACE_COMPLIANCE) ComplianceListScreenRequest complianceListScreenRequest) {
         return new ComplianceListScreenResponse();
