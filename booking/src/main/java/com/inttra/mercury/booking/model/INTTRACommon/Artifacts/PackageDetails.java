@@ -95,6 +95,9 @@ public class PackageDetails {
     @Size(max = 35, message = ERROR_999990)
     private String goodsClassificationValue;
 
+    @Size(max = 35, message = ERROR_999990)
+    private String goodsClassificationSchedBValue;
+
     @Valid
     private Weight goodsGrossWeight;
 
