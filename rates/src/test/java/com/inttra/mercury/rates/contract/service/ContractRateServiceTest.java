@@ -511,7 +511,7 @@ public class ContractRateServiceTest {
                                 @Mocked SubscriptionClient subscriptionClient,
                                 @Mocked TMClient tmClient,
                                 @Mocked ISOContainerToTmContainer isoContainerToTmContainer) throws IOException {
-        batchFreightCalculationList = XML_MAPPER.readValue(xmlResponse.replace("20130801", "20130899"), BatchFreightCalculationList.class);
+        BatchFreightCalculationList localBatchFreightCalculationList = XML_MAPPER.readValue(xmlResponse.replace("20130801", "20130899"), BatchFreightCalculationList.class);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -521,7 +521,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = localBatchFreightCalculationList;
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
@@ -585,9 +585,10 @@ public class ContractRateServiceTest {
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
-            contractRateService.getRates(1000, "GDSM", "1x40PC,1x40XX", "CNDAL", "BEANR");
+            contractRateService.getRates(1000, "GDSM", "1x40PC,1x20PC", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
             assertEquals("Mock error", e.getMessage());
+            e.printStackTrace();
             throw e;
         }
         fail("should have thrown an exception");
