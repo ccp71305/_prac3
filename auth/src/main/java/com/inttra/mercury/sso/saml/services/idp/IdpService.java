@@ -151,6 +151,7 @@ public class IdpService extends SamlService {
         samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), authnRequest.getIssuer().getValue(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
+        log.info(String.format("IDP-Service: AuthNResponse sent to EntityId: %s, CompanyId: %s, UserId: %s", authnRequest.getIssuer().getValue(), loggedInUser.getCompanyId(), loggedInUser.getId()));
     }
 
 
