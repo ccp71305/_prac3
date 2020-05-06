@@ -537,7 +537,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -570,7 +570,7 @@ public class TMClientTest {
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
         }};
         Subscription subscription = createSubscription();
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -604,7 +604,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -623,7 +623,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -642,7 +642,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -661,7 +661,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 

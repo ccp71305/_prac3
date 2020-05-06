@@ -14,4 +14,5 @@ public class TMContainerDetail {
     private int quantity;
     private String containerType;
     private String containerSize;
+    private String containerISOCode;
 }
