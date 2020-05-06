@@ -51,15 +51,10 @@ public class MenuResourceTest {
     private static SecurityContext securityContext;
     private static PTUIUserMgmtService ptuiUserMgmtService;
     private static AuthServiceConfig applicationConfiguration;
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class,
-                    LegalAgreementMapper.class, PTUIUserMapper.class,
-                    PTUIUserMapperReadOnly.class),
-            Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
-    );
+    private static UserService userService;
+    
+    private static int inttraCompanyId = 1000;
+    private static int userId = 100000;
 
     @BeforeClass
     public static void setUp() throws Exception {
@@ -73,15 +68,12 @@ public class MenuResourceTest {
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
-        when(ptuiUserMgmtService.getUserRoles(new Integer(100000), new Integer(100000), new Integer(1000))).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+        when(ptuiUserMgmtService.getUserRoles(userId, userId, inttraCompanyId))
+                .thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
-        UserDao userDao = databaseRule.getInstance(UserDao.class);
-        UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),
-                mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
-                mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
-                mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class));
 
-        menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService, new I18nService());
+        userService = mock(UserService.class);
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
 
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
@@ -94,22 +86,22 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems() {
-        Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        
         Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
     }
 
     @Test
     public void getMenuItemsWithPTUIServiceFailure() {
-        when(ptuiUserMgmtService.getUserRoles(new Integer(100000), new Integer(100000), new Integer(1000))).thenReturn(Collections.EMPTY_LIST);
+        when(ptuiUserMgmtService.getUserRoles(userId, userId, inttraCompanyId)).thenReturn(Collections.EMPTY_LIST);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Assert.assertEquals(4, menuList.size());
     }
 
-
-
+    
     @Test
     public void getHeaderItems() {
-        Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
         Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
     }
 }
