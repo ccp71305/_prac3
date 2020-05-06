@@ -19,4 +19,7 @@ public class RuleParameters {
 	@DynamoDBTypeConverted(converter = ListOfChargeTypeConverter.class)
 	private List<ChargeType> chargeTypes;
 
+	@DynamoDBTypeConverted(converter = ListOfPartyRoleConverter.class)
+	private List<PartyRole> partyRoles;
+
 }

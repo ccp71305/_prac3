@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -1351,4 +1352,62 @@ public class OptionalValidationsTest {
 
 	}
 
+	@Test
+	public void validatePartyAddressWithOutAddress() {
+
+		TransactionParty party = TransactionParty.builder()
+				.partyRole(PartyRole.Shipper.name())
+				.partyName1("MSC")
+				.build();
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setParties(CollectionSupport.list(party));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getCarrier()).thenReturn(party);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+
+		RuleParameters params = new RuleParameters();
+		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+
+		errors.forEach(x -> x.calcMessage(contract, context));
+
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233181);
+		Assert.assertEquals(errors.get(0).getMessage(),"MSC requires you to provide Address.");
+
+	}
+
+	@Test
+	public void validatePartyAddressWithAddress() {
+		Address address = Address.builder().street01("Big Street").build();
+		TransactionParty party = TransactionParty.builder()
+				.partyRole(PartyRole.Shipper.name())
+				.partyName1("MSC")
+				.address(address)
+				.build();
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setParties(CollectionSupport.list(party));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getCarrier()).thenReturn(party);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+
+		RuleParameters params = new RuleParameters();
+		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
+
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+	}
 }
