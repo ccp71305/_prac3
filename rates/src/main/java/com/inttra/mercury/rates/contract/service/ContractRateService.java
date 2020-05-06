@@ -188,6 +188,10 @@ public class ContractRateService {
         Set<TMContainerDetail> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
+            if (Strings.isNullOrEmpty(containerQtyType)) {
+                errorMessage.append("Invalid input. Missing quantity and ISO Container Code");
+                continue;
+            }
             String[] parts = containerQtyType.split("x",2);
             if (parts.length != 2) {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and ISO Container Code", containerQtyType));

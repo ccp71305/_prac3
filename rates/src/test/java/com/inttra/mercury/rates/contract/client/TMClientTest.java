@@ -20,7 +20,6 @@ import com.inttra.mercury.subscription.model.RatesParameters;
 import com.inttra.mercury.subscription.model.Subscription;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.Verifications;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
@@ -443,13 +442,6 @@ public class TMClientTest {
             "</RequestFreightCalculation>\n" +
             "</RequestFreightCalculationFailed>\n" +
             "</BatchFreightCalculationList>";
-
-    @Mocked
-    org.slf4j.LoggerFactory loggerFactory;
-
-    @Mocked
-    org.slf4j.Logger logger;
-
     @Test
     public void convertValidResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
@@ -545,7 +537,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -578,7 +570,7 @@ public class TMClientTest {
             externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
         }};
         Subscription subscription = createSubscription();
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -612,7 +604,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -622,10 +614,6 @@ public class TMClientTest {
         } catch (WebApplicationException e) {
             assertEquals(badRequestResponse,  e.getCause().getMessage());
         }
-        new Verifications() {{
-            logger.error(anyString, anyString);
-        }};
-
     }
 
     @Test
@@ -635,7 +623,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -645,10 +633,6 @@ public class TMClientTest {
         } catch (WebApplicationException e) {
             assertEquals(badSchemaResponse,  e.getCause().getMessage());
         }
-        new Verifications() {{
-            logger.error(anyString, anyString);
-        }};
-
     }
 
     @Test
@@ -658,7 +642,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 
@@ -677,7 +661,7 @@ public class TMClientTest {
         }};
         Subscription subscription = createSubscription();
         String commodity = "commodity";
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4200");
+        TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
         Geography destination = createGeography();
 

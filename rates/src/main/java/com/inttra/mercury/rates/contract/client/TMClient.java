@@ -86,7 +86,7 @@ public class TMClient {
             }
             return batchFreightCalculationList;
         } catch (WebApplicationException | IOException | ProcessingException e) {
-            log.error("TM Rates API failed tp process request, with response: {}", e.getMessage());
+            log.error("TM Rates API failed to process request, with response: {}", e.getMessage());
             throw new WebApplicationException("Could not process request", e, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
