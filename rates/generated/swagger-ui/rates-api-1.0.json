@@ -512,6 +512,9 @@
         "containerType" : {
           "type" : "string"
         },
+        "containerISOCode" : {
+          "type" : "string"
+        },
         "packagingType" : {
           "type" : "string"
         },
