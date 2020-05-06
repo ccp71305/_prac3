@@ -142,10 +142,15 @@ public class ContractRateService {
             throw new WebApplicationException("Could not find Network Participant for current user", Response.Status.NOT_FOUND);
         }
 
-        // If current networkParticipant has a global parent Id
+        // find subscription for current company
+        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
+
+        // if a subscription was not found
+        // AND the current networkParticipant has a global parent Id
         // AND the global parent ID does not reference itself,
         // Then get network participant for the global parent id
-        if (networkParticipant.getGlobalParentId() != null &&
+        if (subscription == null &&
+                networkParticipant.getGlobalParentId() != null &&
                 networkParticipant.getGlobalParentId() != networkParticipant.getId()) {
             NetworkParticipant parent = networkParticipantClient.getById(networkParticipant.getGlobalParentId());
             if (parent == null) {
@@ -159,8 +164,7 @@ public class ContractRateService {
             return getSubscription(parent.getInttraCompanyId());
         }
 
-        // Found the highest level parent. So now get the Rates Subscription
-        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
+        // Validate subscription
         if (subscription == null ||
                 subscription.getWebHookActions() == null ||
                 subscription.getWebHookActions().isEmpty() ||

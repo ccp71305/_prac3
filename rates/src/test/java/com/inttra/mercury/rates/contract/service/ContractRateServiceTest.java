@@ -588,6 +588,7 @@ public class ContractRateServiceTest {
             contractRateService.getRates(1000, "GDSM", "1x40PC,1x20PC", "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
             assertEquals("Mock error", e.getMessage());
+            System.out.println("testMultipleCallsOneFail Stack Trace:");
             e.printStackTrace();
             throw e;
         }
