@@ -30,7 +30,6 @@ import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
-import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
@@ -290,7 +289,6 @@ public class ContractRateServiceTest {
             "\t\t</RequestFreightCalculation>\n" +
             "\t</RequestFreightCalculationFailed>\n" +
             "</BatchFreightCalculationList>";
-    private BatchFreightCalculationList batchFreightCalculationList;
 
     private final XmlMapper XML_MAPPER = new XmlMapper();
 
@@ -303,9 +301,12 @@ public class ContractRateServiceTest {
         XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
-    @Before
-    public void setup() throws Exception {
-        batchFreightCalculationList = XML_MAPPER.readValue(xmlResponse, BatchFreightCalculationList.class);
+    private BatchFreightCalculationList getBatchFreightCalculationList(String xmlPayload) {
+        try {
+             return XML_MAPPER.readValue(xmlPayload, BatchFreightCalculationList.class);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     @Test
@@ -314,6 +315,7 @@ public class ContractRateServiceTest {
                                               @Mocked SubscriptionClient subscriptionClient,
                                               @Mocked TMClient tmClient,
                                               @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -510,8 +512,8 @@ public class ContractRateServiceTest {
                                 @Mocked NetworkParticipantClient networkParticipantClient,
                                 @Mocked SubscriptionClient subscriptionClient,
                                 @Mocked TMClient tmClient,
-                                @Mocked ISOContainerToTmContainer isoContainerToTmContainer) throws IOException {
-        BatchFreightCalculationList localBatchFreightCalculationList = XML_MAPPER.readValue(xmlResponse.replace("20130801", "20130899"), BatchFreightCalculationList.class);
+                                @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse.replace("20130801", "20130899"));
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -521,7 +523,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = localBatchFreightCalculationList;
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
@@ -541,6 +543,7 @@ public class ContractRateServiceTest {
                                   @Mocked SubscriptionClient subscriptionClient,
                                   @Mocked TMClient tmClient,
                                   @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -568,6 +571,7 @@ public class ContractRateServiceTest {
                                          @Mocked SubscriptionClient subscriptionClient,
                                          @Mocked TMClient tmClient,
                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -641,11 +645,11 @@ public class ContractRateServiceTest {
                                          @Mocked SubscriptionClient subscriptionClient,
                                          @Mocked TMClient tmClient,
                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("20", "PC");
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
         String commodity = "  GDSM";
         String keyword = "GDSM";
 
@@ -654,7 +658,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+            tmClient.submitRequest(subscription, keyword, (TMContainerDetail)any, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
@@ -670,11 +674,11 @@ public class ContractRateServiceTest {
                                          @Mocked SubscriptionClient subscriptionClient,
                                          @Mocked TMClient tmClient,
                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("20", "PC");
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
         String commodity = null;
         String keyword = null;
 
@@ -683,7 +687,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+            tmClient.submitRequest(subscription, keyword, (TMContainerDetail)any, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
@@ -699,11 +703,11 @@ public class ContractRateServiceTest {
                                 @Mocked SubscriptionClient subscriptionClient,
                                 @Mocked TMClient tmClient,
                                 @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("20", "PC");
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
         String commodity = "GDSM  HAPPY";
         String keyword = "GDSM";
 
@@ -712,7 +716,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = batchFreightCalculationList;
+            tmClient.submitRequest(subscription, keyword, (TMContainerDetail)any, geography, geography); result = batchFreightCalculationList;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
@@ -732,7 +736,6 @@ public class ContractRateServiceTest {
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("20", "PC");
-        TMContainerDetail tmContainerDetail = new TMContainerDetail(1, "PC", "20");
         String commodity = " HAPPY  GDSM";
         String keyword = "HAPPY";
 
@@ -741,7 +744,7 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest(subscription, keyword, tmContainerDetail, geography, geography); result = null;
+            tmClient.submitRequest(subscription, keyword, (TMContainerDetail)any, geography, geography); result = null;
         }};
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         List<ContractRate> result = contractRateService.getRates(1000, commodity, "1x4310", "CNDAL", "BEANR");
@@ -784,6 +787,7 @@ public class ContractRateServiceTest {
                                            @Mocked SubscriptionClient subscriptionClient,
                                            @Mocked TMClient tmClient,
                                            @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -822,6 +826,7 @@ public class ContractRateServiceTest {
                                               @Mocked SubscriptionClient subscriptionClient,
                                               @Mocked TMClient tmClient,
                                               @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -860,6 +865,7 @@ public class ContractRateServiceTest {
                                             @Mocked SubscriptionClient subscriptionClient,
                                             @Mocked TMClient tmClient,
                                             @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -897,6 +903,7 @@ public class ContractRateServiceTest {
                                              @Mocked SubscriptionClient subscriptionClient,
                                              @Mocked TMClient tmClient,
                                              @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
         Subscription subscription = createSubscription();
@@ -926,6 +933,94 @@ public class ContractRateServiceTest {
         ContractRate contractRate = result.get(0);
         FreightCalculation rate = contractRate.getFreightCalculations().get(0);
         assertEquals("HLcU", rate.getCarrierScac());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testNoSubscription(@Mocked GeographyClient geographyClient,
+                                   @Mocked NetworkParticipantClient networkParticipantClient,
+                                   @Mocked SubscriptionClient subscriptionClient,
+                                   @Mocked TMClient tmClient,
+                                   @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        String isoCode = "4310";
+        String containerRequest = "1x" + isoCode;
+        String commodity = "GDSM";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = null;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+
+        // Verify request failed
+        fail("Should have thrown an exception");
+    }
+
+    @Test
+    public void testHasParentSubscription(@Mocked GeographyClient geographyClient,
+                                          @Mocked NetworkParticipantClient networkParticipantClient,
+                                          @Mocked SubscriptionClient subscriptionClient,
+                                          @Mocked TMClient tmClient,
+                                          @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
+        Geography geography = createGeography();
+        NetworkParticipant childNetworkParticipant = createNetworkParticipant();
+        childNetworkParticipant.setGlobalParentId(2);
+        NetworkParticipant parentNetworkParticipant = createNetworkParticipant();
+        parentNetworkParticipant.setId(2);
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        String isoCode = "4310";
+        String containerRequest = "1x" + isoCode;
+        String commodity = "GDSM";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); returns(childNetworkParticipant, parentNetworkParticipant);
+            networkParticipantClient.getById(anyInt); result = parentNetworkParticipant;
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); returns(null, subscription);
+            tmClient.submitRequest(subscription, commodity, (TMContainerDetail)any, geography, geography); result = batchFreightCalculationList;
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        List<ContractRate> result = contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+        assertEquals(1, result.size());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testNoParentSubscription(@Mocked GeographyClient geographyClient,
+                                         @Mocked NetworkParticipantClient networkParticipantClient,
+                                         @Mocked SubscriptionClient subscriptionClient,
+                                         @Mocked TMClient tmClient,
+                                         @Mocked ISOContainerToTmContainer isoContainerToTmContainer) {
+        Geography geography = createGeography();
+        NetworkParticipant childNetworkParticipant = createNetworkParticipant();
+        childNetworkParticipant.setGlobalParentId(2);
+        NetworkParticipant parentNetworkParticipant = createNetworkParticipant();
+        parentNetworkParticipant.setId(2);
+        Subscription subscription = createSubscription();
+        TMContainer tmContainer1 = new TMContainer("PC", "20");
+        String isoCode = "4310";
+        String containerRequest = "1x" + isoCode;
+        String commodity = "GDSM";
+
+        new Expectations() {{
+            isoContainerToTmContainer.getTMContainerFromIsoContainerCode(anyString); result = tmContainer1;
+            geographyClient.getLocationByUncode(anyString); result = geography;
+            networkParticipantClient.getByInttraCompanyId(anyInt); returns(childNetworkParticipant, parentNetworkParticipant);
+            subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); returns(null, null);
+        }};
+        ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+
+        // Verify request failed
+        fail("Should have thrown an exception");
     }
 
     private Geography createGeography() {
