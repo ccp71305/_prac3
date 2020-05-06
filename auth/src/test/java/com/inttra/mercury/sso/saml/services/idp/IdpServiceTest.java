@@ -118,6 +118,7 @@ public class IdpServiceTest {
         ServletOutputStream testServletStream = new TestServletOutputStream();
         when(response.getOutputStream()).thenReturn(testServletStream);
         InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+        when(loggedInUser.getName()).thenReturn("testUser");
         idpService.doSSOWithServiceName(request, response, loggedInUser, SamlTestHelper.TEST_SERVICE_NAME);
         validateSamlMessage(testServletStream.toString());
     }
