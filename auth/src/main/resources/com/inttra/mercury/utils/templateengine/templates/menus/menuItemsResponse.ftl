@@ -9,24 +9,24 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
 <#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
     <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
-      - itemName: booking
-        itemLabel: ${langBundle['header.label.book']}
-        childItems: 
-          - itemName: bookingsub
-            itemLabel: ${langBundle['header.label.booking']}
-            childItems:
-              - itemName: bookingCreateNew
-                itemLabel: ${langBundle['header.label.new']}
-                itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}
-              - itemName: bookFromSchedule
-                itemLabel: ${langBundle['header.label.booking.os']}
-                itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
-              - itemName: bookingTemplates
-                itemLabel: ${langBundle['header.label.templates']}
-                itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
-              - itemName: bookings
-                itemLabel: ${langBundle['header.label.workspace']}
-                itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
+  - itemName: booking
+    itemLabel: ${langBundle['header.label.book']}
+    childItems: 
+      - itemName: bookingsub
+        itemLabel: ${langBundle['header.label.booking']}
+        childItems:
+          - itemName: bookingCreateNew
+            itemLabel: ${langBundle['header.label.new']}
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkCreate#/bkCreate/{ts}
+          - itemName: bookFromSchedule
+            itemLabel: ${langBundle['header.label.booking.os']}
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
+          - itemName: bookingTemplates
+            itemLabel: ${langBundle['header.label.templates']}
+            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
+          - itemName: bookings
+            itemLabel: ${langBundle['header.label.workspace']}
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
     </#if>
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingnewsub
