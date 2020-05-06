@@ -20,7 +20,6 @@ import com.inttra.mercury.subscription.model.RatesParameters;
 import com.inttra.mercury.subscription.model.Subscription;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.Verifications;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
@@ -443,13 +442,6 @@ public class TMClientTest {
             "</RequestFreightCalculation>\n" +
             "</RequestFreightCalculationFailed>\n" +
             "</BatchFreightCalculationList>";
-
-    @Mocked
-    org.slf4j.LoggerFactory loggerFactory;
-
-    @Mocked
-    org.slf4j.Logger logger;
-
     @Test
     public void convertValidResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
@@ -622,10 +614,6 @@ public class TMClientTest {
         } catch (WebApplicationException e) {
             assertEquals(badRequestResponse,  e.getCause().getMessage());
         }
-        new Verifications() {{
-            logger.error(anyString, anyString);
-        }};
-
     }
 
     @Test
@@ -645,10 +633,6 @@ public class TMClientTest {
         } catch (WebApplicationException e) {
             assertEquals(badSchemaResponse,  e.getCause().getMessage());
         }
-        new Verifications() {{
-            logger.error(anyString, anyString);
-        }};
-
     }
 
     @Test
