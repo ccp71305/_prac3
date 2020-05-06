@@ -96,7 +96,7 @@ public class MigrationLogic {
             return moduleStatus.stream()
                 .filter(m -> BOOKING_MODULE.equals(m.getModule()))
                 .findFirst()
-                .map(m -> m.getMigrated()
+                .map(m -> m.getMigrated() > 0
                     && m.getMigratedDate() != null
                     && new Date().after(m.getMigratedDate()))
                 .orElse(false);

@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.model.MigratedStatus;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
@@ -32,6 +33,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -228,12 +230,19 @@ public class NetworkParticipantResource {
 
         try {
             ModuleType.valueOf(module.getModule());
+            if (Arrays.stream(MigratedStatus.values()).noneMatch( m -> m.migrationValue == module.getMigrated())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+
             if (module.getMigratedDate() == null) {
                 module.setMigratedDate(new Date());
             }
             networkParticipantService.migrateModule(ParticipantModule.builder()
-                    .networkParticipantId(id).module(module.getModule()).migrated(true)
-                    .migratedDate(module.getMigratedDate()).build());
+                    .networkParticipantId(id)
+                    .module(module.getModule())
+                    .migrated(module.getMigrated())
+                    .migratedDate(module.getMigratedDate())
+                    .build());
         } catch (IllegalArgumentException iae) {
             throw new WebApplicationException(iae.getMessage(), Response.Status.BAD_REQUEST);
         }
