@@ -105,22 +105,19 @@ public class ContractRateService {
 
         return containerSet
                 .parallelStream()
-                .map(tmContainerDetail -> {
-                    ContractRate inttraContractRate = null;
-                    BatchFreightCalculationList tmRate = tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination);
-                    if (tmRate != null) {
-                        try {
-                            inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
-                            updateInttraContractRateLocationsAndContainers(inttraContractRate, origin.getUnLocode(), destination.getUnLocode(), tmContainerDetail.getContainerISOCode());
-                        } catch (Exception e) {
-                            log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
-                            throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
-                        }
-                    }
-                    return inttraContractRate;
-                })
+                .map(tmContainerDetail -> tmClient.submitRequest(subscription, keyword, tmContainerDetail, origin, destination))
                 .filter(Objects::nonNull)
+                .map(tmRate -> {
+                    try {
+                        ContractRate inttraContractRate = convertTmRatesToInttraContractRates(tmRate);
+                        return setUnlocCodesInInttraContractRate(inttraContractRate, origin.getUnLocode(), destination.getUnLocode());
+                    } catch (Exception e) {
+                        log.error("An error ocurred mapping TM Rates Response to INTTRA Contract Rate", e);
+                        throw new WebApplicationException("Error processing message", e, Response.Status.INTERNAL_SERVER_ERROR);
+                    }
+                })
                 .collect(Collectors.toList());
+
     }
 
     private String getFirstKeyword(String commodity) {
@@ -145,15 +142,10 @@ public class ContractRateService {
             throw new WebApplicationException("Could not find Network Participant for current user", Response.Status.NOT_FOUND);
         }
 
-        // find subscription for current company
-        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
-
-        // if a subscription was not found
-        // AND the current networkParticipant has a global parent Id
+        // If current networkParticipant has a global parent Id
         // AND the global parent ID does not reference itself,
         // Then get network participant for the global parent id
-        if (subscription == null &&
-                networkParticipant.getGlobalParentId() != null &&
+        if (networkParticipant.getGlobalParentId() != null &&
                 networkParticipant.getGlobalParentId() != networkParticipant.getId()) {
             NetworkParticipant parent = networkParticipantClient.getById(networkParticipant.getGlobalParentId());
             if (parent == null) {
@@ -167,7 +159,8 @@ public class ContractRateService {
             return getSubscription(parent.getInttraCompanyId());
         }
 
-        // Validate subscription
+        // Found the highest level parent. So now get the Rates Subscription
+        Subscription subscription = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(networkParticipant.getInttraCompanyId(), true);
         if (subscription == null ||
                 subscription.getWebHookActions() == null ||
                 subscription.getWebHookActions().isEmpty() ||
@@ -188,7 +181,7 @@ public class ContractRateService {
         Set<TMContainerDetail> containerSet = new HashSet<>();
         List<String> containerTypeQtyList = Lists.newArrayList(containers.split(",")) ;
         for (String containerQtyType : containerTypeQtyList) {
-            String[] parts = containerQtyType.split("x",2);
+            String[] parts = containerQtyType.split("x");
             if (parts.length != 2) {
                 errorMessage.append(String.format("Could not parse '%s' into quantity and ISO Container Code", containerQtyType));
                 continue;
@@ -202,7 +195,7 @@ public class ContractRateService {
                 errorMessage.append(String.format("Could not resolve ISO Container Code '%s' into a TM Container", parts[1]));
                 continue;
             }
-            containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize(), parts[1].toUpperCase()));
+            containerSet.add(new TMContainerDetail(Integer.parseInt(parts[0]), tmContainer.getContainerType(), tmContainer.getContainerSize()));
         }
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage.toString(), Response.Status.BAD_REQUEST);
@@ -452,17 +445,11 @@ public class ContractRateService {
                 .collect(Collectors.toList());
     }
 
-    private ContractRate updateInttraContractRateLocationsAndContainers(ContractRate inttraContractRate,
-                                                                        String originUnloc,
-                                                                        String destinationUnloc,
-                                                                        String containerISOCode) {
-        if (inttraContractRate.getFreightCalculations() != null) {
-            inttraContractRate.getFreightCalculations().forEach(inttraRate -> {
-                inttraRate.setOriginUnloc(originUnloc);
-                inttraRate.setDestinationUnloc(destinationUnloc);
-                inttraRate.setContainerISOCode(containerISOCode);
-            });
-        }
+    private ContractRate setUnlocCodesInInttraContractRate(ContractRate inttraContractRate, String originUnloc, String destinationUnloc) {
+        inttraContractRate.getFreightCalculations().forEach(inttraRate ->{
+            inttraRate.setOriginUnloc(originUnloc);
+            inttraRate.setDestinationUnloc(destinationUnloc);
+        });
         return inttraContractRate;
     }
 

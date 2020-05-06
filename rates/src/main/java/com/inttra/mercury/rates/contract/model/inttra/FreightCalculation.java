@@ -64,7 +64,6 @@ public class FreightCalculation {
     private String containerSize;
     private String containerTemperatureCode;
     private String containerType;
-    private String containerISOCode;
     private String packagingType;
     private String rateBasis;
     private String shipperOwned;
