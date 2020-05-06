@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.ParametersAreNonnullByDefault;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 public class NetworkParticipantClient {
     private static final String PARTICIPANT_SERVICE_KEY = "participants";
     private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+    private static final GenericType<NetworkParticipant> PARTICIPANT_TYPE = new GenericType<NetworkParticipant>() {};
 
     private final ServiceDefinition participantServiceDefinition;
     private final NetworkClient networkClient;
@@ -119,10 +121,10 @@ public class NetworkParticipantClient {
                     String url = SharedUtil.joinWithSlash(
                             participantServiceDefinition.getUri(),
                             query.get(NetworkParticipantQuery.NETWORK_PARTICIPANT_ID));
-                    participants = networkClient.get(
+                    participants = Arrays.asList(networkClient.get(
                             url,
                             null,
-                            PARTICIPANT_LIST_TYPE);
+                            PARTICIPANT_TYPE));
                 } else {
                     final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query);
                     participants = networkClient.get(
