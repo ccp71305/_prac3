@@ -104,7 +104,8 @@ public class SAMLMessageBuilder {
         Assertion assertion = buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
 
         if (status.getStatusCode().getValue().equals(StatusCode.SUCCESS_URI)) {
-            Subject subject = buildSubject(principal.getName(), NameIDType.UNSPECIFIED, assertionConsumerUrl, inResponseTo, NOT_BEFORE_IN_SECONDS, NOT_ON_OR_AFTER_IN_SECONDS);
+            // NameId is lowered specifically to support TA SP providers. E2proxy is case in-sensituve
+            Subject subject = buildSubject(principal.getName().toLowerCase(), NameIDType.UNSPECIFIED, assertionConsumerUrl, inResponseTo, NOT_BEFORE_IN_SECONDS, NOT_ON_OR_AFTER_IN_SECONDS);
             assertion.setSubject(subject);
         }
         assertion.setConditions(conditions);

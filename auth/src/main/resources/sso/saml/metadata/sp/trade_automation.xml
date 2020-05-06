@@ -32,10 +32,10 @@
                 </ds:X509Data>
             </ds:KeyInfo>
         </md:KeyDescriptor>
-        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA" ResponseLocation="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA"/>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA" ResponseLocation="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA"/>
         <md:NameIDFormat>
             urn:oasis:names:tc:SAML:2.0:nameid-format:transient
         </md:NameIDFormat>
-        <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://inttra-e2opndev.amberroad.com/gtm/ACSServlet" index="0" isDefault="true"/>
+        <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://inttra-e2opndev.amberroad.com/gtm/saml/SSO/alias/DEV-INTTRA" index="0" isDefault="true"/>
     </md:SPSSODescriptor>
 </md:EntityDescriptor>
