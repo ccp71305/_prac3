@@ -4,6 +4,7 @@ import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
 import com.amberroad.cargoscreening.TRANSACTIONHEADERTYPE;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -20,6 +21,7 @@ import javax.xml.namespace.QName;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 
 import static com.inttra.mercury.csbooking.service.APIConstants.ACTIVE_Y;
@@ -44,19 +46,38 @@ public class BookingMapper extends BaseMapper {
         this.clock = clock;
     }
 
-    private XMLGregorianCalendar getShipDate(BookingDetail bookingDetail) {
+    public XMLGregorianCalendar getShipDate(BookingDetail bookingDetail) {
         try {
-            LocalDateTime localDateTime = bookingDetail.getPayload().getTransactionLocations()
-                    .stream()
-                    .filter(location -> LocationType.PlaceOfReceipt == location.getLocationType())
-                    .map(Location::getLocationDates)
-                    .flatMap(Collection::stream)
-                    .filter(Objects::nonNull)
-                    .filter(location -> location.getType() == LocationDateType.EstimatedDepartureDate)
-                    .map(Date::getLocalDateTime)
-                    .findFirst()
-                    .orElse(LocalDateTime.now(clock));
-            return DatatypeFactory.newInstance().newXMLGregorianCalendar(localDateTime.toString());
+            LocalDateTime localDateTime;
+            if (Util.isCustomerActiveStates(bookingDetail)) {
+                localDateTime = bookingDetail.getPayload().getTransactionLocations()
+                        .stream()
+                        .filter(location -> LocationType.PlaceOfReceipt == location.getLocationType())
+                        .map(Location::getLocationDates)
+                        .flatMap(Collection::stream)
+                        .filter(Objects::nonNull)
+                        .filter(locationDate -> locationDate.getType() == LocationDateType.EstimatedDepartureDate)
+                        .map(Date::getLocalDateTime)
+                        .findFirst()
+                        .orElse(LocalDateTime.now(clock));
+            } else {
+                List<TransportLeg> transportLegs = bookingDetail.getPayload().calcTrasnportLegs();
+                localDateTime = transportLegs.stream()
+                        .findFirst()
+                        .map(TransportLeg::getStartLocation)
+                        .map(Location::getLocationDates)
+                        .stream()
+                        .flatMap(List::stream)
+                        .filter(location -> location.getType() == LocationDateType.EstimatedDepartureDate)
+                        .map(Date::getLocalDateTime)
+                        .findFirst()
+                        .orElse(LocalDateTime.now(clock));
+            }
+            String localDateTimeStr = localDateTime.toString();
+            if (localDateTime.getSecond() == 0 && localDateTime.getNano() == 0) {
+                localDateTimeStr += ":00";
+            }
+            return DatatypeFactory.newInstance().newXMLGregorianCalendar(localDateTimeStr);
         } catch (DatatypeConfigurationException e) {
             log.error("Error in getSailDate", e);
         }
@@ -67,7 +88,7 @@ public class BookingMapper extends BaseMapper {
         CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = new CARGOSCREENINGINBOUNDV1();
         cargoScreeningInbound.setINTEGRATIONMESSAGECONTROL(buildIntegrationMessageControl(bookingDetail.getInttraReferenceNumber()));
         cargoScreeningInbound.getTRANSACTIONHEADER().add(buildTransactionHeader(bookingDetail));
-        log.info(JAXBUtil.getString(cargoScreeningInbound));
+        log.info(JAXBUtil.getString(cargoScreeningInbound, false));
         return cargoScreeningInbound;
     }
 
@@ -91,12 +112,14 @@ public class BookingMapper extends BaseMapper {
                 Util.getCountryOfExport(bookingDetail).orElseThrow(() -> new RequiredFieldException("Required Field"))));
         transactionHeaderType.setCTRYOFIMPORT(new JAXBElement<>(new QName(APIConstants.COUNTRY_OF_IMPORT),
                 String.class,
-                Util.getCountryOfImport(bookingDetail)));
+                Util.getCountryOfImport(bookingDetail).orElseThrow(() -> new RequiredFieldException("Required Field"))));
         transactionHeaderType.setISACTIVE(new JAXBElement<>(new QName(APIConstants.IS_ACTIVE),
                 String.class, ACTIVE_Y));
         transactionHeaderType.setORGCODE(COMPANY_CODE);
         transactionHeaderType.setSHIPDATE(new JAXBElement(new QName(APIConstants.SHIP_DATE),
                 String.class, getShipDate(bookingDetail)));
+        transactionHeaderType.setSOURCETXSTATE(new JAXBElement(new QName(APIConstants.SOURCE_TX_STATE),
+                String.class, bookingDetail.getState().toString()));
         transactionHeaderType.setTXID(bookingDetail.getInttraReferenceNumber());
         transactionHeaderType.setTXSTATE(new JAXBElement<>(new QName(APIConstants.TX_STATE),
                 String.class, APIConstants.STATE_OPEN));
