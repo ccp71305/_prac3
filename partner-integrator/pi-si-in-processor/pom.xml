@@ -108,7 +108,7 @@
                 <executions>
                     <execution>
                         <id>purge-local-repo</id>
-                        <phase>compile</phase>
+                        <phase>initialize</phase>
                         <goals>
                             <goal>purge-local-repository</goal>
                         </goals>
@@ -118,7 +118,7 @@
                     </execution>
                     <execution>
                         <id>get-repo</id>
-                        <phase>compile</phase>
+                        <phase>initialize</phase>
                         <goals>
                             <goal>get</goal>
                         </goals>
