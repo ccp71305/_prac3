@@ -8,10 +8,10 @@
             itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
 <#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
-    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
   - itemName: booking
     itemLabel: ${langBundle['header.label.book']}
-    childItems: 
+    childItems:
+    <#if !(companyFunction?contains("Carrier_VO")) && !(companyFunction?contains("Carrier_NVO"))>
       - itemName: bookingsub
         itemLabel: ${langBundle['header.label.booking']}
         childItems:
