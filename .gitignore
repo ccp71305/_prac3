@@ -96,3 +96,8 @@ cfast/cfast-dashboards/native-libs/libsqlite4java-linux-i386-1.0.392.so
 cfast/cfast-dashboards/native-libs/libsqlite4java-linux-amd64-1.0.392.so
 oceanschedules-process/inbound/${sonar.jacoco.reportPaths}/
 rates/contract-rates/generated/
+shipping-instruction/native-libs/libsqlite4java-linux-amd64-1.0.392.so
+shipping-instruction/native-libs/libsqlite4java-linux-i386-1.0.392.so
+shipping-instruction/native-libs/libsqlite4java-osx-1.0.392.dylib
+shipping-instruction/native-libs/sqlite4java-win32-x64-1.0.392.dll
+shipping-instruction/native-libs/sqlite4java-win32-x86-1.0.392.dll
