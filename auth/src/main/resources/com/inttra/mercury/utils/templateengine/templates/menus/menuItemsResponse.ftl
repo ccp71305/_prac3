@@ -30,7 +30,7 @@
     </#if>
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingnewsub
-        itemLabel: ${langBundle['header.label.booking']} (New)
+        itemLabel: ${langBundle['header.label.booking']}<#if companyFunction?contains('INTTRA')> (New)</#if>
         childItems:
         <#if roles?contains("BOOKING_RAC")>
           - itemName: bookingCreateNew
