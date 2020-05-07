@@ -68,6 +68,7 @@
             <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_CREATED_DATE" nillable="true" type="xs:date"/>
             <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_SYSTEM" nillable="true" type="xs:string"/>
             <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_TX_ID" nillable="true" type="xs:string"/>
+            <xs:element maxOccurs="1" minOccurs="0" name="SOURCE_TX_STATE" nillable="true" type="xs:string"/>
             <xs:element maxOccurs="1" minOccurs="0" name="TX_CATEGORY" nillable="true" type="xs:string"/>
             <xs:element maxOccurs="1" minOccurs="0" name="TX_DATE" nillable="true" type="xs:date"/>
             <xs:element maxOccurs="1" minOccurs="1" name="TX_ID" nillable="false" type="xs:string"/>
@@ -144,6 +145,20 @@
                                                 type="xs:string"/>
                                     <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_LOC_TYPE" nillable="true"
                                                 type="xs:string"/>
+                                </xs:sequence>
+                            </xs:complexType>
+                        </xs:element>
+                        <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_LINE_MEASURE">
+                            <xs:complexType>
+                                <xs:sequence>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="MEASURE_CODE" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="1" name="MEASURE_TYPE" nillable="false"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="UOM" nillable="true"
+                                                type="xs:string"/>
+                                    <xs:element maxOccurs="1" minOccurs="0" name="VALUE" nillable="true"
+                                                type="xs:decimal"/>
                                 </xs:sequence>
                             </xs:complexType>
                         </xs:element>
@@ -251,6 +266,16 @@
                         <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_TYPE" nillable="true" type="xs:string"/>
                         <xs:element maxOccurs="1" minOccurs="0" name="LOCATION_LOC_TYPE" nillable="true"
                                     type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element maxOccurs="unbounded" minOccurs="0" name="TRANSACTION_HEADER_MEASURE">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element maxOccurs="1" minOccurs="0" name="MEASURE_CODE" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="1" name="MEASURE_TYPE" nillable="false" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="UOM" nillable="true" type="xs:string"/>
+                        <xs:element maxOccurs="1" minOccurs="0" name="VALUE" nillable="true" type="xs:decimal"/>
                     </xs:sequence>
                 </xs:complexType>
             </xs:element>

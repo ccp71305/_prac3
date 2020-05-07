@@ -64,7 +64,7 @@ public class CargoScreening {
                     bookingDetail.getState() == BookingState.CONFIRM ||
                     bookingDetail.getState() == BookingState.PENDING) {
 
-                com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = null;
+                com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1 cargoScreeningInbound;
                 try {
                     cargoScreeningInbound = transformer.buildRequest(bookingDetail);
                 } catch (Exception ex) {

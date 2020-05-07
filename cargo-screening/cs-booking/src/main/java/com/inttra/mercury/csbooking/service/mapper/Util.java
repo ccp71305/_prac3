@@ -9,16 +9,17 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.csbooking.service.RequiredFieldException;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 class Util {
 
-    private static boolean isCustomerActiveStates(BookingDetail bookingDetail) {
+    public static boolean isCustomerActiveStates(BookingDetail bookingDetail) {
         return bookingDetail.getState() == BookingState.REQUEST |
                 bookingDetail.getState() == BookingState.AMEND;
     }
 
-    private static boolean isCarrierActiveStates(BookingDetail bookingDetail) {
+    public static boolean isCarrierActiveStates(BookingDetail bookingDetail) {
         return bookingDetail.getState() == BookingState.CONFIRM |
                 bookingDetail.getState() == BookingState.PENDING;
     }
@@ -31,7 +32,8 @@ class Util {
             return transportLegs.stream()
                     .findFirst()
                     .map(TransportLeg::getStartLocation)
-                    .map(Util::getCountryCode);
+                    .map(Util::getCountryCode)
+                    .filter(Objects::nonNull);
         }
         throw new RequiredFieldException("CountryOfExport not found");
     }
@@ -44,15 +46,14 @@ class Util {
         }
     }
 
-    static String getCountryOfImport(BookingDetail bookingDetail) {
+    static Optional<String> getCountryOfImport(BookingDetail bookingDetail) {
         if (isCustomerActiveStates(bookingDetail)) {
-            return getLocationCountryCode(bookingDetail, LocationType.PlaceOfDelivery)
-                    .orElseThrow(() -> new RequiredFieldException("CountryOfImport is not found!"));
+            return getLocationCountryCode(bookingDetail, LocationType.PlaceOfDelivery);
         } else if (isCarrierActiveStates(bookingDetail)) {
             List<TransportLeg> transportLegs = bookingDetail.getPayload().calcTrasnportLegs();
             if (transportLegs != null && transportLegs.size() > 0) {
                 Location endLocation = transportLegs.get(transportLegs.size() - 1).getEndLocation();
-                return getCountryCode(endLocation);
+                return Optional.ofNullable(getCountryCode(endLocation));
             }
         }
         throw new RequiredFieldException("CountryOfImport not found");

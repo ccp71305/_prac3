@@ -24,8 +24,6 @@ public class AmberRoadService {
     private final int connectionTimeoutInMillis;
     private final int readTimeoutInMillis;
 
-    private static final Integer MAX_RETRIES = 2;
-
     public AmberRoadService() {
         this(HandlerSupport.getenv(AMBER_ROAD_ENDPOINT_URL_PROPERTY, x -> x),
                 HandlerSupport.getenv(AMBER_ROAD_USERID_PROPERTY, x -> x),
@@ -51,24 +49,22 @@ public class AmberRoadService {
         client.property(ClientProperties.CONNECT_TIMEOUT, connectionTimeoutInMillis);
         client.property(ClientProperties.READ_TIMEOUT, readTimeoutInMillis);
         client.register(feature);
-        WebTarget webTarget
-                = client.target(endpointUrl);
-        Invocation.Builder invocationBuilder
-                = webTarget.request(MediaType.APPLICATION_XML);
+        WebTarget webTarget = client.target(endpointUrl);
+        Invocation.Builder invocationBuilder = webTarget.request(MediaType.APPLICATION_XML);
+        String request = JAXBUtil.getString(cargoScreeningInbound, true);
+        log.info("Cargo Screen Request - " + request);
+        long start = System.currentTimeMillis();
+        Response response = invocationBuilder.post(Entity.xml(request));
+        log.info("Time Taken for the Cargo Screen call(ms) - " + (System.currentTimeMillis() - start));
 
-        for (int retryIndex = 0; retryIndex < MAX_RETRIES; retryIndex++) {
-            try {
-                Response response
-                        = invocationBuilder
-                        .post(Entity.xml(JAXBUtil.getString(cargoScreeningInbound)));
-                if (response.getStatus() == 200)
-                    return response.readEntity(String.class);
-                else
-                    log.error(response.readEntity(String.class));
-            } catch (Exception ex) {
-                log.error("Error in AmberRoad Call", ex);
-            }
+        if (response.getStatus() == Response.Status.OK.getStatusCode()
+                || response.getStatus() == Response.Status.CREATED.getStatusCode()) {
+            return response.readEntity(String.class);
         }
-        throw new RecoverableException("Call to AmberRoad failed");
+
+        log.error(String.format("Cargo Screen Response - StatusCode:%s - Message:%s", response.getStatus(),
+                response.readEntity(String.class)));
+        throw new RecoverableException("Call to AmberRoad failed for InttraRef" +
+                cargoScreeningInbound.getINTEGRATIONMESSAGECONTROL().getBUSKEY().getTXID());
     }
 }

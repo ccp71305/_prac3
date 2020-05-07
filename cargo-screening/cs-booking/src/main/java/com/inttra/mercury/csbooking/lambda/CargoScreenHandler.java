@@ -53,7 +53,7 @@ public class CargoScreenHandler {
                 Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
                 String bookingId = keys.get("bookingId").getS();
                 String sequenceNumber = keys.get("sequenceNumber").getS();
-
+                log.info(String.format("Processing booking with bookingId:%s and sequenceNumber:%s", bookingId, sequenceNumber));
                 switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
                     case INSERT:
                     case MODIFY:
@@ -61,8 +61,12 @@ public class CargoScreenHandler {
                             if (enableCargoScreen)
                                 cargoScreeningService.process(bookingId, sequenceNumber);
                         } catch (NonRecoverableException ex) {
-                            log.error(String.format("Error processing id: %S , sequence: %S ",
+                            log.error(String.format("Error processing id: %s , sequence: %s ",
                                     bookingId, sequenceNumber), ex);
+                        } catch (Exception ex) {
+                            log.error(String.format("Retry...Error processing id: %s , sequence: %s ",
+                                    bookingId, sequenceNumber), ex);
+                            throw ex;
                         }
                         break;
                     case REMOVE:

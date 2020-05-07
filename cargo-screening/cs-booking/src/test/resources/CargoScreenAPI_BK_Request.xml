@@ -19,6 +19,7 @@
         <SHIP_DATE xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:type="xs:dateTime">2020-01-20T23:15:30
         </SHIP_DATE>
+        <SOURCE_TX_STATE>REQUEST</SOURCE_TX_STATE>
         <TX_STATE>OPEN</TX_STATE>
         <TX_TYPE>EXPORT_SHIPMENT</TX_TYPE>
         <TRANSACTION_LINE>
@@ -71,49 +72,50 @@
             <PTNR_ID>null_Party2</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>EmptyPickUp</PTNR_TYPE>
-            <FREETEXT>Empty Pickup CompanyAddress 1 , Address 2 , Parsippany, NJ</FREETEXT>
+            <FREE_TEXT>Empty Pickup Company , Address 1 , Address 2 , Parsippany, NJ</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>852028</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>Forwarder</PTNR_TYPE>
-            <FREETEXT>A A DUBERT LIMITEDP.O BOX 8832 TAKORADI,null,031 REX KOFI AIDOO</FREETEXT>
+            <FREE_TEXT>A A DUBERT LIMITED , P.O BOX 8832 TAKORADI , null , 031 REX KOFI AIDOO</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>null_Party4</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>SecondAdditionalNotifyParty</PTNR_TYPE>
-            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+            <FREE_TEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>855928</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>Shipper</PTNR_TYPE>
-            <FREETEXT>2 Ocean Marine ServicesCalle Williamson Place, 764B La , Boca, Balboa Panama Panama,null,0823-01510 Roberto Ramirez</FREETEXT>
+            <FREE_TEXT>2 Ocean Marine Services , Calle Williamson Place, 764B La , Boca, Balboa Panama Panama , null , 0823-01510 Roberto Ramirez
+            </FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>null_Party6</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>MainNotifyParty</PTNR_TYPE>
-            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+            <FREE_TEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>null_Party7</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>ContractParty</PTNR_TYPE>
-            <FREETEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREETEXT>
+            <FREE_TEXT>Notity party 1,Address 1 Address 2 Parsippany, NJ</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>864026</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>Consignee</PTNR_TYPE>
-            <FREETEXT>AB ZeroBridge Street Castries Michel Jacob</FREETEXT>
+            <FREE_TEXT>AB Zero , Bridge Street Castries Michel Jacob</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
     </TRANSACTION_HEADER>
 </CARGO_SCREENING_INBOUND_V1>

@@ -10,16 +10,33 @@ import java.io.StringWriter;
 
 @Slf4j
 public class JAXBUtil {
-    public static String getString(CARGOSCREENINGINBOUNDV1 cargoScreeningInbound) {
+    //threadsafe
+    private static JAXBContext context;
+
+    static {
         try {
-            JAXBContext context = JAXBContext.newInstance(CARGOSCREENINGINBOUNDV1.class);
+            context = JAXBContext.newInstance(CARGOSCREENINGINBOUNDV1.class);
+        } catch (JAXBException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String getString(CARGOSCREENINGINBOUNDV1 cargoScreeningInbound) {
+        return getString(cargoScreeningInbound, false);
+    }
+
+    public static String getString(CARGOSCREENINGINBOUNDV1 cargoScreeningInbound, boolean isSingleLine) {
+        try {
             Marshaller mar = context.createMarshaller();
             mar.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
             StringWriter payloadWriter = new StringWriter();
             mar.marshal(cargoScreeningInbound, payloadWriter);
-            return payloadWriter.toString();
+            if (isSingleLine)
+                return payloadWriter.toString().replace("\n", "").replace("\r", "");
+            else
+                return payloadWriter.toString();
+
         } catch (JAXBException e) {
-            log.error("Error in JAXB Transformation", e);
             throw new RuntimeException("Error in JAXB Transformation", e);
         }
     }

@@ -38,7 +38,7 @@ public class Indexer {
         Action action = new Update.Builder(str).index("booking")
                 .type("Booking")
                 .id(inttraReference)
-                //.setParameter("retry_on_conflict", 3)
+                .setParameter("retry_on_conflict", 3)
                 .build();
         return submit(action);
     }
@@ -47,7 +47,6 @@ public class Indexer {
         JestResult result;
         try {
             result = (JestResult) retryer.call(() -> submitInternal(clientRequest));
-            log.info(result.getJsonString());
         } catch (ExecutionException | RetryException e) {
             throw new RuntimeException(e);
         }
