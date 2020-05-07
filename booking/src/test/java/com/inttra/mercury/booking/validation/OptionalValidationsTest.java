@@ -1369,10 +1369,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		RuleParameters params = new RuleParameters();
-		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
-
-		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -1402,10 +1399,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		RuleParameters params = new RuleParameters();
-		params.setPartyRoles(CollectionSupport.list(PartyRole.Shipper, PartyRole.Forwarder));
-
-		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(params, contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);

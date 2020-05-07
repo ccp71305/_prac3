@@ -556,11 +556,8 @@ public class OptionalValidations {
     public List<ValidationError<BookingRequestContract>> partyAddressRequired(RuleParameters params, Contract contract, ValidationContext context) {
         List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
         for (TransactionParty party : contract.getTransactionParties()) {
-			Set<String> partyRoleNames = new HashSet<String>();
-        	for(PartyRole partyRole:params.getPartyRoles()){
-				partyRoleNames.add(partyRole.name());
-			}
-            if (StringUtils.isNotEmpty(party.getPartyName()) && partyRoleNames.contains(party.getPartyRole())) {
+			if (StringUtils.isNotEmpty(party.getPartyName()) &&
+					(PartyRole.Forwarder.name().equalsIgnoreCase(party.getPartyRole()) || PartyRole.Shipper.name().equalsIgnoreCase(party.getPartyRole()))) {
                 if (party.getAddress() == null) {
                     errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
                 }
