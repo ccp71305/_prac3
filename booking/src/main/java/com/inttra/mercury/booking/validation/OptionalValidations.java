@@ -559,7 +559,7 @@ public class OptionalValidations {
 			if (StringUtils.isNotEmpty(party.getPartyName()) &&
 					(PartyRole.Forwarder.name().equalsIgnoreCase(party.getPartyRole()) || PartyRole.Shipper.name().equalsIgnoreCase(party.getPartyRole()))) {
                 if (party.getAddress() == null) {
-                    errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues("Address").build());
+                    errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues(party.getPartyRole()+" address").build());
                 }
             }
         }

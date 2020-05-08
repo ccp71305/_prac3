@@ -1377,7 +1377,7 @@ public class OptionalValidationsTest {
 		errors.forEach(x -> x.calcMessage(contract, context));
 
 		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233181);
-		Assert.assertEquals(errors.get(0).getMessage(),"MSC requires you to provide Address.");
+		Assert.assertEquals(errors.get(0).getMessage(),"MSC requires you to provide Shipper address.");
 
 	}
 
