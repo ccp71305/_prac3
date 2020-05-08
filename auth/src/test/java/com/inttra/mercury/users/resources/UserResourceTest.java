@@ -452,7 +452,7 @@ public class UserResourceTest {
                     .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
                     .build());
 
-            InttraCurrentUser resultInttraCurrentUser = userResource.createInttraUser(securityContext, inttraCurrentUser);
+            InttraCurrentUser resultInttraCurrentUser = userResource.loginInttraworksUser(securityContext, inttraCurrentUser);
 
             verify(inttraUserDao).createUser(inttraCurrentUser);
 

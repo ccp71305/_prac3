@@ -17,8 +17,8 @@ public interface InttraUserMapper {
 
     @Select("SELECT CURRENT_USER_ID AS currentUserId, USER_ID AS userId, SESSION_KEY AS sessionKey, LOGIN_DATE AS loginDate, " +
             "LAST_REQUEST_DATE AS lastRequestDate, COMPANY_ID AS companyId, IW_SESSION_KEY AS iwSessionKey, LOGIN_NAME AS loginName, " +
-            "SERVER AS server, BEHALF_OF_USER_ID AS behalfUserId, BEHALF_OF_COMPANY_ID AS behalfCompanyId FROM CURRENT_USER " +
-            "WHERE INTTRA.CURRENT_USER_ID = #{id}")
+            "SERVER AS server, BEHALF_OF_USER_ID AS behalfUserId, BEHALF_OF_COMPANY_ID AS behalfCompanyId FROM INTTRA.CURRENT_USER " +
+            "WHERE CURRENT_USER_ID = #{id}")
     InttraCurrentUser getInttraUser(BigDecimal currentUserId);
 
     @Select("SELECT INTTRA.CURRENT_USER_SEQ.NEXTVAL FROM DUAL")
