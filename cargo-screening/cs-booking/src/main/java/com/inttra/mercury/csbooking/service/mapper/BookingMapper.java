@@ -88,7 +88,6 @@ public class BookingMapper extends BaseMapper {
         CARGOSCREENINGINBOUNDV1 cargoScreeningInbound = new CARGOSCREENINGINBOUNDV1();
         cargoScreeningInbound.setINTEGRATIONMESSAGECONTROL(buildIntegrationMessageControl(bookingDetail.getInttraReferenceNumber()));
         cargoScreeningInbound.getTRANSACTIONHEADER().add(buildTransactionHeader(bookingDetail));
-        log.info(JAXBUtil.getString(cargoScreeningInbound, false));
         return cargoScreeningInbound;
     }
 
