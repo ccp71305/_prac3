@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.service;
 
-import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.model.Container;
 import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.model.ContainerTrackingEventMessage;
@@ -42,23 +41,22 @@ public class ContainerTrackingService {
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
-        String carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEvent::getCarrierId);
-        return enrichAndGroupingEvents(carrierId, id, events);
+        return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
-        return enrichAndGroupingEvents(null, null, events);
+        return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByBookingNumber(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumber(id);
-        return enrichAndGroupingEvents(null, null, events);
+        return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByBillOfLading(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBillOfLading(id);
-        return enrichAndGroupingEvents(null, null, events);
+        return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
@@ -75,10 +73,10 @@ public class ContainerTrackingService {
         if (events.isEmpty()) {
             events = containerTrackingEventDao.findByEquipmentId(id);
         }
-        return enrichAndGroupingEvents(null, null, events);
+        return enrichAndGroupingEvents(events);
     }
 
-    private List<Container> enrichAndGroupingEvents(String carrierId, String inttraReferenceNumber, List<ContainerTrackingEvent> events) {
+    private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
             Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
                 .filter(e -> e.getMessage() != null)
@@ -88,12 +86,11 @@ public class ContainerTrackingService {
                 .map(this::enrichContainerType)
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
-                    .map(e -> new Container(e))
+                    .map(Container::new)
                     .map(this::enrichCarrierInfo)
                     .collect(Collectors.toList());
-        } else {
-            logger.info("No event found.");
         }
+        logger.info("No event found.");
         return Collections.emptyList();
     }
 
