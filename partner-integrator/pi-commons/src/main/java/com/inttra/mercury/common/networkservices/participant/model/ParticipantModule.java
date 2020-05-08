@@ -25,7 +25,7 @@ public class ParticipantModule {
 
     private String module;
 
-    private int migrated;
+    private Boolean migrated;
 
     @Size(max = 35)
     private String lastModifiedBy;

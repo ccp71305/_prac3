@@ -27,7 +27,7 @@ public class ParticipantModule {
 
     private String module;
 
-    private int migrated;
+    private Boolean migrated;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date migratedDate;
