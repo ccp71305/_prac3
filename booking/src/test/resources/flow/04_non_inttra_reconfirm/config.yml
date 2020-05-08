@@ -15,13 +15,13 @@ defaults:
       name1: Hamburg Sud
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909093
       name1: QATest-Booking-Shipper
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
   integrationProfiles:
     - integrationProfileId: 18

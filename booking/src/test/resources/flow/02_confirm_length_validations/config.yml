@@ -9,43 +9,43 @@ defaults:
       name1: QATest-Booking-Carrier1
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 819749
       name1: ROSE CONTAINERLINE
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909093
       name1: QATest-Booking-Shipper
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909092
       name1: QATest-Booking-Carrier2
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909094
       name1: QATest-Booking-Booker1(New jersey)
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909095
       name1: QATest-Booking-Booker2
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909097
       name1: QATest-Booking-BoookerHQ
       moduleStatus:
         - module: Booking
-          migrated: true
+          migrated: 2
           migratedDate: 2018-12-01 00:00:00
   integrationProfiles:
     - integrationProfileId: 18
