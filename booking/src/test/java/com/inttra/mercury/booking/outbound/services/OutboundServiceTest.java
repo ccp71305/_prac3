@@ -150,7 +150,7 @@ public class OutboundServiceTest {
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
         migrationLogic = mock(MigrationLogic.class);
-        when(migrationLogic.isParticipantMigrated(any())).thenReturn(true);
+        when(migrationLogic.isParticipantMigrated(any(), any())).thenReturn(true);
         integrationProfileFormatService = mock(IntegrationProfileFormatService.class);
         geographyService = mock(GeographyService.class);
     }
