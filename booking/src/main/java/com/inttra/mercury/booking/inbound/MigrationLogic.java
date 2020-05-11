@@ -5,7 +5,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.MigratedStatus;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -15,7 +14,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -98,11 +96,15 @@ public class MigrationLogic {
             return moduleStatus.stream()
                 .filter(m -> BOOKING_MODULE.equals(m.getModule()))
                 .findFirst()
-                .map(m -> Arrays.stream(MigratedStatus.values()).anyMatch(migrated -> migrated.migrationValue == m.getMigrated())
+                .map(m -> checkMigrationStatus(m.getMigrated())
                     && m.getMigratedDate() != null
                     && new Date().after(m.getMigratedDate()))
                 .orElse(false);
         }
         return false;
+    }
+
+    private boolean checkMigrationStatus(int migrationValue){
+        return migrationValue == 1 || migrationValue == 2;
     }
 }
