@@ -233,6 +233,7 @@
             }
           }
         },
+        "ReservedConcurrentExecutions" : 150,
         "Code": {
           "S3Bucket": {
             "Ref": "CodeS3Bucket"
