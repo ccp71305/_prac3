@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<md:EntityDescriptor
+        xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="DEV-INTTRA">
+    <md:SPSSODescriptor AuthnRequestsSigned="true" ID="bigobnjdckgkfjagjahhbciklgmobjlmndielhlh" WantAssertionsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+        <ds:Signature
+                xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+            <ds:SignedInfo>
+                <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                <ds:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
+                <ds:Reference URI="#bigobnjdckgkfjagjahhbciklgmobjlmndielhlh">
+                    <ds:Transforms>
+                        <ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+                        <ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                    </ds:Transforms>
+                    <ds:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/>
+                    <ds:DigestValue/>
+                </ds:Reference>
+            </ds:SignedInfo>
+            <ds:SignatureValue/>
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDNjCCAh6gAwIBAgIEXn0CsTANBgkqhkiG9w0BAQsFADBdMQswCQYDVQQGEwJVUzELMAkGA1UECBMCVkExDzANBgNVBAcTBk1jTGVhbjEPMA0GA1UEChMGZTJvcGVuMQ8wDQYDVQQLEwZlMm9wZW4xDjAMBgNVBAMTBVBhdmFuMB4XDTIwMDMyNjE5Mjk1M1oXDTIxMDMyMTE5Mjk1M1owXTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAlZBMQ8wDQYDVQQHEwZNY0xlYW4xDzANBgNVBAoTBmUyb3BlbjEPMA0GA1UECxMGZTJvcGVuMQ4wDAYDVQQDEwVQYXZhbjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAJ/rzx4r+sVhsJjJuzI7EgVgFwqwFGtcWdOhSGdAm2W+QLodYsLVv5yi3Wk7KU+zGfBZS2rZ0lvB1fRNilRDYTnYiv8jpA1yaOUx1jxciClz61k4kVrA3w7VMhaLMYDqwi54HozKslTgb+u1aQlEYlXNU49AqXHPkAMJDCrVSEOtPYQfUv8JjuYSKdjz1BVlmRMQHB69Z2AA3w4B/23llOei8Xa39Jpq7S7xlFF6tBKPVHp4lb7JblqfsGq8HpShJIe9RAUz2QfdS+ioT6W9xxuxUm/lmgkBYvNge1IOxuKdEGlulG4eWMVUqBcrPFgzmw3heDC5CJBLNgDDRQydPo8CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAMEc5Pd4r2L3445Ra1brz/SwDmeVMwgx1B9NUXcSKcjb5KFCWeOQ97h+3kSbUJQF5cUrVfmyS6A/ZR/ga2NBK8mccqtg6XfxTRdNNPUmDTZPVwnWCX/N+WtC/6M+1LZlCfRxz/IyVa9hN9Z8IXISETetOVynfz07QYcMfUcnGI50axgR1rzA27T9fAqSr7vyXIKtsimq3QSs51ApWCUp/1uDEuSGNBiyv0j14RyxSOB3Cj1fKwRs1KZT+y8NP1JzXDMe1m9ZsQFL4o1v9nshAhibMBZ/JzsaF3D/IXqSgzZVAWPXLN5dhb7LDhVgtWs28ZcHmMmUGVOti9vxkjVwVdw==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </ds:Signature>
+        <md:KeyDescriptor use="signing">
+            <ds:KeyInfo
+                    xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDNjCCAh6gAwIBAgIEXn0CsTANBgkqhkiG9w0BAQsFADBdMQswCQYDVQQGEwJVUzELMAkGA1UECBMCVkExDzANBgNVBAcTBk1jTGVhbjEPMA0GA1UEChMGZTJvcGVuMQ8wDQYDVQQLEwZlMm9wZW4xDjAMBgNVBAMTBVBhdmFuMB4XDTIwMDMyNjE5Mjk1M1oXDTIxMDMyMTE5Mjk1M1owXTELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAlZBMQ8wDQYDVQQHEwZNY0xlYW4xDzANBgNVBAoTBmUyb3BlbjEPMA0GA1UECxMGZTJvcGVuMQ4wDAYDVQQDEwVQYXZhbjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAJ/rzx4r+sVhsJjJuzI7EgVgFwqwFGtcWdOhSGdAm2W+QLodYsLVv5yi3Wk7KU+zGfBZS2rZ0lvB1fRNilRDYTnYiv8jpA1yaOUx1jxciClz61k4kVrA3w7VMhaLMYDqwi54HozKslTgb+u1aQlEYlXNU49AqXHPkAMJDCrVSEOtPYQfUv8JjuYSKdjz1BVlmRMQHB69Z2AA3w4B/23llOei8Xa39Jpq7S7xlFF6tBKPVHp4lb7JblqfsGq8HpShJIe9RAUz2QfdS+ioT6W9xxuxUm/lmgkBYvNge1IOxuKdEGlulG4eWMVUqBcrPFgzmw3heDC5CJBLNgDDRQydPo8CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAMEc5Pd4r2L3445Ra1brz/SwDmeVMwgx1B9NUXcSKcjb5KFCWeOQ97h+3kSbUJQF5cUrVfmyS6A/ZR/ga2NBK8mccqtg6XfxTRdNNPUmDTZPVwnWCX/N+WtC/6M+1LZlCfRxz/IyVa9hN9Z8IXISETetOVynfz07QYcMfUcnGI50axgR1rzA27T9fAqSr7vyXIKtsimq3QSs51ApWCUp/1uDEuSGNBiyv0j14RyxSOB3Cj1fKwRs1KZT+y8NP1JzXDMe1m9ZsQFL4o1v9nshAhibMBZ/JzsaF3D/IXqSgzZVAWPXLN5dhb7LDhVgtWs28ZcHmMmUGVOti9vxkjVwVdw==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA" ResponseLocation="https://inttra-e2opndev.amberroad.com/gtm/saml/SingleLogout/alias/DEV-INTTRA"/>
+        <md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</md:NameIDFormat>
+        <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://inttra-e2opndev.amberroad.com/gtm/saml/SSO/alias/DEV-INTTRA" index="0" isDefault="true"/>
+    </md:SPSSODescriptor>
+</md:EntityDescriptor>
