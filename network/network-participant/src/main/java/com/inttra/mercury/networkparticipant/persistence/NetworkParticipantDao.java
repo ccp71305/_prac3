@@ -191,6 +191,15 @@ public class NetworkParticipantDao {
     }
 
     public void migrateModule(ParticipantModule participantModule) {
+        List<ParticipantModule> participantModules = mapper.getParticipantModule(participantModule.getNetworkParticipantId());
+        List<ParticipantModule> matchedModule = participantModules.stream()
+                .filter(module -> module.getModule().equals(participantModule.getModule()))
+                .collect(Collectors.toList());
+
+        if (matchedModule.size() > 0) {
+            participantModule.setId(matchedModule.get(0).getId());
+        }
+
         participantModule.setLastModifiedDateUtc(new Date());
         mapper.upsertParticipantModule(participantModule);
     }
