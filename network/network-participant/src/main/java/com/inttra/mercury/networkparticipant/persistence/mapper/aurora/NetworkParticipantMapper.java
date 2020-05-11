@@ -177,7 +177,7 @@ public interface NetworkParticipantMapper {
     void upsert(NetworkFunction networkFunction);
 
 
-    @Update({"UPDATE ParticipantModuleMigration SET migrated = #{migrated}, lastModifiedBy = #{lastModifiedBy} " +
+    @Update({"UPDATE ParticipantModuleMigration SET migrated = #{migrated}, lastModifiedDateUtc = #{lastModifiedDateUtc} " +
             "WHERE Id = #{id} and module = #{module}" })
     int updateParticipantModule(ParticipantModule participantModule);
 
