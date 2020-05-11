@@ -123,7 +123,8 @@ public class MigrationLogic {
                         return migratedStatus.get().isDesktopMigrated;
                 }
             }
-        } catch (IllegalArgumentException exception) {
+        } catch (Exception exception) {
+            log.error("Error in Migration check", exception);
             return false;
         }
         return false;
