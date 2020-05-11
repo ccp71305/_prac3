@@ -70,7 +70,7 @@ public class SoapBundle implements Bundle {
         SecureAnnotationsInterceptor secureAnnotationsInterceptor = new SecureAnnotationsInterceptor();
         secureAnnotationsInterceptor.setSecuredObject(implementorInstance);
 
-        if(authenticationInterceptor == null) {
+        if (authenticationInterceptor == null) {
             throw new IllegalArgumentException("Authentication interceptor is missing.");
         }
         endpointBuilder.cxfInInterceptors(authenticationInterceptor, secureAnnotationsInterceptor);
