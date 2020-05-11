@@ -177,7 +177,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<TransactionParty> transactionPartyList = allHeaderParties.stream()
                 // XXX provisional step to suppress duplicate output for non-INTTRA bookings
                 // that are also being processed by the legacy system
-                .filter(party -> PartyRole.Carrier.name().equals(party.getPartyRole()) || (detail.isNonInttraBooking() ? migrationLogic.isParticipantMigrated(party) : true))
+                .filter(party -> PartyRole.Carrier.name().equals(party.getPartyRole()) || (!detail.isNonInttraBooking() || migrationLogic.isParticipantMigrated(party, channel)))
                 .collect(Collectors.toList());
 
         // Override Carrier from calcCarrier for Brand swap

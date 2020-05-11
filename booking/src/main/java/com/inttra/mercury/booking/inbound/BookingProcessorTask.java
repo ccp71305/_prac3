@@ -256,7 +256,7 @@ public class BookingProcessorTask {
 
     private BookingResult executeRAC(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
-
+        customerRequest.setChannel(Channel.EDI);
     	//throw error if State is missing
     	if(customerRequest.getBookingStateValue() == null) {
     		throw new InternalException("Booking State is Invalid/Missing " + responseString);
@@ -299,6 +299,7 @@ public class BookingProcessorTask {
 
     private BookingResult executeCPD(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+    	carrierRequest.setChannel(Channel.EDI);
 
     	if (!shouldProcess(carrierRequest)) {
     		tokens.put(EventGenerator.TOKEN_IGNORED, "true");

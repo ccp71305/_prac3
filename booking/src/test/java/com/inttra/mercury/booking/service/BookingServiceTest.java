@@ -213,7 +213,7 @@ public class BookingServiceTest {
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig, null);
         EventLogger eventLogger = Mockito.mock(EventLogger.class);
 
-        when(migrationLogic.isParticipantMigrated(Mockito.any())).thenReturn(true);
+        when(migrationLogic.isParticipantMigrated(Mockito.any(), Mockito.any())).thenReturn(true);
         bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
                 bookingEventRelay,

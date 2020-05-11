@@ -725,7 +725,7 @@ public class BookingService {
                 .filter(entry -> !entry.getKey().equals(PartyRole.Carrier))// filter out carrier party
                 .map(Map.Entry::getValue)
                 .collect(Collectors.toList());
-        return resolvedCustomerParties.stream().anyMatch(migrationLogic :: isParticipantMigrated);
+        return resolvedCustomerParties.stream().anyMatch(party -> migrationLogic.isParticipantMigrated(party, context.getChannel()));
     }
 
     public BookingResult delete(String inttraRef) throws DBRecordNotFoundException {

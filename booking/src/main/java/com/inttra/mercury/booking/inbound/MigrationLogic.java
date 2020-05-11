@@ -5,6 +5,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.MigratedStatus;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -14,9 +16,11 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @NoArgsConstructor
@@ -84,10 +88,10 @@ public class MigrationLogic {
 
     private boolean isParticipantMigrated(BookingRequestContract request) {
         TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        return isParticipantMigrated(party);
+        return isParticipantMigrated(party, request.getChannel());
     }
     
-    public boolean isParticipantMigrated(TransactionParty party) {
+    public boolean isParticipantMigrated(TransactionParty party,Channel channel) {
         if (party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
             List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
                 .map(NetworkParticipant::getModuleStatus)
@@ -96,10 +100,32 @@ public class MigrationLogic {
             return moduleStatus.stream()
                 .filter(m -> BOOKING_MODULE.equals(m.getModule()))
                 .findFirst()
-                .map(m -> m.getMigrated()
+                .map(m -> compareMigratedValue(m.getMigrated(), channel)
                     && m.getMigratedDate() != null
                     && new Date().after(m.getMigratedDate()))
                 .orElse(false);
+        }
+        return false;
+    }
+
+    private boolean compareMigratedValue(int migratedValue, Channel format) {
+        try {
+            Optional<MigratedStatus> migratedStatus = Arrays.stream(MigratedStatus.values()).filter(m -> m.migrationValue == migratedValue).findFirst();
+            if (migratedStatus.isPresent()) {
+                switch (format) {
+                    case WEB:
+                        return migratedStatus.get().isUIMigrated;
+
+                    case EDI:
+                        return migratedStatus.get().isEDIAndXMLMigrated;
+
+                    case DESKTOP:
+                        return migratedStatus.get().isDesktopMigrated;
+                }
+            }
+        } catch (Exception exception) {
+            log.error("Error in Migration check", exception);
+            return false;
         }
         return false;
     }
