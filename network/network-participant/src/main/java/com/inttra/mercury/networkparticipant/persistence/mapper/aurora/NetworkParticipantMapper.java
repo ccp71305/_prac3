@@ -176,6 +176,11 @@ public interface NetworkParticipantMapper {
             "ON DUPLICATE KEY UPDATE active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
     void upsert(NetworkFunction networkFunction);
 
+
+    @Update({"UPDATE ParticipantModuleMigration migrated = #{migrated}, lastModifiedBy = #{lastModifiedBy}",
+            "WHERE Id = #{id} and module = #{module}" })
+    int updateParticipantModule(ParticipantModule participantModule);
+
     @Delete("DELETE FROM NetworkParticipant " +
           "WHERE Id = #{id}")
     int delete(int id);
