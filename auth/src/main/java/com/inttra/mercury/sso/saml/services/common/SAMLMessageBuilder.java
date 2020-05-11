@@ -105,7 +105,7 @@ public class SAMLMessageBuilder {
 
         if (status.getStatusCode().getValue().equals(StatusCode.SUCCESS_URI)) {
             // NameId is lowered specifically to support TA SP providers. E2proxy is case in-sensituve
-            Subject subject = buildSubject(principal.getName().toLowerCase(), NameIDType.UNSPECIFIED, assertionConsumerUrl, inResponseTo, NOT_BEFORE_IN_SECONDS, NOT_ON_OR_AFTER_IN_SECONDS);
+            Subject subject = buildSubject(principal.getName().toLowerCase(), NameIDType.UNSPECIFIED, assertionConsumerUrl, inResponseTo, NOT_ON_OR_AFTER_IN_SECONDS);
             assertion.setSubject(subject);
         }
         assertion.setConditions(conditions);
@@ -159,7 +159,7 @@ public class SAMLMessageBuilder {
         return attribute;
     }
 
-    private static Subject buildSubject(String nameIdValue, String nameIdType, String recipient, String inResponseTo, Integer notBeforeInSeconds, Integer notOnOrAfterInSeconds) {
+    private static Subject buildSubject(String nameIdValue, String nameIdType, String recipient, String inResponseTo, Integer notOnOrAfterInSeconds) {
         NameID nameID = buildSAMLObject(NameID.class, NameID.DEFAULT_ELEMENT_NAME);
         nameID.setValue(nameIdValue);
         nameID.setFormat(nameIdType);
@@ -170,7 +170,6 @@ public class SAMLMessageBuilder {
         subjectConfirmationData.setRecipient(recipient);
         subjectConfirmationData.setInResponseTo(inResponseTo);
         subjectConfirmationData.setNotOnOrAfter(new DateTime().plusSeconds(notOnOrAfterInSeconds));
-        subjectConfirmationData.setNotBefore(new DateTime().minusSeconds(notBeforeInSeconds));
         subjectConfirmation.setSubjectConfirmationData(subjectConfirmationData);
 
         Subject subject = buildSAMLObject(Subject.class, Subject.DEFAULT_ELEMENT_NAME);
