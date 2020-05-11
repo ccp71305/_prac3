@@ -48,6 +48,7 @@ import java.util.stream.Stream;
 public class NetworkParticipantResource {
     public static final String WILDCARD = "%";
     public static final String NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG = "Network Participant Not Found";
+    public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
 
     @Inject
@@ -231,7 +232,7 @@ public class NetworkParticipantResource {
         try {
             ModuleType.valueOf(module.getModule());
             if (Arrays.stream(MigratedStatus.values()).noneMatch( m -> m.migrationValue == module.getMigrated())) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                throw new WebApplicationException(INVALID_MIGRATED_STATUS, Response.Status.BAD_REQUEST);
             }
 
             if (module.getMigratedDate() == null) {

@@ -191,16 +191,8 @@ public class NetworkParticipantDao {
     }
 
     public void migrateModule(ParticipantModule participantModule) {
-        List<ParticipantModule> participantModules = mapper.getParticipantModule(participantModule.getNetworkParticipantId());
-        List<ParticipantModule> matchedModule = participantModules.stream()
-                .filter(module -> module.getModule().equals(participantModule.getModule())
-                        && module.getMigrated() == participantModule.getMigrated())
-                .collect(Collectors.toList());
-
-        if (matchedModule == null || matchedModule.size() == 0) {
-            participantModule.setLastModifiedDateUtc(new Date());
-            mapper.upsertParticipantModule(participantModule);
-        }
+        participantModule.setLastModifiedDateUtc(new Date());
+        mapper.upsertParticipantModule(participantModule);
     }
 
     public void unmigrateModule(int id, String module) {
