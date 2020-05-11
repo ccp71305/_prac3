@@ -64,25 +64,25 @@ public class PartnerMapper {
 
         if (party.getAddress() != null) {
             if (party.getAddress().getUnstructuredAddress01() != null)
-                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress01();
+                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress01();
             if (party.getAddress().getUnstructuredAddress02() != null)
-                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress02();
+                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress02();
             if (party.getAddress().getUnstructuredAddress03() != null)
-                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress03();
+                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress03();
             if (party.getAddress().getUnstructuredAddress04() != null)
-                freeText = freeText + " , " + party.getAddress().getUnstructuredAddress04();
+                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress04();
             if (party.getAddress().getStreet01() != null)
                 freeText = freeText + party.getAddress().getStreet01();
             if (party.getAddress().getStreet02() != null)
-                freeText = freeText + " , " + party.getAddress().getStreet01();
+                freeText = freeText + ", " + party.getAddress().getStreet01();
             if (party.getAddress().getCity() != null)
-                freeText = freeText + " , " + party.getAddress().getCity();
+                freeText = freeText + ", " + party.getAddress().getCity();
             if (party.getAddress().getCountry() != null)
-                freeText = freeText + " , " + party.getAddress().getCountry().getCountryName();
+                freeText = freeText + ", " + party.getAddress().getCountry().getCountryName();
             if (party.getAddress().getPostalCode() != null)
-                freeText = freeText + " , " + party.getAddress().getPostalCode();
+                freeText = freeText + ", " + party.getAddress().getPostalCode();
             if (party.getAddress().getState() != null)
-                freeText = freeText + " , " + party.getAddress().getState();
+                freeText = freeText + ", " + party.getAddress().getState();
         }
 
         String contacts = Optional.ofNullable(party.getContacts())

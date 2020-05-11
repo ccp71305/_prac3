@@ -233,7 +233,7 @@ public class Searcher {
 				.addIndex(ElasticsearchSupport.INDEX_NAME)
 				.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME);
 
-		excludeFieldPatterns.stream().map(pattern -> searchBuilder.addSourceExcludePattern(pattern));
+		excludeFieldPatterns.stream().forEach(pattern -> searchBuilder.addSourceExcludePattern(pattern));
 		SearchResult result = jestClient.execute(searchBuilder.build());
 
 		return result;
