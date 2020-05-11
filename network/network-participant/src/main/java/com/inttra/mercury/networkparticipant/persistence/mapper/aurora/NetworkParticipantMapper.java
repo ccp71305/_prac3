@@ -143,7 +143,7 @@ public interface NetworkParticipantMapper {
 
     @Insert({"INSERT INTO ParticipantModuleMigration (networkParticipantId, module, migrated, migratedDate, lastModifiedBy) ",
             "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})",
-            "ON DUPLICATE KEY UPDATE module = #{module}, lastModifiedBy = #{lastModifiedBy}"})
+            "ON DUPLICATE KEY UPDATE module = #{module}, migrated = #{migrated}, lastModifiedBy = #{lastModifiedBy}"})
     int upsertParticipantModule(ParticipantModule participantModule);
 
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
