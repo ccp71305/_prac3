@@ -201,6 +201,7 @@ public class NetworkParticipantDao {
             participantModule.setId(matchedModule.get(0).getId());
             mapper.updateParticipantModule(participantModule);
         } else  {
+            participantModule.setMigratedDate(new Date());
             mapper.insertParticipantModule(participantModule);
         }
     }
