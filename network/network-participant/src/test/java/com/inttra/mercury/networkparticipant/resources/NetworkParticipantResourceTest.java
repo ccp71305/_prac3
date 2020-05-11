@@ -251,11 +251,16 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void migrateModule() {
-        NetworkParticipant networkParticipant = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+        NetworkParticipant networkParticipant = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(1).build());
+        Assert.assertEquals(1, networkParticipant.getModuleStatus().size());
         Assert.assertEquals("Booking", networkParticipant.getModuleStatus().get(0).getModule());
+        Assert.assertEquals(1, networkParticipant.getModuleStatus().get(0).getMigrated());
 
-        NetworkParticipant networkParticipant1 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").build());
+
+        NetworkParticipant networkParticipant1 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(2).build());
         Assert.assertEquals(1, networkParticipant1.getModuleStatus().size());
+        Assert.assertEquals("Booking", networkParticipant1.getModuleStatus().get(0).getModule());
+        Assert.assertEquals(2, networkParticipant1.getModuleStatus().get(0).getMigrated());
 
         NetworkParticipant networkParticipant2 = instance.unmigrateModule(120, ParticipantModule.builder().module("Booking").build());
         Assert.assertEquals(0, networkParticipant2.getModuleStatus().size());
@@ -263,8 +268,10 @@ public class NetworkParticipantResourceTest {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_YEAR, 10);
 
-        NetworkParticipant networkParticipant3 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migratedDate(calendar.getTime()).build());
+        NetworkParticipant networkParticipant3 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(3).migratedDate(calendar.getTime()).build());
+        Assert.assertEquals(1, networkParticipant3.getModuleStatus().size());
         Assert.assertEquals("Booking", networkParticipant3.getModuleStatus().get(0).getModule());
+        Assert.assertEquals(3, networkParticipant3.getModuleStatus().get(0).getMigrated());
 
     }
 

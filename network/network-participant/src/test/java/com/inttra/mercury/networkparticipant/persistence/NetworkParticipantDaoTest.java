@@ -168,7 +168,7 @@ public class NetworkParticipantDaoTest {
                 .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
-        ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(true).build();
+        ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(1).build();
         List<ParticipantModule> participantModules = Arrays.asList(participantModule);
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();

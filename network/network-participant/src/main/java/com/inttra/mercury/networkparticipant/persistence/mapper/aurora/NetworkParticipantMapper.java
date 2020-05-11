@@ -114,7 +114,7 @@ public interface NetworkParticipantMapper {
     int insertAddress(Address address);
 
     @Insert("INSERT INTO ParticipantModuleMigration (Id, networkParticipantId, module, migrated, migratedDate, lastModifiedBy) " +
-            "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{lastModifiedBy})")
+            "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertParticipantModule(ParticipantModule module);
 
@@ -175,6 +175,11 @@ public interface NetworkParticipantMapper {
             "VALUES (#{networkParticipantId}, #{functionCode}, 1, NOW(), #{lastModifiedBy})",
             "ON DUPLICATE KEY UPDATE active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
     void upsert(NetworkFunction networkFunction);
+
+
+    @Update({"UPDATE ParticipantModuleMigration SET migrated = #{migrated}, lastModifiedDate = #{lastModifiedDateUtc} " +
+            "WHERE Id = #{id}" })
+    int updateParticipantModule(ParticipantModule participantModule);
 
     @Delete("DELETE FROM NetworkParticipant " +
           "WHERE Id = #{id}")
