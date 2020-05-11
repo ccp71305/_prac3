@@ -10,6 +10,7 @@ import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.cxf.interceptor.Interceptor;
+import org.apache.cxf.interceptor.security.SecureAnnotationsInterceptor;
 
 import javax.xml.ws.Endpoint;
 
@@ -45,7 +46,7 @@ public class SoapBundle implements Bundle {
     }
 
 
-    public Endpoint publishEndpoint(Object implementorInstance, Interceptor messageInInterceptor) {
+    public Endpoint publishEndpoint(Object implementorInstance, Interceptor authenticationInterceptor) {
         if (jaxwsBundle == null) {
            throw new RuntimeException("JAXWSBundle cannot be null. Please initialize before pushlishing endpoint");
         }
@@ -65,9 +66,14 @@ public class SoapBundle implements Bundle {
         }
 
         EndpointBuilder endpointBuilder = new EndpointBuilder(servicePath.value(), implementorInstance);
-        if(messageInInterceptor != null) {
-            endpointBuilder.cxfInInterceptors(messageInInterceptor);
+
+        SecureAnnotationsInterceptor secureAnnotationsInterceptor = new SecureAnnotationsInterceptor();
+        secureAnnotationsInterceptor.setSecuredObject(implementorInstance);
+
+        if(authenticationInterceptor == null) {
+            throw new IllegalArgumentException("Authentication interceptor is missing.");
         }
+        endpointBuilder.cxfInInterceptors(authenticationInterceptor, secureAnnotationsInterceptor);
         return jaxwsBundle.publishEndpoint(endpointBuilder);
     }
 }

@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Resource;
+import javax.annotation.security.RolesAllowed;
 import javax.jws.WebMethod;
 import javax.jws.WebParam;
 import javax.jws.WebService;
@@ -36,6 +37,7 @@ public class CompanyRegistrationServiceResource {
     }
 
     @WebMethod(operationName = "approveAccount", action = "approveAccount")
+    @RolesAllowed("NETWORK_ADMIN")
     public ApproveAccountResponse approveAccount(@NotNull @WebParam(name = "RegistrationRequest") RegistrationRequestType registrationRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) serviceContext.getUserPrincipal();
         return companyRegistrationService.approveAccount(loggedInUser, registrationRequest);
