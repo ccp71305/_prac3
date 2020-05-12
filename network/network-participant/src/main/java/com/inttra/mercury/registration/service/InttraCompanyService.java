@@ -48,6 +48,7 @@ public class InttraCompanyService {
     private static final int REG_XLOG_ERROR_CODE = 15002;
     private static final int REGISTRTION_EVENT_TYPE_ID = 150;
     private static final String REG_COMPANY_APPROVED_RESPONSE = "APPROVED";
+    private static final String SF_STATUS_APPROVED = "Successfully created";
 
     private InttraCompanyDao inttraCompanyDao;
     private InttraUserDao inttraUserDao;
@@ -69,7 +70,7 @@ public class InttraCompanyService {
     }
 
 
-    @Transactional()
+    @Transactional
     public ReqAccessResult createAccount(ReqAccessCompany account){
         log.debug("Create inttra account started - request: "  + JsonSupport.toJson(account));
         ReqAccessResult result = new ReqAccessResult();
@@ -87,21 +88,22 @@ public class InttraCompanyService {
 
             validFields(account, result, xlogDetail);
 
-            //Business Validations
-            validatePrimaryBusinessFunctionValue(account.getPrimaryBusinessFunction());
-            setApproverId(account);
-            log.debug("Business Validation completed.");
+            if (SF_STATUS_APPROVED.equalsIgnoreCase(account.getSalesForceAccountCreationStatus())) {
+                //Business Validations
+                validatePrimaryBusinessFunctionValue(account.getPrimaryBusinessFunction());
+                setApproverId(account);
+                log.debug("Business Validation completed.");
 
-            String companyAccessPassword = generateCompanyPassword();
-            Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword);
-            log.debug("Request for access inserted: RequestForAccessId: " + requestForAccessId);
+                String companyAccessPassword = generateCompanyPassword();
+                Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword);
+                log.debug("Request for access inserted: RequestForAccessId: " + requestForAccessId);
 
-            ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account);
-            log.debug("Approve company completed: response: " + JsonSupport.toJson(approveResult));
+                ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account);
+                log.debug("Approve company completed: response: " + JsonSupport.toJson(approveResult));
 
-            setResultResponse(account, approveResult, result);
-            xlogDetail.getXlog().setCustomerCompanyId(Integer.valueOf(approveResult.getCompanyId().toString()));
-
+                setResultResponse(account, approveResult, result);
+                xlogDetail.getXlog().setCustomerCompanyId(Integer.valueOf(approveResult.getCompanyId().toString()));
+            }
         }
         catch (AggregatedValidationException aEx) {
             log.error("Exception occured during validation:", aEx);

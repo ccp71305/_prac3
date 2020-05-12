@@ -1,6 +1,7 @@
 package com.inttra.mercury.registration.service;
 
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.registration.model.AggregatedValidationException;
@@ -40,9 +41,7 @@ public class CompanyRegistrationService {
         ApproveAccountResponse approveAccountResponse = createResponseObject(registrationRequest);
         for (ReqAccessCompany request : registrationRequest.getRequestPayload().getPartyGroup()) {
             ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(request);
-            if (reqAccessResult.getExceptionBlock() == null ||
-                    reqAccessResult.getExceptionBlock().getException() == null ||
-                    reqAccessResult.getExceptionBlock().getException().isEmpty()) {
+            if (responseHasNoErrors(reqAccessResult) && !Strings.isNullOrEmpty(reqAccessResult.getCompanyINTTRAID())) {
                 mercuryCompanyAdapter.createAccount(loggedInUser, reqAccessResult.getCompanyINTTRAID());
             }
             approveAccountResponse.getRegistrationResponse().getResponsePayload()
@@ -54,6 +53,12 @@ public class CompanyRegistrationService {
 
     public String getServiceStatus() {
         return "OK";
+    }
+
+    private boolean responseHasNoErrors(ReqAccessResult reqAccessResult) {
+        return reqAccessResult.getExceptionBlock() == null ||
+                reqAccessResult.getExceptionBlock().getException() == null ||
+                reqAccessResult.getExceptionBlock().getException().isEmpty();
     }
 
 
