@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.visibility.localcache.WithLocalCache;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +30,9 @@ public class GeographyServiceImpl implements GeographyService {
     }
 
     @Override
+    @WithLocalCache(cacheName = "GEOGRAPHY_BY_LOCATION_CODE_CACHE", maximumSize = 100, expireAfterWriteInMinutes = 30)
     public Optional<Geography> getByLocationCode(String code) {
         final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
-
         return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
     }
 

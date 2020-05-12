@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.localcache.WithLocalCache;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,6 +32,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 50, expireAfterWriteInMinutes = 30)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
@@ -43,6 +45,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_COMPANY_ID_CACHE", maximumSize = 50, expireAfterWriteInMinutes = 30)
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)

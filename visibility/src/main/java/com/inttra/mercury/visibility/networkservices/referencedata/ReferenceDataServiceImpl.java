@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.localcache.WithLocalCache;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,6 +32,7 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
 	}
 
 	@Override
+	@WithLocalCache(cacheName = "CONTAINER_TYPE_BY_TYPE_CODE_CACHE", maximumSize = 50, expireAfterWriteInMinutes = 30)
 	public Optional<ContainerType> getContainerGroupType(String typeCode){
 		if(Strings.isNullOrEmpty(typeCode)) {
 			return Optional.empty();
