@@ -23,18 +23,18 @@ public class ExternalValueAddedServiceDefinition {
 
     @Valid
     @NotNull
-    private int connectTimeout;
+    private int connectTimeout = 15000;
 
     @Valid
     @NotNull
-    private int readTimeout;
+    private int readTimeout = 15000;
 
     @Valid
     @NotNull
-    private int retries = 3;
+    private int retries = 1;
 
     private Map<String, String> queryParams;
-    private Map<String, String> headers;
+    private Map<String, Object> headers;
     private Set<String> scacs;
 
 }
