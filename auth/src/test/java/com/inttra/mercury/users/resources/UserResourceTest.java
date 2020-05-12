@@ -432,7 +432,7 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
-        String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC";
+        String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCD";
         when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
         when(inttraUserDao.createUser(any())).thenReturn(InttraCurrentUser.builder()
                 .currentUserId(new BigDecimal(12345))
