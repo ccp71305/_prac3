@@ -558,7 +558,7 @@ public class OptionalValidations {
         for (TransactionParty party : contract.getTransactionParties()) {
 			if (StringUtils.isNotEmpty(party.getPartyName()) &&
 					(PartyRole.Forwarder.name().equalsIgnoreCase(party.getPartyRole()) || PartyRole.Shipper.name().equalsIgnoreCase(party.getPartyRole()))) {
-                if (party.getAddress() == null) {
+                if (party.getAddress() == null || StringUtils.isEmpty(party.getAddress().getUnstructuredAddress01())) {
                     errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues(party.getPartyRole()+" address").build());
                 }
             }

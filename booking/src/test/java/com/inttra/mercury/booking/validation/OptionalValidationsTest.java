@@ -1355,9 +1355,11 @@ public class OptionalValidationsTest {
 	@Test
 	public void validatePartyAddressWithOutAddress() {
 
+		Address address = Address.builder().postalCode("1234").build();
 		TransactionParty party = TransactionParty.builder()
 				.partyRole(PartyRole.Shipper.name())
 				.partyName1("MSC")
+				.address(address)
 				.build();
 		BookingRequestContract contract = new BookingRequestContract();
 		contract.setBookingState(BookingState.REQUEST);
@@ -1383,7 +1385,7 @@ public class OptionalValidationsTest {
 
 	@Test
 	public void validatePartyAddressWithAddress() {
-		Address address = Address.builder().street01("Big Street").build();
+		Address address = Address.builder().unstructuredAddress01("Big Street").build();
 		TransactionParty party = TransactionParty.builder()
 				.partyRole(PartyRole.Shipper.name())
 				.partyName1("MSC")
