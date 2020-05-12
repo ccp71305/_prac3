@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.io.IOException;
-import java.time.Clock;
-import java.time.OffsetDateTime;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -278,7 +278,7 @@ public class Searcher {
 				bookingSummaryMap.getOrDefault(BookingState.AMEND.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL));
 	}
 
-	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, OffsetDateTime fromDateTime) {
+	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
 
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery()
                 .must(QueryBuilders.matchQuery(ElasticsearchSupport.BOOKING_TRANSACTION_COMPANYIDS, companyId))
@@ -303,8 +303,8 @@ public class Searcher {
 		}
 	}
 
-	private OffsetDateTime calculateFromDateTime(int daysInRange) {
-		return OffsetDateTime.now(Clock.systemUTC()).minusDays(daysInRange);
+	private LocalDateTime calculateFromDateTime(int daysInRange) {
+		return LocalDate.now().atStartOfDay().minusDays(daysInRange);
 	}
 
 }
