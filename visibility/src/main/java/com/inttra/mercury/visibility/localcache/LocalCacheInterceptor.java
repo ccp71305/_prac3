@@ -1,24 +1,26 @@
 package com.inttra.mercury.visibility.localcache;
 
 import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 
 @Singleton
 @Slf4j
-public class LocalCacheInterceptor implements MethodInterceptor {
+@NoArgsConstructor
+@AllArgsConstructor
+class LocalCacheInterceptor implements MethodInterceptor {
 
     @Inject
-    Injector injector;
+    LocalCacheProvider localCacheProvider;
 
-    public LocalCacheInterceptor() {}
-
-    public Object invoke(MethodInvocation methodInvocation) throws Throwable {
-        WithLocalCache withLocalCacheAnnotation = methodInvocation.getMethod().getAnnotation(WithLocalCache.class);
-        // TODO: build and lookup cache
-        return methodInvocation.proceed();
+    public Object invoke(MethodInvocation networkServiceMethodInvocation) throws Throwable {
+        WithLocalCache annotation = networkServiceMethodInvocation.getMethod().getAnnotation(WithLocalCache.class);
+        localCacheProvider.addNewCacheIfNotExists(annotation);
+        // TODO :get value
+        return networkServiceMethodInvocation.proceed();
     }
 }
