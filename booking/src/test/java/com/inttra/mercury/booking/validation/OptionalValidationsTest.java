@@ -1385,7 +1385,7 @@ public class OptionalValidationsTest {
 
 	@Test
 	public void validatePartyAddressWithAddress() {
-		Address address = Address.builder().street01("Big Street").build();
+		Address address = Address.builder().unstructuredAddress01("Big Street").build();
 		TransactionParty party = TransactionParty.builder()
 				.partyRole(PartyRole.Shipper.name())
 				.partyName1("MSC")
