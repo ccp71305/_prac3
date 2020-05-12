@@ -1,7 +1,6 @@
 package com.inttra.mercury.users.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.fasterxml.jackson.databind.deser.BeanDeserializerFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -22,11 +21,9 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
