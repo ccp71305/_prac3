@@ -431,44 +431,46 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
-            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
-                    .currentUserId(new BigDecimal(12345))
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
-                    .build();
+        String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC";
+        InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                .currentUserId(new BigDecimal(12345))
+                .userId(Integer.valueOf(854375))
+                .companyId(1000)
+                .server("server")
+                .behalfUserId(new BigDecimal(854375))
+                .behalfCompanyId(new BigDecimal(1000))
+                .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                .build();
 
-            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
-            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
-            .currentUserId(new BigDecimal(12345))
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
-                    .build());
+        when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
+        when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
+                .currentUserId(new BigDecimal(12345))
+                .userId(Integer.valueOf(854375))
+                .companyId(1000)
+                .server("server")
+                .behalfUserId(new BigDecimal(854375))
+                .behalfCompanyId(new BigDecimal(1000))
+                .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                .build());
 
-            InttraCurrentUser resultInttraCurrentUser = userResource.loginInttraworksUser(securityContext, inttraCurrentUser);
+        InttraCurrentUser resultInttraCurrentUser = userResource.loginInttraworksUser(securityContext, sessionKey);
 
-            verify(inttraUserDao).createUser(inttraCurrentUser);
+        verify(inttraUserDao).createUser(inttraCurrentUser);
 
-            assertNotNull(resultInttraCurrentUser);
+        assertNotNull(resultInttraCurrentUser);
 
     }
 
     @Test
     public void testCreateInttraUserNoSessionKey() {
-            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .build();
+        String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC";
+        InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
+                .userId(Integer.valueOf(854375))
+                .companyId(1000)
+                .server("server")
+                .behalfUserId(new BigDecimal(854375))
+                .behalfCompanyId(new BigDecimal(1000))
+                .build();
 
         Set<ConstraintViolation<InttraCurrentUser>> violations
                 = validator.validate(inttraCurrentUser);
