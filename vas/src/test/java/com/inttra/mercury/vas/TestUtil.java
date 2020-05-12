@@ -1,6 +1,8 @@
 package com.inttra.mercury.vas;
 
+import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
+import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
 
@@ -33,4 +35,17 @@ public class TestUtil {
         return geography;
     }
 
+    public static ContainerType createContainerType(String isoTypeCode) {
+        ContainerType containerType = new ContainerType();
+        containerType.setId(1);
+        containerType.setTypeCode(isoTypeCode);
+        containerType.setGroupCode(isoTypeCode);
+        return containerType;
+    }
+
+    public static HSCode createHSCode(String hsValue) {
+        HSCode hsCode = new HSCode();
+        hsCode.setHsCode(hsValue);
+        return hsCode;
+    }
 }

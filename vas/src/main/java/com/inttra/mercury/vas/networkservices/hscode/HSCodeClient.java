@@ -60,6 +60,7 @@ public class HSCodeClient {
             public Optional<HSCode> load(final String hsCode) throws Exception {
                 final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
                 params.add("input",hsCode);
+
                 List<HSCode> hsCodeList = networkClient.get(
                         searchUrl,
                         params,
