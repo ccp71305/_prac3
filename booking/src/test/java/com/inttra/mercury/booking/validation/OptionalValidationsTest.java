@@ -1397,7 +1397,6 @@ public class OptionalValidationsTest {
 
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getCarrier()).thenReturn(party);
-
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
