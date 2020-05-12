@@ -20,6 +20,13 @@ class LocalCacheProvider {
     /**
      * Caches group -> key will be cache name and value will be the corresponding ServiceCache
      * For each cache -> key will be the parameters of the annotated method, value will be the network service result
+     *
+     * for example
+     *
+     * @WithLocalCache(...)
+     * public Optional getNetworkData(A, B, C) {}
+     *
+     * The key will be List contains A,B,C. Value will be Optional
      */
     private Map<String, ServiceCache<List<Object>, Object>> caches = new HashMap<>();
 
