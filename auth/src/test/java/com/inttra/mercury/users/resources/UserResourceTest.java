@@ -143,6 +143,7 @@ public class UserResourceTest {
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                .legacyUserId(123)
                 .build());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
@@ -431,49 +432,21 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
-            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
-                    .currentUserId(new BigDecimal(12345))
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
-                    .build();
+        String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCD";
+        when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
+        when(inttraUserDao.createUser(any())).thenReturn(InttraCurrentUser.builder()
+                .currentUserId(new BigDecimal(12345))
+                .userId(Integer.valueOf(123))
+                .companyId(1000)
+                .server("server")
+                .behalfUserId(new BigDecimal(854375))
+                .behalfCompanyId(new BigDecimal(1000))
+                .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
+                .build());
 
-            when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
-            when(inttraUserDao.createUser(inttraCurrentUser)).thenReturn(InttraCurrentUser.builder()
-            .currentUserId(new BigDecimal(12345))
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .sessionKey("NluebXAAxJTSFRgcBXMNbccWGZCqXyjCC")
-                    .build());
+        InttraCurrentUser resultInttraCurrentUser = userResource.loginInttraworksUser(securityContext, sessionKey);
 
-            InttraCurrentUser resultInttraCurrentUser = userResource.loginInttraworksUser(securityContext, inttraCurrentUser);
-
-            verify(inttraUserDao).createUser(inttraCurrentUser);
-
-            assertNotNull(resultInttraCurrentUser);
-
-    }
-
-    @Test
-    public void testCreateInttraUserNoSessionKey() {
-            InttraCurrentUser inttraCurrentUser = InttraCurrentUser.builder()
-                    .userId(new BigDecimal(854375))
-                    .companyId(1000)
-                    .server("server")
-                    .behalfUserId(new BigDecimal(854375))
-                    .behalfCompanyId(new BigDecimal(1000))
-                    .build();
-
-        Set<ConstraintViolation<InttraCurrentUser>> violations
-                = validator.validate(inttraCurrentUser);
-
-        assertEquals(violations.size(), 1);
+        assertNotNull(resultInttraCurrentUser);
 
     }
 

@@ -21,14 +21,13 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import io.dropwizard.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.validation.Valid;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
@@ -576,15 +575,37 @@ public class UserResource {
         return userRoles;
     }
 
+    /* legacyUserId will be present as part of the uers object
+    * usually testuser will not have the data
+    * api will throw frobidden exception if the user object doesnot contain legacyUserId */
     @PUT
     @Timed
     @Path("/inttraworksuser")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public InttraCurrentUser loginInttraworksUser(@Context SecurityContext securityContext, @Valid InttraCurrentUser user) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        user.setCompanyId(loggedInUser.getCompanyId());
-        user.setLoginName(loggedInUser.getName());
-        return userService.createCurrentUser(user);
+    public InttraCurrentUser loginInttraworksUser(@Context SecurityContext securityContext, @HeaderParam("Authorization") String sessionKey) {
+        verifyLoggedInUser(securityContext);
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+        if (loggedInUser.getLegacyUserId() == null) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+        return userService.createCurrentUser(buildInttraCurrentUser(sessionKey, loggedInUser));
+    }
+
+    private void verifyLoggedInUser(SecurityContext securityContext) {
+        if(!(securityContext.getUserPrincipal() instanceof User)) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private InttraCurrentUser buildInttraCurrentUser(String sessionKey, User loggedInUser) {
+        return InttraCurrentUser.builder()
+                .userId(loggedInUser.getLegacyUserId()) // legacy useeId will be there for all the users
+                .sessionKey(sessionKey)
+                .iwSessionKey(sessionKey)
+                .companyId(loggedInUser.getCompanyId())
+                .loginDate(new Date())
+                .lastRequestDate(new Date())
+                .loginName(loggedInUser.getLoginName())
+                .build();
     }
 
     private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {

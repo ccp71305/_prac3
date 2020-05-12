@@ -25,7 +25,7 @@ public class InttraCurrentUser {
 
     @Valid
     @NotNull
-    private BigDecimal userId;
+    private Integer userId;
 
     @Valid
     @NotEmpty
@@ -34,6 +34,7 @@ public class InttraCurrentUser {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date loginDate;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastRequestDate;
 
     @Valid
@@ -46,5 +47,4 @@ public class InttraCurrentUser {
     private String server;
     private BigDecimal behalfUserId;
     private BigDecimal behalfCompanyId;
-
 }
