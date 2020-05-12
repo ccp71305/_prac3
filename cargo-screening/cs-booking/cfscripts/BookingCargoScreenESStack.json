@@ -96,6 +96,11 @@
     "TableStreamSNSTopic": {
       "Description": "ARN of the topic that publishes streaming events",
       "Type": "String"
+    },
+    "ReservedConcurrentExecutions": {
+      "Description": "ReservedConcurrentExecutions",
+      "Type": "Number",
+      "Default": 10
     }
   },
   "Resources": {
@@ -232,6 +237,9 @@
               "Ref": "AmberRoadCallEnabled"
             }
           }
+        },
+        "ReservedConcurrentExecutions" : {
+          "Ref": "ReservedConcurrentExecutions"
         },
         "Code": {
           "S3Bucket": {
