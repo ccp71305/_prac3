@@ -1404,6 +1404,6 @@ public class OptionalValidationsTest {
 		List<ValidationError<BookingRequestContract>> errors = optional.partyAddressRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
-		Assert.assertEquals(errors.size(), 0); 
+		Assert.assertEquals(errors.size(), 0);
 	}
 }
