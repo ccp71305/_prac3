@@ -562,6 +562,7 @@ public class OptionalValidations {
                         (StringUtils.isEmpty(party.getAddress().getUnstructuredAddress01()) && StringUtils.isEmpty(party.getAddress().getUnstructuredAddress02()) &&
                                 StringUtils.isEmpty(party.getAddress().getUnstructuredAddress03()) && StringUtils.isEmpty(party.getAddress().getUnstructuredAddress04()) &&
                                 StringUtils.isEmpty(party.getAddress().getStreet01()))) {
+
                     errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues(party.getPartyRole() + " address").build());
                 }
             }
