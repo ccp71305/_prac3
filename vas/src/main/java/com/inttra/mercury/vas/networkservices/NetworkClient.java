@@ -20,6 +20,9 @@ import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+/**
+ * HTTP Client for INTTRA Network Services
+ */
 @Slf4j
 public class NetworkClient {
     private static final int RETRY_LIMIT = 2;
@@ -32,6 +35,15 @@ public class NetworkClient {
         this.authClient = authClient;
     }
 
+    /**
+     * GET request
+     * @param url URI identifying the INTTRA Network Service resource
+     * @param params Request parameters
+     * @param response GenericType response of specified generic type
+     * @param <T> Response type
+     * @param <P> MultivaluedMap value type
+     * @return Response of specified type
+     */
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
         if (url == null) {
             throw new IllegalArgumentException("URL cannot be null");

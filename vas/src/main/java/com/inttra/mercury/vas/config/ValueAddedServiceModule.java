@@ -17,18 +17,22 @@ public class ValueAddedServiceModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(ValueAddedServiceConfig.class).toInstance(vasConfig);
-        this.vasConfig.getServiceDefinitions().
-                forEach(serviceDefinition ->{
-                    bind(ServiceDefinition.class)
-                            .annotatedWith(Names.named(serviceDefinition.getName()))
-                            .toInstance(serviceDefinition);
-                });
+        if (vasConfig.getServiceDefinitions() != null) {
+            this.vasConfig.getServiceDefinitions().
+                    forEach(serviceDefinition -> {
+                        bind(ServiceDefinition.class)
+                                .annotatedWith(Names.named(serviceDefinition.getName()))
+                                .toInstance(serviceDefinition);
+                    });
+        }
 
-        this.vasConfig.getExternalVasServices().
-                forEach(externalVasDefintion ->{
-                    bind(ExternalValueAddedServiceDefinition.class)
-                            .annotatedWith(Names.named(externalVasDefintion.getName()))
-                            .toInstance(externalVasDefintion);
-                });
+        if (vasConfig.getExternalVasServices() != null) {
+            this.vasConfig.getExternalVasServices().
+                    forEach(externalVasDefintion -> {
+                        bind(ExternalValueAddedServiceDefinition.class)
+                                .annotatedWith(Names.named(externalVasDefintion.getName()))
+                                .toInstance(externalVasDefintion);
+                    });
+        }
     }
 }

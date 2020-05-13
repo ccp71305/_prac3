@@ -52,13 +52,28 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/auth
     clientId: ${awsps:/inttra/int/vas/mercuryservices/authclientid}
     clientSecret: ${awsps:/inttra/int/vas/mercuryservices/authclientsecret}
-  - name: participants
-    uri: https://api-alpha.inttra.com/network/reference/participants
-  - name: geography
-    uri: https://api-alpha.inttra.com/network/reference/geography
-  - name: subscription
-    uri: https://api-alpha.inttra.com/network/subscription/Rates
-  - name: packagetype
-    uri: https://api-alpha.inttra.com/network/packagetype
-  - name: containertype
-    uri: https://api-alpha.inttra.com/network/containertype
+  - name: hscode
+    uri: https://api-alpha.inttra.com/network/hs
+
+externalVasServices:
+  - name: cmaVas
+    uri: https://digital-services-apis-pre.cma-cgm.com/valueAddedServices/search
+    method: POST
+    queryParams:
+    headers:
+      Authorization:
+    scacs:
+      - CMDU
+      - ANNU
+      - APLU
+      - CHNL
+  - name: cmaVasAuth
+    uri: https://auth-pre.cma-cgm.com/as/token.oauth2
+    method: POST
+    queryParams:
+      grant_type: client_credentials
+      scope: commercialproduct:read:be
+      client_id: ${awsps:/inttra/int/vas/cma/authclientid}
+      client_secret: ${awsps:/inttra/int/vas/cma/authclientsecret}
+    headers:
+    scacs:

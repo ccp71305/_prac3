@@ -38,15 +38,16 @@ public class AuthClient {
         if (Strings.isNullOrEmpty(definition.getClientId())) {
             throw new IllegalArgumentException("Auth Client ID is missing or empty");
         }
-        if (Strings.isNullOrEmpty(definition.getClientId())) {
-            throw new IllegalArgumentException("Auth Client ID is missing or empty");
-        }
         if (Strings.isNullOrEmpty(definition.getClientSecret())) {
             throw new IllegalArgumentException("Auth Client Secret is missing or empty");
         }
         this.token = null;
     }
 
+    /**
+     * Return current token or create a new one if expired or null
+     * @return Current or new auth token
+     */
     public Token getToken() {
         // Ensure requested token is valid
         if (token == null || !token.isValid()) {
