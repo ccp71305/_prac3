@@ -1,7 +1,11 @@
 package com.inttra.mercury.vas.common;
 
+import java.util.regex.Pattern;
+
 public class SharedUtil {
     public static final String SLASH = "/";
+    private static final Pattern PREFIX_REPLACE = Pattern.compile(SLASH + "+$");
+    private static final Pattern SUFFIX_REPLACE = Pattern.compile("^" + SLASH + "+");
 
     /**
      * Join two strings together separated by a slash "/"
@@ -18,11 +22,12 @@ public class SharedUtil {
             throw new IllegalArgumentException("Suffix cannot be null");
         }
         if (suffix.startsWith(SLASH)) {
-            suffix = suffix.substring(1);
+            suffix = SUFFIX_REPLACE.matcher(suffix).replaceAll("");
         }
-        return (prefix.endsWith(SLASH))
-                ? prefix + suffix
-                : prefix + SLASH + suffix;
+        if (prefix.endsWith(SLASH)) {
+            prefix = PREFIX_REPLACE.matcher(prefix).replaceAll("");
+        }
+        return String.join(SLASH, prefix, suffix);
     }
 
 }
