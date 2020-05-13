@@ -35,7 +35,7 @@
     "ProcessingQueueMaxReceiveCount": {
       "Description": "Number of times to attempt processing before a message is sent to the error queue",
       "Type": "Number",
-      "Default": 3
+      "Default": 6
     },
     "ProcessingQueueVisibilityTimeout": {
       "Description": "Max time in seconds before a message becomes available for reprocessing",
@@ -96,6 +96,16 @@
     "TableStreamSNSTopic": {
       "Description": "ARN of the topic that publishes streaming events",
       "Type": "String"
+    },
+    "ReservedConcurrentExecutions": {
+      "Description": "Reserved ConcurrentExecutions for the Lambda function",
+      "Type": "Number",
+      "Default": 10
+    },
+    "LambdaTimeout": {
+      "Description": "Timeout for the Lambda Function",
+      "Type": "Number",
+      "Default": 300
     }
   },
   "Resources": {
@@ -200,7 +210,9 @@
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
         },
-        "Timeout": 300,
+        "Timeout": {
+          "Ref": "LambdaTimeout"
+        },
         "MemorySize": 512,
         "Environment": {
           "Variables": {
@@ -233,6 +245,9 @@
             }
           }
         },
+        "ReservedConcurrentExecutions" : {
+          "Ref": "ReservedConcurrentExecutions"
+        },
         "Code": {
           "S3Bucket": {
             "Ref": "CodeS3Bucket"
@@ -243,7 +258,7 @@
         }
       }
     },
-    "ElasticsearchLambdaEventSource": {
+    "BookingCargoScreenLambdaEventSource": {
       "Type": "AWS::Lambda::EventSourceMapping",
       "Properties": {
         "BatchSize": 1,
