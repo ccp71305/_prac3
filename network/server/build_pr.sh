@@ -4,6 +4,6 @@ set -o pipefail
  
 echo app_dir=${app_dir}
 
-$M2_HOME/bin/mvn help:active-profiles verify -pl ${app_dir} --also-make -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn
+$M2_HOME/bin/mvn help:active-profiles verify -pl ${app_dir} --also-make -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn 2>&1
  
 

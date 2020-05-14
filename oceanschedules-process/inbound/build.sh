@@ -5,7 +5,7 @@ set -o pipefail
 echo RELEASE_NAME=${RELEASE_NAME}
 echo "app_dir=$app_dir; app_jar=$app_jar"
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 2>&1
 
 bld_dir=./build_tmp
 mkdir ${bld_dir}
