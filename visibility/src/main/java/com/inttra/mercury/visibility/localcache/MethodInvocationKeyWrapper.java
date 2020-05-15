@@ -8,18 +8,18 @@ import org.aopalliance.intercept.MethodInvocation;
 import java.util.Arrays;
 import java.util.List;
 
-@EqualsAndHashCode(of = {"cacheKey"})
+@EqualsAndHashCode(of = {"methodParamsCacheKey"})
 @ToString
 class MethodInvocationKeyWrapper {
 
     @Getter
-    private List<Object> cacheKey;
+    private List<Object> methodParamsCacheKey;
 
     @Getter
     private MethodInvocation interceptorMethodInvocation;
 
     public MethodInvocationKeyWrapper(MethodInvocation methodInvocation) {
-        this.cacheKey = Arrays.asList(methodInvocation.getArguments());
+        this.methodParamsCacheKey = Arrays.asList(methodInvocation.getArguments());
         this.interceptorMethodInvocation = methodInvocation;
     }
 
