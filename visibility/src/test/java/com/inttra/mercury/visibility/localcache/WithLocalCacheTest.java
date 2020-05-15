@@ -30,6 +30,11 @@ public class WithLocalCacheTest {
         return new MockReturn1();
     }
 
+    @WithLocalCache(cacheName = "mockCache5")
+    public MockReturn1 mockMethod5() {
+        return null;
+    }
+
     class MockReturn1 {}
     class MockReturn2 {}
     class MockParam1 {}
@@ -149,6 +154,18 @@ public class WithLocalCacheTest {
         MockReturn1 r2 = test.mockMethod4();
         Assert.assertSame(r1.getClass(), MockReturn1.class);
         Assert.assertSame(r1, r2);
+    }
+
+    @Test
+    public void testReturnNull() {
+        Injector injector = Guice.createInjector(new LocalCacheModule());
+        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
+        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
+        Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
+
+        MockReturn1 r1 = test.mockMethod5();
+        Assert.assertSame(r1, null);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache5"), 1);
     }
 
 }
