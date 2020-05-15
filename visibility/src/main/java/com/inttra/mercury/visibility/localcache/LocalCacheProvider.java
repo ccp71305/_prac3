@@ -53,7 +53,11 @@ class LocalCacheProvider {
         CacheLoader<MethodInvocationKeyWrapper, Optional<Object>> cacheLoader = new CacheLoader<>() {
             @Override
             public Optional<Object> load(MethodInvocationKeyWrapper keyWrapper) {
-                return fetchDataFromNetworkService(keyWrapper);
+                try {
+                    return invokeMethodCall(keyWrapper);
+                } catch (Throwable t) {
+                    throw new RuntimeException(t);
+                }
             }
         };
         LoadingCache<MethodInvocationKeyWrapper, Optional<Object>> loadingCache = CacheBuilder.newBuilder()
@@ -66,17 +70,13 @@ class LocalCacheProvider {
         caches.put(cacheName, cache);
     }
 
-    private Optional<Object> fetchDataFromNetworkService(MethodInvocationKeyWrapper keyWrapper) {
-        try {
-            String methodName = keyWrapper.getInterceptorMethodInvocation().getMethod().getName();
-            log.info("Fetch data from network service {} with param {}", methodName, keyWrapper.getCacheKey());
-            MethodInvocation methodInvocation = keyWrapper.getInterceptorMethodInvocation();
-            keyWrapper.dereferenceMethodInvocation();
-            Object result = methodInvocation.proceed();
-            return Optional.ofNullable(result);
-        } catch (Throwable t) {
-            throw new RuntimeException(t);
-        }
+    private Optional<Object> invokeMethodCall(MethodInvocationKeyWrapper keyWrapper) throws Throwable {
+        String methodName = keyWrapper.getInterceptorMethodInvocation().getMethod().getName();
+        log.info("Call method with param {}", methodName, keyWrapper.getCacheKey());
+        MethodInvocation methodInvocation = keyWrapper.getInterceptorMethodInvocation();
+        keyWrapper.dereferenceMethodInvocation();
+        Object result = methodInvocation.proceed();
+        return Optional.ofNullable(result);
     }
 
     private ServiceCache<MethodInvocationKeyWrapper, Object> getCache(String cacheName) {
