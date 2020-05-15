@@ -33,4 +33,8 @@ public class ServiceCache<K, V> {
         }
     }
 
+    public long size() {
+        return cache.size();
+    }
+
 }

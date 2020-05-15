@@ -44,8 +44,10 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return participants.orElse(Collections.emptyList());
     }
 
-    @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_COMPANY_ID_CACHE", maximumSize = 50, expireAfterWriteInMinutes = 30)
+    /**
+     * No cache annotation needed since already cached by calling getNetworkParticipants(NetworkParticipantQuery query)
+     */
+     @Override
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)

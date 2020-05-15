@@ -17,10 +17,12 @@ class LocalCacheInterceptor implements MethodInterceptor {
     @Inject
     LocalCacheProvider localCacheProvider;
 
-    public Object invoke(MethodInvocation networkServiceMethodInvocation) throws Throwable {
-        WithLocalCache annotation = networkServiceMethodInvocation.getMethod().getAnnotation(WithLocalCache.class);
+    public Object invoke(MethodInvocation methodInvocation) {
+        WithLocalCache annotation = methodInvocation.getMethod().getAnnotation(WithLocalCache.class);
         localCacheProvider.addNewCacheIfNotExists(annotation);
-        // TODO :get value
-        return networkServiceMethodInvocation.proceed();
+
+        String cacheName = annotation.cacheName();
+        MethodInvocationKeyWrapper keyWrapper = new MethodInvocationKeyWrapper(methodInvocation);
+        return localCacheProvider.getValue(cacheName, keyWrapper);
     }
 }
