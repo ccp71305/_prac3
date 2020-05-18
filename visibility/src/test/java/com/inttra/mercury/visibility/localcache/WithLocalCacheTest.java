@@ -66,9 +66,7 @@ public class WithLocalCacheTest {
 
         @Override
         public long read() {
-            long value = nanos.getAndAdd(0);
-            System.out.println("is called " + value);
-            return value;
+            return nanos.getAndAdd(0);
         }
     }
 
