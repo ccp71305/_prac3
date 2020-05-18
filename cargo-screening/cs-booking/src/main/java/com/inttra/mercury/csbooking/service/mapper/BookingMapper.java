@@ -54,6 +54,7 @@ public class BookingMapper extends BaseMapper {
                         .stream()
                         .filter(location -> LocationType.PlaceOfReceipt == location.getLocationType())
                         .map(Location::getLocationDates)
+                        .filter(Objects::nonNull)
                         .flatMap(Collection::stream)
                         .filter(Objects::nonNull)
                         .filter(locationDate -> locationDate.getType() == LocationDateType.EstimatedDepartureDate)

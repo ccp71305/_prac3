@@ -11,7 +11,6 @@ import com.inttra.mercury.csbooking.service.RequiredFieldException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-
 class Util {
 
     public static boolean isCustomerActiveStates(BookingDetail bookingDetail) {
@@ -39,7 +38,9 @@ class Util {
     }
 
     private static String getCountryCode(Location location) {
-        if (LocationIdentifierType.UNLOC == location.getIdentifierType()) {
+        if (location == null) {
+            return null;
+        } else if (LocationIdentifierType.UNLOC == location.getIdentifierType()) {
             return location.getIdentifierValue().substring(0, 2);
         } else {
             return location.getCountry() != null ? location.getCountry().getCountryCodeValue() : null;
@@ -67,7 +68,8 @@ class Util {
         return bookingDetail.getPayload().getTransactionLocations()
                 .stream()
                 .filter(location -> locationType == location.getLocationType())
-                .map(location -> location.getCountry().getCountryCodeValue())
+                .map(Util::getCountryCode)
+                .filter(Objects::nonNull)
                 .findFirst();
     }
 }
