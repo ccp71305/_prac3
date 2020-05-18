@@ -177,7 +177,7 @@
         <module>network/ums</module>
         <module>shipping-instruction</module>
         <module>lambda/elasticsearch-purge</module>
-        <module>vas</module>
+        <module>value-added-service</module>
         <module>visibility</module>
         <module>network/xlog</module>
         <module>cargo-screening</module>
