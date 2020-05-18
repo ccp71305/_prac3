@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.localcache;
+package com.inttra.mercury.cache.local;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.matcher.Matchers;

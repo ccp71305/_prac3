@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.localcache;
+package com.inttra.mercury.cache.local;
 
 import com.google.common.base.Ticker;
 import com.google.common.cache.CacheBuilder;

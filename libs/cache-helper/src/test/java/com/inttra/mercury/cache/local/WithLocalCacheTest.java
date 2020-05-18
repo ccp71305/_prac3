@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.localcache;
+package com.inttra.mercury.cache.local;
 
 import com.google.common.base.Ticker;
 import com.google.inject.Guice;
@@ -157,7 +157,7 @@ public class WithLocalCacheTest {
             test.fakeMethod3(null, null);
         } catch (Exception e) {
             exceptionHappens = true;
-            Assert.assertEquals(e.getMessage(), "java.lang.RuntimeException: com.inttra.mercury.visibility.localcache.WithLocalCacheTest$MockException: Mock exception message");
+            Assert.assertEquals(e.getMessage(), "java.lang.RuntimeException: com.inttra.mercury.cache.local.WithLocalCacheTest$MockException: Mock exception message");
         }
         Assert.assertTrue(exceptionHappens);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 1);
