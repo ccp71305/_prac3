@@ -67,6 +67,7 @@ class Util {
     private static Optional<String> getLocationCountryCode(BookingDetail bookingDetail, LocationType locationType) {
         return bookingDetail.getPayload().getTransactionLocations()
                 .stream()
+                .filter(location -> locationType == location.getLocationType())
                 .map(Util::getCountryCode)
                 .filter(Objects::nonNull)
                 .findFirst();
