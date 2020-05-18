@@ -10,7 +10,4 @@ import javax.ws.rs.WebApplicationException;
  */
 public interface InttraVasRequestValidation {
     void validate(VasRequest inttraVasRequest, InttraPrincipal actor)  throws WebApplicationException;
-    default String writeLine(String message) {
-        return (message != null) ? message.concat("\n") : "";
-    }
 }

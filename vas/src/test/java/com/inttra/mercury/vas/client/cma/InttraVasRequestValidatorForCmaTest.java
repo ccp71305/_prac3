@@ -343,7 +343,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Missing ISO Container Code", 0), e.getMessage());
+            assertEquals(String.format("Container %d: Missing ISO Container Code", 1), e.getMessage());
         }
     }
 
@@ -369,7 +369,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Container Type '%s'", 0, container.getIsoCode()), e.getMessage());
+            assertEquals(String.format("Container %d: Has invalid Container Type '%s'", 1, container.getIsoCode()), e.getMessage());
         }
     }
 
@@ -395,7 +395,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: A quantity is required", 0), e.getMessage());
+            assertEquals(String.format("Container %d: A quantity is required", 1), e.getMessage());
         }
     }
 
@@ -421,7 +421,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid quantity '%s'", 0, container.getQuantity()), e.getMessage());
+            assertEquals(String.format("Container %d: Has invalid quantity '%s'", 1, container.getQuantity()), e.getMessage());
         }
     }
 
@@ -447,7 +447,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid HS Code '%s'", 0, container.getHsCode()), e.getMessage());
+            assertEquals(String.format("Container %d: Has invalid HS Code '%s'", 1, container.getHsCode()), e.getMessage());
         }
     }
 
@@ -473,7 +473,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has an invalid Weight '%s'", 0, container.getTotalNetWeight()), e.getMessage());
+            assertEquals(String.format("Container %d: Has an invalid Total Net Weight '%s'", 1, container.getTotalNetWeight()), e.getMessage());
         }
     }
 
@@ -482,7 +482,7 @@ public class InttraVasRequestValidatorForCmaTest {
         VasRequest inttraVasRequest = createInttraVasRequest();
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraVasRequest.getContainers().get(0);
-        container.setWeightUom("bad");
+        container.setTotalNetWeightUom("bad");
         try {
             new Expectations() {{
                 networkParticipantClient.isScacCodeValid(inttraVasRequest.getScacCode());
@@ -499,7 +499,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Weight UOM '%s'", 0, container.getWeightUom()), e.getMessage());
+            assertEquals(String.format("Container %d: Has invalid Total Net Weight UOM '%s'", 1, container.getTotalNetWeightUom()), e.getMessage());
         }
     }
 
@@ -525,7 +525,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has an invalid volume '%s'", 0, container.getTotalVolume()), e.getMessage());
+            assertEquals(String.format("Container %d: Has an invalid Total Volume '%s'", 1, container.getTotalVolume()), e.getMessage());
         }
     }
 
@@ -534,7 +534,7 @@ public class InttraVasRequestValidatorForCmaTest {
         VasRequest inttraVasRequest = createInttraVasRequest();
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraVasRequest.getContainers().get(0);
-        container.setVolumeUom("bad");
+        container.setTotalVolumeUom("bad");
         try {
             new Expectations() {{
                 networkParticipantClient.isScacCodeValid(inttraVasRequest.getScacCode());
@@ -551,7 +551,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraVasRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Volume UOM '%s'", 0, container.getVolumeUom()), e.getMessage());
+            assertEquals(String.format("Container %d: Has invalid Total Volume UOM '%s'", 1, container.getTotalVolumeUom()), e.getMessage());
         }
     }
 
@@ -565,9 +565,9 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraVasRequest.getContainers().get(0);
         container.setQuantity(-1);
         container.setTotalNetWeight(0.0);
-        container.setWeightUom("bad");
+        container.setTotalNetWeightUom("bad");
         container.setTotalVolume(0.0);
-        container.setVolumeUom("bad");
+        container.setTotalVolumeUom("bad");
         try {
             new Expectations() {{
                 networkParticipantClient.isScacCodeValid(inttraVasRequest.getScacCode());

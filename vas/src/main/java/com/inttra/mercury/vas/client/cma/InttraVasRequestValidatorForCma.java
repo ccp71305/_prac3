@@ -25,6 +25,7 @@ import javax.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -63,79 +64,83 @@ public class InttraVasRequestValidatorForCma implements InttraVasRequestValidati
         if (inttraVasRequest == null) {
             throw new WebApplicationException("INTTRA VAS Request cannot be null", Response.Status.BAD_REQUEST);
         }
-        StringBuilder sb = new StringBuilder();
-        validateScac(inttraVasRequest, sb);
-        validatePlaceOfReceipt(inttraVasRequest, sb);
-        validatePortOfLoad(inttraVasRequest, sb);
-        validatePortOfDischarge(inttraVasRequest, sb);
-        validatePlaceOfDelivery(inttraVasRequest, sb);
-        validateMovementType(inttraVasRequest, sb);
-        validateHaulage(inttraVasRequest, sb);
-        validateDepartureDate(inttraVasRequest, sb);
         setLocale(inttraVasRequest, actor);
-        validateAndSetContainers(inttraVasRequest, sb);
-        if (sb.length() > 0) {
-            throw new WebApplicationException(sb.substring(0, sb.length() - 1), Response.Status.BAD_REQUEST);
+
+        List<String> errorMessages = new ArrayList<>();
+        errorMessages.add(validateScac(inttraVasRequest));
+        errorMessages.add(validatePlaceOfReceipt(inttraVasRequest));
+        errorMessages.add(validatePortOfLoad(inttraVasRequest));
+        errorMessages.add(validatePortOfDischarge(inttraVasRequest));
+        errorMessages.add(validatePlaceOfDelivery(inttraVasRequest));
+        errorMessages.add(validateMovementType(inttraVasRequest));
+        errorMessages.add(validateHaulage(inttraVasRequest));
+        errorMessages.add(validateDepartureDate(inttraVasRequest));
+        errorMessages.addAll(validateAndSetContainers(inttraVasRequest));
+        String errorMessage = errorMessages.stream().filter(Objects::nonNull).collect(Collectors.joining("\n"));
+        if (errorMessage.length() > 0) {
+            throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         }
     }
 
-    private void validateScac(VasRequest vasRequest, StringBuilder sb) {
+    private String validateScac(VasRequest vasRequest) {
         if (Strings.isNullOrEmpty(vasRequest.getScacCode())) {
-            sb.append(writeLine("SCAC was not provided"));
+            return "SCAC was not provided";
         } else if (!networkParticipantClient.isScacCodeValid(vasRequest.getScacCode())) {
-            sb.append(writeLine(String.format("SCAC value '%s' is invalid", vasRequest.getScacCode())));
+            return String.format("SCAC value '%s' is invalid", vasRequest.getScacCode());
         }
+        return null;
     }
 
-    private void validatePlaceOfReceipt(VasRequest vasRequest, StringBuilder sb) {
-        validateLocation(vasRequest.getPlaceOfReceipt(), sb, "Place Of Receipt");
+    private String validatePlaceOfReceipt(VasRequest vasRequest) {
+        return validateLocation(vasRequest.getPlaceOfReceipt(), "Place Of Receipt");
     }
 
-    private void validatePortOfLoad(VasRequest vasRequest, StringBuilder sb) {
-        validateLocation(vasRequest.getPortOfLoad(), sb, "Port Of Load");
+    private String validatePortOfLoad(VasRequest vasRequest) {
+        return validateLocation(vasRequest.getPortOfLoad(), "Port Of Load");
     }
 
-    private void validatePortOfDischarge(VasRequest vasRequest, StringBuilder sb) {
-        validateLocation(vasRequest.getPortOfDischarge(), sb,  "Port Of Discharge");
+    private String validatePortOfDischarge(VasRequest vasRequest) {
+        return validateLocation(vasRequest.getPortOfDischarge(), "Port Of Discharge");
     }
 
-    private void validatePlaceOfDelivery(VasRequest vasRequest, StringBuilder sb) {
-        validateLocation(vasRequest.getPlaceOfDelivery(), sb, "Place Of Delivery");
+    private String validatePlaceOfDelivery(VasRequest vasRequest) {
+        return validateLocation(vasRequest.getPlaceOfDelivery(), "Place Of Delivery");
     }
 
-    private void validateLocation(String unlocCode, StringBuilder sb, String fieldName) {
-        if (!Strings.isNullOrEmpty(unlocCode) &&
-                geographyClient.getLocationByUncode(unlocCode) == null) {
-            sb.append(writeLine(String.format("%s has an invalid value '%s'", fieldName, unlocCode)));
-        }
+    private String validateLocation(String unlocCode, String fieldName) {
+        return (!Strings.isNullOrEmpty(unlocCode) &&
+                geographyClient.getLocationByUncode(unlocCode) == null)
+                ? String.format("%s has an invalid value '%s'", fieldName, unlocCode)
+                : null;
     }
 
     //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
-    private void validateMovementType(VasRequest vasRequest, StringBuilder sb) {
-        if (vasRequest.getMovementType() != null &&
-                !EnumUtils.isValidEnum(MovementType.class, vasRequest.getMovementType())) {
-            sb.append(writeLine(String.format("Movement Type value '%s' is invalid", vasRequest.getMovementType())));
-        }
+    private String validateMovementType(VasRequest vasRequest) {
+        return (vasRequest.getMovementType() != null &&
+                !EnumUtils.isValidEnum(MovementType.class, vasRequest.getMovementType()))
+                ? String.format("Movement Type value '%s' is invalid", vasRequest.getMovementType())
+                : null;
     }
 
     //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
-    private void validateHaulage(VasRequest vasRequest, StringBuilder sb) {
-        if (vasRequest.getHaulage() != null &&
-                !EnumUtils.isValidEnum(Haulage.class, vasRequest.getHaulage())) {
-            sb.append(writeLine(String.format("Haulage value '%s' is invalid", vasRequest.getHaulage())));
-        }
+    private String validateHaulage(VasRequest vasRequest) {
+        return (vasRequest.getHaulage() != null &&
+                !EnumUtils.isValidEnum(Haulage.class, vasRequest.getHaulage()))
+                ? String.format("Haulage value '%s' is invalid", vasRequest.getHaulage())
+                : null;
     }
 
-    private void validateDepartureDate(VasRequest vasRequest, StringBuilder sb) {
+    private String validateDepartureDate(VasRequest vasRequest) {
         if (vasRequest.getDepartureDate() == null) {
-            sb.append(writeLine("Departure Date is required"));
+            return "Departure Date is required";
         } else {
             try {
                 LocalDate.parse(vasRequest.getDepartureDate(), DEPARTURE_DATE_FORMAT);
             } catch (DateTimeParseException e) {
-                sb.append(writeLine(String.format("Departure Date value '%s' is invalid due to - %s", vasRequest.getDepartureDate(), e.getMessage())));
+                return String.format("Departure Date value '%s' is invalid due to - %s", vasRequest.getDepartureDate(), e.getMessage());
             }
         }
+        return null;
     }
 
     private void setLocale(VasRequest vasRequest, InttraPrincipal actor) {
@@ -149,20 +154,23 @@ public class InttraVasRequestValidatorForCma implements InttraVasRequestValidati
         vasRequest.setLocale(locale.name());
     }
 
-    private void validateAndSetContainers(VasRequest vasRequest, StringBuilder sb) {
+    private List<String> validateAndSetContainers(VasRequest vasRequest) {
         List<Container> inttraRequestVasContainers = removeNullContainers(vasRequest.getContainers());
         vasRequest.setContainers(inttraRequestVasContainers);
         if ( inttraRequestVasContainers == null || inttraRequestVasContainers.isEmpty()) {
-            sb.append(writeLine("At least one container is required"));
-        } else {
-            for (int i = 0; i < inttraRequestVasContainers.size(); i++) {
-                validateContainerType(inttraRequestVasContainers.get(i), sb, i);
-                validateQuantity(inttraRequestVasContainers.get(i), sb, i);
-                validateHsCode(inttraRequestVasContainers.get(i), sb, i);
-                validateWeight(inttraRequestVasContainers.get(i), sb, i);
-                validateVolume(inttraRequestVasContainers.get(i), sb, i);
-            }
+            return List.of("At least one container is required");
         }
+        List<String> containerErrorMessages = new ArrayList<>();
+        for (int i = 0; i < inttraRequestVasContainers.size(); i++) {
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerType(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerQuantity(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerHsCode(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerTotalNetWeight(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerTotalNetWeightUom(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerTotalVolume(inttraRequestVasContainers.get(i))));
+            containerErrorMessages.add(createContainerErrorMessage(i, validateContainerTotalVolumeUom(inttraRequestVasContainers.get(i))));
+        }
+        return containerErrorMessages;
     }
 
     private List<Container> removeNullContainers(List<Container> inttraRequestVasContainers) {
@@ -171,51 +179,64 @@ public class InttraVasRequestValidatorForCma implements InttraVasRequestValidati
                 : inttraRequestVasContainers.stream().filter(Objects::nonNull).collect(Collectors.toList());
     }
 
-    private void validateContainerType(Container vasRequestedContainer, StringBuilder sb, int index) {
-        if (Strings.isNullOrEmpty(vasRequestedContainer.getIsoCode())) {
-            sb.append(writeLine(String.format("Container %d: Missing ISO Container Code", index)));
-        } else if (containerTypeClient.getContainerType(vasRequestedContainer.getIsoCode()) == null) {
-            sb.append(writeLine(String.format("Container %d: Has invalid Container Type '%s'", index, vasRequestedContainer.getIsoCode())));
-        }
+    private String createContainerErrorMessage(int index, String containerErrorMessage) {
+        return (containerErrorMessage != null)
+                ? String.format("Container %d: %s", index+1, containerErrorMessage)
+                : null;
     }
 
-    private void validateQuantity(Container vasRequestedContainer, StringBuilder sb, int index) {
+    private String validateContainerType(Container vasRequestedContainer) {
+        if (Strings.isNullOrEmpty(vasRequestedContainer.getIsoCode())) {
+            return "Missing ISO Container Code";
+        } else if (containerTypeClient.getContainerType(vasRequestedContainer.getIsoCode()) == null) {
+            return String.format("Has invalid Container Type '%s'", vasRequestedContainer.getIsoCode());
+        }
+        return null;
+    }
+
+    private String validateContainerQuantity(Container vasRequestedContainer) {
         Integer qty = vasRequestedContainer.getQuantity();
         if (qty == null) {
-            sb.append(writeLine(String.format("Container %d: A quantity is required", index)));
+            return "A quantity is required";
         } else if (qty <= 0) {
-            sb.append(writeLine(String.format("Container %d: Has invalid quantity '%s'", index, qty.toString())));
+            return String.format("Has invalid quantity '%s'", qty.toString());
         }
+        return null;
     }
 
-    private void validateHsCode(Container vasRequestedContainer, StringBuilder sb, int index) {
-        if (vasRequestedContainer.getHsCode() != null &&
-                hsCodeClient.getHSCode(vasRequestedContainer.getHsCode()) == null) {
-            sb.append(writeLine(String.format("Container %d: Has invalid HS Code '%s'", index, vasRequestedContainer.getHsCode())));
-        }
+    private String validateContainerHsCode(Container vasRequestedContainer) {
+        return (vasRequestedContainer.getHsCode() != null &&
+                hsCodeClient.getHSCode(vasRequestedContainer.getHsCode()) == null)
+                ? String.format("Has invalid HS Code '%s'", vasRequestedContainer.getHsCode())
+                : null;
+   }
+
+    private String validateContainerTotalNetWeight(Container vasRequestedContainer) {
+        return (vasRequestedContainer.getTotalNetWeight() != null
+                && vasRequestedContainer.getTotalNetWeight() <= 0)
+                ? String.format("Has an invalid Total Net Weight '%s'", vasRequestedContainer.getTotalNetWeight())
+                : null;
     }
 
-    private void validateWeight(Container vasRequestedContainer, StringBuilder sb, int index) {
-        if (vasRequestedContainer.getTotalNetWeight() != null) {
-            if (vasRequestedContainer.getTotalNetWeight() <= 0) {
-                sb.append(writeLine(String.format("Container %d: Has an invalid Weight '%s'", index, vasRequestedContainer.getTotalNetWeight())));
-            }
-            if (!EnumUtils.isValidEnum(WeightUom.class, vasRequestedContainer.getWeightUom())) {
-                sb.append(writeLine(String.format("Container %d: Has invalid Weight UOM '%s'", index, vasRequestedContainer.getWeightUom())));
-            }
-        }
+    private String validateContainerTotalNetWeightUom(Container vasRequestedContainer) {
+        return (vasRequestedContainer.getTotalNetWeight() != null
+                && !EnumUtils.isValidEnum(WeightUom.class, vasRequestedContainer.getTotalNetWeightUom()))
+                ? String.format("Has invalid Total Net Weight UOM '%s'", vasRequestedContainer.getTotalNetWeightUom())
+                : null;
     }
 
-    private void validateVolume(Container vasRequestedContainer, StringBuilder sb, int index) {
-        if (vasRequestedContainer.getTotalVolume() != null) {
-            if (vasRequestedContainer.getTotalVolume() <= 0) {
-                sb.append(writeLine(String.format("Container %d: Has an invalid volume '%s'", index, vasRequestedContainer.getTotalVolume())));
-            }
-            if (!EnumUtils.isValidEnum(VolumeUom.class, vasRequestedContainer.getVolumeUom())) {
-                sb.append(writeLine(String.format("Container %d: Has invalid Volume UOM '%s'", index, vasRequestedContainer.getVolumeUom())));
-            }
-        }
+    private String validateContainerTotalVolume(Container vasRequestedContainer) {
+        return (vasRequestedContainer.getTotalVolume() != null
+                && vasRequestedContainer.getTotalVolume() <= 0)
+                ? String.format("Has an invalid Total Volume '%s'", vasRequestedContainer.getTotalVolume())
+                : null;
     }
 
+    private String validateContainerTotalVolumeUom(Container vasRequestedContainer) {
+        return (vasRequestedContainer.getTotalVolume() != null
+                && !EnumUtils.isValidEnum(VolumeUom.class, vasRequestedContainer.getTotalVolumeUom()))
+                ? String.format("Has invalid Total Volume UOM '%s'", vasRequestedContainer.getTotalVolumeUom())
+                : null;
+    }
 }
 

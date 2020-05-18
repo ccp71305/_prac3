@@ -68,8 +68,8 @@ public class TestUtil {
         vasRequest.setHaulage(Haulage.CARRIER_CARRIER.name());
         vasRequest.setDepartureDate("2020-01-01");
         Container vasContainer = new Container();
-        vasContainer.setWeightUom(WeightUom.KG.name());
-        vasContainer.setVolumeUom(VolumeUom.CBM.name());
+        vasContainer.setTotalNetWeightUom(WeightUom.KG.name());
+        vasContainer.setTotalVolumeUom(VolumeUom.CBM.name());
         vasContainer.setTotalVolume(1.0);
         vasContainer.setTotalNetWeight(1.0);
         vasContainer.setShipperOwned(true);

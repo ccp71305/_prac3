@@ -9,9 +9,9 @@ public class Container {
     private Integer quantity;
     private String hsCode;
     private Double totalNetWeight;
-    private String weightUom;
+    private String totalNetWeightUom;
     private Double totalVolume;
-    private String volumeUom;
+    private String totalVolumeUom;
     private boolean hazardous;
     private boolean overSized;
     private boolean refrigerated;
