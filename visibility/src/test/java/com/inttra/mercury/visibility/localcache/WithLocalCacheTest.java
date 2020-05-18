@@ -7,6 +7,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -224,17 +225,26 @@ public class WithLocalCacheTest {
     public void testCacheSizeLimit() {
         MockParam1 param1 = new MockParam1();
         MockParam2 param2 = new MockParam2();
+        MethodInvocationKeyWrapper key1 = new MethodInvocationKeyWrapper(List.of(param1, param2));
+        MethodInvocationKeyWrapper key2 = new MethodInvocationKeyWrapper(Arrays.asList(null, param2));
+        MethodInvocationKeyWrapper key3 = new MethodInvocationKeyWrapper(Arrays.asList(param1, null));
 
         // first record
-        test.mockMethod2(param1, param2);
+        List<MockReturn2> result1 = test.mockMethod2(param1, param2);
         Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
 
         // second record
-        test.mockMethod2(null, param2);
+        List<MockReturn2> result2 = test.mockMethod2(null, param2);
         Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+        Assert.assertSame(result1, localCacheProvider.getIfPresent("mockCache2", key1));
+        Assert.assertSame(result2, localCacheProvider.getIfPresent("mockCache2", key2));
 
-        // third record but size still 2
-        test.mockMethod2(param1, null);
+        // third record but size still 2, result1 got kicked out from cache
+        List<MockReturn2> result3 = test.mockMethod2(param1, null);
         Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+        Assert.assertSame(result2, localCacheProvider.getIfPresent("mockCache2", key2));
+        Assert.assertSame(result3, localCacheProvider.getIfPresent("mockCache2", key3));
+        Assert.assertNull(localCacheProvider.getIfPresent("mockCache2", key1));
+
     }
 }
