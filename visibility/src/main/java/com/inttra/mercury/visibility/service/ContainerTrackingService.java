@@ -103,7 +103,6 @@ public class ContainerTrackingService {
     private ContainerTrackingEventMessage enrichContainerType(ContainerTrackingEventMessage containerTrackingEventMessage) {
         String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
         if (equipmentTypeId != null) {
-            // TODO: might need a cache?
             Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentTypeId);
             containerType.ifPresent(containerTrackingEventMessage::setEquipmentType);
         }

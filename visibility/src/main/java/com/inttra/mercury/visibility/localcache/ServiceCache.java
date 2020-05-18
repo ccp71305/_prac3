@@ -33,4 +33,12 @@ public class ServiceCache<K, V> {
         }
     }
 
+    public long size() {
+        return cache.size();
+    }
+
+    public Optional<V> getIfPresent(final K key) {
+        return cache.getIfPresent(key);
+    }
+
 }

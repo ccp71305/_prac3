@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.localcache;
 
+import com.google.common.base.Ticker;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -8,7 +9,6 @@ import org.aopalliance.intercept.MethodInvocation;
 
 import javax.inject.Singleton;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -18,21 +18,27 @@ import java.util.concurrent.TimeUnit;
 class LocalCacheProvider {
 
     /**
-     * Caches group -> key will be cache name and value will be the corresponding ServiceCache
-     * For each cache -> key will be the parameters of the annotated method, value will be the network service result
+     * Caches group -> key will be cache name and value will be the corresponding ServiceCache.<br/><br/>
      *
-     * for example
+     * For each cache -> key will be the parameters of the annotated method, value will be the network service result<br/><br/>
      *
-     * @WithLocalCache(...)
-     * public Optional getNetworkData(A, B, C) {}
+     * For example:<br/>
+     * <blockquote><pre>
+     * &#064;WithLocalCache(...)
+     * public Optional getNetworkData(A, B, C) {
+     * }
+     * </pre></blockquote>
      *
-     * The key will be List contains A,B,C. Value will be Optional
+     * The key will be List contains A,B,C. Value will be Optional.
      */
-    private Map<String, ServiceCache<List<Object>, Object>> caches = new HashMap<>();
+    private final Map<String, ServiceCache<MethodInvocationKeyWrapper, Object>> caches = new HashMap<>();
 
-    public Object getValue(String cacheName, List<Object> key, Class returnType) {
-        // TODO: get value from cache
-        return null;
+    // test support
+    Ticker ticker;
+
+    public Object getValue(String cacheName, MethodInvocationKeyWrapper keyWrapper) {
+        Optional<Object> result = getCache(cacheName).getValue(keyWrapper);
+        return result.orElse(null);
     }
 
     public void addNewCacheIfNotExists(WithLocalCache annotation) {
@@ -48,24 +54,53 @@ class LocalCacheProvider {
 
     private void addNewCache(String cacheName, int maximumSize, int expireAfterWriteInMinutes) {
         log.info("Initializing local cache with name {}, maximumSize {}, minutesOfExpireAfterWrite {}", cacheName, maximumSize, expireAfterWriteInMinutes);
-        CacheLoader<List<Object>, Optional<Object>> cacheLoader = new CacheLoader<>() {
+        CacheLoader<MethodInvocationKeyWrapper, Optional<Object>> cacheLoader = new CacheLoader<>() {
             @Override
-            public Optional<Object> load(List<Object> keyWrapper) {
-                // TODO: fetch data from network service
-                return Optional.empty();
+            public Optional<Object> load(MethodInvocationKeyWrapper keyWrapper) {
+                try {
+                    return invokeMethodCall(keyWrapper);
+                } catch (Throwable t) {
+                    throw new RuntimeException(t);
+                }
             }
         };
-        LoadingCache<List<Object>, Optional<Object>> loadingCache = CacheBuilder.newBuilder()
+        CacheBuilder<Object, Object> cacheBuilder = CacheBuilder.newBuilder();
+        if (ticker != null) {
+            cacheBuilder.ticker(ticker);
+        }
+        LoadingCache<MethodInvocationKeyWrapper, Optional<Object>> loadingCache = cacheBuilder
                 .recordStats()
                 .expireAfterWrite(expireAfterWriteInMinutes, TimeUnit.MINUTES)
                 .maximumSize(maximumSize)
                 .softValues()
                 .build(cacheLoader);
-        ServiceCache<List<Object>, Object> cache = new ServiceCache<>(loadingCache, cacheName);
+        ServiceCache<MethodInvocationKeyWrapper, Object> cache = new ServiceCache<>(loadingCache, cacheName);
         caches.put(cacheName, cache);
     }
 
-    private ServiceCache<List<Object>, Object> getCache(String cacheName) {
+    private Optional<Object> invokeMethodCall(MethodInvocationKeyWrapper keyWrapper) throws Throwable {
+        String methodName = keyWrapper.getInterceptorMethodInvocation().getMethod().getName();
+        log.info("Call method with param {}", methodName, keyWrapper.getMethodParamsCacheKey());
+        MethodInvocation methodInvocation = keyWrapper.getInterceptorMethodInvocation();
+        keyWrapper.dereferenceMethodInvocation();
+        Object result = methodInvocation.proceed();
+        return Optional.ofNullable(result);
+    }
+
+    private ServiceCache<MethodInvocationKeyWrapper, Object> getCache(String cacheName) {
         return caches.get(cacheName);
+    }
+
+    public int getNumberOfCaches() {
+        return caches.size();
+    }
+
+    public long getNumberOfRecordInCache(String cacheName) {
+        return getCache(cacheName).size();
+    }
+
+    public Object getIfPresent(String cacheName, MethodInvocationKeyWrapper keyWrapper) {
+        Optional<Object> value = getCache(cacheName).getIfPresent(keyWrapper);
+        return value != null? value.orElse(null) : null;
     }
 }
