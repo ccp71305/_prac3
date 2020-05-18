@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.localcache;
+package com.inttra.mercury.cache.local;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

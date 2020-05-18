@@ -3,9 +3,9 @@ package com.inttra.mercury.visibility.networkservices.participant;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
-import com.inttra.mercury.visibility.localcache.WithLocalCache;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 

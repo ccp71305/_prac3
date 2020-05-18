@@ -1,12 +1,12 @@
 package com.inttra.mercury.visibility;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.cache.local.LocalCacheModule;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
-import com.inttra.mercury.visibility.localcache.LocalCacheModule;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
