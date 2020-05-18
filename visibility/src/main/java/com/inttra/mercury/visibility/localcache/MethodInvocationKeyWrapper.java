@@ -23,6 +23,10 @@ class MethodInvocationKeyWrapper {
         this.interceptorMethodInvocation = methodInvocation;
     }
 
+    public MethodInvocationKeyWrapper(List<Object> methodParamsCacheKey) {
+        this.methodParamsCacheKey = methodParamsCacheKey;
+    }
+
     public void dereferenceMethodInvocation() {
         this.interceptorMethodInvocation = null;
     }

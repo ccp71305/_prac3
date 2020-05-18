@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.localcache;
 
+import com.google.common.base.Ticker;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -32,6 +33,9 @@ class LocalCacheProvider {
      */
     private final Map<String, ServiceCache<MethodInvocationKeyWrapper, Object>> caches = new HashMap<>();
 
+    // test support
+    Ticker ticker;
+
     public Object getValue(String cacheName, MethodInvocationKeyWrapper keyWrapper) {
         Optional<Object> result = getCache(cacheName).getValue(keyWrapper);
         return result.orElse(null);
@@ -60,7 +64,11 @@ class LocalCacheProvider {
                 }
             }
         };
-        LoadingCache<MethodInvocationKeyWrapper, Optional<Object>> loadingCache = CacheBuilder.newBuilder()
+        CacheBuilder<Object, Object> cacheBuilder = CacheBuilder.newBuilder();
+        if (ticker != null) {
+            cacheBuilder.ticker(ticker);
+        }
+        LoadingCache<MethodInvocationKeyWrapper, Optional<Object>> loadingCache = cacheBuilder
                 .recordStats()
                 .expireAfterWrite(expireAfterWriteInMinutes, TimeUnit.MINUTES)
                 .maximumSize(maximumSize)
@@ -89,5 +97,10 @@ class LocalCacheProvider {
 
     public long getNumberOfRecordInCache(String cacheName) {
         return getCache(cacheName).size();
+    }
+
+    public Object getIfPresent(String cacheName, MethodInvocationKeyWrapper keyWrapper) {
+        Optional<Object> value = getCache(cacheName).getIfPresent(keyWrapper);
+        return value != null? value.orElse(null) : null;
     }
 }

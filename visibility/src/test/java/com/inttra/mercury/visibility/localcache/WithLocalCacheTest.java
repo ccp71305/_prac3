@@ -1,21 +1,25 @@
 package com.inttra.mercury.visibility.localcache;
 
+import com.google.common.base.Ticker;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class WithLocalCacheTest {
 
-    @WithLocalCache(cacheName = "mockCache1")
+    @WithLocalCache(cacheName = "mockCache1", expireAfterWriteInMinutes = 20)
     public Optional<MockReturn1> mockMethod1(MockParam1 param1, MockParam2 param2) {
         return Optional.of(new MockReturn1());
     }
 
-    @WithLocalCache(cacheName = "mockCache2")
+    @WithLocalCache(cacheName = "mockCache2", maximumSize = 2)
     public List<MockReturn2> mockMethod2(MockParam1 param1, MockParam2 param2) {
         return List.of(new MockReturn2(), new MockReturn2());
     }
@@ -35,6 +39,13 @@ public class WithLocalCacheTest {
         return null;
     }
 
+    int calledTimes = 0;
+    @WithLocalCache(cacheName = "mockCache6")
+    public MockReturn1 mockMethod6(MockParam1 param1) {
+        calledTimes++;
+        return null;
+    }
+
     class MockReturn1 {}
     class MockReturn2 {}
     class MockParam1 {}
@@ -45,12 +56,35 @@ public class WithLocalCacheTest {
         }
     }
 
+    class FakeTicker extends Ticker {
+        private final AtomicLong nanos = new AtomicLong();
+
+        public FakeTicker advance(long time, TimeUnit timeUnit) {
+            nanos.addAndGet(timeUnit.toNanos(time));
+            return this;
+        }
+
+        @Override
+        public long read() {
+            long value = nanos.getAndAdd(0);
+            System.out.println("is called " + value);
+            return value;
+        }
+    }
+
+
+    private WithLocalCacheTest test;
+    private LocalCacheProvider localCacheProvider;
+
+    @Before
+    public void before() {
+        Injector injector = Guice.createInjector(new LocalCacheModule());
+        test = injector.getInstance(WithLocalCacheTest.class);
+        localCacheProvider = injector.getInstance(LocalCacheProvider.class);
+    }
+
     @Test
     public void testSameObjectReturnedWhenSameMethodParams() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
-
         // params with null objects
         Optional<MockReturn1> r1 = test.mockMethod1(null, null);
         Optional<MockReturn1> r2 = test.mockMethod1(null, null);
@@ -74,9 +108,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testDifferentResultReturnedWhenDifferentMethodParams() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         // call two times with different params should save two record
@@ -90,9 +121,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testReturnTypeAsExpected() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-
         MockParam1 param1 = new MockParam1();
         MockParam2 param2 = new MockParam2();
         Optional<MockReturn1> r2= test.mockMethod1(param1, param2);
@@ -105,9 +133,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testNumberOfCacheCreated() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         // method 1 created the first cache
@@ -126,9 +151,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testCallMethodWithException() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         boolean exceptionHappens = false;
@@ -145,9 +167,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testWithNoParam() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         MockReturn1 r1 = test.mockMethod4();
@@ -158,9 +177,6 @@ public class WithLocalCacheTest {
 
     @Test
     public void testReturnNull() {
-        Injector injector = Guice.createInjector(new LocalCacheModule());
-        WithLocalCacheTest test = injector.getInstance(WithLocalCacheTest.class);
-        LocalCacheProvider localCacheProvider = injector.getInstance(LocalCacheProvider.class);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         MockReturn1 r1 = test.mockMethod5();
@@ -168,4 +184,59 @@ public class WithLocalCacheTest {
         Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache5"), 1);
     }
 
+    @Test
+    public void testCacheHitOrMiss() {
+
+        // method not called when cache hit
+        MockParam1 param1 = new MockParam1();
+        test.mockMethod6(param1);
+        Assert.assertEquals(1, test.calledTimes);
+        test.mockMethod6(param1);
+        Assert.assertEquals(1, test.calledTimes);
+
+        // method called when cache miss
+        test.mockMethod6(null);
+        Assert.assertEquals(2, test.calledTimes);
+    }
+
+    @Test
+    public void testCacheExpiry() {
+        FakeTicker fakeTicker = new FakeTicker();
+        localCacheProvider.ticker = fakeTicker;
+
+
+        MockParam1 param1 = new MockParam1();
+        MockParam2 param2 = new MockParam2();
+        test.mockMethod1(param1, param2);
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+
+        // check after 10 min
+        fakeTicker.advance(10, TimeUnit.MINUTES);
+        MethodInvocationKeyWrapper keyWrapper = new MethodInvocationKeyWrapper(List.of(param1, param2));
+        Assert.assertNotNull(localCacheProvider.getIfPresent("mockCache1", keyWrapper));
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+
+        // check after 21 min
+        fakeTicker.advance(11, TimeUnit.MINUTES);
+        Assert.assertNull(localCacheProvider.getIfPresent("mockCache1", keyWrapper));
+        Assert.assertEquals(0, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+    }
+
+    @Test
+    public void testCacheSizeLimit() {
+        MockParam1 param1 = new MockParam1();
+        MockParam2 param2 = new MockParam2();
+
+        // first record
+        test.mockMethod2(param1, param2);
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+
+        // second record
+        test.mockMethod2(null, param2);
+        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+
+        // third record but size still 2
+        test.mockMethod2(param1, null);
+        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+    }
 }
