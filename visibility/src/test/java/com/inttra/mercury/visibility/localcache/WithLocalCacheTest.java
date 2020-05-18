@@ -15,42 +15,42 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class WithLocalCacheTest {
 
-    @WithLocalCache(cacheName = "mockCache1", expireAfterWriteInMinutes = 20)
-    public Optional<MockReturn1> mockMethod1(MockParam1 param1, MockParam2 param2) {
-        return Optional.of(new MockReturn1());
+    @WithLocalCache(cacheName = "cache1", expireAfterWriteInMinutes = 20)
+    public Optional<Return1> fakeMethod1(Param1 param1, Param2 param2) {
+        return Optional.of(new Return1());
     }
 
-    @WithLocalCache(cacheName = "mockCache2", maximumSize = 2)
-    public List<MockReturn2> mockMethod2(MockParam1 param1, MockParam2 param2) {
-        return List.of(new MockReturn2(), new MockReturn2());
+    @WithLocalCache(cacheName = "cache2", maximumSize = 2)
+    public List<Return2> fakeMethod2(Param1 param1, Param2 param2) {
+        return List.of(new Return2(), new Return2());
     }
 
-    @WithLocalCache(cacheName = "mockCache3")
-    public List<MockReturn1> mockMethod3(MockParam1 param1, MockParam2 param2) {
+    @WithLocalCache(cacheName = "cache3")
+    public List<Return1> fakeMethod3(Param1 param1, Param2 param2) {
         throw new MockException("Mock exception message");
     }
 
-    @WithLocalCache(cacheName = "mockCache4")
-    public MockReturn1 mockMethod4() {
-        return new MockReturn1();
+    @WithLocalCache(cacheName = "cache4")
+    public Return1 fakeMethod4() {
+        return new Return1();
     }
 
-    @WithLocalCache(cacheName = "mockCache5")
-    public MockReturn1 mockMethod5() {
+    @WithLocalCache(cacheName = "cache5")
+    public Return1 fakeMethod5() {
         return null;
     }
 
     int calledTimes = 0;
-    @WithLocalCache(cacheName = "mockCache6")
-    public MockReturn1 mockMethod6(MockParam1 param1) {
+    @WithLocalCache(cacheName = "cache6")
+    public Return1 fakeMethod6(Param1 param1) {
         calledTimes++;
         return null;
     }
 
-    class MockReturn1 {}
-    class MockReturn2 {}
-    class MockParam1 {}
-    class MockParam2 {}
+    class Return1 {}
+    class Return2 {}
+    class Param1 {}
+    class Param2 {}
     class MockException extends RuntimeException {
         public MockException(String message) {
             super(message);
@@ -85,24 +85,24 @@ public class WithLocalCacheTest {
     @Test
     public void testSameObjectReturnedWhenSameMethodParams() {
         // params with null objects
-        Optional<MockReturn1> r1 = test.mockMethod1(null, null);
-        Optional<MockReturn1> r2 = test.mockMethod1(null, null);
+        Optional<Return1> r1 = test.fakeMethod1(null, null);
+        Optional<Return1> r2 = test.fakeMethod1(null, null);
         Assert.assertSame(r1.get(), r2.get());
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache1"), 1);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache1"), 1);
 
         // params with non null objects
-        MockParam1 param1 = new MockParam1();
-        Optional<MockReturn1> r3 = test.mockMethod1(param1, null);
-        Optional<MockReturn1> r4 = test.mockMethod1(param1, null);
+        Param1 param1 = new Param1();
+        Optional<Return1> r3 = test.fakeMethod1(param1, null);
+        Optional<Return1> r4 = test.fakeMethod1(param1, null);
         Assert.assertSame(r3.get(), r4.get());
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache1"), 2);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache1"), 2);
 
         // params with non null objects
-        MockParam2 param2 = new MockParam2();
-        Optional<MockReturn1> r5 = test.mockMethod1(param1, param2);
-        Optional<MockReturn1> r6 = test.mockMethod1(param1, param2);
+        Param2 param2 = new Param2();
+        Optional<Return1> r5 = test.fakeMethod1(param1, param2);
+        Optional<Return1> r6 = test.fakeMethod1(param1, param2);
         Assert.assertSame(r5.get(), r6.get());
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache1"), 3);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache1"), 3);
     }
 
     @Test
@@ -110,24 +110,24 @@ public class WithLocalCacheTest {
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         // call two times with different params should save two record
-        MockParam1 param1 = new MockParam1();
-        MockParam2 param2 = new MockParam2();
-        Optional<MockReturn1> r1 = test.mockMethod1(null, param2);
-        Optional<MockReturn1> r2 = test.mockMethod1(param1, null);
+        Param1 param1 = new Param1();
+        Param2 param2 = new Param2();
+        Optional<Return1> r1 = test.fakeMethod1(null, param2);
+        Optional<Return1> r2 = test.fakeMethod1(param1, null);
         Assert.assertNotEquals(r1.get(), r2.get());
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache1"), 2);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache1"), 2);
     }
 
     @Test
     public void testReturnTypeAsExpected() {
-        MockParam1 param1 = new MockParam1();
-        MockParam2 param2 = new MockParam2();
-        Optional<MockReturn1> r2= test.mockMethod1(param1, param2);
-        Assert.assertSame(r2.get().getClass(), MockReturn1.class);
+        Param1 param1 = new Param1();
+        Param2 param2 = new Param2();
+        Optional<Return1> r2= test.fakeMethod1(param1, param2);
+        Assert.assertSame(r2.get().getClass(), Return1.class);
 
-        List<MockReturn2> r1= test.mockMethod2(param1, null);
+        List<Return2> r1= test.fakeMethod2(param1, null);
         Assert.assertEquals(r1.size(), 2);
-        Assert.assertSame(r1.get(0).getClass(), MockReturn2.class);
+        Assert.assertSame(r1.get(0).getClass(), Return2.class);
     }
 
     @Test
@@ -135,15 +135,15 @@ public class WithLocalCacheTest {
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
         // method 1 created the first cache
-        test.mockMethod1(null, null);
+        test.fakeMethod1(null, null);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 1);
 
         // method 2 created the second cache
-        test.mockMethod2(null, null);
+        test.fakeMethod2(null, null);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 2);
 
         // call method 1 again does not create more cache type
-        test.mockMethod1(null, null);
+        test.fakeMethod1(null, null);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 2);
 
     }
@@ -154,23 +154,23 @@ public class WithLocalCacheTest {
 
         boolean exceptionHappens = false;
         try {
-            test.mockMethod3(null, null);
+            test.fakeMethod3(null, null);
         } catch (Exception e) {
             exceptionHappens = true;
             Assert.assertEquals(e.getMessage(), "java.lang.RuntimeException: com.inttra.mercury.visibility.localcache.WithLocalCacheTest$MockException: Mock exception message");
         }
         Assert.assertTrue(exceptionHappens);
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 1);
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache3"), 0);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache3"), 0);
     }
 
     @Test
     public void testWithNoParam() {
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
-        MockReturn1 r1 = test.mockMethod4();
-        MockReturn1 r2 = test.mockMethod4();
-        Assert.assertSame(r1.getClass(), MockReturn1.class);
+        Return1 r1 = test.fakeMethod4();
+        Return1 r2 = test.fakeMethod4();
+        Assert.assertSame(r1.getClass(), Return1.class);
         Assert.assertSame(r1, r2);
     }
 
@@ -178,23 +178,23 @@ public class WithLocalCacheTest {
     public void testReturnNull() {
         Assert.assertEquals(localCacheProvider.getNumberOfCaches(), 0);
 
-        MockReturn1 r1 = test.mockMethod5();
+        Return1 r1 = test.fakeMethod5();
         Assert.assertSame(r1, null);
-        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("mockCache5"), 1);
+        Assert.assertEquals(localCacheProvider.getNumberOfRecordInCache("cache5"), 1);
     }
 
     @Test
     public void testCacheHitOrMiss() {
 
         // method not called when cache hit
-        MockParam1 param1 = new MockParam1();
-        test.mockMethod6(param1);
+        Param1 param1 = new Param1();
+        test.fakeMethod6(param1);
         Assert.assertEquals(1, test.calledTimes);
-        test.mockMethod6(param1);
+        test.fakeMethod6(param1);
         Assert.assertEquals(1, test.calledTimes);
 
         // method called when cache miss
-        test.mockMethod6(null);
+        test.fakeMethod6(null);
         Assert.assertEquals(2, test.calledTimes);
     }
 
@@ -204,47 +204,47 @@ public class WithLocalCacheTest {
         localCacheProvider.ticker = fakeTicker;
 
 
-        MockParam1 param1 = new MockParam1();
-        MockParam2 param2 = new MockParam2();
-        test.mockMethod1(param1, param2);
-        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+        Param1 param1 = new Param1();
+        Param2 param2 = new Param2();
+        test.fakeMethod1(param1, param2);
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("cache1"));
 
         // check after 10 min
         fakeTicker.advance(10, TimeUnit.MINUTES);
         MethodInvocationKeyWrapper keyWrapper = new MethodInvocationKeyWrapper(List.of(param1, param2));
-        Assert.assertNotNull(localCacheProvider.getIfPresent("mockCache1", keyWrapper));
-        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+        Assert.assertNotNull(localCacheProvider.getIfPresent("cache1", keyWrapper));
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("cache1"));
 
         // check after 21 min
         fakeTicker.advance(11, TimeUnit.MINUTES);
-        Assert.assertNull(localCacheProvider.getIfPresent("mockCache1", keyWrapper));
-        Assert.assertEquals(0, localCacheProvider.getNumberOfRecordInCache("mockCache1"));
+        Assert.assertNull(localCacheProvider.getIfPresent("cache1", keyWrapper));
+        Assert.assertEquals(0, localCacheProvider.getNumberOfRecordInCache("cache1"));
     }
 
     @Test
     public void testCacheSizeLimit() {
-        MockParam1 param1 = new MockParam1();
-        MockParam2 param2 = new MockParam2();
+        Param1 param1 = new Param1();
+        Param2 param2 = new Param2();
         MethodInvocationKeyWrapper key1 = new MethodInvocationKeyWrapper(List.of(param1, param2));
         MethodInvocationKeyWrapper key2 = new MethodInvocationKeyWrapper(Arrays.asList(null, param2));
         MethodInvocationKeyWrapper key3 = new MethodInvocationKeyWrapper(Arrays.asList(param1, null));
 
         // first record
-        List<MockReturn2> result1 = test.mockMethod2(param1, param2);
-        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
+        List<Return2> result1 = test.fakeMethod2(param1, param2);
+        Assert.assertEquals(1, localCacheProvider.getNumberOfRecordInCache("cache2"));
 
         // second record
-        List<MockReturn2> result2 = test.mockMethod2(null, param2);
-        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
-        Assert.assertSame(result1, localCacheProvider.getIfPresent("mockCache2", key1));
-        Assert.assertSame(result2, localCacheProvider.getIfPresent("mockCache2", key2));
+        List<Return2> result2 = test.fakeMethod2(null, param2);
+        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("cache2"));
+        Assert.assertSame(result1, localCacheProvider.getIfPresent("cache2", key1));
+        Assert.assertSame(result2, localCacheProvider.getIfPresent("cache2", key2));
 
         // third record but size still 2, result1 got kicked out from cache
-        List<MockReturn2> result3 = test.mockMethod2(param1, null);
-        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("mockCache2"));
-        Assert.assertSame(result2, localCacheProvider.getIfPresent("mockCache2", key2));
-        Assert.assertSame(result3, localCacheProvider.getIfPresent("mockCache2", key3));
-        Assert.assertNull(localCacheProvider.getIfPresent("mockCache2", key1));
+        List<Return2> result3 = test.fakeMethod2(param1, null);
+        Assert.assertEquals(2, localCacheProvider.getNumberOfRecordInCache("cache2"));
+        Assert.assertSame(result2, localCacheProvider.getIfPresent("cache2", key2));
+        Assert.assertSame(result3, localCacheProvider.getIfPresent("cache2", key3));
+        Assert.assertNull(localCacheProvider.getIfPresent("cache2", key1));
 
     }
 }
