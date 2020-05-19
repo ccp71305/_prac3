@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyServiceImpl
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.networkservices.referencedata.ContainerTypeCategoryCacheKey;
 import com.inttra.mercury.booking.networkservices.referencedata.PackageTypeCacheKey;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceImpl;
@@ -40,6 +41,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String CONTAINER_TYPE_BY_CATEGORY_CACHE = "CONTAINER_TYPE_BY_CATEGORY_CACHE";
     public static final String PACKAGE_TYPE_CACHE = "PACKAGE_TYPE_CACHE";
     public static final String ALIAS_CACHE = "ALIAS_CACHE";
+    public static final String PARTICIPANT_CHILDREN_CACHE = "PARTICIPANT_CHILDREN_CACHE";
     private final int EXPIRE_DURATION = 5;
 
     private Environment environment;
@@ -231,6 +233,31 @@ public class LocalCacheModule extends AbstractModule {
                 .recordStats()
                 .build(cacheLoader),
             ALIAS_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+
+    @Provides
+    @Named(PARTICIPANT_CHILDREN_CACHE)
+    @Singleton
+    public ServiceCache<String, List<ParticipantHierarchy>> provideCompanyIdToChildrenCache(NetworkParticipantServiceImpl networkParticipantService) {
+        CacheLoader<String, Optional<List<ParticipantHierarchy>>> cacheLoader = new CacheLoader<String, Optional<List<ParticipantHierarchy>>>() {
+            @Override
+            public Optional<List<ParticipantHierarchy>> load(final String inttraCompanyId) throws Exception {
+                log.info("Loading {} with key {}", PARTICIPANT_CHILDREN_CACHE, inttraCompanyId);
+                return networkParticipantService.getAllChildren(inttraCompanyId);
+            }
+        };
+
+        ServiceCache<String, List<ParticipantHierarchy>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                PARTICIPANT_CHILDREN_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 

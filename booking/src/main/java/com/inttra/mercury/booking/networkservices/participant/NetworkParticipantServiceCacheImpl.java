@@ -6,7 +6,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
@@ -19,14 +19,17 @@ public class NetworkParticipantServiceCacheImpl implements NetworkParticipantSer
 
     private final NetworkParticipantServiceImpl networkParticipantService;
     private final ServiceCache<String, NetworkParticipant> companyIdToParticipantCache;
+    private final ServiceCache<String, List<ParticipantHierarchy>> companyIdToChidrenCache;
 
     @Inject
     public NetworkParticipantServiceCacheImpl(
         NetworkParticipantServiceImpl networkParticipantService,
-        @Named(LocalCacheModule.PARTICIPANT_CACHE) ServiceCache<String, NetworkParticipant> companyIdToParticipantCache) {
+        @Named(LocalCacheModule.PARTICIPANT_CACHE) ServiceCache<String, NetworkParticipant> companyIdToParticipantCache,
+        @Named(LocalCacheModule.PARTICIPANT_CHILDREN_CACHE) ServiceCache<String, List<ParticipantHierarchy>> companyIdToChildrenCache) {
 
         this.networkParticipantService = networkParticipantService;
         this.companyIdToParticipantCache = companyIdToParticipantCache;
+        this.companyIdToChidrenCache = companyIdToChildrenCache;
     }
 
     @Override
@@ -60,5 +63,13 @@ public class NetworkParticipantServiceCacheImpl implements NetworkParticipantSer
     @Override
     public List<NetworkParticipant> getOrganizations(String inttraId) {
         return networkParticipantService.getOrganizations(inttraId);
+    }
+
+    @Override
+    public Optional<List<ParticipantHierarchy>> getAllChildren(String inttraCompanyId){
+        if (inttraCompanyId == null || inttraCompanyId.length() == 0 || !StringUtils.isNumeric(inttraCompanyId)) {
+            return Optional.empty();
+        }
+        return companyIdToChidrenCache.getValue(inttraCompanyId);
     }
 }
