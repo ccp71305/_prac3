@@ -56,9 +56,9 @@ public class TestUtil {
         return hsCode;
     }
 
-    public static ValueAddedServiceRequest createInttraVasRequest() {
+    public static ValueAddedServiceRequest createInttraVasRequest(String scac) {
         ValueAddedServiceRequest valueAddedServiceRequest = new ValueAddedServiceRequest();
-        valueAddedServiceRequest.setScacCode("scac");
+        valueAddedServiceRequest.setScacCode(scac);
         valueAddedServiceRequest.setPortOfLoad("A");
         valueAddedServiceRequest.setPortOfDischarge("B");
         valueAddedServiceRequest.setPlaceOfReceipt("C");

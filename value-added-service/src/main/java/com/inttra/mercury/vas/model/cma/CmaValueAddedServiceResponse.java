@@ -12,7 +12,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmaVasResponse {
+public class CmaValueAddedServiceResponse {
     @JsonProperty("cargoPricedVas")
     private List<CargoPricedVas> cargoPricedVasList;
 

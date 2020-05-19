@@ -7,5 +7,5 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
  * @param <R> Type of Carrier's VAS Request
  */
 public interface InttraToCarrierValueAddedServiceRequestMapper<R> {
-    R mapValidatedInttraVasRequestToCarrierRequest(ValueAddedServiceRequest inttraValueAddedServiceRequest);
+    R mapRequest(ValueAddedServiceRequest inttraValueAddedServiceRequest);
 }
