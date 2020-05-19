@@ -5,7 +5,6 @@ import com.inttra.mercury.vas.model.cma.constants.Channel;
 import com.inttra.mercury.vas.model.cma.constants.HaulageMode;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import com.inttra.mercury.vas.model.cma.constants.MovementType;
-import com.inttra.mercury.vas.model.cma.constants.ShippingCompany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,8 +15,8 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmaVasRequest {
-    private ShippingCompany shippingCompany;
+public class CmaValueAddedServiceRequest {
+    private String shippingCompany;
     private String placeOfReceipt;
     private String portOfLoading;
     private String portOfDischarge;

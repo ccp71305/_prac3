@@ -61,8 +61,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateNullScac() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
-        inttraValueAddedServiceRequest.setScacCode(null);
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(null);
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
@@ -84,7 +83,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidScac() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
@@ -109,7 +108,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidPlaceOfReceipt() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
@@ -134,7 +133,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidMoveType() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setMovementType("bad");
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
@@ -160,7 +159,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidHaulageType() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setHaulage("bad");
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
@@ -186,7 +185,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateNullDepartureDate() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setDepartureDate(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
@@ -212,7 +211,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidDepartureDate() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setDepartureDate("2020-50-50");
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
@@ -238,7 +237,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateValidLocale() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         User actor = new User();
         actor.setPreferredLanguage("pt");
         inttraValueAddedServiceRequest.setLocale(null);
@@ -262,7 +261,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidLocale() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         User actor = new User();
         actor.setPreferredLanguage("xxpt");
         inttraValueAddedServiceRequest.setLocale(null);
@@ -286,7 +285,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateNullListContainers() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setContainers(null);
         try {
@@ -305,7 +304,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateListWithNullContainers() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         List<Container> containers = new ArrayList<>();
         containers.add(null);
@@ -326,7 +325,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateEmptyContainerType() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setIsoCode("");
@@ -349,7 +348,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidContainerType() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setIsoCode("bad");
@@ -375,7 +374,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateNullContainerQuantity() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setQuantity(null);
@@ -401,7 +400,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateZeroContainerQuantity() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setQuantity(0);
@@ -427,7 +426,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidHsCode() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setHsCode("bad");
@@ -453,7 +452,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidWeight() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalNetWeight(0.0);
@@ -479,7 +478,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidWeightUom() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalNetWeightUom("bad");
@@ -505,7 +504,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidVolume() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalVolume(0.0);
@@ -531,7 +530,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void validateInvalidVolumeUom() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalVolumeUom("bad");
@@ -557,7 +556,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     @Test
     public void multipleFailures() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest();
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         inttraValueAddedServiceRequest.setDepartureDate("bad");
         inttraValueAddedServiceRequest.setHaulage("bad");
         inttraValueAddedServiceRequest.setMovementType("bad");
