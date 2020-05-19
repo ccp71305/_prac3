@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -236,4 +237,8 @@ public class NetworkParticipantService {
     }
 
     // GLV entitlement methods --End
+
+    public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId){
+        return networkParticipantDao.getAllChildren(inttraCompanyId);
+    }
 }

@@ -11,6 +11,7 @@ import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.MigratedStatus;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
@@ -315,5 +316,10 @@ public class NetworkParticipantResource {
         networkParticipantService.deleteGLVParticipant(inttraCompanyId);
     }
 
-
+    @GET
+    @Timed
+    @Path("/{inttraCompanyId}/children")
+    public List<ParticipantHierarchy> getChildren(@PathParam("inttraCompanyId") Integer inttraCompanyId) {
+        return networkParticipantService.getAllChildren(inttraCompanyId);
+    }
 }
