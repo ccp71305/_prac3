@@ -79,6 +79,10 @@ public interface NetworkParticipantMapper {
             "from ParticipantModuleMigration a where a.NetworkParticipantId = #{id}")
     List<ParticipantModule> getParticipantModule(int id);
 
+    @Select("select COMPANY_ID as parentInttraCompanyId, PREDECESSOR_COMPANY_ID as childInttraCompanyId, COMPANY_LEVEL as companyLevel " +
+            "from COMPANY_PREDECESSOR  where COMPANY_ID = #{inttraCompanyId}")
+    List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
+
     @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {

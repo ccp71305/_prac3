@@ -8,6 +8,7 @@ import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.mysql.cj.util.StringUtils;
@@ -213,5 +214,9 @@ public class NetworkParticipantDao {
         if (matchedModule != null || matchedModule.size() > 0) {
             mapper.deleteParticipantModuleById(matchedModule.get(0).getId());
         }
+    }
+
+    public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId) {
+        return mapper.getAllChildren(inttraCompanyId);
     }
 }
