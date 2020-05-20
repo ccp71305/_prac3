@@ -316,7 +316,7 @@ public class Searcher {
 				.map(ParticipantHierarchy::getChildInttraCompanyId)
 				.map(String::valueOf)
 				.collect(Collectors.toList()))
-				.orElse(Collections.emptyList());
+				.orElse(new ArrayList<>());
 
 	}
 
