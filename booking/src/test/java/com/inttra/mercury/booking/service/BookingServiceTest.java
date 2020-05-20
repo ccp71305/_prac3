@@ -39,6 +39,7 @@ import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
@@ -198,6 +199,9 @@ public class BookingServiceTest {
     @Mock
     private CarrierSpotRatesService carrierSpotRatesService;
 
+    @Mock
+    private NetworkParticipantService networkParticipantService;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
@@ -224,7 +228,8 @@ public class BookingServiceTest {
                 s3ArchiveHandler,
                 rapidReservationService,
                 migrationLogic,
-                carrierSpotRatesService);
+                carrierSpotRatesService,
+                networkParticipantService);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class)
