@@ -24,6 +24,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
@@ -41,10 +43,12 @@ import javax.inject.Singleton;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -64,6 +68,7 @@ public class BookingService {
     private RapidReservationService rapidReservationService;
     private MigrationLogic migrationLogic;
     private CarrierSpotRatesService spotRatesService;
+    private NetworkParticipantService networkParticipantService;
     private static final int MAX_RR_ATTEMPTS = 3;
 
     @Inject
@@ -78,7 +83,8 @@ public class BookingService {
             S3ArchiveHandler s3ArchiveHandler,
             RapidReservationService rapidReservationService,
             MigrationLogic migrationLogic,
-            CarrierSpotRatesService spotRatesService) {
+            CarrierSpotRatesService spotRatesService,
+            NetworkParticipantService networkParticipantService) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -90,6 +96,7 @@ public class BookingService {
         this.rapidReservationService = rapidReservationService;
         this.migrationLogic = migrationLogic;
         this.spotRatesService = spotRatesService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     /**
@@ -113,7 +120,8 @@ public class BookingService {
     
     public Booking getBooking(InttraPrincipal actor, String inttraReference) {
         Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReference);
-        if (booking != null && booking.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))) {
+
+        if (booking != null && hasAccess(actor.getCompanyId(), booking)) {
             fixAddressMess(booking);
         	return booking;
         }
@@ -189,7 +197,7 @@ public class BookingService {
     public List<Booking> getBookings(InttraPrincipal actor, String carrierId, String carrierReferenceNumber) {
     	List<Booking> bookings = getBookings(carrierId, carrierReferenceNumber);
     	if (bookings != null) {
-    		return bookings.stream().filter(x -> x.calcAllCompanyIdsWithAccess().contains(String.valueOf(actor.getCompanyId()))).collect(Collectors.toList());
+    		return bookings.stream().filter(x -> hasAccess(actor.getCompanyId(), x)).collect(Collectors.toList());
     	}
     	else {
     		return Collections.emptyList();
@@ -763,6 +771,31 @@ public class BookingService {
             }
         } catch (Exception ex) {
             log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber(), ex);
+        }
+    }
+
+    private Set<String> getChildren(String inttraCompanyId){
+        Optional<List<ParticipantHierarchy>> participantHierarchies = networkParticipantService.getAllChildren(inttraCompanyId);
+
+        return participantHierarchies.map(hierarchies -> hierarchies.stream()
+                .filter(Objects::nonNull)
+                .map(ParticipantHierarchy::getChildInttraCompanyId)
+                .map(String::valueOf)
+                .collect(Collectors.toSet()))
+                .orElse(new HashSet<>());
+
+    }
+
+    private boolean hasAccess(Integer actorInttraCompanyId, Booking booking){
+        String actorCompanyId = String.valueOf(actorInttraCompanyId);
+        Set<String> companiesWithAccess = booking.calcAllCompanyIdsWithAccess();
+
+        if (companiesWithAccess.contains(actorCompanyId)) {
+            return true;
+        } else  {
+            Set<String> childrenCompanies = getChildren(actorCompanyId);
+            companiesWithAccess.retainAll(childrenCompanies);
+            return companiesWithAccess.size() > 0;
         }
     }
 }
