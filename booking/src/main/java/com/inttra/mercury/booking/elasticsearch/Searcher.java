@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -313,6 +314,7 @@ public class Searcher {
 		Optional<List<ParticipantHierarchy>> participantHierarchies = networkParticipantService.getAllChildren(inttraCompanyId);
 
 		return participantHierarchies.map(hierarchies -> hierarchies.stream()
+				.filter(Objects::nonNull)
 				.map(ParticipantHierarchy::getChildInttraCompanyId)
 				.map(String::valueOf)
 				.collect(Collectors.toList()))
