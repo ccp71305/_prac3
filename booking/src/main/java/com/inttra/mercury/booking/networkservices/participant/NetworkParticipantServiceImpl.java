@@ -6,7 +6,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
@@ -104,6 +104,18 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
                     return orgs;
                 })
                 .orElse(Collections.emptyList());
+    }
+
+    @Override
+    public Optional<List<ParticipantHierarchy>> getAllChildren(String inttraCompanyId) {
+        try {
+            return client.get(serviceDefinition.getUri()
+                    + "/" + inttraCompanyId+ "/children", null, new GenericType<List<ParticipantHierarchy>>() {
+            });
+        } catch (Exception e) {
+            log.warn(e.getMessage());
+            return Optional.empty();
+        }
     }
 
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {

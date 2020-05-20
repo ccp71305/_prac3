@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.resources.FilterMode;
 import com.inttra.mercury.booking.resources.SearchFilters;
 import com.inttra.mercury.util.CollectionSupport;
@@ -28,6 +29,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -191,7 +193,8 @@ public class Searcher {
 	}
 	
 	public Optional<CompositeQuery> buildCompanyIdQuery(InttraPrincipal actor) {
-		List<String> companyIds = Collections.singletonList(actor.getCompanyId().toString());
+		List<String> companyIds = getChildren(actor.getCompanyId().toString());
+		companyIds.add(actor.getCompanyId().toString());
 		return Optional.of(new CompositeQuery(new Bool(
 				null,
 				companyIds
@@ -305,6 +308,18 @@ public class Searcher {
 
 	private LocalDateTime calculateFromDateTime(int daysInRange) {
 		return LocalDate.now().atStartOfDay().minusDays(daysInRange);
+	}
+
+	private List<String> getChildren(String inttraCompanyId){
+		Optional<List<ParticipantHierarchy>> participantHierarchies = networkParticipantService.getAllChildren(inttraCompanyId);
+
+		return participantHierarchies.map(hierarchies -> hierarchies.stream()
+				.filter(Objects::nonNull)
+				.map(ParticipantHierarchy::getChildInttraCompanyId)
+				.map(String::valueOf)
+				.collect(Collectors.toList()))
+				.orElse(new ArrayList<>());
+
 	}
 
 }
