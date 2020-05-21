@@ -6,6 +6,7 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,7 @@ public class VisibilityApplication {
 	    logger.info("Starting visibility application ...");
         List<Class<?>> resourceList = new ArrayList<>();
         resourceList.add(VisibilityResource.class);
+        resourceList.add(ContainerTrackingResource.class);
         InttraServer<VisibilityApplicationConfig> server = InttraServer.<VisibilityApplicationConfig>builder()
                 .moduleGenerator(VisibilityApplicationInjector::generator)
                 .configurationClass(VisibilityApplicationConfig.class)

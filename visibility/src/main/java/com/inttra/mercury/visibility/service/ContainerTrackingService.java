@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+@Deprecated
 public class ContainerTrackingService {
 
     private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingService.class);

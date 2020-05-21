@@ -10,6 +10,7 @@ import java.util.List;
 
 @ApiModel
 @Data
+@Deprecated
 public class Container {
 
     private List<ContainerTrackingEventMessage> events;

@@ -33,6 +33,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @ApiModel
+@Deprecated
 public class ContainerTrackingEventMessage implements Comparable<ContainerTrackingEventMessage> {
     private String carrierScac;
     private String statusCode;
