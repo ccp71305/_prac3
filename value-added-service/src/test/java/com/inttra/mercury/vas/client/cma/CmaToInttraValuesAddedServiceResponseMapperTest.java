@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.client.cma;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.vas.mappers.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
@@ -18,7 +19,7 @@ import java.io.IOException;
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
 import static org.junit.Assert.assertEquals;
 
-public class CmaToInttraValuesAddedServiceResponseTest {
+public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String CMA_RESPONSE = "{\n" +
             " \"cargoPricedVas\": [\n" +
             "  {\n" +
@@ -90,7 +91,7 @@ public class CmaToInttraValuesAddedServiceResponseTest {
             containerTypeClient.getContainerType(anyString);
             result = containerType;
         }};
-        CmaToInttraValuesAddedServiceResponse cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponse(containerTypeClient);
+        CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", cmaResponse);
         PricedVas cmatBlPricedVas = cmaResponse.getBlPricedVasList().get(0);
         PricedOffer inttraPricedOffer = inttraResponse.getPricedOffers().get(0);
@@ -150,7 +151,7 @@ public class CmaToInttraValuesAddedServiceResponseTest {
             containerTypeClient.getContainerType(anyString);
             result = null;
         }};
-        CmaToInttraValuesAddedServiceResponse cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponse(containerTypeClient);
+        CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", cmaResponse);
         assertEquals(0, inttraResponse.getContainerPricedOffers().size());
         assertEquals(1, inttraResponse.getPricedOffers().size());

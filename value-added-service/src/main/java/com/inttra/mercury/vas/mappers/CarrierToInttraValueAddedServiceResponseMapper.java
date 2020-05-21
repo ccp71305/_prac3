@@ -1,4 +1,4 @@
-package com.inttra.mercury.vas.client;
+package com.inttra.mercury.vas.mappers;
 
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 
