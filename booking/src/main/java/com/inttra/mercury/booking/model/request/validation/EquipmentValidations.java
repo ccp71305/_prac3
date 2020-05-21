@@ -93,14 +93,19 @@ public class EquipmentValidations {
                     errors.add(ValidationError.builder(messages, ERROR_215171)
                             .identifierValue(equipmentSizeCode)
                             .actualLength(i + 1).build());
-                } else if(containerType.get().getTypeCategory().equals(REEFER)
-                             || containerType.get().getTypeCategory().equals(HYBRID) ){
+                } else if(containerType.get().getTypeCategory().equals(REEFER)){
                     reeferContainerMustHaveTempOrNar(equipment, errors);
                     activeReeferFlagsWithoutTemperature(equipment, errors);
                     reeferContainerWithTempAndNar(equipment,errors);
                     reeferSettingDecimalCheck(equipment,errors);
                     reeferTemperatureFormatCheck(equipment, errors);
-                }else {
+                } else if(containerType.get().getTypeCategory().equals(HYBRID)){
+                    activeReeferFlagsWithoutTemperature(equipment, errors);
+                    reeferContainerWithTempAndNar(equipment,errors);
+                    reeferSettingDecimalCheck(equipment,errors);
+                    reeferTemperatureFormatCheck(equipment, errors);
+                }
+                else {
                     nonControlledContainerWithTempOrNar(equipment, errors);
                 }
 
