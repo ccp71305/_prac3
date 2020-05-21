@@ -45,14 +45,14 @@
             <PTNR_ID>null_Party2</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>EmptyPickUp</PTNR_TYPE>
-            <FREE_TEXT>INTTRA, 1 upper pond road,, Parsippany, NJ, 07869 </FREE_TEXT>
+            <FREE_TEXT>INTTRA; 1 upper pond road,, Parsippany, NJ, 07869</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>802435</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>BookingOffice</PTNR_TYPE>
-            <FREE_TEXT>Booking Office 1, 1 Upper Pond Road,, Parsippany, 07869 Contact 1</FREE_TEXT>
+            <FREE_TEXT>Booking Office 1; 1 Upper Pond Road,, Parsippany, 07869; Contact 1</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
     </TRANSACTION_HEADER>
 </CARGO_SCREENING_INBOUND_V1>

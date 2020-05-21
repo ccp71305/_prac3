@@ -10,6 +10,7 @@ import com.inttra.mercury.csbooking.service.APIConstants;
 import javax.xml.bind.JAXBElement;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
 public class PartnerMapper {
+    static String COMMA_SEPERATOR = ", ";
     List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> buildTransactionHeaderPartners(String inttraReference,
                                                                                         List<Equipment> equipments,
                                                                                         List<TransactionParty> parties) {
@@ -56,42 +58,54 @@ public class PartnerMapper {
         return transactionHeaderPartner;
     }
 
-    private String buildPartyFreeText(TransactionParty party) {
-        String freeText = "";
+    String buildPartyFreeText(TransactionParty party) {
+        String partyName = "";
         if (party.getPartyName() != null) {
-            freeText = freeText + party.getPartyName();
+            partyName =party.getPartyName();
         }
-
-        if (party.getAddress() != null) {
-            if (party.getAddress().getUnstructuredAddress01() != null)
-                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress01();
-            if (party.getAddress().getUnstructuredAddress02() != null)
-                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress02();
-            if (party.getAddress().getUnstructuredAddress03() != null)
-                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress03();
-            if (party.getAddress().getUnstructuredAddress04() != null)
-                freeText = freeText + ", " + party.getAddress().getUnstructuredAddress04();
-            if (party.getAddress().getStreet01() != null)
-                freeText = freeText + party.getAddress().getStreet01();
-            if (party.getAddress().getStreet02() != null)
-                freeText = freeText + ", " + party.getAddress().getStreet01();
-            if (party.getAddress().getCity() != null)
-                freeText = freeText + ", " + party.getAddress().getCity();
-            if (party.getAddress().getCountry() != null)
-                freeText = freeText + ", " + party.getAddress().getCountry().getCountryName();
-            if (party.getAddress().getPostalCode() != null)
-                freeText = freeText + ", " + party.getAddress().getPostalCode();
-            if (party.getAddress().getState() != null)
-                freeText = freeText + ", " + party.getAddress().getState();
-        }
-
+        String address = buildAddress(party);
         String contacts = Optional.ofNullable(party.getContacts())
                 .orElseGet(Collections::emptyList)
                 .stream()
                 .map(Contact::getName)
-                .collect(Collectors.joining(" , "));
+                .collect(Collectors.joining(COMMA_SEPERATOR));
 
-        freeText = freeText + " " + contacts;
-        return freeText;
+        String freeText = "";
+        for(String val : Arrays.asList(partyName,address,contacts)) {
+            if(!com.google.common.base.Strings.isNullOrEmpty(val)) {
+                freeText = freeText + val + "; ";
+            }
+        }
+        return freeText.length() > 0 ? freeText.substring(0, freeText.length() - 2): "";
+
+    }
+
+    private String buildAddress(TransactionParty party){
+        String address="";
+        if (party.getAddress() != null) {
+            if (party.getAddress().getUnstructuredAddress01() != null)
+                address = address + party.getAddress().getUnstructuredAddress01() + COMMA_SEPERATOR;
+            if (party.getAddress().getUnstructuredAddress02() != null)
+                address = address + party.getAddress().getUnstructuredAddress02() + COMMA_SEPERATOR;
+            if (party.getAddress().getUnstructuredAddress03() != null)
+                address = address + party.getAddress().getUnstructuredAddress03() + COMMA_SEPERATOR;
+            if (party.getAddress().getUnstructuredAddress04() != null)
+                address = address + party.getAddress().getUnstructuredAddress04() + COMMA_SEPERATOR;
+            if (party.getAddress().getStreet01() != null)
+                address = address + party.getAddress().getStreet01() + COMMA_SEPERATOR;
+            if (party.getAddress().getStreet02() != null)
+                address = address + party.getAddress().getStreet02() + COMMA_SEPERATOR;
+            if (party.getAddress().getCity() != null)
+                address = address + party.getAddress().getCity() + COMMA_SEPERATOR;
+            if (party.getAddress().getState() != null)
+                address = address + party.getAddress().getState() + COMMA_SEPERATOR;
+            if (party.getAddress().getPostalCode() != null)
+                address = address + party.getAddress().getPostalCode() + COMMA_SEPERATOR;
+            if (party.getAddress().getCountry() != null)
+                address = address + party.getAddress().getCountry().getCountryName() + COMMA_SEPERATOR;
+            if (party.getAddress().getCountry() != null)
+                address = address + party.getAddress().getCountry().getCountryCodeValue() + COMMA_SEPERATOR;
+        }
+        return address.endsWith(COMMA_SEPERATOR)? address.substring(0, address.length()-COMMA_SEPERATOR.length()) : address;
     }
 }
