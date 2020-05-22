@@ -3,11 +3,10 @@ package com.inttra.mercury.visibility.model;
 public enum EventClassifierCode {
     ACT, EST;
 
+    private static final String MUTUAL_DEFINED_CODE = "ZZ";
+    private static final String ESTIMATED_ARRIVAL_CODE = "ZZ";
+
     public static EventClassifierCode fromEventTypeCode(String eventTypeCode) {
-        if ("ZZ".equals(eventTypeCode) || ("E").equals(eventTypeCode)) {
-            return EST;
-        } else {
-            return ACT;
-        }
+        return (MUTUAL_DEFINED_CODE.equals(eventTypeCode) || (ESTIMATED_ARRIVAL_CODE).equals(eventTypeCode)) ? EST : ACT;
     }
 }
