@@ -38,6 +38,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -261,6 +262,15 @@ public class BookingProcessorTask {
     	if(customerRequest.getBookingStateValue() == null) {
     		throw new InternalException("Booking State is Invalid/Missing " + responseString);
     	}
+
+		if(customerRequest.getBookingStateValue() == BookingState.REQUEST
+				&& StringUtils.isNotBlank(customerRequest.getInttraReference())) {
+			customerRequest.setInttraReference(null);
+			customerRequest.setReferences(customerRequest.getReferences()
+					.stream()
+					.filter(r ->r.getReferenceType() != BRReferenceType.INTTRAReferenceNumber)
+					.collect(Collectors.toList()));
+		}
 
     	// exit for legacy bookings
     	if (!migrationLogic.isRACMigrated(customerRequest)) {
