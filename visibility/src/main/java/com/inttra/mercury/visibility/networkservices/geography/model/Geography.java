@@ -15,13 +15,7 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class Geography {
 
-    private Integer locationId;
-
     private String locationName;
-
-    private String subdivisionName;
-
-    private Integer countryId;
 
     private String countryName;
 

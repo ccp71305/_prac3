@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+@Deprecated
 public class ContainerTrackingService {
 
     private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingService.class);
@@ -84,6 +85,7 @@ public class ContainerTrackingService {
                 .map(this::enrichFullEmptyIndicatorDescription)
                 .map(this::enrichStatusLocation)
                 .map(this::enrichContainerType)
+                .sorted()
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
                     .map(Container::new)
