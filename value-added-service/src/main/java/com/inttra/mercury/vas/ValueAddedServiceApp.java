@@ -4,6 +4,7 @@ import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.config.ValueAddedServiceModule;
+import com.inttra.mercury.vas.resource.ValueAddedServiceResource;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 /**
- * Represents a DropWizard web service that operates on {@link ValueAddedServiceApp} resources.
+ * Represents a DropWizard web service that operates on {@link ValueAddedServiceApp} resource.
  */
 @Slf4j
 public class ValueAddedServiceApp {
@@ -25,6 +26,8 @@ public class ValueAddedServiceApp {
     public static void main(final String[] args) throws Exception {
 
         List<Class<?>> resourceList = new ArrayList<>();
+        resourceList.add(ValueAddedServiceResource.class);
+
         InttraServer<ValueAddedServiceConfig> server = InttraServer.<ValueAddedServiceConfig>builder()
                 .configurationClass(ValueAddedServiceConfig.class)
                 .resources(resourceList)

@@ -4,14 +4,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.vas.client.ExternalClient;
+import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.cma.auth.AuthRequest;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.MultivaluedMap;
 
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import static javax.ws.rs.core.MediaType.APPLICATION_FORM_URLENCODED_TYPE;
 
 @Slf4j
 public class CmaAuthClient {
@@ -37,7 +39,13 @@ public class CmaAuthClient {
     }
 
     public AuthResponse sendRequest() {
-         return sendRequest(defaultAuthRequest);
+        MultivaluedMap<String, String> formData = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getQueryParams());
+        return client.makeApiCall(serviceDefinition.getMethod(),
+                serviceDefinition.getUri(),
+                serviceDefinition.getRetries(),
+                null,
+                null,
+                (request) -> request.post(Entity.form(formData), AuthResponse.class));
     }
 
     public AuthResponse sendRequest(AuthRequest authRequest) {
@@ -46,6 +54,6 @@ public class CmaAuthClient {
                 serviceDefinition.getRetries(),
                 null,
                 null,
-                (request) -> request.post(Entity.entity(authRequest, APPLICATION_JSON), AuthResponse.class));
+                (request) -> request.post(Entity.entity(authRequest, APPLICATION_FORM_URLENCODED_TYPE), AuthResponse.class));
     }
 }

@@ -1,8 +1,11 @@
 package com.inttra.mercury.vas.config;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
+import com.inttra.mercury.vas.client.cma.CmaValueAddedServiceClient;
 import io.dropwizard.setup.Environment;
 
 public class ValueAddedServiceModule extends AbstractModule {
@@ -34,5 +37,8 @@ public class ValueAddedServiceModule extends AbstractModule {
                                 .toInstance(externalVasDefintion);
                     });
         }
+
+        Multibinder<ExternalValueAddedServiceClient> multibinder = Multibinder.newSetBinder(binder(), ExternalValueAddedServiceClient.class);
+        multibinder.addBinding().to(CmaValueAddedServiceClient.class);
     }
 }

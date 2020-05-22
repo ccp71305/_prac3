@@ -1,7 +1,6 @@
 package com.inttra.mercury.vas.mappers;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.vas.mappers.InttraToCarrierValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.constants.Channel;
