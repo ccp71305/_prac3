@@ -12,6 +12,7 @@ import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;

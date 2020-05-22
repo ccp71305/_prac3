@@ -1,0 +1,100 @@
+package com.inttra.mercury.vas.client.cma;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.vas.client.ExternalClient;
+import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
+import com.inttra.mercury.vas.common.SharedUtil;
+import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.mappers.CmaToInttraValuesAddedServiceResponseMapper;
+import com.inttra.mercury.vas.mappers.InttraToCmaValueAddedServiceRequestMapper;
+import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
+import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
+import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
+import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
+import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
+import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
+import java.util.Map;
+import java.util.Set;
+
+import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+
+@Slf4j
+public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClient {
+    private static final String SERVICE_KEY_NAME = "cmaVas";
+    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final InttraToCmaValueAddedServiceRequestMapper requestMapper;
+    private final CmaToInttraValuesAddedServiceResponseMapper responseMapper;
+    private final InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator;
+    private final ExternalClient client;
+    private final CmaAuthClient cmaAuthClient;
+
+    @Inject
+    public CmaValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+                                      ExternalClient client,
+                                      InttraToCmaValueAddedServiceRequestMapper requestMapper,
+                                      CmaToInttraValuesAddedServiceResponseMapper responseMapper,
+                                      InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator,
+                                      CmaAuthClient cmaAuthClient) {
+        this.serviceDefinition = serviceDefinition;
+        this.requestMapper = requestMapper;
+        this.responseMapper = responseMapper;
+        this.inttraValueAddedServiceRequestValidator = inttraValueAddedServiceRequestValidator;
+        this.client = client;
+        this.cmaAuthClient = cmaAuthClient;
+    }
+
+    /**
+     * @return - Set of scac codes assigned to this client
+     */
+    @Override
+    public Set<String> getScacs() {
+        return serviceDefinition.getScacs();
+    }
+
+    /**
+     * Default implementation:
+     * - Validates INTTRA Value Added Service Request
+     * - Maps INTTRA Value Added Service Request to Carrier's specific request
+     * - Submits request to Carrier's API
+     * - Maps Carrier Value Added Service response to INTTRA Value Added Service Response
+     *  @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
+     * @return - INTTRA Value Added Service Response
+     */
+    @Override
+    public ValueAddedServiceResponse process(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) {
+        inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
+        CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
+        CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
+        return responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse);
+    }
+
+    private CmaValueAddedServiceResponse sendRequest(CmaValueAddedServiceRequest carrierValueAddedServiceRequest) {
+        MultivaluedMap<String, Object> headers = SharedUtil.convertMapToMultivaluedMap(Map.of(AUTHORIZATION, getAuthToken()));
+        return client.makeApiCall(serviceDefinition.getMethod(),
+                serviceDefinition.getUri(),
+                serviceDefinition.getRetries(),
+                headers,
+                null,
+                (request) -> request.post(Entity.entity(carrierValueAddedServiceRequest, APPLICATION_JSON), CmaValueAddedServiceResponse.class));
+    }
+
+    private String getAuthToken() {
+        AuthResponse authResponse = cmaAuthClient.sendRequest();
+        if (authResponse == null || Strings.isNullOrEmpty(authResponse.getAccess_token())) {
+            throw new WebApplicationException("Could not retrieve CMA Auth token", Response.Status.FORBIDDEN);
+        }
+        return authResponse.getAccess_token();
+    }
+
+}
+

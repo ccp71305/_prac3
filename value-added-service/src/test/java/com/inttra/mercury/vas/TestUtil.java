@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas;
 
+import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.Haulage;
@@ -15,6 +16,7 @@ import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdent
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 public class TestUtil {
 
@@ -81,5 +83,15 @@ public class TestUtil {
         vasContainer.setHsCode("F");
         valueAddedServiceRequest.setContainers(List.of(vasContainer));
         return valueAddedServiceRequest;
+    }
+
+    public static ExternalValueAddedServiceDefinition createExternalVasDefinition() {
+        ExternalValueAddedServiceDefinition definition = new ExternalValueAddedServiceDefinition();
+        definition.setName("vas");
+        definition.setUri("/vas");
+        definition.setScacs(Set.of("scac"));
+        definition.setRetries(1);
+        definition.setMethod("get");
+        return definition;
     }
 }

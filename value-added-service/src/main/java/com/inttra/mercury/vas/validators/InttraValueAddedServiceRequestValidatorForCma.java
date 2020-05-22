@@ -1,11 +1,10 @@
-package com.inttra.mercury.vas.client.cma;
+package com.inttra.mercury.vas.validators;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.vas.client.InttraValueAddedServiceRequestValidation;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.Haulage;

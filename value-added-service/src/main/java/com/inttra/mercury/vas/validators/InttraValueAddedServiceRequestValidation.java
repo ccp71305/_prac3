@@ -1,4 +1,4 @@
-package com.inttra.mercury.vas.client;
+package com.inttra.mercury.vas.validators;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;

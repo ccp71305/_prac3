@@ -3,9 +3,6 @@ package com.inttra.mercury.vas.common;
 import org.junit.Test;
 
 import javax.ws.rs.core.MultivaluedMap;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -87,34 +84,4 @@ public class SharedUtilTest {
         assertEquals(multivaluedMap.getFirst(key), value);
     }
 
-    @Test
-    public void convertFailedResponseToStringNullInputStream() {
-        InputStream inputStream = null;
-        String result = SharedUtil.convertFailedResponseToString(inputStream);
-        assertEquals(result, "<No Response>");
-    }
-
-    @Test
-    public void convertFailedResponseToStringEmptyInputStream() {
-        byte[] buf = new byte[0];
-        InputStream inputStream = new ByteArrayInputStream(buf);
-        String result = SharedUtil.convertFailedResponseToString(inputStream);
-        assertEquals(result, "");
-    }
-
-    @Test
-    public void convertFailedResponseToStringInputString() {
-        String response = "test";
-        InputStream inputStream = new ByteArrayInputStream(response.getBytes());
-        String result = SharedUtil.convertFailedResponseToString(inputStream);
-        assertEquals(result, response);
-    }
-
-    @Test
-    public void convertFailedResponseToStringInputObject() {
-        String response = "100.001";
-        Object input = new BigDecimal(response);
-        String result = SharedUtil.convertFailedResponseToString(input);
-        assertEquals(result, response);
-    }
 }

@@ -1,7 +1,6 @@
-package com.inttra.mercury.vas.client.cma;
+package com.inttra.mercury.vas.mappers;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.vas.client.CarrierToInttraValueAddedServiceResponseMapper;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
 import com.inttra.mercury.vas.model.inttra.ContainerPricedOffer;
@@ -15,12 +14,12 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class CmaToInttraValuesAddedServiceResponse implements CarrierToInttraValueAddedServiceResponseMapper<CmaValueAddedServiceResponse> {
+public class CmaToInttraValuesAddedServiceResponseMapper implements CarrierToInttraValueAddedServiceResponseMapper<CmaValueAddedServiceResponse> {
 
     private final ContainerTypeClient containerTypeClient;
 
     @Inject
-    public CmaToInttraValuesAddedServiceResponse(ContainerTypeClient containerTypeClient) {
+    public CmaToInttraValuesAddedServiceResponseMapper(ContainerTypeClient containerTypeClient) {
         this.containerTypeClient = containerTypeClient;
     }
 
