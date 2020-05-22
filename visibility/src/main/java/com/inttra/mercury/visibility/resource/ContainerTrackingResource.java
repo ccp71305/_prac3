@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
@@ -34,18 +35,17 @@ public class ContainerTrackingResource {
 
     @GET
     @Timed
-    @ApiOperation(value = "Fetch all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference. " +
-     "Events are grouped by different containers. Note: Using broad_search_key param will search through all types of indexes, while inttra_booking_reference, bill_of_lading_number, " +
-     "carrier_booking_reference or equipment_reference param will search a specific index type.")
+    @ApiOperation(
+        value = "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
+        notes = "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/track")
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> getEvents(@Context SecurityContext sc,
                                      @QueryParam("inttra_booking_reference") String inttraBookingReference,
-                                     @QueryParam("bill_of_lading_number") String billOfLadingNumber,
                                      @QueryParam("carrier_booking_reference") String carrierBookingReference,
-                                     @QueryParam("equipment_reference") String equipmentReference,
-                                     @QueryParam("broad_search_key") String broadSearchKey) {
+                                     @QueryParam("bill_of_lading_number") String billOfLadingNumber,
+                                     @QueryParam("equipment_reference") String equipmentReference) {
         if (inttraBookingReference != null) {
             return containerTrackingService.searchContainerEventsByBkInttraReference(inttraBookingReference);
         } else if (carrierBookingReference != null) {
@@ -54,10 +54,23 @@ public class ContainerTrackingResource {
             return containerTrackingService.searchContainerEventsByBillOfLading(billOfLadingNumber);
         } else if (equipmentReference != null) {
             return containerTrackingService.searchContainerEventsByEquipmentId(equipmentReference);
-        } else if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
         } else {
             return Collections.emptyList();
         }
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(
+        value = "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/track/{broad_search_key}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Container> broadSearchEvents(@Context SecurityContext sc,
+                                             @PathParam("broad_search_key") String broadSearchKey) {
+        if (broadSearchKey != null) {
+            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
+        }
+        return Collections.emptyList();
     }
 }
