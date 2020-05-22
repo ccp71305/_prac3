@@ -79,9 +79,9 @@ public class ExternalContainerTrackingService {
         if (events != null && !events.isEmpty()) {
             Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
                 .filter(e -> e.getMessage() != null)
-                .map(m -> {
-                    String carrierScac = fetchCarrierScac(m.getCarrierId());
-                    return new ContainerTrackingEventMessage(carrierScac, m);
+                .map(e -> {
+                    String carrierScac = fetchCarrierScac(e.getCarrierId());
+                    return new ContainerTrackingEventMessage(carrierScac, e);
                 })
                 .map(this::enrichStatusLocation)
                 .map(this::enrichEquipmentSizeType)
