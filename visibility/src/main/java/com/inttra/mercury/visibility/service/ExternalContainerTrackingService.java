@@ -85,6 +85,7 @@ public class ExternalContainerTrackingService {
                 })
                 .map(this::enrichStatusLocation)
                 .map(this::enrichEquipmentSizeType)
+                .sorted()
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference));
             return groupedEvents.values().stream()
                     .map(Container::new)

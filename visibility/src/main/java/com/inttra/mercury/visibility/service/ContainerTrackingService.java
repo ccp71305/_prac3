@@ -85,6 +85,7 @@ public class ContainerTrackingService {
                 .map(this::enrichFullEmptyIndicatorDescription)
                 .map(this::enrichStatusLocation)
                 .map(this::enrichContainerType)
+                .sorted()
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
                     .map(Container::new)

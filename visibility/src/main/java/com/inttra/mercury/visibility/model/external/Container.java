@@ -5,6 +5,7 @@ import com.inttra.mercury.visibility.model.Date;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -13,6 +14,7 @@ import java.util.List;
  */
 @ApiModel
 @Data
+@NoArgsConstructor
 public class Container {
 
     private List<ContainerTrackingEventMessage> events;
