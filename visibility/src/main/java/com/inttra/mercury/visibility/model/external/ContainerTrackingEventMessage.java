@@ -124,9 +124,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             if (seTransLocDateDetailsTypes != null) {
                 for (SETransLocDateDetailsType seTransLocDateDetailsType : seTransLocDateDetailsTypes) {
                     DateFormat dateFormat = DateFormat.valueOf(seTransLocDateDetailsType.getFormat().value());
-                    Date transportationLocationDateTime = new Date(dateFormat.toLocalDateTime(seTransLocDateDetailsType.getValue()));
+                    Date transportationDateTime = new Date(dateFormat.toLocalDateTime(seTransLocDateDetailsType.getValue()));
                     String transportationDateType = seTransLocDateDetailsType.getType().value();
-                    TransportationDate transportationDate = new TransportationDate(transportationDateType, transportationLocationDateTime);
+                    TransportationDate transportationDate = new TransportationDate(transportationDateType, transportationDateTime);
                     transportationDates.add(transportationDate);
                 }
             }

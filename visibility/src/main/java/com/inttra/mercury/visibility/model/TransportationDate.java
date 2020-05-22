@@ -7,5 +7,5 @@ import lombok.Data;
 @Data
 public class TransportationDate {
     private String transportationDateType;
-    private Date transportationLocationDateTime;
+    private Date transportationDateTime;
 }
