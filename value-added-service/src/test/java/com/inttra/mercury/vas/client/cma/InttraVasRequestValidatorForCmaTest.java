@@ -584,7 +584,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            List<String> errors = List.of(e.getMessage().split("\n"));
+            List<String> errors = List.of(e.getMessage().split(","));
             assertEquals(12, errors.size());
         }
     }

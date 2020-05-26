@@ -31,6 +31,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Slf4j
 public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClient {
     private static final String SERVICE_KEY_NAME = "cmaVas";
+    private static final String TOKEN_TYPE_BEARER = "Bearer";
     private final ExternalValueAddedServiceDefinition serviceDefinition;
     private final InttraToCmaValueAddedServiceRequestMapper requestMapper;
     private final CmaToInttraValuesAddedServiceResponseMapper responseMapper;
@@ -79,11 +80,10 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
     }
 
     private CmaValueAddedServiceResponse sendRequest(CmaValueAddedServiceRequest carrierValueAddedServiceRequest) {
-        MultivaluedMap<String, Object> headers = SharedUtil.convertMapToMultivaluedMap(Map.of(AUTHORIZATION, getAuthToken()));
         return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
-                headers,
+                getHeaders(),
                 null,
                 (request) -> request.post(Entity.entity(carrierValueAddedServiceRequest, APPLICATION_JSON), CmaValueAddedServiceResponse.class));
     }
@@ -94,6 +94,12 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
             throw new WebApplicationException("Could not retrieve CMA Auth token", Response.Status.FORBIDDEN);
         }
         return authResponse.getAccess_token();
+    }
+
+    private MultivaluedMap<String, Object> getHeaders() {
+        String token = TOKEN_TYPE_BEARER + " " + getAuthToken();
+        Map<String, Object> headers = Map.of(AUTHORIZATION, token);
+        return SharedUtil.convertMapToMultivaluedMap(headers);
     }
 
 }

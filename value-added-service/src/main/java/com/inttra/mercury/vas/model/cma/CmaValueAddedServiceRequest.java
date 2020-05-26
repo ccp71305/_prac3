@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.model.cma;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.vas.model.cma.constants.Channel;
 import com.inttra.mercury.vas.model.cma.constants.HaulageMode;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
@@ -15,6 +16,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CmaValueAddedServiceRequest {
     private String shippingCompany;
     private String placeOfReceipt;

@@ -75,7 +75,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         errorMessages.add(validateHaulage(inttraValueAddedServiceRequest));
         errorMessages.add(validateDepartureDate(inttraValueAddedServiceRequest));
         errorMessages.addAll(validateAndSetContainers(inttraValueAddedServiceRequest));
-        String errorMessage = errorMessages.stream().filter(Objects::nonNull).collect(Collectors.joining("\n"));
+        String errorMessage = errorMessages.stream().filter(Objects::nonNull).collect(Collectors.joining(", "));
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         }

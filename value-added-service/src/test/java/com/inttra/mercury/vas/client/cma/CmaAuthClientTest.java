@@ -42,7 +42,7 @@ public class CmaAuthClientTest {
     }
 
     @Test
-    public void sendRequestWithDefaultServiceDefinition(@Mocked AuthRequest authRequest) {
+    public void sendRequestWithValidServiceDefinition(@Mocked AuthRequest authRequest) {
         AuthResponse authResponse = new AuthResponse();
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
@@ -59,29 +59,6 @@ public class CmaAuthClientTest {
 
         CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
         assertEquals(authResponse, cmaAuthClient.sendRequest());
-    }
-
-    @Test
-    public void sendRequestWithValidServiceDefinition() {
-        AuthResponse authResponse = new AuthResponse();
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
-        Map<String, String> queryParams = Map.of("grant_type", "v1");
-        definition.setQueryParams(queryParams);
-
-        AuthRequest authRequest = new AuthRequest();
-        authRequest.setGrant_type("v1");
-        new Expectations() {{
-            externalClient.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    null,
-                    null,
-                    (Function)any);
-            result = authResponse;
-        }};
-
-        CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
-        assertEquals(authResponse, cmaAuthClient.sendRequest(authRequest));
     }
 
     @Test
