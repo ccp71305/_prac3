@@ -8,9 +8,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.csbooking.service.RequiredFieldException;
 
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeFactory;
+import javax.xml.datatype.XMLGregorianCalendar;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
 class Util {
 
     public static boolean isCustomerActiveStates(BookingDetail bookingDetail) {
@@ -71,5 +76,14 @@ class Util {
                 .map(Util::getCountryCode)
                 .filter(Objects::nonNull)
                 .findFirst();
+    }
+
+    public static XMLGregorianCalendar convertToXMLGregorianCalendar(LocalDateTime localDateTime)
+            throws DatatypeConfigurationException {
+        String iso = localDateTime.toString();
+        if (localDateTime.getSecond() == 0 && localDateTime.getNano() == 0) {
+            iso += ":00";
+        }
+        return DatatypeFactory.newInstance().newXMLGregorianCalendar(iso);
     }
 }
