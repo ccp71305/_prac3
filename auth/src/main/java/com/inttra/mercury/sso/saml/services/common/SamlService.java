@@ -273,7 +273,7 @@ public abstract class SamlService extends CredentialService {
                 .findFirst().orElseThrow(() ->new MetadataProviderException("SPSSODescriptor not found for entityid: " + entityId));
     }
 
-    protected IDPSSODescriptor getFirstTIDPSSODescriptor(String entityId) throws MetadataProviderException {
+    protected IDPSSODescriptor getFirstIDPSSODescriptor(String entityId) throws MetadataProviderException {
         return (IDPSSODescriptor) getEntityDesciptor(entityId).getRoleDescriptors().stream()
                 .filter(roleDescriptor ->  roleDescriptor instanceof IDPSSODescriptor)
                 .findFirst().orElseThrow(() ->new MetadataProviderException("IDPSSODescriptor not found for entityid: " + entityId));
