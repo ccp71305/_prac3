@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public class ValueAddedServiceClientService {
@@ -23,6 +24,8 @@ public class ValueAddedServiceClientService {
                 .forEach(valueAddedServiceClient -> {
                     if (valueAddedServiceClient.getScacs() != null) {
                         valueAddedServiceClient.getScacs()
+                                .stream()
+                                .filter(Objects::nonNull)
                                 .forEach(scac -> {
                                     scacToValueAddedServiceClientMap.put(scac.toUpperCase(), valueAddedServiceClient);
                                 });

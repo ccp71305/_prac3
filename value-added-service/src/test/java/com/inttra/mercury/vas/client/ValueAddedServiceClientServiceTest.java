@@ -143,6 +143,7 @@ public class ValueAddedServiceClientServiceTest {
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(expectedResponse, actualResponse.get(0));
+        assertEquals(1, actualResponse.size());
     }
 
     @Test
@@ -161,6 +162,7 @@ public class ValueAddedServiceClientServiceTest {
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(expectedResponse, actualResponse.get(0));
+        assertEquals(1, actualResponse.size());
     }
 
     private Set<String> getScacSet() {
