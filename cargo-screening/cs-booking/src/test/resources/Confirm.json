@@ -84,6 +84,68 @@
       "specialServices": null,
       "supplierType": null,
       "temperature": null
+    },
+    {
+      "airFlow": null,
+      "atmosphere": null,
+      "comments": null,
+      "count": 2,
+      "equipmentOutOfGaugeDetails": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22P1",
+        "sizeCodeDescription": "20 Flat Rack (22P1)"
+      },
+      "fullIndicator": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "dates": [
+            ],
+            "haulageParty": {
+              "address": {
+                "city": null,
+                "country": null,
+                "postalCode": null,
+                "state": null,
+                "street01": null,
+                "street02": null,
+                "unstructuredAddress01": "1 upper pond road,",
+                "unstructuredAddress02": "Parsippany",
+                "unstructuredAddress03": "NJ",
+                "unstructuredAddress04": "07869"
+              },
+              "charges": [
+              ],
+              "contacts": null,
+              "dunsNumber": null,
+              "partyAlias": null,
+              "partyINTTRACompanyId": null,
+              "partyName": "INTTRA",
+              "partyName1": "INTTRA",
+              "partyName2": null,
+              "partyResolvedAlias": null,
+              "partyRole": "EmptyPickUp",
+              "passThroughCode": null,
+              "requestedDocuments": [
+              ]
+            }
+          }
+        ]
+      },
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "netVolume": null,
+      "netWeight": null,
+      "nonActiveReefer": false,
+      "reeferHandling": null,
+      "references": [
+      ],
+      "serviceType": null,
+      "specialServices": null,
+      "supplierType": null,
+      "temperature": null
     }
   ],
   "generalComments": [

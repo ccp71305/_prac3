@@ -4,12 +4,12 @@ import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
 import com.amberroad.cargoscreening.TRANSACTIONHEADERTYPE;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.csbooking.service.APIConstants;
-import com.inttra.mercury.csbooking.service.JAXBUtil;
 import com.inttra.mercury.csbooking.service.RequiredFieldException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -118,12 +118,25 @@ public class BookingMapper extends BaseMapper {
         transactionHeaderType.setORGCODE(COMPANY_CODE);
         transactionHeaderType.setSHIPDATE(new JAXBElement(new QName(APIConstants.SHIP_DATE),
                 String.class, getShipDate(bookingDetail)));
-        transactionHeaderType.setSOURCETXSTATE(new JAXBElement(new QName(APIConstants.SOURCE_TX_STATE),
+        transactionHeaderType.setSOURCETXSTATE(new JAXBElement<>(new QName(APIConstants.SOURCE_TX_STATE),
                 String.class, bookingDetail.getState().toString()));
         transactionHeaderType.setTXID(bookingDetail.getInttraReferenceNumber());
+
+        if (bookingDetail.getAudit() != null && bookingDetail.getAudit().getCreatedDateUtc() != null) {
+            try {
+                XMLGregorianCalendar xmlGregorianCalendar = Util.convertToXMLGregorianCalendar(bookingDetail.getAudit().getCreatedDateUtc().toLocalDateTime());
+                transactionHeaderType.setTXDATE(new JAXBElement(new QName(APIConstants.TX_DATE),
+                        String.class, xmlGregorianCalendar));
+            } catch (DatatypeConfigurationException e) {
+                log.error("Error in setting TX_DATE", e);
+            }
+        }
+
         transactionHeaderType.setTXSTATE(new JAXBElement<>(new QName(APIConstants.TX_STATE),
                 String.class, APIConstants.STATE_OPEN));
         transactionHeaderType.setTXTYPE(APIConstants.EXPORT_SHIPMENT);
+        transactionHeaderType.setBULKDESCRIPTION(new JAXBElement(new QName(APIConstants.BULK_DESCRIPTION),
+                String.class, bookingDetail.getPayload().calcEquipment().stream().mapToInt(Equipment::getCount).sum()));
         return transactionHeaderType;
     }
 }

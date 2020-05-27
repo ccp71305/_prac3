@@ -23,6 +23,7 @@ import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
 public class PartnerMapper {
     static String COMMA_SEPERATOR = ", ";
+
     List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> buildTransactionHeaderPartners(String inttraReference,
                                                                                         List<Equipment> equipments,
                                                                                         List<TransactionParty> parties) {
@@ -38,7 +39,6 @@ public class PartnerMapper {
                 .collect(Collectors.toList());
 
         transactionHeaderPartners.addAll(parties.stream()
-                .filter(party -> !("Booker".equals(party.getPartyRole()) || "Carrier".equals(party.getPartyRole())))
                 .map(party -> buildTransactionParty(party, inttraReference, index.incrementAndGet()))
                 .collect(Collectors.toList()));
 
@@ -61,7 +61,7 @@ public class PartnerMapper {
     String buildPartyFreeText(TransactionParty party) {
         String partyName = "";
         if (party.getPartyName() != null) {
-            partyName =party.getPartyName();
+            partyName = party.getPartyName();
         }
         String address = buildAddress(party);
         String contacts = Optional.ofNullable(party.getContacts())
@@ -71,17 +71,17 @@ public class PartnerMapper {
                 .collect(Collectors.joining(COMMA_SEPERATOR));
 
         String freeText = "";
-        for(String val : Arrays.asList(partyName,address,contacts)) {
-            if(!com.google.common.base.Strings.isNullOrEmpty(val)) {
+        for (String val : Arrays.asList(partyName, address, contacts)) {
+            if (!com.google.common.base.Strings.isNullOrEmpty(val)) {
                 freeText = freeText + val + "; ";
             }
         }
-        return freeText.length() > 0 ? freeText.substring(0, freeText.length() - 2): "";
+        return freeText.length() > 0 ? freeText.substring(0, freeText.length() - 2) : "";
 
     }
 
-    private String buildAddress(TransactionParty party){
-        String address="";
+    private String buildAddress(TransactionParty party) {
+        String address = "";
         if (party.getAddress() != null) {
             if (party.getAddress().getUnstructuredAddress01() != null)
                 address = address + party.getAddress().getUnstructuredAddress01() + COMMA_SEPERATOR;
@@ -106,6 +106,6 @@ public class PartnerMapper {
             if (party.getAddress().getCountry() != null)
                 address = address + party.getAddress().getCountry().getCountryCodeValue() + COMMA_SEPERATOR;
         }
-        return address.endsWith(COMMA_SEPERATOR)? address.substring(0, address.length()-COMMA_SEPERATOR.length()) : address;
+        return address.endsWith(COMMA_SEPERATOR) ? address.substring(0, address.length() - COMMA_SEPERATOR.length()) : address;
     }
 }

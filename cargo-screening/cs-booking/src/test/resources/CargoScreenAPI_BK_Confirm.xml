@@ -12,6 +12,9 @@
         </BUS_KEY>
     </INTEGRATION_MESSAGE_CONTROL>
     <TRANSACTION_HEADER>
+        <BULK_DESCRIPTION xsi:type="xs:int" xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">3
+        </BULK_DESCRIPTION>
         <CTRY_OF_EXPORT>AU</CTRY_OF_EXPORT>
         <CTRY_OF_IMPORT>IN</CTRY_OF_IMPORT>
         <IS_ACTIVE>Y</IS_ACTIVE>
@@ -49,10 +52,31 @@
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>null_Party3</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>EmptyPickUp</PTNR_TYPE>
+            <FREE_TEXT>INTTRA; 1 upper pond road,, Parsippany, NJ, 07869</FREE_TEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>802441</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>Booker</PTNR_TYPE>
+            <FREE_TEXT>TESTqaSHIPPER (EDIF)</FREE_TEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
             <PTNR_ID>802435</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>BookingOffice</PTNR_TYPE>
             <FREE_TEXT>Booking Office 1; 1 Upper Pond Road,, Parsippany, 07869; Contact 1</FREE_TEXT>
+        </TRANSACTION_HEADER_PARTNER>
+        <TRANSACTION_HEADER_PARTNER>
+            <IS_ACTIVE>Y</IS_ACTIVE>
+            <PTNR_ID>802435</PTNR_ID>
+            <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
+            <PTNR_TYPE>Carrier</PTNR_TYPE>
+            <FREE_TEXT>TESTqaCARRIER EDIF; 3432'311111'- 325325, 33, 33; TESTqaCARRIER EDIF CA2000bb last na</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
     </TRANSACTION_HEADER>
 </CARGO_SCREENING_INBOUND_V1>

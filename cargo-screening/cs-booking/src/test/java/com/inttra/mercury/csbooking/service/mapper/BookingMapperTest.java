@@ -1,6 +1,7 @@
 package com.inttra.mercury.csbooking.service.mapper;
 
 import com.amberroad.cargoscreening.CARGOSCREENINGINBOUNDV1;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -21,6 +22,8 @@ import java.net.URI;
 import java.nio.file.Paths;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
 import static java.time.ZoneOffset.UTC;
@@ -39,6 +42,14 @@ public class BookingMapperTest {
         BookingRequestContract request = Json.fromJsonString(getFileContents("Request.json"),
                 BookingRequestContract.class);
         when(detail.getPayload()).thenReturn(request);
+        Audit audit = new Audit();
+
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+        String date = "2020-01-20T23:15:30+01:00";
+        OffsetDateTime date1 = OffsetDateTime.parse(date, dateTimeFormatter);
+
+        audit.setCreatedDateUtc(date1);
+        when(detail.getAudit()).thenReturn(audit);
         when(detail.getState()).thenReturn(BookingState.REQUEST);
 
         //when

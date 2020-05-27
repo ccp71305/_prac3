@@ -7,8 +7,10 @@ public class APIConstants {
     public static final String COUNTRY_OF_IMPORT = "CTRY_OF_IMPORT";
     public static final String SHIP_DATE = "SHIP_DATE";
     public static final String SOURCE_TX_STATE = "SOURCE_TX_STATE";
+    public static final String TX_DATE = "TX_DATE";
     public static final String TX_STATE = "TX_STATE";
     public static final String STATE_OPEN = "OPEN";
+    public static final String BULK_DESCRIPTION = "BULK_DESCRIPTION";
     public static final String EXPORT_SHIPMENT = "EXPORT_SHIPMENT";
     public static final String FREE_TEXT = "FREE_TEXT";
     public static final String RECEIVER = "RECEIVER";
