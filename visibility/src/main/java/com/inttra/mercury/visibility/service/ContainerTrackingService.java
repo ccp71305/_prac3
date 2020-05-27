@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.service;
 
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.model.Container;
 import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.model.ContainerTrackingEventMessage;
@@ -88,12 +89,23 @@ public class ContainerTrackingService {
                 .sorted()
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
+                    .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)
                     .collect(Collectors.toList());
         }
         logger.info("No event found.");
         return Collections.emptyList();
+    }
+
+    private List<ContainerTrackingEventMessage> extractEventsWithLastOrNullInttraReference(List<ContainerTrackingEventMessage> eventList) {
+        if (!eventList.isEmpty()) {
+            String lastInttraReference = CollectionSupport.lastOrNull(eventList, ContainerTrackingEventMessage::getInttraReferenceNumber);
+            return eventList.stream()
+                .filter(e -> e.getInttraReferenceNumber() == null || e.getInttraReferenceNumber().equals(lastInttraReference))
+                .collect(Collectors.toList());
+        }
+        return eventList;
     }
 
     private ContainerTrackingEventMessage enrichFullEmptyIndicatorDescription(ContainerTrackingEventMessage containerTrackingEventMessage) {
