@@ -1,0 +1,1 @@
+CREATE INDEX idx_networkparticipantid ON ParticipantModuleMigration(networkParticipantId);
