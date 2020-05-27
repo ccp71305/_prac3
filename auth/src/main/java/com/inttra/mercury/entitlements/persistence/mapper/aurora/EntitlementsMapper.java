@@ -25,7 +25,7 @@ public interface EntitlementsMapper {
     @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
             "LEFT JOIN Module m ON m.code = e.module " +
             "WHERE networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) as id from NetworkParticipant n " +
-            "where Id in (select networkParticipantId from Identifier where value =  #{inttraCompanyId}))")
+            "where n.inttraCompanyId = #{inttraCompanyId})")
     @ResultMap("EntitlementResult")
     List<Entitlement> getEntitlementsForCompany(String inttraCompanyId);
 
