@@ -6,10 +6,13 @@ import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 
-import java.util.ArrayList;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public class ValueAddedServiceClientService {
@@ -21,22 +24,27 @@ public class ValueAddedServiceClientService {
                 .forEach(valueAddedServiceClient -> {
                     if (valueAddedServiceClient.getScacs() != null) {
                         valueAddedServiceClient.getScacs()
+                                .stream()
+                                .filter(Objects::nonNull)
                                 .forEach(scac -> {
-                                    scacToValueAddedServiceClientMap.put(scac, valueAddedServiceClient);
+                                    scacToValueAddedServiceClientMap.put(scac.toUpperCase(), valueAddedServiceClient);
                                 });
                     }
                 });
     }
 
-    public List<ValueAddedServiceResponse> getValueAddedServices(String scacCode, ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor) {
-        List<ValueAddedServiceResponse> valueAddedServiceResponses = new ArrayList<>();
-        if (scacCode != null) {
-            ExternalValueAddedServiceClient valueAddedServiceClient = scacToValueAddedServiceClientMap.get(scacCode.toUpperCase());
-            if (valueAddedServiceClient != null) {
-                valueAddedServiceResponses.add(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
-            }
+    private ExternalValueAddedServiceClient getClientByScacCode(String scac) {
+        return (scac == null) ? null : scacToValueAddedServiceClientMap.get(scac.toUpperCase());
+    }
+
+    public List<ValueAddedServiceResponse> getValueAddedServices(ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor) {
+        if (valueAddedServiceRequest == null) {
+            throw new WebApplicationException("Value Added Request is required", Response.Status.BAD_REQUEST);
         }
-        return valueAddedServiceResponses;
+        ExternalValueAddedServiceClient valueAddedServiceClient = getClientByScacCode(valueAddedServiceRequest.getScacCode());
+        return (valueAddedServiceClient == null)
+                ? Collections.emptyList()
+                : List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
     }
 
 }
