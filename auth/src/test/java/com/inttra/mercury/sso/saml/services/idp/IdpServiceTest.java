@@ -31,6 +31,7 @@ import org.mockito.stubbing.Answer;
 import org.opensaml.DefaultBootstrap;
 import org.opensaml.common.SAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
+import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.Response;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
@@ -87,6 +88,8 @@ public class IdpServiceTest {
     private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
     private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
     private UserService userService = mock(UserService.class);
+
+    public static final String IDP_TESTFILES_PATH_FORMAT = "sso/saml/idp/testfiles/%s";
 
 
     @Before
@@ -194,5 +197,37 @@ public class IdpServiceTest {
         }).when(response).sendRedirect(anyString());
         idpService.initiateSingleLogout(request, response);
 
+    }
+
+    @Test
+    public void doSSOWithAuthnRequest() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        when(actor.getName()).thenReturn("testUserName");
+
+        SAMLObject testAuthNRequest =
+            (SAMLObject)
+                SamlTestHelper.getXmlObjectFromResource(
+                    String.format(IDP_TESTFILES_PATH_FORMAT, "authnrequest.xml"),
+                    AuthnRequest.DEFAULT_ELEMENT_NAME);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        doAnswer(
+                (Answer)
+                    invocation -> {
+                      SAMLMessageContext messageContext = invocation.getArgument(0);
+                      messageContext.setRelayState("testRelayState");
+                      messageContext.setInboundMessage(testAuthNRequest);
+                      messageContext.setInboundSAMLMessage(testAuthNRequest);
+                      return messageContext;
+                    })
+            .when(mockMessageDecoder)
+            .decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        idpService.doSSOWithAuthnRequest(request, response, actor);
+        validateSamlMessage(testServletStream.toString());
     }
 }
