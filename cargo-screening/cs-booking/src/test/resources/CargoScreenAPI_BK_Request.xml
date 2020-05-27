@@ -113,9 +113,7 @@
             <PTNR_ID>855928</PTNR_ID>
             <PTNR_ORG_CODE>INTTRA</PTNR_ORG_CODE>
             <PTNR_TYPE>Shipper</PTNR_TYPE>
-            <FREE_TEXT>2 Ocean Marine Services; Calle Williamson Place, 764B La, Boca, Balboa Panama Panama, 0823-01510,
-                null, PA; Roberto Ramirez
-            </FREE_TEXT>
+            <FREE_TEXT>2 Ocean Marine Services; Calle Williamson Place, 764B La, Boca, Balboa Panama Panama, 0823-01510, null, PA; Roberto Ramirez</FREE_TEXT>
         </TRANSACTION_HEADER_PARTNER>
         <TRANSACTION_HEADER_PARTNER>
             <IS_ACTIVE>Y</IS_ACTIVE>
