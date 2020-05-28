@@ -83,7 +83,7 @@ externalVasServices:
       client_secret: ${awsps:/inttra2/prod/vas/cma/authclientsecret}
     headers:
     scacs:
-  - name: cmaAssests
+  - name: cmaAsset
     uri: https://www.cma-cgm.com/static/ecommerce/VASAssets/
     method: GET
     queryParams:
