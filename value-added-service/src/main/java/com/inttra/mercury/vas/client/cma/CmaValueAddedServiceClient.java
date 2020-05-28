@@ -76,7 +76,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
         inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
         CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
-        return responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse);
+        return responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), inttraValueAddedServiceRequest.getLocale(), cmaValueAddedServiceResponse);
     }
 
     private CmaValueAddedServiceResponse sendRequest(CmaValueAddedServiceRequest carrierValueAddedServiceRequest) {
