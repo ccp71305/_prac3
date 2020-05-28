@@ -95,10 +95,16 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     }
 
     private String validatePortOfLoad(ValueAddedServiceRequest valueAddedServiceRequest) {
+        if (Strings.isNullOrEmpty(valueAddedServiceRequest.getPortOfLoad())) {
+            return "Port of Load is required";
+        }
         return validateLocation(valueAddedServiceRequest.getPortOfLoad(), "Port Of Load");
     }
 
     private String validatePortOfDischarge(ValueAddedServiceRequest valueAddedServiceRequest) {
+        if (Strings.isNullOrEmpty(valueAddedServiceRequest.getPortOfDischarge())) {
+            return "Port of Discharge is required";
+        }
         return validateLocation(valueAddedServiceRequest.getPortOfDischarge(), "Port Of Discharge");
     }
 
@@ -115,18 +121,16 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
 
     //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
     private String validateMovementType(ValueAddedServiceRequest valueAddedServiceRequest) {
-        return (valueAddedServiceRequest.getMovementType() != null &&
-                !EnumUtils.isValidEnum(MovementType.class, valueAddedServiceRequest.getMovementType()))
-                ? String.format("Movement Type value '%s' is invalid", valueAddedServiceRequest.getMovementType())
-                : null;
+        return (EnumUtils.isValidEnum(MovementType.class, valueAddedServiceRequest.getMovementType()))
+                ? null
+                : String.format("Movement Type value '%s' is invalid or missing", valueAddedServiceRequest.getMovementType());
     }
 
     //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
     private String validateHaulage(ValueAddedServiceRequest valueAddedServiceRequest) {
-        return (valueAddedServiceRequest.getHaulage() != null &&
-                !EnumUtils.isValidEnum(Haulage.class, valueAddedServiceRequest.getHaulage()))
-                ? String.format("Haulage value '%s' is invalid", valueAddedServiceRequest.getHaulage())
-                : null;
+        return (EnumUtils.isValidEnum(Haulage.class, valueAddedServiceRequest.getHaulage()))
+                ? null
+                : String.format("Haulage value '%s' is invalid or missing", valueAddedServiceRequest.getHaulage());
     }
 
     private String validateDepartureDate(ValueAddedServiceRequest valueAddedServiceRequest) {
@@ -185,12 +189,9 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     }
 
     private String validateContainerType(Container vasRequestedContainer) {
-        if (Strings.isNullOrEmpty(vasRequestedContainer.getIsoCode())) {
-            return "Missing ISO Container Code";
-        } else if (containerTypeClient.getContainerType(vasRequestedContainer.getIsoCode()) == null) {
-            return String.format("Has invalid Container Type '%s'", vasRequestedContainer.getIsoCode());
-        }
-        return null;
+        return (containerTypeClient.getContainerType(vasRequestedContainer.getIsoCode()) == null)
+        ? String.format("Container Type '%s' is invalid or missing", vasRequestedContainer.getIsoCode())
+        : null;
     }
 
     private String validateContainerQuantity(Container vasRequestedContainer) {
@@ -204,24 +205,22 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     }
 
     private String validateContainerHsCode(Container vasRequestedContainer) {
-        return (vasRequestedContainer.getHsCode() != null &&
-                hsCodeClient.getHSCode(vasRequestedContainer.getHsCode()) == null)
-                ? String.format("Has invalid HS Code '%s'", vasRequestedContainer.getHsCode())
+        return (hsCodeClient.getHSCode(vasRequestedContainer.getHsCode()) == null)
+                ? String.format("HS Code '%s' is invalid or missing", vasRequestedContainer.getHsCode())
                 : null;
    }
 
     private String validateContainerTotalNetWeight(Container vasRequestedContainer) {
-        return (vasRequestedContainer.getTotalNetWeight() != null
-                && vasRequestedContainer.getTotalNetWeight() <= 0)
-                ? String.format("Has an invalid Total Net Weight '%s'", vasRequestedContainer.getTotalNetWeight())
+        return (vasRequestedContainer.getTotalNetWeight() == null
+                || vasRequestedContainer.getTotalNetWeight() <= 0)
+                ? String.format("Total Net Weight '%s' is invalid or missing", vasRequestedContainer.getTotalNetWeight())
                 : null;
     }
 
     private String validateContainerTotalNetWeightUom(Container vasRequestedContainer) {
-        return (vasRequestedContainer.getTotalNetWeight() != null
-                && !EnumUtils.isValidEnum(WeightUom.class, vasRequestedContainer.getTotalNetWeightUom()))
-                ? String.format("Has invalid Total Net Weight UOM '%s'", vasRequestedContainer.getTotalNetWeightUom())
-                : null;
+        return (EnumUtils.isValidEnum(WeightUom.class, vasRequestedContainer.getTotalNetWeightUom()))
+                ? null
+                : String.format("Has invalid Total Net Weight UOM '%s'", vasRequestedContainer.getTotalNetWeightUom());
     }
 
     private String validateContainerTotalVolume(Container vasRequestedContainer) {
