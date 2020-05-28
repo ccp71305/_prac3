@@ -289,33 +289,7 @@ public class PartyValidations {
     }
     return errors;
   }
-
-  private void checkPartyResolution(TransactionParty transactionParty, ValidationContext context,
-                                    List<ValidationError> errors) {
-      if (!transactionParty.isResolvedParty(transactionParty, context)) {
-        // party id is provided but it's not valid, so isResolved would be false.
-        if (transactionParty.getPartyId() != null && transactionParty.calcPartyRole() != null) {
-          errors.add(ValidationError.builder(messages, ERROR_215067)
-                  .partyRole(transactionParty.calcPartyRole().getDescription())
-                  .partyId(transactionParty.getPartyId())
-                  .build());
-        }
-
-          if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null && transactionParty.calcPartyRole() != null) {
-              if (transactionParty.calcPartyRole() == Carrier) {
-                  errors.add(ValidationError.builder(messages, ERROR_221036)
-                          .partyAlias(transactionParty.getPartyAlias())
-                          .build());
-              } else {
-                  errors.add(ValidationError.builder(messages, ERROR_221037)
-                          .partyRole(transactionParty.calcPartyRole().getDescription())
-                          .partyAlias(transactionParty.getPartyAlias())
-                          .build());
-              }
-          }
-      }
-  }
-
+  
   // set of accepted party types in Booking
   private Set<PartyRole> acceptedParties() {
     Set<PartyRole> acceptedPartyRoles = new HashSet<>();
