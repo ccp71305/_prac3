@@ -56,9 +56,36 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/participants
   - name: geography
     uri: https://api.inttra.com/network/reference/geography
-  - name: subscription
-    uri: https://api.inttra.com/network/subscription/Rates
-  - name: packagetype
-    uri: https://api.inttra.com/network/packagetype
+  - name: hscode
+    uri: https://api.inttra.com/network/hs
   - name: containertype
     uri: https://api.inttra.com/network/containertype
+
+externalVasServices:
+  - name: cmaVas
+    uri: https://digital-services-apis.cma-cgm.com/commercial/product/v1/valueAddedServices/search
+    method: POST
+    queryParams:
+    headers:
+      Authorization: Bearer
+    scacs:
+      - CMDU
+      - ANNU
+      - APLU
+      - CHNL
+  - name: cmaAuth
+    uri: https://auth.cma-cgm.com/as/token.oauth2
+    method: POST
+    queryParams:
+      grant_type: client_credentials
+      scope: commercialproduct:read:be
+      client_id: ${awsps:/inttra2/prod/vas/cma/authclientid}
+      client_secret: ${awsps:/inttra2/prod/vas/cma/authclientsecret}
+    headers:
+    scacs:
+  - name: cmaAssests
+    uri: https://www.cma-cgm.com/static/ecommerce/VASAssets/
+    method: GET
+    queryParams:
+    headers:
+    scacs:
