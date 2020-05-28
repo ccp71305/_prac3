@@ -30,7 +30,7 @@ public class BookingSupplementDao {
         Connection conn = handle.getConnection();
 
         if (bookingVO == null || bookingVO.getVersionId() == null) {
-            throw new RuntimeException("Version Id cannot be null");
+            throw new IllegalArgumentException("Version Id cannot be null");
         }
 
         BigDecimal version_id = bookingVO.getVersionId();
@@ -53,9 +53,8 @@ public class BookingSupplementDao {
                         .build();
             }
 
-        } catch (Exception ex) {
-            log.error("Error in Booking Supplement DAO", ex);
-            throw new RuntimeException(ex);
+        } catch (SQLException ex) {
+            log.error("Error in Booking Supplement DAO for versionid: " + version_id, ex);
         }finally{
             try {
                 if (supplimentBookingDetails != null) {

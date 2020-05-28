@@ -3,9 +3,7 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
-import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
-import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -38,15 +36,11 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
 
     private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
-    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService,
-                                             BookingLocator bookingLocator,
-                                             BookingSupplementDao bookingSupplementDao) throws Exception {
+    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
         this.bookingLocator = bookingLocator;
         this.enrichmentService = enrichmentService;
-        this.bookingSupplementDao = bookingSupplementDao;
     }
 
     @Override
@@ -105,7 +99,6 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
             }
         }
 
-        supplementBookingContract(declineReplaceMessage, bookingVO);
         BookingDetail latestVersion = bookingLocator.getLastestVersion(declineReplaceMessage.getInttraReference());
         String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
@@ -188,24 +181,6 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                     }
                 }
             });
-        }
-    }
-
-    private void supplementBookingContract(DeclineReplaceMessage contract, CBookingVO bookingVO) {
-        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
-                Strings.isNullOrEmpty(contract.getShipmentId())) {
-            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
-            if (supplementDetails != null) {
-                if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) && !Strings.isNullOrEmpty(supplementDetails.getCarrierReferenceNumber())) {
-                    contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
-                    contract.addReference(new BCReference(BCReferenceType.BookingNumber, supplementDetails.getCarrierReferenceNumber()));
-                }
-
-                if (Strings.isNullOrEmpty(contract.getShipmentId()) && !Strings.isNullOrEmpty(supplementDetails.getShipmentId())) {
-                    contract.setShipmentId(supplementDetails.getShipmentId());
-                    contract.addReference(new BCReference(BCReferenceType.ShipmentID, supplementDetails.getShipmentId()));
-                }
-            }
         }
     }
 
