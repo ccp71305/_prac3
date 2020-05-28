@@ -16,5 +16,5 @@ import java.util.List;
 public class Messages {
 
     @XmlElement(name = "Message", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
-    private List<String> message;
+    private List<String> messageList;
 }

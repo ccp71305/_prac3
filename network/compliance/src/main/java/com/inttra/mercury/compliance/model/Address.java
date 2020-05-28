@@ -14,8 +14,8 @@ import javax.xml.bind.annotation.XmlElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Address {
 
-    @XmlElement(name = "StressAddress", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
-    private String stressAddress;
+    @XmlElement(name = "StreetAddress", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    private String streetAddress;
 
     @XmlElement(name = "CityName", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
     private String cityName;

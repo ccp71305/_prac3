@@ -162,7 +162,7 @@ public class NetworkServices {
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
-        List<Class<?>> soapServiceResouceList = Arrays.asList(CompanyRegistrationServiceResource.class,
+        List<Class<?>> soapServiceResourceList = Arrays.asList(CompanyRegistrationServiceResource.class,
                 ComplianceResource.class);
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
@@ -215,7 +215,7 @@ public class NetworkServices {
         Injector injector = server.getInjector();
         if(injector != null) {
             Interceptor messageInInterceptor = injector.getInstance(AuthenicationSoapInInterceptor.class);
-            for (Class<?> soapServiceResource : soapServiceResouceList) {
+            for (Class<?> soapServiceResource : soapServiceResourceList) {
                 Object soapServiceImplInstance = injector.getInstance(soapServiceResource);
                 soapBundle.publishEndpoint(soapServiceImplInstance, messageInInterceptor);
             }

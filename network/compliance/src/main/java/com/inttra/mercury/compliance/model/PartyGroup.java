@@ -17,6 +17,6 @@ import java.util.List;
 public class PartyGroup {
 
     @XmlElement(name = "Party", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
-    @Size(min = 1, message = "Atleast one party is required.")
+    @Size(min = 1, message = "At least one party is required.")
     private List<Party> partyList;
 }

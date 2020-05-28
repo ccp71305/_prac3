@@ -1,16 +1,16 @@
 package com.inttra.mercury.compliance.model;
 
 public enum ContextType {
-    HeaderComments,
-    EquipmentComments,
-    CommodityComments,
-    HeaderCommodityDescription,
-    HeaderParty,
-    EquipmentParty,
-    HeaderLocation,
-    HeaderChargeLocation,
-    PartyChargeLocation,
     CommodityChargeLocation,
+    CommodityComments,
     EquipmentChargeLocation,
+    EquipmentComments,
+    EquipmentParty,
+    HeaderComments,
+    HeaderChargeLocation,
+    HeaderCommodityDescription,
+    HeaderLocation,
+    HeaderParty,
+    PartyChargeLocation,
     PlanLocation
 }
