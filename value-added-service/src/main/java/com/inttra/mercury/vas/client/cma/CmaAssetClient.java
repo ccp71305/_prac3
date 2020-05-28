@@ -26,7 +26,7 @@ public class CmaAssetClient {
         try {
             return URLEncoder.encode(value, StandardCharsets.UTF_8.toString());
         } catch (UnsupportedEncodingException e) {
-            log.error("URL encoding error for value {} - {}", value, e.getMessage());
+            log.warn("URL encoding error for value {} - {}", value, e.getMessage());
             return value;
         }
     }
