@@ -189,7 +189,7 @@ public class CmaValueAddedServiceClientTest {
                     null,
                     (Function)any);
             result = cmaValueAddedServiceResponse;
-            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse);
+            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
             result = new WebApplicationException(ERROR_MESSAGE);
 
         }};
@@ -222,7 +222,7 @@ public class CmaValueAddedServiceClientTest {
                     null,
                     (Function)any);
             result = cmaValueAddedServiceResponse;
-            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse);
+            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
             result = inttraValueAddedServiceResponse;
 
         }};
