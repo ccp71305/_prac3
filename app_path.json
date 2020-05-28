@@ -58,6 +58,6 @@
   "rates/": "rates", 
   "shipment/": "shipment", 
   "shipping-instruction/": "shipping-instruction", 
-  "vas/": "vas", 
+  "value-added-service/": "value-added-service", 
   "visibility/": "visibility"
 }
