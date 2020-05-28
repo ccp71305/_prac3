@@ -33,7 +33,7 @@
     "rates", 
     "network/ums", 
     "shipping-instruction", 
-    "vas", 
+    "value-added-service", 
     "visibility"
   ], 
   "db-migration": [
