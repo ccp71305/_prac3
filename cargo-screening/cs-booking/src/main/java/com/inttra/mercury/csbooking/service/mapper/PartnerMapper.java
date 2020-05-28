@@ -101,9 +101,9 @@ public class PartnerMapper {
                 address = address + party.getAddress().getState() + COMMA_SEPERATOR;
             if (party.getAddress().getPostalCode() != null)
                 address = address + party.getAddress().getPostalCode() + COMMA_SEPERATOR;
-            if (party.getAddress().getCountry() != null)
+            if (party.getAddress().getCountry() != null && party.getAddress().getCountry().getCountryName() != null)
                 address = address + party.getAddress().getCountry().getCountryName() + COMMA_SEPERATOR;
-            if (party.getAddress().getCountry() != null)
+            if (party.getAddress().getCountry() != null && party.getAddress().getCountry().getCountryCodeValue() != null)
                 address = address + party.getAddress().getCountry().getCountryCodeValue() + COMMA_SEPERATOR;
         }
         return address.endsWith(COMMA_SEPERATOR) ? address.substring(0, address.length() - COMMA_SEPERATOR.length()) : address;
