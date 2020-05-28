@@ -50,8 +50,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
-    clientId: ${awsps:/inttra/int/oceanschedules/admin/authclientid}
-    clientSecret: ${awsps:/inttra/int/oceanschedules/admin/authclientsecret}
+    clientId: ${awsps:/inttra/int/vas/mercuryservices/authclientid}
+    clientSecret: ${awsps:/inttra/int/vas/mercuryservices/authclientsecret}
   - name: participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography
@@ -81,5 +81,11 @@ externalVasServices:
       scope: commercialproduct:read:be
       client_id: ${awsps:/inttra/int/vas/cma/authclientid}
       client_secret: ${awsps:/inttra/int/vas/cma/authclientsecret}
+    headers:
+    scacs:
+  - name: cmaAsset
+    uri: https://www.cma-cgm.com/static/ecommerce/VASAssets/
+    method: GET
+    queryParams:
     headers:
     scacs:

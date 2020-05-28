@@ -51,14 +51,41 @@ serviceDefinitions:
   - name: auth
     uri: https://api-beta.inttra.com/auth
     clientId: ${awsps:/inttra2/qa/vas/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra2/qa/vas//mercuryservices/authclientsecret}
+    clientSecret: ${awsps:/inttra2/qa/vas/mercuryservices/authclientsecret}
   - name: participants
     uri: https://api-beta.inttra.com/network/reference/participants
   - name: geography
     uri: https://api-beta.inttra.com/network/reference/geography
-  - name: subscription
-    uri: https://api-beta.inttra.com/network/subscription/Rates
-  - name: packagetype
-    uri: https://api-beta.inttra.com/network/packagetype
+  - name: hscode
+    uri: https://api-beta.inttra.com/network/hs
   - name: containertype
     uri: https://api-beta.inttra.com/network/containertype
+
+externalVasServices:
+  - name: cmaVas
+    uri: https://digital-services-apis-pre.cma-cgm.com/commercial/product/v1/valueAddedServices/search
+    method: POST
+    queryParams:
+    headers:
+      Authorization: Bearer
+    scacs:
+      - CMDU
+      - ANNU
+      - APLU
+      - CHNL
+  - name: cmaAuth
+    uri: https://auth-pre.cma-cgm.com/as/token.oauth2
+    method: POST
+    queryParams:
+      grant_type: client_credentials
+      scope: commercialproduct:read:be
+      client_id: ${awsps:/inttra2/qa/vas/cma/authclientid}
+      client_secret: ${awsps:/inttra2/qa/vas/cma/authclientsecret}
+    headers:
+    scacs:
+  - name: cmaAsset
+    uri: https://www.cma-cgm.com/static/ecommerce/VASAssets/
+    method: GET
+    queryParams:
+    headers:
+    scacs:
