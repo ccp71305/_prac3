@@ -1,0 +1,47 @@
+package com.inttra.mercury.vas.client.cma;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import com.inttra.mercury.vas.common.SharedUtil;
+import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.model.cma.constants.Locale;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@Slf4j
+public class CmaAssetClient {
+    private static final String SERVICE_KEY_NAME = "cmaAsset";
+    private final ExternalValueAddedServiceDefinition serviceDefinition;
+
+    @Inject
+    public CmaAssetClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition) {
+        this.serviceDefinition = serviceDefinition;
+    }
+
+    private String encode(String value) {
+        try {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8.toString());
+        } catch (UnsupportedEncodingException e) {
+            log.warn("URL encoding error for value {} - {}", value, e.getMessage());
+            return value;
+        }
+    }
+
+    public String transformToUrl(String locale, String asset) {
+        if (Strings.isNullOrEmpty(asset)) {
+            return null;
+        }
+        if (Strings.isNullOrEmpty(locale)) {
+            log.warn("Locale cannot be null, defaulting to English");
+            locale = Locale.en_US.name();
+        }
+        return SharedUtil.joinWithSlash(
+                SharedUtil.joinWithSlash(serviceDefinition.getUri(), locale),
+                encode(asset));
+    }
+
+}
