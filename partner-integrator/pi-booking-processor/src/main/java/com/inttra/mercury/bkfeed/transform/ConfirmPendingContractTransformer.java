@@ -3,7 +3,9 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -11,6 +13,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -54,11 +57,15 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
     private BookingLocator bookingLocator;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService,
+                                             BookingLocator bookingLocator,
+                                             BookingSupplementDao bookingSupplementDao) throws Exception {
         this.enrichmentService = enrichmentService;
         this.bookingLocator = bookingLocator;
+        this.bookingSupplementDao = bookingSupplementDao;
     }
 
     @Override
@@ -147,6 +154,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
             }
         }
 
+        supplementBookingContract(confirmPendingMessage, bookingVO);
         BookingDetail latestVersion = bookingLocator.getLastestVersion(confirmPendingMessage.getInttraReference());
         String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
@@ -357,6 +365,28 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                     .map(piEquipment -> ExportBCHelper.getEquipment(piEquipment))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList()));
+        }
+    }
+
+    private void supplementBookingContract(ConfirmPendingMessage contract, CBookingVO bookingVO) {
+        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
+                Strings.isNullOrEmpty(contract.getShipmentId()) ||
+                contract.calcVgmDueDate() == null) {
+            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+            if (supplementDetails != null) {
+                if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) && !Strings.isNullOrEmpty(supplementDetails.getCarrierReferenceNumber())) {
+                    contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
+                    contract.addReference(new BCReference(BCReferenceType.BookingNumber, supplementDetails.getCarrierReferenceNumber()));
+                }
+
+                if (Strings.isNullOrEmpty(contract.getShipmentId()) &&  !Strings.isNullOrEmpty(supplementDetails.getShipmentId())) {
+                    contract.addReference(new BCReference(BCReferenceType.ShipmentID, supplementDetails.getShipmentId()));
+                }
+
+                if (contract.calcVgmDueDate() == null && supplementDetails.getVgmCutOffDate() != null) {
+                    contract.setVgmDueDate(new Date(supplementDetails.getVgmCutOffDate().atStartOfDay()));
+                }
+            }
         }
     }
 

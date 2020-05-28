@@ -3,6 +3,8 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -34,11 +36,15 @@ public class CancelContractTransformer implements ContractTransformer {
 
     private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public CancelContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+    public CancelContractTransformer(EnrichmentService enrichmentService,
+                                     BookingLocator bookingLocator,
+                                     BookingSupplementDao bookingSupplementDao) throws Exception {
         this.enrichmentService = enrichmentService;
         this.bookingLocator = bookingLocator;
+        this.bookingSupplementDao = bookingSupplementDao;
 
     }
 
@@ -119,6 +125,7 @@ public class CancelContractTransformer implements ContractTransformer {
             }
         }
 
+        supplementBookingContract(cancelMessage, bookingVO);
         return cancelMessage;
     }
 
@@ -175,5 +182,21 @@ public class CancelContractTransformer implements ContractTransformer {
         ExportBRHelper.getHeaderParties(parties).forEach(hdrPaty -> {
             cancelMessage.addTransactionParty(hdrPaty);
         });
+    }
+
+    private void supplementBookingContract(CancelMessage contract, CBookingVO bookingVO) {
+        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
+                Strings.isNullOrEmpty(contract.getShipmentId())) {
+            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+            if (supplementDetails != null) {
+                if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber())) {
+                    contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
+                }
+
+                if (Strings.isNullOrEmpty(contract.getShipmentId())) {
+                    contract.setShipmentId(supplementDetails.getShipmentId());
+                }
+            }
+        }
     }
 }
