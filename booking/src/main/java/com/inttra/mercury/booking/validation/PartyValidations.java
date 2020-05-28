@@ -47,6 +47,7 @@ public class PartyValidations {
   public static final String ERROR_221032 = "221032";
   public static final String ERROR_200771 = "200771";
   public static final String ERROR_200773 = "200773";
+  public static final String ERROR_200774 = "200774";
   public static final String ERROR_228003 = "228003";
   public static final String ERROR_215066 = "215066";
   public static final String ERROR_200407 = "200407";
@@ -215,6 +216,8 @@ public class PartyValidations {
   public List<ValidationError> checkShipperFreightForwarderPartyId(
       BookingRequestContract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
+    boolean isShipperResolved = false;
+    boolean isforwarderResolved = false;
 
     List<TransactionParty> parties = contract.getTransactionParties();
     TransactionParty shipper =
@@ -224,12 +227,21 @@ public class PartyValidations {
 
     if (!(shipper == null && forwarder == null)) {
 
+        if( shipper != null) {
+            isShipperResolved = shipper.isResolvedParty(shipper,context);
+        }
+
+        if (forwarder != null) {
+            isforwarderResolved = forwarder.isResolvedParty(forwarder, context);
+        }
+
       if (shipper != null && forwarder == null) {
         if (StringUtils.isBlank(shipper.getPartyId())
             && StringUtils.isBlank(shipper.getPartyAlias())) {
           errors.add(ValidationError.builder(messages, ERROR_200773).build());
           return errors;
         }
+
       }
 
       if (forwarder != null && shipper == null) {
@@ -249,6 +261,12 @@ public class PartyValidations {
           return errors;
         }
       }
+
+      if(!(isShipperResolved || isforwarderResolved) ) {
+          errors.add(ValidationError.builder(messages, ERROR_200774).build());
+          return errors;
+      }
+
     }
 
     return errors;
@@ -259,8 +277,6 @@ public class PartyValidations {
     List<ValidationError> errors = new ArrayList<>();
 
     for (TransactionParty party : contract.getTransactionParties()) {
-
-      checkPartyResolution(party, context, errors);
 
       // Rule - 228003 - check party Enumeration
       checkPartyRole(party, errors, acceptedParties());
