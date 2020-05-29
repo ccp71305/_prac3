@@ -148,15 +148,8 @@
                             <artifact>com.inttra.mercury:booking:1.0.M</artifact>
                         </configuration>
                     </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.1.1</version>
-                <executions>
                     <execution>
-                        <id>purge-local-repo</id>
+                        <id>purge-local-si-repo</id>
                         <phase>initialize</phase>
                         <goals>
                             <goal>purge-local-repository</goal>
@@ -166,7 +159,7 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <id>get-repo</id>
+                        <id>get-si-repo</id>
                         <phase>initialize</phase>
                         <goals>
                             <goal>get</goal>
@@ -250,6 +243,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
                 <executions>
                     <execution>
                         <id>compile</id>
