@@ -172,7 +172,7 @@ samlConfig:
   keyStorePassPhrase: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
     - serviceName: shipmentexecution
-      serviceUrl: https://logisticssolution.e2open.com #Needs Final Url
+      serviceUrl: https://logisticssolution.e2open.com/GLOBLOGISTICS_sc/e2sc/home.do
       entityId: https://logisticssolution.e2open.com
   referEntityIds:
     - e2open.com|idp1.chg.e2open.com
