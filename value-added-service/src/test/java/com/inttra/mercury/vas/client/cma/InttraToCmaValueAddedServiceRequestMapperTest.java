@@ -1,6 +1,6 @@
 package com.inttra.mercury.vas.client.cma;
 
-import com.inttra.mercury.vas.mappers.InttraToCmaValueAddedServiceRequestMapper;
+import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.constants.Channel;

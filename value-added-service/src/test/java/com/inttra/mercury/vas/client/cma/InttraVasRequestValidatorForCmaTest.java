@@ -154,7 +154,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch(WebApplicationException e) {
-            assertEquals(String.format("Movement Type value '%s' is invalid", inttraValueAddedServiceRequest.getMovementType()), e.getMessage());
+            assertEquals(String.format("Movement Type value '%s' is invalid or missing", inttraValueAddedServiceRequest.getMovementType()), e.getMessage());
         }
     }
 
@@ -180,7 +180,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch(WebApplicationException e) {
-            assertEquals(String.format("Haulage value '%s' is invalid", inttraValueAddedServiceRequest.getHaulage()), e.getMessage());
+            assertEquals(String.format("Haulage value '%s' is invalid or missing", inttraValueAddedServiceRequest.getHaulage()), e.getMessage());
         }
     }
 
@@ -369,7 +369,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Container Type '%s'", 1, container.getIsoCode()), e.getMessage());
+            assertEquals(String.format("Container %d: Container Type '%s' is invalid or missing", 1, container.getIsoCode()), e.getMessage());
         }
     }
 
@@ -447,7 +447,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid HS Code '%s'", 1, container.getHsCode()), e.getMessage());
+            assertEquals(String.format("Container %d: HS Code '%s' is invalid or missing", 1, container.getHsCode()), e.getMessage());
         }
     }
 
@@ -473,7 +473,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has an invalid Total Net Weight '%s'", 1, container.getTotalNetWeight()), e.getMessage());
+            assertEquals(String.format("Container %d: Total Net Weight '%s' is invalid or missing", 1, container.getTotalNetWeight()), e.getMessage());
         }
     }
 

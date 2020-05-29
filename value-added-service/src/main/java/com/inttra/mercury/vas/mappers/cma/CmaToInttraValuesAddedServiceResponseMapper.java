@@ -1,4 +1,4 @@
-package com.inttra.mercury.vas.mappers;
+package com.inttra.mercury.vas.mappers.cma;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.vas.client.cma.CmaAssetClient;
