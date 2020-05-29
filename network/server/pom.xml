@@ -202,6 +202,11 @@
             <artifactId>xlog</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>compliance</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
     <build>
         <finalName>network-services-${project.version}</finalName>
