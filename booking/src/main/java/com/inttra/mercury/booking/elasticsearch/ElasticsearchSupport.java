@@ -28,6 +28,7 @@ public class ElasticsearchSupport {
 	public static String BOOKING_TRANSACTION_COMPANYIDS = "companyIds";
 	public static String LAST_MODIFIED_DATE_FIELD = "lastModifiedDateUtc";
 	public static String DATE_FORMAT = "yyyy/MM/dd HH:mm:ss";
+	public static final String COMPLIANCE_RISK_ES_FIELD = "complianceRisk";
 
 
 	

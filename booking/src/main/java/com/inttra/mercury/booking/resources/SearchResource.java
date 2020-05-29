@@ -43,13 +43,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport.COMPLIANCE_RISK_ES_FIELD;
+
 @Path("/search")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Search API")
 public class SearchResource {
-
-	private static final String COMPLIANCE_RISK_ES_FIELD = "complianceRisk";
 
     private static final MessageSupport messages = new MessageSupport("BookingResource");
 
