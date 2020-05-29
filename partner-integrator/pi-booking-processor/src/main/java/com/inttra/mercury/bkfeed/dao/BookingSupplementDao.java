@@ -65,8 +65,11 @@ public class BookingSupplementDao {
                     call.close();
                 }
 
-                if (handle != null) {
+                if (conn != null) {
                     conn.close();
+                }
+
+                if (handle != null) {
                     handle.close();
                 }
             } catch (SQLException e) {
