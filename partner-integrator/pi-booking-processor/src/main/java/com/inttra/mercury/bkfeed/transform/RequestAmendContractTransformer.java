@@ -3,7 +3,9 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -62,11 +64,15 @@ public class RequestAmendContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
     private BookingLocator bookingLocator;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public RequestAmendContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+    public RequestAmendContractTransformer(EnrichmentService enrichmentService,
+                                           BookingLocator bookingLocator,
+                                           BookingSupplementDao bookingSupplementDao) throws Exception {
         this.enrichmentService = enrichmentService;
         this.bookingLocator = bookingLocator;
+        this.bookingSupplementDao = bookingSupplementDao;
 
     }
 
@@ -197,7 +203,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
 
 
             }
-
+            supplementBookingContract(bookingRequestContract, bookingVO);
             return bookingRequestContract;
         } catch (Exception ex) {
             log.error("Error during transformation: ", ex);
@@ -424,5 +430,22 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         if (harmObj.getIPayloadBody() != null)
             return harmObj.getIPayloadBody().getTransactions().getTransaction().get(0).getContent().getProperties().getMessageIdentifier();
         return null;
+    }
+
+    private void supplementBookingContract(BookingRequestContract contract, CBookingVO bookingVO) {
+        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
+                Strings.isNullOrEmpty(contract.getShipmentId())) {
+            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+            if (supplementDetails != null) {
+                if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) && !Strings.isNullOrEmpty(supplementDetails.getCarrierReferenceNumber())) {
+                    contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
+                    contract.addReference(new BRReference(BRReferenceType.BookingNumber, supplementDetails.getCarrierReferenceNumber()));
+                }
+                if (Strings.isNullOrEmpty(contract.getShipmentId()) && !Strings.isNullOrEmpty(supplementDetails.getShipmentId())) {
+                    contract.setShipmentId(supplementDetails.getShipmentId());
+                    contract.addReference(new BRReference(BRReferenceType.ShipmentID, supplementDetails.getShipmentId()));
+                }
+            }
+        }
     }
 }

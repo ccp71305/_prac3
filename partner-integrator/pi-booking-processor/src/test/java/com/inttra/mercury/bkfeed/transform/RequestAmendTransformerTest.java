@@ -1,10 +1,12 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.TestSupport;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -17,8 +19,11 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class RequestAmendTransformerTest {
@@ -26,12 +31,14 @@ public class RequestAmendTransformerTest {
     public static ObjectMapper objectMapper;
     private EnrichmentService enrichmentService;
     private BookingLocator bookingLocator;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Before
     public void setUp() {
         objectMapper = new ObjectMapper();
         enrichmentService = mock(EnrichmentService.class);
         bookingLocator = mock(BookingLocator.class);
+        bookingSupplementDao = mock(BookingSupplementDao.class);
     }
 
     @Test
@@ -42,8 +49,13 @@ public class RequestAmendTransformerTest {
         CBookingVO bookingVO = new CBookingVO(NDataFeedSubType.BOOKING_CUSTOMER);
         bookingVO.setPartnerObj(exportBRPartInt);
         bookingVO.setHarmObj(harmObj);
+        BookingSupplementDetails supplementDetails = BookingSupplementDetails.builder()
+                .carrierReferenceNumber("TestCarrierReferenceId")
+                .shipmentId("TestShipmentId")
+                .build();
+        when(bookingSupplementDao.getBookingSupplementDetails(any())).thenReturn(supplementDetails);
 
-        RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator);
+        RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
         Assert.assertNotNull(bookingDetail);
         Contract contract = bookingDetail.getPayload();
@@ -51,6 +63,11 @@ public class RequestAmendTransformerTest {
         Assert.assertNotNull(contract);
         Assert.assertEquals(contract.getClass(), BookingRequestContract.class);
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
+        Assert.assertEquals(contract.getCarrierReferenceNumber(), "TestCarrierReferenceId");
+        Assert.assertEquals(contract.getShipmentId(), "TestShipmentId");
+        verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
+        verify(enrichmentService, times(1)).getEnrichedAttributes(any());
+        verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
     }
 
     @Test
@@ -61,14 +78,24 @@ public class RequestAmendTransformerTest {
         CBookingVO bookingVO = new CBookingVO(NDataFeedSubType.BOOKING_CUSTOMER);
         bookingVO.setPartnerObj(exportBRPartInt);
         bookingVO.setHarmObj(harmObj);
+        BookingSupplementDetails supplementDetails = BookingSupplementDetails.builder()
+                .carrierReferenceNumber("TestCarrierReferenceId")
+                .shipmentId("TestShipmentId")
+                .build();
+        when(bookingSupplementDao.getBookingSupplementDetails(any())).thenReturn(supplementDetails);
 
-        RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator);
+        RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
         Assert.assertNotNull(bookingDetail);
         Contract contract = bookingDetail.getPayload();
 
         Assert.assertNotNull(contract);
         Assert.assertEquals(contract.getClass(), BookingRequestContract.class);
-        //Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
+        Assert.assertTrue(!Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()));
+        Assert.assertEquals(contract.getCarrierReferenceNumber(), "BookingNumberTest");
+
+        verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
+        verify(enrichmentService, times(1)).getEnrichedAttributes(any());
+        verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
     }
 }

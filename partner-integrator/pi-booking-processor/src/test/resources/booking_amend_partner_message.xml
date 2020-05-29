@@ -63,6 +63,7 @@
                 <Details>
                     <References>
                         <Reference Type="INTTRAReferenceNumber">1012868</Reference>
+                        <Reference Type="BookingNumber">BookingNumberTest</Reference>
                     </References>
                     <Parties>
                         <Party>
