@@ -40,7 +40,8 @@ public class Indexer {
 		IndexedBooking indexedBooking = new IndexedBooking(booking);
 		Long versionId = null;
 		boolean isNew = false;
-		//Get Compliance Risk to add to the Booking Record, else the Compliance Risk will get overwritten.
+		// Get the Compliance Risk data from the existing ES BK Record to add to the new Index
+		// Else the Compliance Risk data will get overwritten.
 		try {
 			Get get = new Get.Builder(ElasticsearchSupport.INDEX_NAME, indexedBooking.getId())
 					.type(ElasticsearchSupport.BOOKING_MAPPING_NAME)
