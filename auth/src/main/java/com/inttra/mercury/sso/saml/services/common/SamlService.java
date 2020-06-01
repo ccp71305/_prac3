@@ -22,7 +22,9 @@ import org.opensaml.saml2.core.impl.LogoutResponseBuilder;
 import org.opensaml.saml2.core.impl.NameIDBuilder;
 import org.opensaml.saml2.metadata.Endpoint;
 import org.opensaml.saml2.metadata.EntityDescriptor;
+import org.opensaml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
+import org.opensaml.saml2.metadata.SPSSODescriptor;
 import org.opensaml.saml2.metadata.SingleLogoutService;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
@@ -259,10 +261,28 @@ public abstract class SamlService extends CredentialService {
 
     protected EntityDescriptor getEntityDesciptor(String entityId) throws MetadataProviderException {
         EntityDescriptor entityDescriptor =  metadataManager.getEntityDescriptor(entityId);
-        if(entityDescriptor == null) {
+        if(entityDescriptor == null || entityDescriptor.getRoleDescriptors() == null || entityDescriptor.getRoleDescriptors().isEmpty()) {
             throw new MetadataProviderException("No metadata found for entityId: " + entityId);
         }
         return entityDescriptor;
+    }
+
+    protected SPSSODescriptor getFirstSPSSODescriptor(String entityId) throws MetadataProviderException {
+        return (SPSSODescriptor) getEntityDesciptor(entityId)
+                .getRoleDescriptors()
+                .stream()
+                .filter(roleDescriptor ->  roleDescriptor instanceof SPSSODescriptor)
+                .findFirst()
+                .orElseThrow(() -> new MetadataProviderException("SPSSODescriptor not found for entityid: " + entityId));
+    }
+
+    protected IDPSSODescriptor getFirstIDPSSODescriptor(String entityId) throws MetadataProviderException {
+        return (IDPSSODescriptor) getEntityDesciptor(entityId)
+                .getRoleDescriptors()
+                .stream()
+                .filter(roleDescriptor ->  roleDescriptor instanceof IDPSSODescriptor)
+                .findFirst()
+                .orElseThrow(() -> new MetadataProviderException("IDPSSODescriptor not found for entityid: " + entityId));
     }
 
     protected <T extends Endpoint> T getFirstEndPoint(String entityId, QName qName) throws MetadataProviderException {

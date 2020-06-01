@@ -6,7 +6,7 @@
 
     <md:SPSSODescriptor
             protocolSupportEnumeration="urn:oasis:names:tc:SAML:1.1:protocol urn:oasis:names:tc:SAML:2.0:protocol"
-            AuthnRequestsSigned="true">
+            AuthnRequestsSigned="true" WantAssertionsSigned="true">
 
         <md:KeyDescriptor use="signing">
             <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">

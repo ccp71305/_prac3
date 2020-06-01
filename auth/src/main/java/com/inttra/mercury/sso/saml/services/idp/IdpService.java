@@ -21,7 +21,6 @@ import org.opensaml.saml2.core.Response;
 import org.opensaml.saml2.core.Status;
 import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.saml2.metadata.AssertionConsumerService;
-import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.SPSSODescriptor;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
@@ -45,7 +44,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,17 +147,18 @@ public class IdpService extends SamlService {
         // build , persist and send response
         Response samlResponse = generateSolicitSamlResponse(authToken, loggedInUser, authnRequest);
         samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), authnRequest.getIssuer().getValue(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
-        AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
+        AssertionConsumerService assertionConsumerService = getFirstSPSSODescriptor(authnRequest.getIssuer().getValue()).getDefaultAssertionConsumerService();
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
         log.info(String.format("IDP-Service: AuthNResponse sent to EntityId: %s, CompanyId: %s, UserId: %s", authnRequest.getIssuer().getValue(), loggedInUser.getCompanyId(), loggedInUser.getId()));
     }
 
 
-    public void doSSOWithServiceName(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException {
+    public void doSSOWithServiceName(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName)
+            throws MarshallingException, SignatureException, MessageEncodingException, MetadataProviderException, SecurityException {
         String authToken = getAuthToken(request);
         Response samlResponse = generateUnSolicitSamlResponse(authToken, loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
-        AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
+        AssertionConsumerService assertionConsumerService = getFirstSPSSODescriptor(consumerServiceConfig.getEntityId()).getDefaultAssertionConsumerService();
         samlMessageStorageService.persistSamlMessageDetail(samlResponse.getID(), consumerServiceConfig.getEntityId(), Response.DEFAULT_ELEMENT_LOCAL_NAME, getMappedElementForEmailAddress(loggedInUser.getName()));
         buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService,
                 consumerServiceConfig.getServiceUrl());
@@ -175,7 +174,8 @@ public class IdpService extends SamlService {
         }
     }
 
-    private Response generateUnSolicitSamlResponse(String token, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MetadataProviderException {
+    private Response generateUnSolicitSamlResponse(String token, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException,
+            SignatureException, MetadataProviderException, SecurityException {
         log.debug("Generate SAML Response");
 
         // MessageId
@@ -186,14 +186,13 @@ public class IdpService extends SamlService {
 
         // build status (Always SUCCESS, this method will only be called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
-        // fetch credentials from KeyStore using entityId
-        Credential signingCredential = resolveCredential(entityId);
         // build issuer object
         Issuer issuer = buildIssuer(entityId);
 
         // Get consumer service config.
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
-        AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
+        SPSSODescriptor spssoDescriptor = getFirstSPSSODescriptor(consumerServiceConfig.getEntityId());
+        AssertionConsumerService assertionConsumerService = spssoDescriptor.getDefaultAssertionConsumerService();
 
         if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + consumerServiceConfig.getEntityId());
@@ -202,7 +201,14 @@ public class IdpService extends SamlService {
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig.getEntityId(),
                 assertionConsumerService.getLocation(), null);
-        signXmlObject(assertion, signingCredential);
+
+        // Sign Assertion only if requested.
+        if (spssoDescriptor.getWantAssertionsSigned()) {
+            // fetch credentials from KeyStore using entityId
+            Credential signingCredential = resolveCredential(entityId);
+            signXmlObject(assertion, signingCredential);
+        }
+
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
@@ -215,7 +221,8 @@ public class IdpService extends SamlService {
         return response;
     }
 
-    private Response generateSolicitSamlResponse(String token, InttraPrincipal loggedInUser, AuthnRequest authnRequest) throws MarshallingException, SignatureException, MetadataProviderException {
+    private Response generateSolicitSamlResponse(String token, InttraPrincipal loggedInUser, AuthnRequest authnRequest) throws MarshallingException,
+            SignatureException, MetadataProviderException, SecurityException {
         log.debug("Generate SAML Response");
 
         // MessageId:
@@ -226,13 +233,13 @@ public class IdpService extends SamlService {
 
         // build status (Always SUCCESS, this method will only be called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
-        // fetch credentials from KeyStore using entityId
-        Credential signingCredential = resolveCredential(issuerEntityId);
+
         // build issuer object
         Issuer issuer = buildIssuer(issuerEntityId);
 
         String recipientEntityId = authnRequest.getIssuer().getValue();
-        AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(recipientEntityId);
+        SPSSODescriptor spssoDescriptor = getFirstSPSSODescriptor(recipientEntityId);
+        AssertionConsumerService assertionConsumerService = spssoDescriptor.getDefaultAssertionConsumerService();
 
         if (assertionConsumerService == null) {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + recipientEntityId);
@@ -240,7 +247,13 @@ public class IdpService extends SamlService {
 
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId, assertionConsumerService.getLocation(), authnRequest.getID());
-        signXmlObject(assertion, signingCredential);
+
+        // Sign Assertion only if requested.
+        if (spssoDescriptor.getWantAssertionsSigned()) {
+            // fetch credentials from KeyStore using entityId
+            Credential signingCredential = resolveCredential(issuerEntityId);
+            signXmlObject(assertion, signingCredential);
+        }
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
@@ -266,23 +279,6 @@ public class IdpService extends SamlService {
         }
 
         return consumerServiceConfig;
-    }
-
-    private AssertionConsumerService getAssertionConsumerServiceForServiceProvider(String serviceProviderEntityId) throws MetadataProviderException {
-        EntityDescriptor entityDescriptor = getEntityDesciptor(serviceProviderEntityId);
-        if(entityDescriptor.getRoleDescriptors() != null && entityDescriptor.getRoleDescriptors().size() > 0) {
-            SPSSODescriptor spssoDescriptor = entityDescriptor.getRoleDescriptors().stream().filter(rd -> rd instanceof SPSSODescriptor)
-                    .map(rd -> (SPSSODescriptor)rd).findFirst().orElse(null);
-            if(spssoDescriptor == null) {
-                throw new MetadataProviderException("Metadata does not have SPSSODescriptor defined for entityId: " + serviceProviderEntityId);
-            }
-            return spssoDescriptor.getAssertionConsumerServices().stream().sorted(Comparator.comparingInt(acs -> acs.getIndex()))
-                        .findFirst().orElse(null);
-
-        }
-        else {
-            throw new MetadataProviderException("Metadata does not have Roledescriptors defined for entityId: " + serviceProviderEntityId);
-        }
     }
 
     private String getFullURL(HttpServletRequest request) {

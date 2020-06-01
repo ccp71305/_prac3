@@ -218,7 +218,7 @@ public class SpService extends SamlService {
     }
 
     private AuthnRequest getAuthNRequest(SingleSignOnService destinationSingleSignOnService,
-                                         String assertionConsumerUrl, String messageId) throws MarshallingException, SignatureException {
+                                         String assertionConsumerUrl, String messageId) throws MarshallingException, SignatureException, SecurityException {
         NameIDPolicy nameIDPolicy = new NameIDPolicyBuilder().buildObject();
         nameIDPolicy.setAllowCreate(false);
         nameIDPolicy.setFormat(NameIDType.UNSPECIFIED);

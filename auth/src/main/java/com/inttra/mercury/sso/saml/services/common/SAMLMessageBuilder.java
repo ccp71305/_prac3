@@ -31,6 +31,8 @@ import org.opensaml.xml.parse.ParserPool;
 import org.opensaml.xml.parse.XMLParserException;
 import org.opensaml.xml.schema.XSString;
 import org.opensaml.xml.schema.impl.XSStringBuilder;
+import org.opensaml.xml.security.SecurityException;
+import org.opensaml.xml.security.SecurityHelper;
 import org.opensaml.xml.security.credential.Credential;
 import org.opensaml.xml.signature.SignableXMLObject;
 import org.opensaml.xml.signature.Signature;
@@ -197,7 +199,8 @@ public class SAMLMessageBuilder {
         return authnStatement;
     }
 
-    public static void signXmlObject(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
+    public static void signXmlObject(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException,
+            SignatureException, SecurityException {
         if(signableXMLObject == null) {
             throw new RuntimeException("Cannot sign null objects");
         }
@@ -231,11 +234,12 @@ public class SAMLMessageBuilder {
                 .getMarshaller(signableXMLObject).marshall(signableXMLObject);
     }
 
-    public static Signature getSignature(Credential credential, String canonicalizationAlgorithm) {
+    public static Signature getSignature(Credential credential, String canonicalizationAlgorithm) throws SecurityException {
         Signature signature = buildSAMLObject(Signature.class, Signature.DEFAULT_ELEMENT_NAME);
         signature.setSigningCredential(credential);
         signature.setSignatureAlgorithm(Configuration.getGlobalSecurityConfiguration().getSignatureAlgorithmURI(credential));
         signature.setCanonicalizationAlgorithm(canonicalizationAlgorithm);
+        signature.setKeyInfo(SecurityHelper.getKeyInfoGenerator(credential, null, null).generate(credential));
         return signature;
     }
 }

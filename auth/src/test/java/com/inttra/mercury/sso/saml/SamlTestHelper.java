@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
+import com.inttra.mercury.utils.misc.ResourceHelper;
 import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Encoding;
 import org.bouncycastle.asn1.ASN1Integer;
@@ -49,6 +50,7 @@ import javax.servlet.http.Cookie;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.StringReader;
@@ -88,6 +90,18 @@ public class SamlTestHelper {
     public static final String INTTRA_IDP_ENTITY_ID = "https://api-alpha.inttra.com/saml/idp";
     public static final String INTTRA_SP_ENTITY_ID = "https://api-alpha.inttra.com/saml/sp";
     public static final String E2OPEN_SP_ENTITY_ID = "https://logisticssolution.staging.e2open.com";
+
+    private static DocumentBuilder documentBuilder;
+
+    static {
+        DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+        dbFactory.setNamespaceAware(true);
+        try {
+            documentBuilder = dbFactory.newDocumentBuilder();
+        } catch (ParserConfigurationException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     public static SamlConfig getSamlConfig() throws Exception {
         return SamlConfig.builder()
@@ -217,12 +231,9 @@ public class SamlTestHelper {
 
     public static XMLObject unmarshallMessage(String inputMessage, QName qName) {
         try {
-            DocumentBuilder db = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            InputSource is = new InputSource();
-            is.setCharacterStream(new StringReader(inputMessage));
 
-            Document messageDoc = db.parse(is);
-            Element messageElem = messageDoc.getDocumentElement();
+            Document messageDocument = documentBuilder.parse(new InputSource(new StringReader(inputMessage)));
+            Element messageElem = messageDocument.getDocumentElement();
             Unmarshaller unmarshaller = Configuration.getUnmarshallerFactory().getUnmarshaller(qName);
             return unmarshaller.unmarshall(messageElem);
         } catch (Exception ex) {
@@ -287,4 +298,9 @@ public class SamlTestHelper {
         Assert.assertNotNull(samlMap.getOrDefault("RelayState", null));
     }
 
+
+    public static XMLObject getXmlObjectFromResource(String resource, QName qName) throws IOException {
+        String samlPayload = ResourceHelper.getResourceAsString(resource);
+        return unmarshallMessage(samlPayload, qName);
+    }
 }

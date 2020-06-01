@@ -1,0 +1,20 @@
+<samlp:AuthnRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"
+                    xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"
+                    ID="_3e9a0357aaa0a829b8214f2785eba17bdbbc37e623"
+                    Version="2.0"
+                    IssueInstant="2020-05-27T04:10:07Z"
+                    Destination="https://api-beta.inttra.com/auth/saml/idp/redirect/singlesignonservice"
+                    AssertionConsumerServiceURL="https://logisticssolution.staging.e2open.com/simplesaml/module.php/saml/sp/saml2-acs.php/logisticssolution.staging.e2open.com"
+                    ProtocolBinding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+>
+    <saml:Issuer>https://logisticssolution.staging.e2open.com</saml:Issuer>
+    <samlp:NameIDPolicy Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified" />
+    <samlp:Scoping>
+        <samlp:IDPList>
+            <samlp:IDPEntry ProviderID="https://api-test.inttra.com/saml/idp" />
+            <samlp:IDPEntry ProviderID="https://api-beta.inttra.com/saml/idp" />
+            <samlp:IDPEntry ProviderID="https://api-alpha.inttra.com/saml/idp" />
+            <samlp:IDPEntry ProviderID="staging-idp.staging.e2open.com" />
+        </samlp:IDPList>
+    </samlp:Scoping>
+</samlp:AuthnRequest>
