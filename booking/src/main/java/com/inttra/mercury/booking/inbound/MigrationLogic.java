@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.PartyLocator;
+import com.inttra.mercury.booking.validation.PartyValidations;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -31,11 +32,13 @@ public class MigrationLogic {
     private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
     private BookingLocator bookingLocator;
     private PartyLocator partyLocator;
+    private PartyValidations partyValidations;
 
     @Inject
-    public MigrationLogic(BookingLocator bookingLocator, PartyLocator partyLocator) {
+    public MigrationLogic(BookingLocator bookingLocator, PartyLocator partyLocator,PartyValidations partyValidations) {
         this.bookingLocator = bookingLocator;
         this.partyLocator = partyLocator;
+        this.partyValidations = partyValidations;
     }
 
     public boolean isRACMigrated(BookingRequestContract request) {
@@ -87,8 +90,9 @@ public class MigrationLogic {
     }
 
     private boolean isParticipantMigrated(BookingRequestContract request) {
-        TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        return isParticipantMigrated(party, request.getChannel());
+        TransactionParty resolvedParty = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        partyValidations.verifyBooker(request.getBooker(), resolvedParty, request.getBookingState());
+        return isParticipantMigrated(resolvedParty, request.getChannel());
     }
     
     public boolean isParticipantMigrated(TransactionParty party,Channel channel) {
