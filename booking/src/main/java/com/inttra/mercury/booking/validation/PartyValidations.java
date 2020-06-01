@@ -552,27 +552,29 @@ public class PartyValidations {
   }
 
   public void verifyBooker(Party bookerParty, Party resolvedParty, BookingState bookingState){
-      String message = "";
-      if (bookerParty == null) {
-          message = ValidationError.builder(messages, ERROR_221030).build().calcDefaultMessage();
-          throw new ResolutionException(PartyValidations.ERROR_221030, message);
-      }
-      if (Strings.isNullOrEmpty(bookerParty.getPartyId()) && Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
-          message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
-          throw new ResolutionException(ERROR_221030, message);
-      }
-      if (resolvedParty == null || resolvedParty.getPartyId() == null) {
-          if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {
-              message = ValidationError.builder(messages, ERROR_215067)
-                      .partyId(bookerParty.getPartyId())
-                      .partyRole(Booker.toString()).build().calcDefaultMessage();
-              throw new ResolutionException(ERROR_215067, message);
-          } else if (!Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
-              message = ValidationError.builder(messages, ERROR_221037)
-                      .partyAlias(bookerParty.getPartyAlias())
-                      .partyRole(Booker.toString())
-                      .build().calcDefaultMessage();
-              throw new ResolutionException(ERROR_221037, message);
+      if(!bookingState.isCarrierStatus()) {
+          String message = "";
+          if (bookerParty == null) {
+              message = ValidationError.builder(messages, ERROR_221030).build().calcDefaultMessage();
+              throw new ResolutionException(PartyValidations.ERROR_221030, message);
+          }
+          if (Strings.isNullOrEmpty(bookerParty.getPartyId()) && Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
+              throw new ResolutionException(ERROR_221030, message);
+          }
+          if (resolvedParty == null || resolvedParty.getPartyId() == null) {
+              if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {
+                  message = ValidationError.builder(messages, ERROR_215067)
+                          .partyId(bookerParty.getPartyId())
+                          .partyRole(Booker.toString()).build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_215067, message);
+              } else if (!Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
+                  message = ValidationError.builder(messages, ERROR_221037)
+                          .partyAlias(bookerParty.getPartyAlias())
+                          .partyRole(Booker.toString())
+                          .build().calcDefaultMessage();
+                  throw new ResolutionException(ERROR_221037, message);
+              }
           }
       }
   }
