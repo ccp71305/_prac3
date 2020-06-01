@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -20,16 +19,14 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.util.CollectionSupport;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.validation.ConstraintViolation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import javax.validation.ConstraintViolation;
-
-import org.apache.commons.lang3.StringUtils;
 
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
@@ -59,18 +56,6 @@ public class CargoValidations {
     private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
     private static final String REEFER_TEMP_REGEX3 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
     private static final String REEFER_TEMP_REGEX4 = "^(\\+{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
-
-    public static final List<String> IMO_CODES = CollectionSupport.list(
-			"1", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6",
-			"2", "2.1", "2.2", "2.3",
-			"3", "3.1", "3.2", "3.3",
-			"4", "4.1", "4.2", "4.3",
-			"5", "5.1", "5.2",
-			"6", "6.1", "6.2",
-			"7",
-			"8",
-			"9");
-    
     public static final List<String> PACKING_GROUPS = CollectionSupport.list("1", "2", "3");
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
@@ -191,13 +176,6 @@ public class CargoValidations {
             if(StringUtils.isNotBlank(dangerousGood.getCode())){
                 checkShipperName(dangerousGood, errors);
                 flashPointTemperatureFormatCheck(dangerousGood, errors);
-                checkDgsImoCode("code", dangerousGood.getCode(), errors);
-            }
-            if (StringUtils.isNotBlank(dangerousGood.getImoCode1())) {
-            	checkDgsImoCode("imoCode1", dangerousGood.getImoCode1(), errors);
-            }
-            if (StringUtils.isNotBlank(dangerousGood.getImoCode2())) {
-            	checkDgsImoCode("imoCode2", dangerousGood.getImoCode2(), errors);
             }
             if (dangerousGood.getNetNetWeight() != null) {
             	checkDgsNetNetWeight(dangerousGood.getNetNetWeight(), errors);
@@ -235,17 +213,7 @@ public class CargoValidations {
             }
         }
     }
-    
-    
-    // IMO code in supported list, use enum code
-    public static void checkDgsImoCode(String fieldName, String imoCode, List<ValidationError> errors) {
-    	if (!IMO_CODES.contains(imoCode)) {
-    		errors.add(ValidationError.builder(generalMessages, ERROR_333333)
-    				.invalidFieldName(fieldName)
-                    .invalidFieldValue(imoCode)
-                    .build());
-    	}
-    }
+
     
     // enforce rules for package details related to DGS cargo
     public void checkDgsPackageDetails(PackageDetails packageDetails, List<ValidationError> errors) {
