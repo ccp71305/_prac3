@@ -35,7 +35,7 @@ public class MigrationLogic {
     private PartyValidations partyValidations;
 
     @Inject
-    public MigrationLogic(BookingLocator bookingLocator, PartyLocator partyLocator,PartyValidations partyValidations) {
+    public MigrationLogic(BookingLocator bookingLocator, PartyLocator partyLocator, PartyValidations partyValidations) {
         this.bookingLocator = bookingLocator;
         this.partyLocator = partyLocator;
         this.partyValidations = partyValidations;
