@@ -388,13 +388,6 @@ public class PartyValidationsTest {
       validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CONFIRM);
       validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.PENDING);
       validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.DECLINE);
-
-      // carrier resolution failure is not hard stop
-      // for Shipper based status. such failures are handled in business validations.
-      carrierResolvedParty = null;
-      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.REQUEST);
-      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.CANCEL);
-      validations.verifyCarrier(carrierParty,carrierResolvedParty,BookingState.AMEND);
   }
 
     @Test(expectedExceptions=ResolutionException.class,

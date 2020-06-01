@@ -552,8 +552,8 @@ public class PartyValidations {
   }
 
   public void verifyBooker(Party bookerParty, Party resolvedParty, BookingState bookingState){
-      String message = "";
       if(!bookingState.isCarrierStatus()) {
+          String message = "";
           if (bookerParty == null) {
               message = ValidationError.builder(messages, ERROR_221030).build().calcDefaultMessage();
               throw new ResolutionException(PartyValidations.ERROR_221030, message);
@@ -562,17 +562,17 @@ public class PartyValidations {
               message = ValidationError.builder(messages, ERROR_221033).build().calcDefaultMessage();
               throw new ResolutionException(ERROR_221030, message);
           }
-          if (resolvedParty == null) {
+          if (resolvedParty == null || resolvedParty.getPartyId() == null) {
               if (!Strings.isNullOrEmpty(bookerParty.getPartyId())) {
                   message = ValidationError.builder(messages, ERROR_215067)
-                      .partyId(bookerParty.getPartyId())
-                      .partyRole(Booker.toString()).build().calcDefaultMessage();
+                          .partyId(bookerParty.getPartyId())
+                          .partyRole(Booker.toString()).build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_215067, message);
               } else if (!Strings.isNullOrEmpty(bookerParty.getPartyAlias())) {
                   message = ValidationError.builder(messages, ERROR_221037)
-                      .partyAlias(bookerParty.getPartyAlias())
-                      .partyRole(Booker.toString())
-                      .build().calcDefaultMessage();
+                          .partyAlias(bookerParty.getPartyAlias())
+                          .partyRole(Booker.toString())
+                          .build().calcDefaultMessage();
                   throw new ResolutionException(ERROR_221037, message);
               }
           }
@@ -585,24 +585,22 @@ public class PartyValidations {
           message = ValidationError.builder(messages,ERROR_215053).build().calcDefaultMessage();
           throw new ResolutionException(PartyValidations.ERROR_215053, message);
       }
-      if(bookingState.isCarrierStatus()) {
-          if (Strings.isNullOrEmpty(carrierParty.getPartyId()) && Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
-              message = ValidationError.builder(messages, ERROR_224099).build().calcDefaultMessage();
-              throw new ResolutionException(ERROR_224099, message);
-          }
-          if (resolvedParty == null || resolvedParty.getPartyId() == null) {
-              if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
-                  message = ValidationError.builder(messages, ERROR_215067)
+      if (Strings.isNullOrEmpty(carrierParty.getPartyId()) && Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
+          message = ValidationError.builder(messages, ERROR_224099).build().calcDefaultMessage();
+          throw new ResolutionException(ERROR_224099, message);
+      }
+      if (resolvedParty == null || resolvedParty.getPartyId() == null) {
+          if (!Strings.isNullOrEmpty(carrierParty.getPartyId())) {
+              message = ValidationError.builder(messages, ERROR_215067)
                       .partyId(carrierParty.getPartyId())
                       .partyRole(Carrier.toString()).build().calcDefaultMessage();
-                  throw new ResolutionException(ERROR_215067, message);
-              } else if (!Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
-                  message = ValidationError.builder(messages, ERROR_224101)
+              throw new ResolutionException(ERROR_215067, message);
+          } else if (!Strings.isNullOrEmpty(carrierParty.getPartyAlias())) {
+              message = ValidationError.builder(messages, ERROR_224101)
                       .partyAlias(carrierParty.getPartyAlias())
                       .partyRole(Carrier.toString())
                       .build().calcDefaultMessage();
-                  throw new ResolutionException(ERROR_224101, message);
-              }
+              throw new ResolutionException(ERROR_224101, message);
           }
       }
   }
