@@ -178,3 +178,5 @@ samlConfig:
   referEntityIds:
     - staging.e2open.com|staging-idp.staging.e2open.com
     - e2open.com|staging-idp.staging.e2open.com
+    - staging.gocloudlogistics.com|staging-idp.staging.e2open.com
+    - demo.gocloudlogistics.com|staging-idp.staging.e2open.com
