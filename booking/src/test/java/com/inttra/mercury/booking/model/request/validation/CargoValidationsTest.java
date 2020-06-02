@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.request.validation;
 
-import com.google.inject.internal.Errors;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
@@ -23,17 +22,15 @@ import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.booking.validation.ValidationSupport;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
 @SuppressWarnings("rawtypes")
 public class CargoValidationsTest {
@@ -138,18 +135,6 @@ public class CargoValidationsTest {
     	Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996001);
     	errors0.get(0).calcMessage(dangerous0, context);
     	Assert.assertEquals(errors0.get(0).getMessage(), "Primary IMO Class is required when hazmat details are provided for a cargo item.");
-    }
-    
-	@Test
-    public void testCheckImoCodeUnknownValue() {
-    	DangerousGoods dangerous0 = new DangerousGoods();
-    	dangerous0.setCode(TestSupport.genRandomString("", 3));
-    	dangerous0.setUndgNumber("123"); // don't trigger
-    	dangerous0.setShippingName("shippingName");
-    	List<ValidationError> errors0 = new ArrayList<ValidationError>();
-    	cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
-    	Assert.assertEquals(errors0.size(), 1);
-    	Assert.assertEquals(errors0.get(0).getCode(), "333333");
     }
 	
 	@Test
