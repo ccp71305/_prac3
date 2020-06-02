@@ -10,7 +10,7 @@
   } ],
   "schemes" : [ "https" ],
   "paths" : {
-    "/post" : {
+    "/search" : {
       "post" : {
         "tags" : [ "Value Added Service API" ],
         "summary" : "Retrieve Value Added Services offered by enrolled carriers. ",
@@ -26,40 +26,6 @@
           "schema" : {
             "$ref" : "#/definitions/ValueAddedServiceRequest"
           }
-        }, {
-          "name" : "Authorization",
-          "in" : "header",
-          "required" : true,
-          "type" : "string",
-          "x-example" : "Bearer <your-token-here>"
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "successful operation",
-            "schema" : {
-              "type" : "array",
-              "items" : {
-                "$ref" : "#/definitions/ValueAddedServiceResponse"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/search" : {
-      "get" : {
-        "tags" : [ "Value Added Service API" ],
-        "summary" : "Retrieve Value Added Services offered by enrolled carriers. ",
-        "description" : "",
-        "operationId" : "searcValueAddedService",
-        "consumes" : [ "application/json" ],
-        "produces" : [ "application/json" ],
-        "parameters" : [ {
-          "name" : "valueAddedServiceRequest",
-          "in" : "query",
-          "description" : "Search parameters for Value Added Services",
-          "required" : true,
-          "type" : "string"
         }, {
           "name" : "Authorization",
           "in" : "header",

@@ -1,6 +1,5 @@
 package com.inttra.mercury.vas.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -50,22 +49,6 @@ public class ValueAddedServiceClientService {
         return (valueAddedServiceClient == null)
                 ? Collections.emptyList()
                 : List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
-    }
-
-    public List<ValueAddedServiceResponse> getValueAddedServices(String valueAddedServiceRequestJson, InttraPrincipal actor) {
-        ValueAddedServiceRequest valueAddedServiceRequest = convertStringToValueAddedServiceRequest(valueAddedServiceRequestJson);
-        return getValueAddedServices(valueAddedServiceRequest, actor);
-    }
-
-    private ValueAddedServiceRequest convertStringToValueAddedServiceRequest(String valueAddedServiceRequestJson) {
-        try {
-            return (valueAddedServiceRequestJson == null)
-                    ? null
-                    : objectMapper.readValue(valueAddedServiceRequestJson, ValueAddedServiceRequest.class);
-        } catch (JsonProcessingException e) {
-            log.warn("Failed to convert input string to a ValueAddedServiceRequest - {}", e.getMessage());
-            throw new WebApplicationException("Could not convert input to a valid Value Added Service Request", Response.Status.BAD_REQUEST);
-        }
     }
 }
 
