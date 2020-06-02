@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -255,7 +256,6 @@ public class RequestAmendContractTransformer implements ContractTransformer {
 
 
     private void setBookingDates(BookingRequestContract bookingRequestContract, List<PIHdrDateDetailsType> transactionDateList) {
-        bookingRequestContract.setCreationDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.CREATION_DATE));
         bookingRequestContract.setMessageDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.MESSAGE_DATE));
     }
 
@@ -433,10 +433,11 @@ public class RequestAmendContractTransformer implements ContractTransformer {
     }
 
     private void supplementBookingContract(BookingRequestContract contract, CBookingVO bookingVO) {
-        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
-                Strings.isNullOrEmpty(contract.getShipmentId())) {
-            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
-            if (supplementDetails != null) {
+        BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+        if (supplementDetails != null) {
+            if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
+                    Strings.isNullOrEmpty(contract.getShipmentId())) {
+
                 if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) && !Strings.isNullOrEmpty(supplementDetails.getCarrierReferenceNumber())) {
                     contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
                     contract.addReference(new BRReference(BRReferenceType.BookingNumber, supplementDetails.getCarrierReferenceNumber()));
@@ -445,6 +446,10 @@ public class RequestAmendContractTransformer implements ContractTransformer {
                     contract.setShipmentId(supplementDetails.getShipmentId());
                     contract.addReference(new BRReference(BRReferenceType.ShipmentID, supplementDetails.getShipmentId()));
                 }
+            }
+
+            if (supplementDetails.getVersionDate() != null) {
+                contract.setCreationDate(new Date(supplementDetails.getVersionDate()));
             }
         }
     }

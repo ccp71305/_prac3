@@ -199,7 +199,6 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setBookingDates(ConfirmPendingMessage confirmPendingMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
-        confirmPendingMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));
         confirmPendingMessage.setMessageDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.MESSAGE_DATE));
         confirmPendingMessage.setSiDueDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.SI_DUE_DATE));
     }
@@ -369,11 +368,12 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void supplementBookingContract(ConfirmPendingMessage contract, CBookingVO bookingVO) {
-        if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
-                Strings.isNullOrEmpty(contract.getShipmentId()) ||
-                contract.calcVgmDueDate() == null) {
-            BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
-            if (supplementDetails != null) {
+        BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+        if (supplementDetails != null) {
+            if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) ||
+                    Strings.isNullOrEmpty(contract.getShipmentId()) ||
+                    contract.calcVgmDueDate() == null) {
+
                 if (Strings.isNullOrEmpty(contract.getCarrierReferenceNumber()) && !Strings.isNullOrEmpty(supplementDetails.getCarrierReferenceNumber())) {
                     contract.setCarrierReferenceNumber(supplementDetails.getCarrierReferenceNumber());
                     contract.addReference(new BCReference(BCReferenceType.BookingNumber, supplementDetails.getCarrierReferenceNumber()));
@@ -387,6 +387,10 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                     contract.setVgmDueDate(new Date(supplementDetails.getVgmCutOffDate().atStartOfDay()));
                 }
             }
+            if (supplementDetails.getVersionDate() != null) {
+                contract.setCreationDate(new Date(supplementDetails.getVersionDate()));
+            }
+
         }
     }
 
