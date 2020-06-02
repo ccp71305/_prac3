@@ -24,7 +24,7 @@ public class ValueAddedServiceClientServiceTest {
     public void testNullRequest() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
-        List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices((ValueAddedServiceRequest)null, null);
+        List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(null, null);
         assertEquals(0, valueAddedServices.size());
     }
 

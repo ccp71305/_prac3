@@ -1,6 +1,5 @@
 package com.inttra.mercury.vas.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
@@ -20,7 +19,6 @@ import java.util.Set;
 @Slf4j
 public class ValueAddedServiceClientService {
     private final Map<String, ExternalValueAddedServiceClient> scacToValueAddedServiceClientMap = new HashMap<>();
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Inject
     public ValueAddedServiceClientService(Set<ExternalValueAddedServiceClient> valueAddedServiceClients) {
