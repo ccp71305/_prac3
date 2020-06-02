@@ -24,7 +24,7 @@ public class ValueAddedServiceClientServiceTest {
     public void testNullRequest() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
-        List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(null, null);
+        List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices((ValueAddedServiceRequest)null, null);
         assertEquals(0, valueAddedServices.size());
     }
 
@@ -157,6 +157,57 @@ public class ValueAddedServiceClientServiceTest {
             cmaClient.getScacs();
             result = SCAC_SET;
             cmaClient.process(valueAddedServiceRequest, actor);
+            result = expectedResponse;
+        }};
+        ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
+        List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
+        assertEquals(expectedResponse, actualResponse.get(0));
+        assertEquals(1, actualResponse.size());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testNullStringRequest() {
+        Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
+        ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
+        valueAddedServiceClientService.getValueAddedServices((String)null, null);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testInvalidStringRequest() {
+        Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
+        ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);
+        valueAddedServiceClientService.getValueAddedServices("bad json", null);
+    }
+
+    @Test
+    public void testValidStringRequest(@Mocked CmaValueAddedServiceClient cmaClient,
+                                       @Mocked InttraPrincipal actor) {
+        Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
+        valueAddedServiceClients.add(cmaClient);
+        ValueAddedServiceResponse expectedResponse = new ValueAddedServiceResponse();
+        String valueAddedServiceRequest = "{\n" +
+                "\t\"scacCode\": \"CMA\",\n" +
+                "\t\"portOfLoad\": \"USNYC\",\n" +
+                "\t\"portOfDischarge\": \"DEHAM\",\n" +
+                "\t\"movementType\": \"PORT_PORT\",\n" +
+                "\t\"haulage\": \"CARRIER_CARRIER\",\n" +
+                "\t\"containers\": [{\n" +
+                "\t\t\"isoCode\": \"20AS\",\n" +
+                "\t\t\"quantity\": 1,\n" +
+                "\t\t\"hsCode\": \"050800\",\n" +
+                "\t\t\"totalNetWeight\": 6500,\n" +
+                "\t\t\"totalNetWeightUom\": \"KG\",\n" +
+                "\t\t\"hazardous\": false,\n" +
+                "\t\t\"overSized\": false,\n" +
+                "\t\t\"refrigerated\": false,\n" +
+                "\t\t\"shipperOwned\": false\n" +
+                "\t}],\n" +
+                "\t\"departureDate\":\"2020-03-27\"\n" +
+                "}";
+        new Expectations() {{
+            cmaClient.getScacs();
+            result = SCAC_SET;
+            cmaClient.process((ValueAddedServiceRequest) any, actor);
             result = expectedResponse;
         }};
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients);

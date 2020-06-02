@@ -5,5 +5,337 @@
     "title" : "Value Added Services API"
   },
   "basePath" : "/vas",
-  "schemes" : [ "https" ]
+  "tags" : [ {
+    "name" : "Value Added Service API"
+  } ],
+  "schemes" : [ "https" ],
+  "paths" : {
+    "/post" : {
+      "post" : {
+        "tags" : [ "Value Added Service API" ],
+        "summary" : "Retrieve Value Added Services offered by enrolled carriers. ",
+        "description" : "",
+        "operationId" : "getValueAddedService",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "valueAddedServiceRequest",
+          "description" : "Search parameters for Value Added Services",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/definitions/ValueAddedServiceRequest"
+          }
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/ValueAddedServiceResponse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search" : {
+      "get" : {
+        "tags" : [ "Value Added Service API" ],
+        "summary" : "Retrieve Value Added Services offered by enrolled carriers. ",
+        "description" : "",
+        "operationId" : "searcValueAddedService",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "valueAddedServiceRequest",
+          "in" : "query",
+          "description" : "Search parameters for Value Added Services",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/ValueAddedServiceResponse"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions" : {
+    "Container" : {
+      "type" : "object",
+      "properties" : {
+        "isoCode" : {
+          "type" : "string"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "hsCode" : {
+          "type" : "string"
+        },
+        "totalNetWeight" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "totalNetWeightUom" : {
+          "type" : "string"
+        },
+        "totalVolume" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "totalVolumeUom" : {
+          "type" : "string"
+        },
+        "hazardous" : {
+          "type" : "boolean"
+        },
+        "overSized" : {
+          "type" : "boolean"
+        },
+        "refrigerated" : {
+          "type" : "boolean"
+        },
+        "shipperOwned" : {
+          "type" : "boolean"
+        }
+      }
+    },
+    "ContainerPricedOffer" : {
+      "type" : "object",
+      "properties" : {
+        "scac" : {
+          "type" : "string"
+        },
+        "chargeCode" : {
+          "type" : "string"
+        },
+        "productName" : {
+          "type" : "string"
+        },
+        "productDescription" : {
+          "type" : "string"
+        },
+        "productShortDescription" : {
+          "type" : "string"
+        },
+        "productMainImageUrl" : {
+          "type" : "string"
+        },
+        "productFlyerUrl" : {
+          "type" : "string"
+        },
+        "bestSeller" : {
+          "type" : "boolean"
+        },
+        "contactEmail" : {
+          "type" : "string"
+        },
+        "featured" : {
+          "type" : "boolean"
+        },
+        "termsAndConditionsUrl" : {
+          "type" : "string"
+        },
+        "termsAndConditionsValidationRequired" : {
+          "type" : "boolean"
+        },
+        "subscribable" : {
+          "type" : "boolean"
+        },
+        "subscriptionMode" : {
+          "type" : "string"
+        },
+        "family" : {
+          "type" : "string"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "currencyCode" : {
+          "type" : "string"
+        },
+        "rate" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "amount" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "taxCode" : {
+          "type" : "string"
+        },
+        "taxRate" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "taxName" : {
+          "type" : "string"
+        },
+        "currencyName" : {
+          "type" : "string"
+        },
+        "containerIsoCode" : {
+          "type" : "string"
+        }
+      }
+    },
+    "PricedOffer" : {
+      "type" : "object",
+      "properties" : {
+        "scac" : {
+          "type" : "string"
+        },
+        "chargeCode" : {
+          "type" : "string"
+        },
+        "productName" : {
+          "type" : "string"
+        },
+        "productDescription" : {
+          "type" : "string"
+        },
+        "productShortDescription" : {
+          "type" : "string"
+        },
+        "productMainImageUrl" : {
+          "type" : "string"
+        },
+        "productFlyerUrl" : {
+          "type" : "string"
+        },
+        "bestSeller" : {
+          "type" : "boolean"
+        },
+        "contactEmail" : {
+          "type" : "string"
+        },
+        "featured" : {
+          "type" : "boolean"
+        },
+        "termsAndConditionsUrl" : {
+          "type" : "string"
+        },
+        "termsAndConditionsValidationRequired" : {
+          "type" : "boolean"
+        },
+        "subscribable" : {
+          "type" : "boolean"
+        },
+        "subscriptionMode" : {
+          "type" : "string"
+        },
+        "family" : {
+          "type" : "string"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "currencyCode" : {
+          "type" : "string"
+        },
+        "rate" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "amount" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "taxCode" : {
+          "type" : "string"
+        },
+        "taxRate" : {
+          "type" : "number",
+          "format" : "double"
+        },
+        "taxName" : {
+          "type" : "string"
+        },
+        "currencyName" : {
+          "type" : "string"
+        }
+      }
+    },
+    "ValueAddedServiceRequest" : {
+      "type" : "object",
+      "properties" : {
+        "scacCode" : {
+          "type" : "string"
+        },
+        "placeOfReceipt" : {
+          "type" : "string"
+        },
+        "portOfLoad" : {
+          "type" : "string"
+        },
+        "portOfDischarge" : {
+          "type" : "string"
+        },
+        "placeOfDelivery" : {
+          "type" : "string"
+        },
+        "movementType" : {
+          "type" : "string"
+        },
+        "haulage" : {
+          "type" : "string"
+        },
+        "containers" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/Container"
+          }
+        },
+        "departureDate" : {
+          "type" : "string"
+        }
+      }
+    },
+    "ValueAddedServiceResponse" : {
+      "type" : "object",
+      "properties" : {
+        "id" : {
+          "type" : "string"
+        },
+        "pricedOffers" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/PricedOffer"
+          }
+        },
+        "containerPricedOffers" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/ContainerPricedOffer"
+          }
+        }
+      }
+    }
+  }
 }

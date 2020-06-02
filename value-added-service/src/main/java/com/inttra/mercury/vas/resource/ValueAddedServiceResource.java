@@ -14,9 +14,11 @@ import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -39,8 +41,23 @@ public class ValueAddedServiceResource {
     @Timed
     @ApiOperation(value = "Retrieve Value Added Services offered by enrolled carriers. ")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/search")
     public List<ValueAddedServiceResponse> getValueAddedService(@Context SecurityContext sc,
                                                                 @ApiParam(name = "valueAddedServiceRequest", value = "Search parameters for Value Added Services", required = true) ValueAddedServiceRequest valueAddedServiceRequest) {
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        return valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
+    }
+
+    //TODO: may need to refactor based on other carrier requirements
+    @GET
+    @Timed
+    @ApiOperation(value = "Retrieve Value Added Services offered by enrolled carriers. ", response = ValueAddedServiceResponse.class, responseContainer = "List")
+    @ApiImplicitParams({
+        @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+    })
+    @Path("/search")
+    public List<ValueAddedServiceResponse> searcValueAddedService(@Context SecurityContext sc,
+                                                                  @ApiParam(name = "valueAddedServiceRequest", value = "Search parameters for Value Added Services", required = true) @QueryParam("valueAddedServiceRequest") String valueAddedServiceRequest) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
     }

@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ValueAddedServiceResponse {
+    private String id;
     private List<PricedOffer> pricedOffers;
     private List<ContainerPricedOffer> containerPricedOffers;
 }
