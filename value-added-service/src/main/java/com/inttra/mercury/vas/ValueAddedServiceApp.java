@@ -2,6 +2,7 @@ package com.inttra.mercury.vas;
 
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.vas.config.DynamoValueAddedServiceTableCommand;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.config.ValueAddedServiceModule;
 import com.inttra.mercury.vas.resource.ValueAddedServiceResource;
@@ -32,6 +33,7 @@ public class ValueAddedServiceApp {
                 .configurationClass(ValueAddedServiceConfig.class)
                 .resources(resourceList)
                 .moduleGenerators(getModuleGenerators())
+                .command(new DynamoValueAddedServiceTableCommand())
                 .build();
 
         server.run(args);
