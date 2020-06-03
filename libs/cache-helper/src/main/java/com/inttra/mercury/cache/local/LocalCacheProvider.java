@@ -46,13 +46,13 @@ class LocalCacheProvider {
         if (getCache(cacheName) == null) {
             synchronized (this.caches) {
                 if (getCache(cacheName) == null) {
-                    addNewCache(cacheName, annotation.maximumSize(), annotation.expireAfterWriteInMinutes());
+                    addNewCache(cacheName, annotation.maximumSize(), annotation.expireAfterWriteInMinutes(), annotation.enableMetrics());
                 }
             }
         }
     }
 
-    private void addNewCache(String cacheName, int maximumSize, int expireAfterWriteInMinutes) {
+    private void addNewCache(String cacheName, int maximumSize, int expireAfterWriteInMinutes, boolean enableMetrics) {
         log.info("Initializing local cache with name {}, maximumSize {}, minutesOfExpireAfterWrite {}", cacheName, maximumSize, expireAfterWriteInMinutes);
         CacheLoader<MethodInvocationKeyWrapper, Optional<Object>> cacheLoader = new CacheLoader<>() {
             @Override
