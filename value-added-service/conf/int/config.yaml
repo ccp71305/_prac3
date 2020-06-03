@@ -94,7 +94,7 @@ dynamoDbConfig:
   environment: inttra_int
 
 dynamoDbTableConfig:
-  - tableName: vas
+  - tableName: ValueAddedService
     readThroughput: 5
     writeThroughput: 5
     globalSecondaryIndexes:

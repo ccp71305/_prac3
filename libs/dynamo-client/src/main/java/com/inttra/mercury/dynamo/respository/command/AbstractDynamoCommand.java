@@ -190,6 +190,9 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             Long writeThroughput,
             List<DynamoDbGsiConfig> gsiConfigs) throws InterruptedException {
 
+        if (clazz == null) {
+            throw new InterruptedException("Class cannot be null");
+        }
         final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
 
         List<GlobalSecondaryIndex> globalSecondaryIndexes = resolveGlobalSecondaryIndexes(gsiConfigs);
@@ -211,23 +214,25 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
 
     private List<GlobalSecondaryIndex> resolveGlobalSecondaryIndexes(List<DynamoDbGsiConfig> gsiConfigs) {
         List<GlobalSecondaryIndex> globalSecondaryIndexes = new ArrayList<>();
-        gsiConfigs.forEach((DynamoDbGsiConfig gsiConfig) -> {
-            KeySchemaElement hashKeyType = new KeySchemaElement().withAttributeName(gsiConfig.getHashKey()).withKeyType(KeyType.HASH);
-            Projection projectionType = new Projection().withProjectionType(gsiConfig.getProjectionType());
+        if (gsiConfigs != null) {
+            gsiConfigs.forEach((DynamoDbGsiConfig gsiConfig) -> {
+                KeySchemaElement hashKeyType = new KeySchemaElement().withAttributeName(gsiConfig.getHashKey()).withKeyType(KeyType.HASH);
+                Projection projectionType = new Projection().withProjectionType(gsiConfig.getProjectionType());
 
-            final ProvisionedThroughput throughput = new ProvisionedThroughput(gsiConfig.getReadThroughput(), gsiConfig.getWriteThroughput());
-            GlobalSecondaryIndex globalSecondaryIndex = new GlobalSecondaryIndex().withIndexName(gsiConfig.getIndexName())
-                    .withProvisionedThroughput(throughput);
+                final ProvisionedThroughput throughput = new ProvisionedThroughput(gsiConfig.getReadThroughput(), gsiConfig.getWriteThroughput());
+                GlobalSecondaryIndex globalSecondaryIndex = new GlobalSecondaryIndex().withIndexName(gsiConfig.getIndexName())
+                        .withProvisionedThroughput(throughput);
 
-            String sortKey = gsiConfig.getSortKey();
-            if (sortKey == null) {
-                globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType);
-            } else {
-                KeySchemaElement sortKeyType = new KeySchemaElement().withAttributeName(sortKey).withKeyType(KeyType.RANGE);
-                globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType, sortKeyType);
-            }
-            globalSecondaryIndexes.add(globalSecondaryIndex.withProjection(projectionType));
-        });
+                String sortKey = gsiConfig.getSortKey();
+                if (sortKey == null) {
+                    globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType);
+                } else {
+                    KeySchemaElement sortKeyType = new KeySchemaElement().withAttributeName(sortKey).withKeyType(KeyType.RANGE);
+                    globalSecondaryIndex = globalSecondaryIndex.withKeySchema(hashKeyType, sortKeyType);
+                }
+                globalSecondaryIndexes.add(globalSecondaryIndex.withProjection(projectionType));
+            });
+        }
         return globalSecondaryIndexes;
     }
 

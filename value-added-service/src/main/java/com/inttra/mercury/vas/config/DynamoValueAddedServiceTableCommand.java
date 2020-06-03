@@ -40,7 +40,7 @@ public class DynamoValueAddedServiceTableCommand extends AbstractDynamoCommand<V
                                 tableConfig.getReadThroughput(),
                                 tableConfig.getWriteThroughput(),
                                 globalSecondaryIndexes);
-                        if (tableConfig.getGlobalSecondaryIndexes() != null) {
+                        if (globalSecondaryIndexes.size() > 0) {
                             createGlobalSecondaryIndexesIfNotExist(globalSecondaryIndexes,
                                     client,
                                     dynamoDBMapper,
