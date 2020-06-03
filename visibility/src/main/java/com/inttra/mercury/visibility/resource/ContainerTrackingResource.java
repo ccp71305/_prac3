@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -42,9 +43,13 @@ public class ContainerTrackingResource {
     @Path("/track")
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> getEvents(@Context SecurityContext sc,
+                                     @ApiParam(name = "inttra_booking_reference", value = "gets all milestone events associated with the equiment. Only events related to the latest shipment to which the equipment is associated should be displayed.")
                                      @QueryParam("inttra_booking_reference") String inttraBookingReference,
+                                     @ApiParam(name = "carrier_booking_reference", value = "gets all milestone events associated with all equipments associated with the carrier booking reference.")
                                      @QueryParam("carrier_booking_reference") String carrierBookingReference,
+                                     @ApiParam(name = "bill_of_lading_number", value = "gets all milestone events associated with all equipments associated with the bill of lading number.")
                                      @QueryParam("bill_of_lading_number") String billOfLadingNumber,
+                                     @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                      @QueryParam("equipment_reference") String equipmentReference) {
         if (inttraBookingReference != null) {
             return containerTrackingService.searchContainerEventsByBkInttraReference(inttraBookingReference);
