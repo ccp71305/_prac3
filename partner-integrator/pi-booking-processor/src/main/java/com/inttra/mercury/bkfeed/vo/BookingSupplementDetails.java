@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -15,4 +16,5 @@ public class BookingSupplementDetails {
     private String carrierReferenceNumber;
     private String shipmentId;
     private LocalDate vgmCutOffDate;
+    private LocalDateTime versionDate;
 }

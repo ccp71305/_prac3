@@ -3,12 +3,15 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -36,11 +39,15 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
 
     private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService,
+                                             BookingLocator bookingLocator,
+                                             BookingSupplementDao bookingSupplementDao) throws Exception {
         this.bookingLocator = bookingLocator;
         this.enrichmentService = enrichmentService;
+        this.bookingSupplementDao = bookingSupplementDao;
     }
 
     @Override
@@ -99,6 +106,8 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
             }
         }
 
+        supplementBookingContract(declineReplaceMessage, bookingVO);
+
         BookingDetail latestVersion = bookingLocator.getLastestVersion(declineReplaceMessage.getInttraReference());
         String bookingId = latestVersion != null ? latestVersion.getBookingId() : Utils.getNewBookingId();
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
@@ -132,7 +141,6 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     }
 
     private void setBookingDates(DeclineReplaceMessage declineReplaceMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
-        declineReplaceMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));
         declineReplaceMessage.setMessageDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.MESSAGE_DATE));
     }
 
@@ -181,6 +189,15 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                     }
                 }
             });
+        }
+    }
+
+    private void supplementBookingContract(DeclineReplaceMessage contract, CBookingVO bookingVO) {
+        BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+        if (supplementDetails != null) {
+            if (supplementDetails.getVersionDate() != null) {
+                contract.setCreationDate(new Date(supplementDetails.getVersionDate()));
+            }
         }
     }
 

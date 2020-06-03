@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 
 import static com.inttra.mercury.bkfeed.dao.BookingFeedSql.BOOKING_FEED_SUPPLIMENT_SQL;
 
@@ -46,10 +47,12 @@ public class BookingSupplementDao {
             if (supplimentBookingDetails != null && supplimentBookingDetails.next()) {
 
                 Date vgmDate = supplimentBookingDetails.getDate("VGMCutoffDate");
+                Timestamp versionDate =  supplimentBookingDetails.getTimestamp("VersionDate");
                 bookingSupplementDetails = BookingSupplementDetails.builder()
                         .carrierReferenceNumber(supplimentBookingDetails.getString("CarrierBookingNumber"))
                         .shipmentId(supplimentBookingDetails.getString("CustomerShipmentId"))
                         .vgmCutOffDate(vgmDate != null ? vgmDate.toLocalDate() : null)
+                        .versionDate(versionDate != null ? versionDate.toLocalDateTime(): null)
                         .build();
             }
 

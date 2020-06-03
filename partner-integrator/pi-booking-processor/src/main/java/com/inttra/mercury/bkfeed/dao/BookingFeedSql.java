@@ -6,6 +6,7 @@ public class BookingFeedSql {
       "SELECT \n"
           + "CARRIER_REFERENCE AS CarrierBookingNumber, \n"
           + "CUSTOMER_SHIPMENT_ID AS CustomerShipmentId, \n"
-          + "VGM_CUTOFF_DATE VGMCutoffDate\n"
+          + "VGM_CUTOFF_DATE AS VGMCutoffDate, \n"
+          + "VERSION_DATE AS VersionDate \n"
           + "FROM INTTRA.BK_VERSION WHERE VERSION_ID = ?";
 }

@@ -3,9 +3,12 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
+import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
+import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
@@ -34,11 +37,15 @@ public class CancelContractTransformer implements ContractTransformer {
 
     private BookingLocator bookingLocator;
     private EnrichmentService enrichmentService;
+    private BookingSupplementDao bookingSupplementDao;
 
     @Inject
-    public CancelContractTransformer(EnrichmentService enrichmentService, BookingLocator bookingLocator) throws Exception {
+    public CancelContractTransformer(EnrichmentService enrichmentService,
+                                     BookingLocator bookingLocator,
+                                     BookingSupplementDao bookingSupplementDao) throws Exception {
         this.enrichmentService = enrichmentService;
         this.bookingLocator = bookingLocator;
+        this.bookingSupplementDao = bookingSupplementDao;
 
     }
 
@@ -119,6 +126,7 @@ public class CancelContractTransformer implements ContractTransformer {
             }
         }
 
+        supplementBookingContract(cancelMessage, bookingVO);
         return cancelMessage;
     }
 
@@ -154,7 +162,6 @@ public class CancelContractTransformer implements ContractTransformer {
 
 
     private void setBookingDates(CancelMessage cancelMessage, List<PIHdrDateDetailsType> transactionDateList) {
-        cancelMessage.setCreationDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.CREATION_DATE));
         cancelMessage.setMessageDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.MESSAGE_DATE));
     }
 
@@ -175,5 +182,14 @@ public class CancelContractTransformer implements ContractTransformer {
         ExportBRHelper.getHeaderParties(parties).forEach(hdrPaty -> {
             cancelMessage.addTransactionParty(hdrPaty);
         });
+    }
+
+    private void supplementBookingContract(CancelMessage contract, CBookingVO bookingVO) {
+        BookingSupplementDetails supplementDetails = bookingSupplementDao.getBookingSupplementDetails(bookingVO);
+        if (supplementDetails != null) {
+            if (supplementDetails.getVersionDate() != null) {
+                contract.setCreationDate(new Date(supplementDetails.getVersionDate()));
+            }
+        }
     }
 }
