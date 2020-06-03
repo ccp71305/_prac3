@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+@Slf4j
 public class ValueAddedServiceClientService {
     private final Map<String, ExternalValueAddedServiceClient> scacToValueAddedServiceClientMap = new HashMap<>();
 
@@ -46,6 +48,5 @@ public class ValueAddedServiceClientService {
                 ? Collections.emptyList()
                 : List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
     }
-
 }
 

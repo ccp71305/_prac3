@@ -89,3 +89,12 @@ externalVasServices:
     queryParams:
     headers:
     scacs:
+
+dynamoDbConfig:
+  environment: inttra_int
+
+dynamoDbTableConfig:
+  - tableName: ValueAddedService
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:

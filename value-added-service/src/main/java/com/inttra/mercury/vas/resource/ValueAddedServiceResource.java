@@ -39,9 +39,11 @@ public class ValueAddedServiceResource {
     @Timed
     @ApiOperation(value = "Retrieve Value Added Services offered by enrolled carriers. ")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/search")
     public List<ValueAddedServiceResponse> getValueAddedService(@Context SecurityContext sc,
                                                                 @ApiParam(name = "valueAddedServiceRequest", value = "Search parameters for Value Added Services", required = true) ValueAddedServiceRequest valueAddedServiceRequest) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
     }
+
 }
