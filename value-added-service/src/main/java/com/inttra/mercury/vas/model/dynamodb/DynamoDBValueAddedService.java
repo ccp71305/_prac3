@@ -10,13 +10,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@DynamoDBTable(tableName = "vas")
+@DynamoDBTable(tableName = DynamoDBValueAddedService.TABLE_NAME)
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class DynamoDBValueAddedService implements DynamoHashKey<String> {
+    public static final String TABLE_NAME = "ValueAddedService";
 
     @DynamoDBHashKey(attributeName = "id")
     private String hashKey;

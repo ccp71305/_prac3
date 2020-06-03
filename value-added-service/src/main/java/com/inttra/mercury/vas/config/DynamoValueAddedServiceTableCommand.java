@@ -14,7 +14,7 @@ import java.util.Map;
 
 @Slf4j
 public class DynamoValueAddedServiceTableCommand extends AbstractDynamoCommand<ValueAddedServiceConfig> {
-    private static final Map<String, Class> DYNAMODB_TABLE_CLASS = Map.of("vas", DynamoDBValueAddedService.class);
+    private static final Map<String, Class> DYNAMODB_TABLE_CLASS = Map.of(DynamoDBValueAddedService.TABLE_NAME, DynamoDBValueAddedService.class);
 
     public DynamoValueAddedServiceTableCommand() {
         super();
