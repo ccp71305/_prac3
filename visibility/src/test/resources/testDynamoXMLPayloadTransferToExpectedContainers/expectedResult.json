@@ -8,8 +8,8 @@
         "eventTypeCode": "OB",
         "eventTypeDescription": "Original Bill of Lading Received",
         "eventDateTime": {
-          "dateValue": "20171108153000",
-          "dateFormat": "CCYYMMDDHHMMSS"
+          "dateValue": "201711081530",
+          "dateFormat": "CCYYMMDDHHMM"
         },
         "eventLocation": {
           "unLocode": "USNYC"
@@ -28,8 +28,8 @@
               {
                 "transportationDateType": "EstimatedDeparturelDate",
                 "transportationDateTime": {
-                  "dateValue": "20171120044500",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711200445",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -41,8 +41,8 @@
               {
                 "transportationDateType": "ActualDepartureDate",
                 "transportationDateTime": {
-                  "dateValue": "20171113044800",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711130448",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -54,8 +54,8 @@
               {
                 "transportationDateType": "EstimatedDeparturelDate",
                 "transportationDateTime": {
-                  "dateValue": "20171108210000",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711082100",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -67,8 +67,8 @@
               {
                 "transportationDateType": "ActualDepartureDate",
                 "transportationDateTime": {
-                  "dateValue": "20171114103000",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711141030",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -82,8 +82,8 @@
         "eventTypeCode": "OB",
         "eventTypeDescription": "Original Bill of Lading Received",
         "eventDateTime": {
-          "dateValue": "20171109153000",
-          "dateFormat": "CCYYMMDDHHMMSS"
+          "dateValue": "201711091530",
+          "dateFormat": "CCYYMMDDHHMM"
         },
         "eventLocation": {
           "unLocode": "USNYC"
@@ -102,8 +102,8 @@
               {
                 "transportationDateType": "EstimatedDeparturelDate",
                 "transportationDateTime": {
-                  "dateValue": "20171120044500",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711200445",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -115,8 +115,8 @@
               {
                 "transportationDateType": "ActualDepartureDate",
                 "transportationDateTime": {
-                  "dateValue": "20171113044800",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711130448",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -128,8 +128,8 @@
               {
                 "transportationDateType": "EstimatedDeparturelDate",
                 "transportationDateTime": {
-                  "dateValue": "20171108210000",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711082100",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -141,8 +141,8 @@
               {
                 "transportationDateType": "ActualDepartureDate",
                 "transportationDateTime": {
-                  "dateValue": "20171114103000",
-                  "dateFormat": "CCYYMMDDHHMMSS"
+                  "dateValue": "201711141030",
+                  "dateFormat": "CCYYMMDDHHMM"
                 }
               }
             ]
@@ -157,8 +157,8 @@
       "unLocode": "USNYC"
     },
     "latestEventDateTime": {
-      "dateValue": "20171109153000",
-      "dateFormat": "CCYYMMDDHHMMSS"
+      "dateValue": "201711091530",
+      "dateFormat": "CCYYMMDDHHMM"
     }
   }
 ]
