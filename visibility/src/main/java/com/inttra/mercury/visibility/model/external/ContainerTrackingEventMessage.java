@@ -31,7 +31,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -163,7 +162,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             if (seTransLocDateDetailsTypes != null) {
                 for (SETransLocDateDetailsType seTransLocDateDetailsType : seTransLocDateDetailsTypes) {
                     DateFormat dateFormat = DateFormat.valueOf(seTransLocDateDetailsType.getFormat().value());
-                    Date transportationDateTime = new Date(dateFormat.toLocalDateTime(seTransLocDateDetailsType.getValue()));
+                    Date transportationDateTime = new Date(seTransLocDateDetailsType.getValue(), dateFormat);
                     String transportationDateType = seTransLocDateDetailsType.getType().value();
                     TransportationDate transportationDate = new TransportationDate(transportationDateType, transportationDateTime);
                     transportationDates.add(transportationDate);
@@ -216,8 +215,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             for (PIEventDateType piEventDateType : piEventDateTypes) {
                 if (PIEventDateTypeValues.EVENT_DATE == piEventDateType.getType()) {
                     DateFormat dateFormat = DateFormat.valueOf(piEventDateType.getFormat().value());
-                    LocalDateTime localDateTime = dateFormat.toLocalDateTime(piEventDateType.getValue());
-                    eventDateTime = new Date(localDateTime);
+                    eventDateTime = new Date(piEventDateType.getValue(), dateFormat);
                 }
             }
         }
