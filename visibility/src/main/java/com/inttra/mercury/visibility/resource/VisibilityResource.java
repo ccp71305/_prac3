@@ -37,8 +37,20 @@ public class VisibilityResource {
     @Path("/containers")
     @Produces(MediaType.APPLICATION_JSON)
     public List<Container> getContainers(@Context SecurityContext sc,
+                                         @QueryParam("inttra_reference") String inttraReference,
+                                         @QueryParam("bill_of_lading") String billOfLading,
+                                         @QueryParam("booking_number") String bookingNumber,
+                                         @QueryParam("equipment_id") String equipmentId,
                                          @QueryParam("broad_search_key") String broadSearchKey) {
-        if (broadSearchKey != null) {
+        if (inttraReference != null) {
+            return containerTrackingService.searchContainerEventsByBkInttraReference(inttraReference);
+        } else if (bookingNumber != null) {
+            return containerTrackingService.searchContainerEventsByBookingNumber(bookingNumber);
+        } else if (billOfLading != null) {
+            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLading);
+        } else if (equipmentId != null) {
+            return containerTrackingService.searchContainerEventsByEquipmentId(equipmentId);
+        } else if (broadSearchKey != null) {
             return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
         }
         return Collections.emptyList();
