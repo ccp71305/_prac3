@@ -52,6 +52,7 @@ public class CustomizationHandler {
     	}
     	applyGlobalId(subscriptTargetInttraCompanyId, contract, booking);
         applySubmitterIdFileToken(booking, metaData);
+        applyCarrierIdFileToken(booking, metaData);
     }
     
 
@@ -122,6 +123,12 @@ public class CustomizationHandler {
     private void applySubmitterIdFileToken(Booking booking, MetaData metaData) {
         if (!StringUtils.isNullOrEmpty(booking.getBookerId())) {
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
+        }
+    }
+
+    private void applyCarrierIdFileToken(Booking booking, MetaData metaData) {
+        if (!StringUtils.isNullOrEmpty(booking.calcCarrier().getPartyINTTRACompanyId())) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CARRIERID, booking.calcCarrier().getPartyINTTRACompanyId());
         }
     }
     
