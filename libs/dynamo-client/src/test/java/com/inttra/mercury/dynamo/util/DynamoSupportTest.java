@@ -188,8 +188,8 @@ public class DynamoSupportTest {
 
         DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
         DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setRegionEndpoint("east");
-        dynamoDbConfig.setSigningRegion("east");
+        dynamoDbConfig.setRegionEndpoint("http://localhost:8000");
+        dynamoDbConfig.setSigningRegion("us-west-2");
         AmazonDynamoDB actualResult = dynamoSupport.newClient(dynamoDbConfig);
         List<ILoggingEvent> logsList = listAppender.list;
         assertNotNull(actualResult);
