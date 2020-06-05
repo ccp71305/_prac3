@@ -1,27 +1,17 @@
 package com.inttra.mercury.dynamo.util;
 
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import org.junit.Test;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 public class DynamoSupportTest {
@@ -158,102 +148,4 @@ public class DynamoSupportTest {
         dynamoSupport.newClient(null);
     }
 
-    @Test
-    public void newClientNullRegion() {
-        final Logger rootLogger = (Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        rootLogger.setLevel(Level.INFO);
-
-        Logger dynamoSupportLogger = (Logger) LoggerFactory.getLogger(DynamoSupport.class);
-        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
-        listAppender.start();
-        dynamoSupportLogger.addAppender(listAppender);
-
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        AmazonDynamoDB actualResult = dynamoSupport.newClient(dynamoDbConfig);
-        List<ILoggingEvent> logsList = listAppender.list;
-        assertNotNull(actualResult);
-        assertEquals("Created client with default region endpoint and signing region", logsList.get(0).getMessage());
-    }
-
-    @Test
-    public void newClientEastRegion() {
-        final Logger rootLogger = (Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        rootLogger.setLevel(Level.INFO);
-
-        Logger dynamoSupportLogger = (Logger) LoggerFactory.getLogger(DynamoSupport.class);
-        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
-        listAppender.start();
-        dynamoSupportLogger.addAppender(listAppender);
-
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setRegionEndpoint("http://localhost:8000");
-        dynamoDbConfig.setSigningRegion("us-west-2");
-        AmazonDynamoDB actualResult = dynamoSupport.newClient(dynamoDbConfig);
-        List<ILoggingEvent> logsList = listAppender.list;
-        assertNotNull(actualResult);
-        assertEquals(String.format("Created client with region endpoint %s and signing region %s", dynamoDbConfig.getRegionEndpoint(), dynamoDbConfig.getSigningRegion()), logsList.get(0).getMessage());
-    }
-
-    @Test
-    public void newDynamoDBMapperConfigNoPrefix() {
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        DynamoDBMapperConfig actualResult = dynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
-        assertEquals("_", actualResult.getTableNameOverride().getTableNamePrefix());
-    }
-
-    @Test
-    public void newDynamoDBMapperConfigWithPrefix() {
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setEnvironment("int");
-        DynamoDBMapperConfig actualResult = dynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
-        assertEquals("int_", actualResult.getTableNameOverride().getTableNamePrefix());
-    }
-
-    @Test
-    public void newMapperNoEnvironment() {
-        final Logger rootLogger = (Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        rootLogger.setLevel(Level.INFO);
-
-        Logger dynamoSupportLogger = (Logger) LoggerFactory.getLogger(DynamoSupport.class);
-        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
-        listAppender.start();
-        dynamoSupportLogger.addAppender(listAppender);
-
-        AmazonDynamoDB amazonDynamoDB = mock(AmazonDynamoDB.class);
-        DynamoDBMapperConfig dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDBMapper actualResult = dynamoSupport.newMapper(amazonDynamoDB, dynamoDbConfig, dynamoDBMapperConfig);
-        List<ILoggingEvent> logsList = listAppender.list;
-        assertNotNull(actualResult);
-        assertEquals("Created default mapper with no environment prefix", logsList.get(0).getMessage());
-
-    }
-
-    @Test
-    public void newMapperWithEnvironment() {
-        final Logger rootLogger = (Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
-        rootLogger.setLevel(Level.INFO);
-
-        Logger dynamoSupportLogger = (Logger) LoggerFactory.getLogger(DynamoSupport.class);
-        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
-        listAppender.start();
-        dynamoSupportLogger.addAppender(listAppender);
-
-        AmazonDynamoDB amazonDynamoDB = mock(AmazonDynamoDB.class);
-        DynamoDBMapperConfig dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
-        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-        dynamoDbConfig.setEnvironment("int");
-
-        DynamoSupport dynamoSupport = spy(new DynamoSupport(gZip));
-        DynamoDBMapper actualResult = dynamoSupport.newMapper(amazonDynamoDB, dynamoDbConfig, dynamoDBMapperConfig);
-        List<ILoggingEvent> logsList = listAppender.list;
-        assertNotNull(actualResult);
-        assertEquals(String.format("Created mapper with environment prefix '%s_'", dynamoDbConfig.getEnvironment()), logsList.get(0).getMessage());
-    }
 }
