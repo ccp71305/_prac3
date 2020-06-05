@@ -606,7 +606,11 @@ public class ContractRateServiceTest {
         try {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
-            assertEquals("Mock error", e.getCause().getMessage());
+            String message = (e.getCause() == null) ? e.getMessage() : e.getCause().getMessage();
+            System.out.println("Message = " + e.getMessage());
+            System.out.println("Cause = " + e.getCause());
+            e.printStackTrace(System.out);
+            assertEquals("Mock error", message);
             throw e;
         }
         fail("should have thrown an exception");
