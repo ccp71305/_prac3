@@ -112,7 +112,7 @@ public class Indexer {
 			} else if (result != null && !result.isSucceeded() && result.getResponseCode() == 404) {
 				indexedComplianceRisk.setBkIndexFound(false);
 			} else {
-				log.error("Request Failed: " + result != null? result.getJsonString() : "Results null");
+				log.error("Request Failed: " + (result != null? result.getJsonString() : "Results null"));
 			}
 		} catch (IOException ex) {
 			//ignore, No Retry, ComplianceRisk Value could get overwritten
