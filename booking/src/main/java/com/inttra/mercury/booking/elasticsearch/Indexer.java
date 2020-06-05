@@ -49,7 +49,7 @@ public class Indexer {
 					.id(indexedBooking.getId());
 			if (indexedComplianceRisk.getVersionId() != null) {
 				builder.setParameter(Parameters.VERSION, indexedComplianceRisk.getVersionId()); //optimistic locking impl;
-			} else if (indexedComplianceRisk.getBkIndexFound() == false) {
+			} else if (indexedComplianceRisk.getBkIndexFound() != null && indexedComplianceRisk.getBkIndexFound() == false) {
 				builder.setParameter(Parameters.OP_TYPE, "create"); //will fail if a record already exist
 			}
 
@@ -111,6 +111,8 @@ public class Indexer {
 				indexedComplianceRisk.setBkIndexFound(true);
 			} else if (result != null && !result.isSucceeded() && result.getResponseCode() == 404) {
 				indexedComplianceRisk.setBkIndexFound(false);
+			} else {
+				log.error("Request Failed: " + result != null? result.getJsonString() : "Results null");
 			}
 		} catch (IOException ex) {
 			//ignore, No Retry, ComplianceRisk Value could get overwritten
