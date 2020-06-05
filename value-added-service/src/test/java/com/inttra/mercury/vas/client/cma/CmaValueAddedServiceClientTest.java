@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
@@ -41,10 +42,13 @@ public class CmaValueAddedServiceClientTest {
     @Mocked
     private CmaAuthClient cmaAuthClient;
 
+    @Mocked
+    private ValueAddedServiceDao valueAddedServiceDao;
+
     @Test
     public void getScacs() {
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
-        CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+        CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
         assertEquals(definition.getScacs(), cmaClient.getScacs());
     }
 
@@ -58,7 +62,7 @@ public class CmaValueAddedServiceClientTest {
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(ERROR_MESSAGE, e.getMessage());
@@ -75,7 +79,7 @@ public class CmaValueAddedServiceClientTest {
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(ERROR_MESSAGE, e.getMessage());
@@ -94,7 +98,7 @@ public class CmaValueAddedServiceClientTest {
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(ERROR_MESSAGE, e.getMessage());
@@ -113,7 +117,7 @@ public class CmaValueAddedServiceClientTest {
             result = null;
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("Could not retrieve CMA Auth token", e.getMessage());
@@ -134,7 +138,7 @@ public class CmaValueAddedServiceClientTest {
             result = authResponse;
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("Could not retrieve CMA Auth token", e.getMessage());
@@ -162,7 +166,7 @@ public class CmaValueAddedServiceClientTest {
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(ERROR_MESSAGE, e.getMessage());
@@ -194,7 +198,7 @@ public class CmaValueAddedServiceClientTest {
 
         }};
         try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(ERROR_MESSAGE, e.getMessage());
@@ -226,7 +230,7 @@ public class CmaValueAddedServiceClientTest {
             result = inttraValueAddedServiceResponse;
 
         }};
-        CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient);
+        CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
         ValueAddedServiceResponse actualInttraResponse = cmaClient.process(inttraValueAddedServiceRequest, actor);
         assertEquals(inttraValueAddedServiceResponse, actualInttraResponse);
     }
