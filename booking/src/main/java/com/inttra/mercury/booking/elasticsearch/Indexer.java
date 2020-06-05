@@ -49,7 +49,7 @@ public class Indexer {
 					.id(indexedBooking.getId());
 			if (indexedComplianceRisk.getVersionId() != null) {
 				builder.setParameter(Parameters.VERSION, indexedComplianceRisk.getVersionId()); //optimistic locking impl;
-			} else if (indexedComplianceRisk.getBkIndexFound() == false) {
+			} else if (indexedComplianceRisk.getBkIndexFound() != null && indexedComplianceRisk.getBkIndexFound() == false) {
 				builder.setParameter(Parameters.OP_TYPE, "create"); //will fail if a record already exist
 			}
 
