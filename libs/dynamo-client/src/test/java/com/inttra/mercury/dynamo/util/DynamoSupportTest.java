@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 public class DynamoSupportTest {
     private GZip gZip = mock(GZip.class);
     private AmazonDynamoDB amazonDynamoDB = mock(AmazonDynamoDB.class);
+    private int limit = 1024 * 300 + 1;
 
     @Test
     public void objectToStringNullInput() {
@@ -29,7 +30,7 @@ public class DynamoSupportTest {
     public void objectToStringFailed() throws IOException {
         when(gZip.compress(any(byte[].class))).thenThrow(new IOException("mocked error"));
         DynamoSupport dynamoSupport = new DynamoSupport(gZip);
-        String input = Strings.repeat("sample", 40000000);
+        String input = Strings.repeat("a", limit);
         dynamoSupport.objectToString(input);
     }
 
@@ -50,12 +51,11 @@ public class DynamoSupportTest {
         when(gZip.compress(any(byte[].class))).thenReturn(compressResult);
         DynamoSupport dynamoSupport = new DynamoSupport(gZip);
         List<String> input = new ArrayList<>();
-        String sample = "sample";
-        int loopCount = 4000000;
-        for (int i = 0; i < loopCount; i++) {
+        String sample = "a";
+        for (int i = 0; i < limit; i++) {
             input.add(sample);
         }
-        String objectAsJsonStringLength = String.valueOf(loopCount * (sample.length() + 3) + 1);
+        String objectAsJsonStringLength = String.valueOf(limit * (sample.length() + 3) + 1);
         String actualResult = dynamoSupport.objectToString(input);
         assertEquals(objectAsJsonStringLength, actualResult.split("\\|",2)[0]);
     }
