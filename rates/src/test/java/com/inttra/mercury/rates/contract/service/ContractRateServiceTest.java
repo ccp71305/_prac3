@@ -597,17 +597,16 @@ public class ContractRateServiceTest {
             geographyClient.getLocationByUncode(anyString); result = geography; times = 2;
             networkParticipantClient.getByInttraCompanyId(anyInt); result = networkParticipant;
             subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(anyInt, anyBoolean); result = subscription;
-            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = batchFreightCalculationList;
-            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any); result = new WebApplicationException("Mock error", 500);
+            tmClient.submitRequest((Subscription)any, anyString, (TMContainerDetail)any, (Geography)any, (Geography) any);
+            result = batchFreightCalculationList;
+            result = new WebApplicationException("Mock error", 500);
         }};
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
         } catch (WebApplicationException e) {
-            assertEquals("Mock error", e.getMessage());
-            System.out.println("testMultipleCallsOneFail Stack Trace:");
-            e.printStackTrace();
+            assertEquals("Mock error", e.getCause().getMessage());
             throw e;
         }
         fail("should have thrown an exception");
