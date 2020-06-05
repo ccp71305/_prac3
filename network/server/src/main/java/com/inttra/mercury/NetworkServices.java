@@ -33,6 +33,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationIdentifierMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.CustomLocationResource;
@@ -106,6 +107,7 @@ public class NetworkServices {
                 SubdivisionMapper.class,
                 LocationMapper.class,
                 CustomLocationIdentifierMapper.class,
+                PartnerCustomLocationMapper.class,
                 GeographyMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,

@@ -24,11 +24,12 @@ public class PartnerCustomLocation {
     @Size(max = 35)
     private String inttraCompanyId;
 
-    @NotEmpty
     private int customLocationIdentifierId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
+
+    private String status;
 
     @Size(max = 35)
     private String createdBy;
