@@ -36,8 +36,8 @@ public class PartnerCustomLocationDao {
         return mapper.delete(id);
     }
 
-    public PartnerCustomLocationMapping getPartnerCustomLocationMapping(String inttraCompanyId, String unlocode) {
-        return mapper.selectPartnerCustomLocationMapping(inttraCompanyId, unlocode);
+    public PartnerCustomLocationMapping getPartnerCustomLocationMapping(String inttraCompanyId, String unloCode) {
+        return mapper.selectPartnerCustomLocationMapping(inttraCompanyId, unloCode);
     }
 
 }
