@@ -31,7 +31,7 @@ public class GZip {
             throw new IllegalArgumentException("Data Array is required");
         }
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream(uncompressedData.length);
-             GZIPOutputStream gzipOut = new GZIPOutputStream(outputStream);) {
+             GZIPOutputStream gzipOut = new GZIPOutputStream(outputStream)) {
             gzipOut.write(uncompressedData);
             gzipOut.close();
             return outputStream.toByteArray();
@@ -49,7 +49,7 @@ public class GZip {
             throw new IllegalArgumentException("Compressed Data Array is required");
         }
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-             final GZIPInputStream gzipIn = new GZIPInputStream(new ByteArrayInputStream(compressedData));) {
+             final GZIPInputStream gzipIn = new GZIPInputStream(new ByteArrayInputStream(compressedData))) {
             byte[] buffer = new byte[BUFFER_SIZE];
             int len;
             while ((len = gzipIn.read(buffer)) > 0) {

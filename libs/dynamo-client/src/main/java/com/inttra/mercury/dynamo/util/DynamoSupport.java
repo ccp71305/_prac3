@@ -29,11 +29,12 @@ public class DynamoSupport {
     private static final String PIPE = "|";
 
     // Pattern matching
-    private static final String STARTS_WITH_NUMBER = "^[0-9]+.*";
+    private static final String STARTS_WITH_NUMBER = "^\\d+.*";
     private static final Pattern PIPE_PATTERN = Pattern.compile(Pattern.quote(PIPE));
     private static final Pattern COLON_PATTERN = Pattern.compile(COLON);
 
-    // Max Size dynamoDB can accept is 400KB.
+    // Max Size for a DynamoDB attribute is 400KB.
+    // Setting limit to 300KB
     private static final long MAX_DYNAMO_ATTRIBUTE_SIZE = 1024 * 300;
 
     // Object mapper
@@ -52,14 +53,21 @@ public class DynamoSupport {
      *
      * There are two formats for the string
      *      - Class name : JSON representation of T
+     *      Example: java.util.ArrayList:["a","b"]
+     *
      *      - Length of JSON representation of T as byte array | Class Name : Base 64 encoded, GZIP compressed JSON representation of T
+     *      Example: 36000001|java.util.ArrayList:H4sIAAAAAAAAACvNS87PLShKLS5OTVEozi8tSk5VSEksSQQACgvQexgAAAA=
      *
      * First convert the object of type T to a JSON string
      * If the JSON string <= MAX_DYNAMO_ATTRIBUTE_SIZE, then use the first format
      *      - Class name : JSON representation of T
+     *      Example: java.util.ArrayList:["a","b"]
      *
      * If the JSON string > MAX_DYNAMO_ATTRIBUTE_SIZE, then use the second format
      *      - Length of JSON representation of T as byte array | Class Name : Base 64 encoded, GZIP compressed JSON representation of T
+     *      Example: 36000001|java.util.ArrayList:H4sIAAAAAAAAACvNS87PLShKLS5OTVEozi8tSk5VSEksSQQACgvQexgAAAA=
+     *
+     * @see #stringToObject - Converting formatted string to an Object
      *
      * @param sourceObject Object of type T
      * @param <T> Type to be converted into a string
@@ -94,10 +102,16 @@ public class DynamoSupport {
     }
 
     /**
-     * Convert input string into an object of type T
+     * Convert formatted input string into an object of type T
+     *
      * Input string must be in one of the two formats below:
      *      - Class name : JSON representation of T
+     *      Example: java.util.ArrayList:["a","b"]
+     *
      *      - JSON representation of T as byte array Length | Class Name : Base 64 encoded, GZIP compressed JSON representation of T
+     *      Example: 36000001|java.util.ArrayList:H4sIAAAAAAAAACvNS87PLShKLS5OTVEozi8tSk5VSEksSQQACgvQexgAAAA=
+     *
+     * @see #objectToString - Converting an Object to a formatted string
      *
      * @param objectAsString Input string containing a JSON representation of an object of type T
      * @param <T> Type of object to be returned
@@ -110,12 +124,12 @@ public class DynamoSupport {
             if (dataArray == null) {
                 return null;
             } else if (dataArray.length != 2) {
-                throw new DynamoSupportException(String.format("Input string could not be split into two element array. Found %d", dataArray.length));
+                throw new DynamoSupportException(String.format("Input string could not be split into two element array. Found %d for input %s", dataArray.length, objectAsString));
             }
-            Class<?> clazz = Class.forName(dataArray[0]);
+            Class<T> clazz = (Class<T>) Class.forName(dataArray[0]);
             return (T) OBJECT_NAPPER.readValue(dataArray[1], clazz);
         } catch (IOException ioe) {
-            throw new DynamoSupportException(String.format("Could not convert String source to object due to: %s", ioe.getMessage()), ioe);
+            throw new DynamoSupportException(String.format("Could not convert String source to object due to: %s, with input %s", ioe.getMessage(), dataArray[1]), ioe);
         } catch (ClassNotFoundException e) {
             throw new DynamoSupportException(String.format("Could not find Class type for given input value '%s'", dataArray[0]), e);
         }
@@ -129,7 +143,7 @@ public class DynamoSupport {
         if (objectAsString.matches(STARTS_WITH_NUMBER)) {
             String[] compressedParts = PIPE_PATTERN.split(objectAsString, 2);
             if (compressedParts.length != 2) {
-                throw new DynamoSupportException(String.format("Expected 2 elements with compressed input but found %d", compressedParts.length));
+                throw new DynamoSupportException(String.format("Expected 2 elements with compressed input but found %d, for input %s", compressedParts.length, objectAsString));
             }
             dataArray = COLON_PATTERN.split(compressedParts[1], 2);
             if (dataArray.length == 2) {
@@ -157,7 +171,7 @@ public class DynamoSupport {
         return Base64.getEncoder().encodeToString(sourceArray);
     }
 
-    private byte[]  base64Decode(String encodedValue) {
+    private byte[] base64Decode(String encodedValue) {
         return Base64.getDecoder().decode(encodedValue);
     }
 

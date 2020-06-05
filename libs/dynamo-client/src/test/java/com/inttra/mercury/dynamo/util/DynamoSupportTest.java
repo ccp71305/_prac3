@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -70,8 +71,9 @@ public class DynamoSupportTest {
         try {
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("bad");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
-            assertEquals("Input string could not be split into two element array. Found 1", e.getMessage());
+            assertEquals("Input string could not be split into two element array. Found 1 for input bad", e.getMessage());
         }
     }
 
@@ -80,8 +82,9 @@ public class DynamoSupportTest {
         try {
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("1bad");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
-            assertEquals("Expected 2 elements with compressed input but found 1", e.getMessage());
+            assertEquals("Expected 2 elements with compressed input but found 1, for input 1bad", e.getMessage());
         }
     }
 
@@ -90,8 +93,9 @@ public class DynamoSupportTest {
         try {
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("1|bad");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
-            assertEquals("Input string could not be split into two element array. Found 1", e.getMessage());;
+            assertEquals("Input string could not be split into two element array. Found 1 for input 1|bad", e.getMessage());;
         }
     }
 
@@ -100,6 +104,7 @@ public class DynamoSupportTest {
         try {
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("1|bad:bad");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
             assertEquals("Input is not a GZIP compressed. Could not decompress", e.getMessage());
         }
@@ -110,6 +115,7 @@ public class DynamoSupportTest {
         try {
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("1|bad:");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
             assertEquals("Input is not Base64 encoded. Could not decode", e.getMessage());
         }
@@ -121,6 +127,7 @@ public class DynamoSupportTest {
             when(gZip.decompress(any(byte[].class))).thenReturn("[\"sample input\"]".getBytes());
             DynamoSupport dynamoSupport = new DynamoSupport(gZip);
             dynamoSupport.stringToObject("36000001|:H4sIAAAAAAAAACvNS87PLShKLS5OTVEozi8tSk5VSEksSQQACgvQexgAAAA=");
+            fail("Exception should eb thrown");
         } catch (DynamoSupportException e) {
             assertEquals("Could not find Class type for given input value ''", e.getMessage());
         }
