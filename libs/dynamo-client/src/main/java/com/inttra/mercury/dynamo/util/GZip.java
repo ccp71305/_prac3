@@ -1,5 +1,8 @@
 package com.inttra.mercury.dynamo.util;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -10,8 +13,12 @@ import java.util.zip.GZIPOutputStream;
  * Compression utility
  *
  */
+@Singleton
 public class GZip {
     private final static int BUFFER_SIZE = 1024;
+
+    @Inject
+    public GZip() {}
 
     /**
      * Compress source data array, using GZIP compression format
@@ -19,7 +26,7 @@ public class GZip {
      * @return Byte array containing compressed data
      * @throws IOException If an I/O error has occurred.
      */
-    public static byte[] compress(final byte[] uncompressedData) throws IOException {
+    public byte[] compress(final byte[] uncompressedData) throws IOException {
         if (uncompressedData == null) {
             throw new IllegalArgumentException("Data Array is required");
         }
@@ -37,7 +44,7 @@ public class GZip {
      * @return Byte array containing uncompressed source data
      * @throws IOException If an I/O error has occurred.
      */
-    public static byte[] decompress(final byte[] compressedData) throws IOException {
+    public byte[] decompress(final byte[] compressedData) throws IOException {
         if (compressedData == null) {
             throw new IllegalArgumentException("Compressed Data Array is required");
         }
