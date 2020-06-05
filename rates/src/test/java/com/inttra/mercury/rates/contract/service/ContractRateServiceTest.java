@@ -609,7 +609,6 @@ public class ContractRateServiceTest {
             String message = (e.getCause() == null) ? e.getMessage() : e.getCause().getMessage();
             System.out.println("Message = " + e.getMessage());
             System.out.println("Cause = " + e.getCause());
-            e.printStackTrace(System.out);
             assertEquals("Mock error", message);
             throw e;
         }
