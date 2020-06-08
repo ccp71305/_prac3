@@ -8,7 +8,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -41,12 +40,7 @@ public class DynamoSupport {
     private static final ObjectMapper OBJECT_NAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-    private final GZip gZip;
-
-    @Inject
-    public DynamoSupport(GZip gZip){
-        this.gZip = gZip;
-    }
+    private static final GZip gZip = new GZip();
 
     /**
      * Convert an object of type T to a string
