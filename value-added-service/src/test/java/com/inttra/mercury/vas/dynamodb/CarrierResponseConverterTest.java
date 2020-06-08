@@ -20,7 +20,7 @@ public class CarrierResponseConverterTest {
 
     @Before
     public void setup() {
-        carrierResponseConverter = new CarrierResponseConverter(dynamoSupport);
+        carrierResponseConverter = new CarrierResponseConverter();
     }
 
     @Test

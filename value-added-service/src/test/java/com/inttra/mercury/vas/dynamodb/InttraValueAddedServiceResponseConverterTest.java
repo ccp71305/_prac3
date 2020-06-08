@@ -20,7 +20,7 @@ public class InttraValueAddedServiceResponseConverterTest {
 
     @Before
     public void setup() {
-        inttraValueAddedServiceResponseConverter = new InttraValueAddedServiceResponseConverter(dynamoSupport);
+        inttraValueAddedServiceResponseConverter = new InttraValueAddedServiceResponseConverter();
     }
 
     @Test
