@@ -11,7 +11,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
 import com.inttra.mercury.txtracking.model.KeyValue;
 import com.inttra.mercury.txtracking.support.Json;
 import io.searchbox.core.SearchResult;
-import lombok.extern.log4j.Log4j;
+import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Log4j
+@Slf4j
 public class GetWorkflowDetailsResolver {
     private S3SignatureService s3SignatureService;
     private static final String TOKEN_inboundS3FileName = "inboundS3FileName";
@@ -138,8 +138,8 @@ public class GetWorkflowDetailsResolver {
                 String error = getContent((String) map.get("bucket"), (String) map.get("fileName"));
                 Annotations annotations = Json.fromJsonString(error, Annotations.class);
                 det.setExceptions(annotations.getAnnotations());
-            } catch (Exception ex) {
-                log.error(ex);
+            } catch (IOException | RuntimeException ex) {
+                log.error("Error retrieving failure file.", ex);
             }
         }
     }
