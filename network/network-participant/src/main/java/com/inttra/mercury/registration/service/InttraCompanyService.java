@@ -22,7 +22,6 @@ import com.inttra.mercury.xlog.model.XlogDetail;
 import com.inttra.mercury.xlog.model.XlogEventDetail;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.validator.routines.BigDecimalValidator;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.validation.ValidationException;
@@ -174,12 +173,21 @@ public class InttraCompanyService {
         if (Strings.isNullOrEmpty(externalId)) {
             throw new ValidationException("ExternalReferenceId cannot be empty");
         }
-        else if (BigDecimalValidator.getInstance().validate(externalId) == null) {
+        else if (!isBigDecimal(externalId)) {
             throw new ValidationException("ExternalReferenceId is not in correct format (BigDecimal)");
         }
         else if (inttraCompanyDao.requestAccountFoundByExternalId(externalId.trim())) {
             throw new ValidationException("ExternalReferenceId [" + externalId + "] already exist");
         }
+    }
+    
+    private boolean isBigDecimal(String externalId) {
+        try {
+            new BigDecimal(externalId);
+        } catch (NullPointerException | NumberFormatException e) {
+            return false;
+        }
+        return true;
     }
 
     private void validatePrimaryBusinessFunctionValue(String primaryBusinessFunction) {
