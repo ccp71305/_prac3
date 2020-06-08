@@ -173,7 +173,7 @@ public class InttraCompanyService {
         if (Strings.isNullOrEmpty(externalId)) {
             throw new ValidationException("ExternalReferenceId cannot be empty");
         }
-        else if (isBigDecimal(externalId)) {
+        else if (!isBigDecimal(externalId)) {
             throw new ValidationException("ExternalReferenceId is not in correct format (BigDecimal)");
         }
         else if (inttraCompanyDao.requestAccountFoundByExternalId(externalId.trim())) {
