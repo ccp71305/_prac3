@@ -172,7 +172,7 @@ public class SupplementationUtil {
     }
 
     private static void supplementBooker(Contract contract, Booking booking) {
-        if(contract.getBookingStateValue().isCarrierStatus() && contract.getBooker() == null ) {
+        if(contract.getBookingStateValue().isCarrierStatus() && contract.getBooker() == null && booking.calcBooker() != null ) {
             if(contract.getBookingStateValue() == BookingState.CONFIRM || contract.getBookingStateValue() == BookingState.PENDING) {
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage)contract;
                 confirmPendingMessage.addTransactionParties(booking.calcBooker());
