@@ -4,7 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
-import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.service.ValueAddedServiceClientService;
@@ -25,8 +24,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Path("/")
 @Slf4j
@@ -63,10 +60,6 @@ public class ValueAddedServiceResource {
     @Path("/{id}")
     public List<ValueAddedServiceResponse> getValueAddedService(@Context SecurityContext sc,
                                                                 @ApiParam(name = "id", value = "ID of archived Value Added Service response", required = true) @PathParam("id") String id) {
-        return valueAddedServiceDao.findById(id)
-                .stream()
-                .map(DynamoDBValueAddedService::getInttraResponse)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        return valueAddedServiceClientService.findSavedValueAddedServiceById(id);
     }
 }
