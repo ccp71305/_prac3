@@ -1,2 +1,2 @@
 ALTER TABLE `ParticipantAlias`
-	ADD COLUMN `defaultCompanyPreference` TINYINT(1) DEFAULT '0';
+	ADD COLUMN `defaultCompany` TINYINT(1) DEFAULT '0';
