@@ -56,7 +56,6 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
         // Test
         HttpServletRequest request = (HttpServletRequest) soapMessage.get(AbstractHTTPDestination.HTTP_REQUEST);
         log.info("get http request");
-        log.info(JsonSupport.toJson(request));
         if (request != null && request.getHeaderNames() != null) {
             Collections.list(request.getHeaderNames()).stream().forEach(headerName ->
                     log.info("Header: " + headerName + " : " + request.getHeader(headerName)));
