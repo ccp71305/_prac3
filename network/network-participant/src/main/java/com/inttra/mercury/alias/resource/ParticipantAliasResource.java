@@ -7,7 +7,6 @@ import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 
-import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -22,6 +21,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 import java.util.Optional;
 
 @Singleton
@@ -48,8 +48,8 @@ public class ParticipantAliasResource {
     @GET
     @Timed
     @Path("/aliases/{alias}")
-    public Optional<Alias> findAlias(@NotNull @PathParam("alias") String alias,
-                                     @NotNull @QueryParam("participantId") Integer ownerId) {
+    public List<Alias> findAlias(@NotNull @PathParam("alias") String alias,
+                                 @NotNull @QueryParam("participantId") Integer ownerId) {
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
     }
 

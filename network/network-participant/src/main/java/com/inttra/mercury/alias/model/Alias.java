@@ -68,4 +68,9 @@ public class Alias {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    /**
+     * Flag for default company among other companies for the given alias
+     */
+    private boolean defaultCompanyPreference;
 }

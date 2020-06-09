@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 
@@ -92,7 +93,7 @@ public class InvitationValidationServiceTest {
 
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(branch));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
-                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -132,7 +133,7 @@ public class InvitationValidationServiceTest {
 
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(client));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
-                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();

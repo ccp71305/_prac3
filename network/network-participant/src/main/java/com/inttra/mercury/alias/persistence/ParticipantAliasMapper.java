@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 public interface ParticipantAliasMapper {
 
     String TABLE_NAME = "ParticipantAlias";
@@ -24,18 +26,20 @@ public interface ParticipantAliasMapper {
             @Result(column = "active", property = "active", javaType = Boolean.class),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "defaultCompanyPreference", property = "defaultCompanyPreference", javaType = Boolean.class),
+
     })
-    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy " +
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompanyPreference, 0) " +
             "FROM " + TABLE_NAME +
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
             "active = true AND " +
             "alias = #{alias}"})
-    Alias findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
+    List<Alias> findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
     @ResultMap("AliasResult")
-    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy " +
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompanyPreference, 0) " +
             "FROM " + TABLE_NAME +
             " WHERE " +
             "ownerType = #{ownerType} AND " +
@@ -47,17 +51,17 @@ public interface ParticipantAliasMapper {
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, ",
-            "active, lastModifiedDate, lastModifiedBy",
+            "active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompanyPreference, 0)",
             "FROM " + TABLE_NAME + " WHERE id = #{id}"})
     Alias getAliasById(@Param("id") int id);
 
-    @Insert({"INSERT INTO " + TABLE_NAME + " (id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy) ",
-            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy})"})
+    @Insert({"INSERT INTO " + TABLE_NAME + " (id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, defaultCompanyPreference) ",
+            "VALUES (#{id}, #{ownerType}, #{ownerId}, #{alias}, #{refId}, #{prime}, #{active}, NOW(), #{lastModifiedBy}, #{defaultCompanyPreference})"})
     @Options(useGeneratedKeys = true)
     int create(Alias alias);
 
     @Update({"UPDATE " + TABLE_NAME + " SET alias = #{alias}, prime = #{prime}, active = #{active}, ",
-            "lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}",
+            "lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}, defaultCompanyPreference = #{defaultCompanyPreference}",
             "WHERE id = #{id}"})
     int update(Alias alias);
 

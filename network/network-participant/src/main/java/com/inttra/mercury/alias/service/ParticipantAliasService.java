@@ -7,6 +7,7 @@ import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 
 @Singleton
@@ -18,7 +19,7 @@ public class ParticipantAliasService {
         this.aliasRepository = aliasRepository;
     }
 
-    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
+    public List<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
         return aliasRepository.find(ownerType, ownerId, alias);
     }
 

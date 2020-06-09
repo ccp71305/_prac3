@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -59,9 +60,10 @@ public class InvitationValidationService {
 
     private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations) {
         final int globalParentId = getGlobalParentId(participant);
-        Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
-        optionalAlias.ifPresent(alias ->
-                violations.add("Alias is already in use"));
+        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
+        if (aliases != null && !aliases.isEmpty()) {
+            violations.add("Alias is already in use");
+        }
     }
 
     private void validateManagingBranch(Optional<NetworkParticipant> participantByCompanyId, ParticipantInvitation invitation, Set<String> violations) {
