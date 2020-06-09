@@ -158,9 +158,4 @@ public class DynamoSupportTest {
         assertEquals("sample input", result.get(0));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void newClientNullConfig() {
-        dynamoSupport.newClient(null);
-    }
-
 }
