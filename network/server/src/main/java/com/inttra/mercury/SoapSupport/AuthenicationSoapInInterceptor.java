@@ -15,12 +15,15 @@ import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;
 import org.apache.cxf.security.SecurityContext;
+import org.apache.cxf.transport.http.AbstractHTTPDestination;
 import org.w3c.dom.Element;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.xml.namespace.QName;
 import java.security.Principal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,6 +52,17 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
     public void handleMessage(SoapMessage soapMessage) throws Fault {
         log.info("Authenication - Ininterceptor started");
         String securityKey = getSecurityKey(soapMessage.getHeaders());
+
+        // Test
+        HttpServletRequest request = (HttpServletRequest) soapMessage.get(AbstractHTTPDestination.HTTP_REQUEST);
+        log.info("get http request");
+        log.info(JsonSupport.toJson(request));
+        if (request != null && request.getHeaderNames() != null) {
+            Collections.list(request.getHeaderNames()).stream().forEach(headerName ->
+                    log.info("Header: " + headerName + " : " + request.getHeader(headerName)));
+        }
+
+
         Token token = oAuthProvider.validateToken(securityKey, ROOT_PATH);
         if (token == null || !token.isValid()) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
