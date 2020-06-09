@@ -46,7 +46,7 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
     public void handleMessage(SoapMessage soapMessage) throws Fault {
         log.debug("Authenication - Ininterceptor started");
 
-        if (soapMessage != null) {
+        if (soapMessage == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 

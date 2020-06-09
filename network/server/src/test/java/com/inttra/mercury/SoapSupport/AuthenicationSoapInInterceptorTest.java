@@ -20,15 +20,18 @@ import static org.mockito.Mockito.when;
 
 public class AuthenicationSoapInInterceptorTest {
 
-    private OAuthProvider oAuthProvider = mock(OAuthProvider.class);
-    private MercuryAuthorizer mercuryAuthorizer = mock(MercuryAuthorizer.class);
-    private HttpServletRequest httpServletRequest = mock(HttpServletRequest.class);
+    OAuthProvider oAuthProvider;
+    private MercuryAuthorizer mercuryAuthorizer;
+    private HttpServletRequest httpServletRequest;
     private AuthenicationSoapInInterceptor inInterceptor;
     private static String SECURITY_KEY = "securityKey";
     private static String AUTHENTICATION_KEY_STUB = "authenticationKey";
 
     @Before
     public void setUp() throws Exception {
+        mercuryAuthorizer = mock(MercuryAuthorizer.class);
+        oAuthProvider = mock(OAuthProvider.class);
+        httpServletRequest = mock(HttpServletRequest.class);
         inInterceptor = new AuthenicationSoapInInterceptor(mercuryAuthorizer, oAuthProvider);
         Token token = Token.builder()
                 .accessToken(UUID.randomUUID().toString())
