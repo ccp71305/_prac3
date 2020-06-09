@@ -82,7 +82,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
         CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
         ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), inttraValueAddedServiceRequest.getLocale(), cmaValueAddedServiceResponse);
-        valueAddedServiceDao.save(inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
+        valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
         return inttraValueAddedServiceResponse;
     }
 
