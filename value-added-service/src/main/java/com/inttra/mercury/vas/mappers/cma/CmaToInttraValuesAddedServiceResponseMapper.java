@@ -13,6 +13,7 @@ import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -37,6 +38,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
      */
     public ValueAddedServiceResponse mapResponse(String scacCode, String locale, CmaValueAddedServiceResponse carrierValueAddedServiceResponse) {
         ValueAddedServiceResponse inttraResponse = new ValueAddedServiceResponse();
+        inttraResponse.setId(UUID.randomUUID().toString());
         if (carrierValueAddedServiceResponse.getCargoPricedVasList() != null) {
             inttraResponse.setContainerPricedOffers(
                     carrierValueAddedServiceResponse.getCargoPricedVasList()

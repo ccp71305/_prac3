@@ -8,6 +8,7 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
@@ -38,6 +39,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
     private final InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator;
     private final ExternalClient client;
     private final CmaAuthClient cmaAuthClient;
+    private final ValueAddedServiceDao valueAddedServiceDao;
 
     @Inject
     public CmaValueAddedServiceClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
@@ -45,13 +47,15 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
                                       InttraToCmaValueAddedServiceRequestMapper requestMapper,
                                       CmaToInttraValuesAddedServiceResponseMapper responseMapper,
                                       InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator,
-                                      CmaAuthClient cmaAuthClient) {
+                                      CmaAuthClient cmaAuthClient,
+                                      ValueAddedServiceDao valueAddedServiceDao) {
         this.serviceDefinition = serviceDefinition;
         this.requestMapper = requestMapper;
         this.responseMapper = responseMapper;
         this.inttraValueAddedServiceRequestValidator = inttraValueAddedServiceRequestValidator;
         this.client = client;
         this.cmaAuthClient = cmaAuthClient;
+        this.valueAddedServiceDao = valueAddedServiceDao;
     }
 
     /**
@@ -68,6 +72,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
      * - Maps INTTRA Value Added Service Request to Carrier's specific request
      * - Submits request to Carrier's API
      * - Maps Carrier Value Added Service response to INTTRA Value Added Service Response
+     * - Persists Carrier and Inttra Response to DynamoDB
      *  @param inttraValueAddedServiceRequest - INTTRA Value Added Service Request
      * @return - INTTRA Value Added Service Response
      */
@@ -76,7 +81,9 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
         inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
         CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
-        return responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), inttraValueAddedServiceRequest.getLocale(), cmaValueAddedServiceResponse);
+        ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), inttraValueAddedServiceRequest.getLocale(), cmaValueAddedServiceResponse);
+        valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
+        return inttraValueAddedServiceResponse;
     }
 
     private CmaValueAddedServiceResponse sendRequest(CmaValueAddedServiceRequest carrierValueAddedServiceRequest) {
