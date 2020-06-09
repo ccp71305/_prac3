@@ -176,8 +176,15 @@ public class DeclineReplaceMessage implements Contract {
   @JsonIgnore
   @DynamoDBIgnore
   public Party getBooker() {
-    return null;
+      Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
+      return party.orElse(null);
   }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
+        return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
+    }
 
   @Override
   @JsonIgnore
