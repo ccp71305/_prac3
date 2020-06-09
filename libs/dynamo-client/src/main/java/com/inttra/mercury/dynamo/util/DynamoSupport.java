@@ -1,21 +1,13 @@
 package com.inttra.mercury.dynamo.util;
 
-import com.amazonaws.client.builder.AwsClientBuilder;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Singleton;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Slf4j
@@ -167,57 +159,6 @@ public class DynamoSupport {
 
     private byte[] base64Decode(String encodedValue) {
         return Base64.getDecoder().decode(encodedValue);
-    }
-
-    public final AmazonDynamoDB newClient(DynamoDbConfig dynamoDbConfig) {
-        if (dynamoDbConfig == null) {
-            throw new IllegalArgumentException("DynamoDbConfig object is required");
-        }
-        return newClient(dynamoDbConfig.getRegionEndpoint(), dynamoDbConfig.getSigningRegion());
-    }
-
-    public final AmazonDynamoDB newClient(String regionEndpoint, String signingRegion) {
-        AmazonDynamoDB client;
-        if (regionEndpoint != null && !"".equals(regionEndpoint.trim())) {
-            client = AmazonDynamoDBClientBuilder.standard()
-                    .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(
-                            regionEndpoint, signingRegion))
-                    .build();
-            log.info(String.format("Created client with region endpoint %s and signing region %s", regionEndpoint, signingRegion));
-        } else {
-            client = AmazonDynamoDBClientBuilder.standard().build();
-            log.info("Created client with default region endpoint and signing region");
-        }
-        return client;
-    }
-
-    public DynamoDBMapperConfig newDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
-        String prefix = (dynamoDbConfig.getEnvironment() != null)
-                ? dynamoDbConfig.getEnvironment() : "";
-        return DynamoDBMapperConfig.builder()
-                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", prefix)))
-                .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", prefix, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
-                .build();
-    }
-
-    public final DynamoDBMapper newMapper(AmazonDynamoDB client,
-                                          DynamoDbConfig dynamoDbConfig,
-                                          DynamoDBMapperConfig dynamoDBMapperConfig) {
-        return newMapper(client, dynamoDbConfig.getEnvironment(), dynamoDBMapperConfig);
-    }
-
-    public final DynamoDBMapper newMapper(AmazonDynamoDB client,
-                                          String environment,
-                                          DynamoDBMapperConfig dynamoDBMapperConfig) {
-        DynamoDBMapper dynamoDBMapper;
-        if (environment != null && !"".equals(environment.trim())) {
-            dynamoDBMapper = new DynamoDBMapper(client, dynamoDBMapperConfig);
-            log.info(String.format("Created mapper with environment prefix '%s_'", environment));
-        } else {
-            dynamoDBMapper = new DynamoDBMapper(client);
-            log.info("Created default mapper with no environment prefix");
-        }
-        return dynamoDBMapper;
     }
 
 }

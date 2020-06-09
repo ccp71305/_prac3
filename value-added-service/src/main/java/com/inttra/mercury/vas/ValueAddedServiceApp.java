@@ -1,17 +1,15 @@
 package com.inttra.mercury.vas;
 
-import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.vas.config.DynamoValueAddedServiceTableCommand;
 import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.config.ValueAddedServiceModule;
 import com.inttra.mercury.vas.resource.ValueAddedServiceResource;
-import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 
 /**
  * Represents a DropWizard web service that operates on {@link ValueAddedServiceApp} resource.
@@ -32,17 +30,12 @@ public class ValueAddedServiceApp {
         InttraServer<ValueAddedServiceConfig> server = InttraServer.<ValueAddedServiceConfig>builder()
                 .configurationClass(ValueAddedServiceConfig.class)
                 .resources(resourceList)
-                .moduleGenerators(getModuleGenerators())
+                .moduleGenerator(ValueAddedServiceModule::new)
+                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .command(new DynamoValueAddedServiceTableCommand())
                 .build();
 
         server.run(args);
-    }
-
-    private static List<BiFunction<? super ValueAddedServiceConfig, Environment, Module>> getModuleGenerators() {
-        List<BiFunction<? super ValueAddedServiceConfig, Environment, Module>> moduleGenerators = new ArrayList<>();
-        moduleGenerators.add(ValueAddedServiceModule::new);
-        return moduleGenerators;
     }
 
 }
