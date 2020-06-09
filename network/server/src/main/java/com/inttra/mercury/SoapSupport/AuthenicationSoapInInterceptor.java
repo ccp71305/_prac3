@@ -1,5 +1,6 @@
 package com.inttra.mercury.SoapSupport;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.MercuryAuthorizer;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -9,19 +10,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.cxf.binding.soap.SoapMessage;
 import org.apache.cxf.binding.soap.interceptor.EndpointSelectionInterceptor;
 import org.apache.cxf.binding.soap.interceptor.ReadHeadersInterceptor;
-import org.apache.cxf.headers.Header;
 import org.apache.cxf.interceptor.Fault;
 import org.apache.cxf.phase.AbstractPhaseInterceptor;
 import org.apache.cxf.phase.Phase;
 import org.apache.cxf.security.SecurityContext;
-import org.w3c.dom.Element;
+import org.apache.cxf.transport.http.AbstractHTTPDestination;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import javax.xml.namespace.QName;
 import java.security.Principal;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * SoapInInterceptor to for Authenitication.
@@ -30,7 +28,7 @@ import java.util.Objects;
  */
 @Slf4j
 public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<SoapMessage> {
-    private final QName SECURITYKEY_QNAME = new QName("", "securityKey", "");
+    private final String SECURITY_KEY = "securityKey";
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
     private static final String ROOT_PATH = "network";
@@ -46,8 +44,17 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
 
     @Override
     public void handleMessage(SoapMessage soapMessage) throws Fault {
-        log.info("Authenication - Ininterceptor started");
-        String securityKey = getSecurityKey(soapMessage.getHeaders());
+        log.debug("Authenication - Ininterceptor started");
+
+        if (soapMessage == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        String securityKey = getSecurityKey(soapMessage);
+        if (Strings.isNullOrEmpty(securityKey)) {
+            throw new WebApplicationException("No Security Key", Response.Status.UNAUTHORIZED);
+        }
+
         Token token = oAuthProvider.validateToken(securityKey, ROOT_PATH);
         if (token == null || !token.isValid()) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
@@ -55,22 +62,15 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
         SecurityContext securityContext = createPrincipalContext(securityKey, ROOT_PATH);
         soapMessage.put(SecurityContext.class, securityContext);
 
-        log.info("Authenication - Ininterceptor ended");
+        log.debug("Authenication - Ininterceptor ended");
     }
 
-    private String getSecurityKey(List<Header> soapHeaders) {
-        if (soapHeaders == null || soapHeaders.isEmpty()) {
-            return null;
+    private String getSecurityKey(SoapMessage soapMessage) {
+        HttpServletRequest request = (HttpServletRequest) soapMessage.get(AbstractHTTPDestination.HTTP_REQUEST);
+        if (request != null) {
+            return request.getHeader(SECURITY_KEY);
         }
-        return soapHeaders.stream()
-                .filter(Objects::nonNull)
-                .filter(header -> SECURITYKEY_QNAME.equals(header.getName()))
-                .filter(header -> header.getObject() instanceof Element)
-                .map(header -> (Element) header.getObject())
-                .filter(element -> element.hasChildNodes())
-                .findFirst()
-                .map(element -> element.getFirstChild().getNodeValue())
-                .orElse(null);
+        return null;
     }
 
     private SecurityContext createPrincipalContext(String authToken, String path) {
