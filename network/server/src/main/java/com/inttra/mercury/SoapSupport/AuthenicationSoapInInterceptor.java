@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.MercuryAuthorizer;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.cxf.binding.soap.SoapMessage;
 import org.apache.cxf.binding.soap.interceptor.EndpointSelectionInterceptor;
@@ -59,9 +60,14 @@ public class AuthenicationSoapInInterceptor extends AbstractPhaseInterceptor<Soa
     }
 
     private String getSecurityKey(List<Header> soapHeaders) {
+        log.info("Get Security Call");
         if (soapHeaders == null || soapHeaders.isEmpty()) {
             return null;
         }
+
+        log.info("SoapHeaders count : " + soapHeaders.size());
+
+        log.info(JsonSupport.toJson(soapHeaders));
         return soapHeaders.stream()
                 .filter(Objects::nonNull)
                 .filter(header -> SECURITYKEY_QNAME.equals(header.getName()))
