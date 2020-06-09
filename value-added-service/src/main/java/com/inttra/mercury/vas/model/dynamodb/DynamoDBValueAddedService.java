@@ -26,9 +26,10 @@ import java.util.Date;
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class DynamoDBValueAddedService implements DynamoHashKey<String> {
     public static final String TABLE_NAME = "ValueAddedService";
+    public static final String PRIMARY_KEY_ATTRIBUTE = "id";
     public static final String BOOKING_NUMBER_INDEX = "valueAddedServiceBookingNumber-index";
 
-    @DynamoDBHashKey(attributeName = "id")
+    @DynamoDBHashKey(attributeName = PRIMARY_KEY_ATTRIBUTE)
     private String hashKey;
 
     @DynamoDBAttribute
