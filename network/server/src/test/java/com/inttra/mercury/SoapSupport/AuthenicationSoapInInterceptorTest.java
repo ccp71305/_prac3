@@ -4,21 +4,17 @@ import com.inttra.mercury.auth.MercuryAuthorizer;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.providers.oauth.OAuthProvider;
 import org.apache.cxf.binding.soap.SoapMessage;
-import org.apache.cxf.headers.Header;
+import org.apache.cxf.transport.http.AbstractHTTPDestination;
 import org.joda.time.DateTime;
 import org.junit.Before;
 import org.junit.Test;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.WebApplicationException;
-import javax.xml.namespace.QName;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.util.Arrays;
 import java.util.UUID;
 
-import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -26,19 +22,13 @@ public class AuthenicationSoapInInterceptorTest {
 
     private OAuthProvider oAuthProvider = mock(OAuthProvider.class);
     private MercuryAuthorizer mercuryAuthorizer = mock(MercuryAuthorizer.class);
+    private HttpServletRequest httpServletRequest = mock(HttpServletRequest.class);
     private AuthenicationSoapInInterceptor inInterceptor;
-    private Header authorizedHeader;
-    private Header unAuthorizedHeader;
     private static String SECURITY_KEY = "securityKey";
+    private static String AUTHENTICATION_KEY_STUB = "authenticationKey";
 
     @Before
     public void setUp() throws Exception {
-        QName securityKey = new QName("", SECURITY_KEY, "");
-        Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-        Element textElement = doc.createElement(SECURITY_KEY);
-        textElement.appendChild(doc.createTextNode(UUID.randomUUID().toString()));
-        authorizedHeader = new Header(securityKey, textElement);
-        unAuthorizedHeader = new Header(securityKey, "");
         inInterceptor = new AuthenicationSoapInInterceptor(mercuryAuthorizer, oAuthProvider);
         Token token = Token.builder()
                 .accessToken(UUID.randomUUID().toString())
@@ -47,21 +37,23 @@ public class AuthenicationSoapInInterceptorTest {
                 .tokenTtl(10000)
                 .tokenLastAccessUtc(DateTime.now().toDate())
                 .build();
-        when(oAuthProvider.validateToken(anyString(), anyString())).thenReturn(token);
+        when(oAuthProvider.validateToken(eq(AUTHENTICATION_KEY_STUB), anyString())).thenReturn(token);
 
     }
 
     @Test
     public void handleMessage() {
         SoapMessage soapMessage = mock(SoapMessage.class);
-        when(soapMessage.getHeaders()).thenReturn(Arrays.asList(authorizedHeader));
+        when(httpServletRequest.getHeader(SECURITY_KEY)).thenReturn(AUTHENTICATION_KEY_STUB);
+        when(soapMessage.get(AbstractHTTPDestination.HTTP_REQUEST)).thenReturn(httpServletRequest);
         inInterceptor.handleMessage(soapMessage);
     }
 
     @Test(expected = WebApplicationException.class)
     public void handleMessageUnAuthorized() {
         SoapMessage soapMessage = mock(SoapMessage.class);
-        when(soapMessage.getHeaders()).thenReturn(Arrays.asList(unAuthorizedHeader));
+        when(httpServletRequest.getHeader(SECURITY_KEY)).thenReturn("");
+        when(soapMessage.get(AbstractHTTPDestination.HTTP_REQUEST)).thenReturn(httpServletRequest);
         inInterceptor.handleMessage(soapMessage);
     }
 }
