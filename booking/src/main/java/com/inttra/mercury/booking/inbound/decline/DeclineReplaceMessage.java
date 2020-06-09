@@ -177,10 +177,7 @@ public class DeclineReplaceMessage implements Contract {
   @DynamoDBIgnore
   public Party getBooker() {
       Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
-      if (party.isPresent()) {
-          return party.get();
-      }
-      return null;
+      return party.orElse(null);
   }
 
     @DynamoDBIgnore
