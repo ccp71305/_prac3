@@ -91,7 +91,7 @@ public class CustomLocationResource {
             log.error("WebApplicationException while deleting customLocation", wae);
             throw new WebApplicationException(wae.getResponse().getStatus());
         } catch (Exception e) {
-            log.error("Exception while deleting customLocation ", pe);
+            log.error("Exception while deleting customLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
