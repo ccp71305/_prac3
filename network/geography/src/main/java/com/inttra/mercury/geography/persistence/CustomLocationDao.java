@@ -4,9 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
+import java.util.List;
 
 @Singleton
 public class CustomLocationDao {
@@ -15,33 +17,37 @@ public class CustomLocationDao {
     CustomLocationMapper mapper;
 
     @Transactional
-    public int addCustomLocation(CustomLocation customLocation) throws IOException {
+    public int addCustomLocation(CustomLocation customLocation) {
         return mapper.insert(customLocation);
     }
 
-    public CustomLocation getCustomLocationById(int id) throws IOException {
+    public CustomLocation getCustomLocationById(int id) {
         return mapper.selectById(id);
     }
 
     @Transactional
-    public int updateCustomLocation(CustomLocation customLocation) throws IOException {
+    public int updateCustomLocation(CustomLocation customLocation) {
         return mapper.update(customLocation);
     }
 
     @Transactional
-    public int deleteCustomLocation(CustomLocation customLocation) throws IOException {
-        return mapper.delete(customLocation);
+    public int deleteCustomLocation(int id, String lastModifiedBy) {
+        return mapper.delete(id, lastModifiedBy);
     }
 
-    public CustomLocation selectCustomLocation(CustomLocation customLocation) {
-        return mapper.select(customLocation);
+    public CustomLocation selectCustomLocation(String unlocCode) {
+        return mapper.select(unlocCode);
     }
 
-    public int selectUnlocCodeFromLocIdentifier(String unLocCode) {
-        return mapper.selectUnlocCodeFromLocIdentifier(unLocCode);
+    public List<CustomLocation> selectAllCustomLocations() {
+        return mapper.selectAll();
     }
 
-    public int selectUnlocCodeFromCustomLocation(String unLocCode) {
-        return mapper.selectUnlocCodeFromCustomLocation(unLocCode);
+    public int chkIfUnlocCodeExistsInLocIdentifier(String unLocCode) {
+        return mapper.chkIfUnlocCodeExistsInLocIdentifier(unLocCode);
+    }
+
+    public int chkIfUnlocCodeExistsInCustomLocationN(String unLocCode) {
+        return mapper.chkIfUnlocCodeExistsInCustomLocation(unLocCode);
     }
 }

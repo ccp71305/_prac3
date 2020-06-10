@@ -1,15 +1,16 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
 
 public interface CustomLocationMapper {
 
@@ -21,7 +22,7 @@ public interface CustomLocationMapper {
     int insert(CustomLocation customLocation);
 
     @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `CustomLocation` where Id = #{id}")
+            "FROM `CustomLocation` where Id = #{id} AND statusCode='Active'")
     @Results(id = "CustomLocationResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "unlocCode", property = "unlocCode"),
@@ -42,16 +43,21 @@ public interface CustomLocationMapper {
 
     @Update("UPDATE `CustomLocation` SET `statusCode` = 'Inactive', `lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = NOW() " +
             "WHERE Id = #{id}")
-    int delete(CustomLocation customLocation);
+    int delete(@Param("id") int id, @Param("lastModifiedBy") String lastModifiedBy);
 
-    @SelectProvider(type = CustomLocationSQLBuilder.class, method = "buildCustomLocationSearchQuery")
+    @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+            "FROM `CustomLocation` where unlocCode = #{unlocCode} AND statusCode='Active'")
     @ResultMap("CustomLocationResult")
-    CustomLocation select(CustomLocation customLocation);
+    CustomLocation select(String unlocCode);
+
+    @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
+            "FROM `CustomLocation` where statusCode='Active'")
+    List<CustomLocation> selectAll();
 
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
-    int selectUnlocCodeFromLocIdentifier(String unlocCode);
+    int chkIfUnlocCodeExistsInLocIdentifier(String unlocCode);
 
     @Select("SELECT COUNT(1) FROM CustomLocation WHERE unlocCode = #{unlocCode} AND `statusCode` = 'Active'")
-    int selectUnlocCodeFromCustomLocation(String unlocCode);
+    int chkIfUnlocCodeExistsInCustomLocation(String unlocCode);
 
 }

@@ -16,29 +16,34 @@ public class PartnerCustomLocationService {
     private final PartnerCustomLocationDao persistenceLayer;
 
     @Inject
-    public PartnerCustomLocationService(PartnerCustomLocationDao persistenceLayer) { this.persistenceLayer = persistenceLayer; }
+    public PartnerCustomLocationService(PartnerCustomLocationDao persistenceLayer) {
+        this.persistenceLayer = persistenceLayer;
+    }
 
-    public PartnerCustomLocation addPartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) throws IOException {
-        persistenceLayer.addPartnerCustomLocation(partnerCustomLocationRequest);
+    public PartnerCustomLocation addPartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest, String createdBy) {
+        persistenceLayer.addPartnerCustomLocation(partnerCustomLocationRequest, createdBy);
         return persistenceLayer.getPartnerCustomLocationById(partnerCustomLocationRequest.getId());
     }
 
-    public PartnerCustomLocation updatePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) throws IOException {
-        persistenceLayer.updatePartnerCustomLocation(partnerCustomLocationRequest);
+    public PartnerCustomLocation updatePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest, String lastModifiedBy) throws IOException {
+        persistenceLayer.updatePartnerCustomLocation(partnerCustomLocationRequest, lastModifiedBy);
         return persistenceLayer.getPartnerCustomLocationById(partnerCustomLocationRequest.getId());
     }
 
-    public int deletePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) throws IOException {
-        return persistenceLayer.deletePartnerCustomLocation(partnerCustomLocationRequest);
+    public int deletePartnerCustomLocation(int id, String deletedBy) throws IOException {
+        return persistenceLayer.deletePartnerCustomLocation(id, deletedBy);
     }
 
-    public  PartnerCustomLocation getPartnerCustomLocation(int id) throws IOException {
+    public PartnerCustomLocation getPartnerCustomLocation(int id) throws IOException {
         return persistenceLayer.getPartnerCustomLocationById(id);
     }
 
-    public List<CustomLocation> getPartnerCustomLocationMapping(String inttraCompanyId, String unlocCode) {
-        return persistenceLayer.getPartnerCustomLocationMapping(inttraCompanyId, unlocCode);
+    public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId) {
+        return persistenceLayer.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
     }
 
+    public CustomLocation getCustomLocation(String inttraCompanyId, String unlocCode) {
+        return persistenceLayer.getCustomLocation(inttraCompanyId, unlocCode);
+    }
 
 }

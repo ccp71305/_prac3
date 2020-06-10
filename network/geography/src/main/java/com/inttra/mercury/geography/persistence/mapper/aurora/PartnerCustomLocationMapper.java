@@ -3,10 +3,8 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
-import org.apache.ibatis.annotations.One;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
@@ -21,11 +19,11 @@ public interface PartnerCustomLocationMapper {
 
     @Insert("INSERT INTO `PartnerCustomLocation` (`Id`, `inttraCompanyId`, `customLocationId`, " +
             "`statusCode`, `createdBy`, `lastModifiedBy`, `createdDate`, `lastModifiedDate`) " +
-            "VALUES (null, #{inttraCompanyId, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{customLocationId, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, " +
-            "'Active', #{user, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{user, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, " +
+            "VALUES (null, #{partnerCustomLocation.inttraCompanyId, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{partnerCustomLocation.customLocationId, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, " +
+            "'Active', #{createdBy, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{createdBy, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, " +
             "NOW(), NOW());")
     @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insert(PartnerCustomLocationRequest partnerCustomLocation);
+    int insert(@Param("partnerCustomLocation") PartnerCustomLocationRequest partnerCustomLocation, @Param("createdBy") String createdBy);
 
     @Select("SELECT `Id`, `inttraCompanyId`, `customLocationId`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
             "FROM `PartnerCustomLocation` where Id = #{id}")
@@ -46,13 +44,13 @@ public interface PartnerCustomLocationMapper {
             "FROM `CustomLocation` where Id = #{customLocationId}")
     List<CustomLocation> getCustomLocation(int customLocationId);
 
-    @Update("UPDATE `PartnerCustomLocation` SET `inttraCompanyId` = #{inttraCompanyId}, `customLocationId` = #{customLocationId}, " +
-            "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{user} WHERE `Id` = #{id}")
-    int update(PartnerCustomLocationRequest partnerCustomLocationRequest);
+    @Update("UPDATE `PartnerCustomLocation` SET `inttraCompanyId` = #{partnerCustomLocation.inttraCompanyId}, `customLocationId` = #{partnerCustomLocation.customLocationId}, " +
+            "`lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{partnerCustomLocation.id}")
+    int update(@Param("partnerCustomLocation") PartnerCustomLocationRequest partnerCustomLocation, @Param("lastModifiedBy") String lastModifiedBy);
 
     @Update("UPDATE `PartnerCustomLocation` SET  " +
-            "`statusCode`='Inactive', `lastModifiedDate` = NOW(), `lastModifiedBy` = #{user} WHERE `Id` = #{id}")
-    int delete(PartnerCustomLocationRequest partnerCustomLocationRequest);
+            "`statusCode`='Inactive', `lastModifiedDate` = NOW(), `lastModifiedBy` = #{deletedBy} WHERE `Id` = #{id}")
+    int delete(@Param("id") int id, @Param("deletedBy") String deletedBy );
 
 
     @Results(id = "CustomLocationResult", value = {
@@ -67,11 +65,20 @@ public interface PartnerCustomLocationMapper {
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
-    @SelectProvider(type = CustomLocationSQLBuilder.class, method = "buildPartnerCustomLocationSearchQuery")
-    List<CustomLocation> selectPartnerCustomLocationMapping(@Param("inttraCompanyId") String inttraCompanyId, @Param("unloCode")String unloCode);
+    @Select("SELECT cl.`Id` as Id, cl.`unlocCode` as unlocCode, cl.`countryReferenceId` as countryReferenceId, " +
+            "cl.`subdivisionReferenceId` as subdivisionReferenceId, cl.`standardName` as standardName, " +
+            "cl.`statusCode` as statusCode, cl.`createdDate` as createdDate, cl.`createdBy` as createdBy, " +
+            "cl.`lastModifiedDate` as lastModifiedDate, cl.`lastModifiedBy` as lastModifiedBy " +
+            "FROM CustomLocation cl, PartnerCustomLocation pcl " +
+            "WHERE cl.statusCode='Active' AND pcl.customLocationId=cl.Id AND pcl.inttraCompanyId=#{inttraCompanyId}")
+    List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId);
 
-    @Select("SELECT `Id`, `unloCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `CustomLocation` where Id = #{id}")
-    CustomLocation getCustomLocationIdentifier(String id);
+    @Select("SELECT cl.`Id` as Id, cl.`unlocCode` as unlocCode, cl.`countryReferenceId` as countryReferenceId, " +
+            "cl.`subdivisionReferenceId` as subdivisionReferenceId, cl.`standardName` as standardName, " +
+            "cl.`statusCode` as statusCode, cl.`createdDate` as createdDate, cl.`createdBy` as createdBy, " +
+            "cl.`lastModifiedDate` as lastModifiedDate, cl.`lastModifiedBy` as lastModifiedBy " +
+            "FROM CustomLocation cl, PartnerCustomLocation pcl " +
+            "WHERE cl.statusCode='Active' AND pcl.customLocationId=cl.Id AND pcl.inttraCompanyId=#{partnerCompanyId} AND cl.unlocCode =#{unlocCode}")
+    CustomLocation getCustomLocation(@Param("inttraCompanyId") String inttraCompanyId, @Param("unlocCode") String unlocCode);
 
 }

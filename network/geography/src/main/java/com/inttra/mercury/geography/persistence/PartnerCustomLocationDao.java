@@ -18,26 +18,30 @@ public class PartnerCustomLocationDao {
     PartnerCustomLocationMapper mapper;
 
     @Transactional
-    public int addPartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) throws IOException {
-        return mapper.insert(partnerCustomLocationRequest);
+    public int addPartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest, String createdBy) {
+        return mapper.insert(partnerCustomLocationRequest, createdBy);
     }
 
-    public PartnerCustomLocation getPartnerCustomLocationById(int id) throws IOException {
+    public PartnerCustomLocation getPartnerCustomLocationById(int id) {
         return mapper.selectById(id);
     }
 
     @Transactional
-    public int updatePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) {
-        return mapper.update(partnerCustomLocationRequest);
+    public int updatePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest, String modifiedBy) {
+        return mapper.update(partnerCustomLocationRequest, modifiedBy);
     }
 
     @Transactional
-    public int deletePartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest) {
-        return mapper.delete(partnerCustomLocationRequest);
+    public int deletePartnerCustomLocation(int id, String deletedBy) {
+        return mapper.delete(id, deletedBy);
     }
 
-    public List<CustomLocation> getPartnerCustomLocationMapping(String inttraCompanyId, String unlocCode) {
-        return mapper.selectPartnerCustomLocationMapping(inttraCompanyId, unlocCode);
+    public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId) {
+        return mapper.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
+    }
+
+    public CustomLocation getCustomLocation (String inttraCompanyId, String unlocCode) {
+        return mapper.getCustomLocation(inttraCompanyId, unlocCode);
     }
 
 }

@@ -5,11 +5,12 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
+import org.apache.ibatis.exceptions.PersistenceException;
 
-import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
+import java.util.List;
 
 @Singleton
 public class CustomLocationService {
@@ -21,44 +22,44 @@ public class CustomLocationService {
         this.persistenceLayer = persistenceLayer;
     }
 
-    public CustomLocation addCustomLocation(CustomLocation customLocation) throws Exception {
-        if (validateCustomLocation(customLocation)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public CustomLocation addCustomLocation(CustomLocation customLocation) {
+        validateCustomLocation(customLocation);
         int id = persistenceLayer.addCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
 
-    public CustomLocation updateCustomLocation(CustomLocation customLocation) throws Exception {
-        if (validateCustomLocation(customLocation)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+    public CustomLocation updateCustomLocation(CustomLocation customLocation) {
+        validateCustomLocation(customLocation);
         persistenceLayer.updateCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
 
-    public int deleteCustomLocation(CustomLocation customLocation) throws IOException {
-        return persistenceLayer.deleteCustomLocation(customLocation);
+    public int deleteCustomLocation(int id, String lastModifiedBy) {
+        return persistenceLayer.deleteCustomLocation(id, lastModifiedBy);
     }
 
-    public CustomLocation getCustomLocation(int id, String unlocCode) throws IOException {
-        return persistenceLayer.selectCustomLocation(buildCustomLocation(id, unlocCode));
+    public CustomLocation getCustomLocation(String unlocCode) {
+        return persistenceLayer.selectCustomLocation(unlocCode);
+    }
+
+    public List<CustomLocation> getAllCustomLocations() {
+        return persistenceLayer.selectAllCustomLocations();
     }
 
     private CustomLocation buildCustomLocation(int id, String unlocCode) {
         return CustomLocation.builder().id(id).unlocCode(unlocCode).build();
     }
 
-    private boolean validateCustomLocation(CustomLocation customLocation) {
+    private boolean validateCustomLocation(CustomLocation customLocation) throws WebApplicationException {
 
-        if (persistenceLayer.selectUnlocCodeFromLocIdentifier(customLocation.getUnlocCode()) > 0) {
-            return true;
+        if (persistenceLayer.chkIfUnlocCodeExistsInLocIdentifier(customLocation.getUnlocCode()) > 0) {
+            throw new WebApplicationException("UnlocCode exists in LocationIdentifier", Response.Status.BAD_REQUEST);
         }
-        if (persistenceLayer.selectUnlocCodeFromCustomLocation(customLocation.getUnlocCode()) > 0) {
-            return true;
+        if (persistenceLayer.chkIfUnlocCodeExistsInLocIdentifier(customLocation.getUnlocCode()) > 0) {
+            throw new WebApplicationException("UnlocCode exists in CustomLocation", Response.Status.BAD_REQUEST);
         }
 
-        return false;
+        return true;
     }
 
 

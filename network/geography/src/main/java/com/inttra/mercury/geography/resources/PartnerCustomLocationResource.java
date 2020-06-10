@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -49,9 +50,8 @@ public class PartnerCustomLocationResource {
     public PartnerCustomLocation addPartnerCustomLocation(@Context SecurityContext securityContext, @Valid PartnerCustomLocationRequest partnerCustomLocationRequest) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            partnerCustomLocationRequest.setUser(loggedInUser.getName());
-            return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest);
-        } catch (IOException e) {
+            return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
+        } catch (PersistenceException pe) {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -64,8 +64,7 @@ public class PartnerCustomLocationResource {
         try {
             if (id == partnerCustomLocationRequest.getId()) {
                 InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-                partnerCustomLocationRequest.setUser(loggedInUser.getName());
-                return partnerCustomLocationService.updatePartnerCustomLocation(partnerCustomLocationRequest);
+                return partnerCustomLocationService.updatePartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
@@ -82,8 +81,7 @@ public class PartnerCustomLocationResource {
     public void deletePartnerLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            PartnerCustomLocationRequest partnerCustomLocationRequest = PartnerCustomLocationRequest.builder().id(id).user(loggedInUser.getName()).build();
-            partnerCustomLocationService.deletePartnerCustomLocation(partnerCustomLocationRequest);
+            partnerCustomLocationService.deletePartnerCustomLocation(id, loggedInUser.getName());
         } catch (IOException e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
@@ -92,9 +90,22 @@ public class PartnerCustomLocationResource {
 
     @GET
     @Timed
-    public List<CustomLocation> getPartnerCustomLocation(@QueryParam("inttracompanyid") String inttraComapnyId, @QueryParam("unlocode") String unloCode) {
+    @Path("/{inttracompanyid}")
+    public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(@PathParam("inttracompanyid") String inttraCompanyId) {
         try {
-            return partnerCustomLocationService.getPartnerCustomLocationMapping(inttraComapnyId, unloCode);
+            return partnerCustomLocationService.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/{inttracompanyid}/{unloccode}")
+    public CustomLocation getCustomLocation(@PathParam("inttracompanyid") String inttraCompanyId, @PathParam("unloccode") String unlocCode) {
+        try {
+            return partnerCustomLocationService.getCustomLocation(inttraCompanyId, unlocCode);
         } catch (Exception e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
