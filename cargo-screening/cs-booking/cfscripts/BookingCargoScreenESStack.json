@@ -35,7 +35,7 @@
     "ProcessingQueueMaxReceiveCount": {
       "Description": "Number of times to attempt processing before a message is sent to the error queue",
       "Type": "Number",
-      "Default": 6
+      "Default": 3
     },
     "ProcessingQueueVisibilityTimeout": {
       "Description": "Max time in seconds before a message becomes available for reprocessing",

@@ -54,8 +54,19 @@ public class AmberRoadService {
         String request = JAXBUtil.getString(cargoScreeningInbound, true);
         log.info("Cargo Screen Request - " + request);
         long start = System.currentTimeMillis();
-        Response response = invocationBuilder.post(Entity.xml(request));
-        log.info("Time Taken for the Cargo Screen call(ms) - " + (System.currentTimeMillis() - start));
+
+        Response response;
+        try {
+            response = invocationBuilder.post(Entity.xml(request));
+            log.info(String.format("Time Taken for the Cargo Screen call with inttraRef %s in ms: %s",
+                    cargoScreeningInbound.getINTEGRATIONMESSAGECONTROL().getBUSKEY().getTXID(),
+                    (System.currentTimeMillis() - start)));
+        } catch (Exception  ex){
+            log.error(String.format("Time Taken for the Cargo Screen call with inttraRef %s in ms: %s Exception-%s",
+                    cargoScreeningInbound.getINTEGRATIONMESSAGECONTROL().getBUSKEY().getTXID(),
+                    (System.currentTimeMillis() - start), ex.getCause()));
+            throw ex;
+        }
 
         if (response.getStatus() == Response.Status.OK.getStatusCode()
                 || response.getStatus() == Response.Status.CREATED.getStatusCode()) {
