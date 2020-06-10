@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
 
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
@@ -40,8 +41,12 @@ public class CustomLocationService {
         return persistenceLayer.deleteCustomLocation(customLocation);
     }
 
-    public CustomLocation getCustomLocation(CustomLocation customLocation) throws IOException {
-        return persistenceLayer.selectCustomLocation(customLocation);
+    public CustomLocation getCustomLocation(int id, String unlocCode) throws IOException {
+        return persistenceLayer.selectCustomLocation(buildCustomLocation(id, unlocCode));
+    }
+
+    private CustomLocation buildCustomLocation(int id, String unlocCode) {
+        return CustomLocation.builder().id(id).unlocCode(unlocCode).build();
     }
 
     private boolean validateCustomLocation(CustomLocation customLocation) {

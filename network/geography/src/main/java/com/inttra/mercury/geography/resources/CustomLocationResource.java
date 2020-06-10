@@ -97,15 +97,11 @@ public class CustomLocationResource {
     public CustomLocation getCustomLocation(@QueryParam("id") int id,
                                             @QueryParam("unloccode") String unlocCode) {
         try {
-            return customLocationService.getCustomLocation(buildCustomLocation(id, unlocCode));
+            return customLocationService.getCustomLocation(id, unlocCode);
         } catch (Exception e) {
             e.printStackTrace();
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
-    }
-
-    private CustomLocation buildCustomLocation(int id, String unlocCode) {
-        return CustomLocation.builder().id(id).unlocCode(unlocCode).build();
     }
 
 }
