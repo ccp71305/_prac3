@@ -52,10 +52,10 @@ public class CustomLocationService {
 
     private boolean validateCustomLocation(CustomLocation customLocation) throws WebApplicationException {
 
-        if (persistenceLayer.chkIfUnlocCodeExistsInLocIdentifier(customLocation.getUnlocCode()) > 0) {
+        if (persistenceLayer.getLocIdentifierCount(customLocation.getUnlocCode()) > 0) {
             throw new WebApplicationException("UnlocCode exists in LocationIdentifier", Response.Status.BAD_REQUEST);
         }
-        if (persistenceLayer.chkIfUnlocCodeExistsInLocIdentifier(customLocation.getUnlocCode()) > 0) {
+        if (persistenceLayer.getCustomLocationCount(customLocation.getUnlocCode()) > 0) {
             throw new WebApplicationException("UnlocCode exists in CustomLocation", Response.Status.BAD_REQUEST);
         }
 

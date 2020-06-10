@@ -1,5 +1,8 @@
 package com.inttra.mercury.geography.services;
 
+import com.google.common.base.CharMatcher;
+import com.google.common.base.Joiner;
+import com.google.common.base.Splitter;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
@@ -8,6 +11,7 @@ import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 @Singleton
@@ -42,8 +46,12 @@ public class PartnerCustomLocationService {
         return persistenceLayer.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
     }
 
-    public CustomLocation getCustomLocation(String inttraCompanyId, String unlocCode) {
-        return persistenceLayer.getCustomLocation(inttraCompanyId, unlocCode);
+    public CustomLocation getCustomLocation(String inttraCompanyIds, String unlocCode) {
+        Splitter split = Splitter.on(CharMatcher.anyOf(",")).trimResults()
+                .omitEmptyStrings();
+        Joiner join = Joiner.on(",");
+        inttraCompanyIds = "'"+join.join(split.split(inttraCompanyIds))+"'";
+        return persistenceLayer.getCustomLocations(inttraCompanyIds, unlocCode);
     }
 
 }

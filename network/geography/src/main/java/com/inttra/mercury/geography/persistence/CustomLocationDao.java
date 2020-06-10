@@ -43,11 +43,11 @@ public class CustomLocationDao {
         return mapper.selectAll();
     }
 
-    public int chkIfUnlocCodeExistsInLocIdentifier(String unLocCode) {
-        return mapper.chkIfUnlocCodeExistsInLocIdentifier(unLocCode);
+    public int getLocIdentifierCount(String unLocCode) {
+        return mapper.getLocIdentifierCount(unLocCode);
     }
 
-    public int chkIfUnlocCodeExistsInCustomLocationN(String unLocCode) {
-        return mapper.chkIfUnlocCodeExistsInCustomLocation(unLocCode);
+    public int getCustomLocationCount(String unLocCode) {
+        return mapper.getCustomLocationCount(unLocCode);
     }
 }

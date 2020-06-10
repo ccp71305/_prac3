@@ -7,7 +7,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.services.CustomLocationService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -49,7 +48,11 @@ public class CustomLocationResource {
             customLocation.setCreatedBy(loggedInUser.getName());
             customLocation.setLastModifiedBy(loggedInUser.getName());
             return customLocationService.addCustomLocation(customLocation);
-        } catch (PersistenceException pe) {
+        } catch (WebApplicationException wae) {
+            log.error("WebApplicationException while adding customLocation", wae);
+            throw new WebApplicationException(wae.getResponse().getStatus());
+        } catch (Exception pe) {
+            log.error("Exception while adding customLocation ", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -67,7 +70,11 @@ public class CustomLocationResource {
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        } catch (PersistenceException pe) {
+        } catch (WebApplicationException wae) {
+            log.error("WebApplicationException while updating customLocation", wae);
+            throw new WebApplicationException(wae.getResponse().getStatus());
+        } catch (Exception pe) {
+            log.error("Exception while updating customLocation ", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -80,7 +87,11 @@ public class CustomLocationResource {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             customLocationService.deleteCustomLocation(id, loggedInUser.getName());
-        } catch (PersistenceException pe) {
+        } catch (WebApplicationException wae) {
+            log.error("WebApplicationException while deleting customLocation", wae);
+            throw new WebApplicationException(wae.getResponse().getStatus());
+        } catch (Exception e) {
+            log.error("Exception while deleting customLocation ", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -93,7 +104,7 @@ public class CustomLocationResource {
         try {
             return customLocationService.getCustomLocation(unlocCode);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Exception while getting customLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -104,7 +115,7 @@ public class CustomLocationResource {
         try {
             return customLocationService.getAllCustomLocations();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Exception while getting all customLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }

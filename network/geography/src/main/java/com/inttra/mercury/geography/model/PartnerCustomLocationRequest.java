@@ -22,6 +22,7 @@ public class PartnerCustomLocationRequest {
     @Size(max = 35)
     private String inttraCompanyId;
 
+    @NotEmpty
     private int customLocationId;
 
 }

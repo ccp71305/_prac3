@@ -51,7 +51,8 @@ public class PartnerCustomLocationResource {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
-        } catch (PersistenceException pe) {
+        } catch (Exception e) {
+            log.error("Exception while adding partnerCustomLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -68,8 +69,12 @@ public class PartnerCustomLocationResource {
             } else {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (WebApplicationException wae) {
+            log.error("Exception while updating partnerCustomLocation ", wae);
+            throw new WebApplicationException(wae.getResponse().getStatus());
+        }
+        catch (Exception e) {
+            log.error("Exception while udpdating partnerCustomLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -82,8 +87,8 @@ public class PartnerCustomLocationResource {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             partnerCustomLocationService.deletePartnerCustomLocation(id, loggedInUser.getName());
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            log.error("Exception while delete partnerCustomLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -95,19 +100,18 @@ public class PartnerCustomLocationResource {
         try {
             return partnerCustomLocationService.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Exception while getAllCustomLocationsByInttraCompanyId ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
     @GET
     @Timed
-    @Path("/{inttracompanyid}/{unloccode}")
-    public CustomLocation getCustomLocation(@PathParam("inttracompanyid") String inttraCompanyId, @PathParam("unloccode") String unlocCode) {
+    public CustomLocation getCustomLocation(@QueryParam("inttracompanyids") String inttraCompanyIds, @QueryParam("unloccode") String unlocCode) {
         try {
-            return partnerCustomLocationService.getCustomLocation(inttraCompanyId, unlocCode);
+            return partnerCustomLocationService.getCustomLocation(inttraCompanyIds, unlocCode);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Exception while getCustomLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }

@@ -40,8 +40,9 @@ public class PartnerCustomLocationDao {
         return mapper.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
     }
 
-    public CustomLocation getCustomLocation (String inttraCompanyId, String unlocCode) {
-        return mapper.getCustomLocation(inttraCompanyId, unlocCode);
+    public CustomLocation getCustomLocations(String inttraCompanyids, String unlocCode) {
+        CustomLocation customLocation = mapper.getCustomLocations(inttraCompanyids, unlocCode);
+        return mapper.getCustomLocations(inttraCompanyids, unlocCode);
     }
 
 }

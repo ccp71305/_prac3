@@ -55,9 +55,9 @@ public interface CustomLocationMapper {
     List<CustomLocation> selectAll();
 
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
-    int chkIfUnlocCodeExistsInLocIdentifier(String unlocCode);
+    int getLocIdentifierCount(String unlocCode);
 
     @Select("SELECT COUNT(1) FROM CustomLocation WHERE unlocCode = #{unlocCode} AND `statusCode` = 'Active'")
-    int chkIfUnlocCodeExistsInCustomLocation(String unlocCode);
+    int getCustomLocationCount(String unlocCode);
 
 }

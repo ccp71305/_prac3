@@ -73,12 +73,7 @@ public interface PartnerCustomLocationMapper {
             "WHERE cl.statusCode='Active' AND pcl.customLocationId=cl.Id AND pcl.inttraCompanyId=#{inttraCompanyId}")
     List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId);
 
-    @Select("SELECT cl.`Id` as Id, cl.`unlocCode` as unlocCode, cl.`countryReferenceId` as countryReferenceId, " +
-            "cl.`subdivisionReferenceId` as subdivisionReferenceId, cl.`standardName` as standardName, " +
-            "cl.`statusCode` as statusCode, cl.`createdDate` as createdDate, cl.`createdBy` as createdBy, " +
-            "cl.`lastModifiedDate` as lastModifiedDate, cl.`lastModifiedBy` as lastModifiedBy " +
-            "FROM CustomLocation cl, PartnerCustomLocation pcl " +
-            "WHERE cl.statusCode='Active' AND pcl.customLocationId=cl.Id AND pcl.inttraCompanyId=#{partnerCompanyId} AND cl.unlocCode =#{unlocCode}")
-    CustomLocation getCustomLocation(@Param("inttraCompanyId") String inttraCompanyId, @Param("unlocCode") String unlocCode);
+    @SelectProvider(type = CustomLocationSQLBuilder.class, method = "buildPartnerCustomLocationSearchQuery")
+    CustomLocation getCustomLocations(@Param("inttraCompanyIds") String inttraCompanyIds, @Param("unlocCode") String unlocCode);
 
 }
