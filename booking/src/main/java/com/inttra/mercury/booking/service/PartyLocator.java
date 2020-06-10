@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.validation.PartyValidations;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
@@ -24,6 +23,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 /** Logic for deriving carrier identity from booking inputs. */
 public class PartyLocator {
 
+  public static final String INTTRA_ID = "1000";
   private NetworkParticipantService networkParticipantService;
   private ParticipantsAliasService aliasService;
 
@@ -49,11 +49,14 @@ public class PartyLocator {
       if (party.calcPartyRole() == Carrier) {
         TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, PartyValidations.ERROR_221036);
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), INTTRA_ID);
+          if (StringUtils.isBlank(resolvedParty.getPartyINTTRACompanyId())) {
+            resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId);
+          }
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, PartyValidations.ERROR_221037);
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId);
       }
     }
     return null;
@@ -109,7 +112,7 @@ public class PartyLocator {
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
-  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, String messageKey) {
+  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
     final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
