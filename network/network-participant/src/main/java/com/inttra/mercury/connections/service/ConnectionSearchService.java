@@ -128,6 +128,7 @@ public class ConnectionSearchService {
         return connection;
     }
 
+    //Todo: Need review.
     private Connection enrichAliasInformation(final Connection connection) {
         final int globalParticipantId = NetworkParticipantService.getGlobalParentId(connection.getManagingParticipant());
         final int targetParticipantId = connection.getParticipant().getId();

@@ -145,6 +145,7 @@ public class ConnectionInvitationService {
         }
     }
 
+    //Todo: Need review.
     private void validateAlias(ParticipantConnection participantConnection, int clientParentId) {
         List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
         if (aliases != null && !aliases.isEmpty()) {

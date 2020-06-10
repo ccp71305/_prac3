@@ -48,9 +48,10 @@ public class ParticipantAliasResource {
     @GET
     @Timed
     @Path("/aliases/{alias}")
-    public List<Alias> findAlias(@NotNull @PathParam("alias") String alias,
+    public Optional<List<Alias>> findAlias(@NotNull @PathParam("alias") String alias,
                                  @NotNull @QueryParam("participantId") Integer ownerId) {
-        return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        List<Alias> aliasList = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
     }
 
     @POST

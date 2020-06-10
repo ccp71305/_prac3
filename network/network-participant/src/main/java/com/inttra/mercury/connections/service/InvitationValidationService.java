@@ -58,6 +58,7 @@ public class InvitationValidationService {
         });
     }
 
+    //Todo: Need review.
     private void validateAlias(NetworkParticipant participant, ParticipantInvitation invitation, Set<String> violations) {
         final int globalParentId = getGlobalParentId(participant);
         List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, globalParentId, invitation.getAlias());
