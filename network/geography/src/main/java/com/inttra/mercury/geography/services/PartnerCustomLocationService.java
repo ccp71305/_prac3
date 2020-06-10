@@ -9,7 +9,10 @@ import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -47,6 +50,12 @@ public class PartnerCustomLocationService {
     }
 
     public CustomLocation getCustomLocation(String inttraCompanyIds, String unlocCode) {
+        if(StringUtils.isBlank(inttraCompanyIds)) {
+            throw new WebApplicationException("Query parameter inttraCompanyIds missing", Response.Status.BAD_REQUEST);
+        }
+        if(StringUtils.isBlank(unlocCode)) {
+            throw new WebApplicationException("Query parameter unlocCode missing", Response.Status.BAD_REQUEST);
+        }
         Splitter split = Splitter.on(CharMatcher.anyOf(",")).trimResults()
                 .omitEmptyStrings();
         Joiner join = Joiner.on(",");
