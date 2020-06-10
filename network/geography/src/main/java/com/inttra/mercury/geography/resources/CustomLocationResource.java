@@ -3,10 +3,11 @@ package com.inttra.mercury.geography.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.geography.model.CustomLocationIdentifier;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
-import com.inttra.mercury.geography.model.PartnerCustomLocationMapping;
-import com.inttra.mercury.geography.services.CustomLocationIdentifierService;
+import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
+import com.inttra.mercury.geography.services.CustomLocationService;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,8 +23,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 
 @Singleton
@@ -33,25 +36,25 @@ import java.io.IOException;
 @Slf4j
 public class CustomLocationResource {
 
-    private final CustomLocationIdentifierService customLocationIdentifierService;
-    private final PartnerCustomLocationService partnerCustomLocationService;
+    private final CustomLocationService customLocationService;
 
     @Inject
-    public CustomLocationResource(CustomLocationIdentifierService customLocationIdentifierService, PartnerCustomLocationService partnerCustomLocationService) {
-        this.customLocationIdentifierService = customLocationIdentifierService;
-        this.partnerCustomLocationService = partnerCustomLocationService;
+    public CustomLocationResource(CustomLocationService customLocationService) {
+        this.customLocationService = customLocationService;
     }
 
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public CustomLocationIdentifier addCustomLocationIdentifier(@Valid CustomLocationIdentifier customLocationIdentifier) {
+    public CustomLocation addCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation) {
         try {
-            return customLocationIdentifierService.addCustomLocationIdentifier(customLocationIdentifier);
-        } catch (IOException e) {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            customLocation.setCreatedBy(loggedInUser.getName());
+            customLocation.setLastModifiedBy(loggedInUser.getName());
+            return customLocationService.addCustomLocation(customLocation);
+        } catch (Exception e) {
             e.printStackTrace();
-            // TODO: Handle this.
-            return null;
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -59,17 +62,19 @@ public class CustomLocationResource {
     @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public CustomLocationIdentifier updateCustomLocation(@Valid CustomLocationIdentifier customLocationIdentifier, @PathParam("id") int id) {
+    public CustomLocation updateCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation, @PathParam("id") int id) {
         try {
-            if (id == customLocationIdentifier.getId()) {
-                return customLocationIdentifierService.updateCustomLocationIdentifier(customLocationIdentifier);
+            if (id == customLocation.getId()) {
+                InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+                customLocation.setCreatedBy(loggedInUser.getName());
+                customLocation.setLastModifiedBy(loggedInUser.getName());
+                return customLocationService.updateCustomLocation(customLocation);
             } else {
-                throw new WebApplicationException(Response.Status.NOT_FOUND);
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
-            // TODO: Handle this.
-            return null;
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -77,100 +82,30 @@ public class CustomLocationResource {
     @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void deleteCustomLocation(@PathParam("id") int id) {
+    public void deleteCustomLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
         try {
-            customLocationIdentifierService.deleteCustomLocationIdentifier(id);
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            customLocationService.deleteCustomLocation(CustomLocation.builder().id(id).lastModifiedBy(loggedInUser.getName()).build());
         } catch (IOException e) {
             e.printStackTrace();
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
     @GET
     @Timed
-    public CustomLocationIdentifier getCustomLocation(@QueryParam("id") int id,
-                                                      @QueryParam("unlocode") String unloCode) {
+    public CustomLocation getCustomLocation(@QueryParam("id") int id,
+                                            @QueryParam("unloccode") String unlocCode) {
         try {
-            return customLocationIdentifierService.getCustomLocationIdentifier(buildCustomLocation(id, unloCode));
+            return customLocationService.getCustomLocation(buildCustomLocation(id, unlocCode));
         } catch (Exception e) {
             e.printStackTrace();
-            // TODO: Handle this.
-            return null;
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
-    private CustomLocationIdentifier buildCustomLocation(int id, String unloCode) {
-        return CustomLocationIdentifier.builder().id(id).unloCode(unloCode).build();
+    private CustomLocation buildCustomLocation(int id, String unlocCode) {
+        return CustomLocation.builder().id(id).unlocCode(unlocCode).build();
     }
-
-    @POST
-    @Timed
-    @Path("/partnerlocation")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public PartnerCustomLocation addPartnerLocation(@Valid PartnerCustomLocation partnerCustomLocation) {
-        try {
-            return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocation);
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
-    }
-
-    @PUT
-    @Timed
-    @Path("/partnerlocation/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public PartnerCustomLocation updatePartnerCustomLocation(@Valid PartnerCustomLocation partnerCustomLocation, @PathParam("id") int id) {
-        try {
-            if (id == partnerCustomLocation.getId()) {
-                return partnerCustomLocationService.updatePartnerCustomLocation(partnerCustomLocation);
-            } else {
-                throw new WebApplicationException(Response.Status.NOT_FOUND);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
-    }
-
-    @DELETE
-    @Timed
-    @Path("/partnerlocation/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void deletePartnerLocation(@PathParam("id") int id) {
-        try {
-            partnerCustomLocationService.deletePartnerCustomLocation(id);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    @GET
-    @Timed
-    @Path("/partnerlocation/{id}")
-    public PartnerCustomLocation getPartnerCustomLocation(@PathParam("id") int id) {
-        try {
-            return partnerCustomLocationService.getPartnerCustomLocation(id);
-        } catch (Exception e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
-    }
-
-    @GET
-    @Timed
-    @Path("/partnerlocation")
-    public PartnerCustomLocationMapping getPartnerCustomLocationMapping(@QueryParam("inttracompanyid") String inttraComapnyId, @QueryParam("unlocode") String unloCode) {
-        try {
-            return partnerCustomLocationService.getPartnerCustomLocationMapping(inttraComapnyId, unloCode);
-        } catch (Exception e) {
-            e.printStackTrace();
-            // TODO: Handle this.
-            return null;
-        }
-    }
-
 
 }

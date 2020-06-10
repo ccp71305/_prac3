@@ -10,6 +10,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -24,7 +25,7 @@ public class PartnerCustomLocation {
     @Size(max = 35)
     private String inttraCompanyId;
 
-    private int customLocationIdentifierId;
+    private List<CustomLocation> customLocations;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;

@@ -16,13 +16,13 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class CustomLocationIdentifier {
+public class CustomLocation {
 
     private int id;
 
     @NotEmpty
     @Size(max = 35)
-    private String unloCode;
+    private String unlocCode;
 
     @NotEmpty
     @Size(max=35)
@@ -30,7 +30,7 @@ public class CustomLocationIdentifier {
 
     private int countryReference;
 
-    private Integer subdivisionReference;
+    private int subdivisionReference;
 
     private String status;
 

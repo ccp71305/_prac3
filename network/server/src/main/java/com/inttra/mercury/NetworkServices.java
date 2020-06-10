@@ -30,7 +30,7 @@ import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
-import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationIdentifierMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
@@ -39,6 +39,7 @@ import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.CustomLocationResource;
 import com.inttra.mercury.geography.resources.GeographyResource;
 import com.inttra.mercury.geography.resources.LocationResource;
+import com.inttra.mercury.geography.resources.PartnerCustomLocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
@@ -106,7 +107,7 @@ public class NetworkServices {
                 CountryMapper.class,
                 SubdivisionMapper.class,
                 LocationMapper.class,
-                CustomLocationIdentifierMapper.class,
+                CustomLocationMapper.class,
                 PartnerCustomLocationMapper.class,
                 GeographyMapper.class,
                 FormatMapper.class,
@@ -134,6 +135,7 @@ public class NetworkServices {
                 SubdivisionResource.class,
                 LocationResource.class,
                 CustomLocationResource.class,
+                PartnerCustomLocationResource.class,
                 GeographyResource.class,
                 FormatResource.class,
                 IntegrationProfileResource.class,
