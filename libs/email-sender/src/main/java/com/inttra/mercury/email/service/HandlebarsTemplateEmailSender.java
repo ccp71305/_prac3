@@ -73,6 +73,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
         String subject = evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null);
         String contentHtml = evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null);
         String contentText = evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null);
+        Boolean isIncludeHTMLAttachment = (Boolean) vars.get("isIncludeHTMLAttachment");
 
         // AWS SES Email recipients list size is up to maximum 50
         List<List<String>> partitionList = splitEmailEqually(toEmails);
@@ -84,7 +85,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                     contentHtml,
                     contentText
                 );
-                rawEmailSender.sendEmail(content);
+                rawEmailSender.sendEmail(content,vars);
             });
     }
 
