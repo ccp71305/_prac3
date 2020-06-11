@@ -49,10 +49,7 @@ public class PartyLocator {
       if (party.calcPartyRole() == Carrier) {
         TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), INTTRA_ID);
-          if (StringUtils.isBlank(resolvedParty.getPartyINTTRACompanyId())) {
-            resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId);
-          }
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId);
         }
         return resolvedParty;
       } else {
