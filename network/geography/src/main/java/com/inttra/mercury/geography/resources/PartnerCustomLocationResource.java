@@ -83,7 +83,7 @@ public class PartnerCustomLocationResource {
     @Timed
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void deletePartnerLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
+    public void deletePartnerCustomLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             partnerCustomLocationService.deletePartnerCustomLocation(id, loggedInUser.getName());
