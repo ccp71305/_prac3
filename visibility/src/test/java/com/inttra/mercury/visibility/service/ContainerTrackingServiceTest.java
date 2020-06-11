@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.model.ContainerTrackingEventMessageConverter;
 import com.inttra.mercury.visibility.model.external.Container;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
+import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.persistence.ContainerTrackingEventDao;
@@ -24,6 +25,10 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ContainerTrackingServiceTest {
@@ -51,6 +56,7 @@ public class ContainerTrackingServiceTest {
     public void testDynamoXMLPayloadTransferToExpectedContainers() throws Exception {
 
         // prepare test data
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography("New York", "US", "USNYC", null)));
         ContainerTrackingEventMessageConverter containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
 
         String xml1 = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/payloadMessage1.xml");
@@ -69,11 +75,20 @@ public class ContainerTrackingServiceTest {
         containerTrackingEvent2.setEquipmentIdentifier("MAEUEQ11");
         containerTrackingEvent2.setMessage(message2);
 
+        String xml3 = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/payloadMessage3.xml");
+        ExportSEPartInt message3 = containerTrackingEventMessageConverter.unconvert(xml3);
+        ContainerTrackingEvent containerTrackingEvent3 = new ContainerTrackingEvent();
+        containerTrackingEvent3.setBookingNumber("QWA020181203205753000");
+        containerTrackingEvent3.setCarrierId("914334");
+        containerTrackingEvent3.setEquipmentIdentifier("MAEUEQ12");
+        containerTrackingEvent3.setMessage(message3);
+
         List<ContainerTrackingEvent> containerTrackingEvents = new ArrayList<>();
+        containerTrackingEvents.add(containerTrackingEvent3);
         containerTrackingEvents.add(containerTrackingEvent1);
         containerTrackingEvents.add(containerTrackingEvent2);
 
-        Mockito.when(containerTrackingEventDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerTrackingEvents);
+        when(containerTrackingEventDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerTrackingEvents);
 
         // test call
         List<Container> actualContainers = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
@@ -82,7 +97,6 @@ public class ContainerTrackingServiceTest {
         String expectedJson = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/expectedResult.json");
         Container[] expectedContainers = JsonSupport.fromJson(expectedJson, Container[].class);
         Assert.assertEquals(Arrays.asList(expectedContainers), actualContainers);
-
 
     }
 

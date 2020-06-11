@@ -12,6 +12,8 @@
           "dateFormat": "CCYYMMDDHHMM"
         },
         "eventLocation": {
+          "locationName": "New York",
+          "countryName": "US",
           "unLocode": "USNYC"
         },
         "eventClassifierCode": "ACT",
@@ -86,6 +88,8 @@
           "dateFormat": "CCYYMMDDHHMM"
         },
         "eventLocation": {
+          "locationName": "New York",
+          "countryName": "US",
           "unLocode": "USNYC"
         },
         "eventClassifierCode": "ACT",
@@ -154,10 +158,104 @@
     "equipmentReference": "MAEUEQ11",
     "equipmentSizeTypeCode": "42R0",
     "latestEventLocation": {
+      "locationName": "New York",
+      "countryName": "US",
       "unLocode": "USNYC"
     },
     "latestEventDateTime": {
       "dateValue": "201711091530",
+      "dateFormat": "CCYYMMDDHHMM"
+    }
+  },
+  {
+    "events": [
+      {
+        "carrierBookingReference": "QWA020181203205753000",
+        "equipmentReference": "MAEUEQ12",
+        "equipmentSizeTypeCode": "42R0",
+        "eventTypeCode": "OB",
+        "eventTypeDescription": "Original Bill of Lading Received",
+        "eventDateTime": {
+          "dateValue": "202011081530",
+          "dateFormat": "CCYYMMDDHHMM"
+        },
+        "eventLocation": {
+          "locationName": "New York",
+          "countryName": "US",
+          "unLocode": "USNYC"
+        },
+        "eventClassifierCode": "ACT",
+        "emptyIndicatorCode": "L",
+        "emptyIndicatorCodeDescription": "Full",
+        "vesselName": "QUEEN ELIZABETH",
+        "vesselIMONumber": "64120",
+        "voyageNumber": "5050",
+        "transportationDetails": [
+          {
+            "transportationLocationType": "PlaceOfDelivery",
+            "transportationLocationCode": "AUPER",
+            "transportationDates": [
+              {
+                "transportationDateType": "EstimatedDeparturelDate",
+                "transportationDateTime": {
+                  "dateValue": "201711200445",
+                  "dateFormat": "CCYYMMDDHHMM"
+                }
+              }
+            ]
+          },
+          {
+            "transportationLocationType": "PortOfLoad",
+            "transportationLocationCode": "USEWR",
+            "transportationDates": [
+              {
+                "transportationDateType": "ActualDepartureDate",
+                "transportationDateTime": {
+                  "dateValue": "201711130448",
+                  "dateFormat": "CCYYMMDDHHMM"
+                }
+              }
+            ]
+          },
+          {
+            "transportationLocationType": "PlaceOfReceipt",
+            "transportationLocationCode": "USNYC",
+            "transportationDates": [
+              {
+                "transportationDateType": "EstimatedDeparturelDate",
+                "transportationDateTime": {
+                  "dateValue": "201711082100",
+                  "dateFormat": "CCYYMMDDHHMM"
+                }
+              }
+            ]
+          },
+          {
+            "transportationLocationType": "PortOfDischarge",
+            "transportationLocationCode": "AUSYD",
+            "transportationDates": [
+              {
+                "transportationDateType": "ActualDepartureDate",
+                "transportationDateTime": {
+                  "dateValue": "201711141030",
+                  "dateFormat": "CCYYMMDDHHMM"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "carrierBookingReference": "QWA020181203205753000",
+    "equipmentReference": "MAEUEQ12",
+    "equipmentSizeTypeCode": "42R0",
+    "latestEventLocation": {
+      "locationName": "New York",
+      "countryName": "US",
+      "unLocode": "USNYC"
+    },
+    "latestEventDateTime": {
+      "dateValue": "202011081530",
       "dateFormat": "CCYYMMDDHHMM"
     }
   }
