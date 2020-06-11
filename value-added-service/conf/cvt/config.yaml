@@ -89,3 +89,17 @@ externalVasServices:
     queryParams:
     headers:
     scacs:
+
+dynamoDbConfig:
+  environment: inttra2_cvt
+
+dynamoDbTableConfig:
+  - tableName: ValueAddedService
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: valueAddedServiceBookingNumber-index
+        hashKey: bookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
