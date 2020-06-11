@@ -92,6 +92,7 @@ public class ExternalContainerTrackingService {
             return groupedEvents.values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
+                    .sorted()
                     .collect(Collectors.toList());
         }
         logger.info("No event found.");

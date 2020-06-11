@@ -15,7 +15,7 @@ import java.util.List;
 @ApiModel
 @Data
 @NoArgsConstructor
-public class Container {
+public class Container implements Comparable<Container> {
 
     private List<ContainerTrackingEventMessage> events;
     private String carrierScac;
@@ -42,5 +42,19 @@ public class Container {
         this.sealNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getSealNumber);
         this.latestEventLocation = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEventLocation);
         this.latestEventDateTime = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEventDateTime);
+    }
+
+    @Override
+    public int compareTo(Container other) {
+        if (latestEventDateTime == null || other == null || other.latestEventDateTime == null
+            || latestEventLocation == null || other.latestEventLocation == null
+            || latestEventLocation.getLocationName() == null || other.latestEventLocation.getLocationName() == null) {
+            throw new IllegalStateException("Missing latestEventDateTime or latestEventLocation fields for comparison.");
+        }
+        int result = latestEventDateTime.getDateValue().compareTo(other.latestEventDateTime.getDateValue());
+        if (result == 0) {
+            result = latestEventLocation.getLocationName().compareTo(other.latestEventLocation.getLocationName());
+        }
+        return result;
     }
 }

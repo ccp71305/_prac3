@@ -11,7 +11,7 @@ import java.util.List;
 @ApiModel
 @Data
 @Deprecated
-public class Container {
+public class Container implements Comparable<Container> {
 
     private List<ContainerTrackingEventMessage> events;
     private String carrierId;
@@ -43,5 +43,19 @@ public class Container {
         this.latestStatusLocationCode = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
         this.latestStatusLocation = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
         this.latestStatusDate = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusDate);
+    }
+
+    @Override
+    public int compareTo(Container other) {
+        if (latestStatusDate == null || other == null || other.latestStatusDate == null
+            || latestStatusLocation == null || other.latestStatusLocation == null
+            || latestStatusLocation.getLocationName() == null || other.latestStatusLocation.getLocationName() == null) {
+            throw new IllegalStateException("Missing latestStatusDate or latestStatusLocation fields for comparison.");
+        }
+        int result = latestStatusDate.getDateValue().compareTo(other.latestStatusDate.getDateValue());
+        if (result == 0) {
+            result = latestStatusLocation.getLocationName().compareTo(other.latestStatusLocation.getLocationName());
+        }
+        return result;
     }
 }
