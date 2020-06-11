@@ -92,6 +92,7 @@ public class ContainerTrackingService {
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)
+                    .sorted()
                     .collect(Collectors.toList());
         }
         logger.info("No event found.");
