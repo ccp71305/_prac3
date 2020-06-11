@@ -54,8 +54,8 @@ public class RawEmailSender {
         } catch (Exception e) {
             log.error("Failed to send email :", e);
             return EmailSendResult.builder()
-                    .emailAddress(Strings.nullToEmpty(String.join(",", content.getToEmail())))
-                    .exception(e).build();
+                .emailAddress(Strings.nullToEmpty(String.join(",", content.getToEmail())))
+                .exception(e).build();
         }
     }
 
