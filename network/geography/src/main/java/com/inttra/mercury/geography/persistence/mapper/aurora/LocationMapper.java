@@ -78,7 +78,6 @@ public interface LocationMapper {
           "#{statusBy}, #{createdBy}, #{lastModifiedBy});")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Location location);
-
     @Insert("INSERT INTO `LocationIdentifier` (`Id`, `locationReferenceId`, `type`, `effectiveFrom`, `effectiveUntil`, `value`, " +
           "`createdBy`, `lastModifiedBy`) " +
           "VALUES (null, #{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, " +
@@ -91,6 +90,7 @@ public interface LocationMapper {
           "VALUES (null, #{parentId}, #{value}, #{active}, #{createdBy}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAka(Aka aka);
+
 
     @Insert("INSERT INTO `LocationFunction` (`Id`, `locationReferenceId`, `functionCode`, `active`, " +
           "`createdBy`, `lastModifiedBy`) " +
