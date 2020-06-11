@@ -33,8 +33,6 @@ public class RawEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
 
-    private Map<String, Object> vars;
-
     @Inject
     public RawEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
         this.amazonSimpleEmailService = amazonSimpleEmailService;
@@ -46,8 +44,7 @@ public class RawEmailSender {
 
     public EmailSendResult sendEmail(EmailContent content, Map<String,Object> vars) {
         try {
-            this.vars = vars;
-            SendRawEmailRequest sendRawEmailRequest = createRawEmailRequest(content);
+            SendRawEmailRequest sendRawEmailRequest = createRawEmailRequest(content,vars);
             SendRawEmailResult sendRawEmailResult = amazonSimpleEmailService.sendRawEmail(sendRawEmailRequest);
             log.debug("Successfully Sent Email to {} with Subject {}", String.join(", ", content.getToEmail()), content.getSubject());
             return EmailSendResult.builder().messageId(sendRawEmailResult.getMessageId()).build();
@@ -59,9 +56,9 @@ public class RawEmailSender {
         }
     }
 
-    private SendRawEmailRequest createRawEmailRequest(EmailContent content) throws IOException, MessagingException {
+    private SendRawEmailRequest createRawEmailRequest(EmailContent content, Map<String,Object> vars) throws IOException, MessagingException {
         // define body and attachment
-        MimeMessage message = createMessageBody(content);
+        MimeMessage message = createMessageBody(content,vars);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
@@ -70,7 +67,7 @@ public class RawEmailSender {
             .withRawMessage(new RawMessage(ByteBuffer.wrap(outputStream.toByteArray())));
     }
 
-    private MimeMessage createMessageBody(EmailContent content) throws MessagingException {
+    private MimeMessage createMessageBody(EmailContent content, Map<String,Object> vars) throws MessagingException {
         Session session = Session.getDefaultInstance(new Properties());
         MimeMessage message = new MimeMessage(session);
         MimeMultipart mixed = new MimeMultipart("mixed");
