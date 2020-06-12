@@ -105,14 +105,14 @@ public class SEFeedHandler extends CFeedHandler {
         List<PIEventReferenceType> eventRefs = exportData.getTransactions().getTransaction().getContent().getDetails().getEventDetails().getEventReferences().getReference();
         for (PIEventReferenceType refType : eventRefs) {
             if (refType.getType().value().value().equals("BookingNumber")) {
-                containerEvent.setBookingNumber(refType.getValue());
+                containerEvent.setBookingNumber(refType.getValue().toUpperCase());
             }
             if (refType.getType().value().value().equals("BillOfLadingNumber")) {
-                containerEvent.setBlNumber(refType.getValue());
+                containerEvent.setBlNumber(refType.getValue().toUpperCase());
             }
         }
         String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();
-        containerEvent.setEquipmentIdentifier(equipIdentifier);
+        containerEvent.setEquipmentIdentifier(equipIdentifier.toUpperCase());
         containerEvent.setMessage(payload);
         containerEvent.setCarrierId(contentVO.getCarrierId());
         containerEvent.setId(UUID.randomUUID().toString());
