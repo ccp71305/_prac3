@@ -74,7 +74,8 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  String originalInttraReferenceNumber,
                                  int version,
-                                 List<TranslatedDiff> diff) {
+                                 List<TranslatedDiff> diff,
+                                 Boolean isIncludeHTMLAttachment) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -85,6 +86,8 @@ public class OutboundEmailSender {
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, diff);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("InttraReference",requestAmend.getInttraReference());
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
@@ -92,6 +95,8 @@ public class OutboundEmailSender {
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("InttraReference",pendingConfirm.getInttraReference());
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
@@ -99,6 +104,8 @@ public class OutboundEmailSender {
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("InttraReference",declineReplace.getInttraReference());
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -106,6 +113,8 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("InttraReference",cancel.getInttraReference());
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 

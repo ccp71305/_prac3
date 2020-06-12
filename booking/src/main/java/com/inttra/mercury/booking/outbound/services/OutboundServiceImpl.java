@@ -402,7 +402,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
             Map<String, String> tokens = new HashMap();
-            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking));
+            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false);
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
             return actionsPerformed;
@@ -515,7 +515,7 @@ public class OutboundServiceImpl implements OutboundService {
                     actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                 }
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking)));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment()));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -563,7 +563,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff) {
+                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment) {
 
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
@@ -580,7 +580,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (filteredRecipients.size() > 0) {
             outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff);
+                    booking.getDetails().size(), diff,isIncludeHTMLAttachment);
         }
 
         return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());

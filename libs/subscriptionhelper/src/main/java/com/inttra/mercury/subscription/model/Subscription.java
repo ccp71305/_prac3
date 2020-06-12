@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -92,6 +93,19 @@ public class Subscription {
             String concatenateHdrPartyName = preferences.get(CONCATENATE_HDR_PARTYNAMES.getCode());
             if (concatenateHdrPartyName != null) {
                 result = Boolean.valueOf(concatenateHdrPartyName);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean isIncludeHTMLAttachment() {
+        boolean result = false;
+        try {
+            String includeHTMLAttachment = preferences.get(INCLUDEHTMLATTACHMENT.getCode());
+            if (includeHTMLAttachment != null) {
+                result = Boolean.valueOf(includeHTMLAttachment);
             }
         } catch (Exception ex){
             result = false;
