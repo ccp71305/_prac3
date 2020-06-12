@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.networkservices.participant.model.NetworkPa
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.persistence.ContainerTrackingEventDao;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,26 +41,41 @@ public class ExternalContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
+        if (StringUtils.isBlank(id)) {
+            return Collections.emptyList();
+        }
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
         return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id) {
+        if (StringUtils.isBlank(id)) {
+            return Collections.emptyList();
+        }
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
         return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByBookingNumber(String id) {
+        if (StringUtils.isBlank(id)) {
+            return Collections.emptyList();
+        }
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumber(id);
         return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsByBillOfLading(String id) {
+        if (StringUtils.isBlank(id)) {
+            return Collections.emptyList();
+        }
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBillOfLading(id);
         return enrichAndGroupingEvents(events);
     }
 
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
+        if (StringUtils.isBlank(id)) {
+            return Collections.emptyList();
+        }
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
         if (events.isEmpty()) {
             events = containerTrackingEventDao.findBySiInttraReference(id);

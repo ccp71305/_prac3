@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.inttra.mercury.visibility.model.external.Container;
 import com.inttra.mercury.visibility.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
@@ -52,13 +53,13 @@ public class ContainerTrackingResource {
                                      @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                      @QueryParam("equipment_reference") String equipmentReference) {
         if (inttraBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBkInttraReference(inttraBookingReference);
+            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraBookingReference));
         } else if (carrierBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumber(carrierBookingReference);
+            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(carrierBookingReference));
         } else if (billOfLadingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLadingNumber);
+            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLadingNumber));
         } else if (equipmentReference != null) {
-            return containerTrackingService.searchContainerEventsByEquipmentId(equipmentReference);
+            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentReference));
         } else {
             return Collections.emptyList();
         }
@@ -74,8 +75,15 @@ public class ContainerTrackingResource {
     public List<Container> broadSearchEvents(@Context SecurityContext sc,
                                              @PathParam("broad_search_key") String broadSearchKey) {
         if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
+            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
         }
         return Collections.emptyList();
+    }
+
+    private static String toUpperCaseAndTrim(String input) {
+        if (input == null) {
+            return "";
+        }
+        return input.toUpperCase().trim();
     }
 }

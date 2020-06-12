@@ -43,16 +43,24 @@ public class VisibilityResource {
                                          @QueryParam("equipment_id") String equipmentId,
                                          @QueryParam("broad_search_key") String broadSearchKey) {
         if (inttraReference != null) {
-            return containerTrackingService.searchContainerEventsByBkInttraReference(inttraReference);
+            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraReference));
         } else if (bookingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumber(bookingNumber);
+            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(bookingNumber));
         } else if (billOfLading != null) {
-            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLading);
+            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLading));
         } else if (equipmentId != null) {
-            return containerTrackingService.searchContainerEventsByEquipmentId(equipmentId);
+            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentId));
         } else if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
+            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
         }
         return Collections.emptyList();
     }
+
+    private static String toUpperCaseAndTrim(String input) {
+        if (input == null) {
+            return "";
+        }
+        return input.toUpperCase().trim();
+    }
+
 }
