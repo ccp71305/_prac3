@@ -25,7 +25,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -67,7 +66,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
         if (statusDate == null || other == null || other.statusDate == null) {
             throw new IllegalStateException("Missing required fields for comparison: " + statusDate + " " + other + " " + other.statusDate);
         }
-        return statusDate.getLocalDateTime().compareTo(other.statusDate.getLocalDateTime());
+        return statusDate.getDateValue().compareTo(other.statusDate.getDateValue());
     }
 
     private class ObjectPopulator {
@@ -137,8 +136,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             for (PIEventDateType piEventDateType : piEventDateTypes) {
                 if (PIEventDateTypeValues.EVENT_DATE == piEventDateType.getType()) {
                     DateFormat dateFormat = DateFormat.valueOf(piEventDateType.getFormat().value());
-                    LocalDateTime localDateTime = dateFormat.toLocalDateTime(piEventDateType.getValue());
-                    statusDate = new Date(localDateTime);
+                    statusDate = new Date(piEventDateType.getValue(), dateFormat);
                 }
             }
         }
