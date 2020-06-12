@@ -24,6 +24,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/reference/geography/custom")
@@ -50,7 +51,7 @@ public class CustomLocationResource {
             return customLocationService.addCustomLocation(customLocation);
         } catch (WebApplicationException wae) {
             log.error("WebApplicationException while adding customLocation", wae);
-            throw new WebApplicationException(wae.getResponse().getStatus());
+            throw wae;
         } catch (Exception pe) {
             log.error("Exception while adding customLocation ", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
@@ -72,7 +73,7 @@ public class CustomLocationResource {
             }
         } catch (WebApplicationException wae) {
             log.error("WebApplicationException while updating customLocation", wae);
-            throw new WebApplicationException(wae.getResponse().getStatus());
+            throw wae;
         } catch (Exception pe) {
             log.error("Exception while updating customLocation ", pe);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
@@ -89,7 +90,7 @@ public class CustomLocationResource {
             customLocationService.deleteCustomLocation(id, loggedInUser.getName());
         } catch (WebApplicationException wae) {
             log.error("WebApplicationException while deleting customLocation", wae);
-            throw new WebApplicationException(wae.getResponse().getStatus());
+            throw wae;
         } catch (Exception e) {
             log.error("Exception while deleting customLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
@@ -100,7 +101,7 @@ public class CustomLocationResource {
     @Timed
     @Path("/{unloccode}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public CustomLocation getCustomLocation(@PathParam("unloccode") String unlocCode) {
+    public Optional<CustomLocation> getCustomLocation(@PathParam("unloccode") String unlocCode) {
         try {
             return customLocationService.getCustomLocation(unlocCode);
         } catch (Exception e) {

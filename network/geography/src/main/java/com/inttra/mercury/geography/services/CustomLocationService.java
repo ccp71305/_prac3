@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class CustomLocationService {
@@ -27,7 +28,11 @@ public class CustomLocationService {
     }
 
     public CustomLocation updateCustomLocation(CustomLocation customLocation) {
-        validateCustomLocation(customLocation);
+
+        if (customLocation.getId() == 0 || getCustomLocationById(customLocation.getId()) == null) {
+            throw new WebApplicationException("Custom location not found for id: " + customLocation.getId());
+        }
+
         persistenceLayer.updateCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
@@ -40,8 +45,8 @@ public class CustomLocationService {
         return persistenceLayer.deleteCustomLocation(id, lastModifiedBy);
     }
 
-    public CustomLocation getCustomLocation(String unlocCode) {
-        return persistenceLayer.selectCustomLocation(unlocCode);
+    public Optional<CustomLocation> getCustomLocation(String unlocCode) {
+        return Optional.ofNullable(persistenceLayer.selectCustomLocation(unlocCode));
     }
 
     public List<CustomLocation> getAllCustomLocations() {

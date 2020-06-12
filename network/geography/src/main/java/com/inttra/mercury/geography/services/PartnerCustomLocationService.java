@@ -64,9 +64,9 @@ public class PartnerCustomLocationService {
             throw new WebApplicationException("Query parameter inttraCompanyIds must have atleast one id", Response.Status.BAD_REQUEST);
         }
 
-        CustomLocation customLocation = customLocationService.getCustomLocation(unlocCode);
-        if(customLocation != null && persistenceLayer.checkIfPartnerCustomLocationExist(inttraCompanyIdList, customLocation.getId())) {
-            return Optional.ofNullable(customLocation);
+        Optional<CustomLocation> customLocation = customLocationService.getCustomLocation(unlocCode);
+        if(customLocation.isPresent() && persistenceLayer.checkIfPartnerCustomLocationExist(inttraCompanyIdList, customLocation.get().getId())) {
+            return customLocation;
         }
         else {
             return Optional.empty();

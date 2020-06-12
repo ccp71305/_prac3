@@ -20,7 +20,7 @@ public interface PartnerCustomLocationMapper {
             "VALUES (null, #{partnerCustomLocation.inttraCompanyId, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{partnerCustomLocation.customLocationId, jdbcType=INTEGER, typeHandler=org.apache.ibatis.type.IntegerTypeHandler}, " +
             "'Active', #{createdBy, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, #{createdBy, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.StringTypeHandler}, " +
             "NOW(), NOW());")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(useGeneratedKeys = true, keyProperty = "partnerCustomLocation.id", keyColumn = "Id")
     int insert(@Param("partnerCustomLocation") PartnerCustomLocationRequest partnerCustomLocation, @Param("createdBy") String createdBy);
 
     @Select("SELECT Id as id, inttraCompanyId, customLocationId, statusCode, createdDate as createdDateUTC, createdBy, lastModifiedDate as lastModifiedDateUTC, lastModifiedBy " +

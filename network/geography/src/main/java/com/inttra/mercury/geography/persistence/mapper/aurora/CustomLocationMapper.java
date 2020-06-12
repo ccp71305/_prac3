@@ -44,7 +44,7 @@ public interface CustomLocationMapper {
       })
   CustomLocation selectById(int id);
 
-    @Update("UPDATE `CustomLocation` SET `unlocCode` = #{unlocCode}, `countryReferenceId` = #{countryReference}, `subdivisionReferenceId` = #{subdivisionReference}, `standardName` = #{standardName}, " +
+    @Update("UPDATE `CustomLocation` SET `countryReferenceId` = #{countryReference}, `subdivisionReferenceId` = #{subdivisionReference}, `standardName` = #{standardName}, " +
             "`statusCode` = #{status}, `lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
     int update(CustomLocation customLocation);
 
