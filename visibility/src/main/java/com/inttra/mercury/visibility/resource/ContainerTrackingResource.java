@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.inttra.mercury.visibility.model.external.Container;
 import com.inttra.mercury.visibility.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
@@ -84,6 +83,6 @@ public class ContainerTrackingResource {
         if (input == null) {
             return "";
         }
-        return input.toUpperCase().trim();
+        return input.trim().toUpperCase();
     }
 }

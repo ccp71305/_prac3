@@ -3,10 +3,6 @@ package com.inttra.mercury.visibility.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.visibility.model.Container;
 import com.inttra.mercury.visibility.service.ContainerTrackingService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -60,7 +56,7 @@ public class VisibilityResource {
         if (input == null) {
             return "";
         }
-        return input.toUpperCase().trim();
+        return input.trim().toUpperCase();
     }
 
 }
