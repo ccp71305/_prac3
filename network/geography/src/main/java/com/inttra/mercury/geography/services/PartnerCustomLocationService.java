@@ -36,7 +36,7 @@ public class PartnerCustomLocationService {
             return getPartnerLocationById(request.getId());
         }
         else {
-            throw new IllegalArgumentException("PartnerCustomLocation already exist.");
+            throw new WebApplicationException("PartnerCustomLocation already exist.", Response.Status.BAD_REQUEST);
         }
     }
 
@@ -65,7 +65,7 @@ public class PartnerCustomLocationService {
         }
 
         CustomLocation customLocation = customLocationService.getCustomLocation(unlocCode);
-        if(customLocation != null || persistenceLayer.checkIfPartnerCustomLocationExist(inttraCompanyIdList, customLocation.getId())) {
+        if(customLocation != null && persistenceLayer.checkIfPartnerCustomLocationExist(inttraCompanyIdList, customLocation.getId())) {
             return Optional.ofNullable(customLocation);
         }
         else {
