@@ -9,6 +9,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -16,8 +17,10 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Collections;
 import java.util.List;
@@ -52,13 +55,13 @@ public class ContainerTrackingResource {
                                      @ApiParam(name = "equipment_reference", value = "gets all milestone events associated with all equipments associated with the INTTRA booking reference.")
                                      @QueryParam("equipment_reference") String equipmentReference) {
         if (inttraBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBkInttraReference(inttraBookingReference);
+            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraBookingReference));
         } else if (carrierBookingReference != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumber(carrierBookingReference);
+            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(carrierBookingReference));
         } else if (billOfLadingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLadingNumber);
+            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLadingNumber));
         } else if (equipmentReference != null) {
-            return containerTrackingService.searchContainerEventsByEquipmentId(equipmentReference);
+            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentReference));
         } else {
             return Collections.emptyList();
         }
@@ -74,8 +77,15 @@ public class ContainerTrackingResource {
     public List<Container> broadSearchEvents(@Context SecurityContext sc,
                                              @PathParam("broad_search_key") String broadSearchKey) {
         if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
+            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
         }
         return Collections.emptyList();
+    }
+
+    private static String toUpperCaseAndTrim(String input) {
+        if (StringUtils.isBlank(input)) {
+            throw new WebApplicationException("No event found", Response.Status.NOT_FOUND);
+        }
+        return input.trim().toUpperCase();
     }
 }

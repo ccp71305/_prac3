@@ -3,19 +3,18 @@ package com.inttra.mercury.visibility.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.visibility.model.Container;
 import com.inttra.mercury.visibility.service.ContainerTrackingService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Collections;
 import java.util.List;
@@ -43,16 +42,24 @@ public class VisibilityResource {
                                          @QueryParam("equipment_id") String equipmentId,
                                          @QueryParam("broad_search_key") String broadSearchKey) {
         if (inttraReference != null) {
-            return containerTrackingService.searchContainerEventsByBkInttraReference(inttraReference);
+            return containerTrackingService.searchContainerEventsByBkInttraReference(toUpperCaseAndTrim(inttraReference));
         } else if (bookingNumber != null) {
-            return containerTrackingService.searchContainerEventsByBookingNumber(bookingNumber);
+            return containerTrackingService.searchContainerEventsByBookingNumber(toUpperCaseAndTrim(bookingNumber));
         } else if (billOfLading != null) {
-            return containerTrackingService.searchContainerEventsByBillOfLading(billOfLading);
+            return containerTrackingService.searchContainerEventsByBillOfLading(toUpperCaseAndTrim(billOfLading));
         } else if (equipmentId != null) {
-            return containerTrackingService.searchContainerEventsByEquipmentId(equipmentId);
+            return containerTrackingService.searchContainerEventsByEquipmentId(toUpperCaseAndTrim(equipmentId));
         } else if (broadSearchKey != null) {
-            return containerTrackingService.searchContainerEventsThroughAllKeys(broadSearchKey);
+            return containerTrackingService.searchContainerEventsThroughAllKeys(toUpperCaseAndTrim(broadSearchKey));
         }
         return Collections.emptyList();
     }
+
+    private static String toUpperCaseAndTrim(String input) {
+        if (StringUtils.isBlank(input)) {
+            throw new WebApplicationException("No event found", Response.Status.NOT_FOUND);
+        }
+        return input.trim().toUpperCase();
+    }
+
 }
