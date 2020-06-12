@@ -5,11 +5,9 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.util.List;
 
 @Singleton
@@ -24,7 +22,7 @@ public class CustomLocationService {
 
     public CustomLocation addCustomLocation(CustomLocation customLocation) {
         validateCustomLocation(customLocation);
-        int id = persistenceLayer.addCustomLocation(customLocation);
+        persistenceLayer.addCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
 
@@ -32,6 +30,10 @@ public class CustomLocationService {
         validateCustomLocation(customLocation);
         persistenceLayer.updateCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
+    }
+
+    public CustomLocation getCustomLocationById(int customLocationId) {
+        return persistenceLayer.getCustomLocationById(customLocationId);
     }
 
     public int deleteCustomLocation(int id, String lastModifiedBy) {
@@ -44,10 +46,6 @@ public class CustomLocationService {
 
     public List<CustomLocation> getAllCustomLocations() {
         return persistenceLayer.selectAllCustomLocations();
-    }
-
-    private CustomLocation buildCustomLocation(int id, String unlocCode) {
-        return CustomLocation.builder().id(id).unlocCode(unlocCode).build();
     }
 
     private boolean validateCustomLocation(CustomLocation customLocation) throws WebApplicationException {

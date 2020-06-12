@@ -30,7 +30,11 @@ public class CustomLocation {
 
     private int countryReference;
 
+    private String countryName;
+
     private int subdivisionReference;
+
+    private String subdivisionName;
 
     private String status;
 

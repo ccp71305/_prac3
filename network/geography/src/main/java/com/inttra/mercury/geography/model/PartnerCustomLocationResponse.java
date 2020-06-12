@@ -6,39 +6,28 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
 
-import javax.validation.constraints.Size;
 import java.util.Date;
-import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class PartnerCustomLocation {
-
+public class PartnerCustomLocationResponse {
     private int id;
-
-    @NotEmpty
-    @Size(max = 35)
     private String inttraCompanyId;
-
-    private List<CustomLocation> customLocations;
+    private int customLocationId;
+    private CustomLocation customLocation;
+    private String statusCode;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDateUtc;
+    private Date createdDateUTC;
 
-    private String status;
-
-    @Size(max = 35)
     private String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date lastModifiedDateUtc;
+    private Date lastModifiedDateUTC;
 
-    @Size(max = 35)
     private String lastModifiedBy;
-
 }

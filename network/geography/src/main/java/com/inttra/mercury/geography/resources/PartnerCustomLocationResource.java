@@ -5,11 +5,10 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.CustomLocation;
-import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
+import com.inttra.mercury.geography.model.PartnerCustomLocationResponse;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -17,7 +16,6 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -27,8 +25,8 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Singleton
 @Path("/reference/geography/partnerlocation")
@@ -47,34 +45,12 @@ public class PartnerCustomLocationResource {
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public PartnerCustomLocation addPartnerCustomLocation(@Context SecurityContext securityContext, @Valid PartnerCustomLocationRequest partnerCustomLocationRequest) {
+    public PartnerCustomLocationResponse addPartnerCustomLocation(@Context SecurityContext securityContext, @Valid PartnerCustomLocationRequest partnerCustomLocationRequest) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
         } catch (Exception e) {
             log.error("Exception while adding partnerCustomLocation ", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    @PUT
-    @Timed
-    @Path("/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public PartnerCustomLocation updatePartnerCustomLocation(@Context SecurityContext securityContext, @Valid PartnerCustomLocationRequest partnerCustomLocationRequest, @PathParam("id") int id) {
-        try {
-            if (id == partnerCustomLocationRequest.getId()) {
-                InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-                return partnerCustomLocationService.updatePartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
-            } else {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-        } catch (WebApplicationException wae) {
-            log.error("Exception while updating partnerCustomLocation ", wae);
-            throw new WebApplicationException(wae.getResponse().getStatus());
-        }
-        catch (Exception e) {
-            log.error("Exception while udpdating partnerCustomLocation ", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
@@ -107,7 +83,7 @@ public class PartnerCustomLocationResource {
 
     @GET
     @Timed
-    public CustomLocation getCustomLocation(@QueryParam("inttracompanyids") String inttraCompanyIds, @QueryParam("unloccode") String unlocCode) {
+    public Optional<CustomLocation> getCustomLocation(@QueryParam("inttracompanyids") String inttraCompanyIds, @QueryParam("unloccode") String unlocCode) {
         try {
             return partnerCustomLocationService.getCustomLocation(inttraCompanyIds, unlocCode);
         } catch (Exception e) {

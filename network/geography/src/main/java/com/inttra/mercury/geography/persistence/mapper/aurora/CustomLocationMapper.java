@@ -21,21 +21,28 @@ public interface CustomLocationMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(CustomLocation customLocation);
 
-    @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `CustomLocation` where Id = #{id} AND statusCode='Active'")
-    @Results(id = "CustomLocationResult", value = {
-            @Result(column = "Id", property = "id", id = true),
-            @Result(column = "unlocCode", property = "unlocCode"),
-            @Result(column = "countryReferenceId", property = "countryReference"),
-            @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
-            @Result(column = "standardName", property = "standardName"),
-            @Result(column = "statusCode", property = "status"),
-            @Result(column = "createdDate", property = "createdDateUtc"),
-            @Result(column = "createdBy", property = "createdBy"),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
-    })
-    CustomLocation selectById(int id);
+  @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+              " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
+          " cl.lastModifiedDate, cl.lastModifiedBy  FROM CustomLocation cl " +
+          " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.Id = #{id} AND cl.statusCode='Active'")
+  @Results(
+      id = "CustomLocationResult",
+      value = {
+        @Result(column = "Id", property = "id", id = true),
+        @Result(column = "unlocCode", property = "unlocCode"),
+        @Result(column = "countryReferenceId", property = "countryReference"),
+        @Result(column = "countryName", property = "countryName"),
+        @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
+        @Result(column = "subdivisionName", property = "subdivisionName"),
+        @Result(column = "standardName", property = "standardName"),
+        @Result(column = "statusCode", property = "status"),
+        @Result(column = "createdDate", property = "createdDateUtc"),
+        @Result(column = "createdBy", property = "createdBy"),
+        @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+        @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+      })
+  CustomLocation selectById(int id);
 
     @Update("UPDATE `CustomLocation` SET `unlocCode` = #{unlocCode}, `countryReferenceId` = #{countryReference}, `subdivisionReferenceId` = #{subdivisionReference}, `standardName` = #{standardName}, " +
             "`statusCode` = #{status}, `lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy} WHERE `Id` = #{id}")
@@ -45,13 +52,20 @@ public interface CustomLocationMapper {
             "WHERE Id = #{id}")
     int delete(@Param("id") int id, @Param("lastModifiedBy") String lastModifiedBy);
 
-    @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `CustomLocation` where unlocCode = #{unlocCode} AND statusCode='Active'")
+    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+          " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, " +
+          " cl.lastModifiedBy FROM CustomLocation cl " +
+          " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.unlocCode = #{unlocCode} AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
 
-    @Select("SELECT `Id`, `unlocCode`, `countryReferenceId`, `subdivisionReferenceId`, `standardName`, `statusCode`, `createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy` " +
-            "FROM `CustomLocation` where statusCode='Active'")
+    @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+          " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
+          " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
+          " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.statusCode='Active'")
+    @ResultMap("CustomLocationResult")
     List<CustomLocation> selectAll();
 
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
