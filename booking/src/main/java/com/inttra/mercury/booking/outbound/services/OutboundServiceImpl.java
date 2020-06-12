@@ -245,33 +245,37 @@ public class OutboundServiceImpl implements OutboundService {
         filteredRecipients.addAll(pushNotificationEmailAddresses);
 
 
-        // NotifyMe is triggered only for Carrier based Transaction
-        if (booking.calcState().isCarrierStatus()) {
-            Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
+        /**
+         * 
+         * 6/12/20
+         * Notify Me feature will now be sent on any type of message to match logic in BK2. 
+         * Previously it only sent notifications for Carrier Status messages. 
+         * 
+         */
+        Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
-            // fetch latest notifyme flag for each email address in Request/Amend transactions
-            booking.getDetails().stream()
-                    .map(BookingDetail::getPayload)
-                    .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
-                    .map(contract -> (BookingRequestContract) contract)
-                    .forEach(contract -> {
-                        if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
-                            contract.getTransactionContact().getEmails()
-                                    .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
-                        }
-                    });
+        // fetch latest notifyme flag for each email address in Request/Amend transactions
+        booking.getDetails().stream()
+                .map(BookingDetail::getPayload)
+                .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
+                .map(contract -> (BookingRequestContract) contract)
+                .forEach(contract -> {
+                    if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
+                        contract.getTransactionContact().getEmails()
+                                .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
+                    }
+                });
 
-            List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
-                    .filter(x -> x.getValue()).map(Map.Entry::getKey)
-                    .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
+        List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
+                .filter(x -> x.getValue()).map(Map.Entry::getKey)
+                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
 
-            // filter blacklisted email
-            notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
-            notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
-            log.debug(String.format("NotifyMe emails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
-            // Add to filtered list.
-            filteredRecipients.addAll(notifyMeEmailAddresses);
-        }
+        // filter blacklisted email
+        notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
+        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
+        log.debug(String.format("NotifyMe emails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
+        // Add to filtered list.
+        filteredRecipients.addAll(notifyMeEmailAddresses);
 
         // enrich it with 0 as the ownerid , No alias resolution
         inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, 0, false, false, false);
