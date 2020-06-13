@@ -109,7 +109,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
         if (eventDateTime == null || other == null || other.eventDateTime == null) {
             throw new IllegalStateException("Missing required fields for comparison: " + eventDateTime + " " + other + " " + other.eventDateTime);
         }
-        return eventDateTime.getLocalDateTime().compareTo(other.eventDateTime.getLocalDateTime());
+        return eventDateTime.getDateValue().compareTo(other.eventDateTime.getDateValue());
     }
 
     private class ObjectPopulator {
