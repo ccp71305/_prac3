@@ -5,6 +5,8 @@ set -o pipefail
 echo RELEASE_NAME=${RELEASE_NAME}
 echo "app_dir=$app_dir; app_jar=$app_jar"
 
+. git-version.sh ./git.properties
+
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-1.3.9 -pl ${app_dir} --also-make
 
 bld_dir=./build_tmp
