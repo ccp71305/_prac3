@@ -2,7 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
-import com.inttra.mercury.geography.model.PartnerCustomLocationResponse;
+import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -25,7 +25,7 @@ public interface PartnerCustomLocationMapper {
 
     @Select("SELECT Id as id, inttraCompanyId, customLocationId, statusCode, createdDate as createdDateUTC, createdBy, lastModifiedDate as lastModifiedDateUTC, lastModifiedBy " +
             "FROM `PartnerCustomLocation` where Id = #{id}")
-    PartnerCustomLocationResponse selectById(int id);
+    PartnerCustomLocation selectById(int id);
 
     @Update("UPDATE `PartnerCustomLocation` SET  " +
             "`statusCode`='Inactive', `lastModifiedDate` = NOW(), `lastModifiedBy` = #{deletedBy} WHERE `Id` = #{id}")
@@ -66,3 +66,4 @@ public interface PartnerCustomLocationMapper {
             " statusCode = 'Active' ")
     int getCountByInttraCompanyIdAndCustomLocationId(@Param("inttraCompanyId") String inttraCompanyId, @Param("customLocationId") int customLocationId);
 }
+

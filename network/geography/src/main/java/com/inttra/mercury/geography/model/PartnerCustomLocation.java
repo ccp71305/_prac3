@@ -14,7 +14,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class PartnerCustomLocationResponse {
+public class PartnerCustomLocation {
     private int id;
     private String inttraCompanyId;
     private int customLocationId;

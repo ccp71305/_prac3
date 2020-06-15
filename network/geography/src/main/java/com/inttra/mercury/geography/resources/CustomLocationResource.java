@@ -44,18 +44,10 @@ public class CustomLocationResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
     public CustomLocation addCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation) {
-        try {
-            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            customLocation.setCreatedBy(loggedInUser.getName());
-            customLocation.setLastModifiedBy(loggedInUser.getName());
-            return customLocationService.addCustomLocation(customLocation);
-        } catch (WebApplicationException wae) {
-            log.error("WebApplicationException while adding customLocation", wae);
-            throw wae;
-        } catch (Exception pe) {
-            log.error("Exception while adding customLocation ", pe);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        customLocation.setCreatedBy(loggedInUser.getName());
+        customLocation.setLastModifiedBy(loggedInUser.getName());
+        return customLocationService.addCustomLocation(customLocation);
     }
 
     @PUT
@@ -63,20 +55,12 @@ public class CustomLocationResource {
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public CustomLocation updateCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation, @PathParam("id") int id) {
-        try {
-            if (id == customLocation.getId()) {
-                InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-                customLocation.setLastModifiedBy(loggedInUser.getName());
-                return customLocationService.updateCustomLocation(customLocation);
-            } else {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-        } catch (WebApplicationException wae) {
-            log.error("WebApplicationException while updating customLocation", wae);
-            throw wae;
-        } catch (Exception pe) {
-            log.error("Exception while updating customLocation ", pe);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        if (id == customLocation.getId()) {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            customLocation.setLastModifiedBy(loggedInUser.getName());
+            return customLocationService.updateCustomLocation(customLocation);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 
@@ -85,16 +69,8 @@ public class CustomLocationResource {
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteCustomLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
-        try {
-            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            customLocationService.deleteCustomLocation(id, loggedInUser.getName());
-        } catch (WebApplicationException wae) {
-            log.error("WebApplicationException while deleting customLocation", wae);
-            throw wae;
-        } catch (Exception e) {
-            log.error("Exception while deleting customLocation ", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        customLocationService.deleteCustomLocation(id, loggedInUser.getName());
     }
 
     @GET
@@ -102,23 +78,13 @@ public class CustomLocationResource {
     @Path("/{unloccode}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public Optional<CustomLocation> getCustomLocation(@PathParam("unloccode") String unlocCode) {
-        try {
-            return customLocationService.getCustomLocation(unlocCode);
-        } catch (Exception e) {
-            log.error("Exception while getting customLocation ", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        return customLocationService.getCustomLocation(unlocCode);
     }
 
     @GET
     @Timed
     public List<CustomLocation> getAllCustomLocations() {
-        try {
-            return customLocationService.getAllCustomLocations();
-        } catch (Exception e) {
-            log.error("Exception while getting all customLocation ", e);
-            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
-        }
+        return customLocationService.getAllCustomLocations();
     }
 
 }
