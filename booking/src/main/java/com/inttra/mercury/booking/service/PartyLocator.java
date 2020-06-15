@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -60,7 +62,7 @@ public class PartyLocator {
     return null;
   }
 
-  public TransactionParty resolveParty(Party party, String ownerId, TransactionParty latestCustomerResolvedParty) {
+  public TransactionParty resolveParty(Party party, String ownerId, Booking booking) {
     if (party == null) {
       return null;
     }
@@ -71,11 +73,11 @@ public class PartyLocator {
       if (party.calcPartyRole() == Carrier) {
         TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, latestCustomerResolvedParty);
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, booking);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, latestCustomerResolvedParty);
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, booking);
       }
     }
     return null;
@@ -131,7 +133,7 @@ public class PartyLocator {
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
-  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, TransactionParty latestCustomerResolvedParty) {
+  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, Booking booking) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
     final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
@@ -149,6 +151,7 @@ public class PartyLocator {
     if(aliases.get().size() == 1) {
       return getTransactionPartyByParticipantId(aliases.get().get(0).getRefId(), partyRole);
     } else {
+      TransactionParty latestCustomerResolvedParty = getLatestCustomerResolvedParty(booking, partyRole);
       if(latestCustomerResolvedParty == null) {
         return aliases.get()
                 .stream()
@@ -184,5 +187,26 @@ public class PartyLocator {
             .country(Country.builder().countryName(nwAddress.getCountry()).build()).build()).orElse(null);
       }
       return null;
+  }
+
+  private TransactionParty getLatestCustomerResolvedParty(Booking booking, PartyRole partyRole) {
+    if(booking != null) {
+      BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+
+      if (latestCustomerBookingDetail != null) {
+        return getLatestCustomerResolvedParty(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList(), partyRole);
+      }
+    }
+    return  null;
+  }
+
+  private TransactionParty getLatestCustomerResolvedParty(List<TransactionParty> latestCustomerResolvedParties, PartyRole partyRole) {
+    if(latestCustomerResolvedParties != null ) {
+      return latestCustomerResolvedParties.stream()
+              .filter(p -> p.calcPartyRole() != null && p.calcPartyRole().equals(partyRole))
+              .findFirst()
+              .orElse(null);
+    }
+    return null;
   }
 }

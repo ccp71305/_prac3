@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -145,14 +144,12 @@ public class ValidationService {
     }
 
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
-        List<TransactionParty> latestCustomerResolvedParties = getLatestCustomerResolvedParties(booking);
-
         Set<TransactionParty> resolvedParties = contract.getParties()
                 .stream()
                 .filter(p -> p != null
                             && p.calcPartyRole() != null
                             && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
-                .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParty(latestCustomerResolvedParties, x.calcPartyRole())))
+                .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), booking))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
 
@@ -165,7 +162,7 @@ public class ValidationService {
                                 .filter(Objects::nonNull)
                                 .forEach(haulagePoint -> {
                                     if (haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
-                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParty(latestCustomerResolvedParties, haulagePoint.getHaulageParty().calcPartyRole()));
+                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId(), booking);
                                         if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
                                             resolvedParties.add(resolvedParty);
                                         }
@@ -174,27 +171,6 @@ public class ValidationService {
                     }
                 });
         return resolvedParties;
-    }
-
-    private List<TransactionParty> getLatestCustomerResolvedParties(Booking booking) {
-        if(booking != null) {
-            BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
-
-            if (latestCustomerBookingDetail != null) {
-                return latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList();
-            }
-        }
-        return  null;
-    }
-
-    private TransactionParty getLatestCustomerResolvedParty(List<TransactionParty> latestCustomerResolvedParties, PartyRole partyRole) {
-        if(latestCustomerResolvedParties != null ) {
-            return latestCustomerResolvedParties.stream()
-                    .filter(p -> p.calcPartyRole() != null && p.calcPartyRole().equals(partyRole))
-                    .findFirst()
-                    .orElse(null);
-        }
-        return null;
     }
 
     private Set<PackageType> collectPackageTypes(Contract contract) {
