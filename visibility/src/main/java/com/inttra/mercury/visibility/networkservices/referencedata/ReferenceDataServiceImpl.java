@@ -32,7 +32,7 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
 	}
 
 	@Override
-	@WithLocalCache(cacheName = "CONTAINER_TYPE_BY_TYPE_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+	@WithLocalCache(cacheName = "VISIBILITY_CONTAINER_TYPE_BY_TYPE_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
 	public Optional<ContainerType> getContainerGroupType(String typeCode){
 		if(Strings.isNullOrEmpty(typeCode)) {
 			return Optional.empty();
