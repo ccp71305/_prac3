@@ -8,6 +8,7 @@ import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
+import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +29,8 @@ public class VisibilityApplication {
                 .configurationClass(VisibilityApplicationConfig.class)
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new LocalCacheModule())
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
+                .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .command(new DynamoContainerEventsTableCommand())
                 .build();
         server.run(args);

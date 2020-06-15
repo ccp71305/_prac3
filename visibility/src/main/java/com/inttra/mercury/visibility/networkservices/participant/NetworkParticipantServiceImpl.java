@@ -32,7 +32,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 50, expireAfterWriteInMinutes = 30)
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 

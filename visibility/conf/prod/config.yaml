@@ -70,6 +70,17 @@ jerseyClient:
   retries: 2
   timeout: 2s
 
+metrics:
+  frequency: 60 second
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/
+      tags:
+        - visibility:prod
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+
 serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com/auth
