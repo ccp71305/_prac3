@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CustomLocation;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -23,22 +24,26 @@ public class GeographyServiceImpl implements GeographyService {
     private final String GEO_SERVICE_KEY = "geography";
     private final String GEO_ALIAS_SERVICE_KEY = "geography-alias";
     private final String COUNTRY_SERVICE_KEY = "country";
+    private final String PARTNER_LOCATION_SERVICE_KEY = "geography-partnerlocation";
 
 
     private final NetworkServiceClient client;
     private final ServiceDefinition geoDefinition;
     private final ServiceDefinition geoAliasDefinition;
     private final ServiceDefinition countryDefinition;
+    private final ServiceDefinition partnerCustomLocationDefination;
 
     @Inject
     public GeographyServiceImpl(@Named(GEO_SERVICE_KEY) final ServiceDefinition geoDefinition,
                                 @Named(GEO_ALIAS_SERVICE_KEY) final ServiceDefinition geoAliasDefinition,
                                 @Named(COUNTRY_SERVICE_KEY) final ServiceDefinition countryDefinition,
+                                @Named(PARTNER_LOCATION_SERVICE_KEY) final ServiceDefinition partnerCustomLocationDefination,
                                 final NetworkServiceClient client) {
         this.client = client;
         this.geoDefinition = geoDefinition;
         this.geoAliasDefinition = geoAliasDefinition;
         this.countryDefinition = countryDefinition;
+        this.partnerCustomLocationDefination = partnerCustomLocationDefination;
     }
 
     @Override
@@ -123,4 +128,25 @@ public class GeographyServiceImpl implements GeographyService {
         });
         return countryList.flatMap(cl -> (cl.isEmpty() || cl.get(0) == null) ? Optional.empty() : Optional.of(cl.get(0)));
     }
+
+    public Optional<Geography> getPartnerCustomLocation(List<String> inttraCompanyIdList, String unlocCode) {
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        params.add("inttracompanyid", inttraCompanyIdList);
+        params.add("unloccode", unlocCode);
+
+        Optional<CustomLocation> customLocation = client.get(partnerCustomLocationDefination.getUri(), params, CustomLocation.class);
+        return customLocation.isPresent() ? Optional.ofNullable(mapCustomLocationToGeography(customLocation.get())) : Optional.empty();
+
+    }
+
+    private Geography mapCustomLocationToGeography(CustomLocation customLocation) {
+
+        return Geography.builder()
+                .locationId(customLocation.getId())
+                .locationName(customLocation.getStandardName())
+                .subdivisionName(customLocation.getSubdivisionName())
+                .build();
+    }
+
+
 }
