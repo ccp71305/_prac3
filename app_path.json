@@ -1,5 +1,6 @@
 {
   "auth/": "auth", 
+  "booking/maps/lib/": "booking/maps/lib",
   "booking/": "booking", 
   "cargo-screening/": "cargo-screening", 
   "cargo-screening/cs-booking/": "cargo-screening/cs-booking", 
@@ -37,6 +38,7 @@
   "network/ums/": "network/ums", 
   "network/xlog/": "network/xlog", 
   "oceanschedules-loader/": "oceanschedules-loader", 
+  "oceanschedules-process/maps/lib/": "oceanschedules-process/maps/lib",
   "oceanschedules-process/common/": "oceanschedules-process/common", 
   "oceanschedules-process/inbound/": "oceanschedules-process/inbound", 
   "oceanschedules-process/loader/": "oceanschedules-process/loader", 

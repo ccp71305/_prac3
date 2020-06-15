@@ -5,6 +5,8 @@ set -o pipefail
 echo RELEASE_NAME=${RELEASE_NAME}
 echo "app_dir=$app_dir; app_jar=$app_jar"
 
+. git-version.sh ./git.properties
+
 echo "maven package to upload the latest booking jar to S3 repo (used in partner integration"
 $M2_HOME/bin/mvn -q package -P booking-model -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME}
 
