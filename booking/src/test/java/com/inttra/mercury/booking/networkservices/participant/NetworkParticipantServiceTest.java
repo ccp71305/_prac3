@@ -59,7 +59,7 @@ public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
 
         ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
 
-        Optional<Alias> alias = participantsAliasService.getByAliasName(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.get().getId());
+        Optional<List<Alias>> alias = participantsAliasService.getByAliasName(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.get().getId());
 
         Assert.assertFalse(alias.isPresent());
     }

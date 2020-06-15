@@ -69,4 +69,6 @@ public class Alias {
     private Date lastModifiedDateUtc;
 
     private String lastModifiedBy;
+
+    private boolean defaultCompany;
 }

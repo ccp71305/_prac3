@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import org.apache.commons.lang3.StringUtils;
 
@@ -49,11 +50,32 @@ public class PartyLocator {
       if (party.calcPartyRole() == Carrier) {
         TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId);
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, null);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId);
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, null);
+      }
+    }
+    return null;
+  }
+
+  public TransactionParty resolveParty(Party party, String ownerId, TransactionParty latestCustomerResolvedParty) {
+    if (party == null) {
+      return null;
+    }
+
+    if (StringUtils.isNotBlank(party.getPartyId())) {
+      return resolveInttraCompanyId(party.calcPartyRole(), party.getPartyId());
+    } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
+      if (party.calcPartyRole() == Carrier) {
+        TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
+        if (resolvedParty == null) {
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, latestCustomerResolvedParty);
+        }
+        return resolvedParty;
+      } else {
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, latestCustomerResolvedParty);
       }
     }
     return null;
@@ -109,38 +131,48 @@ public class PartyLocator {
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
-  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId) {
+  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, TransactionParty latestCustomerResolvedParty) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
     final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService
             .getByInttraCompanyId(ownerId);
 
-    return networkParticipant
-            .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId()).orElse(null))
-            .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
-            .map(x -> TransactionParty.builder()
-            		.partyRole(partyRole.toString())
-            		.partyINTTRACompanyId(x.getInttraCompanyId())
-            		.partyName1(x.getName1())
-                    .partyName2(x.getName2())
-            		.partyScac(x.getScacCode())
-                    .address(getFirstAddressFromNetwork(x))
-            		.build())
-            .orElse(emptyParty);
+    Optional<List<Alias>> aliases = networkParticipant
+                    .map(aliasOwner -> aliasService.getByAliasName(alias, aliasOwner.getId())
+                    .orElse(null));
 
+    if(!aliases.isPresent() || aliases.get().size() == 0){
+      return emptyParty;
+    }
+
+    if(aliases.get().size() == 1) {
+      return getTransactionPartyByParticipantId(aliases.get().get(0).getRefId(), partyRole);
+    } else {
+      if(latestCustomerResolvedParty == null) {
+        return aliases.get()
+                .stream()
+                .filter(Alias::isDefaultCompany)
+                .map(x -> getTransactionPartyByParticipantId(x.getRefId(), partyRole))
+                .findFirst()
+                .orElse(emptyParty);
+      } else {
+        return latestCustomerResolvedParty;
+      }
+    }
   }
 
-  /** Given an alias, resolve it to a network participant. */
-  public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String aliasName) {
-    final Optional<NetworkParticipant> networkParticipant = networkParticipantService
-            .getByInttraCompanyId(aliasOwnerInttraId);
-
-    return networkParticipant.map(aliasOwner -> aliasService.getByAliasName(aliasName, aliasOwner.getId())
-                    .map(alias -> networkParticipantService.getByNetworkParticipantId(alias.getRefId())
-                            .orElseThrow(() -> new IllegalStateException()))
-                    .orElse(null))
-            .orElse(null);
+  private TransactionParty getTransactionPartyByParticipantId(int id, PartyRole partyRole) {
+    final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
+    return networkParticipantService.getByNetworkParticipantId(id).map(x -> TransactionParty.builder()
+            .partyRole(partyRole.toString())
+            .partyINTTRACompanyId(x.getInttraCompanyId())
+            .partyName1(x.getName1())
+            .partyName2(x.getName2())
+            .partyScac(x.getScacCode())
+            .address(getFirstAddressFromNetwork(x))
+            .build())
+            .orElse(emptyParty);
   }
 
   private Address getFirstAddressFromNetwork(NetworkParticipant networkParticipant) {

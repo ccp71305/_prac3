@@ -295,6 +295,8 @@ public class BookingServiceTest {
         when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
         when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
         when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId, null)).thenReturn(booker);
         when(partyLocator.resolveParty(SimpleParty.builder()
                 .partyRole(PartyRole.Requestor)
                 .partyId(requestorId.toString())
@@ -359,7 +361,11 @@ public class BookingServiceTest {
         Assert.assertNotNull(details.get(0).getExpiresOn());
         Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());
 
-        Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        if(expectedState.isCarrierStatus()){
+            Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
+        } else {
+            Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        }
         Mockito.verify(bookingDetailDao).save(Mockito.eq(details.get(0)));
         Mockito.verify(bookingEventRelay).bookingWasCreated(Mockito.eq(res.getBooking()), Mockito.eq(context));
         Mockito.verifyNoMoreInteractions(bookingLocator, bookingDetailDao, bookingEventRelay);
@@ -1165,6 +1171,9 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
+        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
+
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
@@ -1234,6 +1243,8 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
+        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
@@ -1271,6 +1282,8 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
+        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
@@ -1308,7 +1321,8 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
-
+        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
         BookingResult result = bookingService.pending(actor, pending, new MetaData());

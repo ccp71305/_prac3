@@ -11,21 +11,17 @@ import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
-import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.subscription.model.Subscription;
+import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.StringUtils;
-import org.mockito.Mockito;
-
-import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 public class FlowDefaultsModule extends AbstractModule {
@@ -135,7 +131,7 @@ public class FlowDefaultsModule extends AbstractModule {
 			if (aliases != null) {
 				ParticipantsAliasServiceImp aliasService = Mockito.mock(ParticipantsAliasServiceImp.class);
 				for (Alias alias : aliases) {
-					Mockito.when(aliasService.getByAliasName(Mockito.eq(alias.getAlias()), Mockito.eq(alias.getOwnerId()))).thenReturn(Optional.of(alias));
+					Mockito.when(aliasService.getByAliasName(Mockito.eq(alias.getAlias()), Mockito.eq(alias.getOwnerId()))).thenReturn(Optional.of(aliases));
 				}
 				bind(ParticipantsAliasServiceImp.class).toInstance(aliasService);
 			}
