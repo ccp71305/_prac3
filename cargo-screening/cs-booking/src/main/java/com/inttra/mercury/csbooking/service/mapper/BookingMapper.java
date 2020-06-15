@@ -57,7 +57,7 @@ public class BookingMapper extends BaseMapper {
                         .filter(Objects::nonNull)
                         .flatMap(Collection::stream)
                         .filter(Objects::nonNull)
-                        .filter(locationDate -> locationDate.getType() == LocationDateType.EstimatedDepartureDate)
+                        .filter(locationDate -> locationDate.getType() == LocationDateType.EarliestDepartureDate)
                         .map(Date::getLocalDateTime)
                         .findFirst()
                         .orElse(LocalDateTime.now(clock));
