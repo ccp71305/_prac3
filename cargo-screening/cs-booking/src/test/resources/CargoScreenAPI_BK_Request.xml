@@ -20,7 +20,7 @@
         <IS_ACTIVE>Y</IS_ACTIVE>
         <ORG_CODE>INTTRA</ORG_CODE>
         <SHIP_DATE xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   xsi:type="xs:dateTime">2020-01-20T23:15:30
+                   xsi:type="xs:dateTime">2020-04-15T00:00:00
         </SHIP_DATE>
         <SOURCE_TX_STATE>REQUEST</SOURCE_TX_STATE>
         <TX_DATE xsi:type="xs:dateTime" xmlns:xs="http://www.w3.org/2001/XMLSchema"
