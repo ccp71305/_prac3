@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -86,13 +87,13 @@ public class ExternalContainerTrackingService {
                 })
                 .map(this::enrichStatusLocation)
                 .map(this::enrichEquipmentSizeType)
-                .sorted()
+                .sorted(Comparator.reverseOrder())
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference));
 
             return groupedEvents.values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
-                    .sorted()
+                    .sorted(Comparator.reverseOrder())
                     .collect(Collectors.toList());
         }
         logger.info("No event found.");

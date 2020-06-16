@@ -32,16 +32,16 @@ public class Container implements Comparable<Container> {
 
     public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.inttraBookingReference = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getInttraBookingReference);
-        this.carrierScac = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierScac);
-        this.billOfLadingNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBillOfLadingNumber);
-        this.carrierBookingReference = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierBookingReference);
-        this.equipmentReference = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentReference);
-        this.equipmentSizeTypeCode = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeCode);
-        this.equipmentSizeTypeDescription = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeDescription);
-        this.sealNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getSealNumber);
-        this.latestEventLocation = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEventLocation);
-        this.latestEventDateTime = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEventDateTime);
+        this.inttraBookingReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getInttraBookingReference);
+        this.carrierScac = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierScac);
+        this.billOfLadingNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBillOfLadingNumber);
+        this.carrierBookingReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierBookingReference);
+        this.equipmentReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentReference);
+        this.equipmentSizeTypeCode = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeCode);
+        this.equipmentSizeTypeDescription = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeDescription);
+        this.sealNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getSealNumber);
+        this.latestEventLocation = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEventLocation);
+        this.latestEventDateTime = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEventDateTime);
     }
 
     @Override
