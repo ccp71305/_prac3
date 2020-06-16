@@ -13,11 +13,12 @@ public class CacheMetrics extends HashMap<String, Metric> implements MetricSet {
 
     public static MetricSet metricsFor(ServiceCache cache) {
         CacheMetrics metrics = new CacheMetrics();
-        metrics.put(name(cache.getCacheName(), "hitRate"), (Gauge<Double>) () -> cache.getCache().stats().hitRate());
-        metrics.put(name(cache.getCacheName(), "hitCount"), (Gauge<Long>) () -> cache.getCache().stats().hitCount());
-        metrics.put(name(cache.getCacheName(), "missCount"), (Gauge<Long>) () -> cache.getCache().stats().missCount());
-        metrics.put(name(cache.getCacheName(), "loadExceptionCount"), (Gauge<Long>) () -> cache.getCache().stats().loadExceptionCount());
-        metrics.put(name(cache.getCacheName(), "evictionCount"), (Gauge<Long>) () -> cache.getCache().stats().evictionCount());
+        String metricNamePrefix = "com.inttra.mercury.cache." + cache.getCacheName();
+        metrics.put(name(metricNamePrefix, "hitRate"), (Gauge<Double>) () -> cache.getCache().stats().hitRate());
+        metrics.put(name(metricNamePrefix, "hitCount"), (Gauge<Long>) () -> cache.getCache().stats().hitCount());
+        metrics.put(name(metricNamePrefix, "missCount"), (Gauge<Long>) () -> cache.getCache().stats().missCount());
+        metrics.put(name(metricNamePrefix, "loadExceptionCount"), (Gauge<Long>) () -> cache.getCache().stats().loadExceptionCount());
+        metrics.put(name(metricNamePrefix, "evictionCount"), (Gauge<Long>) () -> cache.getCache().stats().evictionCount());
         return metrics;
     }
 
