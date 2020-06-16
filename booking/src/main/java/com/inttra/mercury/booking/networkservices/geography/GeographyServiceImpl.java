@@ -129,9 +129,11 @@ public class GeographyServiceImpl implements GeographyService {
         return countryList.flatMap(cl -> (cl.isEmpty() || cl.get(0) == null) ? Optional.empty() : Optional.of(cl.get(0)));
     }
 
-    public Optional<Geography> getPartnerCustomLocation(List<String> inttraCompanyIdList, String unlocCode) {
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-        params.add("inttracompanyid", inttraCompanyIdList);
+    @Override
+    @ExternalCall
+    public Optional<Geography> getPartnerCustomGeography(String inttraCompanyId, String unlocCode) {
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        params.add("inttracompanyid", inttraCompanyId);
         params.add("unloccode", unlocCode);
 
         Optional<CustomLocation> customLocation = client.get(partnerCustomLocationDefination.getUri(), params, CustomLocation.class);
@@ -140,11 +142,14 @@ public class GeographyServiceImpl implements GeographyService {
     }
 
     private Geography mapCustomLocationToGeography(CustomLocation customLocation) {
-
         return Geography.builder()
                 .locationId(customLocation.getId())
                 .locationName(customLocation.getStandardName())
                 .subdivisionName(customLocation.getSubdivisionName())
+                .countryId(customLocation.getCountryReference())
+                .countryName(customLocation.getCountryName())
+                .unLocode(customLocation.getUnlocCode())
+                .customLocation(true)
                 .build();
     }
 

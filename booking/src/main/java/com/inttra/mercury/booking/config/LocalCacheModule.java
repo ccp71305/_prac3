@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasCacheKey
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.CountryCacheKey;
+import com.inttra.mercury.booking.networkservices.geography.PartnerCustomLocationCacheKey;
 import com.inttra.mercury.booking.networkservices.geography.GeographyCacheKey;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
@@ -43,6 +44,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String ALIAS_CACHE = "ALIAS_CACHE";
     public static final String MULTIPLE_ALIAS_CACHE = "MULTIPLE_ALIAS_CACHE";
     public static final String PARTICIPANT_CHILDREN_CACHE = "PARTICIPANT_CHILDREN_CACHE";
+    public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
     private final int EXPIRE_DURATION = 5;
 
     private Environment environment;
@@ -285,6 +287,31 @@ public class LocalCacheModule extends AbstractModule {
                         .recordStats()
                         .build(cacheLoader),
                 PARTICIPANT_CHILDREN_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(PARTNER_CUSTOM_LOCATION_CACHE)
+    @Singleton
+    public ServiceCache<PartnerCustomLocationCacheKey, Geography> provideCustomGeographyCache(GeographyServiceImpl geographyService) {
+        CacheLoader<PartnerCustomLocationCacheKey, Optional<Geography>> geographyCacheLoader = new CacheLoader<PartnerCustomLocationCacheKey, Optional<Geography>>() {
+            @Override
+            public Optional<Geography> load(final PartnerCustomLocationCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
+                return geographyService.getPartnerCustomLocation(key.getInttraCompanyId(), key.getUnlocCode());
+            }
+        };
+
+        ServiceCache<PartnerCustomLocationCacheKey, Geography> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(geographyCacheLoader),
+                GEOGRAPHY_CACHE
+        );
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 

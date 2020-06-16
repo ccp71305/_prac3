@@ -112,8 +112,6 @@ public class ValidationService {
             resolvedParties.add(carrierParty);
             ownerResolvedParty = bookerParty;
         }
-        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
-                .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
         String carrierPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Carrier)
@@ -121,6 +119,12 @@ public class ValidationService {
         String bookerPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
+
+        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
+                .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
+
+        final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
+        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);

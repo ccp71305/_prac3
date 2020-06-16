@@ -23,4 +23,6 @@ public interface GeographyService {
     Optional<Country> getCountryByISOCode(String isoCodeValue);
 
     Optional<Country> getCountryByName(String countryName);
+
+    Optional<Geography> getPartnerCustomGeography(String inttraCompanyId, String unlocCode);
 }
