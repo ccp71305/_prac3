@@ -7,7 +7,8 @@ public enum EquipmentReferenceType {
     CanadianCargoControlNumber("Canadian Cargo Control Number"),
     CustomerLoadReference("Customer Load Reference"),
     LogicalContainerNumber("Logical Container Number"),
-    ContainerReleaseNumber("Container Release Number");
+    ContainerReleaseNumber("Container Release Number"),
+    CustomerLoadPreference("Customer Load Preference");
 
     private String description;
 
