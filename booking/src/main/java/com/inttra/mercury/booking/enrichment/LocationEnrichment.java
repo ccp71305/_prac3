@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -49,9 +50,9 @@ public class LocationEnrichment {
         Integer ownerNetworkId = networkParticipantOptional.get().getId();
 
         // enrich HeaderLocations
-        contract.getTransactionLocations().forEach(transactionLocation -> {
-            locationAdditionalInfos.add(getEnrichedLocation(transactionLocation, ownerNetworkId, carrierId, bookerId));
-        });
+        for (Location headerLocation : getHeaderLocations(contract)) {
+            locationAdditionalInfos.add(getEnrichedLocation(headerLocation, ownerNetworkId, carrierId, bookerId));
+        }
 
         // enrichLegLocations
         for (Location legLocation : getLegLocations(contract)) {
@@ -64,6 +65,15 @@ public class LocationEnrichment {
         }
 
         return locationAdditionalInfos;
+    }
+
+    private List<Location> getHeaderLocations(Contract contract) {
+        if (contract.getTransactionLocations() != null) {
+            return contract.getTransactionLocations().stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     private List<Location> getChargedLocations(Contract contract) {
@@ -90,7 +100,7 @@ public class LocationEnrichment {
                 }
             }
         }
-        return transportLocations;
+        return transportLocations.stream().filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     private LocationAdditionalInfo getEnrichedLocation(Location location, Integer ownerId, String carrierId, String bookerId) {

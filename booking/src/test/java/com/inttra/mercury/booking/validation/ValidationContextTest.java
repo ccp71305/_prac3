@@ -316,7 +316,7 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC", "AD"),
+									new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC", "AD"),
 								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
 										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
 										null),

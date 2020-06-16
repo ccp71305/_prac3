@@ -301,7 +301,7 @@ public class LocalCacheModule extends AbstractModule {
             @Override
             public Optional<Geography> load(final PartnerCustomLocationCacheKey key) throws Exception {
                 log.info("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
-                return geographyService.getPartnerCustomLocation(key.getInttraCompanyId(), key.getUnlocCode());
+                return geographyService.getPartnerCustomGeography(key.getInttraCompanyId(), key.getUnlocCode());
             }
         };
 
@@ -310,7 +310,7 @@ public class LocalCacheModule extends AbstractModule {
                         .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                         .recordStats()
                         .build(geographyCacheLoader),
-                GEOGRAPHY_CACHE
+                PARTNER_CUSTOM_LOCATION_CACHE
         );
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));

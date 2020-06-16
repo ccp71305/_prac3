@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.networkservices.geography.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -34,8 +35,12 @@ public class Geography {
     private Boolean customLocation;
 
     @JsonIgnore
+    @DynamoDBIgnore
     public boolean isCustomLocation() {
         return customLocation == null ? false : Boolean.valueOf(customLocation);
     }
-    
+
+    public Geography(Integer locationId, String locationName, String subdivisionName, Integer countryId, String countryName, String unLocode, String countryCode) {
+        this(locationId, locationName, subdivisionName, countryId, countryName, unLocode, countryCode, false);
+    }
 }
