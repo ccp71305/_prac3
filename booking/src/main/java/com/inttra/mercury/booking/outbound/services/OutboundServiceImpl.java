@@ -278,6 +278,7 @@ public class OutboundServiceImpl implements OutboundService {
         filteredRecipients.addAll(notifyMeEmailAddresses);
 
         // enrich it with 0 as the ownerid , No alias resolution
+        SupplementationUtil.supplementBooker(inputContract, booking);
         inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, 0, false, false, false);
         SupplementationUtil.supplementOutboundContract(inputContract, booking);
 
@@ -294,7 +295,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (latestCustomerBookingDetail != null) {
             latestCustomerContract = latestCustomerBookingDetail.getPayload();
             EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
-
+            SupplementationUtil.supplementBooker(latestCustomerContract, booking);
             latestCustomerContract = enrichmentService.enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false, false, false);
             SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
             // remove carrierScac
@@ -399,7 +400,9 @@ public class OutboundServiceImpl implements OutboundService {
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email) {
         Integer ownerNetworkParticipantId = getNetworkParticipant(ownerCompanyId);
         if (ownerNetworkParticipantId != null) {
-            Contract copyOfContract = enrichmentService.enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), ownerNetworkParticipantId, true);
+            Contract contractWithBooker = bookingDetail.getPayload();
+            SupplementationUtil.supplementBooker(contractWithBooker, booking);
+            Contract copyOfContract = enrichmentService.enrich(contractWithBooker, bookingDetail.getEnrichedAttributes(), ownerNetworkParticipantId, true);
             SupplementationUtil.supplementOutboundContract(copyOfContract, booking);
             copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
             List<Action> emailActions = CollectionSupport.list(Action.builder().actionType(ActionType.EMAIL).refId(email).build());
@@ -479,7 +482,8 @@ public class OutboundServiceImpl implements OutboundService {
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
                 Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                ;
+
+                SupplementationUtil.supplementBooker(copyOfContract, booking);
 
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -739,7 +743,9 @@ public class OutboundServiceImpl implements OutboundService {
         BookingDetail bookingDetail = bookingDetailList.get(versionNumber);
 
         // enrich the contract. No Alias resolution is needed.
-        Contract contract = enrichmentService.enrich(bookingDetail.getPayload(), bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false, false, false);
+        Contract contractWithBooker = bookingDetail.getPayload();
+        SupplementationUtil.supplementBooker(contractWithBooker, booking);
+        Contract contract = enrichmentService.enrich(contractWithBooker, bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false, false, false);
         SupplementationUtil.supplementOutboundContract(contract, booking);
         bookingDetail.setPayload(contract);
         return bookingDetail;

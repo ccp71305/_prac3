@@ -44,7 +44,6 @@ public class SupplementationUtil {
 
         supplementCustomerReferences(copyOfContract, booking);
         supplementCarrierReferences(copyOfContract, booking);
-        supplementBooker(copyOfContract, booking);
     }
 
     static void supplementCustomerReferences(Contract copyOfContract, Booking booking) {
@@ -171,7 +170,7 @@ public class SupplementationUtil {
             || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
     }
 
-    private static void supplementBooker(Contract contract, Booking booking) {
+    public static void supplementBooker(Contract contract, Booking booking) {
         if(contract.getBookingStateValue().isCarrierStatus() && contract.getBooker() == null && booking.calcBooker() != null ) {
             if(contract.getBookingStateValue() == BookingState.CONFIRM || contract.getBookingStateValue() == BookingState.PENDING) {
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage)contract;
