@@ -2,16 +2,13 @@ package com.inttra.mercury.geography.services;
 
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.Optional;
 
-@Singleton
 public class CustomLocationService {
 
     private final CustomLocationDao persistenceLayer;
@@ -28,9 +25,8 @@ public class CustomLocationService {
     }
 
     public CustomLocation updateCustomLocation(CustomLocation customLocation) {
-
         if (customLocation.getId() == 0 || getCustomLocationById(customLocation.getId()) == null) {
-            throw new WebApplicationException("Custom location not found for id: " + customLocation.getId());
+            throw new IllegalArgumentException ("Custom location not found for id: " + customLocation.getId());
         }
 
         persistenceLayer.updateCustomLocation(customLocation);
@@ -56,10 +52,10 @@ public class CustomLocationService {
     private boolean validateCustomLocation(CustomLocation customLocation) throws WebApplicationException {
 
         if (persistenceLayer.getLocIdentifierCount(customLocation.getUnlocCode()) > 0) {
-            throw new WebApplicationException("UnlocCode exists in LocationIdentifier", Response.Status.BAD_REQUEST);
+            throw new IllegalArgumentException("UnlocCode exists in LocationIdentifier");
         }
         if (persistenceLayer.getCustomLocationCount(customLocation.getUnlocCode()) > 0) {
-            throw new WebApplicationException("UnlocCode exists in CustomLocation", Response.Status.BAD_REQUEST);
+            throw new IllegalArgumentException("UnlocCode exists in CustomLocation");
         }
 
         return true;

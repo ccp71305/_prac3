@@ -9,8 +9,6 @@ import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,7 +31,7 @@ public class PartnerCustomLocationService {
             return getPartnerLocationById(request.getId());
         }
         else {
-            throw new WebApplicationException("PartnerCustomLocation already exist.", Response.Status.BAD_REQUEST);
+            throw new IllegalArgumentException("PartnerCustomLocation already exist.");
         }
     }
 
@@ -48,11 +46,11 @@ public class PartnerCustomLocationService {
     public Optional<CustomLocation> getCustomLocation(List<String> inttraCompanyIdList, String unlocCode) {
 
         if(StringUtils.isBlank(unlocCode)) {
-            throw new WebApplicationException("Query parameter unlocCode missing", Response.Status.BAD_REQUEST);
+            throw new IllegalArgumentException("Query parameter unlocCode missing");
         }
 
         if(inttraCompanyIdList == null || inttraCompanyIdList.stream().filter(str -> !Strings.isNullOrEmpty(str)).count() == 0) {
-            throw new WebApplicationException("Atleast one inttracompanyid must be provided.", Response.Status.BAD_REQUEST);
+            throw new IllegalArgumentException("Atleast one inttracompanyid must be provided.");
         }
 
         Optional<CustomLocation> customLocation = customLocationService.getCustomLocation(unlocCode);

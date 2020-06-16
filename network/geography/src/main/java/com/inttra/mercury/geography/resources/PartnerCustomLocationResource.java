@@ -2,7 +2,6 @@ package com.inttra.mercury.geography.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
@@ -21,13 +20,14 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
-@Singleton
 @Path("/reference/geography/partnerlocation")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -45,8 +45,13 @@ public class PartnerCustomLocationResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
     public PartnerCustomLocation addPartnerCustomLocation(@Context SecurityContext securityContext, @Valid PartnerCustomLocationRequest partnerCustomLocationRequest) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
+        try {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            return partnerCustomLocationService.addPartnerCustomLocation(partnerCustomLocationRequest, loggedInUser.getName());
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
     }
 
     @DELETE
@@ -68,7 +73,12 @@ public class PartnerCustomLocationResource {
     @GET
     @Timed
     public Optional<CustomLocation> getCustomLocation(@NotNull @QueryParam("inttracompanyid") List<String> inttraCompanyIdList, @QueryParam("unloccode") String unlocCode) {
-        return partnerCustomLocationService.getCustomLocation(inttraCompanyIdList, unlocCode);
+        try {
+            return partnerCustomLocationService.getCustomLocation(inttraCompanyIdList, unlocCode);
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
     }
 
 }

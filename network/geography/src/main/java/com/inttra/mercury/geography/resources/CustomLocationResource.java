@@ -2,7 +2,6 @@ package com.inttra.mercury.geography.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.services.CustomLocationService;
@@ -26,7 +25,6 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
-@Singleton
 @Path("/reference/geography/custom")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -47,7 +45,11 @@ public class CustomLocationResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         customLocation.setCreatedBy(loggedInUser.getName());
         customLocation.setLastModifiedBy(loggedInUser.getName());
-        return customLocationService.addCustomLocation(customLocation);
+        try {
+            return customLocationService.addCustomLocation(customLocation);
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
+        }
     }
 
     @PUT
@@ -55,12 +57,16 @@ public class CustomLocationResource {
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public CustomLocation updateCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation, @PathParam("id") int id) {
-        if (id == customLocation.getId()) {
-            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            customLocation.setLastModifiedBy(loggedInUser.getName());
-            return customLocationService.updateCustomLocation(customLocation);
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        customLocation.setLastModifiedBy(loggedInUser.getName());
+        try {
+            if (id == customLocation.getId()) {
+                return customLocationService.updateCustomLocation(customLocation);
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
 
@@ -84,7 +90,10 @@ public class CustomLocationResource {
     @GET
     @Timed
     public List<CustomLocation> getAllCustomLocations() {
-        return customLocationService.getAllCustomLocations();
+        try {
+            return customLocationService.getAllCustomLocations();
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
+        }
     }
-
 }
