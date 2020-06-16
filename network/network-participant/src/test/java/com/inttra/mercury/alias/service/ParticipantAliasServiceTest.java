@@ -11,11 +11,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -47,5 +49,34 @@ public class ParticipantAliasServiceTest {
         assertThat(allValues).hasSize(2);
         assertThat(allValues.get(0).isPrime()).isFalse();
         assertThat(allValues.get(1).isPrime()).isTrue();
+    }
+
+
+    @Test
+    public void shouldGuaranteeSingleDefaultCompany() {
+        // given
+        Alias aliasWithDefaulCompany = Alias.builder()
+                .id(100).ownerType(OwnerEntityType.PARTICIPANT).ownerId(1).refId(2).alias("Alias A").defaultCompany(true).active(true)
+                .build();
+        Alias aliasWithOutDefaulCompany = Alias.builder()
+                .id(101).ownerType(OwnerEntityType.PARTICIPANT).ownerId(1).refId(3).alias("Alias A").defaultCompany(false).active(true)
+                .build();
+        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A"))
+            .willReturn(Arrays.asList(aliasWithDefaulCompany, aliasWithOutDefaulCompany));
+
+        // when
+        Alias newAliasWithDefaultCompany = Alias.builder()
+                .id(102).ownerType(OwnerEntityType.PARTICIPANT).ownerId(1).refId(4).alias("Alias A").defaultCompany(true).active(true)
+                .build();
+        aliasesService.create(newAliasWithDefaultCompany);
+
+        verify(aliasRepositoryMock, times(1)).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+        verify(aliasRepositoryMock, times(1)).update(aliasArgumentCaptor.capture());
+        verify(aliasRepositoryMock).create(aliasArgumentCaptor.capture());
+
+        List<Alias> allValues = aliasArgumentCaptor.getAllValues();
+        assertThat(allValues).hasSize(2);
+        assertThat(allValues.get(0).isDefaultCompany()).isFalse();
+        assertThat(allValues.get(1).isDefaultCompany()).isTrue();
     }
 }

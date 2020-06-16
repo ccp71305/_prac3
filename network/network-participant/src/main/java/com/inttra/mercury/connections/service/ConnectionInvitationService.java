@@ -5,10 +5,14 @@ import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
-import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.connections.exceptions.InputValidationException;
 import com.inttra.mercury.connections.exceptions.ParticipantNotFoundException;
-import com.inttra.mercury.connections.model.*;
+import com.inttra.mercury.connections.model.Connection;
+import com.inttra.mercury.connections.model.ConnectionDetails;
+import com.inttra.mercury.connections.model.ConnectionType;
+import com.inttra.mercury.connections.model.ConnectionsSearchCriteria;
+import com.inttra.mercury.connections.model.ParticipantConnection;
+import com.inttra.mercury.connections.model.ParticipantInvitation;
 import com.inttra.mercury.connections.persistence.ConnectionsDao;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -141,9 +145,12 @@ public class ConnectionInvitationService {
         }
     }
 
+    //Todo: Need review.
     private void validateAlias(ParticipantConnection participantConnection, int clientParentId) {
-        Optional<Alias> optionalAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
-        optionalAlias.ifPresent(alias -> {throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));});
+        List<Alias> aliases = aliasService.getAlias(OwnerEntityType.PARTICIPANT, clientParentId, participantConnection.getAlias());
+        if (aliases != null && !aliases.isEmpty()) {
+            throw new InputValidationException(Sets.newHashSet("Alias Already Exists"));
+        }
     }
 
     private void validateConnection(int sourceParticipantid, int invitedParticipantId, ConnectionType connectionType, ModuleType moduleType) {

@@ -5,6 +5,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Singleton
@@ -20,9 +22,9 @@ public class ParticipantAliasRepository {
         return Optional.ofNullable(mapper.getAliasById(id));
     }
 
-    public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
-        Alias result = mapper.findByAliasName(ownerType, ownerId, alias);
-        return Optional.ofNullable(result);
+    public List<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
+        List<Alias> aliasList =  mapper.findByAliasName(ownerType, ownerId, alias);
+        return aliasList == null ? Collections.emptyList() : aliasList;
     }
 
     public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, int refId) {

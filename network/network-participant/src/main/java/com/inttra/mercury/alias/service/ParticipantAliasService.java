@@ -7,6 +7,8 @@ import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
@@ -18,7 +20,7 @@ public class ParticipantAliasService {
         this.aliasRepository = aliasRepository;
     }
 
-    public Optional<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
+    public List<Alias> getAlias(OwnerEntityType ownerType, int ownerId, String alias) {
         return aliasRepository.find(ownerType, ownerId, alias);
     }
 
@@ -33,12 +35,14 @@ public class ParticipantAliasService {
     @Transactional
     public Optional<Alias> create(Alias alias) {
         ensureSinglePrime(alias);
+        ensureSingleDefaultCompany(alias);
         return aliasRepository.create(alias);
     }
 
     @Transactional
     public Optional<Alias> update(Alias alias) {
         ensureSinglePrime(alias);
+        ensureSingleDefaultCompany(alias);
         return aliasRepository.update(alias);
     }
 
@@ -51,6 +55,16 @@ public class ParticipantAliasService {
         }
     }
 
+    private void ensureSingleDefaultCompany(Alias alias) {
+        if (alias.isDefaultCompany()) {
+            List<Alias> aliasList = aliasRepository.find(alias.getOwnerType(), alias.getOwnerId(), alias.getAlias());
+            aliasList.stream()
+                    .filter(Objects::nonNull)
+                    .filter(aliasFromDB -> areNotSame(alias, aliasFromDB))
+                    .forEach(this::removeDefaultCompanyFlag);
+        }
+    }
+
     private boolean areNotSame(Alias updatedAlias, Alias existingAlias) {
         return existingAlias.getId() != updatedAlias.getId();
     }
@@ -59,6 +73,13 @@ public class ParticipantAliasService {
         if (primeAlias.isPrime()) {
             primeAlias.setPrime(false);
             aliasRepository.update(primeAlias);
+        }
+    }
+
+    private void removeDefaultCompanyFlag(Alias defaultCompanyAlias) {
+        if (defaultCompanyAlias.isDefaultCompany()) {
+            defaultCompanyAlias.setDefaultCompany(false);
+            aliasRepository.update(defaultCompanyAlias);
         }
     }
 

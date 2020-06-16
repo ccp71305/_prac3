@@ -2,6 +2,8 @@ package com.inttra.mercury.alias.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -18,6 +20,8 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Builder
+@AllArgsConstructor
 public class Alias {
 
     public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active) {
@@ -68,4 +72,9 @@ public class Alias {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    /**
+     * Flag for default company among other companies for the given alias
+     */
+    private boolean defaultCompany;
 }
