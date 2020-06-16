@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.service;
 
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -29,6 +27,7 @@ public class PartyLocator {
   public static final String INTTRA_ID = "1000";
   private NetworkParticipantService networkParticipantService;
   private ParticipantsAliasService aliasService;
+  private TransactionParty emptyParty = TransactionParty.builder().build();
 
   @Inject
   public PartyLocator(NetworkParticipantService participantService, ParticipantsAliasService aliasService) {
@@ -62,7 +61,7 @@ public class PartyLocator {
     return null;
   }
 
-  public TransactionParty resolveParty(Party party, String ownerId, Booking booking) {
+  public TransactionParty resolveParty(Party party, String ownerId, List<TransactionParty> latestCustomerResolvedParties) {
     if (party == null) {
       return null;
     }
@@ -73,11 +72,11 @@ public class PartyLocator {
       if (party.calcPartyRole() == Carrier) {
         TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
         if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, booking);
+          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, latestCustomerResolvedParties);
         }
         return resolvedParty;
       } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, booking);
+        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, latestCustomerResolvedParties);
       }
     }
     return null;
@@ -133,10 +132,10 @@ public class PartyLocator {
   }
 
   // if party alias is present, resolve the alias to valid inttra company ID
-  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, Booking booking) {
+  private TransactionParty resolveAlias(PartyRole partyRole, String alias, String ownerId, List<TransactionParty> latestCustomerResolvedParties) {
     //Need to revisit this, returning an empty party to capture missing PartyRole for later validations makes this an
     //implicit contract bound to cause bugs.
-    final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
+    emptyParty.setPartyRole(partyRole.toString());
     final Optional<NetworkParticipant> networkParticipant = networkParticipantService
             .getByInttraCompanyId(ownerId);
 
@@ -151,30 +150,29 @@ public class PartyLocator {
     if(aliases.get().size() == 1) {
       return getTransactionPartyByParticipantId(aliases.get().get(0).getRefId(), partyRole);
     } else {
-      TransactionParty latestCustomerResolvedParty = getLatestCustomerResolvedParty(booking, partyRole);
+      TransactionParty latestCustomerResolvedParty = getLatestCustomerResolvedParty(latestCustomerResolvedParties, partyRole);
       if(latestCustomerResolvedParty == null) {
         return aliases.get()
                 .stream()
                 .filter(Alias::isDefaultCompany)
-                .map(x -> getTransactionPartyByParticipantId(x.getRefId(), partyRole))
                 .findFirst()
+                .map(x -> getTransactionPartyByParticipantId(x.getRefId(), partyRole))
                 .orElse(emptyParty);
       } else {
-        return latestCustomerResolvedParty;
+       return aliases.get()
+               .stream()
+               .map(a -> networkParticipantService.getByNetworkParticipantId(a.getId()).orElse(null))
+               .filter(f-> f!= null && latestCustomerResolvedParty.getPartyINTTRACompanyId().equalsIgnoreCase(f.getInttraCompanyId()))
+               .findFirst()
+               .map(x-> buildTransactionParty(x, partyRole))
+               .orElse(emptyParty);
       }
     }
   }
 
   private TransactionParty getTransactionPartyByParticipantId(int id, PartyRole partyRole) {
-    final TransactionParty emptyParty = TransactionParty.builder().partyRole(partyRole.toString()).build();
-    return networkParticipantService.getByNetworkParticipantId(id).map(x -> TransactionParty.builder()
-            .partyRole(partyRole.toString())
-            .partyINTTRACompanyId(x.getInttraCompanyId())
-            .partyName1(x.getName1())
-            .partyName2(x.getName2())
-            .partyScac(x.getScacCode())
-            .address(getFirstAddressFromNetwork(x))
-            .build())
+    return networkParticipantService.getByNetworkParticipantId(id)
+            .map(x -> buildTransactionParty(x, partyRole))
             .orElse(emptyParty);
   }
 
@@ -189,17 +187,6 @@ public class PartyLocator {
       return null;
   }
 
-  private TransactionParty getLatestCustomerResolvedParty(Booking booking, PartyRole partyRole) {
-    if(booking != null) {
-      BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
-
-      if (latestCustomerBookingDetail != null) {
-        return getLatestCustomerResolvedParty(latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList(), partyRole);
-      }
-    }
-    return  null;
-  }
-
   private TransactionParty getLatestCustomerResolvedParty(List<TransactionParty> latestCustomerResolvedParties, PartyRole partyRole) {
     if(latestCustomerResolvedParties != null ) {
       return latestCustomerResolvedParties.stream()
@@ -208,5 +195,16 @@ public class PartyLocator {
               .orElse(null);
     }
     return null;
+  }
+
+  private TransactionParty buildTransactionParty(NetworkParticipant networkParticipant, PartyRole partyRole) {
+    return TransactionParty.builder()
+            .partyRole(partyRole.toString())
+            .partyINTTRACompanyId(networkParticipant.getInttraCompanyId())
+            .partyName1(networkParticipant.getName1())
+            .partyName2(networkParticipant.getName2())
+            .partyScac(networkParticipant.getScacCode())
+            .address(getFirstAddressFromNetwork(networkParticipant))
+            .build();
   }
 }

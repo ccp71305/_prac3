@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -148,8 +149,9 @@ public class ValidationService {
                 .stream()
                 .filter(p -> p != null
                             && p.calcPartyRole() != null
+                            && p.calcPartyRole() != Carrier
                             && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
-                .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), booking))
+                .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
 
@@ -162,7 +164,7 @@ public class ValidationService {
                                 .filter(Objects::nonNull)
                                 .forEach(haulagePoint -> {
                                     if (haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
-                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId(), booking);
+                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking));
                                         if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
                                             resolvedParties.add(resolvedParty);
                                         }
@@ -281,6 +283,17 @@ public class ValidationService {
     	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet());
 
     	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
+    }
+
+    private List<TransactionParty> getLatestCustomerResolvedParties(Booking booking) {
+        if(booking != null) {
+            BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+
+            if (latestCustomerBookingDetail != null) {
+                return latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList();
+            }
+        }
+        return  null;
     }
 
 }
