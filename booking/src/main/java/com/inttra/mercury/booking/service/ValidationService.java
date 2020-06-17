@@ -265,10 +265,11 @@ public class ValidationService {
     public List<String> calcCarrierRules(InttraPrincipal actor, String carrierId, String bookerId, String placeOfReceiptLocationCode, String placeOfDeliveryLocationCode, Channel channel) {
 
     	TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(bookerId)).partyRole(String.valueOf(PartyRole.Booker)).build();
+    	TransactionParty carrierParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build();
 
     	BookingRequestContract request = new BookingRequestContract();
     	request.setParties(CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build(),
+                carrierParty,
     			bookerParty));
     	request.setTransactionLocations(CollectionSupport.list(
     			Location.builder().identifierValue(placeOfReceiptLocationCode).locationType(LocationType.PlaceOfReceipt).build(),
@@ -277,6 +278,7 @@ public class ValidationService {
 
     	Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty, null);
     	resolvedParties.add(bookerParty);
+        resolvedParties.add(carrierParty);
 
     	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId);
 

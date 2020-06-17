@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.mockito.Mockito;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -131,7 +132,7 @@ public class FlowDefaultsModule extends AbstractModule {
 			if (aliases != null) {
 				ParticipantsAliasServiceImp aliasService = Mockito.mock(ParticipantsAliasServiceImp.class);
 				for (Alias alias : aliases) {
-					Mockito.when(aliasService.getByAliasName(Mockito.eq(alias.getAlias()), Mockito.eq(alias.getOwnerId()))).thenReturn(Optional.of(aliases));
+					Mockito.when(aliasService.getByAliasName(Mockito.eq(alias.getAlias()), Mockito.eq(alias.getOwnerId()))).thenReturn(Optional.of(Collections.singletonList(alias)));
 				}
 				bind(ParticipantsAliasServiceImp.class).toInstance(aliasService);
 			}
