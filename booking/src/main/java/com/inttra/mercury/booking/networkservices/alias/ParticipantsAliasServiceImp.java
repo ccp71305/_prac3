@@ -9,7 +9,9 @@ import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -28,10 +30,10 @@ public class ParticipantsAliasServiceImp implements ParticipantsAliasService {
 
     @ExternalCall
     @Override
-    public Optional<Alias> getByAliasName(String aliasName, int aliasOwnerId) {
+    public Optional<List<Alias>> getByAliasName(String aliasName, int aliasOwnerId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", aliasOwnerId);
-        return client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
+        return client.get(serviceDefinition.getUri() + "/" + aliasName, params, new GenericType<List<Alias>>(){});
     }
 
     @ExternalCall

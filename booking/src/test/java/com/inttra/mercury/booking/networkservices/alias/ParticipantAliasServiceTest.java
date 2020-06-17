@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 public class ParticipantAliasServiceTest extends AbstractIntegrationTest {
@@ -22,7 +23,7 @@ public class ParticipantAliasServiceTest extends AbstractIntegrationTest {
 
         ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
 
-        Optional<Alias> alias = participantsAliasService.getByAliasName("CA20", aliasOwner.get().getId());
+        Optional<List<Alias>> alias = participantsAliasService.getByAliasName("CA20", aliasOwner.get().getId());
 
         Assert.assertTrue(alias.isPresent());
     }

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -89,11 +90,14 @@ public class ValidationService {
         TransactionParty bookerParty;
         TransactionParty carrierParty;
         TransactionParty ownerResolvedParty;
+        Booking booking;
+        Set<TransactionParty> resolvedParties = new HashSet<>();
 
         if (state.isCarrierStatus()) {
             // Carrier Validation
             carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
         } else {
             // Booker & Carrier Validation with Booker as Owner
@@ -104,15 +108,12 @@ public class ValidationService {
                 carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
             }
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
+            resolvedParties.add(bookerParty);
+            resolvedParties.add(carrierParty);
             ownerResolvedParty = bookerParty;
         }
-
-        final Set<TransactionParty> resolvedParties = this.collectParties(contract, ownerResolvedParty);
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
-
-        final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
-        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
         String carrierPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Carrier)
@@ -122,9 +123,7 @@ public class ValidationService {
                 .map(Party::getPartyId).findFirst().orElse(null);
 
         try {
-            final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
-            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
-                , contract.getChannel(), packageTypeSet, containerTypeSet);
+            booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
@@ -136,16 +135,26 @@ public class ValidationService {
                     contract,
                     buildEnrichedAttributes(resolvedParties, locationAdditionalInfos));
         }
+
+        resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
+        final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
+        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
+
+        return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
+                , contract.getChannel(), packageTypeSet, containerTypeSet);
     }
 
-    private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty) {
-        // Get parties in parallel
-        Set<TransactionParty> resolvedParties = contract.getParties().stream()
-                .filter(p -> p != null && p.calcPartyRole() != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
-                .map(p -> partyLocator.resolveParty(p, resolvedOwnerParty.getPartyId()))
+    private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
+        Set<TransactionParty> resolvedParties = contract.getParties()
+                .stream()
+                .filter(p -> p != null
+                            && p.calcPartyRole() != null
+                            && p.calcPartyRole() != Carrier
+                            && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
+                .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
-        resolvedParties.add(resolvedOwnerParty);
+
 
         //Get HaulageParty
         contract.calcEquipment().stream().filter(Objects::nonNull)
@@ -155,7 +164,7 @@ public class ValidationService {
                                 .filter(Objects::nonNull)
                                 .forEach(haulagePoint -> {
                                     if (haulagePoint.getHaulageParty() != null && haulagePoint.getHaulageParty().calcPartyRole() != null) {
-                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
+                                        TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking));
                                         if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
                                             resolvedParties.add(resolvedParty);
                                         }
@@ -256,23 +265,37 @@ public class ValidationService {
     public List<String> calcCarrierRules(InttraPrincipal actor, String carrierId, String bookerId, String placeOfReceiptLocationCode, String placeOfDeliveryLocationCode, Channel channel) {
 
     	TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(bookerId)).partyRole(String.valueOf(PartyRole.Booker)).build();
+    	TransactionParty carrierParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build();
 
     	BookingRequestContract request = new BookingRequestContract();
     	request.setParties(CollectionSupport.list(
-    			TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build(),
+                carrierParty,
     			bookerParty));
     	request.setTransactionLocations(CollectionSupport.list(
     			Location.builder().identifierValue(placeOfReceiptLocationCode).locationType(LocationType.PlaceOfReceipt).build(),
     			Location.builder().identifierValue(placeOfDeliveryLocationCode).locationType(LocationType.PlaceOfDelivery).build()));
     	request.setChannel(channel);
 
-    	final Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty);
+    	Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty, null);
+    	resolvedParties.add(bookerParty);
+        resolvedParties.add(carrierParty);
 
     	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId);
 
     	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet());
 
     	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
+    }
+
+    private List<TransactionParty> getLatestCustomerResolvedParties(Booking booking) {
+        if(booking != null) {
+            BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+
+            if (latestCustomerBookingDetail != null) {
+                return latestCustomerBookingDetail.getEnrichedAttributes().getTransactionPartyList();
+            }
+        }
+        return  null;
     }
 
 }

@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -142,7 +143,7 @@ public class PartyLocatorTest {
             .thenReturn(Optional.of(new NetworkParticipant(aliasOwnerId, aliasOwner, aliasOwner, null)));
         Mockito.when(networkService.getByScacCode(Mockito.eq(carrierAlias))).thenReturn(Optional.empty());
         Mockito.when(aliasService.getByAliasName(Mockito.eq(carrierAlias), Mockito.eq(aliasOwnerId)))
-            .thenReturn(Optional.of(Alias.builder().refId(1).build()));
+            .thenReturn(Optional.of(Collections.singletonList(Alias.builder().refId(1).build())));
 
         Mockito.when(networkService.getByNetworkParticipantId(1)).thenReturn(
                 Optional.of(new NetworkParticipant(1, carrierId, carrierId, null))

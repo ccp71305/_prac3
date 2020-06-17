@@ -41,6 +41,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String CONTAINER_TYPE_BY_CATEGORY_CACHE = "CONTAINER_TYPE_BY_CATEGORY_CACHE";
     public static final String PACKAGE_TYPE_CACHE = "PACKAGE_TYPE_CACHE";
     public static final String ALIAS_CACHE = "ALIAS_CACHE";
+    public static final String MULTIPLE_ALIAS_CACHE = "MULTIPLE_ALIAS_CACHE";
     public static final String PARTICIPANT_CHILDREN_CACHE = "PARTICIPANT_CHILDREN_CACHE";
     private final int EXPIRE_DURATION = 5;
 
@@ -220,8 +221,6 @@ public class LocalCacheModule extends AbstractModule {
                 log.info("Loading {} with key {}", ALIAS_CACHE, key);
                 if (key.getParticipantId() != null && key.getOwnerId() != null) {
                     return participantsAliasService.getByParticipantId(key.getParticipantId(), key.getOwnerId());
-                } else if (key.getAliasName() != null && key.getOwnerId() != null){
-                    return participantsAliasService.getByAliasName(key.getAliasName(), key.getOwnerId());
                 }
                 return Optional.empty();
             }
@@ -233,6 +232,34 @@ public class LocalCacheModule extends AbstractModule {
                 .recordStats()
                 .build(cacheLoader),
             ALIAS_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+
+    @Provides
+    @Named(MULTIPLE_ALIAS_CACHE)
+    @Singleton
+    public ServiceCache<ParticipantAliasCacheKey, List<Alias>> provideParticipantMultipleAliasCache(ParticipantsAliasServiceImp participantsAliasService) {
+        CacheLoader<ParticipantAliasCacheKey, Optional<List<Alias>>> cacheLoader = new CacheLoader<ParticipantAliasCacheKey, Optional<List<Alias>>>() {
+            @Override
+            public Optional<List<Alias>> load(final ParticipantAliasCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", MULTIPLE_ALIAS_CACHE, key);
+                if (key.getAliasName() != null && key.getOwnerId() != null){
+                    return participantsAliasService.getByAliasName(key.getAliasName(), key.getOwnerId());
+                }
+                return Optional.empty();
+            }
+        };
+
+        ServiceCache<ParticipantAliasCacheKey, List<Alias>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                MULTIPLE_ALIAS_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 
