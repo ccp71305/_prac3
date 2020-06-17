@@ -123,9 +123,6 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId(), carrierPartyId, bookerPartyId);
 
-        final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
-        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
-
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
