@@ -4,6 +4,7 @@ import com.google.common.base.Ticker;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.intercept.MethodInvocation;
 
@@ -35,6 +36,12 @@ class LocalCacheProvider {
 
     // test support
     Ticker ticker;
+
+    private Environment environment;
+
+    public LocalCacheProvider(Environment environment) {
+        this.environment = environment;
+    }
 
     public Object getValue(String cacheName, MethodInvocationKeyWrapper keyWrapper) {
         Optional<Object> result = getCache(cacheName).getValue(keyWrapper);
@@ -76,6 +83,10 @@ class LocalCacheProvider {
                 .build(cacheLoader);
         ServiceCache<MethodInvocationKeyWrapper, Object> cache = new ServiceCache<>(loadingCache, cacheName);
         caches.put(cacheName, cache);
+
+        if (enableMetrics) {
+            environment.metrics().registerAll(CacheMetrics.metricsFor(cache));
+        }
     }
 
     private Optional<Object> invokeMethodCall(MethodInvocationKeyWrapper keyWrapper) throws Throwable {

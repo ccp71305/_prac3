@@ -70,6 +70,37 @@ jerseyClient:
   retries: 2
   timeout: 2s
 
+metrics:
+  frequency: 20 second
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/
+      tags:
+        - visibility:int
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+      includes:
+        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.broadSearchEvents
+        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.getEvents
+        - com.inttra.mercury.visibility.resource.VisibilityResource.getContainers
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitRate
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.missCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.evictionCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitRate
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.missCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.evictionCount
+        - jvm.memory.heap.usage
+
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
