@@ -31,18 +31,18 @@ public class Container implements Comparable<Container> {
 
     public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.inttraReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getInttraReferenceNumber);
-        this.carrierId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierId);
-        this.billOfLading = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBillOfLading);
-        this.bookingNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getBookingNumber);
-        this.carrierReferenceNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getCarrierReferenceNumber);
-        this.equipmentId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
-        this.equipmentTypeId = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);
-        this.equipmentType = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
-        this.sealNumber = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getSealNumber);
-        this.latestStatusLocationCode = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
-        this.latestStatusLocation = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
-        this.latestStatusDate = CollectionSupport.lastOrNull(events, ContainerTrackingEventMessage::getStatusDate);
+        this.inttraReferenceNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getInttraReferenceNumber);
+        this.carrierId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierId);
+        this.billOfLading = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBillOfLading);
+        this.bookingNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBookingNumber);
+        this.carrierReferenceNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierReferenceNumber);
+        this.equipmentId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
+        this.equipmentTypeId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);
+        this.equipmentType = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
+        this.sealNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getSealNumber);
+        this.latestStatusLocationCode = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
+        this.latestStatusLocation = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
+        this.latestStatusDate = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusDate);
     }
 
     @Override
