@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.inttra.mercury.common.schema.sivalidate.v1.ChannelTypeValues;
+import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
+import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSITransactionType;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
@@ -109,6 +112,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
+import com.inttra.mercury.shippinginstruction.model.Channel;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Address;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Charge;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Contact;
@@ -278,10 +282,19 @@ public class CanonicalBuilder {
         return new LocationDate(locationDateType, pisiLocationDateDetails.getValue(), dateFormat);
     }
 
-    private void setChannel(SIContract siContract, PISIPropertiesType pisiProperties) {
-        // Not possible to map to a channel from  ExportSIPartInt
-        // TODO: Figure out how to get this information by other means
-        siContract.setChannel(null);
+    private void setChannel(SIContract siContract, ValidateSITransactionType siTransactionType) {
+        ChannelTypeValues channelType = siTransactionType.getChannel();
+        if (ChannelTypeValues.I_ACT == channelType) {
+            siContract.setChannel(Channel.WEB);
+        } else if (ChannelTypeValues.I_LINK == channelType) {
+            siContract.setChannel(Channel.EDI);
+        } else if (ChannelTypeValues.I_DESKTOP == channelType) {
+            siContract.setChannel(Channel.DESKTOP);
+        } else if (ChannelTypeValues.I_WEBSERVICE == channelType) {
+            siContract.setChannel(Channel.API);
+        } else {
+            throw new SIContractMappingException(String.format("Could not map Validate SI Channel '%s' to SI Contract Channel", channelType));
+        }
     }
 
     private void setSiType(SIContract siContract, SITypeValues  pisiSITypeValues) {
@@ -1144,7 +1157,7 @@ public class CanonicalBuilder {
         }
     }
 
-    public String buildContract(ExportSIPartInt exportSIPartInt) throws Exception {
+    public SIContract buildContract(ExportSIPartInt exportSIPartInt) throws Exception {
         if (exportSIPartInt == null) {
             throw new IllegalArgumentException("ExportSIPartInt is required");
         }
@@ -1171,7 +1184,6 @@ public class CanonicalBuilder {
         }
 
         SIContract siContract = new SIContract();
-        setChannel(siContract, properties);
         setSiType(siContract, properties.getSIType());
         setIdentifiers(siContract, properties.getSITransactionIdentifiers());
         setSequence(siContract, properties.getSITransactionSequence());
@@ -1191,6 +1203,28 @@ public class CanonicalBuilder {
         setTransport(siContract, details.getTransport());
         setCargo(siContract, details.getCargo());
         setEquipment(siContract, details.getEquipments());
+        return siContract;
+    }
+
+    public String buildContractAsString(ExportSIPartInt exportSIPartInt, ValidateSI validateSI) throws Exception {
+        if (validateSI == null ) {
+            throw new IllegalArgumentException("ValidateSI is required");
+        } else if (validateSI.getIPayloadBody() == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody");
+        } else if (validateSI.getIPayloadBody().getTransactions() == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions");
+        } else if (validateSI.getIPayloadBody().getTransactions().getTransaction() == null ||
+            validateSI.getIPayloadBody().getTransactions().getTransaction().isEmpty()) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction");
+        }
+
+        ValidateSITransactionType siTransactionType = validateSI.getIPayloadBody().getTransactions().getTransaction().get(0);
+        if (siTransactionType == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction.get(0)");
+        }
+
+        SIContract siContract = buildContract(exportSIPartInt);
+        setChannel(siContract, siTransactionType);
         return OBJECT_MAPPER.writeValueAsString(siContract);
     }
 

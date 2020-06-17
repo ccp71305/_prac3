@@ -59,7 +59,7 @@ public class SIFeedHandler extends CFeedHandler {
             Long startTime = new Date().getTime();
             ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext);
             SIVersion siVersion = buildSIWrapper(exportSIPartInt);
-            siVersion.setContract(canonicalBuilder.buildContract(exportSIPartInt));
+            siVersion.setContract(buildContractAsString(messageContext, exportSIPartInt));
             siFeedService.save(siVersion);
 
             Long endTime = new Date().getTime();
@@ -73,6 +73,12 @@ public class SIFeedHandler extends CFeedHandler {
             eException.setStackTrace(e.getStackTrace());
             throw eException;
         }
+    }
+
+    private String buildContractAsString(CMessageContext messageContext, ExportSIPartInt exportSIPartInt) throws Exception {
+        String siHarmPayload = messageContext.getPayload();
+        ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
+        return canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI);
     }
 
     private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext) throws Exception {
