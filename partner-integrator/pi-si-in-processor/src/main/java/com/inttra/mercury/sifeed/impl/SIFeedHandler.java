@@ -57,9 +57,11 @@ public class SIFeedHandler extends CFeedHandler {
         try {
             log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
             Long startTime = new Date().getTime();
-            ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext);
+            ValidateSI validateSI = getValidateSI(messageContext);
+
+            ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext, validateSI);
             SIVersion siVersion = buildSIWrapper(exportSIPartInt);
-            siVersion.setContract(buildContractAsString(messageContext, exportSIPartInt));
+            siVersion.setContract(canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI));
             siFeedService.save(siVersion);
 
             Long endTime = new Date().getTime();
@@ -75,15 +77,12 @@ public class SIFeedHandler extends CFeedHandler {
         }
     }
 
-    private String buildContractAsString(CMessageContext messageContext, ExportSIPartInt exportSIPartInt) throws Exception {
+    private ValidateSI getValidateSI(CMessageContext messageContext) throws Exception {
         String siHarmPayload = messageContext.getPayload();
-        ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
-        return canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI);
+        return unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
     }
 
-    private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext) throws Exception {
-        String siHarmPayload = messageContext.getPayload();
-        ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
+    private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext, ValidateSI validateSI) throws Exception {
         CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
         csiBuilderVO.setSid(messageContext.getTransactionId().toString());
         siFeedService.getSIDetails(csiBuilderVO);
