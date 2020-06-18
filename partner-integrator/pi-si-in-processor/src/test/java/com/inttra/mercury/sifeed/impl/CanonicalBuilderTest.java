@@ -5,9 +5,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.module.jaxb.JaxbAnnotationIntrospector;
 import com.fasterxml.jackson.module.jaxb.JaxbAnnotationModule;
+import com.inttra.mercury.common.schema.sivalidate.v1.ChannelTypeValues;
+import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
+import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSIIPayloadBodyType;
+import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSITransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
+import com.inttra.mercury.shippinginstruction.model.Channel;
+import com.inttra.mercury.shippinginstruction.model.SIContract;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class CanonicalBuilderTest {
     private String XML_SOURCE_PART_1 =
@@ -1082,8 +1095,31 @@ public class CanonicalBuilderTest {
 
     @Test
     public void buildContract() throws Exception {
-        String si  = canonicalBuilder.buildContract(exportSIPartInt);
-        System.out.println(si);
+        ValidateSI validateSI = createValidateSI();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI);
+        assertEquals(siContract.getChannel(), Channel.WEB);
     }
 
+    @Test
+    public void buildContractAsString() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        String siContract = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI);
+        assertTrue(siContract.contains(Channel.WEB.name()));
+    }
+
+    private ValidateSI createValidateSI() {
+        ValidateSITransactionType validateSITransactionType = new ValidateSITransactionType();
+        validateSITransactionType.setChannel(ChannelTypeValues.I_ACT);
+        List<ValidateSITransactionType> transactions = List.of(validateSITransactionType);
+
+        ValidateSIIPayloadBodyType.Transactions validateSIIPayloadBodyTypeTransactions = mock(ValidateSIIPayloadBodyType.Transactions.class);
+        ValidateSIIPayloadBodyType body = new ValidateSIIPayloadBodyType();
+        body.setTransactions(validateSIIPayloadBodyTypeTransactions);
+
+        ValidateSI validateSI = new ValidateSI();
+        validateSI.setIPayloadBody(body);
+        when(validateSIIPayloadBodyTypeTransactions.getTransaction()).thenReturn(transactions);
+
+        return validateSI;
+    }
 }

@@ -1157,7 +1157,7 @@ public class CanonicalBuilder {
         }
     }
 
-    public SIContract buildContract(ExportSIPartInt exportSIPartInt) throws Exception {
+    public SIContract buildContract(ExportSIPartInt exportSIPartInt, ValidateSI validateSI) throws Exception {
         if (exportSIPartInt == null) {
             throw new IllegalArgumentException("ExportSIPartInt is required");
         }
@@ -1183,6 +1183,22 @@ public class CanonicalBuilder {
             throw new IllegalArgumentException("Details object (ExportSIPartInt.getTransactions().getTransaction().getContent().getDetails()) is missing");
         }
 
+        if (validateSI == null ) {
+            throw new IllegalArgumentException("ValidateSI is required");
+        } else if (validateSI.getIPayloadBody() == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody");
+        } else if (validateSI.getIPayloadBody().getTransactions() == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions");
+        } else if (validateSI.getIPayloadBody().getTransactions().getTransaction() == null ||
+                validateSI.getIPayloadBody().getTransactions().getTransaction().isEmpty()) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction");
+        }
+
+        ValidateSITransactionType siTransactionType = validateSI.getIPayloadBody().getTransactions().getTransaction().get(0);
+        if (siTransactionType == null) {
+            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction.get(0)");
+        }
+
         SIContract siContract = new SIContract();
         setSiType(siContract, properties.getSIType());
         setIdentifiers(siContract, properties.getSITransactionIdentifiers());
@@ -1203,28 +1219,14 @@ public class CanonicalBuilder {
         setTransport(siContract, details.getTransport());
         setCargo(siContract, details.getCargo());
         setEquipment(siContract, details.getEquipments());
+
+        setChannel(siContract, siTransactionType);
+
         return siContract;
     }
 
     public String buildContractAsString(ExportSIPartInt exportSIPartInt, ValidateSI validateSI) throws Exception {
-        if (validateSI == null ) {
-            throw new IllegalArgumentException("ValidateSI is required");
-        } else if (validateSI.getIPayloadBody() == null) {
-            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody");
-        } else if (validateSI.getIPayloadBody().getTransactions() == null) {
-            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions");
-        } else if (validateSI.getIPayloadBody().getTransactions().getTransaction() == null ||
-            validateSI.getIPayloadBody().getTransactions().getTransaction().isEmpty()) {
-            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction");
-        }
-
-        ValidateSITransactionType siTransactionType = validateSI.getIPayloadBody().getTransactions().getTransaction().get(0);
-        if (siTransactionType == null) {
-            throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction.get(0)");
-        }
-
-        SIContract siContract = buildContract(exportSIPartInt);
-        setChannel(siContract, siTransactionType);
+        SIContract siContract = buildContract(exportSIPartInt, validateSI);
         return OBJECT_MAPPER.writeValueAsString(siContract);
     }
 
