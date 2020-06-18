@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
+import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
@@ -24,11 +25,14 @@ import java.util.stream.Collectors;
 public class ValueAddedServiceClientService {
     private final Map<String, ExternalValueAddedServiceClient> scacToValueAddedServiceClientMap = new HashMap<>();
     private final ValueAddedServiceDao valueAddedServiceDao;
+    private final ValueAddedServiceConfig valueAddedServiceConfig;
 
     @Inject
     public ValueAddedServiceClientService(Set<ExternalValueAddedServiceClient> valueAddedServiceClients,
-                                          ValueAddedServiceDao valueAddedServiceDao) {
+                                          ValueAddedServiceDao valueAddedServiceDao,
+                                          ValueAddedServiceConfig valueAddedServiceConfig) {
         this.valueAddedServiceDao = valueAddedServiceDao;
+        this.valueAddedServiceConfig = valueAddedServiceConfig;
         valueAddedServiceClients
                 .forEach(valueAddedServiceClient -> {
                     if (valueAddedServiceClient.getScacs() != null) {
@@ -47,6 +51,9 @@ public class ValueAddedServiceClientService {
     }
 
     public List<ValueAddedServiceResponse> getValueAddedServices(ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor) {
+        if (!valueAddedServiceConfig.isValueAddedServiceEnabled()) {
+            return Collections.emptyList();
+        }
         if (valueAddedServiceRequest == null) {
             throw new WebApplicationException("Value Added Request is required", Response.Status.BAD_REQUEST);
         }

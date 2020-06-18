@@ -103,3 +103,5 @@ dynamoDbTableConfig:
         projectionType: KEYS_ONLY
         readThroughput: 5
         writeThroughput: 5
+
+valueAddedServiceEnabled: ${awsps:/inttra/int/vas/config/valueAddedServiceEnabled}
