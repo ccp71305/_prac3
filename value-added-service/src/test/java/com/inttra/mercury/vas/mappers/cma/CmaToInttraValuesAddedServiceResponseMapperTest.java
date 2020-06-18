@@ -1,8 +1,8 @@
-package com.inttra.mercury.vas.client.cma;
+package com.inttra.mercury.vas.mappers.cma;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.vas.client.cma.CmaAssetClient;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
-import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;

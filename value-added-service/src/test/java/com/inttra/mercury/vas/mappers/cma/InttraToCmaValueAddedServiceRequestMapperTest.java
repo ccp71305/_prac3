@@ -1,6 +1,5 @@
-package com.inttra.mercury.vas.client.cma;
+package com.inttra.mercury.vas.mappers.cma;
 
-import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.constants.Channel;
@@ -32,10 +31,10 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         assertEquals(inttraValueAddedServiceRequest.getPortOfLoad(), cmaRequest.getPortOfLoading());
         assertEquals(inttraValueAddedServiceRequest.getPortOfDischarge(), cmaRequest.getPortOfDischarge());
         assertEquals(inttraValueAddedServiceRequest.getPlaceOfDelivery(), cmaRequest.getPlaceOfDelivery());
-        assertEquals(MovementType.Door, cmaRequest.getImportMovementType());
+        assertEquals(MovementType.Port, cmaRequest.getImportMovementType());
         assertEquals(HaulageMode.Carrier, cmaRequest.getImportHaulageMode());
         assertEquals(MovementType.Door, cmaRequest.getExportMovementType());
-        assertEquals(HaulageMode.Carrier, cmaRequest.getExportHaulageMode());
+        assertEquals(HaulageMode.Merchant, cmaRequest.getExportHaulageMode());
         assertEquals(inttraValueAddedServiceRequest.getDepartureDate() + "T00:00:00Z", cmaRequest.getDepartureDate());
         assertEquals(Locale.fr_FR, cmaRequest.getLocale());
         assertEquals(Channel.BKG, cmaRequest.getChannel());
