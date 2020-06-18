@@ -3,7 +3,7 @@ package com.inttra.mercury.vas.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
+import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.service.ValueAddedServiceClientService;
@@ -32,13 +32,11 @@ import java.util.List;
 @Api(value = "Value Added Service API")
 public class ValueAddedServiceResource {
     private final ValueAddedServiceClientService valueAddedServiceClientService;
-    private final ValueAddedServiceDao valueAddedServiceDao;
 
     @Inject
     public ValueAddedServiceResource(ValueAddedServiceClientService valueAddedServiceClientService,
-                                     ValueAddedServiceDao valueAddedServiceDao) {
+                                     ValueAddedServiceConfig valueAddedServiceConfig) {
         this.valueAddedServiceClientService = valueAddedServiceClientService;
-        this.valueAddedServiceDao = valueAddedServiceDao;
     }
 
     //TODO: may need to refactor based on other carrier requirements
