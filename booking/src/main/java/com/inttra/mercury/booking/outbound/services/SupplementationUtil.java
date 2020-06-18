@@ -44,6 +44,7 @@ public class SupplementationUtil {
 
         supplementCustomerReferences(copyOfContract, booking);
         supplementCarrierReferences(copyOfContract, booking);
+        supplementBooker(copyOfContract, booking);
     }
 
     static void supplementCustomerReferences(Contract copyOfContract, Booking booking) {

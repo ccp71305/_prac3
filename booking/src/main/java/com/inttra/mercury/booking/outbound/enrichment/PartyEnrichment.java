@@ -108,6 +108,12 @@ public class PartyEnrichment {
                     party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
                 }
             }
+        } else { // Alias resolution for Supplemented Parties. Supplementation for coded parties should always happen from enriched Attributes
+            if (!StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
+                if (resolvePartyAlias) {
+                    party.setPartyResolvedAlias(getPartyAlias(party, ownerNetworkParticipantId));
+                }
+            }
         }
 
         //resolves country code for both coded and non coded parties
