@@ -3,7 +3,6 @@ package com.inttra.mercury.vas.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.vas.config.ValueAddedServiceConfig;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.service.ValueAddedServiceClientService;
@@ -34,8 +33,7 @@ public class ValueAddedServiceResource {
     private final ValueAddedServiceClientService valueAddedServiceClientService;
 
     @Inject
-    public ValueAddedServiceResource(ValueAddedServiceClientService valueAddedServiceClientService,
-                                     ValueAddedServiceConfig valueAddedServiceConfig) {
+    public ValueAddedServiceResource(ValueAddedServiceClientService valueAddedServiceClientService) {
         this.valueAddedServiceClientService = valueAddedServiceClientService;
     }
 
