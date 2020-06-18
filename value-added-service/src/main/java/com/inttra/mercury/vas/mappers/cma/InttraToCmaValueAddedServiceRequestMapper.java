@@ -1,6 +1,5 @@
 package com.inttra.mercury.vas.mappers.cma;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.vas.mappers.InttraToCarrierValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
@@ -112,10 +111,10 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
             switch (com.inttra.mercury.vas.model.inttra.constants.MovementType.valueOf(inttraValueAddedServiceRequest.getMovementType())) {
                 case DOOR_DOOR:
-                case DOOR_PORT:
+                case PORT_DOOR:
                     cmaValueAddedServiceRequest.setImportMovementType(MovementType.Door);
                     break;
-                case PORT_DOOR:
+                case DOOR_PORT:
                 case PORT_PORT:
                     cmaValueAddedServiceRequest.setImportMovementType(MovementType.Port);
                     break;
@@ -127,10 +126,10 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
             switch (Haulage.valueOf(inttraValueAddedServiceRequest.getHaulage())) {
                 case CARRIER_CARRIER:
-                case CARRIER_MERCHANT:
+                case MERCHANT_CARRIER:
                     cmaValueAddedServiceRequest.setImportHaulageMode(HaulageMode.Carrier);
                     break;
-                case MERCHANT_CARRIER:
+                case CARRIER_MERCHANT:
                 case MERCHANT_MERCHANT:
                     cmaValueAddedServiceRequest.setImportHaulageMode(HaulageMode.Merchant);
                     break;
@@ -141,13 +140,13 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     private void mapExportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
             switch (com.inttra.mercury.vas.model.inttra.constants.MovementType.valueOf(inttraValueAddedServiceRequest.getMovementType())) {
+                case DOOR_PORT:
                 case DOOR_DOOR:
-                case PORT_DOOR:
                     cmaValueAddedServiceRequest.setExportMovementType(MovementType.Door);
                     break;
-                case DOOR_PORT:
                 case PORT_PORT:
-                    cmaValueAddedServiceRequest.setExportMovementType(com.inttra.mercury.vas.model.cma.constants.MovementType.Port);
+                case PORT_DOOR:
+                    cmaValueAddedServiceRequest.setExportMovementType(MovementType.Port);
                     break;
             }
         }
@@ -157,10 +156,10 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
             switch (Haulage.valueOf(inttraValueAddedServiceRequest.getHaulage())) {
                 case CARRIER_CARRIER:
-                case MERCHANT_CARRIER:
+                case CARRIER_MERCHANT:
                     cmaValueAddedServiceRequest.setExportHaulageMode(HaulageMode.Carrier);
                     break;
-                case CARRIER_MERCHANT:
+                case MERCHANT_CARRIER:
                 case MERCHANT_MERCHANT:
                     cmaValueAddedServiceRequest.setExportHaulageMode(HaulageMode.Merchant);
                     break;

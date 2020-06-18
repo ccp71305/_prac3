@@ -65,9 +65,9 @@ public class TestUtil {
         valueAddedServiceRequest.setPortOfDischarge("B");
         valueAddedServiceRequest.setPlaceOfReceipt("C");
         valueAddedServiceRequest.setPlaceOfDelivery("D");
-        valueAddedServiceRequest.setMovementType(MovementType.DOOR_DOOR.name());
+        valueAddedServiceRequest.setMovementType(MovementType.DOOR_PORT.name());
         valueAddedServiceRequest.setLocale(Locale.FR.name());
-        valueAddedServiceRequest.setHaulage(Haulage.CARRIER_CARRIER.name());
+        valueAddedServiceRequest.setHaulage(Haulage.MERCHANT_CARRIER.name());
         valueAddedServiceRequest.setDepartureDate("2020-01-01");
         Container vasContainer = new Container();
         vasContainer.setTotalNetWeightUom(WeightUom.KG.name());
