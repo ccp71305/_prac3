@@ -487,8 +487,7 @@ public class CanonicalBuilder {
             List<SIBillOfLadingClause> siBillOfLadingClauses = new ArrayList<>();
             for (PISIBLClauseType pisiblClauseType : blClauses.getClause()) {
                 if (pisiblClauseType != null) {
-                    SIBillOfLadingClauseType siBillOfLadingClauseType = getBLClauseType(pisiblClauseType);
-                    siBillOfLadingClauses.add(new SIBillOfLadingClause(siBillOfLadingClauseType, pisiblClauseType.getValue()));
+                    siBillOfLadingClauses.add(new SIBillOfLadingClause(pisiblClauseType.getType(), pisiblClauseType.getValue()));
                 }
             }
             siContract.setBillOfLadingClauses(siBillOfLadingClauses);
@@ -836,7 +835,9 @@ public class CanonicalBuilder {
                     siHazardousGoodsDetail.setImoClassCode(pisiHazardousGoodsDetail.getIMOClassCode());
                     siHazardousGoodsDetail.setImdgPageNumber(pisiHazardousGoodsDetail.getIMDGPageNumber());
                     siHazardousGoodsDetail.setPackingGroupCode(getHazardousPackingGroupCode(pisiHazardousGoodsDetail.getPackingGroupCode(), element));
-                    siHazardousGoodsDetail.setUndgNumber(pisiHazardousGoodsDetail.getUNDGNumber().intValue());
+                    if (pisiHazardousGoodsDetail.getUNDGNumber() != null) {
+                        siHazardousGoodsDetail.setUndgNumber(pisiHazardousGoodsDetail.getUNDGNumber().intValue());
+                    }
                     siHazardousGoodsDetail.setProperShippingName(Lists.newArrayList(pisiHazardousGoodsDetail.getProperShippingName()));
                     siHazardousGoodsDetail.setFlashPointTemperature(getTemperatureMeasurement(pisiHazardousGoodsDetail.getFlashpointTemperature(), element + " - Hazardous Flash Point"));
                     siHazardousGoodsDetail.setEmsNumber(pisiHazardousGoodsDetail.getEMSNumber());
