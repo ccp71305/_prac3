@@ -22,16 +22,16 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
-import java.time.LocalDateTime;
+import org.junit.Assert;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.junit.Assert;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
 
 public class EquipmentValidationsTest {
 
@@ -345,7 +345,7 @@ public class EquipmentValidationsTest {
 
         equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
             .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
-        haulageDate = new HaulageDate("20190518", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        haulageDate = new HaulageDate("20200518", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
         party = TestSupport.getTestTransactionParty();
         party.setRole(PartyRole.EmptyPickUp);
         haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
@@ -404,8 +404,8 @@ public class EquipmentValidationsTest {
         party = TestSupport.getTestTransactionParty();
         party.setRole(PartyRole.ShipFrom);
         haulagePoint = HaulagePoint.builder().haulageParty(party)
-            .dates(Arrays.asList(new HaulageDate("20190518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
-                new HaulageDate("201905181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
+            .dates(Arrays.asList(new HaulageDate("20200518", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
+                new HaulageDate("202005181215", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
         equipment = Equipment.builder()
             .equipmentSizeCode(equipmentSizeCode)
             .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
@@ -415,14 +415,14 @@ public class EquipmentValidationsTest {
         rules.add(equipmentValidations::checkForHaulageDate);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
-        String errorText = "StopOff Positioning Date '20190518' for Ship From is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        String errorText = "StopOff Positioning Date '20200518' for Ship From is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 220BA";
         Assert.assertNotNull(validationContext.getValidationErrors());
         Assert.assertTrue(validationContext.hasValidationError());
         Assert.assertEquals(4, validationContext.getValidationErrors().size());
         Assert.assertEquals("215295", validationContext.getValidationErrors().get(0).getKey());
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
 
-        errorText = "Earliest DropOff Date '201905181215' for Ship From is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 220BA";
+        errorText = "Earliest DropOff Date '202005181215' for Ship From is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 220BA";
         Assert.assertEquals("215294", validationContext.getValidationErrors().get(1).getKey());
         Assert.assertEquals(errorText, validationContext.getValidationErrors().get(1).getMessage());
     }
