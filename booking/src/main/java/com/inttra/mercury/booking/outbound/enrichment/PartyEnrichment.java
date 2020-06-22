@@ -108,11 +108,9 @@ public class PartyEnrichment {
                     party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
                 }
             }
-        } else { // Alias resolution for Supplemented Parties. Supplementation for coded parties should always happen from enriched Attributes
-            if (!StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
-                if (resolvePartyAlias) {
-                    party.setPartyResolvedAlias(getPartyAlias(party, ownerNetworkParticipantId));
-                }
+        } else { // Alias resolution for Supplemented Parties. Supplementation of coded parties should always happen from enriched Attributes
+            if (resolvePartyAlias && !StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
+                party.setPartyResolvedAlias(getPartyAlias(party, ownerNetworkParticipantId));
             }
         }
 
