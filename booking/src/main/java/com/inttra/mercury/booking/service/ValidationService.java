@@ -34,6 +34,7 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -103,7 +104,7 @@ public class ValidationService {
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
             carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
-            if(carrierParty == null || Strings.isNullOrEmpty(carrierParty.getPartyId())) {
+            if(carrierParty == null || StringUtils.isBlank(carrierParty.getPartyINTTRACompanyId())) {
                 carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
             }
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
