@@ -30,13 +30,13 @@ public class LocationAliasServiceTest {
     @Test
     public void shouldGuaranteeSinglePrimeAlias() {
         // given
-        Alias primeAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true);
+        Alias primeAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,false,null);
         primeAlias1.setId(100);
         given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, 2))
                 .willReturn(Optional.of(primeAlias1));
 
         // when
-        Alias primeAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias B", true, true);
+        Alias primeAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias B", true, true,false,null);
         aliasesService.create(primeAlias2);
 
         verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, 2);

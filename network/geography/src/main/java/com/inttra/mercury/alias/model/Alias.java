@@ -20,7 +20,7 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Alias {
 
-    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active) {
+    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active, boolean defaultLocation, String locationName) {
         this.ownerType = ownerType;
         this.ownerId = ownerId;
         this.refId = refId;
