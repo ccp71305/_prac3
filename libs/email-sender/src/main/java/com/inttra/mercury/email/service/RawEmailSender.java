@@ -93,7 +93,7 @@ public class RawEmailSender {
             htmlPart.setContent(content.getContentHtml(), "text/html; charset=UTF-8");
             if(StringUtils.isNotEmpty(content.getContentHtml())) {
                 if(vars != null){
-                    Boolean isIncludeHTMLAttachment = (Boolean) vars.get("IsIncludeHTMLAttachment");
+                    Boolean isIncludeHTMLAttachment = (Boolean) vars.getOrDefault("IsIncludeHTMLAttachment",false);
                     if(isIncludeHTMLAttachment){
                         String inttraReferenceNumber = (String) vars.get("InttraReference");
                         ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(), "text/html; charset=UTF-8");
