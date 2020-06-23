@@ -66,7 +66,7 @@ public class LocationAliasService {
 
     private void ensureSingleDefault(Alias updatedAlias) {
         if (updatedAlias.isDefaultLocation()) {
-            final Optional<Alias> defaultAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getRefId());
+            final Optional<Alias> defaultAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getAlias());
             defaultAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
                     .ifPresent(this::removeDefaultFlag);
         }

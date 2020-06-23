@@ -16,6 +16,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -47,5 +48,48 @@ public class LocationAliasServiceTest {
         assertThat(allValues).hasSize(2);
         assertThat(allValues.get(0).isPrime()).isFalse();
         assertThat(allValues.get(1).isPrime()).isTrue();
+    }
+
+    @Test
+    public void shouldGuaranteeSingleDefaultAliasCreate() {
+        // given
+        Alias defaultAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,"Location 1");
+        defaultAlias1.setId(100);
+        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A"))
+                .willReturn(Optional.of(defaultAlias1));
+
+        // when
+        Alias defaultAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,"Location 1");
+        aliasesService.create(defaultAlias2);
+
+        verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+        verify(aliasRepositoryMock).update(aliasArgumentCaptor.capture());
+        verify(aliasRepositoryMock).create(aliasArgumentCaptor.capture());
+
+        List<Alias> allValues = aliasArgumentCaptor.getAllValues();
+        assertThat(allValues).hasSize(2);
+        assertThat(allValues.get(0).isDefaultLocation()).isFalse();
+        assertThat(allValues.get(1).isDefaultLocation()).isTrue();
+    }
+
+    @Test
+    public void locationNameBlankOrNull() {
+        // given
+        Alias defaultAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,false,"");
+        aliasesService.create(defaultAlias1);
+
+        // when
+        Alias defaultAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,null);
+        aliasesService.create(defaultAlias2);
+
+        verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+        verify(aliasRepositoryMock,times(2)).create(aliasArgumentCaptor.capture());
+
+        List<Alias> allValues = aliasArgumentCaptor.getAllValues();
+        assertThat(allValues).hasSize(2);
+        assertThat(allValues.get(0).isDefaultLocation()).isFalse();
+        assertThat(allValues.get(1).isDefaultLocation()).isTrue();
+        assertThat(allValues.get(0).getLocationName()).isEmpty();
+        assertThat(allValues.get(1).getLocationName()).isNull();
     }
 }
