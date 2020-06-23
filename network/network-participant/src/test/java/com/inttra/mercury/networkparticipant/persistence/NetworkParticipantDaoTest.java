@@ -186,11 +186,17 @@ public class NetworkParticipantDaoTest {
         networkParticipantIdentifierTypeIdentifier3.setLastModifiedBy("Admin");
         networkParticipantIdentifierTypeIdentifier3.setValue("Fred");
         networkParticipantIdentifierTypeIdentifier3.setEffectiveFromUtc(Date.from(Instant.now()));
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier4 = new Identifier<NetworkParticipantIdentifierType>();
+        networkParticipantIdentifierTypeIdentifier4.setType(NetworkParticipantIdentifierType.externalCompanyId);
+        networkParticipantIdentifierTypeIdentifier4.setLastModifiedBy("Admin");
+        networkParticipantIdentifierTypeIdentifier4.setValue("001");
+        networkParticipantIdentifierTypeIdentifier4.setEffectiveFromUtc(Date.from(Instant.now()));
 
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(networkParticipantIdentifierTypeIdentifier1);
         identifiers.add(networkParticipantIdentifierTypeIdentifier2);
         identifiers.add(networkParticipantIdentifierTypeIdentifier3);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier4);
 
         NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
