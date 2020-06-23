@@ -24,13 +24,14 @@ import java.util.Date;
 @AllArgsConstructor
 public class Alias {
 
-    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active) {
+    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active, boolean defaultCompany) {
         this.ownerType = ownerType;
         this.ownerId = ownerId;
         this.refId = refId;
         this.alias = alias;
         this.prime = prime;
         this.active = active;
+        this.defaultCompany = defaultCompany;
     }
 
     /**

@@ -161,7 +161,7 @@ public class PartyLocator {
       } else {
        return aliases.get()
                .stream()
-               .map(a -> networkParticipantService.getByNetworkParticipantId(a.getId()).orElse(null))
+               .map(a -> networkParticipantService.getByNetworkParticipantId(a.getRefId()).orElse(null))
                .filter(f-> f!= null && latestCustomerResolvedParty.getPartyINTTRACompanyId().equalsIgnoreCase(f.getInttraCompanyId()))
                .findFirst()
                .map(x-> buildTransactionParty(x, partyRole))
