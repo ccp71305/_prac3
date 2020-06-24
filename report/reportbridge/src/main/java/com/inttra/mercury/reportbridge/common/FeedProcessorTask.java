@@ -8,4 +8,6 @@ import java.util.function.Consumer;
 
 public interface FeedProcessorTask {
     Future<?> process(List<Message> messages, Consumer<Message> successCallback);
+
+    String getName();
 }
