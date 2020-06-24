@@ -120,7 +120,7 @@ public class CarrierBookingResource {
                     DateFormat.CCYYMMDDHHMM));
         }
         declineReplaceMessage.setTransactionContact(new Contact(actor.calcFullName(),
-                ContactType.InformationContact,
+                ContactType.ConfirmedWith,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
