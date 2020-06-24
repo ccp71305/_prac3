@@ -92,4 +92,38 @@ public class LocationAliasServiceTest {
         assertThat(allValues.get(0).getLocationName()).isEmpty();
         assertThat(allValues.get(1).getLocationName()).isNull();
     }
+
+    @Test
+    public void newDefaultlocation () {
+        // given
+        Alias primeAlias1 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,"Location 1");
+        primeAlias1.setId(1001);
+        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A"))
+                .willReturn(Optional.of(primeAlias1));
+
+
+        // when
+        Alias defaultAlias2 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,"Location 2");
+        defaultAlias2.setId(1002);
+        aliasesService.create(defaultAlias2);
+        given(aliasRepositoryMock.find(OwnerEntityType.PARTICIPANT, 1, "Alias A"))
+                .willReturn(Optional.of(defaultAlias2));
+
+        // when
+        Alias defaultAlias3 = new Alias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,"Location 2");
+        defaultAlias2.setId(1003);
+        aliasesService.create(defaultAlias3);
+
+        verify(aliasRepositoryMock,times(2)).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+        verify(aliasRepositoryMock,times(2)).update(aliasArgumentCaptor.capture());
+        verify(aliasRepositoryMock,times(2)).create(aliasArgumentCaptor.capture());
+
+
+        List<Alias> allValues = aliasArgumentCaptor.getAllValues();
+        assertThat(allValues).hasSize(4);
+        assertThat(allValues.get(0).isDefaultLocation()).isFalse();
+        assertThat(allValues.get(1).isDefaultLocation()).isFalse();
+        assertThat(allValues.get(2).isDefaultLocation()).isFalse();
+        assertThat(allValues.get(3).isDefaultLocation()).isTrue();
+    }
 }
