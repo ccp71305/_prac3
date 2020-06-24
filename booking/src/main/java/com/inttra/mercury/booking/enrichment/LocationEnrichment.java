@@ -182,8 +182,12 @@ public class LocationEnrichment {
     }
 
     private Optional<Geography> getPartnerCustomGeography(String carrierId, String bookerId, String unlocCode) {
-        for (String partnetId : Arrays.asList(DEFAULT_INTTRA_COMPANY_ID, carrierId, bookerId)) {
-            Optional<Geography> geography = geographyService.getPartnerCustomGeography(partnetId, unlocCode);
+        List<String> partnerCompanyIdList = Arrays.asList(DEFAULT_INTTRA_COMPANY_ID, carrierId, bookerId)
+                .stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        for (String partnerId : partnerCompanyIdList) {
+            Optional<Geography> geography = geographyService.getPartnerCustomGeography(partnerId, unlocCode);
             if(geography.isPresent()) {
                 return geography;
             }
