@@ -20,13 +20,15 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Alias {
 
-    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active) {
+    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active, boolean defaultLocation, String locationName) {
         this.ownerType = ownerType;
         this.ownerId = ownerId;
         this.refId = refId;
         this.alias = alias;
         this.prime = prime;
         this.active = active;
+        this.defaultLocation = defaultLocation;
+        this.locationName = locationName;
     }
 
     /**
@@ -68,4 +70,14 @@ public class Alias {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    /**
+     * Flag for defaultLocation
+     */
+    private boolean defaultLocation;
+
+    /**
+     * Name of the locationName
+     */
+    private String locationName;
 }

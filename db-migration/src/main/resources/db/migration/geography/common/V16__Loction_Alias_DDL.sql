@@ -1,0 +1,1 @@
+ALTER TABLE LocationAlias ADD (`locationName` varchar(70)  DEFAULT NULL,`defaultLocation` tinyint(1) unsigned NOT NULL DEFAULT '0');
