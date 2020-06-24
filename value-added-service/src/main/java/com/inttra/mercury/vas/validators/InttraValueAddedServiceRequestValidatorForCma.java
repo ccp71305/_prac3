@@ -15,7 +15,6 @@ import com.inttra.mercury.vas.model.inttra.constants.WeightUom;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
-import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
 
@@ -36,17 +35,14 @@ import java.util.stream.Collectors;
 @Singleton
 public class InttraValueAddedServiceRequestValidatorForCma implements InttraValueAddedServiceRequestValidation {
     private final static DateTimeFormatter DEPARTURE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private final NetworkParticipantClient networkParticipantClient;
     private final GeographyClient geographyClient;
     private final ContainerTypeClient containerTypeClient;
     private final HSCodeClient hsCodeClient;
 
     @Inject
-    public InttraValueAddedServiceRequestValidatorForCma(NetworkParticipantClient networkParticipantClient,
-                                                         GeographyClient geographyClient,
+    public InttraValueAddedServiceRequestValidatorForCma(GeographyClient geographyClient,
                                                          ContainerTypeClient containerTypeClient,
                                                          HSCodeClient hsCodeClient) {
-        this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.containerTypeClient = containerTypeClient;
         this.hsCodeClient = hsCodeClient;
@@ -66,7 +62,6 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         setLocale(inttraValueAddedServiceRequest, actor);
 
         List<String> errorMessages = new ArrayList<>();
-        errorMessages.add(validateScac(inttraValueAddedServiceRequest));
         errorMessages.add(validatePlaceOfReceipt(inttraValueAddedServiceRequest));
         errorMessages.add(validatePortOfLoad(inttraValueAddedServiceRequest));
         errorMessages.add(validatePortOfDischarge(inttraValueAddedServiceRequest));
@@ -79,15 +74,6 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         }
-    }
-
-    private String validateScac(ValueAddedServiceRequest valueAddedServiceRequest) {
-        if (Strings.isNullOrEmpty(valueAddedServiceRequest.getScacCode())) {
-            return "SCAC was not provided";
-        } else if (!networkParticipantClient.isScacCodeValid(valueAddedServiceRequest.getScacCode())) {
-            return String.format("SCAC value '%s' is invalid", valueAddedServiceRequest.getScacCode());
-        }
-        return null;
     }
 
     private String validatePlaceOfReceipt(ValueAddedServiceRequest valueAddedServiceRequest) {

@@ -8,13 +8,14 @@ import com.inttra.mercury.vas.model.cma.constants.Channel;
 import com.inttra.mercury.vas.model.cma.constants.HaulageMode;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import com.inttra.mercury.vas.model.cma.constants.MovementType;
-import com.inttra.mercury.vas.model.cma.constants.ShippingCompany;
 import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
 import com.inttra.mercury.vas.model.cma.constants.WeightUom;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.Haulage;
+import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.EnumUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -53,8 +54,12 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
             com.inttra.mercury.vas.model.inttra.constants.VolumeUom.CFT.name(), VolumeUom.CF
     );
 
+    private final NetworkParticipantClient networkParticipantClient;
+
     @Inject
-    public InttraToCmaValueAddedServiceRequestMapper() {}
+    public InttraToCmaValueAddedServiceRequestMapper(NetworkParticipantClient networkParticipantClient) {
+        this.networkParticipantClient = networkParticipantClient;
+    }
 
     /**
      * Maps INTTRA's Value Added Service Request to CMA's Value Added Service Request request
@@ -84,11 +89,22 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     }
 
     private void mapCompany(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        ShippingCompany cmaShippingId = EnumUtils.getEnum(ShippingCompany.class, inttraValueAddedServiceRequest.getScacCode());
-        if (cmaShippingId == null) {
-            throw new WebApplicationException(String.format("Could not map %s to a CMA brand", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
+        NetworkParticipant networkParticipant = networkParticipantClient.getByScacCode(inttraValueAddedServiceRequest.getScacCode());
+        if (networkParticipant == null) {
+            throw new WebApplicationException(String.format("Network Participant not found for scac code %s", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
+        } else if ( networkParticipant.getIdentifier() == null || networkParticipant.getIdentifier() .isEmpty()) {
+            throw new WebApplicationException(String.format("Network Participant is missing identifiers for scac code %s", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
         }
-        cmaValueAddedServiceRequest.setShippingCompany(cmaShippingId.getShippingCompanyId());
+        String cmaShippingId = networkParticipant.getIdentifier()
+                .stream()
+                .filter(id -> id.getType().equals("externalCompanyId"))
+                .findFirst()
+                .map(ParticipantIdentifier::getValue)
+                .orElse(null);
+        if (cmaShippingId == null) {
+            throw new WebApplicationException(String.format("Could not find externalCompanyId for scac code %s", inttraValueAddedServiceRequest.getScacCode()), Response.Status.BAD_REQUEST);
+        }
+        cmaValueAddedServiceRequest.setShippingCompany(cmaShippingId);
     }
 
     private void mapPlaceOfReceipt(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
