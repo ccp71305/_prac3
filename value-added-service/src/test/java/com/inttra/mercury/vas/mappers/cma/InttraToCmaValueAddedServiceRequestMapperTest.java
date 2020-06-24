@@ -34,8 +34,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Test
     public void mapValidRequest() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
+        NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(SCAC);
             result = networkParticipant;
@@ -92,8 +91,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Test
     public void mapNullMovementType() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
+        NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(anyString);
             result = networkParticipant;
@@ -108,8 +106,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Test
     public void mapInvalidLocale() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        NetworkParticipant networkParticipant = new NetworkParticipant();
-        networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
+        NetworkParticipant networkParticipant = createNetworkParticipant();
         new Expectations() {{
             networkParticipantClient.getByScacCode(anyString);
             result = networkParticipant;
@@ -118,5 +115,11 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         inttraValueAddedServiceRequest.setLocale("bad");
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
         assertEquals(Locale.en_US,cmaRequest.getLocale());
+    }
+
+    private NetworkParticipant createNetworkParticipant() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
+        return networkParticipant;
     }
 }
