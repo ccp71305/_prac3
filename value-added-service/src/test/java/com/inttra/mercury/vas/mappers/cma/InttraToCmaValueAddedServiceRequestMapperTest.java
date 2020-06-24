@@ -6,27 +6,43 @@ import com.inttra.mercury.vas.model.cma.constants.Channel;
 import com.inttra.mercury.vas.model.cma.constants.HaulageMode;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import com.inttra.mercury.vas.model.cma.constants.MovementType;
-import com.inttra.mercury.vas.model.cma.constants.ShippingCompany;
 import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
 import com.inttra.mercury.vas.model.cma.constants.WeightUom;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
+import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
+import mockit.Expectations;
+import mockit.Mocked;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
+import java.util.List;
 
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class InttraToCmaValueAddedServiceRequestMapperTest {
+    private String SCAC = "ANNU";
+    private String ANNU_ID = "0015";
+
+    @Mocked
+    private NetworkParticipantClient networkParticipantClient;
 
     @Test
     public void mapValidRequest() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper();
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(ShippingCompany.ANNU.name());
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        new Expectations() {{
+            networkParticipantClient.getByScacCode(SCAC);
+            result = networkParticipant;
+        }};
+
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
-        assertEquals(ShippingCompany.ANNU.getShippingCompanyId(), cmaRequest.getShippingCompany());
+        assertEquals(ANNU_ID, cmaRequest.getShippingCompany());
         assertEquals(inttraValueAddedServiceRequest.getPlaceOfReceipt(), cmaRequest.getPlaceOfReceipt());
         assertEquals(inttraValueAddedServiceRequest.getPortOfLoad(), cmaRequest.getPortOfLoading());
         assertEquals(inttraValueAddedServiceRequest.getPortOfDischarge(), cmaRequest.getPortOfDischarge());
@@ -57,21 +73,30 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
     @Test(expected = WebApplicationException.class)
     public void mapNullRequest() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper();
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
         mapper.mapRequest(null);
     }
 
     @Test(expected = WebApplicationException.class)
     public void mapInvalidScac() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper();
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        new Expectations() {{
+            networkParticipantClient.getByScacCode(anyString);
+            result = null;
+        }};
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("BAD");
         mapper.mapRequest(inttraValueAddedServiceRequest);
     }
 
     @Test
     public void mapNullMovementType() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper();
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(ShippingCompany.ANNU.name());
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        new Expectations() {{
+            networkParticipantClient.getByScacCode(anyString);
+            result = networkParticipant;
+        }};
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setMovementType(null);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
         assertNull(cmaRequest.getImportMovementType());
@@ -80,10 +105,21 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
 
     @Test
     public void mapInvalidLocale() {
-        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper();
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(ShippingCompany.ANNU.name());
+        InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
+        NetworkParticipant networkParticipant = createNetworkParticipant();
+        new Expectations() {{
+            networkParticipantClient.getByScacCode(anyString);
+            result = networkParticipant;
+        }};
+        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setLocale("bad");
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
         assertEquals(Locale.en_US,cmaRequest.getLocale());
+    }
+
+    private NetworkParticipant createNetworkParticipant() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setIdentifier(List.of(new ParticipantIdentifier("externalCompanyId", ANNU_ID)));
+        return networkParticipant;
     }
 }

@@ -11,7 +11,6 @@ import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
-import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -27,9 +26,6 @@ import static org.junit.Assert.assertTrue;
 
 public class InttraVasRequestValidatorForCmaTest {
     @Mocked
-    private NetworkParticipantClient networkParticipantClient;
-
-    @Mocked
     private GeographyClient geographyClient;
 
     @Mocked
@@ -42,7 +38,6 @@ public class InttraVasRequestValidatorForCmaTest {
     @Before
     public void setUp() throws Exception {
         inttraVasRequestValidatorForCma = new InttraValueAddedServiceRequestValidatorForCma(
-                networkParticipantClient,
                 geographyClient,
                 containerTypeClient,
                 hsCodeClient);
@@ -82,40 +77,12 @@ public class InttraVasRequestValidatorForCmaTest {
     }
 
     @Test
-    public void validateInvalidScac() {
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
-        InttraPrincipal actor = new InttraPrincipal();
-        Container container = inttraValueAddedServiceRequest.getContainers().get(0);
-        try {
-            new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = false;
-
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
-
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
-
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
-            inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        } catch(WebApplicationException e) {
-            assertEquals(String.format("SCAC value '%s' is invalid", inttraValueAddedServiceRequest.getScacCode()), e.getMessage());
-        }
-    }
-
-    @Test
     public void validateInvalidPlaceOfReceipt() {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = null;
 
@@ -139,9 +106,6 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -165,9 +129,6 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -191,9 +152,6 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -217,9 +175,6 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -243,9 +198,6 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setLocale(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-            result = true;
-
             geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
             result = new Geography();
 
@@ -267,9 +219,6 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setLocale(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         new Expectations() {{
-            networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-            result = true;
-
             geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
             result = new Geography();
 
@@ -290,9 +239,6 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setContainers(null);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
             }};
@@ -311,9 +257,6 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setContainers(containers);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
             }};
@@ -331,9 +274,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setIsoCode("");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -354,9 +294,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setIsoCode("bad");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -380,9 +317,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setQuantity(null);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -406,9 +340,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setQuantity(0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -432,9 +363,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setHsCode("bad");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -458,9 +386,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalNetWeight(0.0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -484,9 +409,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalNetWeightUom("bad");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -510,9 +432,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalVolume(0.0);
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -536,9 +455,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalVolumeUom("bad");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = true;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = new Geography();
 
@@ -569,9 +485,6 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalVolumeUom("bad");
         try {
             new Expectations() {{
-                networkParticipantClient.isScacCodeValid(inttraValueAddedServiceRequest.getScacCode());
-                result = false;
-
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
                 result = null;
 
@@ -584,7 +497,7 @@ public class InttraVasRequestValidatorForCmaTest {
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             List<String> errors = List.of(e.getMessage().split(","));
-            assertEquals(12, errors.size());
+            assertEquals(11, errors.size());
         }
     }
 }
