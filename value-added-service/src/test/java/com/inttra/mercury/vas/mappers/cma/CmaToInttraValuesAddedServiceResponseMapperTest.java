@@ -29,6 +29,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             " \"cargoPricedVas\": [\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS01\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 25 000 per container\",\n" +
+            "   \"variantDescription\": \"To secure your cargo value up to USD 25 000 per container\",\n" +
             "   \"productName\": \"Cargo Value Serenity\",\n" +
             "   \"productDescription\": \"Cargo Value Serenity is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
             "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
@@ -57,6 +59,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             " \"blPricedVas\": [\n" +
             "  {\n" +
             "   \"chargeCode\": \"CVS00\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 25 000 per container\",\n" +
+            "   \"variantDescription\": \"To secure your cargo value up to USD 25 000 per container\",\n" +
             "   \"productName\": \"Cargo Value Serenity\",\n" +
             "   \"productDescription\": \"Cargo Value Serenity is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
             "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
@@ -132,6 +136,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatBlPricedVas.isSubscribable(), inttraPricedOffer.isSubscribable());
         assertEquals(cmatBlPricedVas.getSubscriptionMode().name(), inttraPricedOffer.getSubscriptionMode());
         assertEquals(cmatBlPricedVas.getFamily(), inttraPricedOffer.getFamily());
+        assertEquals(cmatBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
+        assertEquals(cmatBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
 
         CargoPricedVas cmatContainerPricedVas = cmaResponse.getCargoPricedVasList().get(0);
         ContainerPricedOffer inttraContainerPricedOffer = inttraResponse.getContainerPricedOffers().get(0);
@@ -157,6 +163,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.isSubscribable(), inttraContainerPricedOffer.isSubscribable());
         assertEquals(cmatContainerPricedVas.getSubscriptionMode().name(), inttraContainerPricedOffer.getSubscriptionMode());
         assertEquals(cmatContainerPricedVas.getFamily(), inttraContainerPricedOffer.getFamily());
+        assertEquals(cmatBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
+        assertEquals(cmatBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
     }
 
     @Test

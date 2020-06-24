@@ -108,6 +108,8 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
         inttraPricedOffer.setTaxRate(cmaPricedVas.getTaxRate());
         inttraPricedOffer.setTermsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()));
         inttraPricedOffer.setTermsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired());
+        inttraPricedOffer.setVariantName(cmaPricedVas.getVariantName());
+        inttraPricedOffer.setVariantDescription(cmaPricedVas.getVariantDescription());
     }
 }
 

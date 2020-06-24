@@ -15,6 +15,8 @@ public class ProductVas {
     private String chargeCode;
     private String productName;
     private String productDescription;
+    private String variantName;
+    private String variantDescription;
     private String productShortDescription;
 
     @JsonProperty("productMainImage")
