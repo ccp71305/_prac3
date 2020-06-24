@@ -88,7 +88,9 @@ public class LocationEnrichment {
                     Alias alias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
                     if(alias != null) {
                         location.setLocationResolvedAlias(alias.getAlias());
-                        location.setCity(alias.getLocationName());
+                        if(!Strings.isNullOrEmpty(alias.getLocationName())) {
+                            location.setCity(alias.getLocationName());
+                        }
                     }
                 }
             }

@@ -23,10 +23,57 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import java.util.Arrays;
 import java.util.Optional;
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.mockito.Mockito;
+import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
 public class LocationEnrichmentTest {
+    private static LocationAdditionalInfo paymentLocationAdditionalInfo;
+    private static BookingRequestContract contract;
+    private static Alias alias;
+
+    private static final int ownerId = 88888;
+    private static final String bookerId = "88888";
+    private static final int locationId = 99999;
+
+    public static void setUp() {
+        String locationidentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
+        contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+
+
+        Location paymentLocation = new Location();
+        paymentLocation.setIdentifierType(LocationIdentifierType.UNLOC);
+        paymentLocation.setIdentifierValue(locationidentifier);
+        paymentLocation.setLocationType(LocationType.PlaceOfPayment);
+        paymentLocation.setCity(TestSupport.genRandomString("CITY_"));
+
+
+        Charge charge = Charge.builder().paymentTerm(PaymentTermType.Collect)
+                .chargeType(ChargeType.OceanFreight).chargeLocation(paymentLocation).build();
+        TransactionParty transactionParty = TransactionParty.builder().partyINTTRACompanyId(bookerId)
+                .charges(Arrays.asList(charge)).build();
+        contract.addTransactionParty(transactionParty);
+
+        NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
+        Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
+        Geography geography = new Geography();
+        geography.setLocationId(locationId);
+
+
+        paymentLocationAdditionalInfo =
+                LocationAdditionalInfo.builder()
+                        .geography(Geography.builder().locationId(locationId).build())
+                        .identifierValue(locationidentifier)
+                        .locationIdentifierType(LocationIdentifierType.UNLOC)
+                        .locationType(LocationType.PlaceOfPayment)
+                        .build();
+        alias =  new Alias();
+        alias.setAlias("TestAlias");
+        alias.setId(locationId);
+        alias.setOwnerId(ownerId);
+    }
 
   @Test
   public void testEnrichTransactionLocations() throws Exception {
@@ -264,47 +311,7 @@ public class LocationEnrichmentTest {
 
     @Test
     public void testEnrichLocationName() {
-
-        String locationidentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
-        String bookerId = "88888";
-        int ownerId = 88888;
-        int locationId = 99999;
-
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-
-
-        Location paymentLocation = new Location();
-        paymentLocation.setIdentifierType(LocationIdentifierType.UNLOC);
-        paymentLocation.setIdentifierValue(locationidentifier);
-        paymentLocation.setLocationType(LocationType.PlaceOfPayment);
-        paymentLocation.setCity(TestSupport.genRandomString("CITY_"));
-
-
-        Charge charge = Charge.builder().paymentTerm(PaymentTermType.Collect)
-                .chargeType(ChargeType.OceanFreight).chargeLocation(paymentLocation).build();
-        TransactionParty transactionParty = TransactionParty.builder().partyINTTRACompanyId(bookerId)
-                .charges(Arrays.asList(charge)).build();
-        contract.addTransactionParty(transactionParty);
-
-        NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
-        Geography geography = new Geography();
-        geography.setLocationId(locationId);
-
-
-        LocationAdditionalInfo paymentLocationAdditionalInfo =
-                LocationAdditionalInfo.builder()
-                        .geography(Geography.builder().locationId(locationId).build())
-                        .identifierValue(locationidentifier)
-                        .locationIdentifierType(LocationIdentifierType.UNLOC)
-                        .locationType(LocationType.PlaceOfPayment)
-                        .build();
-
-        Alias alias = new Alias();
-        alias.setAlias("TestAlias");
-        alias.setId(locationId);
-        alias.setOwnerId(ownerId);
+        setUp();
         alias.setLocationName("Location 1");
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.addTransactionLocationInfo(paymentLocationAdditionalInfo);
@@ -327,47 +334,7 @@ public class LocationEnrichmentTest {
 
     @Test
     public void testEnrichLocationNameWhenLocationIsNull() {
-
-        String locationidentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
-        String bookerId = "88888";
-        int ownerId = 88888;
-        int locationId = 99999;
-
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-
-
-        Location paymentLocation = new Location();
-        paymentLocation.setIdentifierType(LocationIdentifierType.UNLOC);
-        paymentLocation.setIdentifierValue(locationidentifier);
-        paymentLocation.setLocationType(LocationType.PlaceOfPayment);
-        paymentLocation.setCity(TestSupport.genRandomString("CITY_"));
-
-
-        Charge charge = Charge.builder().paymentTerm(PaymentTermType.Collect)
-                .chargeType(ChargeType.OceanFreight).chargeLocation(paymentLocation).build();
-        TransactionParty transactionParty = TransactionParty.builder().partyINTTRACompanyId(bookerId)
-                .charges(Arrays.asList(charge)).build();
-        contract.addTransactionParty(transactionParty);
-
-        NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
-        Geography geography = new Geography();
-        geography.setLocationId(locationId);
-
-
-        LocationAdditionalInfo paymentLocationAdditionalInfo =
-                LocationAdditionalInfo.builder()
-                        .geography(Geography.builder().locationId(locationId).build())
-                        .identifierValue(locationidentifier)
-                        .locationIdentifierType(LocationIdentifierType.UNLOC)
-                        .locationType(LocationType.PlaceOfPayment)
-                        .build();
-
-        Alias alias = new Alias();
-        alias.setAlias("TestAlias");
-        alias.setId(locationId);
-        alias.setOwnerId(ownerId);
+        setUp();
 
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.addTransactionLocationInfo(paymentLocationAdditionalInfo);
@@ -385,52 +352,12 @@ public class LocationEnrichmentTest {
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assert.assertNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assert.assertNotEquals(null,contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
     @Test
     public void testEnrichLocationNameWhenLocationIsBlank() {
-
-        String locationidentifier = TestSupport.genRandomString("LOCATIONIDENTIFIER_");
-        String bookerId = "88888";
-        int ownerId = 88888;
-        int locationId = 99999;
-
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-
-
-        Location paymentLocation = new Location();
-        paymentLocation.setIdentifierType(LocationIdentifierType.UNLOC);
-        paymentLocation.setIdentifierValue(locationidentifier);
-        paymentLocation.setLocationType(LocationType.PlaceOfPayment);
-        paymentLocation.setCity(TestSupport.genRandomString("CITY_"));
-
-
-        Charge charge = Charge.builder().paymentTerm(PaymentTermType.Collect)
-                .chargeType(ChargeType.OceanFreight).chargeLocation(paymentLocation).build();
-        TransactionParty transactionParty = TransactionParty.builder().partyINTTRACompanyId(bookerId)
-                .charges(Arrays.asList(charge)).build();
-        contract.addTransactionParty(transactionParty);
-
-        NetworkParticipant carrierParticipant = Mockito.mock(NetworkParticipant.class);
-        Mockito.when(carrierParticipant.getId()).thenReturn(ownerId);
-        Geography geography = new Geography();
-        geography.setLocationId(locationId);
-
-
-        LocationAdditionalInfo paymentLocationAdditionalInfo =
-                LocationAdditionalInfo.builder()
-                        .geography(Geography.builder().locationId(locationId).build())
-                        .identifierValue(locationidentifier)
-                        .locationIdentifierType(LocationIdentifierType.UNLOC)
-                        .locationType(LocationType.PlaceOfPayment)
-                        .build();
-
-        Alias alias = new Alias();
-        alias.setAlias("TestAlias");
-        alias.setId(locationId);
-        alias.setOwnerId(ownerId);
+        setUp();
         alias.setLocationName("");
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.addTransactionLocationInfo(paymentLocationAdditionalInfo);
@@ -448,6 +375,6 @@ public class LocationEnrichmentTest {
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
         Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assert.assertEquals("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assert.assertNotEquals("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 }
