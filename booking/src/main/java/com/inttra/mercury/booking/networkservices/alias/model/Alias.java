@@ -71,4 +71,14 @@ public class Alias {
     private String lastModifiedBy;
 
     private boolean defaultCompany;
+
+    /**
+     * Flag for defaultLocation
+     */
+    private boolean defaultLocation;
+
+    /**
+     * Name of the locationName
+     */
+    private String locationName;
 }
