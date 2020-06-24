@@ -93,7 +93,7 @@ public class InvitationValidationServiceTest {
 
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(branch));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
-                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true, false)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();
@@ -133,7 +133,7 @@ public class InvitationValidationServiceTest {
 
         given(networkParticipantService.getNetworkParticipantById(MANAGING_BRANCH_ID)).willReturn(Optional.of(client));
         given(aliasService.getAlias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, "ExistingAlias"))
-                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true)));
+                .willReturn(Collections.singletonList(new Alias(OwnerEntityType.PARTICIPANT, JAS_GLOBAL_ID, ANOTHER_COMPANY_ID, "ExistingAlias", true, true, false)));
 
         //when
         ParticipantInvitation invitation = new ParticipantInvitation();

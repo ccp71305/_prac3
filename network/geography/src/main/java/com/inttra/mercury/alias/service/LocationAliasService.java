@@ -29,12 +29,14 @@ public class LocationAliasService {
     @Transactional
     public Optional<Alias> create(Alias alias) {
         ensureSinglePrime(alias);
+        ensureSingleDefault(alias);
         return aliasRepository.create(alias);
     }
 
     @Transactional
     public Optional<Alias> update(Alias alias) {
         ensureSinglePrime(alias);
+        ensureSingleDefault(alias);
         return aliasRepository.update(alias);
     }
 
@@ -60,5 +62,20 @@ public class LocationAliasService {
 
     public void delete(int aliasId) {
         aliasRepository.delete(aliasId);
+    }
+
+    private void ensureSingleDefault(Alias updatedAlias) {
+        if (updatedAlias.isDefaultLocation()) {
+            final Optional<Alias> defaultAlias = aliasRepository.find(updatedAlias.getOwnerType(), updatedAlias.getOwnerId(), updatedAlias.getAlias());
+            defaultAlias.filter(existingAlias -> areNotSame(updatedAlias, existingAlias))
+                    .ifPresent(this::removeDefaultFlag);
+        }
+    }
+
+    private void removeDefaultFlag(Alias defaultAlias) {
+        if (defaultAlias.isDefaultLocation()) {
+            defaultAlias.setDefaultLocation(false);
+            aliasRepository.update(defaultAlias);
+        }
     }
 }

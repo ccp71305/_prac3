@@ -75,7 +75,7 @@ public class ConnectionInvitationService {
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
                 try {
                     validateAlias(participantConnection, clientParentId);
-                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipant.getId(), participantConnection.getAlias(), true, true);
+                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipant.getId(), participantConnection.getAlias(), true, true, false);
                     newAlias = aliasService.create(alias);
                 } catch (InputValidationException ive) {
                     log.info(participantConnection.getAlias() + " Already Exists");

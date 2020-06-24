@@ -207,7 +207,7 @@ public class ConnectionSearchServiceTest {
 
     private void initAliasServiceMock() {
         given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_1_ID_GLOBAL), eq(CUSTOMER_ID)))
-                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true)));
+                .willReturn(Optional.of(new Alias(OwnerEntityType.PARTICIPANT, MANAGING_1_ID_GLOBAL, CUSTOMER_ID, SOME_ALIAS, true, true, false)));
         given(aliasServiceMock.getAliasBetweenParticipants(eq(MANAGING_2_ID), eq(CUSTOMER_ID)))
                 .willReturn(Optional.empty());
     }
