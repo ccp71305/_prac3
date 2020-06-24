@@ -26,14 +26,18 @@ public class GeographyServiceCacheImpl implements GeographyService {
 
     private final ServiceCache<GeographyCacheKey, Geography> geographyCache;
 
+    private final ServiceCache<PartnerCustomLocationCacheKey, Geography> partnerCustomLocationCache;
+
     @Inject
     public GeographyServiceCacheImpl(GeographyServiceImpl geographyService,
                                      MetricRegistry metricRegistry,
                                      @Named(LocalCacheModule.GEOGRAPHY_CACHE) ServiceCache<GeographyCacheKey, Geography> geographyCache,
-                                     @Named(LocalCacheModule.COUNTRY_CACHE) ServiceCache<CountryCacheKey, Country> countryCache) {
+                                     @Named(LocalCacheModule.COUNTRY_CACHE) ServiceCache<CountryCacheKey, Country> countryCache,
+                                     @Named(LocalCacheModule.PARTNER_CUSTOM_LOCATION_CACHE) ServiceCache<PartnerCustomLocationCacheKey, Geography> partnerCustomLocationCache) {
         this.geographyServiceImpl = geographyService;
         this.geographyCache = geographyCache;
         this.countryCache = countryCache;
+        this.partnerCustomLocationCache = partnerCustomLocationCache;
     }
 
     @Override
@@ -90,6 +94,14 @@ public class GeographyServiceCacheImpl implements GeographyService {
     public Optional<Country> getCountryByName(String countryName) {
         return this.countryCache.getValue(CountryCacheKey.builder()
                 .countryName(countryName)
+                .build());
+    }
+
+    @Override
+    public Optional<Geography> getPartnerCustomGeography(String inttraCompanyId, String unlocCode) {
+        return this.partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .unlocCode(unlocCode)
                 .build());
     }
 }

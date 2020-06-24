@@ -1,131 +1,194 @@
 package com.inttra.mercury.booking.enrichment;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import java.util.List;
-import java.util.Optional;
 
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import org.junit.Assert;
-import org.mockito.Mockito;
-import org.testng.annotations.Test;
-
-import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
-public class LocationEnrichmentTest extends AbstractIntegrationTest {
+public class LocationEnrichmentTest {
 
-  @Test
-  public void testEnrich() throws Exception {
-      //removed booker resolution code, since booker should be resolved initially
-      NetworkParticipantService participantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      GeographyService geographyService =  Mockito.mock(GeographyService.class);
+    private NetworkParticipantService networkParticipantService;
+    private GeographyService geographyService;
+    private LocationEnrichment locationEnrichment;
 
-      String uncLocationCode = "ABC123";
-      String partnerAlias = "Alias";
-      String countryCode1 = "AD";
-      String countryCode2 = "NL";
-      String partyID =TestSupport.genRandomString("BOOKERID_");
-      Location location1 = (Location)TestSupport.getObject(Location.class);
-      location1.setIdentifierType(LocationIdentifierType.UNLOC);
-      location1.setIdentifierValue(uncLocationCode);
-      location1.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,countryCode1,""));
-      Location location2 = (Location)TestSupport.getObject(Location.class);
-      location2.setIdentifierType(LocationIdentifierType.PartnerAlias);
-      location2.setIdentifierValue(partnerAlias);
-      location2.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,countryCode2,""));
-      TransactionParty transactionParty = new TransactionParty();
-      transactionParty.setRole(PartyRole.Booker);
-      transactionParty.setPartyINTTRACompanyId(partyID);
+    private static final String carrierId = "10001";
+    private static final String bookerId = "10002";
+    private static final int countryId = 100;
 
-      BookingRequestContract bookingRequest = new BookingRequestContract();
-      bookingRequest.addTransactionLocation(location1);
-      bookingRequest.addTransactionLocation(location2);
-      bookingRequest.addTransactionParty(transactionParty);
+    private Location headerLocationWithUnloc;
+    private Location headerLocationWithCustomLocation;
+    private Location legLocation;
+    private Location chargeLocation;
+    private Country country;
 
-      NetworkParticipant networkParticipant = (NetworkParticipant)TestSupport.getObject(NetworkParticipant.class);
-      networkParticipant.setInttraCompanyId(partyID);
+    @Before
+    public void setUp() {
+        this.networkParticipantService = mock(NetworkParticipantService.class);
+        this.geographyService = mock(GeographyService.class);
+        this.locationEnrichment = new LocationEnrichment(geographyService, networkParticipantService);
 
-      Integer networkLocationID1 = TestSupport.getRandomNumber();
-      Integer countryId1 = TestSupport.getRandomNumber();
-      Geography geography1 = (Geography) TestSupport.getObject(Geography.class);
-      geography1.setLocationId(networkLocationID1);
-      geography1.setCountryId(countryId1);
-      Country country1 = (Country)TestSupport.getObject(Country.class);
-      country1.setId(countryId1);
+        headerLocationWithUnloc = Location.builder().locationType(LocationType.PlaceOfReceipt)
+                .identifierValue("USNYC")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .build();
+
+        headerLocationWithCustomLocation = Location.builder().locationType(LocationType.PlaceOfDelivery)
+                .identifierValue("USCUS1")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .build();
+
+        legLocation = Location.builder().locationType(LocationType.PlaceOfDelivery)
+                .identifierValue("ALIAS")
+                .identifierType(LocationIdentifierType.PartnerAlias)
+                .build();
+
+        chargeLocation = Location.builder().locationType(LocationType.PlaceOfPayment)
+                .identifierValue("USNYC")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .build();
+
+        country = Country.builder()
+                .id(countryId)
+                .standardName("US")
+                .status("Active")
+                .identifiers(Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()))
+                .build();
+
+        when(networkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.ofNullable(NetworkParticipant.builder().id(111).build()));
+
+    }
+
+    @Test
+    public void testLocationEnrichment(){
+        Geography geography = getDummyGeography("USNYC");
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        Leg leg = Leg.builder().startLocation(legLocation).build();
+        TransactionParty tparty = TransactionParty.builder()
+                .charges(Collections.singletonList(Charge.builder().chargeLocation(chargeLocation).build())).build();
+
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(geography));
+        when(geographyService.getByAlias(eq("ALIAS"), eq(111))).thenReturn(Optional.of(geography));
+        when(geographyService.getCountryById(countryId)).thenReturn(Optional.of(country));
+        when(contract.getTransactionLocations()).thenReturn(Arrays.asList(headerLocationWithUnloc));
+        when(contract.calcTrasnportLegs()).thenReturn(Collections.singletonList(leg));
+        when(contract.getTransactionParties()).thenReturn(Collections.singletonList(tparty));
+
+        List<LocationAdditionalInfo> result = locationEnrichment.enrichTransactionLocation(contract, bookerId, carrierId, bookerId);
+
+        verify(geographyService, times(2)).getByLocationCode("USNYC");
+        verify(geographyService, times(1)).getByAlias("ALIAS", 111);
+        verify(geographyService, times(6)).getCountryById(countryId);
+        verifyNoMoreInteractions(geographyService);
+        assertNotNull(result);
+        assertEquals(3, result.size());
+    }
+
+    @Test
+    public void testLocationEnrichmentWithCustomLocation_InttraAsPartner() {
+        Geography geography = getDummyGeography("USNYC");
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+
+        when(contract.getTransactionLocations()).thenReturn(Arrays.asList(headerLocationWithUnloc));
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.empty());
+        when(geographyService.getCountryById(countryId)).thenReturn(Optional.of(country));
+
+        // With Partner as INTTRA
+        when(geographyService.getPartnerCustomGeography("1000", "USNYC")).thenReturn(Optional.of(geography));
+        List<LocationAdditionalInfo> result = locationEnrichment.enrichTransactionLocation(contract, bookerId, carrierId, bookerId);
+        verify(geographyService, times(1)).getByLocationCode("USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography("1000", "USNYC");
+        verify(geographyService, times(2)).getCountryById(countryId);
+        verifyNoMoreInteractions(geographyService);
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    public void testLocationEnrichmentWithCustomLocation_CarrierAsPartner() {
+        Geography geography = getDummyGeography("USNYC");
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+
+        when(contract.getTransactionLocations()).thenReturn(Arrays.asList(headerLocationWithUnloc));
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.empty());
+        when(geographyService.getCountryById(countryId)).thenReturn(Optional.of(country));
 
 
-      Integer networkLocationID2 = TestSupport.getRandomNumber();
-      Integer countryId2 = TestSupport.getRandomNumber();
-      Geography geography2 = (Geography) TestSupport.getObject(Geography.class);
-      geography2.setLocationId(networkLocationID2);
-      geography2.setCountryId(countryId2);
-      Country country2 = (Country)TestSupport.getObject(Country.class);
-      country2.setId(countryId2);
+        // With Partner as Carrier
+        when(geographyService.getPartnerCustomGeography(carrierId, "USNYC")).thenReturn(Optional.of(geography));
+        List<LocationAdditionalInfo> result = locationEnrichment.enrichTransactionLocation(contract, bookerId, carrierId, bookerId);
+        verify(geographyService, times(1)).getByLocationCode("USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography("1000", "USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography(carrierId, "USNYC");
+        verify(geographyService, times(2)).getCountryById(countryId);
+        verifyNoMoreInteractions(geographyService);
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
 
-      Alias alias = new Alias();
-      alias.setRefId(networkLocationID2);
+    @Test
+    public void testLocationEnrichmentWithCustomLocation_BookerAsPartner() {
+        Geography geography = getDummyGeography("USNYC");
+        BookingRequestContract contract = mock(BookingRequestContract.class);
 
-      Mockito.when(participantService.getByInttraCompanyId(Mockito.eq(partyID))).thenReturn(Optional.of(networkParticipant));
-      Mockito.when(geographyService.getByLocationCode(Mockito.eq(uncLocationCode))).thenReturn(Optional.of(geography1));
-      Mockito.when(geographyService.getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(geography2));
-      Mockito.when(geographyService.getGeographyById(Mockito.eq(networkLocationID2))).thenReturn(Optional.of(geography2));
-      Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode1))).thenReturn(Optional.of(country1));
-      Mockito.when(geographyService.getCountryByISOCode(Mockito.eq(countryCode2))).thenReturn(Optional.of(country2));
-      Mockito.when(geographyService.getCountryById(Mockito.eq(country1.getId()))).thenReturn(Optional.of(country1));
-      Mockito.when(geographyService.getCountryById(Mockito.eq(country2.getId()))).thenReturn(Optional.of(country2));
+        when(contract.getTransactionLocations()).thenReturn(Arrays.asList(headerLocationWithUnloc));
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.empty());
+        when(geographyService.getCountryById(countryId)).thenReturn(Optional.of(country));
 
-      LocationEnrichment enrichment = new LocationEnrichment(geographyService, participantService);
-      List<LocationAdditionalInfo> resultList =  enrichment.enrichTransactionLocation(bookingRequest,partyID);
 
-      Assert.assertNotNull(resultList);
-      Assert.assertEquals(resultList.size(), 2);
-      Assert.assertTrue(resultList.stream().allMatch(x -> x.getGeography() != null));
-      Assert.assertTrue(resultList.stream().allMatch(x -> x.getCountry() != null));
-      
-      Mockito.verify(participantService).getByInttraCompanyId(Mockito.eq(partyID));
-      Mockito.verify(geographyService).getByLocationCode(Mockito.eq(uncLocationCode));
-      Mockito.verify(geographyService).getByAlias(Mockito.eq(partnerAlias), Mockito.eq(networkParticipant.getId()));
-      //Mockito.verify(geographyService).getGeographyById(Mockito.eq(networkLocationID2));
-      Mockito.verify(geographyService).getCountryByISOCode(countryCode1);
-      Mockito.verify(geographyService).getCountryByISOCode(countryCode2);
-      Mockito.verify(geographyService, times(2)).getCountryById(Mockito.eq(country1.getId()));
-      Mockito.verify(geographyService, times(2)).getCountryById(Mockito.eq(country2.getId()));
-      
-      Mockito.verifyNoMoreInteractions(participantService, geographyService);
-  }
-  
-  @Test(groups = { "integration" })
-  public void testEnrichLocationUnloc() {
-	  
-      LocationEnrichment enrichment = new LocationEnrichment(getInstance(GeographyService.class), getInstance(NetworkParticipantServiceImpl.class));
+        // With Partner as Carrier
+        when(geographyService.getPartnerCustomGeography(bookerId, "USNYC")).thenReturn(Optional.of(geography));
+        List<LocationAdditionalInfo> result = locationEnrichment.enrichTransactionLocation(contract, bookerId, carrierId, bookerId);
+        verify(geographyService, times(1)).getByLocationCode("USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography("1000", "USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography(carrierId, "USNYC");
+        verify(geographyService, times(1)).getPartnerCustomGeography(bookerId, "USNYC");
+        verify(geographyService, times(2)).getCountryById(countryId);
+        verifyNoMoreInteractions(geographyService);
+        assertNotNull(result);
+        assertEquals(1, result.size());
+    }
 
-      Location location = new Location();
-      location.setLocationType(LocationType.PlaceOfReceipt);
-      location.setIdentifierType(LocationIdentifierType.UNLOC);
-      location.setIdentifierValue("CNSHA");
-      location.setCountry(new com.inttra.mercury.booking.model.Common.Artifacts.Country(CountryCodeType.ISO,"NL",""));
-	  List<LocationAdditionalInfo> additional = enrichment.enrichTransactionLocation(CollectionSupport.list(location), 888999);
-	  
-	  Assert.assertNotNull(additional);
-	  Assert.assertTrue(additional.size() == 1);
-	  Assert.assertNotNull(additional.get(0).getGeography());
-	  Assert.assertNotNull(additional.get(0).getCountry());
-	  
-  }
+    private Geography getDummyGeography(String unlocCode) {
+        return Geography.builder()
+                .unLocode(unlocCode)
+                .countryName("United States of America")
+                .countryId(countryId)
+                .subdivisionName("New York")
+                .locationName("New York City")
+                .locationId(1001)
+                .countryCode("US")
+                .build();
+    }
+
+
   
 }
