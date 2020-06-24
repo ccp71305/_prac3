@@ -85,7 +85,13 @@ public class LocationEnrichment {
                 }
 
                 if(resolveAlias) {
-                    location.setLocationResolvedAlias(getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId));
+                    Alias alias = getLocationAlias(locationAdditionalInfo, ownerNetworkParticipantId);
+                    if(alias != null) {
+                        location.setLocationResolvedAlias(alias.getAlias());
+                        if(!Strings.isNullOrEmpty(alias.getLocationName())) {
+                            location.setCity(alias.getLocationName());
+                        }
+                    }
                 }
             }
         }
@@ -120,12 +126,16 @@ public class LocationEnrichment {
         return false;
     }
 
-    private String getLocationAlias(
-        LocationAdditionalInfo locationAdditionalInfo,
-        Integer ownerNetworkParticipantId) {
+    private Alias getLocationAlias(
+            LocationAdditionalInfo locationAdditionalInfo,
+            Integer ownerNetworkParticipantId) {
         Optional<Alias> alias =
-            geographyService.findAlias(
-                locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
-        return alias.map(Alias::getAlias).orElse(null);
+                geographyService.findAlias(
+                        locationAdditionalInfo.getGeography().getLocationId(), ownerNetworkParticipantId);
+        if (alias.isPresent()) {
+            return alias.get();
+        } else {
+            return null;
+        }
     }
 }
