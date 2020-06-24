@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class ValueAddedServiceOffer {
     private String scac;
     private String chargeCode;
+    private String variantName;
+    private String variantDescription;
     private String productName;
     private String productDescription;
     private String productShortDescription;
