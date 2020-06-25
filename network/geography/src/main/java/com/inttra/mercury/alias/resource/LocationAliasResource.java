@@ -3,7 +3,7 @@ package com.inttra.mercury.alias.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.alias.model.Alias;
+import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.LocationAliasService;
 
@@ -41,9 +41,9 @@ public class LocationAliasResource {
     @Path("/{locationId}/aliases")
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
-    public Alias findAlias(@PathParam("locationId") Integer locationId,
+    public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
                            @NotNull @QueryParam("ownerId") Integer ownerId) {
-        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
+        Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
@@ -51,17 +51,17 @@ public class LocationAliasResource {
     @Path("/aliases/{alias}")
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
-    public Alias findAlias(@NotNull @PathParam("alias") String alias,
+    public LocationAlias findAlias(@NotNull @PathParam("alias") String alias,
                            @QueryParam("participantId") Integer ownerId) {
-        Optional<Alias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
+        Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
     @POST
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
-    public Alias addAlias(@Valid Alias newAlias) {
-        Optional<Alias> alias = aliasService.create(newAlias);
+    public LocationAlias addAlias(@Valid LocationAlias newAlias) {
+        Optional<LocationAlias> alias = aliasService.create(newAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
     }
 
@@ -69,9 +69,9 @@ public class LocationAliasResource {
     @Path("/aliases/{id}")
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
-    public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
+    public LocationAlias updateAlias(@Valid LocationAlias changedAlias, @PathParam("id") int aliasId) {
         changedAlias.setId(aliasId);
-        Optional<Alias> alias = aliasService.update(changedAlias);
+        Optional<LocationAlias> alias = aliasService.update(changedAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
     }
 
