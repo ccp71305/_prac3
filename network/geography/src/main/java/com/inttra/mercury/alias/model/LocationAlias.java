@@ -18,9 +18,9 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class Alias {
+public class LocationAlias {
 
-    public Alias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active, boolean defaultLocation, String locationName) {
+    public LocationAlias(OwnerEntityType ownerType, int ownerId, int refId, String alias, boolean prime, boolean active, boolean defaultLocation, String locationName) {
         this.ownerType = ownerType;
         this.ownerId = ownerId;
         this.refId = refId;
