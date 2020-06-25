@@ -6,6 +6,7 @@ import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
+import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
 import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
@@ -113,7 +114,7 @@ public class NetworkServices {
                 FormatMapper.class,
                 UIConfigurationMapper.class,
                 LocationAliasMapper.class,
-                ParticipantAliasMapper.class,
+                ParticipantAliasReadOnlyMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class,
                 CountryToContinentMapper.class,
@@ -122,6 +123,8 @@ public class NetworkServices {
                 PartnershipMapper.class,
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
+
+        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -179,6 +182,7 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator(JestModule::generator)
+                // With loadbalancing
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-network")
                         .jdbcHelper(JdbcHelper.MySQL)
@@ -187,7 +191,14 @@ public class NetworkServices {
                         .mybatisMapperClasses(myBatisMapperClasses)
                         .interceptors(myBatisInterceptorCollection)
                         .build())
-
+                 // Without loadbalancing
+                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                        .name("mySql-network-wo-lb")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDataSourceFactory())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
+                        .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-xlog")
                         .jdbcHelper(JdbcHelper.Oracle_Service)
