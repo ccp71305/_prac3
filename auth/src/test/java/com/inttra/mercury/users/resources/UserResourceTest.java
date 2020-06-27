@@ -33,7 +33,9 @@ import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -42,6 +44,7 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -52,10 +55,14 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.inttra.mercury.users.resources.UserResource.COMPANY_USER_ADMIN;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -65,11 +72,9 @@ public class UserResourceTest {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
-    public static final String LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Login Should be valid Email Address";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
-    public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
 
     protected static UserResource userResource;
 
@@ -89,7 +94,13 @@ public class UserResourceTest {
 
     protected static User user;
 
-    protected static User user2; // non-inttra user
+    protected static User user2; // external IDP user
+
+    protected static User userCompanyA; // non-inttra user
+    
+    protected static User userCompanyA2;
+
+    protected static User userCompanyB; // non-inttra user
 
     protected static AuthServiceConfig applicationConfiguration;
 
@@ -138,16 +149,9 @@ public class UserResourceTest {
 
         EmailSender templateEmailSender = mock(EmailSender.class);
 
-        securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
-                .firstName("Test").surName("User")
-                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
-                .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
-                .legacyUserId(123)
-                .build());
+        securityContext = getSecurityContext(123,1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN")));
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-
 
         when(ptuiUserMgmtService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
             private Random random = new Random();
@@ -157,12 +161,11 @@ public class UserResourceTest {
             }
         });
 
-
         Entitlement entitlement = Entitlement.builder().module("Network").build();
         List<Entitlement> entitlements = Arrays.asList(entitlement);
 
         EntitlementsService entitlementsService = mock(EntitlementsService.class);
-        when(entitlementsService.getEntitlements(new Integer(1000))).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements(1000)).thenReturn(entitlements);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao);
@@ -170,17 +173,32 @@ public class UserResourceTest {
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
+        userRoles.add("NETWORK_USER");
+        userRoles.add("OCEANSCHEDULE_USER");
+        
         createUser();
-        createUser2();
+        user2 = createUser(1000, "joe.coder@e2open.com", "joecoder", "E2OPEN");
+        userCompanyA = createUser(800000, "bill.coder@dhl.com", "bill.coder@dhl.com", "INTTRA");
+        userCompanyA2 = createUser(800000, "cassy.coder@dhl.com", "cassy.coder@dhl.com", "INTTRA");
+        userCompanyB = createUser( 800002, "max.coder@flexport.com", "max.coder@flexport.com", "INTTRA");
 
         when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+    }
+
+    private static SecurityContext getSecurityContext(int userId, int companyId, Set<String> roles) {
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(userId).companyId(companyId).companyName("Inttra")
+                .firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(roles)
+                .legacyUserId(userId)
+                .build());
+        return securityContext;
     }
 
     private static void createUser() {
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
-        userRoles.add("NETWORK_USER");
-        userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
         expectedUserResult = userResource.addUser(securityContext, user);
         user.setLoginName(expectedUserResult.getLoginName());
@@ -190,13 +208,12 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
     }
 
-    private static void createUser2() {
-        user2 = User.builder().userId(2).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder")
-                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").idpProvider("E2OPEN").build();
-        userRoles.add("NETWORK_USER");
-        userRoles.add("OCEANSCHEDULE_USER");
-        user2.setRoles(userRoles);
-        userResource.addUser(securityContext, user2);
+    private static User createUser(int companyId, String email, String loginName, String idp) {
+        System.out.println("UserResource" + userResource);
+        User user = User.builder().firstName("Joe").surName("Coder").companyId(companyId).loginName(loginName)
+                .emailAddress(email).primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").idpProvider(idp).build();
+        user.setRoles(userRoles);
+        return userResource.addUser(securityContext, user);
     }
 
     @Test
@@ -340,17 +357,59 @@ public class UserResourceTest {
     }
 
     @Test
-    public void getUser() throws Exception {
+    public void getUser_Self() {
+        //INTTRA User
         User user = userResource.getUser(securityContext, expectedUserResult.getUserId());
         assertEquals(expectedUserResult.getLoginName(), user.getLoginName());
+
+        //Non INTTRA User
+        SecurityContext userAContext = getSecurityContext(userCompanyA.getUserId(),userCompanyA.getCompanyId(), new HashSet<>(Arrays.asList("BOOKING_USER")));
+        user = userResource.getUser(userAContext, userCompanyA.getUserId());
+        assertEquals(userCompanyA.getLoginName(), user.getLoginName());
+    }
+    
+    @Test
+    public void getUser_INTTRA() {
+        //INTTRA User
+        User user = userResource.getUser(securityContext, userCompanyA.getUserId());
+        assertEquals(userCompanyA.getLoginName(), user.getLoginName());
+        
+        //INTTRA user with Network Admin can see all users.
+        user = userResource.getUser(securityContext, userCompanyB.getUserId());
+        assertEquals(userCompanyB.getLoginName(), user.getLoginName());
+
+    }
+    
+    @Test 
+    public void getUser_NonINTTRA_CompanyAdmin() {
+        SecurityContext userAContext = getSecurityContext(userCompanyA.getUserId(), userCompanyA.getCompanyId(), new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN)));
+
+        user = userResource.getUser(userAContext, userCompanyA2.getUserId());
+        assertEquals(userCompanyA2.getLoginName(), user.getLoginName());
+
+
+        userAContext = getSecurityContext(userCompanyA.getUserId(), userCompanyA.getCompanyId(), new HashSet<>(Arrays.asList("BOOKING_USER")));
+        try {
+            user = userResource.getUser(userAContext, userCompanyA2.getUserId());
+            fail();
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.FORBIDDEN.getStatusCode(), e.getResponse().getStatus());
+        }
+
+        try {
+            User user = userResource.getUser(userAContext, userCompanyB.getUserId());
+            fail();
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.FORBIDDEN.getStatusCode(), e.getResponse().getStatus());
+        }
     }
 
     @Test
     public void listUsers() {
-        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 1 user created in the before class.
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 3 user created in the before class.
         Assert.assertEquals(9, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
     }
-
+    
     @Test
     public void listUserRoles() {
         AtomicBoolean inttraResult = new AtomicBoolean(true);

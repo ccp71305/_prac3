@@ -89,22 +89,40 @@ public class UserResource {
         this.ptuiUserService = ptuiUserService;
     }
 
+    /**
+     * 
+     * 1. User can retrieve his own info. Logged in user = userId Param
+     * 2. INTTRA users with Network Admin Role can see all users.
+     * 3. INTTRA users with Company Admin Role can see all users. 
+     * 4. Users with Company User Admin Role can see users only from their company. 
+     * 
+     * @param securityContext
+     * @param userId
+     * @return
+     */
     @GET
     @Timed
     @Path("/{userId}")
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User user = userService.getUserById(userId);
-
-        if (!loggedInUser.getId().equals(String.valueOf(userId))) {
-            if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && (!loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            } else if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN) ) {
-                verifyUserCompany(loggedInUser, user);
+        
+        if (loggedInUser.getId().equals(String.valueOf(userId))) {
+            //TODO Can't we just return the securityContext User? 
+            return userService.getUserById(userId);
+        }
+        
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) 
+                && (loggedInUser.getRoles().contains(NETWORK_ADMIN) || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
+            return userService.getUserById(userId);
+        }
+        
+        if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
+            User user = userService.getUserById(userId);
+            if (loggedInUser.getCompanyId().equals(user.getCompanyId())) {
+                return user;
             }
         }
-
-        return user;
+        throw new WebApplicationException(Response.Status.FORBIDDEN);
     }
 
     @POST
@@ -636,6 +654,18 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
+
+    /**
+     * 
+     *   INTTRA User         Same Company           Outcome
+     *   False                False                 Forbidden
+     *   True                 False                 Success
+     *   True                 True                  Success
+     *   False                True                  Success
+     * 
+     * @param loggedInUser
+     * @param user
+     */
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
