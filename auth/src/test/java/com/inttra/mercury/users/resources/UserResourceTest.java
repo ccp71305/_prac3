@@ -19,7 +19,6 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
-import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -33,13 +32,10 @@ import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
-import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
@@ -58,14 +54,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static com.inttra.mercury.users.resources.UserResource.COMPANY_USER_ADMIN;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class UserResourceTest {
@@ -131,7 +123,7 @@ public class UserResourceTest {
 
 
     @BeforeClass
-    public static void setUp() throws Exception {
+    public static void setUp() {
         userDao = databaseRule.getInstance(UserDao.class);
         emailValidator = new EmailValidator();
         tokenService = databaseRule.getInstance(TokenService.class);
@@ -406,7 +398,7 @@ public class UserResourceTest {
 
     @Test
     public void listUsers() {
-        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 3 user created in the before class.
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class.
         Assert.assertEquals(9, userResource.listUsersForACompany(securityContext, 1000, null, null, null, null, null, null,null).size());
     }
     
