@@ -23,10 +23,10 @@ public class LocationAliasRepository {
 
     public Optional<LocationAlias> find(OwnerEntityType ownerType, int ownerId, String alias) {
         List<LocationAlias> result = mapper.findByAliasName(ownerType, ownerId, alias);
-        LocationAlias aliasRecord = new LocationAlias();
+        LocationAlias aliasRecord = null;
         if(result != null){
             // If only one row is return then ignore defaultLocation check.
-            if(result.size() == 0){
+            if(result.size() == 1){
                 aliasRecord = result.get(0);
             }
             // If more then one row is return then check for the defaultLocation.
