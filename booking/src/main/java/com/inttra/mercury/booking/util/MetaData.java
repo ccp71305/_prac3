@@ -94,6 +94,8 @@ public class MetaData implements WorkflowAware {
         public static final String FILE_TOKEN_REGION = "fileNameToken.regionName";
         public static final String FILE_TOKEN_SUBMITTERID = "fileNameToken.submitterId";
         public static final String FILE_TOKEN_CARRIERID = "fileNameToken.carrierId";
+        public static final String FILE_TOKEN_INTTRAREF = "fileNameToken.inttraRef";
+        public static final String FILE_TOKEN_SHIPMENTID = "fileNameToken.shipmentId";
     }
     
 }
