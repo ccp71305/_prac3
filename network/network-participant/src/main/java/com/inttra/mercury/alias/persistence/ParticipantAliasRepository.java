@@ -12,23 +12,21 @@ import java.util.Optional;
 @Singleton
 public class ParticipantAliasRepository {
     private final ParticipantAliasMapper mapper;
+    private final ParticipantAliasReadOnlyMapper readOnlyMapper;
 
     @Inject
-    public ParticipantAliasRepository(ParticipantAliasMapper mapper) {
+    public ParticipantAliasRepository(ParticipantAliasMapper mapper, ParticipantAliasReadOnlyMapper readOnlyMapper) {
         this.mapper = mapper;
-    }
-
-    public Optional<Alias> find(int id) {
-        return Optional.ofNullable(mapper.getAliasById(id));
+        this.readOnlyMapper = readOnlyMapper;
     }
 
     public List<Alias> find(OwnerEntityType ownerType, int ownerId, String alias) {
-        List<Alias> aliasList =  mapper.findByAliasName(ownerType, ownerId, alias);
+        List<Alias> aliasList =  readOnlyMapper.findByAliasName(ownerType, ownerId, alias);
         return aliasList == null ? Collections.emptyList() : aliasList;
     }
 
     public Optional<Alias> find(OwnerEntityType ownerType, int ownerId, int refId) {
-        Alias result = mapper.findByReferencedId(ownerType, ownerId, refId);
+        Alias result = readOnlyMapper.findByReferencedId(ownerType, ownerId, refId);
         return Optional.ofNullable(result);
     }
 

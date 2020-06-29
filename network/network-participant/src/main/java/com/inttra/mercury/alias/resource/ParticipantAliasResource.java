@@ -6,7 +6,9 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -19,8 +21,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,7 +60,10 @@ public class ParticipantAliasResource {
 
     @POST
     @Timed
-    public Alias addAlias(@Valid Alias newAlias) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Alias addAlias(@Context SecurityContext context, @Valid Alias newAlias) {
+        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = aliasService.create(newAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
     }
@@ -64,7 +71,10 @@ public class ParticipantAliasResource {
     @PUT
     @Timed
     @Path("/aliases/{id}")
-    public Alias updateAlias(@Valid Alias changedAlias, @PathParam("id") int aliasId) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Alias updateAlias(@Context SecurityContext context, @Valid Alias changedAlias, @PathParam("id") int aliasId) {
+        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        changedAlias.setLastModifiedBy(actor.calcFullName());
         changedAlias.setId(aliasId);
         Optional<Alias> alias = aliasService.update(changedAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
@@ -73,7 +83,8 @@ public class ParticipantAliasResource {
     @DELETE
     @Timed
     @Path("/aliases/{id}")
-    public void updateAlias(@PathParam("id") int aliasId) {
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void deleteAlias(@PathParam("id") int aliasId) {
         aliasService.delete(aliasId);
     }
 
