@@ -185,8 +185,8 @@ public class CmaClientTest {
             "    }]";
     private static final ObjectMapper mapper = new ObjectMapper();
     private static final DateTimeFormatter scheduleFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    private static final String CMA_ORIGIN_KEY = "portOfLoading";
-    private static final String CMA_DESTINATION_KEY = "portOfDischarge";
+    private static final String CMA_ORIGIN_KEY = "placeOfLoading";
+    private static final String CMA_DESTINATION_KEY = "placeOfDischarge";
     private static final String CMA_SEARCH_BY_DEPARTURE = "sailingDate";
     private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
     private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
