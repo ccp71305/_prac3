@@ -47,3 +47,23 @@ serviceDefinitions:
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: booking_app
     clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+
+inttraDatabase:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: iwh
+  password: iwh
+  url: jdbc:oracle:thin:@10.1.37.90:1521/intrpt.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+bookingFeedConfiguration:
+  sqsConfiguration:
+    queueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_reportbridge_bookingdetail_inbound
+    waitTimeInSeconds: 20
+    maxNumberOfMessages: 10
+  minimumThreadCount: 1
+  maximumThreadCount: 1
+  enabled: true

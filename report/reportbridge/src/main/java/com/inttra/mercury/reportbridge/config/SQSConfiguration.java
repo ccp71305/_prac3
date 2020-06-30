@@ -16,8 +16,6 @@ public class SQSConfiguration {
     @NonNull
     private String queueUrl;
 
-    private boolean isEnabled;
-
     private int waitTimeInSeconds;
 
     private int maxNumberOfMessages;

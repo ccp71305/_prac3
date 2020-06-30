@@ -1,12 +1,12 @@
 package com.inttra.mercury.reportbridge.config;
 
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.reportbridge.booking.BookingFeedProcessorTask;
-import com.inttra.mercury.reportbridge.common.FeedProcessorTask;
 import io.dropwizard.setup.Environment;
 
 public class ReportBridgeApplicationInjector extends AbstractModule {
@@ -19,9 +19,12 @@ public class ReportBridgeApplicationInjector extends AbstractModule {
         this.environment = environment;
     }
 
+    public static ReportBridgeApplicationInjector newInstance(ReportBridgeConfig reportBridgeConfig, Environment environment) {
+        return new ReportBridgeApplicationInjector(reportBridgeConfig, environment);
+    }
+
     @Override
     protected void configure() {
-
         if (reportBridgeConfig.getServiceDefinitions() != null) {
             reportBridgeConfig.getServiceDefinitions()
                     .forEach(sd -> bind(ServiceDefinition.class)
@@ -29,15 +32,8 @@ public class ReportBridgeApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
 
-        if(reportBridgeConfig.getSqsConfigurations() != null) {
-            reportBridgeConfig.getSqsConfigurations()
-                    .forEach(sqsConfig -> bind(SQSConfiguration.class)
-                            .annotatedWith(Names.named(sqsConfig.getName()))
-                            .toInstance(sqsConfig));
-        }
-
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.defaultClient());
-        bind(FeedProcessorTask.class).annotatedWith(Names.named(BookingFeedProcessorTask.FEEDPROCESSOR_NAME)).to(BookingFeedProcessorTask.class);
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.defaultClient());
     }
 
 }

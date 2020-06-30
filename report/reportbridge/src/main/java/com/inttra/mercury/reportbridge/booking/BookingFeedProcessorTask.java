@@ -4,10 +4,15 @@ import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.reportbridge.booking.model.MessageDetail;
+import com.inttra.mercury.reportbridge.booking.services.BookingFeedService;
 import com.inttra.mercury.reportbridge.common.FeedProcessorTask;
+import com.inttra.mercury.reportbridge.common.sns.SNSNotification;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -18,12 +23,14 @@ import java.util.function.Consumer;
 public class BookingFeedProcessorTask implements FeedProcessorTask {
 
     public static final String FEEDPROCESSOR_NAME = "Booking";
-    final ExecutorService executorService;
+    private final ExecutorService executorService;
 
+    private BookingFeedService bookingFeedService;
 
     @Inject
-    public BookingFeedProcessorTask(@Named("processor") ExecutorService executorService) {
+    public BookingFeedProcessorTask(@Named(FEEDPROCESSOR_NAME) ExecutorService executorService,  BookingFeedService bookingFeedService) {
         this.executorService = executorService;
+        this.bookingFeedService = bookingFeedService;
     }
 
     @Override
@@ -47,12 +54,15 @@ public class BookingFeedProcessorTask implements FeedProcessorTask {
     }
 
     @Timed
-    private boolean execute(Message message, Consumer<Message> successCallback) {
-        return false;
-    }
+    private boolean execute(Message message, Consumer<Message> successCallback) throws IOException {
+        try {
 
-    @Override
-    public String getName() {
-        return FEEDPROCESSOR_NAME;
+            SNSNotification snsNotification = JsonSupport.fromJson(message.getBody(), SNSNotification.class);
+            MessageDetail detail = JsonSupport.fromJson(snsNotification.getMessage(), MessageDetail.class);
+            return bookingFeedService.processMessage(detail);
+        }
+        finally{
+            successCallback.accept(message);
+        }
     }
 }
