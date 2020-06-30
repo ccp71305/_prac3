@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 public interface LocationAliasMapper {
 
     String TABLE_NAME = "LocationAlias";
@@ -32,9 +34,9 @@ public interface LocationAliasMapper {
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId = #{ownerId} AND " +
-            "defaultLocation = 1 AND " +
-            "alias = #{alias}"})
-    LocationAlias findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
+            "alias = #{alias}",
+            "ORDER BY defaultLocation DESC LIMIT 2"})
+    List<LocationAlias> findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
 
     @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName " +
