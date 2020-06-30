@@ -12,7 +12,7 @@
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "BN-Split0822",
   "vgmDueDate": {
-    "dateValue": "201905240705",
+    "dateValue": "202005240705",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "siDueDate": {
