@@ -29,7 +29,10 @@ public class BookingFeedDao {
             updateBookingCurrentVersion(bookingFeedDetail.getBookingVersion());
         }
 
+        // Parties
+        if(bookingFeedDetail.getBookingPartyList() != null && !bookingFeedDetail.getBookingPartyList().isEmpty()) {
 
+        }
 
 
     }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.reportbridge.booking.persistence.model;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
@@ -7,19 +8,13 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.Objects;
 
-@AllArgsConstructor
-@NoArgsConstructor
 @Data
-@Builder
 public class BookingLocation {
     private long locationId;
     private long versionId;
@@ -77,5 +72,9 @@ public class BookingLocation {
         }
 
         return null;
+    }
+
+    public boolean isValid() {
+        return !Strings.isNullOrEmpty(locationType) && !Strings.isNullOrEmpty(unlocCode);
     }
 }

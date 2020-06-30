@@ -1,13 +1,17 @@
 package com.inttra.mercury.reportbridge.booking.services;
 
+import com.google.common.collect.Iterables;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -16,25 +20,27 @@ import com.inttra.mercury.reportbridge.booking.persistence.model.BookingAddition
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingCurrentVersion;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingLocation;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingParty;
+import com.inttra.mercury.reportbridge.booking.persistence.model.BookingReference;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingVersion;
 import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.Data;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Data
 public class BookingFeedDetail {
 
     private BookingDetail bookingDetail;
-
+    private long versionId;
     private BookingVersion bookingVersion;
     private BookingCurrentVersion bookingCurrentVersion;
     private List<BookingLocation> bookingLocationList;
@@ -46,6 +52,7 @@ public class BookingFeedDetail {
 
     public BookingFeedDetail(BookingDetail bookingDetail) {
         this.bookingDetail = bookingDetail;
+        this.versionId = bookingDetail.getUniqueVersionId();
         partitionDateTime = new Date(OffsetDateTime.now(Clock.systemUTC()).toInstant().toEpochMilli());
         if(bookingDetail.getAudit() != null && bookingDetail.getAudit().getCreatedDateUtc() != null) {
             long epochMillSec =  bookingDetail.getAudit().getCreatedDateUtc().toInstant().toEpochMilli();
@@ -59,12 +66,76 @@ public class BookingFeedDetail {
         populateBookingVersion();
         populateBookingParties();
         populateBookingLocations();
+        populateBookingAdditionalDetails();
+    }
+
+    private void populateBookingAdditionalDetails() {
+
+        List<BookingReference> bookingReferenceList = bookingDetail.getPayload().calcTransactionReferences().stream()
+                .filter(Objects::nonNull)
+                .map(transactionReference -> new BookingReference(transactionReference))
+                .collect(Collectors.toList());
+
+        this.bookingAdditionalDetails = BookingAdditionalDetails.builder()
+                .versionId(versionId)
+                .comments(JsonSupport.toJson(getGeneralComments()))
+                .references(JsonSupport.toJson(bookingReferenceList))
+                .equipments(JsonSupport.toJson(bookingDetail.getPayload().calcEquipment()))
+                .packages(JsonSupport.toJson(bookingDetail.getPayload().calcPackageDetails()))
+                .packageTypes(JsonSupport.toJson(bookingDetail.getEnrichedAttributes() != null ? bookingDetail.getEnrichedAttributes().getPackageTypeList() : null))
+                .containerTypes(JsonSupport.toJson(bookingDetail.getEnrichedAttributes() != null ? bookingDetail.getEnrichedAttributes().getContainerTypeList() : null))
+                .trasportLegs(JsonSupport.toJson(bookingDetail.getPayload().calcTrasnportLegs()))
+                .enrichedLocations(JsonSupport.toJson(bookingDetail.getEnrichedAttributes() != null ? bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList() : null))
+                .build();
+    }
+
+    private List<String> getGeneralComments() {
+        if (bookingDetail.getPayload() instanceof  BookingRequestContract) {
+            return ((BookingRequestContract) bookingDetail.getPayload()).getGeneralComments();
+        } else if (bookingDetail.getPayload() instanceof  ConfirmPendingMessage) {
+            return ((ConfirmPendingMessage) bookingDetail.getPayload()).getGeneralComments();
+        } else if (bookingDetail.getPayload() instanceof DeclineReplaceMessage) {
+            return ((DeclineReplaceMessage) bookingDetail.getPayload()).getGeneralComments();
+        } else if (bookingDetail.getPayload() instanceof CancelMessage) {
+            return ((CancelMessage) bookingDetail.getPayload()).getGeneralComments();
+        } else {
+            throw new IllegalArgumentException("Invalid message type.");
+        }
     }
 
     private void populateBookingLocations() {
-        if (this.bookingDetail.getEnrichedAttributes() != null && this.bookingDetail.getEnrichedAttributes().getTransactionLocationInfoList() != null) {
+        TransportLeg firstMainCarriageLeg = CollectionSupport.firstOrNull(fetchMainCarriages(), Function.identity());
+        TransportLeg lastMainCarriageLeg = CollectionSupport.lastOrNull(fetchMainCarriages(), Function.identity());
+
+        if (firstMainCarriageLeg != null) {
+            BookingLocation portOfLoad = getBookingLocation(firstMainCarriageLeg.getStartLocation());
+            if (portOfLoad.isValid()) {
+                this.bookingLocationList.add(portOfLoad);
+            }
 
         }
+
+        if (lastMainCarriageLeg != null) {
+            BookingLocation portOfDischarge = getBookingLocation(lastMainCarriageLeg.getEndLocation());
+            if (portOfDischarge.isValid()) {
+                this.bookingLocationList.add(portOfDischarge);
+            }
+        }
+
+        fetchPlaceOfReceipt().ifPresent(plor -> {
+            BookingLocation placeOfReceipt = getBookingLocation(plor);
+            if (placeOfReceipt.isValid()) {
+                this.bookingLocationList.add(placeOfReceipt);
+            }
+        });
+
+        fetchPlaceOfDelivery().ifPresent(plod -> {
+            BookingLocation placeOfDelivery = getBookingLocation(plod);
+            if (placeOfDelivery.isValid()) {
+                this.bookingLocationList.add(placeOfDelivery);
+            }
+        });
+
     }
 
     private void populateBookingParties() {
@@ -78,7 +149,7 @@ public class BookingFeedDetail {
     }
 
     private BookingParty getBookingFeedPaty(TransactionParty transactionParty, long versionId) {
-        Country country = transactionParty.getAddress() != null ? transactionParty.getAddress().getCountry();
+        Country country = transactionParty.getAddress() != null ? transactionParty.getAddress().getCountry() : null;
         return BookingParty.builder()
                 .versionId(versionId)
                 .partyType(transactionParty.getPartyRole())
@@ -163,5 +234,61 @@ public class BookingFeedDetail {
                 .stream()
                 .filter(FeedPredicates.MAIN_CARRIAGE)
                 .collect(Collectors.toList());
+    }
+
+    private BookingLocation getBookingLocation(Location location) {
+        return new BookingLocation(versionId, location, bookingDetail.getEnrichedAttributes().getLocationAdditionalInfoForLocation(location).orElse(null));
+    }
+
+    private Optional<Location> fetchPlaceOfReceipt() {
+        switch(bookingDetail.getState()) {
+            case REQUEST:
+            case AMEND:
+                return getHeaderLocation(FeedPredicates.PLACE_OF_RECEIPT);
+
+            case PENDING:
+            case CONFIRM:
+                return fetchFirstLeg().isPresent() ? fetchFirstLeg().map(TransportLeg::getStartLocation) : Optional.empty();
+
+            default:
+                return Optional.empty();
+        }
+    }
+
+    private Optional<Location> fetchPlaceOfDelivery() {
+        switch(bookingDetail.getState()) {
+            case REQUEST:
+            case AMEND:
+                return getHeaderLocation(FeedPredicates.PLACE_OF_DELIVERY);
+
+            case PENDING:
+            case CONFIRM:
+                return fetchLastLeg().isPresent() ? fetchLastLeg().map(TransportLeg::getEndLocation) : Optional.empty();
+
+            default:
+                return Optional.empty();
+        }
+    }
+
+
+    private Optional<Location> getHeaderLocation(Predicate<Location> locationPredicate) {
+        List<Location> headerLocations = bookingDetail.getPayload().getTransactionLocations();
+        if (headerLocations != null && !headerLocations.isEmpty()) {
+            return headerLocations.stream()
+                    .filter(locationPredicate)
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    private Optional<TransportLeg> fetchFirstLeg() {
+        return bookingDetail.getPayload().calcTrasnportLegs()
+                .stream()
+                .findFirst();
+    }
+
+    private Optional<TransportLeg> fetchLastLeg() {
+        return Optional.ofNullable(Iterables.getLast(bookingDetail.getPayload().calcTrasnportLegs(), null));
+
     }
 }

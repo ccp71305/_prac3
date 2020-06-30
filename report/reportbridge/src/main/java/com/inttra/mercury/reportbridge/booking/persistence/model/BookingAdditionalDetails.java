@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @Data
 @Builder
 public class BookingAdditionalDetails {
-    private long detailId;
     private long versionId;
     private String comments;
     private String references;
@@ -18,4 +17,6 @@ public class BookingAdditionalDetails {
     private String packages;
     private String packageTypes;
     private String containerTypes;
+    private String trasportLegs;
+    private String enrichedLocations;
 }
