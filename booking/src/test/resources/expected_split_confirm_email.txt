@@ -88,7 +88,7 @@ Move Type:  Door To Door
 Unique Consignment Number:  UCN
 Cargo Control Number:  Canadian Cargo Control Number23
 Carrier Response Date:  2019-05-22 07:05
-VGM Cut-Off Date:  2019-05-24 07:05
+VGM Cut-Off Date:  2020-05-24 07:05
 SI Document Due Date:  2019-05-23
 
 NATURE OF CARGO
