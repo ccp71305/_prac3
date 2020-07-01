@@ -6,8 +6,8 @@ import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
-import com.inttra.mercury.vas.model.inttra.ContainerPricedOffer;
-import com.inttra.mercury.vas.model.inttra.PricedOffer;
+import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
+import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
@@ -20,9 +20,14 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String CMA_RESPONSE = "{\n" +
@@ -111,36 +116,65 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             containerTypeClient.getContainerType(anyString);
             result = containerType;
         }};
+        PricedVas cmaBlPricedVas = cmaResponse.getBlPricedVasList().get(0);
+        CargoPricedVas cmatContainerPricedVas = cmaResponse.getCargoPricedVasList().get(0);
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", LOCALE, cmaResponse);
-        PricedVas cmatBlPricedVas = cmaResponse.getBlPricedVasList().get(0);
-        PricedOffer inttraPricedOffer = inttraResponse.getPricedOffers().get(0);
-        assertEquals(cmatBlPricedVas.getQuantity(), inttraPricedOffer.getQuantity());
-        assertEquals(cmatBlPricedVas.getCurrencyCode(), inttraPricedOffer.getCurrencyCode());
-        assertEquals(cmatBlPricedVas.getRate(), inttraPricedOffer.getRate());
-        assertEquals(cmatBlPricedVas.getAmount(), inttraPricedOffer.getAmount());
-        assertEquals(cmatBlPricedVas.getTaxCode(), inttraPricedOffer.getTaxCode());
-        assertEquals(cmatBlPricedVas.getTaxRate(), inttraPricedOffer.getTaxRate());
-        assertEquals(cmatBlPricedVas.getTaxName(), inttraPricedOffer.getTaxName());
-        assertEquals(cmatBlPricedVas.getCurrencyName(), inttraPricedOffer.getCurrencyName());
-        assertEquals(cmatBlPricedVas.getChargeCode(), inttraPricedOffer.getChargeCode());
-        assertEquals(cmatBlPricedVas.getProductName(), inttraPricedOffer.getProductName());
-        assertEquals(cmatBlPricedVas.getProductDescription(), inttraPricedOffer.getProductDescription());
-        assertEquals(cmatBlPricedVas.getProductShortDescription(), inttraPricedOffer.getProductShortDescription());
-        assertEquals(encode(cmatBlPricedVas.getProductMainImageUrl()), inttraPricedOffer.getProductMainImageUrl());
-        assertEquals(encode(cmatBlPricedVas.getProductFlyerUrl()), inttraPricedOffer.getProductFlyerUrl());
-        assertEquals(cmatBlPricedVas.isBestSeller(), inttraPricedOffer.isBestSeller());
-        assertEquals(cmatBlPricedVas.getContactEmail(), inttraPricedOffer.getContactEmail());
-        assertEquals(cmatBlPricedVas.isFeatured(), inttraPricedOffer.isFeatured());
-        assertEquals(encode(cmatBlPricedVas.getTermsAndConditionsUrl()), inttraPricedOffer.getTermsAndConditionsUrl());
-        assertEquals(cmatBlPricedVas.isSubscribable(), inttraPricedOffer.isSubscribable());
-        assertEquals(cmatBlPricedVas.getSubscriptionMode().name(), inttraPricedOffer.getSubscriptionMode());
-        assertEquals(cmatBlPricedVas.getFamily(), inttraPricedOffer.getFamily());
-        assertEquals(cmatBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
-        assertEquals(cmatBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
 
-        CargoPricedVas cmatContainerPricedVas = cmaResponse.getCargoPricedVasList().get(0);
-        ContainerPricedOffer inttraContainerPricedOffer = inttraResponse.getContainerPricedOffers().get(0);
+        assertEquals(1, inttraResponse.getValueAddedServices().size());
+        assertEquals("scac", inttraResponse.getValueAddedServices().get(0).getScac());
+
+        Map<ValueAddedServiceProduct, List<ValueAddedServiceOffer>> inttraProductOffers = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers();
+        ValueAddedServiceProduct inttraProduct = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers().keySet().stream().findFirst().orElse(null);
+        assertNotNull(inttraProduct);
+
+        assertEquals(cmaBlPricedVas.getProductName(), inttraProduct.getProductName());
+        assertEquals(cmaBlPricedVas.getProductDescription(), inttraProduct.getProductDescription());
+        assertEquals(cmaBlPricedVas.getProductShortDescription(), inttraProduct.getProductShortDescription());
+        assertEquals(encode(cmaBlPricedVas.getProductMainImageUrl()), inttraProduct.getProductMainImageUrl());
+        assertEquals(encode(cmaBlPricedVas.getProductFlyerUrl()), inttraProduct.getProductFlyerUrl());
+
+        ValueAddedServiceOffer inttraPricedOffer = inttraProductOffers
+                .values()
+                .stream()
+                .findFirst()
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(inttraPricedOffer);
+        assertEquals(cmaBlPricedVas.getQuantity(), inttraPricedOffer.getQuantity());
+        assertEquals(cmaBlPricedVas.getCurrencyCode(), inttraPricedOffer.getCurrencyCode());
+        assertEquals(cmaBlPricedVas.getRate(), inttraPricedOffer.getRate());
+        assertEquals(cmaBlPricedVas.getAmount(), inttraPricedOffer.getAmount());
+        assertEquals(cmaBlPricedVas.getTaxCode(), inttraPricedOffer.getTaxCode());
+        assertEquals(cmaBlPricedVas.getTaxRate(), inttraPricedOffer.getTaxRate());
+        assertEquals(cmaBlPricedVas.getTaxName(), inttraPricedOffer.getTaxName());
+        assertEquals(cmaBlPricedVas.getCurrencyName(), inttraPricedOffer.getCurrencyName());
+        assertEquals(cmaBlPricedVas.getChargeCode(), inttraPricedOffer.getChargeCode());
+        assertEquals(cmaBlPricedVas.isBestSeller(), inttraPricedOffer.isBestSeller());
+        assertEquals(cmaBlPricedVas.getContactEmail(), inttraPricedOffer.getContactEmail());
+        assertEquals(cmaBlPricedVas.isFeatured(), inttraPricedOffer.isFeatured());
+        assertEquals(encode(cmaBlPricedVas.getTermsAndConditionsUrl()), inttraPricedOffer.getTermsAndConditionsUrl());
+        assertEquals(cmaBlPricedVas.isSubscribable(), inttraPricedOffer.isSubscribable());
+        assertEquals(cmaBlPricedVas.getSubscriptionMode().name(), inttraPricedOffer.getSubscriptionMode());
+        assertEquals(cmaBlPricedVas.getFamily(), inttraPricedOffer.getFamily());
+        assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
+        assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
+
+        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProductOffers
+                .values()
+                .stream()
+                .findFirst()
+                .orElse(Collections.emptyList())
+                .stream()
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(inttraContainerPricedOffer);
         assertEquals(cmatContainerPricedVas.getEquipmentSizeType(), inttraContainerPricedOffer.getContainerIsoCode());
         assertEquals(cmatContainerPricedVas.getQuantity(), inttraContainerPricedOffer.getQuantity());
         assertEquals(cmatContainerPricedVas.getCurrencyCode(), inttraContainerPricedOffer.getCurrencyCode());
@@ -151,11 +185,6 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.getTaxName(), inttraContainerPricedOffer.getTaxName());
         assertEquals(cmatContainerPricedVas.getCurrencyName(), inttraContainerPricedOffer.getCurrencyName());
         assertEquals(cmatContainerPricedVas.getChargeCode(), inttraContainerPricedOffer.getChargeCode());
-        assertEquals(cmatContainerPricedVas.getProductName(), inttraContainerPricedOffer.getProductName());
-        assertEquals(cmatContainerPricedVas.getProductDescription(), inttraContainerPricedOffer.getProductDescription());
-        assertEquals(cmatContainerPricedVas.getProductShortDescription(), inttraContainerPricedOffer.getProductShortDescription());
-        assertEquals(encode(cmatContainerPricedVas.getProductMainImageUrl()), inttraContainerPricedOffer.getProductMainImageUrl());
-        assertEquals(encode(cmatContainerPricedVas.getProductFlyerUrl()), inttraContainerPricedOffer.getProductFlyerUrl());
         assertEquals(cmatContainerPricedVas.isBestSeller(), inttraContainerPricedOffer.isBestSeller());
         assertEquals(cmatContainerPricedVas.getContactEmail(), inttraContainerPricedOffer.getContactEmail());
         assertEquals(cmatContainerPricedVas.isFeatured(), inttraContainerPricedOffer.isFeatured());
@@ -163,8 +192,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.isSubscribable(), inttraContainerPricedOffer.isSubscribable());
         assertEquals(cmatContainerPricedVas.getSubscriptionMode().name(), inttraContainerPricedOffer.getSubscriptionMode());
         assertEquals(cmatContainerPricedVas.getFamily(), inttraContainerPricedOffer.getFamily());
-        assertEquals(cmatBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
-        assertEquals(cmatBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
+        assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
+        assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
     }
 
     @Test
@@ -177,8 +206,39 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         }};
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
-        assertEquals(0, inttraResponse.getContainerPricedOffers().size());
-        assertEquals(1, inttraResponse.getPricedOffers().size());
+        Map<ValueAddedServiceProduct, List<ValueAddedServiceOffer>> inttraProductOffers = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers();
+
+        ValueAddedServiceOffer inttraPricedOffer = inttraProductOffers
+                .values()
+                .stream()
+                .filter(valueAddedServiceOffers -> {
+                    return valueAddedServiceOffers
+                            .stream()
+                            .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
+                            .findFirst()
+                            .orElse(null) != null;
+                })
+                .map(valueAddedServiceOffers -> valueAddedServiceOffers.get(0))
+                .findFirst()
+                .orElse(null);
+
+        assertNotNull(inttraPricedOffer);
+
+        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProductOffers
+                .values()
+                .stream()
+                .filter(valueAddedServiceOffers -> {
+                    return valueAddedServiceOffers
+                            .stream()
+                            .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
+                            .findFirst()
+                            .orElse(null) != null;
+                })
+                .map(valueAddedServiceOffers -> valueAddedServiceOffers.get(0))
+                .findFirst()
+                .orElse(null);
+
+        assertNull(inttraContainerPricedOffer);
     }
 
     private String encode(String value) {
