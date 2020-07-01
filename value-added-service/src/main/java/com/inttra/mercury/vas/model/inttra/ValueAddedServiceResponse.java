@@ -15,5 +15,5 @@ import java.util.List;
 @Builder
 public class ValueAddedServiceResponse {
     private String id;
-    private List<ValueAddedService> valueAddedServices;
+    private List<ValueAddedServiceProduct> valueAddedServiceProducts;
 }

@@ -20,9 +20,6 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
 import static org.junit.Assert.assertEquals;
@@ -91,6 +88,68 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "  }\n" +
             " ]\n" +
             "}";
+
+    private final static String CMA_RESPONSE_WITH_TWO_PRODUCTS = "{\n" +
+            " \"cargoPricedVas\": [\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CVS01\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 25 000 per container\",\n" +
+            "   \"variantDescription\": \"To secure your cargo value up to USD 25 000 per container\",\n" +
+            "   \"productName\": \"Cargo Value Serenity\",\n" +
+            "   \"productDescription\": \"Cargo Value Serenity is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
+            "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
+            "   \"productMainImage\": null,\n" +
+            "   \"productFlyer\": null,\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"contactEmail\": null,\n" +
+            "   \"featured\": true,\n" +
+            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditionsValidationRequired\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"family\": \"insurance_serenity\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"currencyCode\": \"USD\",\n" +
+            "   \"rate\": 49,\n" +
+            "   \"amount\": 49,\n" +
+            "   \"taxCode\": null,\n" +
+            "   \"taxRate\": null,\n" +
+            "   \"taxName\": null,\n" +
+            "   \"currencyName\": \"US Dollar\",\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  }\n" +
+            " ],\n" +
+            " \"blPricedVas\": [\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CVS00\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 25 000 per container\",\n" +
+            "   \"variantDescription\": \"To secure your cargo value up to USD 25 000 per container\",\n" +
+            "   \"productName\": \"Some Other Service\",\n" +
+            "   \"productDescription\": \"Some Other Service is extending Bill of Lading conditions, allowing you to benefit from full compensation in the event of loss or damage to your cargo, subject to Serenity’s Terms and Conditions.\\n\\nIts purpose is to increase the limits of compensation established by International Conventions.\\n\\nWith Cargo Value SERENITY, you can forget about formalities, endless legal disputes with carriers and unpleasant discussions with the bank. With your cargo guaranteed door-to-door, managing your supply chain is smoother, safer and more cost-effective. Take advantage from a worldwide support with the people who know your shipment best constantly by your side.\",\n" +
+            "   \"productShortDescription\": \"Focus on your business, we take care of your cargo\",\n" +
+            "   \"productMainImage\": null,\n" +
+            "   \"productFlyer\": null,\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"contactEmail\": null,\n" +
+            "   \"featured\": true,\n" +
+            "   \"termsAndConditions\": \"Cargo value serenity - TC English -  20190205.pdf\",\n" +
+            "   \"termsAndConditionsValidationRequired\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"family\": \"insurance_serenity\",\n" +
+            "   \"calculationMethod\": \"PRC\",\n" +
+            "   \"quantity\": 0,\n" +
+            "   \"currencyCode\": \"USD\",\n" +
+            "   \"rate\": 0.2,\n" +
+            "   \"amount\": 10,\n" +
+            "   \"taxCode\": null,\n" +
+            "   \"taxRate\": null,\n" +
+            "   \"taxName\": null,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  }\n" +
+            " ]\n" +
+            "}";
     private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private final static String URL = "url";
     private final static String LOCALE = "locale";
@@ -121,24 +180,19 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", LOCALE, cmaResponse);
 
-        assertEquals(1, inttraResponse.getValueAddedServices().size());
-        assertEquals("scac", inttraResponse.getValueAddedServices().get(0).getScac());
-
-        Map<ValueAddedServiceProduct, List<ValueAddedServiceOffer>> inttraProductOffers = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers();
-        ValueAddedServiceProduct inttraProduct = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers().keySet().stream().findFirst().orElse(null);
+        assertEquals(1, inttraResponse.getValueAddedServiceProducts().size());
+        ValueAddedServiceProduct inttraProduct = inttraResponse.getValueAddedServiceProducts().get(0);
         assertNotNull(inttraProduct);
 
-        assertEquals(cmaBlPricedVas.getProductName(), inttraProduct.getProductName());
-        assertEquals(cmaBlPricedVas.getProductDescription(), inttraProduct.getProductDescription());
-        assertEquals(cmaBlPricedVas.getProductShortDescription(), inttraProduct.getProductShortDescription());
-        assertEquals(encode(cmaBlPricedVas.getProductMainImageUrl()), inttraProduct.getProductMainImageUrl());
-        assertEquals(encode(cmaBlPricedVas.getProductFlyerUrl()), inttraProduct.getProductFlyerUrl());
+        assertEquals("scac", inttraProduct.getScac());
+        assertEquals(cmaBlPricedVas.getProductName(), inttraProduct.getName());
+        assertEquals(cmaBlPricedVas.getProductDescription(), inttraProduct.getDescription());
+        assertEquals(cmaBlPricedVas.getProductShortDescription(), inttraProduct.getShortDescription());
+        assertEquals(encode(cmaBlPricedVas.getProductMainImageUrl()), inttraProduct.getMainImageUrl());
+        assertEquals(encode(cmaBlPricedVas.getProductFlyerUrl()), inttraProduct.getFlyerUrl());
+        assertEquals(2, inttraResponse.getValueAddedServiceProducts().get(0).getValueAddedServiceOffers().size());
 
-        ValueAddedServiceOffer inttraPricedOffer = inttraProductOffers
-                .values()
-                .stream()
-                .findFirst()
-                .orElse(Collections.emptyList())
+        ValueAddedServiceOffer inttraPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
                 .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
                 .findFirst()
@@ -164,16 +218,11 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
         assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
 
-        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProductOffers
-                .values()
-                .stream()
-                .findFirst()
-                .orElse(Collections.emptyList())
+        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
                 .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
                 .findFirst()
                 .orElse(null);
-
         assertNotNull(inttraContainerPricedOffer);
         assertEquals(cmatContainerPricedVas.getEquipmentSizeType(), inttraContainerPricedOffer.getContainerIsoCode());
         assertEquals(cmatContainerPricedVas.getQuantity(), inttraContainerPricedOffer.getQuantity());
@@ -192,8 +241,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.isSubscribable(), inttraContainerPricedOffer.isSubscribable());
         assertEquals(cmatContainerPricedVas.getSubscriptionMode().name(), inttraContainerPricedOffer.getSubscriptionMode());
         assertEquals(cmatContainerPricedVas.getFamily(), inttraContainerPricedOffer.getFamily());
-        assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
-        assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
+        assertEquals(cmatContainerPricedVas.getVariantName(), inttraContainerPricedOffer.getVariantName());
+        assertEquals(cmatContainerPricedVas.getVariantDescription(), inttraContainerPricedOffer.getVariantDescription());
     }
 
     @Test
@@ -206,39 +255,36 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         }};
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
-        Map<ValueAddedServiceProduct, List<ValueAddedServiceOffer>> inttraProductOffers = inttraResponse.getValueAddedServices().get(0).getValueAddedServiceOffers();
+        ValueAddedServiceProduct inttraProduct = inttraResponse.getValueAddedServiceProducts().get(0);
 
-        ValueAddedServiceOffer inttraPricedOffer = inttraProductOffers
-                .values()
+        ValueAddedServiceOffer inttraPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(valueAddedServiceOffers -> {
-                    return valueAddedServiceOffers
-                            .stream()
-                            .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
-                            .findFirst()
-                            .orElse(null) != null;
-                })
-                .map(valueAddedServiceOffers -> valueAddedServiceOffers.get(0))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS00" ))
                 .findFirst()
                 .orElse(null);
 
         assertNotNull(inttraPricedOffer);
 
-        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProductOffers
-                .values()
+        ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
-                .filter(valueAddedServiceOffers -> {
-                    return valueAddedServiceOffers
-                            .stream()
-                            .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
-                            .findFirst()
-                            .orElse(null) != null;
-                })
-                .map(valueAddedServiceOffers -> valueAddedServiceOffers.get(0))
+                .filter(offer -> offer.getChargeCode().equalsIgnoreCase("CVS01" ))
                 .findFirst()
                 .orElse(null);
-
         assertNull(inttraContainerPricedOffer);
+    }
+
+    @Test
+    public void mapResponseTwoProducts() throws IOException {
+        CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE_WITH_TWO_PRODUCTS, CmaValueAddedServiceResponse.class);
+        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        ContainerType containerType = createContainerType(containerCode);
+        new Expectations() {{
+            containerTypeClient.getContainerType(anyString);
+            result = containerType;
+        }};
+        CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
+        ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
+        assertEquals(2, inttraResponse.getValueAddedServiceProducts().size());
     }
 
     private String encode(String value) {

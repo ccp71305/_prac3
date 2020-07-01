@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.vas.client.cma.CmaAssetClient;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
-import com.inttra.mercury.vas.model.inttra.ValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
@@ -17,6 +16,7 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class CmaToInttraValuesAddedServiceResponseMapper {
@@ -42,20 +42,11 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
         return ValueAddedServiceResponse
                 .builder()
                 .id(UUID.randomUUID().toString())
-                .valueAddedServices(createValueAddedServices(carrierValueAddedServiceResponse, scacCode, locale))
+                .valueAddedServiceProducts(createValueAddedServiceProducts(carrierValueAddedServiceResponse, scacCode, locale))
                 .build();
     }
 
-    private List<ValueAddedService> createValueAddedServices(CmaValueAddedServiceResponse carrierValueAddedServiceResponse, String scacCode, String locale) {
-        return List.of(
-                ValueAddedService.builder()
-                        .scac(scacCode)
-                        .valueAddedServiceOffers(createProductOffers(carrierValueAddedServiceResponse, locale))
-                        .build()
-        );
-    }
-
-    private MultivaluedMap<ValueAddedServiceProduct, ValueAddedServiceOffer> createProductOffers(CmaValueAddedServiceResponse carrierValueAddedServiceResponse, String locale) {
+    private List<ValueAddedServiceProduct> createValueAddedServiceProducts(CmaValueAddedServiceResponse carrierValueAddedServiceResponse, String scacCode, String locale) {
         MultivaluedMap<ValueAddedServiceProduct, ValueAddedServiceOffer> productOffers = new MultivaluedHashMap<>();
         if (carrierValueAddedServiceResponse.getCargoPricedVasList() != null) {
             carrierValueAddedServiceResponse.getCargoPricedVasList()
@@ -66,7 +57,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                         if (containerType == null) {
                             log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
                         } else {
-                            ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale);
+                            ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
                             ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, locale);
                             valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
                             productOffers.add(product, valueAddedServiceOffer);
@@ -78,22 +69,29 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .stream()
                     .filter(Objects::nonNull)
                     .forEach(cmaPricedVas -> {
-                        ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale);
+                        ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
                         ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas, locale);
                         productOffers.add(product, valueAddedServiceOffer);
                     });
         }
-        return productOffers;
+        return productOffers.entrySet()
+                .stream()
+                .map(entry -> {
+                    entry.getKey().setValueAddedServiceOffers(entry.getValue());
+                    return entry.getKey();
+                })
+                .collect(Collectors.toList());
     }
 
-    private ValueAddedServiceProduct buildProduct(PricedVas cmaPricedVas, String locale) {
+    private ValueAddedServiceProduct buildProduct(PricedVas cmaPricedVas, String locale, String scacCode) {
         return ValueAddedServiceProduct
                 .builder()
-                .productName(cmaPricedVas.getProductName())
-                .productDescription(cmaPricedVas.getProductDescription())
-                .productShortDescription(cmaPricedVas.getProductShortDescription())
-                .productMainImageUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductMainImageUrl()))
-                .productFlyerUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductFlyerUrl()))
+                .scac(scacCode)
+                .name(cmaPricedVas.getProductName())
+                .description(cmaPricedVas.getProductDescription())
+                .shortDescription(cmaPricedVas.getProductShortDescription())
+                .mainImageUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductMainImageUrl()))
+                .flyerUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductFlyerUrl()))
                 .build();
     }
 

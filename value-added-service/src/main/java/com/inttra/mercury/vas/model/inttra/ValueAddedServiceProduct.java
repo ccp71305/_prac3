@@ -6,15 +6,19 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class ValueAddedServiceProduct {
-    private String productName;
-    private String productDescription;
-    private String productShortDescription;
-    private String productMainImageUrl;
-    private String productFlyerUrl;
+    private String scac;
+    private String name;
+    private String description;
+    private String shortDescription;
+    private String mainImageUrl;
+    private String flyerUrl;
+    private List<ValueAddedServiceOffer> valueAddedServiceOffers;
 }
