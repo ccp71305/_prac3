@@ -8,21 +8,28 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.Objects;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class BookingLocation {
     private long locationId;
     private long versionId;
+    private Date partitionDate;
     private String locationType;
     private String cityName;
-    private String stateName;
-    private String countryName;
     private String unlocCode;
+    private String subDivision;
+    private String countryName;
     private String countryCode;
     private Date earliestDepartureDate;
     private Date latestDeliveryDate;
@@ -32,13 +39,15 @@ public class BookingLocation {
     private Date closingDate;
 
 
-    public BookingLocation(long versionId, Location location, LocationAdditionalInfo locationAdditionalInfo) {
+    public BookingLocation(long versionId, Date partitionDate, Location location, LocationAdditionalInfo locationAdditionalInfo) {
+        this.versionId = versionId;
+        this.partitionDate = partitionDate;
         Geography geo = locationAdditionalInfo.getGeography();
         if (geo != null) {
             this.locationType = locationAdditionalInfo.getLocationType().name();
             this.cityName = geo.getLocationName();
             this.unlocCode = geo.getUnLocode();
-            this.stateName = geo.getSubdivisionName();
+            this.subDivision = geo.getSubdivisionName();
             this.countryName = geo.getCountryName();
         }
         Country country = locationAdditionalInfo.getCountry();

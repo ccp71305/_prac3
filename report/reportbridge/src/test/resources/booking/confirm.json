@@ -1,0 +1,201 @@
+{
+  "acknowledgedCharges": [],
+  "bookingResponseType": "Accepted",
+  "bookingState": "CONFIRM",
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoHazardousIndicator": null,
+  "cargoOutofGaugeIndicator": null,
+  "carrierCommoditySummary": [],
+  "carrierHazardousSummary": [],
+  "carrierReasonForChange": [],
+  "carrierReferenceNumber": "23234422322",
+  "carrierTermsAndConditions": [],
+  "channel": "WEB",
+  "complianceDetails": null,
+  "creationDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200323140323"
+  },
+  "equipments": [
+    {
+      "airFlow": null,
+      "atmosphere": null,
+      "comments": null,
+      "count": 1,
+      "equipmentOutOfGaugeDetails": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22G0",
+        "sizeCodeDescription": "20 Standard Dry (22G0)"
+      },
+      "fullIndicator": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": []
+      },
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "netVolume": null,
+      "netWeight": null,
+      "nonActiveReefer": false,
+      "reeferHandling": null,
+      "references": [],
+      "serviceType": null,
+      "specialServices": null,
+      "supplierType": null,
+      "temperature": null
+    }
+  ],
+  "generalComments": [],
+  "globalId": null,
+  "inttraReference": "896067",
+  "messageDate": {
+    "dateFormat": "CCYYMMDDHHMMSS",
+    "dateValue": "20200323140640"
+  },
+  "moveType": "PortToPort",
+  "packageDetails": null,
+  "parties": [
+    {
+      "address": {
+        "city": null,
+        "country": null,
+        "postalCode": null,
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "ADDRESS LINE 1",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "dba_architect@int.inttra.com"
+          ],
+          "faxes": [],
+          "name": "TESTEDI CARRIER",
+          "phones": [
+            "111-111-1112"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802435",
+      "partyName": "TESTqaCARRIER EDIF",
+      "partyName1": "TESTqaCARRIER EDIF",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Carrier",
+      "passThroughCode": null,
+      "requestedDocuments": []
+    },
+    {
+      "address": null,
+      "charges": [],
+      "contacts": null,
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "802441",
+      "partyName": "TESTqaSHIPPER (EDIF)",
+      "partyName1": "TESTqaSHIPPER (EDIF)",
+      "partyName2": null,
+      "partyResolvedAlias": null,
+      "partyRole": "Booker",
+      "passThroughCode": null,
+      "requestedDocuments": []
+    }
+  ],
+  "payloadID": "516016d1-eb1d-413d-8b2c-0807df74a654",
+  "pendingDescription": null,
+  "pendingReason": null,
+  "references": [
+    {
+      "dateFormat": null,
+      "expiryDate": null,
+      "issueDate": null,
+      "referenceType": "BookingNumber",
+      "referenceValue": "23234422322"
+    }
+  ],
+  "senderID": "INTTRA",
+  "siDueDate": null,
+  "split": false,
+  "splitDetails": null,
+  "transactionContact": {
+    "contactType": "InformationContact",
+    "emails": [
+      "dba_architect@int.inttra.com"
+    ],
+    "faxes": [],
+    "name": "TESTEDI CARRIER",
+    "phones": [
+      "111-111-1112"
+    ]
+  },
+  "transactionLocations": [],
+  "transportLegs": [
+    {
+      "sequenceNumber": "1",
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": "MaritimeTransport",
+      "means": null,
+      "vesselName": "2",
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": "23",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "GBNWY",
+        "city": "NEW YORK",
+        "subdivision": "LINCOLNSHIRE",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "GB",
+          "countryName": "UNITED KINGDOM"
+        },
+        "locationSystemLiteral": "NEW YORK,LINCOLNSHIRE,UNITED KINGDOM",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200323",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "USNYQ",
+        "city": "NEW YORK MILLS",
+        "subdivision": "MINNESOTA",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "US",
+          "countryName": "UNITED STATES"
+        },
+        "locationSystemLiteral": "NEW YORK MILLS,MINNESOTA,UNITED STATES",
+        "locationDates": [
+          {
+            "dateFormat": "CCYYMMDD",
+            "dateValue": "20200327",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ],
+  "vesselRateOfExchange": [],
+  "vgmDueDate": null
+}

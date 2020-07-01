@@ -19,15 +19,16 @@ import com.inttra.mercury.booking.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Deserializer for BookingDetail.Payload(Contract)
+ */
 @Slf4j
 public class ContractDeserializer extends StdDeserializer<Contract> {
 
     private static final ObjectMapper om = new ObjectMapper();
-    private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
     private static final String BOOKING_STATE_NODE_NAME = "bookingState";
     private static final Map<BookingState, Class<? extends Contract>> stateContractClassMap;
 
@@ -46,8 +47,6 @@ public class ContractDeserializer extends StdDeserializer<Contract> {
         return om.convertValue(jsonNode, getMappedClass(jsonNode));
     }
 
-
-
     static {
         om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         om.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
@@ -65,8 +64,14 @@ public class ContractDeserializer extends StdDeserializer<Contract> {
         stateContractClassMap.put(BookingState.REPLACE, DeclineReplaceMessage.class);
     }
 
+    /**
+     * Fetch Class to Deserialize.
+     *      Contract class is fetched based on the BookingState value.
+     * @param dataNode (Booking Payload JsonNode)
+     * @return Contract class.
+     * @throws IOException
+     */
     private Class<? extends Contract> getMappedClass(JsonNode dataNode) throws IOException {
-
         Class<? extends Contract> classZ = null;
         if (dataNode != null) {
             JsonNode stateNode =  dataNode.findValue(BOOKING_STATE_NODE_NAME) ;
@@ -75,11 +80,9 @@ public class ContractDeserializer extends StdDeserializer<Contract> {
                 classZ = stateContractClassMap.getOrDefault(bkState, null);
             }
         }
-
         if (classZ == null) {
             throw new IllegalArgumentException("Missing or Invalid state value.");
         }
-
         return classZ;
     }
 }

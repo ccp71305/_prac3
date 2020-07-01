@@ -6,7 +6,8 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.reportbridge.booking.BookingFeedProcessorTask;
 import com.inttra.mercury.reportbridge.booking.persistence.BookingFeedDao;
-import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedMapper;
+import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedInttraMapper;
+import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedNonInttraMapper;
 import com.inttra.mercury.reportbridge.booking.resources.BookingFeedResource;
 import com.inttra.mercury.reportbridge.common.FeedProcessorTask;
 import com.inttra.mercury.reportbridge.common.listener.SQSListener;
@@ -28,7 +29,7 @@ public class ReportBridgeApplication {
 
     private static final List<Class<?>> resourceClasses = Arrays.asList(BookingFeedResource.class);
 
-    private static final List<Class<?>> inttraDBMapperClasses = Arrays.asList(BookingFeedMapper.class);
+    private static final List<Class<?>> inttraDBMapperClasses = Arrays.asList(BookingFeedInttraMapper.class, BookingFeedNonInttraMapper.class);
 
     private static final List<Class<?>> transactionalClasses = Arrays.asList(BookingFeedDao.class);
 
@@ -46,7 +47,7 @@ public class ReportBridgeApplication {
                 .moduleGenerator(ReportBridgeApplicationInjector::newInstance)
                 .moduleGenerator((c ,e ) -> new BookingFeedModule(c.getBookingFeedConfiguration(), e))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("oracle-inttra")
+                        .name("oracle-inttra-rpt")
                         .jdbcHelper(JdbcHelper.Oracle_Service)
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)

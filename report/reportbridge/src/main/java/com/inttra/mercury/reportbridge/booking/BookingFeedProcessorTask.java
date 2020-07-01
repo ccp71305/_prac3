@@ -39,7 +39,7 @@ public class BookingFeedProcessorTask implements FeedProcessorTask {
     }
 
     @Timed
-    public void execute(List<Message> messages, Consumer<Message> successCallback) {
+    private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
@@ -56,7 +56,6 @@ public class BookingFeedProcessorTask implements FeedProcessorTask {
     @Timed
     private boolean execute(Message message, Consumer<Message> successCallback) throws IOException {
         try {
-
             SNSNotification snsNotification = JsonSupport.fromJson(message.getBody(), SNSNotification.class);
             MessageDetail detail = JsonSupport.fromJson(snsNotification.getMessage(), MessageDetail.class);
             return bookingFeedService.processMessage(detail);

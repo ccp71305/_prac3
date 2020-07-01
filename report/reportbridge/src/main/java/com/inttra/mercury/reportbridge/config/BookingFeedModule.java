@@ -35,5 +35,6 @@ public class BookingFeedModule extends AbstractModule {
                 .build();
         bind(Queue.class).annotatedWith(Names.named(BookingFeedProcessorTask.FEEDPROCESSOR_NAME)).toInstance(processorWorkQueue);
         bind(ExecutorService.class).annotatedWith(Names.named(BookingFeedProcessorTask.FEEDPROCESSOR_NAME)).toInstance(processorExecutor);
+        bind(FeedConfiguration.class).annotatedWith(Names.named("Booking")).toInstance(bookingFeedConfiguration);
     }
 }

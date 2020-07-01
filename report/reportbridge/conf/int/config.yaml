@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -50,8 +50,8 @@ serviceDefinitions:
 
 inttraDatabase:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: iwh
-  password: iwh
+  user: ${awsps:/inttra/int/mercuryservices/reportbridgedb/booking/username}
+  password: ${awsps:/inttra/int/mercuryservices/reportbridgedb/booking/password}
   url: jdbc:oracle:thin:@10.1.37.90:1521/intrpt.nj.inttra.com
   initialSize: 5
   minSize: 5
@@ -67,3 +67,4 @@ bookingFeedConfiguration:
   minimumThreadCount: 1
   maximumThreadCount: 1
   enabled: true
+  s3BucketName: inttra-int-s3-bookingdetail-s3archive

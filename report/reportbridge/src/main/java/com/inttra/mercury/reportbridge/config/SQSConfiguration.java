@@ -1,6 +1,7 @@
 package com.inttra.mercury.reportbridge.config;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -8,6 +9,7 @@ import lombok.NonNull;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class SQSConfiguration {
 
     @NonNull
