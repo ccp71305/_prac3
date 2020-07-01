@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.slf4j.MDC;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -77,7 +78,7 @@ public class InttraScheduleCollectorTest {
     }
 
     @Test
-    public void getDirectOnly() {
+    public void getDirectOnlyWithLegs() {
         InttraSchedule schedule = createInttraSchedule();
         schedule.setLegs(List.of(new InttraLeg()));
         schedule.setImoNumber("IMO");
@@ -95,6 +96,26 @@ public class InttraScheduleCollectorTest {
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
         assertEquals(1, actualSchedules.size());
         assertEquals("IMO2", actualSchedules.get(0).getImoNumber());
+    }
+
+    @Test
+    public void getDirectOnlyWithEmptyLegs() {
+        InttraSchedule schedule = createInttraSchedule();
+        schedule.setLegs(new ArrayList<>());
+        schedule.setImoNumber("IMO");
+
+        InttraSchedule schedule2 = createInttraSchedule();
+        schedule2.setImoNumber("IMO2");
+
+        List<InttraSchedule> externalSchedules = Arrays.asList(schedule, schedule2);
+        Map<String, Object> localValidatedInputQueryParams = buildRequest(SCAC);
+        localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
+
+        new Expectations() {{
+            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
+        }};
+        List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
+        assertEquals(2, actualSchedules.size());
     }
 
     private OceanSchedulesConfig createConfig() {
