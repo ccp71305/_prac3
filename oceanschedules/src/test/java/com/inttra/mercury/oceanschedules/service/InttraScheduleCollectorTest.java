@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.client.external.ExternalClientFactory;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
 import static org.junit.Assert.assertEquals;
 
@@ -72,6 +74,27 @@ public class InttraScheduleCollectorTest {
         }};
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
         assertEquals(2, actualSchedules.size());
+    }
+
+    @Test
+    public void getDirectOnly() {
+        InttraSchedule schedule = createInttraSchedule();
+        schedule.setLegs(List.of(new InttraLeg()));
+        schedule.setImoNumber("IMO");
+
+        InttraSchedule schedule2 = createInttraSchedule();
+        schedule2.setImoNumber("IMO2");
+
+        List<InttraSchedule> externalSchedules = Arrays.asList(schedule, schedule2);
+        Map<String, Object> localValidatedInputQueryParams = buildRequest(SCAC);
+        localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
+
+        new Expectations() {{
+            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
+        }};
+        List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
+        assertEquals(1, actualSchedules.size());
+        assertEquals("IMO2", actualSchedules.get(0).getImoNumber());
     }
 
     private OceanSchedulesConfig createConfig() {
