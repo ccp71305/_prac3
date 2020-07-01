@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.MDC_TAG_ID;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
@@ -54,7 +55,7 @@ public class InttraScheduleCollector {
         Set<String> requestedScacs = new HashSet<>((Set<String>)validatedInputQueryParams.get(ENRICH_SCAC_CODE_SET));
         List<InttraSchedule> inttraSchedules = getSchedulesFromExternalApi(requestedScacs, validatedInputQueryParams);
         inttraSchedules.addAll( getSchedulesFromElasticSearch(requestedScacs, validatedInputQueryParams));
-        return inttraSchedules;
+        return applyDirectOnlyFilter(inttraSchedules, validatedInputQueryParams);
     }
 
     // Get schedules from external API
@@ -102,5 +103,14 @@ public class InttraScheduleCollector {
             return elasticSearchClient.getSchedules(copyOfQueryParams);
         }
         return Collections.emptyList();
+    }
+
+    private List<InttraSchedule> applyDirectOnlyFilter(List<InttraSchedule> inttraSchedules, Map<String, Object> validatedInputQueryParams) {
+        return ((Boolean)validatedInputQueryParams.getOrDefault(DIRECT_ONLY, Boolean.FALSE)) ?
+                inttraSchedules
+                        .stream()
+                        .filter(inttraSchedule -> inttraSchedule.getLegs() == null || inttraSchedule.getLegs().isEmpty())
+                        .collect(Collectors.toList())
+                : inttraSchedules;
     }
 }
