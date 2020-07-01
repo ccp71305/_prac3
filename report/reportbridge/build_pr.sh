@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -e
+set -o pipefail
+echo app_dir=${app_dir}
+$M2_HOME/bin/mvn verify -pl ${app_dir} --also-make -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn 2>&1
