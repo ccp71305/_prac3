@@ -24,6 +24,7 @@ import javax.mail.util.ByteArrayDataSource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Properties;
 
@@ -96,7 +97,7 @@ public class RawEmailSender {
                     Boolean isIncludeHTMLAttachment = (Boolean) vars.getOrDefault("IsIncludeHTMLAttachment",false);
                     if(isIncludeHTMLAttachment){
                         String inttraReferenceNumber = (String) vars.get("InttraReference");
-                        ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(), "text/html; charset=UTF-8");
+                        ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(StandardCharsets.UTF_8), "text/html; charset=UTF-8");
                         htmlPart.setDataHandler(new DataHandler(source));
                         htmlPart.setFileName("INTTRA_BKG_"+inttraReferenceNumber+".html");
                     }
