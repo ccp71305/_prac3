@@ -56,8 +56,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                     "0011", "CHNL",
                     "0015", "APLU");
 
-    private static final String CMA_ORIGIN_KEY = "placeOfLoading";
-    private static final String CMA_DESTINATION_KEY = "placeOfDischarge";
+    private static final String CMA_ORIGIN_KEY = "portOfLoading";
+    private static final String CMA_DESTINATION_KEY = "portOfDischarge";
     private static final String CMA_SHIPPING_COMPANY = "shippingCompany";
     private static final String CMA_SEARCH_BY_DEPARTURE = "sailingDate";
     private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
