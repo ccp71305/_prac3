@@ -26,11 +26,13 @@ public class PartnerCustomLocationService {
 
     public PartnerCustomLocation addPartnerCustomLocation(PartnerCustomLocationRequest request, String createdBy) {
         // check if the partner-custom location already exists.
+        if(null == customLocationService.getCustomLocationById(request.getCustomLocationId())) {
+            throw new IllegalArgumentException("CustomLocation do not exist.");
+        }
         if (!persistenceLayer.checkIfPartnerCustomLocationMappingExist(request)) {
             persistenceLayer.addPartnerCustomLocation(request, createdBy);
             return getPartnerLocationById(request.getId());
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("PartnerCustomLocation already exist.");
         }
     }
