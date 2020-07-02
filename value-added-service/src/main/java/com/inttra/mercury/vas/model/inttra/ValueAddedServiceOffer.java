@@ -2,6 +2,7 @@ package com.inttra.mercury.vas.model.inttra;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,16 +10,11 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class ValueAddedServiceOffer {
-    private String scac;
     private String chargeCode;
     private String variantName;
     private String variantDescription;
-    private String productName;
-    private String productDescription;
-    private String productShortDescription;
-    private String productMainImageUrl;
-    private String productFlyerUrl;
     private boolean bestSeller;
     private String contactEmail;
     private boolean featured;
@@ -27,4 +23,13 @@ public class ValueAddedServiceOffer {
     private boolean subscribable;
     private String subscriptionMode;
     private String family;
+    private Integer quantity;
+    private String currencyCode;
+    private Double rate;
+    private Double amount;
+    private String taxCode;
+    private Double taxRate;
+    private String taxName;
+    private String currencyName;
+    private String containerIsoCode;
 }
