@@ -106,7 +106,7 @@ public class CarrierValidations {
                 .filter(Objects::nonNull)
                 .anyMatch(SpecialServices::isSmartContainer);
         if (isSmartContainer) {
-            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(contract.getCarrierId());
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (rules == null || rules.isEmpty()) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_300001).build());
             }
