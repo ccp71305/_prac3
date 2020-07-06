@@ -39,6 +39,11 @@ public class CustomLocationDao {
         return mapper.select(unlocCode);
     }
 
+    public CustomLocation getCustomLocationIgnoreStatus(String unlocCode) {
+        return mapper.selectIgnoreStatus(unlocCode);
+    }
+
+
     public List<CustomLocation> selectAllCustomLocations() {
         return mapper.selectAll();
     }

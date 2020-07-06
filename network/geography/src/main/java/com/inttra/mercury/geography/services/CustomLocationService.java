@@ -24,11 +24,14 @@ public class CustomLocationService {
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
 
-    public CustomLocation updateCustomLocation(CustomLocation customLocation) {
-        if (customLocation.getId() == 0 || getCustomLocationById(customLocation.getId()) == null) {
+    public CustomLocation updateCustomLocation(CustomLocation customLocation, int id) {
+        if (customLocation.getId() == 0 || getCustomLocationById(id) == null) {
             throw new IllegalArgumentException ("Custom location not found for id: " + customLocation.getId());
         }
-
+        Optional<CustomLocation> existingCustomLocation = getCustomLocationIgnoreStatus(customLocation.getUnlocCode());
+        if(existingCustomLocation.isPresent() && existingCustomLocation.get().getId() != id ) {
+            throw new IllegalArgumentException ("UnlocCode is mapped to a different id.");
+        }
         persistenceLayer.updateCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
@@ -43,6 +46,10 @@ public class CustomLocationService {
 
     public Optional<CustomLocation> getCustomLocation(String unlocCode) {
         return Optional.ofNullable(persistenceLayer.selectCustomLocation(unlocCode));
+    }
+
+    private Optional<CustomLocation> getCustomLocationIgnoreStatus(String unlocCode) {
+        return Optional.ofNullable(persistenceLayer.getCustomLocationIgnoreStatus(unlocCode));
     }
 
     public List<CustomLocation> getAllCustomLocations() {

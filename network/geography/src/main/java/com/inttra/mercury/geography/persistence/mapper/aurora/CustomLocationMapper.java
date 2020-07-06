@@ -25,7 +25,7 @@ public interface CustomLocationMapper {
               " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
           " cl.lastModifiedDate, cl.lastModifiedBy  FROM CustomLocation cl " +
           " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.Id = #{id} AND cl.statusCode='Active'")
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.Id = #{id}")
   @Results(
       id = "CustomLocationResult",
       value = {
@@ -59,6 +59,16 @@ public interface CustomLocationMapper {
           " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.unlocCode = #{unlocCode} AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
+
+    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+          " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, " +
+          " cl.lastModifiedBy FROM CustomLocation cl " +
+          " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.unlocCode = #{unlocCode}")
+    @ResultMap("CustomLocationResult")
+    CustomLocation selectIgnoreStatus(String unlocCode);
+
+
 
     @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
           " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
