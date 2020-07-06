@@ -1,0 +1,26 @@
+package com.inttra.mercury.reportbridge.booking.persistence.mapper;
+
+public class DBConstants {
+
+    // DB Constants for INTTRA Bookings
+    public static final String TABLE_NAME_INTTRA_BOOKING_VERSION = "IWH_CLOUD.BOOKING_VERSION";
+    public static final String TABLE_NAME_INTTRA_BOOKING_CURRENT = "IWH_CLOUD.BOOKING_CURRENT";
+    public static final String TABLE_NAME_INTTRA_BOOKING_PARTIES = "IWH_CLOUD.BOOKING_PARTIES";
+    public static final String TABLE_NAME_INTTRA_BOOKING_LOCATIONS = "IWH_CLOUD.BOOKING_LOCATIONS";
+    public static final String TABLE_NAME_INTTRA_BOOKING_ADDITIONAL_DETAILS = "IWH_CLOUD.BOOKING_DETAILS";
+
+    public static final String SEQUENCE_INTTRA_BOOKING_PARTIES = "IWH_CLOUD.BOOKING_PARTIES_SEQ";
+    public static final String SEQUENCE_INTTRA_BOOKING_LOCATIONS = "IWH_CLOUD.BOOKING_LOCATIONS_SEQ";
+
+
+    // DB Constants for NON-INTTRA Bookings
+    public static final String TABLE_NAME_NON_INTTRA_BOOKING_VERSION = "IWH_CLOUD.BOOKING_VERSION";
+    public static final String TABLE_NAME_NON_INTTRA_BOOKING_CURRENT = "IWH_CLOUD.BOOKING_CURRENT";
+    public static final String TABLE_NAME_NON_INTTRA_BOOKING_PARTIES = "IWH_CLOUD.BOOKING_PARTIES";
+    public static final String TABLE_NAME_NON_INTTRA_BOOKING_LOCATIONS = "IWH_CLOUD.BOOKING_LOCATIONS";
+    public static final String TABLE_NAME_NON_INTTRA_BOOKING_ADDITIONAL_DETAILS = "IWH_CLOUD.BOOKING_DETAILS";
+
+    public static final String SEQUENCE_NON_INTTRA_BOOKING_PARTIES = "IWH_CLOUD.BOOKING_PARTIES_SEQ";
+    public static final String SEQUENCE_NON_INTTRA_BOOKING_LOCATIONS = "IWH_CLOUD.BOOKING_LOCATIONS_SEQ";
+
+}
