@@ -81,7 +81,7 @@ public interface CustomLocationMapper {
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
     int getLocIdentifierCount(String unlocCode);
 
-    @Select("SELECT COUNT(1) FROM CustomLocation WHERE unlocCode = #{unlocCode} AND `statusCode` = 'Active'")
+    @Select("SELECT COUNT(1) FROM CustomLocation WHERE unlocCode = #{unlocCode}")
     int getCustomLocationCount(String unlocCode);
 
 }
