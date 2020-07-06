@@ -37,7 +37,7 @@ public interface PartnerCustomLocationMapper {
             " cl.lastModifiedDate, cl.lastModifiedBy FROM PartnerCustomLocation pcl " +
             " INNER JOIN CustomLocation cl on pcl.customLocationId = cl.Id " +
             " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " INNER JOIN Country c on cl.countryReferenceId = c.Id where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active'")
+            " INNER JOIN Country c on cl.countryReferenceId = c.Id where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active' AND cl.statusCode='Active'")
     @Results(
             id = "CustomLocationResult",
             value = {
