@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
 --parameter-overrides Account=inttra Environment=int \
 Application=reportbridge \
