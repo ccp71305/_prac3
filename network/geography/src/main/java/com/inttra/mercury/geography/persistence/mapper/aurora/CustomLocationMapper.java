@@ -64,7 +64,7 @@ public interface CustomLocationMapper {
           " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
           " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
           " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-          " INNER JOIN Country c on cl.countryReferenceId = c.Id where cl.statusCode='Active'")
+          " INNER JOIN Country c on cl.countryReferenceId = c.Id")
     @ResultMap("CustomLocationResult")
     List<CustomLocation> selectAll();
 
