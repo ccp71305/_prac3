@@ -19,6 +19,8 @@ public class CustomLocationService {
     }
 
     public CustomLocation addCustomLocation(CustomLocation customLocation) {
+        customLocation.setUnlocCode(customLocation.getUnlocCode().trim());
+        customLocation.setStandardName(customLocation.getStandardName().trim());
         validateCustomLocation(customLocation);
         persistenceLayer.addCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
