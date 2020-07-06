@@ -59,15 +59,7 @@ public class CustomLocationResource {
     public CustomLocation updateCustomLocation(@Context SecurityContext securityContext, @Valid CustomLocation customLocation, @PathParam("id") int id) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         customLocation.setLastModifiedBy(loggedInUser.getName());
-        try {
-            if (id == customLocation.getId()) {
-                return customLocationService.updateCustomLocation(customLocation);
-            } else {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-        }catch (IllegalArgumentException iex) {
-            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
-        }
+        return customLocationService.updateCustomLocation(customLocation, id);
     }
 
     @DELETE
