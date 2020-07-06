@@ -7,10 +7,12 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
+import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
@@ -122,6 +124,10 @@ public class HandlerSupport {
 
 	public static String getTntEnabled() {
 		return System.getenv(TNT_ENABLED);
+	}
+
+	public static SNSClient getSNSClient() {
+		return new SNSClient(AmazonSNSClientBuilder.defaultClient());
 	}
 
 }

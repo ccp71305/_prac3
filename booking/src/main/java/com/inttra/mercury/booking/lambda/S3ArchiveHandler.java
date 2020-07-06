@@ -14,13 +14,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.SOBookingRequestContract;
 import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.reporting.BookingDetailReport;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.Getter;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.configureLogging;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.extractDynamoDbEvent;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.extractSns;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.getSNSClient;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.getTNTApi;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.getTntEnabled;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.getTokenEnv;
@@ -57,7 +59,7 @@ public class S3ArchiveHandler {
 
 	public static final String SO_S3_ARCHIVE_BUCKET_PROPERTY = "soS3ArchiveBucket";
 
-	public static final String S3_REPORT_BUCKET_PROPERTY = "s3ReportBucket";
+	public static final String REPORT_BRIDGE_SNS_TOPIC_ARN = "reportbridgeSNSTopicArn";
 
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
@@ -81,17 +83,25 @@ public class S3ArchiveHandler {
 
 	private AmazonS3 s3;
 
-	private String s3ReportBucket;
+	private String reportbridgeSNSTopicArn;
 
 	private XmlMapper xmlMapper = new XmlMapper();
 
+	private SNSClient snsClient;
+
 	public S3ArchiveHandler() {
-		this(newBookingDetailDao(), getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
+		this(newBookingDetailDao(),
+				getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				getenv(SO_S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 						.withClientConfiguration(new ClientConfiguration()
 								.withMaxErrorRetry(getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-						.build(), getTNTApi(), getTokenEnv(), getTntEnabled(), getenv(S3_REPORT_BUCKET_PROPERTY, Function.identity()));
+						.build(),
+				getTNTApi(),
+				getTokenEnv(),
+				getTntEnabled(),
+				getenv(REPORT_BRIDGE_SNS_TOPIC_ARN, Function.identity(), null),
+				getSNSClient());
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -99,10 +109,11 @@ public class S3ArchiveHandler {
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
+		this.snsClient = getSNSClient();
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, String soS3ArchiveBucket, AmazonS3 s3
-			, String tntAPI, String tokenEnv, String tntEnabled, String s3ReportBucket) {
+			, String tntAPI, String tokenEnv, String tntEnabled, String reportbridgeSNSTopicArn, SNSClient  snsClient) {
 		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.soS3ArchiveBucket = soS3ArchiveBucket;
@@ -111,7 +122,8 @@ public class S3ArchiveHandler {
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
 		this.tntEnabled = tntEnabled;
-		this.s3ReportBucket = s3ReportBucket;
+		this.reportbridgeSNSTopicArn = reportbridgeSNSTopicArn;
+		this.snsClient = snsClient;
 	}
 
 	public boolean handle(SQSEvent sqsEvent) {
@@ -183,10 +195,16 @@ public class S3ArchiveHandler {
 	}
 
 	private void processReporting(BookingDetail bookingDetail) {
-		if (!Strings.isNullOrEmpty(s3ReportBucket)) {
-			BookingDetailReport bookingDetailReport = new BookingDetailReport(bookingDetail);
-			String key = calcKey(bookingDetailReport.getAudit().getCreatedDateUtc(), bookingDetailReport.getBookingId(), bookingDetailReport.getSequenceNumber());
-			writeToS3(s3ReportBucket, key, bookingDetailReport);
+		if (!Strings.isNullOrEmpty(reportbridgeSNSTopicArn)) {
+			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+			ReportBridgeMessage bridgeMessage = ReportBridgeMessage.builder()
+					.bookingId(bookingDetail.getBookingId())
+					.sequenceNumber(bookingDetail.getSequenceNumber())
+					.s3FileKey(key)
+					.build();
+			String snsMessage = JsonSupport.toJson(bridgeMessage);
+			snsClient.sendMessage(reportbridgeSNSTopicArn, snsMessage);
+			logger.info(String.format("Message with BookingId: %s, SequenceNumber: %s, key: %s published to SNS", bridgeMessage.getBookingId(), bridgeMessage.getSequenceNumber(), bridgeMessage.getS3FileKey()));
 		}
 	}
 
