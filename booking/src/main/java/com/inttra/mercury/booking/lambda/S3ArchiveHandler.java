@@ -100,7 +100,7 @@ public class S3ArchiveHandler {
 				getTNTApi(),
 				getTokenEnv(),
 				getTntEnabled(),
-				getenv(REPORT_BRIDGE_SNS_TOPIC_ARN, Function.identity()),
+				getenv(REPORT_BRIDGE_SNS_TOPIC_ARN, Function.identity(), null),
 				getSNSClient());
 	}
 
