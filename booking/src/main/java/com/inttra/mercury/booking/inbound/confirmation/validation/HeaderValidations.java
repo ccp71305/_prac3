@@ -70,7 +70,8 @@ public class HeaderValidations {
     public List<ValidationError> checkCOMForCTA(ConfirmPendingMessage confirmPendingMessage,
                                                 ValidationContext validationContext) {
         if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(confirmPendingMessage.getTransactionContact())) {
-            List<ValidationError> errors = Collections.singletonList(ValidationError.builder(messages, ERROR_228007).build());
+            List<ValidationError> errors = new ArrayList<>();
+            errors.add(ValidationError.builder(messages, ERROR_228007).build());
             return errors;
         }
         return Collections.emptyList();
