@@ -66,6 +66,9 @@ public class PartnerCustomLocationService {
 
     private PartnerCustomLocation getPartnerLocationById(int id) {
         PartnerCustomLocation response = persistenceLayer.getPartnerLocationById(id);
+        if(null == response) {
+            return response;
+        }
         response.setCustomLocation(customLocationService.getCustomLocationById(response.getCustomLocationId()));
         return response;
     }
