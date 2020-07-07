@@ -151,6 +151,183 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             "  }\n" +
             " ]\n" +
             "}";
+
+    private final static String CMA_SORT_RESPONSE = "{\n" +
+            " \"cargoPricedVas\": [\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CTR36\",\n" +
+            "   \"variantName\": \"Humidity Control\",\n" +
+            "   \"productName\": \"Humidity Control\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 150,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"XXXX\",\n" +
+            "   \"variantName\": \"Excluded Variance\",\n" +
+            "   \"productName\": \"Excluded Variance\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": false,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 125,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CVS01\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 25 000 per container\",\n" +
+            "   \"productName\": \"Cargo Value Serenity\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 49,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CVS02\",\n" +
+            "   \"variantName\": \"Guarantee up to USD 50 000 per container\",\n" +
+            "   \"productName\": \"Cargo Value Serenity\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 98,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"DTC01\",\n" +
+            "   \"variantName\": \"Container Serenity\",\n" +
+            "   \"productName\": \"Container Serenity\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 25,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"SEA07\",\n" +
+            "   \"variantName\": \"Bar Locks\",\n" +
+            "   \"productName\": \"Bar Locks\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"unitspercargoline\",\n" +
+            "   \"calculationMethod\": \"FIX\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 300,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"GUA05\",\n" +
+            "   \"variantName\": \"SeaPriority\",\n" +
+            "   \"productName\": \"SeaPriority\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"cargoline\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 150,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CAR84\",\n" +
+            "   \"variantName\": \"Rapid rail\",\n" +
+            "   \"productName\": \"Rapid rail\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"UNI\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 500,\n" +
+            "   \"equipmentSizeType\": \"40ST\"\n" +
+            "  }\n" +
+            " ],\n" +
+            " \"blPricedVas\": [\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CUS18\",\n" +
+            "   \"variantName\": \"Customs Clearance Destination\",\n" +
+            "   \"productName\": \"Customs Clearance Destination\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"FIX\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 75,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"CVS00\",\n" +
+            "   \"variantName\": \"It's a special cargo and you need another level of coverage? Get a tailor-made offer\",\n" +
+            "   \"productName\": \"Cargo Value Serenity\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"PRC\",\n" +
+            "   \"quantity\": 0,\n" +
+            "   \"rate\": 0.2,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"NET01\",\n" +
+            "   \"variantName\": \"Link up\",\n" +
+            "   \"productName\": \"Link up\",\n" +
+            "   \"bestSeller\": false,\n" +
+            "   \"featured\": false,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"FIX\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 1234,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"GUA99\",\n" +
+            "   \"variantName\": \"Super Rapid discharge\",\n" +
+            "   \"productName\": \"Rapid discharge\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"FIX\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 1725,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  },\n" +
+            "  {\n" +
+            "   \"chargeCode\": \"GUA09\",\n" +
+            "   \"variantName\": \"Rapid discharge\",\n" +
+            "   \"productName\": \"Rapid discharge\",\n" +
+            "   \"bestSeller\": true,\n" +
+            "   \"featured\": true,\n" +
+            "   \"subscribable\": true,\n" +
+            "   \"subscriptionMode\": \"shipmentlevel\",\n" +
+            "   \"calculationMethod\": \"FIX\",\n" +
+            "   \"quantity\": 1,\n" +
+            "   \"rate\": 425,\n" +
+            "   \"currencyName\": \"US Dollar\"\n" +
+            "  }\n" +
+            " ]\n" +
+            "}";
+
     private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private final static String URL = "url";
     private final static String LOCALE = "locale";
@@ -284,6 +461,90 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
         assertEquals(2, inttraResponse.getValueAddedServiceProducts().size());
+    }
+
+    @Test
+    public void testResponseSortOrder() throws IOException {
+        CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_SORT_RESPONSE, CmaValueAddedServiceResponse.class);
+        String containerCode  =  cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
+        ContainerType containerType = createContainerType(containerCode);
+        new Expectations() {{
+            containerTypeClient.getContainerType(anyString);
+            result = containerType;
+        }};
+        CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
+        ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
+
+        assertEquals(9, inttraResponse.getValueAddedServiceProducts().size());
+
+        ValueAddedServiceProduct vasProduct = inttraResponse.getValueAddedServiceProducts().get(0);
+        assertEquals("Rapid discharge", vasProduct.getName());
+        assertEquals(2, vasProduct.getValueAddedServiceOffers().size());
+
+        ValueAddedServiceOffer vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(425.0), vasOffer.getRate());
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(1);
+        assertEquals(Double.valueOf(1725.0), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(1);
+        assertEquals("Cargo Value Serenity", vasProduct.getName());
+        assertEquals(3, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(49), vasOffer.getRate());
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(1);
+        assertEquals(Double.valueOf(98), vasOffer.getRate());
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(2);
+        assertEquals(Double.valueOf(.2), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(2);
+        assertEquals("SeaPriority", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(150), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(3);
+        assertEquals("Bar Locks", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(300), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(4);
+        assertEquals("Container Serenity", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(25), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(5);
+        assertEquals("Customs Clearance Destination", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(75), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(6);
+        assertEquals("Rapid rail", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(500), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(7);
+        assertEquals("Humidity Control", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(150), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(8);
+        assertEquals("Link up", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(1234), vasOffer.getRate());
     }
 
     private String encode(String value) {
