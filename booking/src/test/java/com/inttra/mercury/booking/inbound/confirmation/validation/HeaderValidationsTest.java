@@ -206,6 +206,6 @@ public class HeaderValidationsTest {
 
     private void verifyContact() {
         new ValidationPlan(rules).execute(confirmPendingMessage, validationContext);
-        Assert.assertTrue(validationContext.getValidationErrors().size() == 0);
+        Assert.assertTrue(validationContext.getValidationErrors().isEmpty());
     }
 }

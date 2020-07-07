@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.common.validation.CommonHeaderValidation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -68,15 +69,10 @@ public class HeaderValidations {
 
     public List<ValidationError> checkCOMForCTA(ConfirmPendingMessage confirmPendingMessage,
                                                 ValidationContext validationContext) {
-        if (confirmPendingMessage.getTransactionContact() != null && confirmPendingMessage.getTransactionContact().getName() != null) {
-            if ((confirmPendingMessage.getTransactionContact().getEmails() != null && !confirmPendingMessage.getTransactionContact().getEmails().isEmpty()) ||
-                    (confirmPendingMessage.getTransactionContact().getFaxes()  != null && !confirmPendingMessage.getTransactionContact().getFaxes().isEmpty()) ||
-                    (confirmPendingMessage.getTransactionContact().getPhones() != null && !confirmPendingMessage.getTransactionContact().getPhones().isEmpty())) {
-                return Collections.emptyList();
-            }
+        if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(confirmPendingMessage.getTransactionContact())) {
+            List<ValidationError> errors = Collections.singletonList(ValidationError.builder(messages, ERROR_228007).build());
+            return errors;
         }
-        List<ValidationError> errors = new ArrayList<>();
-        errors.add(ValidationError.builder(messages, ERROR_228007).build());
-        return errors;
+        return Collections.emptyList();
     }
 }
