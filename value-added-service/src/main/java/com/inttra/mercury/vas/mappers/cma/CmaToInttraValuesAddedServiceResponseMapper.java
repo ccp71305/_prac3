@@ -7,6 +7,7 @@ import com.inttra.mercury.vas.model.cma.PricedVas;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
+import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class CmaToInttraValuesAddedServiceResponseMapper {
-
+    private static final String CMA_PERCENTAGE_INDICATOR = "PRC";
     private final ContainerTypeClient containerTypeClient;
     private final CmaAssetClient cmaAssetClient;
 
@@ -58,8 +59,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                             log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
                         } else {
                             ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
-                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, locale);
-                            valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
+                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, cmaCargoPricedVas.getEquipmentSizeType());
                             productOffers.add(product, valueAddedServiceOffer);
                         }
                     });
@@ -70,7 +70,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .filter(Objects::nonNull)
                     .forEach(cmaPricedVas -> {
                         ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
-                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas, locale);
+                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas, null);
                         productOffers.add(product, valueAddedServiceOffer);
                     });
         }
@@ -92,31 +92,35 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .shortDescription(cmaPricedVas.getProductShortDescription())
                 .mainImageUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductMainImageUrl()))
                 .flyerUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getProductFlyerUrl()))
+                .bestSeller(cmaPricedVas.isBestSeller())
+                .contactEmail(cmaPricedVas.getContactEmail())
+                .family(cmaPricedVas.getFamily())
+                .featured(cmaPricedVas.isFeatured())
+                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
+                .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
                 .build();
     }
 
-    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas, String locale) {
+    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas, String containerIsoCode) {
         return ValueAddedServiceOffer
                 .builder()
                 .amount(cmaPricedVas.getAmount())
-                .bestSeller(cmaPricedVas.isBestSeller())
                 .chargeCode(cmaPricedVas.getChargeCode())
-                .contactEmail(cmaPricedVas.getContactEmail())
                 .currencyCode(cmaPricedVas.getCurrencyCode())
                 .currencyName(cmaPricedVas.getCurrencyName())
-                .family(cmaPricedVas.getFamily())
-                .featured(cmaPricedVas.isFeatured())
                 .quantity(cmaPricedVas.getQuantity())
                 .rate(cmaPricedVas.getRate())
+                .rateType(CMA_PERCENTAGE_INDICATOR.equalsIgnoreCase(cmaPricedVas.getCalculationMethod())
+                        ? RateType.Percentage.name()
+                        : RateType.Amount.name())
                 .subscribable(cmaPricedVas.isSubscribable())
                 .subscriptionMode(cmaPricedVas.getSubscriptionMode().name())
                 .taxCode(cmaPricedVas.getTaxCode())
                 .taxName(cmaPricedVas.getTaxName())
                 .taxRate(cmaPricedVas.getTaxRate())
-                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
-                .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
+                .containerIsoCode(containerIsoCode)
                 .build();
     }
 }

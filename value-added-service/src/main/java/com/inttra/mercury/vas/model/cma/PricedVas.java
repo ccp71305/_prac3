@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class PricedVas extends ProductVas {
+    private String calculationMethod;
     private Integer quantity;
     private String currencyCode;
     private Double rate;

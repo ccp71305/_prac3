@@ -15,10 +15,16 @@ import java.util.List;
 @Builder
 public class ValueAddedServiceProduct {
     private String scac;
+    private String family;
     private String name;
     private String description;
     private String shortDescription;
     private String mainImageUrl;
     private String flyerUrl;
+    private boolean bestSeller;
+    private String contactEmail;
+    private boolean featured;
+    private String termsAndConditionsUrl;
+    private boolean termsAndConditionsValidationRequired;
     private List<ValueAddedServiceOffer> valueAddedServiceOffers;
 }
