@@ -53,7 +53,7 @@
       "Type": "AWS::SNS::Topic",
       "Properties": {
         "TopicName": {
-          "Fn::Sub": "${Account}_${Environment}_sns_reeportbridge_booking_topic"
+          "Fn::Sub": "${Account}_${Environment}_sns_${Application}_booking_topic"
         }
       }
     },
@@ -61,7 +61,7 @@
       "Type": "AWS::SQS::Queue",
       "Properties": {
         "QueueName": {
-          "Fn::Sub": "${Account}_${Environment}_sqs_reportbridge_bookingdetail_inbound_dlq"
+          "Fn::Sub": "${Account}_${Environment}_sqs_${Application}_bookingdetail_inbound_dlq"
         },
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
@@ -78,7 +78,7 @@
       "Type": "AWS::SQS::Queue",
       "Properties": {
         "QueueName": {
-          "Fn::Sub": "${Account}_${Environment}_sqs_reportbridge_bookingdetail_inbound"
+          "Fn::Sub": "${Account}_${Environment}_sqs_${Application}_bookingdetail_inbound"
         },
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
@@ -118,7 +118,7 @@
               "Condition": {
                 "ArnEquals": {
                   "aws:SourceArn": {
-                    "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_reeportbridge_booking_topic"
+                    "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_${Application}_booking_topic"
                   }
                 }
               }
@@ -143,7 +143,7 @@
         },
         "Protocol": "sqs",
         "TopicArn": {
-          "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_bookingdetail_TableStreamTopic"
+          "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_${Application}_booking_topic"
         }
       }
     }
