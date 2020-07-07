@@ -70,15 +70,15 @@ public class ValidationPlanFactory {
 
 	private CargoValidations confirmPendingCargoValidations;
 
-    private HeaderValidations confirmPendingHeaderValidations;
+	private HeaderValidations confirmPendingHeaderValidations;
 
-    private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
+	private com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations;
 
-    private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
+	private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
 
-    private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
+	private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
 
-    private LocationValidations requestAmendLocationValidations;
+	private LocationValidations requestAmendLocationValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -93,15 +93,15 @@ public class ValidationPlanFactory {
 			RequestLegValidations requestLegValidations,
 			com.inttra.mercury.booking.inbound.confirmation.validation.ReferenceValidations confirmPendingReferenceValidations,
 			com.inttra.mercury.booking.validation.ReferenceValidations requestAmendReferenceValidations,
-            LegValidations confirmPendingLegValidations,
-            CommentValidations declineCommentValidations,
+			LegValidations confirmPendingLegValidations,
+			CommentValidations declineCommentValidations,
 			EquipmentValidations confirmPendingEquipmentValidations,
 			CargoValidations confirmPendingCargoValidations,
-	        HeaderValidations confirmPendingHeaderValidations,
-            com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
-            com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
-            com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
-            LocationValidations requestAmendLocationValidations) {
+			HeaderValidations confirmPendingHeaderValidations,
+			com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
+			com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
+			com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
+			LocationValidations requestAmendLocationValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -125,88 +125,88 @@ public class ValidationPlanFactory {
 		this.requestAmendLocationValidations = requestAmendLocationValidations;
 	}
 
-    public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
-        List<ValidationRule<Contract>> rules = new ArrayList<>();
-        rules.add(ValidationSupport::mustBeJsr303Valid);
-        return new ValidationPlan(rules);
-    }
+	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
+		List<ValidationRule<Contract>> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+		return new ValidationPlan(rules);
+	}
 
-    public ValidationPlan newValidationPlan(CancelMessage cancelMessage, ValidationContext context) {
-        List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
-        rules.add(ValidationSupport::mustBeJsr303Valid);
-        rules.add(partyValidations::checkPartyRoleCountForCancel);
-        rules.add(carrierValidations::bookingMustExist);
-        rules.add(partyValidations::checkParties);
-        rules.add(partyValidations::checkForContactMaxOccurance);
+	public ValidationPlan newValidationPlan(CancelMessage cancelMessage, ValidationContext context) {
+		List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+		rules.add(partyValidations::checkPartyRoleCountForCancel);
+		rules.add(carrierValidations::bookingMustExist);
+		rules.add(partyValidations::checkParties);
+		rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(carrierValidations::matchCarrierOnRecord);
 		rules.add(carrierValidations::smartContainerAllowed);
 		rules.add(bookerValidations::rejectIfNonInttra);
-        return new ValidationPlan(rules);
-    }
+		return new ValidationPlan(rules);
+	}
 
-    public ValidationPlan newValidationPlan(BookingRequestContract bookingRequestContract, ValidationContext context) {
-        List<ValidationRule<BookingRequestContract>> rules = new ArrayList<>();
-        rules.add(ValidationSupport::mustBeJsr303Valid);
-        // XXX the party and header location rules all attempt to cast
-        // the Contract to BookingRequestContract and will fail if
-        // a different object type is supplied
+	public ValidationPlan newValidationPlan(BookingRequestContract bookingRequestContract, ValidationContext context) {
+		List<ValidationRule<BookingRequestContract>> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+		// XXX the party and header location rules all attempt to cast
+		// the Contract to BookingRequestContract and will fail if
+		// a different object type is supplied
 		rules.add(partyValidations::checkParties);
-        rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
-        rules.add(partyValidations::checkForContactMaxOccurance);
-        rules.add(headerLocationValidations::executeHeaderLocationRules);
-        rules.add(partyValidations::checkShipperFreightForwarderExists);
-        rules.add(partyValidations::checkShipperFreightForwarderPartyId);
+		rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
+		rules.add(partyValidations::checkForContactMaxOccurance);
+		rules.add(headerLocationValidations::executeHeaderLocationRules);
+		rules.add(partyValidations::checkShipperFreightForwarderExists);
+		rules.add(partyValidations::checkShipperFreightForwarderPartyId);
 
-        rules.add(requestLegValidations::executeRequestLegRules);
-        rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
-        rules.add(requestAmendLocationValidations::checkForLocationDates);
-        rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
-        rules.add(partyValidations::checkForCharges);
+		rules.add(requestLegValidations::executeRequestLegRules);
+		rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
+		rules.add(requestAmendLocationValidations::checkForLocationDates);
+		rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
+		rules.add(partyValidations::checkForCharges);
 		rules.add(requestAmendReferenceValidations::checkReferenceLength);
 		rules.add(partyValidations::checkForHaulageParties);
 		rules.add(carrierValidations::smartContainerAllowed);
 
 
-        if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
-            rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
+			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
 			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
 			rules.add(requestAmendCargoValidations::checkCargoCount);
-            rules.add(carrierValidations::doesCarrierAllowSMBN);
-            rules.add(bookerValidations::checkShipmentIdExists);
-            rules.addAll(calcCarrierRules(context)
+			rules.add(carrierValidations::doesCarrierAllowSMBN);
+			rules.add(bookerValidations::checkShipmentIdExists);
+			rules.addAll(calcCarrierRules(context)
 					.stream()
 					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
 					.collect(Collectors.toList()));
-        } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
-            rules.add(bookerValidations::carrierReferenceNumberMustMatch);
-            rules.add(carrierValidations::matchCarrierOnRecord);
-            rules.add(bookerValidations::rejectIfNonInttra);
-            rules.addAll(calcCarrierRules(context)
+		} else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
+			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
+			rules.add(carrierValidations::matchCarrierOnRecord);
+			rules.add(bookerValidations::rejectIfNonInttra);
+			rules.addAll(calcCarrierRules(context)
 					.stream()
 					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
 					.collect(Collectors.toList()));
-        }
+		}
 
-        rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
-        rules.add(requestAmendCargoValidations::executeCargoValidations);
+		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
+		rules.add(requestAmendCargoValidations::executeCargoValidations);
 
-        return new ValidationPlan(rules);
-    }
+		return new ValidationPlan(rules);
+	}
 
-    public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
-        List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
-        rules.add(ValidationSupport::mustBeJsr303Valid);
-        rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
-        rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
+	public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+		List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
+		rules.add(ValidationSupport::mustBeJsr303Valid);
+		rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
+		rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
 		rules.add(confirmPendingReferenceValidations::checkReferenceLength);
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
 		rules.add(confirmPendingCargoValidations::executeCargoValidations);
 		rules.add(confirmPendingEquipmentValidations::checkEquipmentCodes);
 		// This validation is needed to ensure CBN should be provided,
 		// irrespective of whether booking locator uses inttraRef  or CBN to find booking
-        if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
-            rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
-        }
+		if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
+			rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
+		}
 
         /* bookerValidations::carrierReferenceNumberMustBeUnique handles one specific use case.
 		  1. CONFIRM/Pending (C/P), both INTTRA and NON INTTRA, comes in with OCBN1 and gets saved with INTTRAREF1
@@ -214,39 +214,41 @@ public class ValidationPlanFactory {
 		  3. This is expected to fail, because, we cannot create new booking witn new INTTRAREF2 since OCBN1 is alreadr assigned to INTTRAREF1.
 		  4. remaining all OCBN unique checks are handled by confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique
 		*/
-        if(confirmPendingMessage.isSplit()) {
-            rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
-        } else {
+		if(confirmPendingMessage.isSplit()) {
+			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+		} else {
 			rules.add(confirmPendingReferenceValidations::carrierReferenceNumberMustBeUnique);
 		}
-        rules.add(confirmPendingLegValidations::checkTransportLeg);
-        rules.add(confirmPendingHeaderValidations::checkForMessageDate);
-        rules.add(confirmPendingHeaderValidations::mustExistCreationDate);
-        rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
-        rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
-        rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
-        rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
+		rules.add(confirmPendingLegValidations::checkTransportLeg);
+		rules.add(confirmPendingHeaderValidations::checkForMessageDate);
+		rules.add(confirmPendingHeaderValidations::mustExistCreationDate);
+		rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
+		rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
+		rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
+		rules.add(confirmPendingEquipmentValidations::checkForHaulageDate);
 		rules.add(confirmPendingEquipmentValidations::checkReferenceLength);
 		rules.add(confirmPendingHeaderValidations::checkResponseType);
+		rules.add(confirmPendingHeaderValidations::checkCOMForCTA);
 		rules.add(bookerValidations::checkForBookerParty);
 		rules.add(confirmPendingEquipmentValidations::checkForNumberOfContainers);
 		rules.add(confirmPendingEquipmentValidations::checkForHaulageArrangementcode);
-        rules.add(partyValidations::checkForContactMaxOccurance);
-        rules.add(partyValidations::checkForHaulageParties);
-        rules.add(confirmPendingEquipmentValidations::reeferValidations);
+		rules.add(partyValidations::checkForContactMaxOccurance);
+		rules.add(partyValidations::checkForHaulageParties);
+		rules.add(confirmPendingEquipmentValidations::reeferValidations);
 
-        return new ValidationPlan(rules);
-    }
+		return new ValidationPlan(rules);
+	}
 
-    //added separate validation plan for decline/pending
+	//added separate validation plan for decline/pending
 	public ValidationPlan newValidationPlan(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext)	{
 		List<ValidationRule<DeclineReplaceMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
-        rules.add(declineCommentValidations::carrierCommentsMustExist);
-        rules.add(declineHeaderValidations::checkForMessageDate);
-        rules.add(declineHeaderValidations::mustExistCreationDate);
-        rules.add(bookerValidations::checkForBookerParty);
-        rules.add(partyValidations::checkForContactMaxOccurance);
+		rules.add(declineCommentValidations::carrierCommentsMustExist);
+		rules.add(declineHeaderValidations::checkForMessageDate);
+		rules.add(declineHeaderValidations::mustExistCreationDate);
+		rules.add(declineHeaderValidations::checkCOMForCTA);
+		rules.add(bookerValidations::checkForBookerParty);
+		rules.add(partyValidations::checkForContactMaxOccurance);
 		return new ValidationPlan(rules);
 	}
 
@@ -265,14 +267,14 @@ public class ValidationPlanFactory {
 		}
 		return activatedRules;
 	}
-	
+
 	public Set<String> getOptionalValidationRuleNames() {
 		return Arrays.stream(optionalValidations.getClass().getMethods())
 				.flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
 				.map(x -> x.ruleName())
 				.collect(Collectors.toSet());
 	}
-	
+
 	String getOptionalValidationRuleMethodName(String ruleName) {
 		return Arrays.stream(optionalValidations.getClass().getMethods())
 				.filter(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class))
@@ -305,16 +307,16 @@ public class ValidationPlanFactory {
 		final Class<?>[] paramTypes = new Class[] { RuleParameters.class, Contract.class, ValidationContext.class };
 		MethodHandles.Lookup lookup = MethodHandles.lookup().in(target.getClass());
 		MethodHandle mh = lookup.findVirtual(target.getClass(), methodName, MethodType.methodType(returnType, paramTypes));
-		return (c, ctx) -> { 
-			try { 
+		return (c, ctx) -> {
+			try {
 				return (List<ValidationError>)mh.invoke(target, params, c, ctx);
 			}
-			catch (Throwable t) { 
-				throw new RuntimeException(t); 
+			catch (Throwable t) {
+				throw new RuntimeException(t);
 			}
 		};
 	}
-	
+
 	@AllArgsConstructor
 	@Data
 	static final class ValidationRuleCacheKey {

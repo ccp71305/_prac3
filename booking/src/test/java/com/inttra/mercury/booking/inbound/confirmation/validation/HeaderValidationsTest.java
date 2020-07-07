@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -27,22 +28,22 @@ public class HeaderValidationsTest {
     private ValidationHelper validationHelper;
 
 
-  @BeforeMethod
-  public void setUp() {
-      confirmPendingMessage = new ConfirmPendingMessage();
-      validationContext = new ValidationContext();
-      validationHelper = new ValidationHelper(new DateValidations());
-      headerValidations = new HeaderValidations(validationHelper);
-      rules = new ArrayList<>();
-  }
+    @BeforeMethod
+    public void setUp() {
+        confirmPendingMessage = new ConfirmPendingMessage();
+        validationContext = new ValidationContext();
+        validationHelper = new ValidationHelper(new DateValidations());
+        headerValidations = new HeaderValidations(validationHelper);
+        rules = new ArrayList<>();
+    }
 
-  @Test
-  public void testCheckForMessageDate_InvalidDate() {
-    Date messageDate = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
-    confirmPendingMessage.setCreationDate(messageDate);
-    rules.add(headerValidations::checkForMessageDate);
-    verifyDate();
-  }
+    @Test
+    public void testCheckForMessageDate_InvalidDate() {
+        Date messageDate = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
+        confirmPendingMessage.setCreationDate(messageDate);
+        rules.add(headerValidations::checkForMessageDate);
+        verifyDate();
+    }
 
     @Test
     public void testCheckCreationDateNotNull() {
@@ -71,16 +72,16 @@ public class HeaderValidationsTest {
         verifyDate();
     }
 
-  @Test
-  public void testCheckForMessageDate_ValidPastDateOutofRange() {
-      String pastDate = TestSupport.getPastDate();
-      String systemDate = TestSupport.getFormattedSystemDate();
-      String pastErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
-      Date messageDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
-      confirmPendingMessage.setCreationDate(messageDate);
-      rules.add(headerValidations::checkForMessageDate);
-      verifyOutOfRangeDate("206010", pastErrorMessage);
-  }
+    @Test
+    public void testCheckForMessageDate_ValidPastDateOutofRange() {
+        String pastDate = TestSupport.getPastDate();
+        String systemDate = TestSupport.getFormattedSystemDate();
+        String pastErrorMessage = String.format("Message Date '%s' is not within 400 days of '%s'.", pastDate, systemDate);
+        Date messageDate = Date.builder().dateValue(pastDate).dateFormat(DateFormat.CCYYMMDD).build();
+        confirmPendingMessage.setCreationDate(messageDate);
+        rules.add(headerValidations::checkForMessageDate);
+        verifyOutOfRangeDate("206010", pastErrorMessage);
+    }
 
     @Test
     public void testCheckForMessageDate_ValidFutureDateOutofRange() {
@@ -94,13 +95,13 @@ public class HeaderValidationsTest {
 
     }
 
-  @Test
-  public void testCheckForSIDocumentDate_InvalidDate() {
-      Date siDocumentDate = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
-      confirmPendingMessage.setSiDueDate(siDocumentDate);
-      rules.add(headerValidations::checkForSIDocumentDate);
-      verifyDate();
-  }
+    @Test
+    public void testCheckForSIDocumentDate_InvalidDate() {
+        Date siDocumentDate = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
+        confirmPendingMessage.setSiDueDate(siDocumentDate);
+        rules.add(headerValidations::checkForSIDocumentDate);
+        verifyDate();
+    }
 
     @Test
     public void testCheckForSIDocumentDate_ValidDate() {
@@ -132,13 +133,13 @@ public class HeaderValidationsTest {
         verifyOutOfRangeDate("206012", futureErrorMessage);
     }
 
-  @Test
-  public void testCheckForVGMCutOffDate_InvalidDate() {
-      Date date = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
-      confirmPendingMessage.setVgmDueDate(date);
-      rules.add(headerValidations::checkForSIDocumentDate);
-      verifyDate();
-  }
+    @Test
+    public void testCheckForVGMCutOffDate_InvalidDate() {
+        Date date = Date.builder().dateValue("201928182212").dateFormat(DateFormat.CCYYMMDD).build();
+        confirmPendingMessage.setVgmDueDate(date);
+        rules.add(headerValidations::checkForSIDocumentDate);
+        verifyDate();
+    }
 
     @Test
     public void testCheckForVGMCutOffDate_ValidPastDateOutofRange() {
@@ -170,20 +171,41 @@ public class HeaderValidationsTest {
         verifyDate();
     }
 
+    @Test
+    public void testCheckCOMForCTA() {
+        Contact contact = new Contact();
+        contact.setName("John Doe");
+        List<String> emailList = new ArrayList<>();
+        List<String> phoneList = new ArrayList<>();
+        List<String> faxList = new ArrayList<>();
 
+        emailList.add("John.Doe@example.com");
+        phoneList.add("201-800-9291");
+        contact.setEmails(emailList);
+        contact.setFaxes(faxList);
+        contact.setPhones(phoneList);
+        confirmPendingMessage.setTransactionContact(contact);
+        rules.add(headerValidations::checkCOMForCTA);
+        verifyContact();
+    }
 
-  private void verifyDate() {
-      new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-      Assert.assertNotNull(validationContext.getValidationErrors());
-      Assert.assertFalse(validationContext.hasValidationError());
-  }
+    private void verifyDate() {
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertFalse(validationContext.hasValidationError());
+    }
 
-  private void verifyOutOfRangeDate(String errorKey, String errorMessage) {
-      new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-      Assert.assertNotNull(validationContext.getValidationErrors());
-      Assert.assertTrue(validationContext.hasValidationError());
-      Assert.assertTrue(validationContext.getValidationErrors().size() == 1);
-      Assert.assertEquals(errorKey, validationContext.getValidationErrors().get(0).getKey());
-      Assert.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
-  }
+    private void verifyOutOfRangeDate(String errorKey, String errorMessage) {
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        Assert.assertNotNull(validationContext.getValidationErrors());
+        Assert.assertTrue(validationContext.hasValidationError());
+        Assert.assertTrue(validationContext.getValidationErrors().size() == 1);
+        Assert.assertEquals(errorKey, validationContext.getValidationErrors().get(0).getKey());
+        Assert.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
+    }
+
+    private void verifyContact() {
+        new ValidationPlan(rules).execute(confirmPendingMessage, validationContext);
+        Assert.assertTrue(validationContext.getValidationErrors().size() == 0);
+    }
 }

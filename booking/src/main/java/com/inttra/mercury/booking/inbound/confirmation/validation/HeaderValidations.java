@@ -30,6 +30,7 @@ public class HeaderValidations {
     static final String ERROR_200100 = "200100";
     static final String ERROR_224018 = "224018";
     static final String ERROR_206009 = "206009";
+    static final String ERROR_228007 = "228007";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
@@ -52,7 +53,7 @@ public class HeaderValidations {
     }
 
     public List<ValidationError> checkForVGMCutOffDate(ConfirmPendingMessage confirmPendingMessage,
-                                                        ValidationContext validationContext) {
+                                                       ValidationContext validationContext) {
         return validationHelper.checkForDateRange(confirmPendingMessage.getVgmDueDate(), messages, ERROR_200100);
     }
 
@@ -65,4 +66,17 @@ public class HeaderValidations {
         return Collections.emptyList();
     }
 
+    public List<ValidationError> checkCOMForCTA(ConfirmPendingMessage confirmPendingMessage,
+                                                ValidationContext validationContext) {
+        if (confirmPendingMessage.getTransactionContact() != null && confirmPendingMessage.getTransactionContact().getName() != null) {
+            if ((confirmPendingMessage.getTransactionContact().getEmails() != null && !confirmPendingMessage.getTransactionContact().getEmails().isEmpty()) ||
+                    (confirmPendingMessage.getTransactionContact().getFaxes()  != null && !confirmPendingMessage.getTransactionContact().getFaxes().isEmpty()) ||
+                    (confirmPendingMessage.getTransactionContact().getPhones() != null && !confirmPendingMessage.getTransactionContact().getPhones().isEmpty())) {
+                return Collections.emptyList();
+            }
+        }
+        List<ValidationError> errors = new ArrayList<>();
+        errors.add(ValidationError.builder(messages, ERROR_228007).build());
+        return errors;
+    }
 }
