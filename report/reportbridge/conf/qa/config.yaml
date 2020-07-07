@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -61,10 +61,10 @@ inttraDatabase:
 
 bookingFeedConfiguration:
   sqsConfiguration:
-    queueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_reportbridge_bookingdetail_inbound
+    queueUrl: https://queue.amazonaws.com/642960533737/inttra2_qa_sqs_reportbridge_bookingdetail_inbound
     waitTimeInSeconds: 20
     maxNumberOfMessages: 10
   minimumThreadCount: 1
   maximumThreadCount: 1
   enabled: true
-  s3BucketName: inttra-int-s3-bookingdetail-s3archive
+  s3BucketName: inttra2-qa-s3-bookingdetail-s3archive
