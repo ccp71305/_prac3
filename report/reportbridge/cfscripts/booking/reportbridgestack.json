@@ -118,7 +118,7 @@
               "Condition": {
                 "ArnEquals": {
                   "aws:SourceArn": {
-                    "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_${Application}_booking_topic"
+                    "Ref": "S3ArchiveSNSTopic"
                   }
                 }
               }
@@ -143,7 +143,7 @@
         },
         "Protocol": "sqs",
         "TopicArn": {
-          "Fn::Sub": "arn:aws:sns:us-east-1:${AccountId}:${Account}_${Environment}_sns_${Application}_booking_topic"
+          "Ref": "S3ArchiveSNSTopic"
         }
       }
     }
