@@ -15,17 +15,12 @@ public class ValueAddedServiceOffer {
     private String chargeCode;
     private String variantName;
     private String variantDescription;
-    private boolean bestSeller;
-    private String contactEmail;
-    private boolean featured;
-    private String termsAndConditionsUrl;
-    private boolean termsAndConditionsValidationRequired;
     private boolean subscribable;
     private String subscriptionMode;
-    private String family;
     private Integer quantity;
     private String currencyCode;
     private Double rate;
+    private String rateType;
     private Double amount;
     private String taxCode;
     private Double taxRate;
