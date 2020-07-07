@@ -2,6 +2,7 @@ package com.inttra.mercury.vas.mappers.cma;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.vas.client.cma.CmaAssetClient;
+import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
@@ -59,8 +60,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                             log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
                         } else {
                             ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
-                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas);
-                            valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
+                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromCargoPricedVas(cmaCargoPricedVas);
                             productOffers.add(product, valueAddedServiceOffer);
                         }
                     });
@@ -71,7 +71,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .filter(Objects::nonNull)
                     .forEach(cmaPricedVas -> {
                         ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
-                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas);
+                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromPricedVas(cmaPricedVas);
                         productOffers.add(product, valueAddedServiceOffer);
                     });
         }
@@ -102,7 +102,14 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas) {
+
+    private ValueAddedServiceOffer buildValueAddedServiceOfferFromCargoPricedVas(CargoPricedVas cmaCargoPricedVas) {
+        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromPricedVas(cmaCargoPricedVas);
+        valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
+        return valueAddedServiceOffer;
+    }
+
+    private ValueAddedServiceOffer buildValueAddedServiceOfferFromPricedVas(PricedVas cmaPricedVas) {
         return ValueAddedServiceOffer
                 .builder()
                 .amount(cmaPricedVas.getAmount())
