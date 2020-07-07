@@ -56,7 +56,7 @@ public class VisibilityResource {
     }
 
     private static String toUpperCaseAndTrim(String input) {
-        if (StringUtils.isBlank(input)) {
+        if (StringUtils.isBlank(input) || !StringUtils.isAlphanumeric(input)) {
             throw new WebApplicationException("No event found", Response.Status.NOT_FOUND);
         }
         return input.trim().toUpperCase();
