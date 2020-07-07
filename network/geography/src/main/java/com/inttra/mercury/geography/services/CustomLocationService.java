@@ -27,13 +27,14 @@ public class CustomLocationService {
     }
 
     public CustomLocation updateCustomLocation(CustomLocation customLocation, int id) {
-        if (customLocation.getId() == 0 || getCustomLocationById(id) == null) {
-            throw new IllegalArgumentException ("Custom location not found for id: " + customLocation.getId());
+        if (id == 0 || getCustomLocationById(id) == null) {
+            throw new IllegalArgumentException ("Custom location not found for id: " + id);
         }
         Optional<CustomLocation> existingCustomLocation = getCustomLocationIgnoreStatus(customLocation.getUnlocCode());
         if(existingCustomLocation.isPresent() && existingCustomLocation.get().getId() != id ) {
             throw new IllegalArgumentException ("UnlocCode is mapped to a different id.");
         }
+        customLocation.setId(id);
         persistenceLayer.updateCustomLocation(customLocation);
         return persistenceLayer.getCustomLocationById(customLocation.getId());
     }
