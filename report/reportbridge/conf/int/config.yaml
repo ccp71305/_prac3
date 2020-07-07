@@ -45,8 +45,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+    clientId: ${awsps:/inttra/int/mercuryservices/reportbridge/authclientid}
+    clientSecret: ${awsps:/inttra/int/mercuryservices/reportbridge/authclientsecret}
 
 inttraDatabase:
   driverClass: oracle.jdbc.driver.OracleDriver

@@ -1,0 +1,70 @@
+server:
+  type: default
+  rootPath: /reportbridge
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: ${awsps:/inttra2/qa/mercuryservices/reportbridge/authclientid}
+    clientSecret: ${awsps:/inttra2/qa/mercuryservices/reportbridge/authclientsecret}
+
+inttraDatabase:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: ${awsps:/inttra2/qa/mercuryservices/reportbridgedb/booking/username}
+  password: ${awsps:/inttra2/qa/mercuryservices/reportbridgedb/booking/password}
+  url: jdbc:oracle:thin:@10.1.37.22:1521/qareport.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+bookingFeedConfiguration:
+  sqsConfiguration:
+    queueUrl: https://queue.amazonaws.com/642960533737/inttra2_qa_sqs_reportbridge_bookingdetail_inbound
+    waitTimeInSeconds: 20
+    maxNumberOfMessages: 10
+  minimumThreadCount: 1
+  maximumThreadCount: 1
+  enabled: true
+  s3BucketName: inttra2-qa-s3-bookingdetail-s3archive
