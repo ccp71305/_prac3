@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.SOBookingRequestContract;
 import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.util.CollectionSupport;
@@ -187,6 +188,21 @@ public class S3ArchiveHandlerTest {
 
 		//without SNS topic
 		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", null, snsClient);
+		result = handler.handle(sqsEvent);
+		Assert.assertTrue(result);
+		Mockito.verifyNoMoreInteractions(snsClient);
+
+		// filterOut core booking
+		bookingDetail.setCoreBooking(true);
+		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", snsClient);
+		result = handler.handle(sqsEvent);
+		Assert.assertTrue(result);
+		Mockito.verifyNoMoreInteractions(snsClient);
+
+		// filterOut core booking
+		bookingDetail.setCoreBooking(false);
+		bookingDetail.setPayloadType(ContractEnum.SORequestAmend);
+		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", snsClient);
 		result = handler.handle(sqsEvent);
 		Assert.assertTrue(result);
 		Mockito.verifyNoMoreInteractions(snsClient);
