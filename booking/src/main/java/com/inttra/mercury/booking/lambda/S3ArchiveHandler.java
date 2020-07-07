@@ -100,7 +100,7 @@ public class S3ArchiveHandler {
 				getTNTApi(),
 				getTokenEnv(),
 				getTntEnabled(),
-				getenv(REPORT_BRIDGE_SNS_TOPIC_ARN, Function.identity(), null),
+				getenv(REPORT_BRIDGE_SNS_TOPIC_ARN, Function.identity()),
 				getSNSClient());
 	}
 
@@ -195,7 +195,7 @@ public class S3ArchiveHandler {
 	}
 
 	private void processReporting(BookingDetail bookingDetail) {
-		if (!Strings.isNullOrEmpty(reportbridgeSNSTopicArn)) {
+		if (!Strings.isNullOrEmpty(reportbridgeSNSTopicArn) && !bookingDetail.isCoreBooking() && !bookingDetail.isSOBooking()) {
 			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
 			ReportBridgeMessage bridgeMessage = ReportBridgeMessage.builder()
 					.bookingId(bookingDetail.getBookingId())
