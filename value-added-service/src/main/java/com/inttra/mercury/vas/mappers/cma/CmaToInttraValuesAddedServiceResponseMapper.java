@@ -59,7 +59,8 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                             log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
                         } else {
                             ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
-                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, cmaCargoPricedVas.getEquipmentSizeType());
+                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas);
+                            valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
                             productOffers.add(product, valueAddedServiceOffer);
                         }
                     });
@@ -70,7 +71,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .filter(Objects::nonNull)
                     .forEach(cmaPricedVas -> {
                         ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
-                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas, null);
+                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas);
                         productOffers.add(product, valueAddedServiceOffer);
                     });
         }
@@ -101,7 +102,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas, String containerIsoCode) {
+    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas) {
         return ValueAddedServiceOffer
                 .builder()
                 .amount(cmaPricedVas.getAmount())
@@ -120,7 +121,6 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .taxRate(cmaPricedVas.getTaxRate())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
-                .containerIsoCode(containerIsoCode)
                 .build();
     }
 }
