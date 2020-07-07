@@ -58,6 +58,7 @@
   "partner-integrator/pi-statusevents-out-processor/": "partner-integrator/pi-statusevents-out-processor", 
   "partner-integrator/pi-statusevents-poller/": "partner-integrator/pi-statusevents-poller", 
   "rates/": "rates", 
+  "report/reportbridge/": "report/reportbridge",
   "shipment/": "shipment", 
   "shipping-instruction/": "shipping-instruction", 
   "value-added-service/": "value-added-service", 
