@@ -34,11 +34,11 @@ public class CustomLocation {
     @Size(max=35)
     private String standardName;
 
-    private int countryReference;
+    private Integer countryReference;
 
     private String countryName;
 
-    private int subdivisionReference;
+    private Integer subdivisionReference;
 
     private String subdivisionName;
 
