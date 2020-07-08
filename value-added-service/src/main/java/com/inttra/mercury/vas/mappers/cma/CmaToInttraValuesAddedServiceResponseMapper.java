@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -25,6 +26,29 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
     private static final String CMA_PERCENTAGE_INDICATOR = "PRC";
     private final ContainerTypeClient containerTypeClient;
     private final CmaAssetClient cmaAssetClient;
+
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductFeatureSort =
+            Comparator.comparing(ValueAddedServiceProduct::isFeatured).reversed();
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductBestSellerSort =
+            Comparator.comparing(ValueAddedServiceProduct::isBestSeller).reversed();
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductNameSort =
+            Comparator.comparing(ValueAddedServiceProduct::getName);
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductSort =
+            valueAddedServiceProductFeatureSort
+            .thenComparing(valueAddedServiceProductNameSort)
+            .thenComparing(valueAddedServiceProductBestSellerSort)
+            .thenComparing(valueAddedServiceProductNameSort);
+
+    Comparator<ValueAddedServiceOffer> vasOfferRateTypeSort =
+            Comparator.comparing(ValueAddedServiceOffer::getRateType);
+    Comparator<ValueAddedServiceOffer> vasOfferRateSort =
+            Comparator.comparing(ValueAddedServiceOffer::getRate);
+    Comparator<ValueAddedServiceOffer> vasOfferVariantNameSort =
+            Comparator.comparing(ValueAddedServiceOffer::getVariantName);
+    Comparator<ValueAddedServiceOffer> valueAddedServiceOfferSort =
+            vasOfferRateTypeSort
+            .thenComparing(vasOfferRateSort)
+            .thenComparing(vasOfferVariantNameSort);
 
     @Inject
     public CmaToInttraValuesAddedServiceResponseMapper(ContainerTypeClient containerTypeClient,
@@ -54,6 +78,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             carrierValueAddedServiceResponse.getCargoPricedVasList()
                     .stream()
                     .filter(Objects::nonNull)
+                    .filter(CargoPricedVas::isSubscribable)
                     .forEach(cmaCargoPricedVas -> {
                         ContainerType containerType = containerTypeClient.getContainerType(cmaCargoPricedVas.getEquipmentSizeType());
                         if (containerType == null) {
@@ -69,6 +94,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             carrierValueAddedServiceResponse.getBlPricedVasList()
                     .stream()
                     .filter(Objects::nonNull)
+                    .filter(PricedVas::isSubscribable)
                     .forEach(cmaPricedVas -> {
                         ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
                         ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromPricedVas(cmaPricedVas);
@@ -78,9 +104,15 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
         return productOffers.entrySet()
                 .stream()
                 .map(entry -> {
-                    entry.getKey().setValueAddedServiceOffers(entry.getValue());
+                    entry.getKey().setValueAddedServiceOffers(
+                            entry.getValue()
+                                    .stream()
+                                    .sorted(valueAddedServiceOfferSort)
+                                    .collect(Collectors.toList())
+                    );
                     return entry.getKey();
                 })
+                .sorted(valueAddedServiceProductSort)
                 .collect(Collectors.toList());
     }
 
