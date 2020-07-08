@@ -1,6 +1,8 @@
 package com.inttra.mercury.vas.model.inttra;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
+import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,11 +18,11 @@ public class ValueAddedServiceOffer {
     private String variantName;
     private String variantDescription;
     private boolean subscribable;
-    private String subscriptionMode;
+    private RateLevel rateLevel;
     private Integer quantity;
     private String currencyCode;
     private Double rate;
-    private String rateType;
+    private RateType rateType;
     private Double amount;
     private String taxCode;
     private Double taxRate;

@@ -2,7 +2,6 @@ package com.inttra.mercury.vas.model.cma;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.vas.model.cma.constants.SubscriptionMode;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,6 +32,6 @@ public class ProductVas {
 
     private boolean termsAndConditionsValidationRequired;
     private boolean subscribable;
-    private SubscriptionMode subscriptionMode;
+    private String subscriptionMode;
     private String family;
 }

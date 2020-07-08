@@ -5,13 +5,16 @@ import com.inttra.mercury.vas.client.cma.CmaAssetClient;
 import com.inttra.mercury.vas.model.cma.CargoPricedVas;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.PricedVas;
+import com.inttra.mercury.vas.model.cma.constants.SubscriptionMode;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
+import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.EnumUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -40,7 +43,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             .thenComparing(valueAddedServiceProductNameSort);
 
     Comparator<ValueAddedServiceOffer> vasOfferRateTypeSort =
-            Comparator.comparing(ValueAddedServiceOffer::getRateType);
+            Comparator.comparing(ValueAddedServiceOffer::getRateType, Comparator.comparing(Enum::name));
     Comparator<ValueAddedServiceOffer> vasOfferRateSort =
             Comparator.comparing(ValueAddedServiceOffer::getRate);
     Comparator<ValueAddedServiceOffer> vasOfferVariantNameSort =
@@ -151,16 +154,34 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .quantity(cmaPricedVas.getQuantity())
                 .rate(cmaPricedVas.getRate())
                 .rateType(CMA_PERCENTAGE_INDICATOR.equalsIgnoreCase(cmaPricedVas.getCalculationMethod())
-                        ? RateType.Percentage.name()
-                        : RateType.Amount.name())
+                        ? RateType.Percentage
+                        : RateType.Amount)
                 .subscribable(cmaPricedVas.isSubscribable())
-                .subscriptionMode(cmaPricedVas.getSubscriptionMode().name())
+                .rateLevel(cmaSubscriptionModeToInttraRateLevel(cmaPricedVas.getSubscriptionMode()))
                 .taxCode(cmaPricedVas.getTaxCode())
                 .taxName(cmaPricedVas.getTaxName())
                 .taxRate(cmaPricedVas.getTaxRate())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
                 .build();
+    }
+
+    private RateLevel cmaSubscriptionModeToInttraRateLevel(String cmaSubscriptionNMode) {
+        SubscriptionMode subscriptionMode = EnumUtils.getEnumIgnoreCase(SubscriptionMode.class, cmaSubscriptionNMode);
+        if (subscriptionMode == null) {
+            log.warn("Could not find a valid subscription mode from CMA value {}", cmaSubscriptionNMode);
+            return null;
+        }
+        switch(subscriptionMode) {
+            case cargoline:
+                return RateLevel.ContainerLine;
+            case unitspercargoline:
+                return RateLevel.ContainerUnits;
+            case shipmentlevel:
+                return RateLevel.Shipment;
+            default:
+                return null;
+        }
     }
 }
 
