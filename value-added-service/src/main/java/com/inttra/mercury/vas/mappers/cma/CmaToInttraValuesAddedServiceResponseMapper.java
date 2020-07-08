@@ -27,23 +27,26 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
     private final ContainerTypeClient containerTypeClient;
     private final CmaAssetClient cmaAssetClient;
 
-    Comparator<ValueAddedServiceProduct> vasProductIsFeaturedSort =
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductFeatureSort =
             Comparator.comparing(ValueAddedServiceProduct::isFeatured).reversed();
-    Comparator<ValueAddedServiceProduct> vasProductIsBestSellerSort =
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductBestSellerSort =
             Comparator.comparing(ValueAddedServiceProduct::isBestSeller).reversed();
-    Comparator<ValueAddedServiceProduct> vasProductNameSort =
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductNameSort =
             Comparator.comparing(ValueAddedServiceProduct::getName);
-    Comparator<ValueAddedServiceProduct> valueAddedServiceProductSort = vasProductIsFeaturedSort
-            .thenComparing(vasProductIsBestSellerSort)
-            .thenComparing(vasProductNameSort);
+    Comparator<ValueAddedServiceProduct> valueAddedServiceProductSort =
+            valueAddedServiceProductFeatureSort
+            .thenComparing(valueAddedServiceProductNameSort)
+            .thenComparing(valueAddedServiceProductBestSellerSort)
+            .thenComparing(valueAddedServiceProductNameSort);
 
     Comparator<ValueAddedServiceOffer> vasOfferRateTypeSort =
             Comparator.comparing(ValueAddedServiceOffer::getRateType);
     Comparator<ValueAddedServiceOffer> vasOfferRateSort =
-            Comparator.comparing(ValueAddedServiceOffer::getRateType);
+            Comparator.comparing(ValueAddedServiceOffer::getRate);
     Comparator<ValueAddedServiceOffer> vasOfferVariantNameSort =
             Comparator.comparing(ValueAddedServiceOffer::getVariantName);
-    Comparator<ValueAddedServiceOffer> valueAddedServiceOfferSort = vasOfferRateTypeSort
+    Comparator<ValueAddedServiceOffer> valueAddedServiceOfferSort =
+            vasOfferRateTypeSort
             .thenComparing(vasOfferRateSort)
             .thenComparing(vasOfferVariantNameSort);
 

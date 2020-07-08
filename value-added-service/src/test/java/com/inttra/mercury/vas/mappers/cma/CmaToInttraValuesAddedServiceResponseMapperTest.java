@@ -478,24 +478,24 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(9, inttraResponse.getValueAddedServiceProducts().size());
 
         ValueAddedServiceProduct vasProduct = inttraResponse.getValueAddedServiceProducts().get(0);
-        assertEquals("Rapid discharge", vasProduct.getName());
-        assertEquals(2, vasProduct.getValueAddedServiceOffers().size());
-
-        ValueAddedServiceOffer vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
-        assertEquals(Double.valueOf(425.0), vasOffer.getRate());
-        vasOffer = vasProduct.getValueAddedServiceOffers().get(1);
-        assertEquals(Double.valueOf(1725.0), vasOffer.getRate());
-
-        vasProduct = inttraResponse.getValueAddedServiceProducts().get(1);
         assertEquals("Cargo Value Serenity", vasProduct.getName());
         assertEquals(3, vasProduct.getValueAddedServiceOffers().size());
 
-        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        ValueAddedServiceOffer vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
         assertEquals(Double.valueOf(49), vasOffer.getRate());
         vasOffer = vasProduct.getValueAddedServiceOffers().get(1);
         assertEquals(Double.valueOf(98), vasOffer.getRate());
         vasOffer = vasProduct.getValueAddedServiceOffers().get(2);
         assertEquals(Double.valueOf(.2), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(1);
+        assertEquals("Rapid discharge", vasProduct.getName());
+        assertEquals(2, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(425.0), vasOffer.getRate());
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(1);
+        assertEquals(Double.valueOf(1725.0), vasOffer.getRate());
 
         vasProduct = inttraResponse.getValueAddedServiceProducts().get(2);
         assertEquals("SeaPriority", vasProduct.getName());
@@ -526,25 +526,25 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(Double.valueOf(75), vasOffer.getRate());
 
         vasProduct = inttraResponse.getValueAddedServiceProducts().get(6);
-        assertEquals("Rapid rail", vasProduct.getName());
-        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
-
-        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
-        assertEquals(Double.valueOf(500), vasOffer.getRate());
-
-        vasProduct = inttraResponse.getValueAddedServiceProducts().get(7);
         assertEquals("Humidity Control", vasProduct.getName());
         assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
 
         vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
         assertEquals(Double.valueOf(150), vasOffer.getRate());
 
-        vasProduct = inttraResponse.getValueAddedServiceProducts().get(8);
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(7);
         assertEquals("Link up", vasProduct.getName());
         assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
 
         vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
         assertEquals(Double.valueOf(1234), vasOffer.getRate());
+
+        vasProduct = inttraResponse.getValueAddedServiceProducts().get(8);
+        assertEquals("Rapid rail", vasProduct.getName());
+        assertEquals(1, vasProduct.getValueAddedServiceOffers().size());
+
+        vasOffer = vasProduct.getValueAddedServiceOffers().get(0);
+        assertEquals(Double.valueOf(500), vasOffer.getRate());
     }
 
     private String encode(String value) {
