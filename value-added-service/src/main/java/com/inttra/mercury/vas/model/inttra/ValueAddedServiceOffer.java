@@ -16,7 +16,7 @@ public class ValueAddedServiceOffer {
     private String variantName;
     private String variantDescription;
     private boolean subscribable;
-    private String subscriptionMode;
+    private String rateLevel;
     private Integer quantity;
     private String currencyCode;
     private Double rate;

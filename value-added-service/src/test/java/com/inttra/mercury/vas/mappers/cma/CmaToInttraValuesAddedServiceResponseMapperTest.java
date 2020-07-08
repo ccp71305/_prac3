@@ -9,6 +9,7 @@ import com.inttra.mercury.vas.model.cma.PricedVas;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
+import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
@@ -394,7 +395,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.getCurrencyName(), inttraPricedOffer.getCurrencyName());
         assertEquals(cmaBlPricedVas.getChargeCode(), inttraPricedOffer.getChargeCode());
         assertEquals(cmaBlPricedVas.isSubscribable(), inttraPricedOffer.isSubscribable());
-        assertEquals(cmaBlPricedVas.getSubscriptionMode().name(), inttraPricedOffer.getSubscriptionMode());
+        assertEquals(RateLevel.Shipment.name(), inttraPricedOffer.getRateLevel());
         assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
         assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
 
@@ -416,7 +417,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.getCurrencyName(), inttraContainerPricedOffer.getCurrencyName());
         assertEquals(cmatContainerPricedVas.getChargeCode(), inttraContainerPricedOffer.getChargeCode());
         assertEquals(cmatContainerPricedVas.isSubscribable(), inttraContainerPricedOffer.isSubscribable());
-        assertEquals(cmatContainerPricedVas.getSubscriptionMode().name(), inttraContainerPricedOffer.getSubscriptionMode());
+        assertEquals(RateLevel.ContainerLine.name(), inttraContainerPricedOffer.getRateLevel());
         assertEquals(cmatContainerPricedVas.getVariantName(), inttraContainerPricedOffer.getVariantName());
         assertEquals(cmatContainerPricedVas.getVariantDescription(), inttraContainerPricedOffer.getVariantDescription());
     }
