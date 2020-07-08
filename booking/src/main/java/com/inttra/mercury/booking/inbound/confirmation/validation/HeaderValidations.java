@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.common.validation.CommonHeaderValidation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -30,6 +31,7 @@ public class HeaderValidations {
     static final String ERROR_200100 = "200100";
     static final String ERROR_224018 = "224018";
     static final String ERROR_206009 = "206009";
+    static final String ERROR_228007 = "228007";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
@@ -52,7 +54,7 @@ public class HeaderValidations {
     }
 
     public List<ValidationError> checkForVGMCutOffDate(ConfirmPendingMessage confirmPendingMessage,
-                                                        ValidationContext validationContext) {
+                                                       ValidationContext validationContext) {
         return validationHelper.checkForDateRange(confirmPendingMessage.getVgmDueDate(), messages, ERROR_200100);
     }
 
@@ -65,4 +67,13 @@ public class HeaderValidations {
         return Collections.emptyList();
     }
 
+    public List<ValidationError> checkCOMForCTA(ConfirmPendingMessage confirmPendingMessage,
+                                                ValidationContext validationContext) {
+        if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(confirmPendingMessage.getTransactionContact())) {
+            List<ValidationError> errors = new ArrayList<>();
+            errors.add(ValidationError.builder(messages, ERROR_228007).build());
+            return errors;
+        }
+        return Collections.emptyList();
+    }
 }

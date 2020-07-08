@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.decline.validation;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.common.validation.CommonHeaderValidation;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -9,6 +10,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Singleton
@@ -22,6 +24,7 @@ public class HeaderValidations {
 
     static final String ERROR_206010 = "206010";
     static final String ERROR_206009 = "206009";
+    static final String ERROR_228007 = "228007";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
@@ -36,5 +39,14 @@ public class HeaderValidations {
             errors.add(ValidationError.builder(messages, ERROR_206009).build());
         }
         return errors;
+    }
+
+    public List<ValidationError> checkCOMForCTA(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext) {
+        if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(declineReplaceMessage.getTransactionContact())) {
+            List<ValidationError> errors = new ArrayList<>();
+            errors.add(ValidationError.builder(messages, ERROR_228007).build());
+            return errors;
+        }
+        return Collections.emptyList();
     }
 }
