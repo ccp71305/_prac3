@@ -387,7 +387,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.getQuantity(), inttraPricedOffer.getQuantity());
         assertEquals(cmaBlPricedVas.getCurrencyCode(), inttraPricedOffer.getCurrencyCode());
         assertEquals(cmaBlPricedVas.getRate(), inttraPricedOffer.getRate());
-        assertEquals(RateType.Percentage.name(), inttraPricedOffer.getRateType());
+        assertEquals(RateType.Percentage, inttraPricedOffer.getRateType());
         assertEquals(cmaBlPricedVas.getAmount(), inttraPricedOffer.getAmount());
         assertEquals(cmaBlPricedVas.getTaxCode(), inttraPricedOffer.getTaxCode());
         assertEquals(cmaBlPricedVas.getTaxRate(), inttraPricedOffer.getTaxRate());
@@ -395,7 +395,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.getCurrencyName(), inttraPricedOffer.getCurrencyName());
         assertEquals(cmaBlPricedVas.getChargeCode(), inttraPricedOffer.getChargeCode());
         assertEquals(cmaBlPricedVas.isSubscribable(), inttraPricedOffer.isSubscribable());
-        assertEquals(RateLevel.Shipment.name(), inttraPricedOffer.getRateLevel());
+        assertEquals(RateLevel.Shipment, inttraPricedOffer.getRateLevel());
         assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
         assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
 
@@ -409,7 +409,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.getQuantity(), inttraContainerPricedOffer.getQuantity());
         assertEquals(cmatContainerPricedVas.getCurrencyCode(), inttraContainerPricedOffer.getCurrencyCode());
         assertEquals(cmatContainerPricedVas.getRate(), inttraContainerPricedOffer.getRate());
-        assertEquals(RateType.Amount.name(), inttraContainerPricedOffer.getRateType());
+        assertEquals(RateType.Amount, inttraContainerPricedOffer.getRateType());
         assertEquals(cmatContainerPricedVas.getAmount(), inttraContainerPricedOffer.getAmount());
         assertEquals(cmatContainerPricedVas.getTaxCode(), inttraContainerPricedOffer.getTaxCode());
         assertEquals(cmatContainerPricedVas.getTaxRate(), inttraContainerPricedOffer.getTaxRate());
@@ -417,7 +417,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmatContainerPricedVas.getCurrencyName(), inttraContainerPricedOffer.getCurrencyName());
         assertEquals(cmatContainerPricedVas.getChargeCode(), inttraContainerPricedOffer.getChargeCode());
         assertEquals(cmatContainerPricedVas.isSubscribable(), inttraContainerPricedOffer.isSubscribable());
-        assertEquals(RateLevel.ContainerLine.name(), inttraContainerPricedOffer.getRateLevel());
+        assertEquals(RateLevel.ContainerLine, inttraContainerPricedOffer.getRateLevel());
         assertEquals(cmatContainerPricedVas.getVariantName(), inttraContainerPricedOffer.getVariantName());
         assertEquals(cmatContainerPricedVas.getVariantDescription(), inttraContainerPricedOffer.getVariantDescription());
     }

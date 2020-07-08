@@ -43,7 +43,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
             .thenComparing(valueAddedServiceProductNameSort);
 
     Comparator<ValueAddedServiceOffer> vasOfferRateTypeSort =
-            Comparator.comparing(ValueAddedServiceOffer::getRateType);
+            Comparator.comparing(ValueAddedServiceOffer::getRateType, Comparator.comparing(Enum::name));
     Comparator<ValueAddedServiceOffer> vasOfferRateSort =
             Comparator.comparing(ValueAddedServiceOffer::getRate);
     Comparator<ValueAddedServiceOffer> vasOfferVariantNameSort =
@@ -154,8 +154,8 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .quantity(cmaPricedVas.getQuantity())
                 .rate(cmaPricedVas.getRate())
                 .rateType(CMA_PERCENTAGE_INDICATOR.equalsIgnoreCase(cmaPricedVas.getCalculationMethod())
-                        ? RateType.Percentage.name()
-                        : RateType.Amount.name())
+                        ? RateType.Percentage
+                        : RateType.Amount)
                 .subscribable(cmaPricedVas.isSubscribable())
                 .rateLevel(cmaSubscriptionModeToInttraRateLevel(cmaPricedVas.getSubscriptionMode()))
                 .taxCode(cmaPricedVas.getTaxCode())
@@ -166,18 +166,18 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    private String cmaSubscriptionModeToInttraRateLevel(String cmaSubscriptionNMode) {
+    private RateLevel cmaSubscriptionModeToInttraRateLevel(String cmaSubscriptionNMode) {
         SubscriptionMode subscriptionMode = EnumUtils.getEnumIgnoreCase(SubscriptionMode.class, cmaSubscriptionNMode);
         if (subscriptionMode == null) {
             return null;
         }
         switch(subscriptionMode) {
             case cargoline:
-                return RateLevel.ContainerLine.name();
+                return RateLevel.ContainerLine;
             case unitspercargoline:
-                return RateLevel.ContainerUnits.name();
+                return RateLevel.ContainerUnits;
             case shipmentlevel:
-                return RateLevel.Shipment.name();
+                return RateLevel.Shipment;
             default:
                 return null;
         }
