@@ -169,6 +169,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
     private RateLevel cmaSubscriptionModeToInttraRateLevel(String cmaSubscriptionNMode) {
         SubscriptionMode subscriptionMode = EnumUtils.getEnumIgnoreCase(SubscriptionMode.class, cmaSubscriptionNMode);
         if (subscriptionMode == null) {
+            log.warn("Could not find a valid subscription mode from CMA value {}", cmaSubscriptionNMode);
             return null;
         }
         switch(subscriptionMode) {
