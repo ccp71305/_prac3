@@ -59,8 +59,10 @@ public class ReportBridgeApplication {
     }
 
     private static void startBookingFeedListener(ReportBridgeConfig reportBridgeConfig, Environment env, Injector injector) throws Exception {
-        FeedProcessorTask feedProcessorTask = injector.getInstance(Key.get(BookingFeedProcessorTask.class));
-        startListner(feedProcessorTask, reportBridgeConfig.getBookingFeedConfiguration().getSqsConfiguration(), env, injector);
+        if(reportBridgeConfig.getBookingFeedConfiguration().isEnabled()) {
+            FeedProcessorTask feedProcessorTask = injector.getInstance(Key.get(BookingFeedProcessorTask.class));
+            startListner(feedProcessorTask, reportBridgeConfig.getBookingFeedConfiguration().getSqsConfiguration(), env, injector);
+        }
     }
 
     private static void startListner(final FeedProcessorTask feedProcessorTask, final SQSConfiguration sqsConfiguration, Environment env, Injector injector) throws Exception {

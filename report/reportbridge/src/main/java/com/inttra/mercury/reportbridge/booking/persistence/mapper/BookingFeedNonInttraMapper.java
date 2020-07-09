@@ -45,7 +45,7 @@ public interface BookingFeedNonInttraMapper {
     @Update("UPDATE " + DBConstants.TABLE_NAME_NON_INTTRA_BOOKING_CURRENT +
           " SET PARTITION_DATE = #{partitionDate, jdbcType=DATE}, LAST_VERSION_ID = #{versionId, jdbcType=NUMERIC}, " +
           " LAST_VERSION_DATE = #{versionDate , jdbcType=DATE}, LAST_STATUS = #{status , jdbcType=VARCHAR} " +
-          " WHERE BOOKING_ID = #{bookerId, jdbcType=VARCHAR};")
+          " WHERE BOOKING_ID = #{bookerId, jdbcType=VARCHAR}")
     void updateBookingCurrent(BookingVersion bookingVersion);
 
     @Insert({

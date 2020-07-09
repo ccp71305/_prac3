@@ -28,6 +28,16 @@ public interface BookingFeedInttraMapper {
             " #{hazmatFlag , jdbcType=BOOLEAN}, #{reeferFlag, jdbcType=VARCHAR}, #{createdDateTime, jdbcType=TIMESTAMP}) ")
     void insertBooking(BookingVersion Version);
 
+    // Supplement booker info in Carrier status
+    @Update( "UPDATE " + DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION + " BK " +
+          " SET (BK.BOOKER_ID, BK.BOOKER_COUNTRY_NAME) = (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME FROM (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME FROM " +
+                                                          DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION +
+                                                         " WHERE BOOKING_ID = #{bookingId , jdbcType=VARCHAR} AND STATUS IN " +
+                                                         " ('Requested', 'Amended') ORDER BY VERSION_ID DESC) WHERE ROWNUM = 1) " +
+          " WHERE VERSION_ID = #{versionId, jdbcType=NUMERIC} " +
+          " AND (BK.BOOKER_ID IS NULL OR BK.BOOKER_COUNTRY_NAME IS NULL)")
+    void updateBookerInfo(BookingVersion version);
+
     @Select("SELECT COUNT(1) versioncount FROM " + DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION + " WHERE VERSION_ID = #{versionId, jdbcType=NUMERIC}")
     int getVersionCount(Long versionId);
 
@@ -45,7 +55,7 @@ public interface BookingFeedInttraMapper {
     @Update("UPDATE " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT +
           " SET PARTITION_DATE = #{partitionDate, jdbcType=DATE}, LAST_VERSION_ID = #{versionId, jdbcType=NUMERIC}, " +
           " LAST_VERSION_DATE = #{versionDate , jdbcType=DATE}, LAST_STATUS = #{status , jdbcType=VARCHAR} " +
-          " WHERE BOOKING_ID = #{bookerId, jdbcType=VARCHAR};")
+          " WHERE BOOKING_ID = #{bookingId, jdbcType=VARCHAR}")
     void updateBookingCurrent(BookingVersion bookingVersion);
 
     @Insert({

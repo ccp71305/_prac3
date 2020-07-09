@@ -1,5 +1,7 @@
 package com.inttra.mercury.reportbridge.booking.persistence;
 
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedInttraMapper;
 import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedNonInttraMapper;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingAdditionalDetails;
@@ -35,6 +37,7 @@ public class BookingFeedDaoTest {
   public void persistBookingFeedDetail_inttra() {
     BookingFeedDetail bookingFeedDetail =
         BookingFeedDetail.builder()
+                .bookingDetail(BookingDetail.builder().state(BookingState.REQUEST).build())
             .versionId(1001L)
             .nonInttra(false)
             .bookingVersion(BookingVersion.builder().bookingId("BookingId").build())
