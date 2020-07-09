@@ -150,6 +150,19 @@ public class UserResource {
         return newUser;
     }
 
+    /**
+     *
+     * 1. User can update his own info. Logged in user = userId Param
+     * 2. INTTRA users with Network Admin Role can update all users.
+     * 3. INTTRA users with Company Admin Role can update all users. 
+     * 4. Users with Company User Admin Role can update users only from their company. 
+     * 
+     * Additionally only INTTRA users w/ Network Admin can update Staged / Suspended users. 
+     *
+     * @param securityContext
+     * @param userId
+     * @return
+     */
     @PUT
     @Timed
     @Path("/{userId}")
@@ -159,24 +172,35 @@ public class UserResource {
         user.setLastModifiedDateUtc(new Date());
 
         User requestedUser = userService.getUserById(userId);
+        
+        boolean allowed = false;
 
-        if (!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
-                && loggedInUser.getRoles().contains(NETWORK_ADMIN))) {
+        // INTTRA users w/ Admin Privs
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
+                && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
+            allowed = true;
+        }
 
+        //INTTRA/Non INTTRA Users that are updating themselves or another user when they have company admin. 
+        if (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId()) &&
+                (loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
+                        || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
+
+            // Do not allow updates to StAGED/SUSPENDED users by any one other than INTTRA users w/ Network Admin privs.
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
                     || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
 
-            if ((!loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId())))
-                    && (!requestedUser.getCompanyId().equals(loggedInUser.getCompanyId()))) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
+            allowed = true;
+        }
 
+        if (!allowed) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
 
         User updatedUser = userService.updateUser(user, requestedUser);
-
+    
         if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
             if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {
                 userService.sendActivationEmail(updatedUser, true);
@@ -185,7 +209,7 @@ public class UserResource {
                 unsuspendUser(securityContext, updatedUser);
             }
         }
-
+    
         return userService.getUserById(userId);
     }
 
