@@ -1,5 +1,6 @@
 package com.inttra.mercury.reportbridge.booking.services;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
@@ -341,5 +342,11 @@ public class BookingFeedDetail {
     private Optional<TransportLeg> fetchLastLeg() {
         return Optional.ofNullable(Iterables.getLast(bookingDetail.getPayload().calcTrasnportLegs(), null));
 
+    }
+
+    public boolean versionNeedsBookerInfoSupplementation() {
+        // Supplementation for booker details is only done in Carrier transactions (Booker is optional here)
+        return this.bookingDetail.getState().isCarrierStatus() &&
+                (Strings.isNullOrEmpty(this.bookingVersion.getBookerId()) ||  Strings.isNullOrEmpty(this.bookingVersion.getBookerCountryName()));
     }
 }

@@ -67,9 +67,15 @@ public class BookingFeedDao {
 
     private void persistInttraBookingFeedDetail(BookingFeedDetail bookingFeedDetail) {
         long versionId = bookingFeedDetail.getVersionId();
+
         // Booking version table
         inttraMapper.insertBooking(bookingFeedDetail.getBookingVersion());
         log.debug(String.format("Booking version (inttra) insert completed for versionId: %s" , versionId));
+
+        if(bookingFeedDetail.versionNeedsBookerInfoSupplementation()) {
+            inttraMapper.updateBookerInfo(bookingFeedDetail.getBookingVersion());
+            log.debug(String.format("Booking version (inttra) BookerInfoSupplementation completed for versionId: %s" , versionId));
+        }
 
         // Booking current version.
         boolean currentVersionExists = inttraMapper.getBookingCurrentCount(bookingFeedDetail.getBookingVersion().getBookingId()) > 0;
