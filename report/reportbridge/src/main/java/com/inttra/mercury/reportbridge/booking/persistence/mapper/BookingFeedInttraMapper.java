@@ -17,7 +17,7 @@ public interface BookingFeedInttraMapper {
             " (VERSION_ID, PARTITION_DATE, VERSION_DATE, BOOKING_ID, SEQUENCE_NUMBER, STATUS, CHANNEL, BOOKER_ID, " +
             " BOOKER_COUNTRY_NAME, CARRIER_ID, CARRIER_COUNTRY_NAME, INTTRA_REFERENCE_NUMBER, CARRIER_REFERENCE_NUMBER, " +
             " SHIPMENT_ID, SERVICE_TYPE, MOVE_TYPE, MAIN_CONVEYANCE_NUMBER, MAIN_TRANSPORT_NAME, TOTAL_CONTAINER_COUNT, " +
-            " HAZMAT_FLAG, REEFER_FLAG, CREATION_DATE) " +
+            " HAZMAT_FLAG, REEFER_FLAG, CREATION_DATE, BOOKER_NAME, CARRIER_NAME) " +
             " VALUES (#{versionId, jdbcType=NUMERIC}, #{partitionDate, jdbcType=DATE}, " +
             " #{versionDate , jdbcType=DATE}, #{bookingId , jdbcType=VARCHAR}, #{sequenceNumber , jdbcType=VARCHAR}, " +
             " #{status , jdbcType=VARCHAR}, #{channel , jdbcType=VARCHAR}, " +
@@ -25,12 +25,14 @@ public interface BookingFeedInttraMapper {
             " #{carrierCountryName , jdbcType=VARCHAR}, #{inttraReferenceNumber , jdbcType=VARCHAR}, #{carrierReferenceNumber , jdbcType=VARCHAR}, " +
             " #{shipmentId , jdbcType=VARCHAR}, #{serviceType , jdbcType=VARCHAR}, #{moveType , jdbcType=VARCHAR}, " +
             " #{mainConveyanceNumber, jdbcType=VARCHAR}, #{mainTransportName , jdbcType=VARCHAR}, #{totalContainerCount , jdbcType=NUMERIC}, " +
-            " #{hazmatFlag , jdbcType=BOOLEAN}, #{reeferFlag, jdbcType=VARCHAR}, #{createdDateTime, jdbcType=TIMESTAMP}) ")
+            " #{hazmatFlag , jdbcType=BOOLEAN}, #{reeferFlag, jdbcType=VARCHAR}, #{createdDateTime, jdbcType=TIMESTAMP}," +
+            " #{bookerName, jdbcType=VARCHAR}, #{carrierName, jdbcType=VARCHAR})")
     void insertBooking(BookingVersion Version);
 
     // Supplement booker info in Carrier status
     @Update( "UPDATE " + DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION + " BK " +
-          " SET (BK.BOOKER_ID, BK.BOOKER_COUNTRY_NAME) = (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME FROM (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME FROM " +
+          " SET (BK.BOOKER_ID, BK.BOOKER_COUNTRY_NAME, BK.BOOKER_NAME) = (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME, BOOKER_NAME FROM " +
+            "                                               (SELECT BOOKER_ID, BOOKER_COUNTRY_NAME, BOOKER_NAME FROM " +
                                                           DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION +
                                                          " WHERE BOOKING_ID = #{bookingId , jdbcType=VARCHAR} AND STATUS IN " +
                                                          " ('Requested', 'Amended') ORDER BY VERSION_ID DESC) WHERE ROWNUM = 1) " +
