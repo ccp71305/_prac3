@@ -56,7 +56,7 @@ public class PartnerCustomLocationService {
         }
 
         Optional<CustomLocation> customLocation = customLocationService.getCustomLocation(unlocCode);
-        if(customLocation.isPresent() && persistenceLayer.checkIfPartnerCustomLocationExist(inttraCompanyIdList, customLocation.get().getId())) {
+        if(customLocation.isPresent() && persistenceLayer.checkIfActivePartnerCustomLocationExist(inttraCompanyIdList, customLocation.get().getId())) {
             return customLocation;
         }
         else {

@@ -36,6 +36,10 @@ public class PartnerCustomLocationDao {
         return mapper.getCountByInttraCompanyIdsAndCustomLocationId(inttraCompanyIdList, customLocationId) > 0;
     }
 
+    public boolean checkIfActivePartnerCustomLocationExist(List<String> inttraCompanyIdList, int customLocationId) {
+        return mapper.getCountByActiveInttraCompanyIdsAndCustomLocationId(inttraCompanyIdList, customLocationId) > 0;
+    }
+
     public boolean checkIfPartnerCustomLocationMappingExist(PartnerCustomLocationRequest request) {
         return mapper.getCountByInttraCompanyIdAndCustomLocationId(request.getInttraCompanyId(), request.getCustomLocationId()) > 0;
     }

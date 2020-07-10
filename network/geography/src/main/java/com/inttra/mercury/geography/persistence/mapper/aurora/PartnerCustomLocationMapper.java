@@ -61,6 +61,11 @@ public interface PartnerCustomLocationMapper {
             "</script>"})
     int getCountByInttraCompanyIdsAndCustomLocationId(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList, @Param("customLocationId") int customLocationId);
 
+    @Select({"<script>", "SELECT COUNT(1) FROM PartnerCustomLocation where customLocationId = #{customLocationId} and statusCode='Active' and " +
+            " inttraCompanyId in ", " <foreach item='item' index='index' collection='inttraCompanyIdList' open='(' separator=',' close=')'> #{item} </foreach> ",
+            "</script>"})
+    int getCountByActiveInttraCompanyIdsAndCustomLocationId(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList, @Param("customLocationId") int customLocationId);
+
     @Select("SELECT COUNT(1) FROM PartnerCustomLocation " +
             " WHERE inttraCompanyId = #{inttraCompanyId} and customLocationId = #{customLocationId} and " +
             " statusCode = 'Active' ")
