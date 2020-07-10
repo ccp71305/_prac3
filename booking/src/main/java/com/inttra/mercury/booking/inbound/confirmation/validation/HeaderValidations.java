@@ -26,12 +26,12 @@ public class HeaderValidations {
         this.validationHelper = validationHelper;
     }
 
-    static final String ERROR_206010 = "206010";
-    static final String ERROR_206012 = "206012";
-    static final String ERROR_200100 = "200100";
-    static final String ERROR_224018 = "224018";
-    static final String ERROR_206009 = "206009";
-    static final String ERROR_228007 = "228007";
+    public static final String ERROR_206010 = "206010";
+    public static final String ERROR_206012 = "206012";
+    public static final String ERROR_200100 = "200100";
+    public static final String ERROR_224018 = "224018";
+    public static final String ERROR_206009 = "206009";
+    public static final String ERROR_228007 = "228007";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 

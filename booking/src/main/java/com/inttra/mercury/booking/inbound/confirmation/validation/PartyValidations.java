@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.common.validation.CommonHeaderValidation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -82,6 +84,12 @@ public class PartyValidations {
                     checkMessageRecipientNotificationEmailExists(transactionParty, context, errors);
                 }
             }
+
+            if (transactionParty.getContacts() != null) {
+                for (Contact contact : transactionParty.getContacts()) {
+                    checkContactDetailsForContact(contact, errors);
+                }
+            }
         }
         validParties.addAll(contract.getParties().stream().filter(party -> StringUtils.isBlank(party.getPartyINTTRACompanyId()) && StringUtils.isBlank(party.getPartyAlias())).collect(Collectors.toList()));
         contract.setParties(validParties);
@@ -155,4 +163,10 @@ public class PartyValidations {
         }
     }
 
+    private void checkContactDetailsForContact(Contact contact,
+                                               List<ValidationError> errors) {
+        if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(contact)) {
+            errors.add(ValidationError.builder(messages, HeaderValidations.ERROR_228007).build());
+        }
+    }
 }
