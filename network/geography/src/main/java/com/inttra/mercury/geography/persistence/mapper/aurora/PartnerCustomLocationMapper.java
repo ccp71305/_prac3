@@ -35,9 +35,9 @@ public interface PartnerCustomLocationMapper {
     @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
             " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
             " cl.lastModifiedDate, cl.lastModifiedBy FROM PartnerCustomLocation pcl " +
-            " INNER JOIN CustomLocation cl on pcl.customLocationId = cl.Id " +
-            " INNER JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " INNER JOIN Country c on cl.countryReferenceId = c.Id where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active' AND cl.statusCode='Active'")
+            " LEFT JOIN CustomLocation cl on pcl.customLocationId = cl.Id " +
+            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active' AND cl.statusCode='Active'")
     @Results(
             id = "CustomLocationResult",
             value = {
