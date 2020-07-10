@@ -104,6 +104,8 @@ public class BookingFeedDetail {
                 .hazmatFlag(bookingDetail.getPayload().calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods))
                 .reeferFlag(bookingDetail.getPayload().calcEquipment().stream().anyMatch(equipment -> equipment.getReeferHandling() != null))
                 .nonInttraBooking(bookingDetail.isNonInttraBooking())
+                .bookerName(getPartyName(PartyRole.Booker))
+                .carrierName(getPartyName(PartyRole.Carrier))
                 .build();
         log.debug(String.format("BookingVersion populated for versionId: %s", versionId));
     }
@@ -227,6 +229,15 @@ public class BookingFeedDetail {
      */
     private String getPartyCountryName(PartyRole partyRole) {
         return getNamedParty(partyRole).map(TransactionParty::getAddress).map(Address::getCountry).map(Country::getCountryName).orElse(null);
+    }
+
+    /**
+     * Get partyname
+     * @param partyRole
+     * @return
+     */
+    private String getPartyName(PartyRole partyRole) {
+        return getNamedParty(partyRole).map(TransactionParty::getPartyName).orElse(null);
     }
 
     /**

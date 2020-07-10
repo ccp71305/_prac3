@@ -52,4 +52,7 @@ public class BookingVersion {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateTime;
     private boolean nonInttraBooking;
+
+    private String bookerName;
+    private String carrierName;
 }
