@@ -24,11 +24,16 @@ import java.util.function.Function;
 
 public class HandlerSupport {
     private static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
+    public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
     public static <T> T getenv(String key, Function<String, T> convert, T ifMissing) {
         String value = System.getenv(key);
         if (!StringUtils.isBlank(value)) {
-            return convert.apply(value);
+            try {
+                return convert.apply(value);
+            } catch (Exception e) {
+                throw new IllegalArgumentException(String.format("Environment setting for '%s' could not be retrieved", key), e);
+            }
         } else {
             return ifMissing;
         }
@@ -37,7 +42,11 @@ public class HandlerSupport {
     public static <T> T getenv(String key, Function<String, T> convert) {
         String value = System.getenv(key);
         if (!StringUtils.isBlank(value)) {
-            return convert.apply(value);
+            try {
+                return convert.apply(value);
+            } catch (Exception e) {
+                throw new IllegalArgumentException(String.format("Environment setting for '%s' could not be retrieved", key), e);
+            }
         } else {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
         }

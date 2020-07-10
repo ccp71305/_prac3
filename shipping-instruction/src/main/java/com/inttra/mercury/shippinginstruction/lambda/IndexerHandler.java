@@ -26,8 +26,6 @@ public class IndexerHandler {
         HandlerSupport.configureLogging();
     }
 
-    public static final String MAX_RETRIES_PROPERTY = "maxRetries";
-
     public static final String CONN_TIMEOUT_MILLIS_PROPERTY = "connTimeoutMillis";
 
     public static final String READ_TIMEOUT_MILLIS_PROPERTY = "readTimeoutMillis";
@@ -53,7 +51,7 @@ public class IndexerHandler {
     public IndexerHandler(SIDao siDao, Indexer indexer) {
         this.siDao = siDao;
         this.indexer = indexer;
-        this.maxRetries = HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
+        this.maxRetries = HandlerSupport.getenv(HandlerSupport.MAX_RETRIES_PROPERTY, Integer::parseInt, 5);
     }
 
     static final JestClient newJestClient() {
