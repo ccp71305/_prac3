@@ -310,17 +310,6 @@ public class EquipmentValidations {
         }
     }
 
-    //221108:A booking request must include equipment information
-    public List<ValidationError> checkEquipmentCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
-        List<ValidationError> error = new ArrayList<>();
-        List<Equipment> equipmentList = bookingRequestContract.calcEquipment();
-
-        if (equipmentList.size() == 0) {
-            error.add(ValidationError.builder(messages, ERROR_221108).build());
-        }
-        return error;
-    }
-
     private void checkHaulageArrangementExists(String arrangement, List<ValidationError> errors) {
         if (isBlank(arrangement) || !EnumUtils.isValidEnum(HaulageArrangementType.class, arrangement)) {
             String expectedValues = Arrays.stream(HaulageArrangementType.values()).map(Object::toString).collect(Collectors.joining(", "));
