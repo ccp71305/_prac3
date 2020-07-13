@@ -50,5 +50,7 @@ steps:
     resource: Amend_nonInttraBK.txt
     expectedDisposition: REJECTED
     inttraReferenceNumberDefaulted: false
+    metaData:
+      workflowId: cbcbad01-2c72-425e-a186-44ce5e15dc79
     expectedErrors:
       - 221005
