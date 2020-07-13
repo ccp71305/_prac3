@@ -40,7 +40,7 @@
     "ProcessingQueueVisibilityTimeout": {
       "Description": "Max time in seconds before a message becomes available for reprocessing",
       "Type": "Number",
-      "Default": 300
+      "Default": 360
     },
     "LogGroupRetentionInDays": {
       "Description": "Retain Lambda logs for this many days",
