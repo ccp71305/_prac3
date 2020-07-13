@@ -103,10 +103,9 @@ public class S3ArchiveHandler {
                 siId);
     }
 
-    private String writeToS3(String s3BucketName, String key, String content) {
+    private void writeToS3(String s3BucketName, String key, String content) {
         s3Client.putObject(s3BucketName, key, content);
         String url = String.format("s3://%s/%s", s3BucketName, key);
         log.info("wrote content to location: {}", url);
-        return url;
     }
 }
