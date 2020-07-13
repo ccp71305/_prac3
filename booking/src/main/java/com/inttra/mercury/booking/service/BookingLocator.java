@@ -63,6 +63,16 @@ public class BookingLocator {
 
     }
 
+    public List<Booking> findByBookerIdAndShipmentIdIncludeCoreBooking(String submitterId, String shipmentId) {
+        return bookingDetailDao.findBySubmitterIdAndShipmentId(submitterId, shipmentId)
+                .stream()
+                .collect(Collectors.groupingBy(BookingDetail::getBookingId))
+                .values()
+                .stream()
+                .map(Booking::new)
+                .collect(Collectors.toList());
+    }
+
     public List<Booking> findByCarrierIdAndCarrierReferenceNumber(String carrierId, String carrierReferenceNumber) {
 
         List<Booking> bookings = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber)

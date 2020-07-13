@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.inbound;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -15,7 +16,6 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -42,7 +42,10 @@ public class MigrationLogic {
     }
 
     public boolean isRACMigrated(BookingRequestContract request) {
-        boolean isParticipantMigrated = isParticipantMigrated(request);
+        TransactionParty resolvedBooker = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        partyValidations.verifyBooker(request.getBooker(), resolvedBooker, request.getBookingState());
+
+        boolean isParticipantMigrated = isParticipantMigrated(resolvedBooker, request.getChannel());
         if (isParticipantMigrated) {
             if (request.getInttraReference() != null) {
                 Long inttraRefAsNumber;
@@ -59,7 +62,7 @@ public class MigrationLogic {
                     return true;
                 }
             } else {  /// reference is null
-                return request.getBookingStateValue() == BookingState.REQUEST || isBookerShipperExistsForAmendCancel(request);
+                return request.getBookingStateValue() == BookingState.REQUEST || isBookerShipperExistsForAmendCancel(request, resolvedBooker.getPartyId());
             }
         } else {
             log.info("Dropping non-migrated booker {}", request.getBookerId());
@@ -67,32 +70,24 @@ public class MigrationLogic {
         }
     }
 
-    private boolean isBookerShipperExistsForAmendCancel(BookingRequestContract request) {
-
-        if ((request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)
+    private boolean isBookerShipperExistsForAmendCancel(BookingRequestContract request, String bookerId) {
+        if ((request.getBookingStateValue() == BookingState.AMEND
+                || request.getBookingStateValue() == BookingState.CANCEL)
             && !Strings.isNullOrEmpty(request.getShipmentId())) {
+            List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentIdIncludeCoreBooking(bookerId, request.getShipmentId());
 
-        	String bookerId = request.getBookerId();
-        	if (StringUtils.isEmpty(bookerId)) {
-        		// could be alias, try to resolve
-        		TransactionParty booker = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        		bookerId = booker != null ? booker.getPartyINTTRACompanyId() : null;
-        	}
-
-        	boolean found = !StringUtils.isEmpty(bookerId) && !CollectionUtils.isNullOrEmpty(
-                bookingLocator.findByBookerIdAndShipmentId(bookerId, request.getShipmentId()));
-            if(!found) {
-                log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
+            if(CollectionUtils.isNullOrEmpty(bookings)) {
+                return true;
+            } else {
+                if(bookings.get(bookings.size() -1).isCoreBooking()) {
+                    log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
+                    return false;
+                } else  {
+                    return true;
+                }
             }
-            return found;
         }
         return false;
-    }
-
-    private boolean isParticipantMigrated(BookingRequestContract request) {
-        TransactionParty resolvedParty = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
-        partyValidations.verifyBooker(request.getBooker(), resolvedParty, request.getBookingState());
-        return isParticipantMigrated(resolvedParty, request.getChannel());
     }
     
     public boolean isParticipantMigrated(TransactionParty party,Channel channel) {
