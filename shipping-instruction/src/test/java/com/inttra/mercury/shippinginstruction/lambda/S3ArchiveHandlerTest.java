@@ -94,7 +94,7 @@ public class S3ArchiveHandlerTest {
             when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
             s3ArchiveHandler.handle(sqsEvent);
         } catch(S3ArchiveHandlerException e) {
-            assertEquals("Failed to write SI to S3", e.getMessage());
+            assertEquals("Failed to write SI to S3 for Key Id -> ca07f5c9-6651-43a9-9ba7-c84144ae8a77, SequenceNumber -> m_1592860664493_SIOriginal", e.getMessage());
         }
     }
 
