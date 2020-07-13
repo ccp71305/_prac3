@@ -5,6 +5,7 @@ import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.List;
@@ -13,6 +14,9 @@ public class PartnerCustomLocationDao {
 
     @Inject
     PartnerCustomLocationMapper mapper;
+
+    @Inject
+    PartnerCustomLocationMapperReadOnly readOnlyMapper;
 
     @Transactional
     public int addPartnerCustomLocation(PartnerCustomLocationRequest partnerCustomLocationRequest, String createdBy) {
@@ -29,7 +33,7 @@ public class PartnerCustomLocationDao {
     }
 
     public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId) {
-        return mapper.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
+        return readOnlyMapper.getAllCustomLocationsByInttraCompanyId(inttraCompanyId);
     }
 
     public boolean checkIfPartnerCustomLocationExist(List<String> inttraCompanyIdList, int customLocationId) {

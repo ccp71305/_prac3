@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -15,6 +16,9 @@ public class CustomLocationDao {
 
     @Inject
     CustomLocationMapper mapper;
+
+    @Inject
+    CustomLocationMapperReadOnly readOnlyMapper;
 
     @Transactional
     public int addCustomLocation(CustomLocation customLocation) {
@@ -36,16 +40,15 @@ public class CustomLocationDao {
     }
 
     public CustomLocation selectCustomLocation(String unlocCode) {
-        return mapper.select(unlocCode);
+        return readOnlyMapper.select(unlocCode);
     }
 
     public CustomLocation getCustomLocationIgnoreStatus(String unlocCode) {
-        return mapper.selectIgnoreStatus(unlocCode);
+        return readOnlyMapper.selectIgnoreStatus(unlocCode);
     }
 
-
     public List<CustomLocation> selectAllCustomLocations() {
-        return mapper.selectAll();
+        return readOnlyMapper.selectAll();
     }
 
     public int getLocIdentifierCount(String unLocCode) {

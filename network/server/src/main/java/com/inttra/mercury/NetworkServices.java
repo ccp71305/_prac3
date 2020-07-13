@@ -32,9 +32,11 @@ import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.CustomLocationResource;
@@ -108,8 +110,8 @@ public class NetworkServices {
                 CountryMapper.class,
                 SubdivisionMapper.class,
                 LocationMapper.class,
-                CustomLocationMapper.class,
-                PartnerCustomLocationMapper.class,
+                CustomLocationMapperReadOnly.class,
+                PartnerCustomLocationMapperReadOnly.class,
                 GeographyMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
@@ -124,7 +126,7 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
 
-        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class);
+        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class, CustomLocationMapper.class, PartnerCustomLocationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
