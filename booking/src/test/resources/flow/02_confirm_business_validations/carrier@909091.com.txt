@@ -48,6 +48,8 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 215180: Container Net Weight '999,11111111.99' is invalid. It may only have a precision of 3 decimal places no more than a single decimal ('.') and no comma's (','). Equipment Loop: 2; Size/Type Code: 22B0
 
+    Error 228007: Contact email/phone/fax is required when Contact Name is provided.
+
     Error 206809: Booking Party 'QATest-Booking-Booker1(New jersey)' can not be changed once it has been submitted.
 
     Error 215328: Estimated Departure Date '{{ futureDateShort }}' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage

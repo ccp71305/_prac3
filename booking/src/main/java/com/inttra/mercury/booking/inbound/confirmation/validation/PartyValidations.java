@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.common.validation.CommonHeaderValidation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -64,6 +66,7 @@ public class PartyValidations {
                     BookingOffice));
 
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
+    private static final MessageSupport headerMessages = new MessageSupport("HeaderValidations");
 
     // validate party
     public List<ValidationError> executeConfirmPendingPartyValidations(ConfirmPendingMessage contract, ValidationContext context) {
@@ -80,6 +83,12 @@ public class PartyValidations {
                 }
                 if(transactionParty.calcPartyRole() == MessageRecipient){
                     checkMessageRecipientNotificationEmailExists(transactionParty, context, errors);
+                }
+            }
+
+            if (transactionParty.getContacts() != null) {
+                for (Contact contact : transactionParty.getContacts()) {
+                    checkContactDetailsForContact(contact, errors);
                 }
             }
         }
@@ -155,4 +164,10 @@ public class PartyValidations {
         }
     }
 
+    private void checkContactDetailsForContact(Contact contact,
+                                               List<ValidationError> errors) {
+        if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(contact)) {
+            errors.add(ValidationError.builder(headerMessages, HeaderValidations.ERROR_228007).build());
+        }
+    }
 }

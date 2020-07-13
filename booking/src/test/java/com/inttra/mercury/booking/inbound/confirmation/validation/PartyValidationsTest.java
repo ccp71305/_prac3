@@ -93,8 +93,8 @@ public class PartyValidationsTest {
         confirmPendingMessage.setParties(transactionParties);
         List<ValidationError> errors =
                 partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage, validationContext);
-        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.size(), 2);
         Assert.assertEquals(errors.get(0).getCode(), "200140");
-
+        Assert.assertEquals(errors.get(1).getCode(), "228007");
     }
 }

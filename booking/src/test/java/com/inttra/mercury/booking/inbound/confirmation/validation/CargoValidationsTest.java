@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -15,6 +17,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -115,5 +118,21 @@ public class CargoValidationsTest {
         cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
         Assert.assertNotNull(errors);
         Assert.assertEquals(0, errors.size());
+    }
+
+    @Test
+    public void checkDangerousGoodsContactWithNoPhone() {
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGoods = new DangerousGoods();
+        Contact contact = Contact.builder().name("John Doe").build();
+        List<Contact> contacts = Collections.singletonList(contact);
+        dangerousGoods.setContacts(contacts);
+        List<DangerousGoods> dangerousGoodsList = Collections.singletonList(dangerousGoods);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        List<PackageDetails> packageDetailsList = Collections.singletonList(packageDetails);
+        confirmPendingMessage.setPackageDetails(packageDetailsList);
+        List<ValidationError> errors = cargoValidations.executeCargoValidations(confirmPendingMessage, validationContext);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), com.inttra.mercury.booking.model.request.validation.CargoValidations.ERROR_996011);
     }
 }
