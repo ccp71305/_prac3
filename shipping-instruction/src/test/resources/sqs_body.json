@@ -1,0 +1,13 @@
+{
+  "messageAttributes": null,
+  "signingCertUrl": null,
+  "messageId": null,
+  "message": "{\"eventID\":null,\"eventName\":\"INSERT\",\"eventVersion\":null,\"eventSource\":null,\"awsRegion\":null,\"dynamodb\":{\"approximateCreationDateTime\":null,\"keys\":{\"sequenceNumber\":{\"s\":\"m_1592860664493_SIOriginal\",\"n\":null,\"b\":null,\"m\":null,\"l\":null,\"bool\":null,\"null\":null,\"bs\":null,\"ss\":null,\"ns\":null},\"id\":{\"s\":\"ca07f5c9-6651-43a9-9ba7-c84144ae8a77\",\"n\":null,\"b\":null,\"m\":null,\"l\":null,\"bool\":null,\"null\":null,\"bs\":null,\"ss\":null,\"ns\":null}},\"newImage\":null,\"oldImage\":null,\"sequenceNumber\":null,\"sizeBytes\":null,\"streamViewType\":null},\"userIdentity\":null,\"eventSourceARN\":null}",
+  "subject": null,
+  "unsubscribeUrl": null,
+  "type": null,
+  "signatureVersion": null,
+  "signature": null,
+  "timestamp": null,
+  "topicArn": null
+}

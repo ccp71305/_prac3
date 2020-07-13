@@ -20,10 +20,10 @@ import java.util.Map;
 
 @Slf4j
 public class S3ArchiveHandler {
-    private static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
-    private static final String DYNAMODB_KEY_ID = "id";
-    private static final String DYNAMODB_KEY_SEQUENCE_NUMBER = "sequenceNumber";
-    private static final int DEFAULT_MAX_RETRIES = 5;
+    public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
+    public static final String DYNAMODB_KEY_ID = "id";
+    public static final String DYNAMODB_KEY_SEQUENCE_NUMBER = "sequenceNumber";
+    public static final int DEFAULT_MAX_RETRIES = 5;
     private static final ObjectMapper OBJECT_MAPPER = HandlerSupport.newObjectMapper();
     static {
         HandlerSupport.configureLogging();
@@ -31,21 +31,23 @@ public class S3ArchiveHandler {
 
     private final SIDao siDao;
     private final AmazonS3 s3Client;
-    private final int maxRetries;
     private final String s3ArchiveBucket;
 
     public S3ArchiveHandler() {
-        this(HandlerSupport.newSIDao());
+        this(HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x)
+                , HandlerSupport.newSIDao()
+                , AmazonS3ClientBuilder.standard()
+                        .withClientConfiguration(
+                                new ClientConfiguration()
+                                        .withMaxErrorRetry(HandlerSupport.getenv(HandlerSupport.MAX_RETRIES_PROPERTY, Integer::parseInt, DEFAULT_MAX_RETRIES))
+                        ).build()
+        );
     }
 
-    public S3ArchiveHandler(SIDao siDao) {
+    public S3ArchiveHandler(String s3ArchiveBucket, SIDao siDao, AmazonS3 s3Client) {
+        this.s3ArchiveBucket = s3ArchiveBucket;
         this.siDao = siDao;
-        this.maxRetries = HandlerSupport.getenv(HandlerSupport.MAX_RETRIES_PROPERTY, Integer::parseInt, DEFAULT_MAX_RETRIES);
-        this.s3ArchiveBucket = HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x);
-        this.s3Client = AmazonS3ClientBuilder
-                .standard()
-                .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(this.maxRetries))
-                .build();
+        this.s3Client = s3Client;
     }
 
     public boolean handle(SQSEvent sqsEvent) {
@@ -108,5 +110,4 @@ public class S3ArchiveHandler {
         log.info("wrote content to location: {}", url);
         return url;
     }
-
 }

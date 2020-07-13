@@ -1,0 +1,526 @@
+{
+  "siType": "ConsolidatedShipment",
+  "inttraReference": "37518",
+  "versionId": "37518",
+  "sequence": 1,
+  "siStateType": "ORIGINAL",
+  "messageDatetime": {
+    "dateValue": "20200622211740",
+    "dateFormat": "CCYYMMDDHHMMSS"
+  },
+  "creationDatetime": {
+    "dateValue": "20200622211740",
+    "dateFormat": "CCYYMMDDHHMMSS"
+  },
+  "comments": ["CY-CY FREIGHT PREPAID AT QINGDAO,CHINA"],
+  "controlTotal": {
+    "totalEquipmentCount": 1,
+    "totalPackageCount": 900,
+    "totalGrossWeight": {
+      "value": 20000.000,
+      "uom": "KGM"
+    },
+    "totalGrossVolume": {
+      "value": 50.0000,
+      "uom": "MTQ"
+    }
+  },
+  "moveType": "PortToPort",
+  "serviceType": "FCL",
+  "transactionLocations": [{
+    "locationType": "PlaceOfPayment",
+    "identifierType": "UNLOC",
+    "identifierValue": "CNTAO",
+    "city": "QINGDAO,CHINA",
+    "locationSystemLiteral": "QINGDAO,SHANDONG,CHINA",
+    "locationDates": [null]
+  }, {
+    "locationType": "BLReleaseOffice",
+    "identifierType": "UNLOC",
+    "identifierValue": "CNTAO",
+    "city": "QINGDAO,CHINA",
+    "locationSystemLiteral": "QINGDAO,SHANDONG,CHINA",
+    "locationDates": [{
+      "dateValue": "20200501",
+      "dateFormat": "CCYYMMDD",
+      "type": "BillOfLadingDate"
+    }]
+  }],
+  "charges": [{
+    "chargeType": "OceanFreight",
+    "paymentTerm": "Prepaid"
+  }],
+  "shipmentDeclaredValue": {
+    "value": 3000.00,
+    "currencyCodeType": "ISO",
+    "currencyCode": "USD"
+  },
+  "references": [{
+    "referenceType": "BookingNumber",
+    "referenceValue": "Jan23BN0"
+  }, {
+    "referenceType": "BillOfLadingNumber",
+    "referenceValue": "Jan23BM0"
+  }, {
+    "referenceType": "ContractNumber",
+    "referenceValue": "R3097"
+  }, {
+    "referenceType": "LetterOfCreditNumber",
+    "referenceValue": "LC001"
+  }, {
+    "referenceType": "InternalTransactionNumber",
+    "referenceValue": "TN213213"
+  }],
+  "parties": [{
+    "partyRole": "Carrier",
+    "partyINTTRACompanyId": "802435",
+    "partyName": "",
+    "charges": []
+  }, {
+    "partyRole": "Requestor",
+    "partyINTTRACompanyId": "802441",
+    "partyName": "CU2000",
+    "partyName1": "CU2000",
+    "address": {
+      "city": "City",
+      "state": "state"
+    },
+    "contacts": [{
+      "name": "WANG YAN PING",
+      "contactType": "InformationContact",
+      "phones": ["12334556"],
+      "faxes": ["12334558"],
+      "emails": ["wangxin501@gmail.com"]
+    }],
+    "charges": []
+  }, {
+    "partyRole": "Consignee",
+    "partyINTTRACompanyId": "802441",
+    "partyName": "TestqaConsignee EDIF",
+    "partyName1": "TestqaConsignee EDIF",
+    "address": {
+      "unstructuredAddress01": "Address1",
+      "unstructuredAddress02": "City state",
+      "unstructuredAddress03": "ZIP",
+      "postalCode": "08823",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "BR"
+      }
+    },
+    "charges": []
+  }, {
+    "partyRole": "MainNotifyParty",
+    "partyName": "TestNotifyParty",
+    "partyName1": "TestNotifyParty",
+    "address": {
+      "unstructuredAddress01": "Address1",
+      "unstructuredAddress02": "City state",
+      "unstructuredAddress03": "ZIP",
+      "postalCode": "08002"
+    },
+    "charges": []
+  }, {
+    "partyRole": "Shipper",
+    "partyINTTRACompanyId": "802441",
+    "partyName": "PS Shipper Edif",
+    "partyName1": "PS Shipper Edif",
+    "address": {
+      "unstructuredAddress01": "STREET ADDRESS",
+      "unstructuredAddress02": "CITY STATE ZIP",
+      "unstructuredAddress03": "COUNTRY"
+    },
+    "requestedDocuments": [{
+      "blType": "BillOfLadingOriginal",
+      "blStatusType": "NotFreighted",
+      "quantity": 3
+    }],
+    "charges": []
+  }],
+  "transport": {
+    "carriage": {
+      "stage": "MainCarriage",
+      "carrierScac": "CA20",
+      "mode": "MaritimeTransport",
+      "vesselName": "SOVEREIGN MAERSK",
+      "conveyanceNumber": "0612"
+    },
+    "locations": [{
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "ITGOA",
+      "city": "GENOA(GENOVA),ITALY",
+      "locationSystemLiteral": "GENOA,,ITALY"
+    }, {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "CNTAO",
+      "city": "QINGDAO,CHINA",
+      "locationSystemLiteral": "QINGDAO,SHANDONG,CHINA"
+    }, {
+      "locationType": "PortOfLoad",
+      "identifierType": "UNLOC",
+      "identifierValue": "CNTAO",
+      "city": "QINGDAO,CHINA",
+      "locationSystemLiteral": "QINGDAO,SHANDONG,CHINA"
+    }, {
+      "locationType": "PortOfDischarge",
+      "identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": "NEW YORK",
+      "country": {
+        "countryName": "US"
+      },
+      "locationSystemLiteral": "NEW YORK,NEW YORK,UNITED STATES"
+    }]
+  },
+  "cargo": [{
+    "lineNumber": 1,
+    "goodsDetails": {
+      "packageLevel": "OUTER",
+      "packageCount": 7,
+      "packageTypeCode": "UN",
+      "packageTypeDescription": "Unit",
+      "goodsDescription": ["COMMODITY DESCRIPTION 1"],
+      "classifications": [{
+        "classificationType": "WCO",
+        "classificationId": "851520"
+      }],
+      "grossWeight": {
+        "value": 1000.123,
+        "uom": "KGM"
+      },
+      "grossVolume": {
+        "value": 50.0000,
+        "uom": "MTQ"
+      },
+      "marks": ["N/M"],
+      "splitGoods": [{
+        "containerNumber": "PONU8574127",
+        "packageCount": 500,
+        "grossWeight": {
+          "value": 20000.000,
+          "uom": "KGM"
+        },
+        "grossVolume": {
+          "value": 50.0000,
+          "uom": "MTQ"
+        }
+      }],
+      "houseBillDetail": {
+        "houseBillNumber": "23121",
+        "manifestFilingDetails": [{
+          "filer": "Carrier",
+          "filingCountryCodeType": "ISO",
+          "filingCountryCode": "US"
+        }],
+        "parties": [{
+          "partyRole": "UltimateConsignee",
+          "partyName": "ULTIMATE CONSIGNEE NAME",
+          "partyName1": "ULTIMATE CONSIGNEE NAME",
+          "address": {
+            "unstructuredAddress01": "UC ADDRESS 1",
+            "unstructuredAddress02": "UC ADDRESS 2",
+            "unstructuredAddress03": "UC ADDRESS 3",
+            "unstructuredAddress04": "UC ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }, {
+          "partyRole": "OriginalShipper",
+          "partyName": "ORIGINAL SHIPPER NAME",
+          "partyName1": "ORIGINAL SHIPPER NAME",
+          "address": {
+            "unstructuredAddress01": "OS ADDRESS 1",
+            "unstructuredAddress02": "OS ADDRESS 2",
+            "unstructuredAddress03": "OS ADDRESS 3",
+            "unstructuredAddress04": "OS ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }]
+      },
+      "innerGoodsDetails": []
+    }
+  }, {
+    "lineNumber": 2,
+    "goodsDetails": {
+      "packageLevel": "OUTER",
+      "packageCount": 10,
+      "packageTypeCode": "CA",
+      "packageTypeDescription": "Can,rectangular",
+      "goodsDescription": ["COMMODITY DESCRIPTION 2"],
+      "classifications": [{
+        "classificationType": "WCO",
+        "classificationId": "851520"
+      }],
+      "grossWeight": {
+        "value": 20000.000,
+        "uom": "KGM"
+      },
+      "grossVolume": {
+        "value": 1500.1234,
+        "uom": "MTQ"
+      },
+      "marks": ["N/M"],
+      "splitGoods": [{
+        "containerNumber": "PONU8574128",
+        "packageCount": 500,
+        "grossWeight": {
+          "value": 20000.000,
+          "uom": "KGM"
+        },
+        "grossVolume": {
+          "value": 50.0000,
+          "uom": "MTQ"
+        }
+      }],
+      "houseBillDetail": {
+        "houseBillNumber": "23423",
+        "manifestFilingDetails": [{
+          "filer": "NotCarrier",
+          "filerId": "CA20",
+          "filingCountryCodeType": "ISO",
+          "filingCountryCode": "US"
+        }],
+        "parties": [{
+          "partyRole": "UltimateConsignee",
+          "partyName": "ULTIMATE CONSIGNEE NAME",
+          "partyName1": "ULTIMATE CONSIGNEE NAME",
+          "address": {
+            "unstructuredAddress01": "UC ADDRESS 1",
+            "unstructuredAddress02": "UC ADDRESS 2",
+            "unstructuredAddress03": "UC ADDRESS 3",
+            "unstructuredAddress04": "UC ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }, {
+          "partyRole": "OriginalShipper",
+          "partyName": "ORIGINAL SHIPPER NAME",
+          "partyName1": "ORIGINAL SHIPPER NAME",
+          "address": {
+            "unstructuredAddress01": "OS ADDRESS 1",
+            "unstructuredAddress02": "OS ADDRESS 2",
+            "unstructuredAddress03": "OS ADDRESS 3",
+            "unstructuredAddress04": "OS ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }]
+      },
+      "innerGoodsDetails": []
+    }
+  }, {
+    "lineNumber": 3,
+    "goodsDetails": {
+      "packageLevel": "OUTER",
+      "packageCount": 10,
+      "packageTypeCode": "JB",
+      "packageTypeDescription": "Bag, jumbo",
+      "goodsDescription": ["COMMODITY DESCRIPTION 3"],
+      "classifications": [{
+        "classificationType": "WCO",
+        "classificationId": "851520"
+      }],
+      "grossWeight": {
+        "value": 1000.123,
+        "uom": "KGM"
+      },
+      "grossVolume": {
+        "value": 1500.1234,
+        "uom": "MTQ"
+      },
+      "references": [{
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "ABCDEFGHIJKLMNOPQRSTUVWXYZABCD"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "10"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "11"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "12"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "13"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "14"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "15"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "16"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "17"
+      }, {
+        "referenceType": "PurchaseOrderNumber",
+        "referenceValue": "18"
+      }],
+      "marks": ["N/M"],
+      "splitGoods": [{
+        "containerNumber": "PONU8574129",
+        "packageCount": 500,
+        "grossWeight": {
+          "value": 20000.000,
+          "uom": "KGM"
+        },
+        "grossVolume": {
+          "value": 50.0000,
+          "uom": "MTQ"
+        }
+      }],
+      "houseBillDetail": {
+        "houseBillNumber": "6567565",
+        "manifestFilingDetails": [{
+          "filer": "Carrier",
+          "filingCountryCodeType": "ISO",
+          "filingCountryCode": "US"
+        }, {
+          "filer": "NotCarrier",
+          "filerId": "CA20",
+          "filingCountryCodeType": "ISO",
+          "filingCountryCode": "CA"
+        }],
+        "parties": [{
+          "partyRole": "UltimateConsignee",
+          "partyName": "ULTIMATE CONSIGNEE NAME",
+          "partyName1": "ULTIMATE CONSIGNEE NAME",
+          "address": {
+            "unstructuredAddress01": "UC ADDRESS 1",
+            "unstructuredAddress02": "UC ADDRESS 2",
+            "unstructuredAddress03": "UC ADDRESS 3",
+            "unstructuredAddress04": "UC ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }, {
+          "partyRole": "OriginalShipper",
+          "partyName": "ORIGINAL SHIPPER NAME",
+          "partyName1": "ORIGINAL SHIPPER NAME",
+          "address": {
+            "unstructuredAddress01": "OS ADDRESS 1",
+            "unstructuredAddress02": "OS ADDRESS 2",
+            "unstructuredAddress03": "OS ADDRESS 3",
+            "unstructuredAddress04": "OS ADDRESS 4"
+          },
+          "contacts": [],
+          "requestedDocuments": [],
+          "charges": []
+        }]
+      },
+      "innerGoodsDetails": []
+    }
+  }],
+  "equipment": [{
+    "equipmentIdentifier": "PONU8574127",
+    "equipmentSizeType": {
+      "equipmentSizeCodeType": "ISO",
+      "equipmentSizeCode": "42R1",
+      "description": ["40 Reefer"]
+    },
+    "containerSupplier": "CarrierSupplied",
+    "grossWeight": {
+      "value": 11111.111,
+      "uom": "KGM"
+    },
+    "grossVolume": {
+      "value": 27.7780,
+      "uom": "MTQ"
+    },
+    "references": [{
+      "referenceType": "CustomsReleaseCode",
+      "referenceValue": "REL001"
+    }],
+    "seals": [{
+      "sealType": "Carrier",
+      "value": "CN7851241"
+    }],
+    "comments": ["Handle with care"],
+    "reeferDetail": {
+      "temperature": {
+        "value": -3,
+        "uom": "CEL"
+      },
+      "temperatureControlInstructions": []
+    }
+  }, {
+    "equipmentIdentifier": "PONU8574128",
+    "equipmentSizeType": {
+      "equipmentSizeCodeType": "ISO",
+      "equipmentSizeCode": "42R1",
+      "description": ["40 Reefer"]
+    },
+    "containerSupplier": "CarrierSupplied",
+    "grossWeight": {
+      "value": 11111.111,
+      "uom": "KGM"
+    },
+    "grossVolume": {
+      "value": 27.7780,
+      "uom": "MTQ"
+    },
+    "references": [{
+      "referenceType": "CustomsReleaseCode",
+      "referenceValue": "REL001"
+    }],
+    "seals": [{
+      "sealType": "Carrier",
+      "value": "CN7851241"
+    }],
+    "comments": ["Handle with care"],
+    "reeferDetail": {
+      "temperature": {
+        "value": -3,
+        "uom": "CEL"
+      },
+      "temperatureControlInstructions": []
+    }
+  }, {
+    "equipmentIdentifier": "PONU8574129",
+    "equipmentSizeType": {
+      "equipmentSizeCodeType": "ISO",
+      "equipmentSizeCode": "42R1",
+      "description": ["40 Reefer"]
+    },
+    "containerSupplier": "CarrierSupplied",
+    "grossWeight": {
+      "value": 11111.111,
+      "uom": "KGM"
+    },
+    "grossVolume": {
+      "value": 27.7780,
+      "uom": "MTQ"
+    },
+    "references": [{
+      "referenceType": "CustomsReleaseCode",
+      "referenceValue": "REL001"
+    }],
+    "seals": [{
+      "sealType": "Carrier",
+      "value": "CN7851241"
+    }],
+    "comments": ["Handle with care"],
+    "reeferDetail": {
+      "temperature": {
+        "value": -3,
+        "uom": "CEL"
+      },
+      "airFlow": {
+        "value": 25.000,
+        "uom": "CBM"
+      },
+      "temperatureControlInstructions": []
+    }
+  }]
+}
