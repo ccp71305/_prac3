@@ -79,7 +79,7 @@ public class MigrationLogic {
             if(CollectionUtils.isNullOrEmpty(bookings)) {
                 return true;
             } else {
-                if(bookings.stream().anyMatch(Booking::isCoreBooking) && bookings.get(bookings.size() -1 ).calcState().isActive()) {
+                if(bookings.get(bookings.size() -1).isCoreBooking()) {
                     log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
                     return false;
                 } else  {
