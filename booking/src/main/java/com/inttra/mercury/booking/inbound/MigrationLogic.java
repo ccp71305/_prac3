@@ -74,12 +74,12 @@ public class MigrationLogic {
         if ((request.getBookingStateValue() == BookingState.AMEND
                 || request.getBookingStateValue() == BookingState.CANCEL)
             && !Strings.isNullOrEmpty(request.getShipmentId())) {
-            List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentId(bookerId, request.getShipmentId(), true);
+            List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentIdIncludeCoreBooking(bookerId, request.getShipmentId());
 
             if(CollectionUtils.isNullOrEmpty(bookings)) {
                 return true;
             } else {
-                if(bookings.stream().anyMatch(Booking::isCoreBooking)) {
+                if(bookings.stream().anyMatch(Booking::isCoreBooking) && bookings.get(bookings.size() -1 ).calcState().isActive()) {
                     log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
                     return false;
                 } else  {

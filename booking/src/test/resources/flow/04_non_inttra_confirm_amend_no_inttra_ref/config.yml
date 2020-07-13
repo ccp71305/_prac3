@@ -48,7 +48,7 @@ steps:
   - action: AMEND
     channel: EDI
     resource: Amend_nonInttraBK.txt
-    expectedDisposition: IGNORED # dropped by MigrationLogic::isBookerShipperExistsForAmendCancel
+    expectedDisposition: REJECTED
     inttraReferenceNumberDefaulted: false
-    metaData:
-      workflowId: cbcbad01-2c72-425e-a186-44ce5e15dc79
+    expectedErrors:
+      - 221005
