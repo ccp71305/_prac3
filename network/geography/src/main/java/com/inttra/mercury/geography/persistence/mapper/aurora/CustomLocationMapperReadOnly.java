@@ -1,0 +1,52 @@
+package com.inttra.mercury.geography.persistence.mapper.aurora;
+
+import com.inttra.mercury.geography.model.CustomLocation;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+public interface CustomLocationMapperReadOnly {
+
+    @Results(
+            id = "CustomLocationResult",
+            value = {
+                    @Result(column = "Id", property = "id", id = true),
+                    @Result(column = "unlocCode", property = "unlocCode"),
+                    @Result(column = "countryReferenceId", property = "countryReference"),
+                    @Result(column = "countryName", property = "countryName"),
+                    @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
+                    @Result(column = "subdivisionName", property = "subdivisionName"),
+                    @Result(column = "standardName", property = "standardName"),
+                    @Result(column = "statusCode", property = "status"),
+                    @Result(column = "createdDate", property = "createdDateUtc"),
+                    @Result(column = "createdBy", property = "createdBy"),
+                    @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+                    @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            })
+    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+            " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, " +
+            " cl.lastModifiedBy FROM CustomLocation cl " +
+            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where cl.unlocCode = #{unlocCode}")
+    CustomLocation selectIgnoreStatus(String unlocCode);
+
+    @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+            " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
+            " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
+            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id")
+    @ResultMap("CustomLocationResult")
+    List<CustomLocation> selectAll();
+
+    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+            " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, " +
+            " cl.lastModifiedBy FROM CustomLocation cl " +
+            " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where cl.unlocCode = #{unlocCode} AND cl.statusCode='Active'")
+    @ResultMap("CustomLocationResult")
+    CustomLocation select(String unlocCode);
+
+}
