@@ -87,8 +87,7 @@ public class S3ArchiveHandler {
                         break;
                 }
             } catch (Exception ex) {
-                log.error("Error writing SI to S3. Key Id -> {}, SequenceNumber -> {}", id, sequenceNumber, ex);
-                throw new S3ArchiveHandlerException("Failed to write SI to S3", ex);
+                throw new S3ArchiveHandlerException(String.format("Failed to write SI to S3 for Key Id -> %s, SequenceNumber -> %s", id, sequenceNumber), ex);
             }
         }
         return true;
