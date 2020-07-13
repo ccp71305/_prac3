@@ -15,6 +15,8 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.inttra.mercury.booking.model.request.validation.CargoValidations.checkDgsContacts;
+
 public class CargoValidations {
 
     private ReferenceDataService referenceDataService;
@@ -137,6 +139,9 @@ public class CargoValidations {
             if(StringUtils.isNotBlank(dangerousGood.getCode())){
                 checkShipperName(dangerousGood, errors);
                 flashPointTemperatureFormatCheck(dangerousGood, errors);
+            }
+            if (dangerousGood.getContacts() != null) {
+                checkDgsContacts(dangerousGood.getContacts(), errors);
             }
         });
     }

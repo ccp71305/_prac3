@@ -66,6 +66,7 @@ public class PartyValidations {
                     BookingOffice));
 
     private static final MessageSupport messages = new MessageSupport("PartyValidations");
+    private static final MessageSupport headerMessages = new MessageSupport("HeaderValidations");
 
     // validate party
     public List<ValidationError> executeConfirmPendingPartyValidations(ConfirmPendingMessage contract, ValidationContext context) {
@@ -166,7 +167,7 @@ public class PartyValidations {
     private void checkContactDetailsForContact(Contact contact,
                                                List<ValidationError> errors) {
         if (CommonHeaderValidation.checkIfNameExistsWithoutContactInformation(contact)) {
-            errors.add(ValidationError.builder(messages, HeaderValidations.ERROR_228007).build());
+            errors.add(ValidationError.builder(headerMessages, HeaderValidations.ERROR_228007).build());
         }
     }
 }
