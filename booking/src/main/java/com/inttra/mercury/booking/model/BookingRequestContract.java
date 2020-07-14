@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.CargoLine;
@@ -207,6 +208,11 @@ public class BookingRequestContract implements Contract {
     @Valid
     @JsonProperty
     private List<Equipment> equipments = new ArrayList<>();
+
+    @Valid
+    @JsonProperty
+    private List<ValueAddedServiceOffer> valueAddedServiceOffers = new ArrayList<>();
+
 
     @JsonProperty
     @ApiModelProperty(value = "If true - Carrier can confirm at container level - split")
