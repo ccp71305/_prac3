@@ -37,8 +37,8 @@ public class PartnerCustomLocationService {
         }
     }
 
-    public int deletePartnerCustomLocation(int id, String deletedBy) {
-        return persistenceLayer.deletePartnerCustomLocation(id, deletedBy);
+    public int deletePartnerCustomLocation(int inttraCompanyId, int customLocationId, String deletedBy) {
+        return persistenceLayer.deletePartnerCustomLocation(inttraCompanyId, customLocationId, deletedBy);
     }
 
     public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId) {
