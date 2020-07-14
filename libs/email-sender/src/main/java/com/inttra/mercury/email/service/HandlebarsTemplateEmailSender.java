@@ -65,8 +65,8 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
     public void sendTemplateEmail(String templateName,
                                   List<String> toEmails,
                                   Map<String, Object> vars,
-								  @NotNull EmailExceptionAccumulator accumulator) {
-		Objects.requireNonNull(accumulator, "EmailExceptionAccumulator cannot be null");
+                                  @NotNull EmailExceptionAccumulator accumulator) {
+        Objects.requireNonNull(accumulator, "EmailExceptionAccumulator cannot be null");
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
         toEmails = filterInvalidAddress(toEmails);
         String source = evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null);

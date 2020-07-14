@@ -436,9 +436,7 @@ public abstract class FlowStep<E extends Contract> {
 		}
 
 		@Override
-		public void sendTemplateEmail(String templateName, List<String> toEmails,
-									  Map<String, Object> vars,
-									  EmailExceptionAccumulator accumulator) {
+		public void sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars, EmailExceptionAccumulator accumulator) {
 			Objects.requireNonNull(accumulator, "EmailExceptionAccumulator cannot be null");
 			logger.info(String.format("%s: captured email to: %s", test.getName(), toEmails));
 			filterInvalidAddress(toEmails).forEach(x -> {
