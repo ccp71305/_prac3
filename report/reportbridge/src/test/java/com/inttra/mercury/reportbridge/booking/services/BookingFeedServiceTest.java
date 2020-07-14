@@ -1,5 +1,6 @@
 package com.inttra.mercury.reportbridge.booking.services;
 
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.reportbridge.TestSupport;
 import com.inttra.mercury.reportbridge.booking.model.MessageDetail;
 import com.inttra.mercury.reportbridge.booking.persistence.BookingFeedDao;
@@ -53,6 +54,7 @@ public class BookingFeedServiceTest {
     when(s3WorkspaceService.getContent("testBucket", "testS3FilePath", Charset.forName("UTF-8"))).thenReturn(requestJsonString);
     bookingFeedService.processMessage(messageDetail);
     verify(bookingFeedDao, times(1)).versionIdExist(anyLong(), anyBoolean());
+    verify(bookingFeedDao, times(1)).getPartitionDateForBooking(any(BookingDetail.class));
     verify(bookingFeedDao, times(1)).persistBookingFeedDetail(any(BookingFeedDetail.class));
     verify(s3WorkspaceService, times(1)).getContent("testBucket", "testS3FilePath", Charset.forName("UTF-8"));
     verifyNoMoreInteractions(s3WorkspaceService, bookingFeedDao);

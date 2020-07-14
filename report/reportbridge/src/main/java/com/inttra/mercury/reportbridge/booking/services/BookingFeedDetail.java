@@ -30,8 +30,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.Clock;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -58,14 +56,18 @@ public class BookingFeedDetail {
     private boolean nonInttra;
 
 
-    public BookingFeedDetail(BookingDetail bookingDetail) {
+    public BookingFeedDetail(BookingDetail bookingDetail, Date partitionDateFromDB) {
         this.bookingDetail = bookingDetail;
         this.versionId = bookingDetail.getUniqueVersionId();
         this.nonInttra = bookingDetail.isNonInttraBooking();
-        partitionDateTime = new Date(OffsetDateTime.now(Clock.systemUTC()).toInstant().toEpochMilli());
-        if(bookingDetail.getAudit() != null && bookingDetail.getAudit().getCreatedDateUtc() != null) {
-            long epochMillSec =  bookingDetail.getAudit().getCreatedDateUtc().toInstant().toEpochMilli();
-            partitionDateTime = new Date(epochMillSec);
+
+        if (partitionDateFromDB != null) {
+            this.partitionDateTime = partitionDateFromDB;
+        } else {
+            if(bookingDetail.getAudit() != null && bookingDetail.getAudit().getCreatedDateUtc() != null) {
+                long epochMillSec =  bookingDetail.getAudit().getCreatedDateUtc().toInstant().toEpochMilli();
+                partitionDateTime = new Date(epochMillSec);
+            }
         }
 
         populateInfo();

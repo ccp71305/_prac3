@@ -1,11 +1,14 @@
 package com.inttra.mercury.reportbridge.booking.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedInttraMapper;
 import com.inttra.mercury.reportbridge.booking.persistence.mapper.BookingFeedNonInttraMapper;
 import com.inttra.mercury.reportbridge.booking.services.BookingFeedDetail;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
+
+import java.util.Date;
 
 @Slf4j
 public class BookingFeedDao {
@@ -38,14 +41,8 @@ public class BookingFeedDao {
         log.debug(String.format("Booking version (non-inttra) insert completed for versionId: %s" , versionId));
 
         // Booking current version.
-        boolean currentVersionExists = nonInttraMapper.getBookingCurrentCount(bookingFeedDetail.getBookingVersion().getBookingId()) > 0;
-        if (!currentVersionExists) {
-            nonInttraMapper.insertBookingCurrent(bookingFeedDetail.getBookingVersion());
-            log.debug(String.format("Booking current version (non-inttra)  insert completed for versionId: %s" , versionId));
-        } else {
-            nonInttraMapper.updateBookingCurrent(bookingFeedDetail.getBookingVersion());
-            log.debug(String.format("Booking current version (non-inttra)  update completed for versionId: %s" , versionId));
-        }
+        nonInttraMapper.upsertBookingCurrent(bookingFeedDetail.getBookingVersion());
+        log.debug(String.format("Booking current version (non-inttra)  merged completed for versionId: %s" , versionId));
 
         // Parties
         if (bookingFeedDetail.getBookingPartyList() != null && !bookingFeedDetail.getBookingPartyList().isEmpty()) {
@@ -78,14 +75,8 @@ public class BookingFeedDao {
         }
 
         // Booking current version.
-        boolean currentVersionExists = inttraMapper.getBookingCurrentCount(bookingFeedDetail.getBookingVersion().getBookingId()) > 0;
-        if (!currentVersionExists) {
-            inttraMapper.insertBookingCurrent(bookingFeedDetail.getBookingVersion());
-            log.debug(String.format("Booking current version (nttra) insert completed for versionId: %s" , versionId));
-        } else {
-            inttraMapper.updateBookingCurrent(bookingFeedDetail.getBookingVersion());
-            log.debug(String.format("Booking current version (inttra) update completed for versionId: %s" , versionId));
-        }
+        inttraMapper.upsertBookingCurrent(bookingFeedDetail.getBookingVersion());
+        log.debug(String.format("Booking current version (inttra)  merged completed for versionId: %s" , versionId));
 
         // Parties
         if (bookingFeedDetail.getBookingPartyList() != null && !bookingFeedDetail.getBookingPartyList().isEmpty()) {
@@ -110,7 +101,12 @@ public class BookingFeedDao {
     }
 
 
-
-
-
+    public Date getPartitionDateForBooking(BookingDetail bookingDetail) {
+        if (bookingDetail.isNonInttraBooking()) {
+            return nonInttraMapper.getPartitionDate(bookingDetail.getBookingId());
+        }
+        else {
+            return inttraMapper.getPartitionDate(bookingDetail.getBookingId());
+        }
+    }
 }
