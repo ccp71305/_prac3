@@ -30,6 +30,10 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private boolean usePassThrough;
 
+    @JsonProperty
+    @NotNull
+    private CloudFormationConfig cloudFormationConfig;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;

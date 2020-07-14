@@ -1,6 +1,7 @@
 package com.inttra.mercury.shippinginstruction;
 
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.shippinginstruction.config.CloudFormationCommand;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationConfig;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationInjector;
 import com.inttra.mercury.shippinginstruction.elasticsearch.CreateIndex;
@@ -18,6 +19,7 @@ public class SIApplication {
         return InttraServer.<SIApplicationConfig>builder()
                 .configurationClass(SIApplicationConfig.class)
                 .command(new CreateIndex())
+                .command(new CloudFormationCommand())
                 .moduleGenerator(SIApplicationInjector::generator)
                 .resources(CollectionSupport.list(
                         SIResource.class, SIAcknowledgementResource.class))
