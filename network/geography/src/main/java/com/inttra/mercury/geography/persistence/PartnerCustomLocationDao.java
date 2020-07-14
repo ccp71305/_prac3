@@ -28,8 +28,8 @@ public class PartnerCustomLocationDao {
     }
 
     @Transactional
-    public int deletePartnerCustomLocation(int id, String deletedBy) {
-        return mapper.delete(id, deletedBy);
+    public int deletePartnerCustomLocation(int inttraCompanyId, int customLocationId, String deletedBy) {
+        return mapper.delete(inttraCompanyId, customLocationId, deletedBy);
     }
 
     public List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId) {

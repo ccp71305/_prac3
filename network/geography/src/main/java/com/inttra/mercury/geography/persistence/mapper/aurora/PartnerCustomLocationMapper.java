@@ -28,8 +28,8 @@ public interface PartnerCustomLocationMapper {
     PartnerCustomLocation selectById(int id);
 
     @Update("UPDATE `PartnerCustomLocation` SET  " +
-            "`statusCode`='Inactive', `lastModifiedDate` = NOW(), `lastModifiedBy` = #{deletedBy} WHERE `Id` = #{id}")
-    int delete(@Param("id") int id, @Param("deletedBy") String deletedBy );
+            "`statusCode`='Inactive', `lastModifiedDate` = NOW(), `lastModifiedBy` = #{deletedBy} WHERE inttraCompanyId=#{inttraCompanyId} AND `customLocationId` = #{customLocationId}")
+    int delete(@Param("inttraCompanyId") int inttraCompanyId, @Param("customLocationId") int customLocationId, @Param("deletedBy") String deletedBy );
 
     @Select({"<script>", "SELECT COUNT(1) FROM PartnerCustomLocation where customLocationId = #{customLocationId} and " +
             " inttraCompanyId in ", " <foreach item='item' index='index' collection='inttraCompanyIdList' open='(' separator=',' close=')'> #{item} </foreach> ",

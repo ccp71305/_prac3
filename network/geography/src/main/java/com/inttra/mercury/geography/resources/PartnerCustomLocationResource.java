@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -56,11 +57,11 @@ public class PartnerCustomLocationResource {
 
     @DELETE
     @Timed
-    @Path("/{id}")
+    @Path("/{inttracompanyid}/{customlocationid}")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void deletePartnerCustomLocation(@Context SecurityContext securityContext, @PathParam("id") int id) {
+    public void deletePartnerCustomLocation(@Context SecurityContext securityContext, @PathParam("inttracompanyid") int inttraCompanyId, @PathParam("customlocationid") int customLocationId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        partnerCustomLocationService.deletePartnerCustomLocation(id, loggedInUser.getName());
+        partnerCustomLocationService.deletePartnerCustomLocation(inttraCompanyId, customLocationId, loggedInUser.getName());
     }
 
     @GET
