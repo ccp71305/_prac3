@@ -12,7 +12,6 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
-import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -43,25 +42,21 @@ public class BookingFeedProcessorTask implements FeedProcessorTask {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
-                try {
-                    execute(message, successCallback);
-                }
-                catch (Exception e) {
-                    log.error(String.format("Error handling message %s with receipt handle %s: %s", message.getMessageId(), message.getReceiptHandle(), e.toString()), e);
-                }
+                execute(message, successCallback);
             }
         }
     }
 
     @Timed
-    private boolean execute(Message message, Consumer<Message> successCallback) throws IOException {
+    private void execute(Message message, Consumer<Message> successCallback) {
         try {
             SNSNotification snsNotification = JsonSupport.fromJson(message.getBody(), SNSNotification.class);
             MessageDetail detail = JsonSupport.fromJson(snsNotification.getMessage(), MessageDetail.class);
-            return bookingFeedService.processMessage(detail);
-        }
-        finally{
+            bookingFeedService.processMessage(detail);
             successCallback.accept(message);
+        }
+        catch (Exception e) {
+            log.error(String.format("Error handling message %s with body %s: %s", message.getMessageId(), message.getBody(), e.toString()), e);
         }
     }
 }

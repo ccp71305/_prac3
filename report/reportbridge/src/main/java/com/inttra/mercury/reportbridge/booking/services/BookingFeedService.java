@@ -46,6 +46,7 @@ public class BookingFeedService {
 
     public boolean processMessage(MessageDetail messageDetail)  {
         log.debug(String.format("processing message: %s", JsonSupport.toJson(messageDetail)));
+        log.info(String.format("processing message with BookingId : %s  & sequenceNumber: %s" , messageDetail.getBookingId(), messageDetail.getSequenceNumber()));
         String bookingJsonString = s3WorkspaceService.getContent(bookingFeedConfiguration.getS3BucketName(), messageDetail.getS3FileKey(), CHARSET_UTF8);
         if(Strings.isNullOrEmpty(bookingJsonString)) {
            throw new IllegalArgumentException("Invalid S3 details.");
@@ -63,7 +64,8 @@ public class BookingFeedService {
     private boolean persistBookingFeedDetail(BookingFeedDetail bookingFeedDetail) {
         try {
             if (bookingFeedDao.versionIdExist(bookingFeedDetail.getVersionId(), bookingFeedDetail.isNonInttra())) {
-                throw new IllegalArgumentException("Booking version already exists");
+                log.info("Booking version already exists: " + bookingFeedDetail.getVersionId());
+                return true;
             }
             bookingFeedDao.persistBookingFeedDetail(bookingFeedDetail);
             return true;
