@@ -48,8 +48,7 @@ public class BookingFeedDaoTest {
 
     bookingFeedDao.persistBookingFeedDetail(bookingFeedDetail);
     verify(inttraMapper, times(1)).insertBooking(any(BookingVersion.class));
-    verify(inttraMapper, times(1)).getBookingCurrentCount("BookingId");
-    verify(inttraMapper, times(1)).insertBookingCurrent(any(BookingVersion.class));
+    verify(inttraMapper, times(1)).upsertBookingCurrent(any(BookingVersion.class));
     verify(inttraMapper, times(1)).insertBookingParties(any());
     verify(inttraMapper, times(1)).insertBookingLocations(any());
     verify(inttraMapper, times(1)).insertBookingAdditionalDetails(any(BookingAdditionalDetails.class));
@@ -70,8 +69,7 @@ public class BookingFeedDaoTest {
 
     bookingFeedDao.persistBookingFeedDetail(bookingFeedDetail);
     verify(nonInttraMapper, times(1)).insertBooking(any(BookingVersion.class));
-    verify(nonInttraMapper, times(1)).getBookingCurrentCount("BookingId");
-    verify(nonInttraMapper, times(1)).insertBookingCurrent(any(BookingVersion.class));
+    verify(nonInttraMapper, times(1)).upsertBookingCurrent(any(BookingVersion.class));
     verify(nonInttraMapper, times(1)).insertBookingParties(any());
     verify(nonInttraMapper, times(1)).insertBookingLocations(any());
     verify(nonInttraMapper, times(1)).insertBookingAdditionalDetails(any(BookingAdditionalDetails.class));

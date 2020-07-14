@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
 import java.util.List;
 
 public interface BookingFeedInttraMapper {
@@ -43,22 +44,26 @@ public interface BookingFeedInttraMapper {
     @Select("SELECT COUNT(1) versioncount FROM " + DBConstants.TABLE_NAME_INTTRA_BOOKING_VERSION + " WHERE VERSION_ID = #{versionId, jdbcType=NUMERIC}")
     int getVersionCount(Long versionId);
 
-    @Select("SELECT COUNT(1) bookingcount FROM " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT + " WHERE BOOKING_ID = #{bookingId, jdbcType=VARCHAR}")
-    int getBookingCurrentCount(String bookingId);
-
-    @Insert("INSERT INTO " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT +
-          " (BOOKING_ID, PARTITION_DATE, FIRST_VERSION_ID, FIRST_VERSION_DATE, LAST_VERSION_ID, " +
-          " LAST_VERSION_DATE, LAST_STATUS, CREATED_DATE) " +
-          " VALUES (#{bookingId , jdbcType=VARCHAR}, #{partitionDate, jdbcType=DATE}, " +
-          " #{versionId, jdbcType=NUMERIC}, #{versionDate , jdbcType=DATE}, " +
-          " #{versionId, jdbcType=NUMERIC}, #{versionDate , jdbcType=DATE}, #{status , jdbcType=VARCHAR}, #{createdDateTime, jdbcType=TIMESTAMP}) ")
-    void insertBookingCurrent(BookingVersion bookingVersion);
-
-    @Update("UPDATE " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT +
-          " SET PARTITION_DATE = #{partitionDate, jdbcType=DATE}, LAST_VERSION_ID = #{versionId, jdbcType=NUMERIC}, " +
-          " LAST_VERSION_DATE = #{versionDate , jdbcType=DATE}, LAST_STATUS = #{status , jdbcType=VARCHAR} " +
-          " WHERE BOOKING_ID = #{bookingId, jdbcType=VARCHAR}")
-    void updateBookingCurrent(BookingVersion bookingVersion);
+    @Update("MERGE INTO "+ DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT + " BC " +
+            " USING (" +
+            " SELECT #{bookingId , jdbcType=VARCHAR} BOOKING_ID, " +
+            "        #{partitionDate, jdbcType=DATE} PARTITION_DATE," +
+            "        #{versionId, jdbcType=NUMERIC} VERSION_ID, " +
+            "        #{versionDate , jdbcType=DATE} VERSION_DATE," +
+            "        #{status , jdbcType=VARCHAR} STATUS, " +
+            "        #{createdDateTime, jdbcType=TIMESTAMP} CREATED_DATE FROM DUAL ) PAYLOAD " +
+            " ON (BC.BOOKING_ID = PAYLOAD.BOOKING_ID) " +
+            " WHEN MATCHED THEN " +
+            " UPDATE SET " +
+            "        BC.FIRST_VERSION_ID = CASE WHEN PAYLOAD.VERSION_ID < BC.FIRST_VERSION_ID THEN PAYLOAD.VERSION_ID ELSE BC.FIRST_VERSION_ID END, " +
+            "        BC.FIRST_VERSION_DATE = CASE WHEN PAYLOAD.VERSION_ID < BC.FIRST_VERSION_ID THEN PAYLOAD.VERSION_DATE ELSE BC.FIRST_VERSION_DATE END," +
+            "        BC.LAST_VERSION_ID = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.VERSION_ID ELSE BC.LAST_VERSION_ID END," +
+            "        BC.LAST_VERSION_DATE = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.VERSION_DATE ELSE BC.LAST_VERSION_DATE END, " +
+            "        BC.LAST_STATUS = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.STATUS ELSE BC.LAST_STATUS END " +
+            " WHEN NOT MATCHED THEN " +
+            " INSERT (BC.BOOKING_ID, BC.PARTITION_DATE, BC.FIRST_VERSION_ID, BC.FIRST_VERSION_DATE, BC.LAST_VERSION_ID, BC.LAST_VERSION_DATE, BC.LAST_STATUS, BC.CREATED_DATE) " +
+            " VALUES(PAYLOAD.BOOKING_ID, PAYLOAD.PARTITION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.STATUS, PAYLOAD.CREATED_DATE)")
+    void upsertBookingCurrent(BookingVersion bookingVersion);
 
     @Insert({
           "<script>",
@@ -124,4 +129,7 @@ public interface BookingFeedInttraMapper {
           " #{equipments, jdbcType=CLOB}, #{packages, jdbcType=CLOB}, #{packageTypes, jdbcType=CLOB}, #{containerTypes, jdbcType=CLOB}, " +
           " #{transportLegs, jdbcType=CLOB}, #{enrichedLocations, jdbcType=CLOB})")
     void insertBookingAdditionalDetails(BookingAdditionalDetails bookingAdditionalDetails);
+
+    @Select("SELECT PARTITION_DATE FROM " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT + " WHERE BOOKING_ID = #{bookingId , jdbcType=VARCHAR}")
+    Date getPartitionDate(String bookingId);
 }

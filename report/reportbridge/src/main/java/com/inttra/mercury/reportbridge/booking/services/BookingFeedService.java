@@ -21,6 +21,7 @@ import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.nio.charset.Charset;
 import java.time.OffsetDateTime;
+import java.util.Date;
 
 @Slf4j
 public class BookingFeedService {
@@ -53,7 +54,8 @@ public class BookingFeedService {
         }
         BookingDetail bookingDetail = JsonSupport.fromJson(objectMapperForBookingDetail, bookingJsonString, BookingDetail.class);
         validateBookingDetail(messageDetail, bookingDetail);
-        BookingFeedDetail bookingFeedDetail = new BookingFeedDetail(bookingDetail);
+        Date partitionDate = bookingFeedDao.getPartitionDateForBooking(bookingDetail);
+        BookingFeedDetail bookingFeedDetail = new BookingFeedDetail(bookingDetail, partitionDate);
         if(bookingFeedDetail.getBookingDetail().isCoreBooking()) {
             log.info(String.format("Core booking are ignored with bookingId: %s", messageDetail.getBookingId()));
             return true;
