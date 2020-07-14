@@ -46,6 +46,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.email.service.EmailExceptionAccumulator;
+import com.inttra.mercury.email.service.EmailSendResultAccumulator;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -238,19 +240,17 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filter blacklisted email
         pushNotificationEmailAddresses = blacklistEmailService.validate(pushNotificationEmailAddresses);
-        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(pushNotificationEmailAddresses, ","));
-        log.debug(String.format("PushNotificationEmails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
 
 
         /**
-         * 
+         *
          * 6/12/20
-         * Notify Me feature will now be sent on any type of message to match logic in BK2. 
-         * Previously it only sent notifications for Carrier Status messages. 
-         * 
+         * Notify Me feature will now be sent on any type of message to match logic in BK2.
+         * Previously it only sent notifications for Carrier Status messages.
+         *
          */
         Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
 
@@ -272,8 +272,6 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filter blacklisted email
         notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
-        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
-        log.debug(String.format("NotifyMe emails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
         // Add to filtered list.
         filteredRecipients.addAll(notifyMeEmailAddresses);
 
@@ -304,11 +302,31 @@ public class OutboundServiceImpl implements OutboundService {
                     });
         }
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
+        
+        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+        
+        outboundEmailSender.sendPushNotificationEmail(inputContract,
+                (BookingRequestContract) latestCustomerContract,
+                latestCarrierContract,
+                filteredRecipients,
+                channel,
+                detail.getOriginalInttraReferenceNumber(),
+                booking.getDetails().size(),
+                accumulator);
 
+        // add to the List for notifyMeEmails and email send exceptions
+        // and update the Notification token against proper EventGenerator key
+        notifyMeEmailAddresses.addAll(accumulator.getFailedEmailList());
+        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, StringUtils.join(notifyMeEmailAddresses, ","));
+        log.debug(String.format("NotifyMe emails: %s", StringUtils.join(notifyMeEmailAddresses, ",")));
+    
+        // add to the List for PushNotificationsEmails any email send exceptions
+        // and update the Notification token against proper EventGenerator key
+        pushNotificationEmailAddresses.addAll(accumulator.getFailedEmailList());
+        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, StringUtils.join(pushNotificationEmailAddresses, ","));
+        log.debug(String.format("PushNotificationEmails: %s", StringUtils.join(pushNotificationEmailAddresses, ",")));
+        
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
-
     }
 
     /*
@@ -577,16 +595,17 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filterout blacklisted email
         List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
-
-        if (filteredRecipients.size() > 0) {
-            outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
+        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+		if (filteredRecipients.size() > 0) {
+			outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff,isIncludeHTMLAttachment);
-        }
-
-        return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
-
+                    booking.getDetails().size(), diff,isIncludeHTMLAttachment,
+					accumulator);
+		}
+		// Add the list of email send failures to the filteredRecipients for onwards propagation to EventLogger
+        filteredRecipients.addAll(accumulator.getFailedEmailList());
+		subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
+		return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
     }
 
     @Override
@@ -616,12 +635,14 @@ public class OutboundServiceImpl implements OutboundService {
                         .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
             }
         }
-
+	
+		// TODO - Hardcoded Carrier Ids ?  Should this temp fix still remain ?
         // temp fix for only 4 companies to receive carrier error emails (HAMBURG SÜD, MSC, CCNI, JAPAN TRUST NVOCC)
         List<String> companiesRequestingCarrierErrorNotification = Arrays.asList("800002", "800541", "925596", "972551");
         boolean proceed = !inputContract.getBookingStateValue().isCarrierStatus() ||
                 (inputContract.getBookingStateValue().isCarrierStatus() && companiesRequestingCarrierErrorNotification.contains(inputContract.getCarrierId()));
 
+        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
         if (proceed) {
             //send email to transaction contact.
             Contact transactionContact = inputContract.getTransactionContact();
@@ -630,12 +651,24 @@ public class OutboundServiceImpl implements OutboundService {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
                     Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
                             ownerNetworkParticipantId, false);
-                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                    outboundEmailSender.sendValidationErrorEmail(enrichedContract,
+							errors,
+							transactionContact.getEmails(),
+							metaData,
+							format,
+							profile,
+							accumulator);
                 } else {
-                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors,
+							transactionContact.getEmails(),
+							metaData,
+							format,
+							profile,
+							accumulator);
                 }
                 errorEmailList.addAll(transactionContact.getEmails());
-
+				// add any list of email send failures to the error list
+                errorEmailList.addAll(accumulator.getFailedEmailList());
             }
         }
 
@@ -673,8 +706,13 @@ public class OutboundServiceImpl implements OutboundService {
                         List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         // filterout blacklisted email
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
-                        outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
+                        
+                        accumulator = new EmailSendResultAccumulator();
+                        outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients,
+								metaData, format, profile, accumulator);
                         errorEmailList.addAll(filteredRecipients);
+                        // add any list of email send failures to the error list
+                        errorEmailList.addAll(accumulator.getFailedEmailList());
 
                         //Send INTTRA Rejected APERAK if subscription exists
                         if (IsPartyTheBookerForSubscription(party, subscription)) {
@@ -684,9 +722,9 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
-        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
-    }
+		tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
+		publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
+	}
 
     private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
         return party.calcPartyRole().equals(PartyRole.Booker) && subscription.getInttraCompanyId().equals(Integer.parseInt(party.getPartyId()));
@@ -701,20 +739,27 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
+        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+        outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile, accumulator);
+        // TODO : Attn Reviewers : Is this correct EventGenerator Key used to log ?
+		tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS,
+				String.join(",", accumulator.getFailedEmailList()));
         publishErrorsToTracking(inputContract, metaData, exception, tokenAccumalator, event);
-        outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
     }
 
     private void processAlertError(MultivaluedHashMap<String, String> errors, MetaData metaData) {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-        ;
         Map<String, String> tokenAccumalator = new HashMap<>();
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
+        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+        outboundEmailSender.sendAlertEmail(errors, metaData, format, profile, accumulator);
+		// TODO : Attn Reviewers : Is this correct EventGenerator Key used to log ?
+		tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS,
+				String.join(",", accumulator.getFailedEmailList()));
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event);
-        outboundEmailSender.sendAlertEmail(errors, metaData, format, profile);
     }
 
     @Override

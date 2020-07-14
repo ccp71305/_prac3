@@ -20,6 +20,8 @@ public interface TemplateEmailSender {
      */
     void sendTemplateEmail(String templateName,
                                       List<String> toEmails,
-                                      Map<String, Object> vars);
+                                      Map<String, Object> vars,
+									EmailExceptionAccumulator accumulator
+                           );
 
 }

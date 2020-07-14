@@ -7,7 +7,8 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
-
+import com.inttra.mercury.email.service.EmailExceptionAccumulator;
+import com.inttra.mercury.email.service.EmailSendResultAccumulator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -24,6 +25,7 @@ public class ExampleCaller {
     SimpleEmailSender simpleEmailSender = new SimpleEmailSender(amazonSimpleEmailService);
     RawEmailSender rawEmailSender = new RawEmailSender(amazonSimpleEmailService);
     EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader();
+    EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
     TemplateEmailSender templateEmailSender = new HandlebarsTemplateEmailSender(simpleEmailSender, rawEmailSender, emailTemplatesLoader);
 
     public ExampleCaller() throws Exception {
@@ -51,7 +53,7 @@ public class ExampleCaller {
         s.add("xin.wang@inttra.com");
         s.add("bad");
 
-        templateEmailSender.sendTemplateEmail("ExampleTemplate", s, vars);
+        templateEmailSender.sendTemplateEmail("ExampleTemplate", s, vars, accumulator);
     }
 
 //    public static void main(String[] args) throws Exception {
