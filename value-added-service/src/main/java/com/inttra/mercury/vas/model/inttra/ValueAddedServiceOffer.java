@@ -28,5 +28,7 @@ public class ValueAddedServiceOffer {
     private Double taxRate;
     private String taxName;
     private String currencyName;
+    private String termsAndConditionsUrl;
+    private boolean termsAndConditionsValidationRequired;
     private String containerIsoCode;
 }

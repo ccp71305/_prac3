@@ -102,7 +102,7 @@ public class InttraVasRequestValidatorForCmaTest {
     public void validateInvalidMoveType() {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
-        inttraValueAddedServiceRequest.setMovementType("bad");
+        inttraValueAddedServiceRequest.setMovementType(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
@@ -117,7 +117,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch(WebApplicationException e) {
-            assertEquals(String.format("Movement Type value '%s' is invalid or missing", inttraValueAddedServiceRequest.getMovementType()), e.getMessage());
+            assertEquals("Movement Type is required", e.getMessage());
         }
     }
 
@@ -125,7 +125,7 @@ public class InttraVasRequestValidatorForCmaTest {
     public void validateInvalidHaulageType() {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
-        inttraValueAddedServiceRequest.setHaulage("bad");
+        inttraValueAddedServiceRequest.setHaulage(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
             new Expectations() {{
@@ -140,7 +140,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch(WebApplicationException e) {
-            assertEquals(String.format("Haulage value '%s' is invalid or missing", inttraValueAddedServiceRequest.getHaulage()), e.getMessage());
+            assertEquals("Haulage Type is required", e.getMessage());
         }
     }
 
@@ -208,7 +208,7 @@ public class InttraVasRequestValidatorForCmaTest {
             result = new HSCode();
         }};
         inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.PT.name());
+        assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.PT);
     }
 
     @Test
@@ -229,7 +229,7 @@ public class InttraVasRequestValidatorForCmaTest {
             result = new HSCode();
         }};
         inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
-        assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.EN.name());
+        assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.EN);
     }
 
     @Test
@@ -406,7 +406,7 @@ public class InttraVasRequestValidatorForCmaTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
-        container.setTotalNetWeightUom("bad");
+        container.setTotalNetWeightUom(null);
         try {
             new Expectations() {{
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
@@ -420,7 +420,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Total Net Weight UOM '%s'", 1, container.getTotalNetWeightUom()), e.getMessage());
+            assertEquals(String.format("Container %d: Total Net Weight UOM is required", 1), e.getMessage());
         }
     }
 
@@ -443,7 +443,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has an invalid Total Volume '%s'", 1, container.getTotalVolume()), e.getMessage());
+            assertEquals(String.format("Container %d: Total Volume '%s' is invalid", 1, container.getTotalVolume()), e.getMessage());
         }
     }
 
@@ -452,7 +452,7 @@ public class InttraVasRequestValidatorForCmaTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
-        container.setTotalVolumeUom("bad");
+        container.setTotalVolumeUom(null);
         try {
             new Expectations() {{
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
@@ -466,7 +466,7 @@ public class InttraVasRequestValidatorForCmaTest {
             }};
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Has invalid Total Volume UOM '%s'", 1, container.getTotalVolumeUom()), e.getMessage());
+            assertEquals(String.format("Container %d: Total Volume UOM is required", 1), e.getMessage());
         }
     }
 
@@ -474,15 +474,15 @@ public class InttraVasRequestValidatorForCmaTest {
     public void multipleFailures() {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("scac");
         inttraValueAddedServiceRequest.setDepartureDate("bad");
-        inttraValueAddedServiceRequest.setHaulage("bad");
-        inttraValueAddedServiceRequest.setMovementType("bad");
+        inttraValueAddedServiceRequest.setHaulage(null);
+        inttraValueAddedServiceRequest.setMovementType(null);
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setQuantity(-1);
         container.setTotalNetWeight(0.0);
-        container.setTotalNetWeightUom("bad");
+        container.setTotalNetWeightUom(null);
         container.setTotalVolume(0.0);
-        container.setTotalVolumeUom("bad");
+        container.setTotalVolumeUom(null);
         try {
             new Expectations() {{
                 geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());

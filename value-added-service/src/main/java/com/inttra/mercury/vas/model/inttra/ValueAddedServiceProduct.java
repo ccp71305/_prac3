@@ -24,7 +24,5 @@ public class ValueAddedServiceProduct {
     private boolean bestSeller;
     private String contactEmail;
     private boolean featured;
-    private String termsAndConditionsUrl;
-    private boolean termsAndConditionsValidationRequired;
     private List<ValueAddedServiceOffer> valueAddedServiceOffers;
 }

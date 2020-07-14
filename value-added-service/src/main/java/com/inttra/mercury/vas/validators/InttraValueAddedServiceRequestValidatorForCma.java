@@ -7,16 +7,11 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
-import com.inttra.mercury.vas.model.inttra.constants.Haulage;
 import com.inttra.mercury.vas.model.inttra.constants.Locale;
-import com.inttra.mercury.vas.model.inttra.constants.MovementType;
-import com.inttra.mercury.vas.model.inttra.constants.VolumeUom;
-import com.inttra.mercury.vas.model.inttra.constants.WeightUom;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.EnumUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -105,18 +100,16 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
                 : null;
     }
 
-    //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
     private String validateMovementType(ValueAddedServiceRequest valueAddedServiceRequest) {
-        return (EnumUtils.isValidEnum(MovementType.class, valueAddedServiceRequest.getMovementType()))
-                ? null
-                : String.format("Movement Type value '%s' is invalid or missing", valueAddedServiceRequest.getMovementType());
+        return (valueAddedServiceRequest.getMovementType() == null)
+                ? "Movement Type is required"
+                : null;
     }
 
-    //TODO: Assume booking can send enum values. May need to change if ID values are sent instead
     private String validateHaulage(ValueAddedServiceRequest valueAddedServiceRequest) {
-        return (EnumUtils.isValidEnum(Haulage.class, valueAddedServiceRequest.getHaulage()))
-                ? null
-                : String.format("Haulage value '%s' is invalid or missing", valueAddedServiceRequest.getHaulage());
+        return (valueAddedServiceRequest.getHaulage() == null)
+                ? "Haulage Type is required"
+                : null;
     }
 
     private String validateDepartureDate(ValueAddedServiceRequest valueAddedServiceRequest) {
@@ -140,7 +133,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
         if (locale == null) {
             locale = Locale.EN;
         }
-        valueAddedServiceRequest.setLocale(locale.name());
+        valueAddedServiceRequest.setLocale(locale);
     }
 
     private List<String> validateAndSetContainers(ValueAddedServiceRequest valueAddedServiceRequest) {
@@ -204,22 +197,22 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
     }
 
     private String validateContainerTotalNetWeightUom(Container vasRequestedContainer) {
-        return (EnumUtils.isValidEnum(WeightUom.class, vasRequestedContainer.getTotalNetWeightUom()))
-                ? null
-                : String.format("Has invalid Total Net Weight UOM '%s'", vasRequestedContainer.getTotalNetWeightUom());
+        return (vasRequestedContainer.getTotalNetWeightUom() == null)
+                ? "Total Net Weight UOM is required"
+                : null;
     }
 
     private String validateContainerTotalVolume(Container vasRequestedContainer) {
         return (vasRequestedContainer.getTotalVolume() != null
                 && vasRequestedContainer.getTotalVolume() <= 0)
-                ? String.format("Has an invalid Total Volume '%s'", vasRequestedContainer.getTotalVolume())
+                ? String.format("Total Volume '%s' is invalid", vasRequestedContainer.getTotalVolume())
                 : null;
     }
 
     private String validateContainerTotalVolumeUom(Container vasRequestedContainer) {
         return (vasRequestedContainer.getTotalVolume() != null
-                && !EnumUtils.isValidEnum(VolumeUom.class, vasRequestedContainer.getTotalVolumeUom()))
-                ? String.format("Has invalid Total Volume UOM '%s'", vasRequestedContainer.getTotalVolumeUom())
+                && vasRequestedContainer.getTotalVolumeUom() == null)
+                ? "Total Volume UOM is required"
                 : null;
     }
 }

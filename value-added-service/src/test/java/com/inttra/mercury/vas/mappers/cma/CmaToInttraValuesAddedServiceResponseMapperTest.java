@@ -373,8 +373,6 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(cmaBlPricedVas.isBestSeller(), inttraProduct.isBestSeller());
         assertEquals(cmaBlPricedVas.getContactEmail(), inttraProduct.getContactEmail());
         assertEquals(cmaBlPricedVas.isFeatured(), inttraProduct.isFeatured());
-        assertEquals(encode(cmaBlPricedVas.getTermsAndConditionsUrl()), inttraProduct.getTermsAndConditionsUrl());
-        assertEquals(cmaBlPricedVas.isTermsAndConditionsValidationRequired(), inttraProduct.isTermsAndConditionsValidationRequired());
         assertEquals(2, inttraResponse.getValueAddedServiceProducts().get(0).getValueAddedServiceOffers().size());
 
         ValueAddedServiceOffer inttraPricedOffer = inttraProduct.getValueAddedServiceOffers()
@@ -398,6 +396,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(RateLevel.Shipment, inttraPricedOffer.getRateLevel());
         assertEquals(cmaBlPricedVas.getVariantName(), inttraPricedOffer.getVariantName());
         assertEquals(cmaBlPricedVas.getVariantDescription(), inttraPricedOffer.getVariantDescription());
+        assertEquals(encode(cmaBlPricedVas.getTermsAndConditionsUrl()), inttraPricedOffer.getTermsAndConditionsUrl());
+        assertEquals(cmaBlPricedVas.isTermsAndConditionsValidationRequired(), inttraPricedOffer.isTermsAndConditionsValidationRequired());
 
         ValueAddedServiceOffer inttraContainerPricedOffer = inttraProduct.getValueAddedServiceOffers()
                 .stream()
@@ -420,6 +420,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         assertEquals(RateLevel.ContainerLine, inttraContainerPricedOffer.getRateLevel());
         assertEquals(cmatContainerPricedVas.getVariantName(), inttraContainerPricedOffer.getVariantName());
         assertEquals(cmatContainerPricedVas.getVariantDescription(), inttraContainerPricedOffer.getVariantDescription());
+        assertEquals(encode(cmatContainerPricedVas.getTermsAndConditionsUrl()), inttraContainerPricedOffer.getTermsAndConditionsUrl());
+        assertEquals(cmatContainerPricedVas.isTermsAndConditionsValidationRequired(), inttraContainerPricedOffer.isTermsAndConditionsValidationRequired());
     }
 
     @Test
