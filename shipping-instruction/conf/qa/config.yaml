@@ -91,3 +91,15 @@ siElasticSearch:
   numberOfReplicas: 1
   region: us-east-1
   service: es
+
+cloudFormationConfig:
+  stackName: qa-si-ddb-to-s3-lambda
+  templateFileResource: cloudFormatiom/template.json
+  parameters:
+    Account: inttra2
+    Environment: qa
+    Application: si
+    LambdaRole: arn:aws:iam::642960533737:role/INTTRA2-LAMBDA-QA-SI-S3-ARCHIVE
+    CodeS3Bucket: inttra2-software
+    DynamoDbEnvironment: inttra2_qa
+    TableStreamSNSTopic: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_si
