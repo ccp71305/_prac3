@@ -112,7 +112,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
             result = networkParticipant;
         }};
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
-        inttraValueAddedServiceRequest.setLocale("bad");
+        inttraValueAddedServiceRequest.setLocale(null);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
         assertEquals(Locale.en_US,cmaRequest.getLocale());
     }

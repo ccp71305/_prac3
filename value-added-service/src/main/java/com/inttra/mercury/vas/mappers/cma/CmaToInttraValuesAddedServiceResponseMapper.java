@@ -88,7 +88,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                             log.error("SKIPPING OFFER. Could not find matching ISO Container Code for {}", cmaCargoPricedVas.getEquipmentSizeType());
                         } else {
                             ValueAddedServiceProduct product = buildProduct(cmaCargoPricedVas, locale, scacCode);
-                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromCargoPricedVas(cmaCargoPricedVas);
+                            ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaCargoPricedVas, locale, cmaCargoPricedVas.getEquipmentSizeType());
                             productOffers.add(product, valueAddedServiceOffer);
                         }
                     });
@@ -100,7 +100,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .filter(PricedVas::isSubscribable)
                     .forEach(cmaPricedVas -> {
                         ValueAddedServiceProduct product = buildProduct(cmaPricedVas, locale, scacCode);
-                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromPricedVas(cmaPricedVas);
+                        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOffer(cmaPricedVas, locale, null);
                         productOffers.add(product, valueAddedServiceOffer);
                     });
         }
@@ -132,19 +132,10 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .contactEmail(cmaPricedVas.getContactEmail())
                 .family(cmaPricedVas.getFamily())
                 .featured(cmaPricedVas.isFeatured())
-                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
-                .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
                 .build();
     }
 
-
-    private ValueAddedServiceOffer buildValueAddedServiceOfferFromCargoPricedVas(CargoPricedVas cmaCargoPricedVas) {
-        ValueAddedServiceOffer valueAddedServiceOffer = buildValueAddedServiceOfferFromPricedVas(cmaCargoPricedVas);
-        valueAddedServiceOffer.setContainerIsoCode(cmaCargoPricedVas.getEquipmentSizeType());
-        return valueAddedServiceOffer;
-    }
-
-    private ValueAddedServiceOffer buildValueAddedServiceOfferFromPricedVas(PricedVas cmaPricedVas) {
+    private ValueAddedServiceOffer buildValueAddedServiceOffer(PricedVas cmaPricedVas, String locale, String isoContainerType) {
         return ValueAddedServiceOffer
                 .builder()
                 .amount(cmaPricedVas.getAmount())
@@ -163,6 +154,9 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                 .taxRate(cmaPricedVas.getTaxRate())
                 .variantName(cmaPricedVas.getVariantName())
                 .variantDescription(cmaPricedVas.getVariantDescription())
+                .termsAndConditionsUrl(cmaAssetClient.transformToUrl(locale, cmaPricedVas.getTermsAndConditionsUrl()))
+                .termsAndConditionsValidationRequired(cmaPricedVas.isTermsAndConditionsValidationRequired())
+                .containerIsoCode(isoContainerType)
                 .build();
     }
 

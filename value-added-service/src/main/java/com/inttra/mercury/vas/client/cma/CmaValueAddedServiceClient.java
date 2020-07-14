@@ -14,6 +14,7 @@ import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMap
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
+import com.inttra.mercury.vas.model.cma.constants.Locale;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
@@ -81,7 +82,8 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
         inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
         CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
-        ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), inttraValueAddedServiceRequest.getLocale(), cmaValueAddedServiceResponse);
+        String locale = (cmaValueAddedServiceRequest.getLocale() == null) ? Locale.en_US.name() : cmaValueAddedServiceRequest.getLocale().name();
+        ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), locale, cmaValueAddedServiceResponse);
         valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
         return inttraValueAddedServiceResponse;
     }

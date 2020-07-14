@@ -11,7 +11,6 @@ import com.inttra.mercury.vas.model.cma.constants.MovementType;
 import com.inttra.mercury.vas.model.cma.constants.VolumeUom;
 import com.inttra.mercury.vas.model.cma.constants.WeightUom;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
-import com.inttra.mercury.vas.model.inttra.constants.Haulage;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
@@ -24,36 +23,12 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrierValueAddedServiceRequestMapper<CmaValueAddedServiceRequest> {
     private final static LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0,0);
-    private static final Map<String, Locale> INTTRA_TO_CMA_LOCALE_MAP = Map.of(
-            com.inttra.mercury.vas.model.inttra.constants.Locale.EN.name(), Locale.en_US,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ES.name(), Locale.es_ES,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.FR.name(), Locale.fr_FR,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.PT.name(), Locale.pt_PT,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_DASH_CN.name(), Locale.zh_CN,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_DASH_HK.name(), Locale.zh_CN,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_DASH_TW.name(), Locale.zh_CN,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_UNDERSCORE_CN.name(), Locale.zh_CN,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_UNDERSCORE_HK.name(), Locale.zh_CN,
-            com.inttra.mercury.vas.model.inttra.constants.Locale.ZH_UNDERSCORE_TW.name(), Locale.zh_CN
-    );
-
-    private static final Map<String, WeightUom> INTTRA_TO_CMA_WEIGHT_UOM_MAP = Map.of(
-            com.inttra.mercury.vas.model.inttra.constants.WeightUom.KG.name(), WeightUom.KG,
-            com.inttra.mercury.vas.model.inttra.constants.WeightUom.LBS.name(), WeightUom.LB
-    );
-
-    private static final Map<String, com.inttra.mercury.vas.model.cma.constants.VolumeUom> INTTRA_TO_CMA_VOLUME_UOM_MAP = Map.of(
-            com.inttra.mercury.vas.model.inttra.constants.VolumeUom.CBM.name(), VolumeUom.CM,
-            com.inttra.mercury.vas.model.inttra.constants.VolumeUom.CFT.name(), VolumeUom.CF
-    );
-
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
@@ -125,13 +100,13 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
 
     private void mapImportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
-            switch (com.inttra.mercury.vas.model.inttra.constants.MovementType.valueOf(inttraValueAddedServiceRequest.getMovementType())) {
-                case DOOR_DOOR:
-                case PORT_DOOR:
+            switch (inttraValueAddedServiceRequest.getMovementType()) {
+                case DoorToDoor:
+                case PortToDoor:
                     cmaValueAddedServiceRequest.setImportMovementType(MovementType.Door);
                     break;
-                case DOOR_PORT:
-                case PORT_PORT:
+                case DoorToPort:
+                case PortToPort:
                     cmaValueAddedServiceRequest.setImportMovementType(MovementType.Port);
                     break;
             }
@@ -140,13 +115,13 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
 
     private void mapImportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
-            switch (Haulage.valueOf(inttraValueAddedServiceRequest.getHaulage())) {
-                case CARRIER_CARRIER:
-                case MERCHANT_CARRIER:
+            switch (inttraValueAddedServiceRequest.getHaulage()) {
+                case CarrierToCarrier:
+                case MerchantToCarrier:
                     cmaValueAddedServiceRequest.setImportHaulageMode(HaulageMode.Carrier);
                     break;
-                case CARRIER_MERCHANT:
-                case MERCHANT_MERCHANT:
+                case CarrierToMerchant:
+                case MerchantToMerchant:
                     cmaValueAddedServiceRequest.setImportHaulageMode(HaulageMode.Merchant);
                     break;
             }
@@ -155,13 +130,13 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
 
     private void mapExportMovementType(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getMovementType() != null) {
-            switch (com.inttra.mercury.vas.model.inttra.constants.MovementType.valueOf(inttraValueAddedServiceRequest.getMovementType())) {
-                case DOOR_PORT:
-                case DOOR_DOOR:
+            switch (inttraValueAddedServiceRequest.getMovementType()) {
+                case DoorToPort:
+                case DoorToDoor:
                     cmaValueAddedServiceRequest.setExportMovementType(MovementType.Door);
                     break;
-                case PORT_PORT:
-                case PORT_DOOR:
+                case PortToPort:
+                case PortToDoor:
                     cmaValueAddedServiceRequest.setExportMovementType(MovementType.Port);
                     break;
             }
@@ -170,13 +145,13 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
 
     private void mapExportHaulageMode(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
         if (inttraValueAddedServiceRequest.getHaulage() != null) {
-            switch (Haulage.valueOf(inttraValueAddedServiceRequest.getHaulage())) {
-                case CARRIER_CARRIER:
-                case CARRIER_MERCHANT:
+            switch (inttraValueAddedServiceRequest.getHaulage()) {
+                case CarrierToCarrier:
+                case CarrierToMerchant:
                     cmaValueAddedServiceRequest.setExportHaulageMode(HaulageMode.Carrier);
                     break;
-                case MERCHANT_CARRIER:
-                case MERCHANT_MERCHANT:
+                case MerchantToCarrier:
+                case MerchantToMerchant:
                     cmaValueAddedServiceRequest.setExportHaulageMode(HaulageMode.Merchant);
                     break;
             }
@@ -192,12 +167,40 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     }
 
     private void mapLocale(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
-        Locale cmaLocale = INTTRA_TO_CMA_LOCALE_MAP.get(inttraValueAddedServiceRequest.getLocale());
-        if (cmaLocale == null) {
-            log.warn("INTTRA Locale '{}' could not be mapped. Defaulting to English", inttraValueAddedServiceRequest.getLocale());
-            cmaLocale = com.inttra.mercury.vas.model.cma.constants.Locale.en_US;
+        com.inttra.mercury.vas.model.inttra.constants.Locale inttraLocale =
+                (inttraValueAddedServiceRequest.getLocale() == null)
+                        ? com.inttra.mercury.vas.model.inttra.constants.Locale.EN
+                        : inttraValueAddedServiceRequest.getLocale();
+        switch (inttraLocale) {
+            case EN:
+                cmaValueAddedServiceRequest.setLocale(Locale.en_US);
+                break;
+
+            case ES:
+                cmaValueAddedServiceRequest.setLocale(Locale.es_ES);
+                break;
+
+            case FR:
+                cmaValueAddedServiceRequest.setLocale(Locale.fr_FR);
+                break;
+
+            case PT:
+                cmaValueAddedServiceRequest.setLocale(Locale.pt_PT);
+                break;
+
+            case ZH_DASH_CN:
+            case ZH_DASH_HK:
+            case ZH_DASH_TW:
+            case ZH_UNDERSCORE_CN:
+            case ZH_UNDERSCORE_HK:
+            case ZH_UNDERSCORE_TW:
+                cmaValueAddedServiceRequest.setLocale(Locale.zh_CN);
+                break;
+
+            default:
+                cmaValueAddedServiceRequest.setLocale(Locale.en_US);
+                break;
         }
-        cmaValueAddedServiceRequest.setLocale(cmaLocale);
     }
 
     private void mapChannel(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {
@@ -220,17 +223,43 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                                 cargo.setShipperOwned(inttraContainer.isShipperOwned());
                                 cargo.setQuantity(inttraContainer.getQuantity());
                                 cargo.setTotalNetWeight(inttraContainer.getTotalNetWeight());
-                                if (inttraContainer.getTotalNetWeightUom() != null) {
-                                    cargo.setUomWeight(INTTRA_TO_CMA_WEIGHT_UOM_MAP.get(inttraContainer.getTotalNetWeightUom()));
-                                }
+                                cargo.setUomWeight(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
                                 cargo.setVolume(inttraContainer.getTotalVolume());
-                                if (inttraContainer.getTotalVolumeUom() != null) {
-                                    cargo.setUomVolume(INTTRA_TO_CMA_VOLUME_UOM_MAP.get(inttraContainer.getTotalVolumeUom()));
-                                }
+                                cargo.setUomVolume(mapCmaWeightUom(inttraContainer.getTotalVolumeUom()));
                                 return cargo;
                             })
                             .collect(Collectors.toList())
             );
         }
+    }
+
+    private WeightUom mapCmaWeightUom(com.inttra.mercury.vas.model.inttra.constants.WeightUom inttraWeightUom) {
+        WeightUom cmaWeightUom = null;
+        if (inttraWeightUom != null) {
+            switch (inttraWeightUom) {
+                case KG:
+                    cmaWeightUom = WeightUom.KG;
+                    break;
+                case LBS:
+                    cmaWeightUom = WeightUom.LB;
+                    break;
+            }
+        }
+        return cmaWeightUom;
+    }
+
+    private VolumeUom mapCmaWeightUom(com.inttra.mercury.vas.model.inttra.constants.VolumeUom inttraVolumeUom) {
+        VolumeUom cmaVolumeUom = null;
+        if (inttraVolumeUom != null) {
+            switch (inttraVolumeUom) {
+                case CBM:
+                    cmaVolumeUom = VolumeUom.CM;
+                    break;
+                case CFT:
+                    cmaVolumeUom = VolumeUom.CF;
+                    break;
+            }
+        }
+        return cmaVolumeUom;
     }
 }
