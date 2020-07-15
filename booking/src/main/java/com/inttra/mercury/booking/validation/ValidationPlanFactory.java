@@ -169,6 +169,7 @@ public class ValidationPlanFactory {
 
 		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
 			rules.add(requestAmendCargoValidations::checkCargoCount);
 			rules.add(carrierValidations::doesCarrierAllowSMBN);
 			rules.add(bookerValidations::checkShipmentIdExists);

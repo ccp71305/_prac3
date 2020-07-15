@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -308,6 +309,17 @@ public class EquipmentValidations {
                 }
             }
         }
+    }
+
+    //221108:A booking request must include equipment information
+    public List<ValidationError> checkEquipmentCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+        List<ValidationError> error = new ArrayList<>();
+        List<Equipment> equipmentList = bookingRequestContract.calcEquipment();
+
+        if (bookingRequestContract.getServiceType() == ServiceType.FCLFCL && equipmentList.size() == 0) {
+            error.add(ValidationError.builder(messages, ERROR_221108).build());
+        }
+        return error;
     }
 
     private void checkHaulageArrangementExists(String arrangement, List<ValidationError> errors) {
