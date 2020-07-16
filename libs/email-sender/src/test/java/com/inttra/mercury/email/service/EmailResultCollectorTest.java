@@ -80,7 +80,7 @@ public class EmailResultCollectorTest {
 	}
 	
 	@SafeVarargs
-	private <T> void process(EmailResultCollector<T> collector, T... results) {
+	private final <T> void process(EmailResultCollector<T> collector, T... results) {
 		for (T result : results) {
 			collector.process(result);
 		}
