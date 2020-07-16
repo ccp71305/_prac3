@@ -555,7 +555,7 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
             return null;
         }
         try {
-            return URL + "/" + LOCALE + "/" + URLEncoder.encode(value, StandardCharsets.UTF_8.toString());
+            return URL + "/" + LOCALE + "/" + URLEncoder.encode(value, StandardCharsets.UTF_8.toString()).replace("+", "%20");
         } catch (UnsupportedEncodingException e) {
             return URL + "/" + LOCALE + "/" + value;
         }

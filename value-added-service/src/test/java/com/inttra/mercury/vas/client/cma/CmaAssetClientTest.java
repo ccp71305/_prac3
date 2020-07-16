@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class CmaAssetClientTest {
-    private static final String ASSERT_URL = "asset";
+    private static final String ASSERT_URL = "http://www.cma.com/assets";
     private ExternalValueAddedServiceDefinition serviceDefinition;
     private CmaAssetClient cmaAssetClient;
 
@@ -70,6 +70,17 @@ public class CmaAssetClientTest {
     public void testValidEncoding() {
         String asset = "value";
         String expectedResult = getExpected(ASSERT_URL, Locale.pt_PT.name(), asset);
+        String actualResult = cmaAssetClient.transformToUrl(Locale.pt_PT.name(), asset);
+        assertEquals(expectedResult, actualResult);
+    }
+
+    @Test
+    public void testValidEncodingWithPlus() {
+        String asset = "some+long+value in the name";
+        String convertedAsset = asset
+                .replaceAll("\\+", "%2B")
+                .replaceAll(" ", "%20");
+        String expectedResult = getExpected(ASSERT_URL, Locale.pt_PT.name(), convertedAsset);
         String actualResult = cmaAssetClient.transformToUrl(Locale.pt_PT.name(), asset);
         assertEquals(expectedResult, actualResult);
     }
