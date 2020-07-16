@@ -55,7 +55,6 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.email.service.EmailExceptionAccumulator;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -620,8 +619,7 @@ public class OutboundServiceTest {
                 s -> {
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
                     verify(outboundEmailSender).sendValidationErrorEmail(any(BookingRequestContract.class),
-                            eq(errorsMap), eq(emails), eq(metadata), eq(format), eq(profile),
-                            any(EmailExceptionAccumulator.class));
+                            eq(errorsMap), eq(emails), eq(metadata), eq(format), eq(profile));
                 }
         );
     }
@@ -669,8 +667,7 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(internalException));
 
         verify(outboundEmailSender).sendInternalErrorEmail(any(BookingRequestContract.class),
-                eq(internalException), eq(metadata), eq(format), eq(profile),
-                any(EmailExceptionAccumulator.class));
+                eq(internalException), eq(metadata), eq(format), eq(profile));
     }
 
     @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No subscription .*")
@@ -832,8 +829,7 @@ public class OutboundServiceTest {
 
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched
                 eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false),
-				any(EmailExceptionAccumulator.class));
+                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false));
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -1019,8 +1015,7 @@ public class OutboundServiceTest {
         verify(blacklistEmailService).validate(eq(CollectionSupport.set(email)));
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), eq(request), eq(confirm),
                 eq(CollectionSupport.list(email)), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false),
-				any(EmailExceptionAccumulator.class));
+                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false));
 
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,

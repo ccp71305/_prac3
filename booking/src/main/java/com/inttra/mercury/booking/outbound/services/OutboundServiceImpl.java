@@ -46,8 +46,8 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.email.service.EmailExceptionAccumulator;
-import com.inttra.mercury.email.service.EmailSendResultAccumulator;
+import com.inttra.mercury.email.model.EmailSendResult;
+import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -301,26 +301,29 @@ public class OutboundServiceImpl implements OutboundService {
                         transactionParty.setPartyResolvedAlias(null);
                     });
         }
+        
+        EmailResultCollector<EmailSendResult> sendResults = null;
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
-        outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
+        sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
                 latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                booking.getDetails().size(), accumulator);
+                booking.getDetails().size());
     
-        updateNotificationTokenWithListOfFailedEmails(notificationTokens, notifyMeEmailAddresses, accumulator, EventGenerator.TOKEN_NOTIFYME_EMAILS, "NotifyMe emails: %s");
-    
-        updateNotificationTokenWithListOfFailedEmails(notificationTokens, pushNotificationEmailAddresses, accumulator, EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, "PushNotificationEmails: %s");
-        eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+        updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_NOTIFYME_EMAILS, notifyMeEmailAddresses, "NotifyMe emails: %s");
+        updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, pushNotificationEmailAddresses, "PushNotificationEmails: %s");
+        
+        if(sendResults != null && sendResults.getFailCount() >0) {
+            updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+        }
+        eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
     }
     
-    private void updateNotificationTokenWithListOfFailedEmails(Map<String, String> notificationTokens,
-                                                               List<String> emailAddressList,
-                                                               EmailExceptionAccumulator accumulator,
-                                                               String evtGeneratorKey,
-                                                               String formatString) {
-        emailAddressList.addAll(accumulator.getFailedEmailList());
-        notificationTokens.put(evtGeneratorKey, StringUtils.join(emailAddressList, ","));
-        log.debug(String.format(formatString, StringUtils.join(emailAddressList, ",")));
+    private void updateNotificationTokenWithEmailAddressList(Map<String, String> notificationTokens,
+                                                             String evtGeneratorKey,
+                                                             List<String> emailAddressList,
+                                                             String formatString) {
+       final String listOfEmailAddress = StringUtils.join(emailAddressList, ",");
+        notificationTokens.put(evtGeneratorKey, listOfEmailAddress);
+        log.debug(String.format(formatString, listOfEmailAddress));
     }
     
     /*
@@ -589,16 +592,18 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filterout blacklisted email
         List<String> filteredRecipients = blacklistEmailService.validate(recipients);
-        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+        EmailResultCollector<EmailSendResult> emailSendResults = null;
         if (filteredRecipients.size() > 0) {
-            outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
+            emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff,isIncludeHTMLAttachment,
-                    accumulator);
+                    booking.getDetails().size(), diff,isIncludeHTMLAttachment);
         }
-        // Add the list of email send failures to the filteredRecipients for onwards propagation to EventLogger
-        filteredRecipients.addAll(accumulator.getFailedEmailList());
-        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, StringUtils.join(filteredRecipients, ","));
+
+        updateNotificationTokenWithEmailAddressList(subscriptionTokens, EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, filteredRecipients, "subscriptionEmails: %s");
+        
+        if(emailSendResults != null && emailSendResults.getFailCount() > 0) {
+                updateNotificationTokenWithEmailAddressList(subscriptionTokens, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, emailSendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+        }
         return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
     }
 
@@ -635,8 +640,9 @@ public class OutboundServiceImpl implements OutboundService {
         List<String> companiesRequestingCarrierErrorNotification = Arrays.asList("800002", "800541", "925596", "972551");
         boolean proceed = !inputContract.getBookingStateValue().isCarrierStatus() ||
                 (inputContract.getBookingStateValue().isCarrierStatus() && companiesRequestingCarrierErrorNotification.contains(inputContract.getCarrierId()));
-    
-        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
+        
+        List<String> emailSendFailures = new ArrayList<>();
+        EmailResultCollector<EmailSendResult> sendResultSpecificCarriers = null;
         if (proceed) {
             //send email to transaction contact.
             Contact transactionContact = inputContract.getTransactionContact();
@@ -645,13 +651,14 @@ public class OutboundServiceImpl implements OutboundService {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
                     Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
                             ownerNetworkParticipantId, false);
-                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile, accumulator);
+                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
                 } else {
-                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile, accumulator);
+                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
                 }
                 errorEmailList.addAll(transactionContact.getEmails());
-                // add any list of email send failures to the error list
-                errorEmailList.addAll(accumulator.getFailedEmailList());
+                if(sendResultSpecificCarriers != null && sendResultSpecificCarriers.getFailCount() > 0) {
+                    emailSendFailures.addAll(sendResultSpecificCarriers.getFailedEmailListAsString());
+                }
             }
         }
 
@@ -689,11 +696,11 @@ public class OutboundServiceImpl implements OutboundService {
                         List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         // filterout blacklisted email
                         List<String> filteredRecipients = blacklistEmailService.validate(emails);
-                        accumulator = new EmailSendResultAccumulator();
-                        outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile, accumulator);
+                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                         errorEmailList.addAll(filteredRecipients);
-                        // add any list of email send failures to the error list
-                        errorEmailList.addAll(accumulator.getFailedEmailList());
+                        if(sendResults != null && sendResults.getFailCount() > 0) {
+                            emailSendFailures.addAll(sendResults.getFailedEmailListAsString());
+                        };
 
                         //Send INTTRA Rejected APERAK if subscription exists
                         if (IsPartyTheBookerForSubscription(party, subscription)) {
@@ -703,7 +710,8 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", errorEmailList));
+        updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, errorEmailList, "businessErrorEmails: %s");
+        updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, emailSendFailures, "EmailSendFailures: %s");
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
     }
 
@@ -720,10 +728,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
-        outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile, accumulator);
-        // TODO : Attn Reviewers : Is this correct EventGenerator Key used to log ?
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", accumulator.getFailedEmailList()));
+        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
+        if(sendResults != null && sendResults.getFailCount() > 0){
+            updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+        }
         publishErrorsToTracking(inputContract, metaData, exception, tokenAccumalator, event);
     }
 
@@ -735,10 +743,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        EmailExceptionAccumulator accumulator = new EmailSendResultAccumulator();
-        outboundEmailSender.sendAlertEmail(errors, metaData, format, profile, accumulator);
-        // TODO : Attn Reviewers : Is this correct EventGenerator Key used to log ?
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join(",", accumulator.getFailedEmailList()));
+        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile);
+        if(sendResults != null && sendResults.getFailCount() > 0){
+            updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(),"EmailSendFailures: %s");
+        }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event);
     }
 

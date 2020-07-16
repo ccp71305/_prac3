@@ -10,11 +10,14 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
-import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -24,7 +27,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
     private SimpleEmailSender simpleEmailSender;
     private RawEmailSender rawEmailSender;
     private EmailTemplatesLoader emailTemplatesLoader;
-    private final int MAX_RECIPIENTS_SIZE = 40;
+    private static final int MAX_RECIPIENTS_SIZE = 40;
 
     @Inject
     public HandlebarsTemplateEmailSender(SimpleEmailSender simpleEmailSender,
@@ -62,17 +65,17 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
     }
 
     @Override
-    public void sendTemplateEmail(String templateName,
-                                  List<String> toEmails,
-                                  Map<String, Object> vars,
-                                  @NotNull EmailExceptionAccumulator accumulator) {
-        Objects.requireNonNull(accumulator, "EmailExceptionAccumulator cannot be null");
+    public EmailResultCollector<EmailSendResult> sendTemplateEmail(String templateName,
+                                                                   List<String> toEmails,
+                                                                   Map<String, Object> vars) {
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
         toEmails = filterInvalidAddress(toEmails);
         String source = evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null);
         String subject = evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null);
         String contentHtml = evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null);
         String contentText = evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null);
+        
+        EmailResultCollector<EmailSendResult> sendResults = new EmailSendResultProcessor<>();
 
         // AWS SES Email recipients list size is up to maximum 50
         List<List<String>> partitionList = splitEmailEqually(toEmails);
@@ -84,8 +87,9 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                     contentHtml,
                     contentText
                 );
-                accumulator.process(rawEmailSender.sendEmail(content,vars));
+            sendResults.process(rawEmailSender.sendEmail(content,vars));
             });
+        return sendResults;
     }
 
     private Optional<String> evaluateTemplate(Template template, Map<String, Object> vars) {
