@@ -79,8 +79,7 @@ public class EmailResultCollectorTest {
 		assertThat(collector.size()).isEqualTo(3);
 	}
 	
-	@SafeVarargs
-	private final <T> void process(EmailResultCollector<T> collector, T... results) {
+	private <T> void process(EmailResultCollector<T> collector, T... results) {
 		for (T result : results) {
 			collector.process(result);
 		}
