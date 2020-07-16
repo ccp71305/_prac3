@@ -18,7 +18,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void process() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor<>();
+		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
 		assertCollectorUnProcessed(collector);
 		
 		EmailSendResult emailException = buildEmailFailures("callProdSupprt@e2open.com");
@@ -29,7 +29,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getFailedEmailList() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor<>();
+		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
 		assertCollectorUnProcessed(collector);
 		
 		EmailSendResult one = buildEmailFailures("callProdSupprt@e2open.com");
@@ -44,7 +44,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getFailCount() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor<>();
+		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
 		EmailSendResult one = buildEmailFailures("callProdSupprt@e2open.com");
 		EmailSendResult two = buildEmailFailures("secondLineProdSupport@e2open.com");
 		EmailSendResult success = buildEmailSuccess();
@@ -56,7 +56,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getTotalCount() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor<>();
+		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
 		
 		EmailSendResult successOne = buildEmailSuccess();
 		EmailSendResult successTwo = buildEmailSuccess();
@@ -69,7 +69,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void testForGenericType() {
-		EmailResultCollector<SomeOtherEmailSendResult> collector = new DummyEmailProcessor<>();
+		EmailResultCollector<SomeOtherEmailSendResult> collector = new DummyEmailProcessor();
 		SomeOtherEmailSendResult one = buildSomeOtherType();
 		SomeOtherEmailSendResult two = buildSomeOtherType();
 		SomeOtherEmailSendResult three = buildSomeOtherType();
@@ -129,15 +129,15 @@ public class EmailResultCollectorTest {
 		
 	}
 	
-	static class DummyEmailProcessor<T> implements EmailResultCollector<T> {
-		private final List<T> collectorList;
+	static class DummyEmailProcessor implements EmailResultCollector<SomeOtherEmailSendResult> {
+		private final List<SomeOtherEmailSendResult> collectorList;
 		
 		DummyEmailProcessor() {
 			this.collectorList = new ArrayList<>();
 		}
 		
 		@Override
-		public void process(T emailSendResult) {
+		public void process(SomeOtherEmailSendResult emailSendResult) {
 			collectorList.add(emailSendResult);
 		}
 		
@@ -147,7 +147,7 @@ public class EmailResultCollectorTest {
 		}
 		
 		@Override
-		public List<T> getFailedEmailList() {
+		public List<SomeOtherEmailSendResult> getFailedEmailList() {
 			throw new UnsupportedOperationException("not implemented");
 		}
 		

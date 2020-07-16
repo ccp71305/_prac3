@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class EmailSendResultProcessor<T> implements EmailResultCollector<T> {
-	private final List<T> sendResultList;
+public class EmailSendResultProcessor implements EmailResultCollector<EmailSendResult> {
+	private final List<EmailSendResult> sendResultList;
 	
 	public EmailSendResultProcessor() {
 		sendResultList = new ArrayList<>();
@@ -16,15 +16,15 @@ public class EmailSendResultProcessor<T> implements EmailResultCollector<T> {
 	@Override
 	public List<String> getFailedEmailListAsString() {
 		return sendResultList.stream()
-				.filter(e -> ((EmailSendResult)e).getException() != null)
-				.map(e-> ((EmailSendResult)e).getEmailAddress())
+				.filter(e -> e.getException() != null)
+				.map(e-> e.getEmailAddress())
 				.collect(Collectors.toList());
 	}
 	
 	@Override
-	public List<T> getFailedEmailList() {
+	public List<EmailSendResult> getFailedEmailList() {
 		return sendResultList.stream()
-				.filter((e-> ((EmailSendResult)e).getException() != null))
+				.filter((e-> e.getException() != null))
 				.collect(Collectors.toList());
 	}
 	
@@ -39,7 +39,7 @@ public class EmailSendResultProcessor<T> implements EmailResultCollector<T> {
 	}
 	
 	@Override
-	public void process(T emailSendResult) {
+	public void process(EmailSendResult emailSendResult) {
 		sendResultList.add(emailSendResult);
 	}
 }

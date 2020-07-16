@@ -438,7 +438,7 @@ public abstract class FlowStep<E extends Contract> {
 
 		@Override
 		public EmailResultCollector<EmailSendResult> sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars) {
-			EmailResultCollector<EmailSendResult> sendResults = new EmailSendResultProcessor<>();
+			EmailResultCollector<EmailSendResult> sendResults = new EmailSendResultProcessor();
 			logger.info(String.format("%s: captured email to: %s", test.getName(), toEmails));
 			filterInvalidAddress(toEmails).forEach(x -> {
 				emailOutputs.put(x, generateEmail(templateName, x, x, vars));
