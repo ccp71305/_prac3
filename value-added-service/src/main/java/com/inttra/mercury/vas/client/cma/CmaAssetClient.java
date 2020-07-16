@@ -7,6 +7,9 @@ import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.client.utils.URIUtils;
+import org.apache.http.client.utils.URLEncodedUtils;
+import org.eclipse.jetty.util.URIUtil;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
@@ -24,7 +27,9 @@ public class CmaAssetClient {
 
     private String encode(String value) {
         try {
-            return URLEncoder.encode(value, StandardCharsets.UTF_8.toString());
+            return (value == null)
+                ? null
+                : URLEncoder.encode(value, StandardCharsets.UTF_8.toString()).replace("+", "%20");
         } catch (UnsupportedEncodingException e) {
             log.warn("URL encoding error for value {} - {}", value, e.getMessage());
             return value;
