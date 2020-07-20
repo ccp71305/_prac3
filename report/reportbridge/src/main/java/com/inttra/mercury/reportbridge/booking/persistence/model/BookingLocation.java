@@ -42,23 +42,25 @@ public class BookingLocation {
     public BookingLocation(long versionId, Date partitionDate, Location location, LocationAdditionalInfo locationAdditionalInfo) {
         this.versionId = versionId;
         this.partitionDate = partitionDate;
-        Geography geo = locationAdditionalInfo.getGeography();
-        if (geo != null) {
-            this.locationType = locationAdditionalInfo.getLocationType().name();
-            this.cityName = geo.getLocationName();
-            this.unlocCode = geo.getUnLocode();
-            this.subDivision = geo.getSubdivisionName();
-            this.countryName = geo.getCountryName();
-        }
-        Country country = locationAdditionalInfo.getCountry();
-        if (country != null) {
-            this.countryName = country.getStandardName();
-            this.countryCode =  country.getIdentifiers().stream()
-                    .filter(identifier -> CountryIdentifierType.ISOAlpha2.equals(identifier.getType()))
-                    .filter(Objects::nonNull)
-                    .map(CountryIdentifier::getValue)
-                    .filter(Objects::nonNull)
-                    .findFirst().orElse(null);
+        if (location != null && locationAdditionalInfo != null) {
+            Geography geo = locationAdditionalInfo.getGeography();
+            if (geo != null) {
+                this.locationType = locationAdditionalInfo.getLocationType().name();
+                this.cityName = geo.getLocationName();
+                this.unlocCode = geo.getUnLocode();
+                this.subDivision = geo.getSubdivisionName();
+                this.countryName = geo.getCountryName();
+            }
+            Country country = locationAdditionalInfo.getCountry();
+            if (country != null) {
+                this.countryName = country.getStandardName();
+                this.countryCode =  country.getIdentifiers().stream()
+                        .filter(identifier -> CountryIdentifierType.ISOAlpha2.equals(identifier.getType()))
+                        .filter(Objects::nonNull)
+                        .map(CountryIdentifier::getValue)
+                        .filter(Objects::nonNull)
+                        .findFirst().orElse(null);
+            }
         }
 
         this.earliestDepartureDate = getNamedLocationDate(location, LocationDateType.EarliestDepartureDate);
