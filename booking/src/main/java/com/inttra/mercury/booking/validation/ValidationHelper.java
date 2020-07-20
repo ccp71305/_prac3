@@ -70,7 +70,7 @@ public class ValidationHelper {
         return numberValue.matches(REGEX_2_DEC_POINT);
     }
 
-    public boolean checkForThreeDecimalPointWithZeroDigit(String numberValue) {
+    public boolean checkForDecimalPointWithZeroDigit(String numberValue) {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_0_DIGIT_WITH_DEC_POINT);
     }
