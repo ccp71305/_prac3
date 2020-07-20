@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesServi
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
@@ -30,6 +31,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -70,6 +72,8 @@ public class BookingService {
     private CarrierSpotRatesService spotRatesService;
     private NetworkParticipantService networkParticipantService;
     private static final int MAX_RR_ATTEMPTS = 3;
+    private static final MessageSupport messages = new MessageSupport("BookingState");
+    public static final String ERROR_213001 = "213001";
 
     @Inject
     public BookingService(
@@ -339,14 +343,14 @@ public class BookingService {
 
     	Booking original = context.getBooking();
     	if (original != null) {
-
-            Optional<BookingState> to =
-                    BookingState.calcTransition(
-                            original.calcState(),
-                            PartyRole.Carrier,
-                            contract.getBookingStateValue(),
-                            contract,
-                            attributes);
+            if (!BookingState.isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue())) {
+                throw new StateTransitionException(ERROR_213001,
+                        messages.resolveMessage(ERROR_213001,
+                                MessageSupport.newELContext("fromState", original.calcState().getDisplayCode(),
+                                        "toState", contract.getBookingStateValue().getDisplayCode())),
+                        contract,
+                        attributes);
+            }
 
     		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
     		

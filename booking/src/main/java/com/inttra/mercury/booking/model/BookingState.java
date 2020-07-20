@@ -306,9 +306,6 @@ public enum BookingState {
     	}
     	@Override
     	public Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes) {
-            if(isCarrierSplitFromReplace(contract.isSplit(), fromState, toState )) {
-                return Optional.of(toState);
-            }
     		throw new StateTransitionException(message,
     				messages.resolveMessage(message,
     						MessageSupport.newELContext("fromState", fromState.getDisplayCode(),
@@ -325,10 +322,13 @@ public enum BookingState {
     	}
     }
 
-    private static boolean isCarrierSplitFromReplace(boolean isSplit, BookingState fromState, BookingState toState) {
-        return isSplit && ( fromState == BookingState.REPLACE &&
-                (toState == BookingState.CONFIRM
-                        || toState == BookingState.PENDING
-                        || toState == BookingState.DECLINE));
+    public static boolean isCarrierSplitAllowed(boolean isSplit, BookingState fromState, BookingState toState) {
+        return isSplit && ( (fromState == BookingState.REPLACE
+                            || fromState == BookingState.CONFIRM
+                            || fromState == BookingState.PENDING )
+                          &&
+                             (toState == BookingState.CONFIRM
+                            || toState == BookingState.PENDING
+                            || toState == BookingState.DECLINE));
     }
 }
