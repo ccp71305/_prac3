@@ -128,7 +128,7 @@ public class BookingFeedDetail {
         TransportLeg lastMainCarriageLeg = CollectionSupport.lastOrNull(fetchMainCarriages(), Function.identity());
         this.bookingLocationList = new ArrayList<>();
 
-        if (firstMainCarriageLeg != null) {
+        if (firstMainCarriageLeg != null && firstMainCarriageLeg.getStartLocation() != null) {
             BookingLocation portOfLoad = getBookingLocation(firstMainCarriageLeg.getStartLocation());
             if (portOfLoad.isValid()) {
                 this.bookingLocationList.add(portOfLoad);
@@ -136,7 +136,7 @@ public class BookingFeedDetail {
 
         }
 
-        if (lastMainCarriageLeg != null) {
+        if (lastMainCarriageLeg != null && lastMainCarriageLeg.getEndLocation() != null) {
             BookingLocation portOfDischarge = getBookingLocation(lastMainCarriageLeg.getEndLocation());
             if (portOfDischarge.isValid()) {
                 this.bookingLocationList.add(portOfDischarge);
