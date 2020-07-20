@@ -21,7 +21,9 @@ import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVari
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -31,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 
 @Singleton
 @Slf4j
@@ -67,20 +70,21 @@ public class OutboundEmailSender {
         this.emailSenderConfig = emailSenderConfig;
     }
 
-    public void sendSuccessEmail(Contract contract,
-                                 BookingRequestContract latestCustomerContract,
-                                 ConfirmPendingMessage latestCarrierContract,
-                                 List<String> recipients,
-                                 Channel channel,
-                                 String originalInttraReferenceNumber,
-                                 int version,
-                                 List<TranslatedDiff> diff,
-                                 Boolean isIncludeHTMLAttachment) {
+    public EmailResultCollector<EmailSendResult> sendSuccessEmail(Contract contract,
+																  BookingRequestContract latestCustomerContract,
+																  ConfirmPendingMessage latestCarrierContract,
+																  List<String> recipients,
+																  Channel channel,
+																  String originalInttraReferenceNumber,
+																  int version,
+																  List<TranslatedDiff> diff,
+																  Boolean isIncludeHTMLAttachment) {
         if (recipients == null || recipients.isEmpty()) {
-            return;
+            return null;
         }
-
         Map<String, Object> vars;
+        EmailResultCollector<EmailSendResult> sendResults = null;
+        
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
@@ -88,7 +92,7 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",requestAmend.getInttraReference());
-                templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
+                sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
@@ -97,16 +101,16 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",pendingConfirm.getInttraReference());
-                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
-
+                
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",declineReplace.getInttraReference());
-                templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
@@ -115,69 +119,84 @@ public class OutboundEmailSender {
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",cancel.getInttraReference());
-                templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
             default:
                 log.error("No Booking state matched when sending email");
                 break;
         }
+        return sendResults;
     }
-
-    public void sendPushNotificationEmail(Contract contract,
-                                 BookingRequestContract latestCustomerContract,
-                                 ConfirmPendingMessage latestCarrierContract,
-                                 List<String> recipients,
-                                 Channel channel,
-                                 String originalInttraReferenceNumber,
-                                 int version) {
+    // TODO:  @ARK 2020-07-14
+    // Notes: possible candidate for refactor - Behavior parameterization
+    // This looks like COPY PASTE CODE && 99.9 % similar to sendSuccessEmail().
+    // This method does not populate List<TranslatedDiff> and
+    // Boolean isIncludeHTMLAttachment for the vars.
+    // Not in current JIRA scope. Much bigger effort. Track separately.
+    public EmailResultCollector<EmailSendResult> sendPushNotificationEmail(Contract contract,
+																		   BookingRequestContract latestCustomerContract,
+																		   ConfirmPendingMessage latestCarrierContract,
+																		   List<String> recipients,
+																		   Channel channel,
+																		   String originalInttraReferenceNumber,
+																		   int version) {
         if (recipients == null || recipients.isEmpty()) {
-            return;
+            return null;
         }
 
         Map<String, Object> vars;
+        EmailResultCollector<EmailSendResult> sendResults = null;
+        
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, Collections.emptyList());
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
-                templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
+                sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
-                templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
-
+                
             case REPLACE: case DECLINE:
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(decline, channel, version);
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
-
+                
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
+                sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
-
+                
             default:
                 log.error("No Booking state matched when sending email");
                 break;
         }
+        return sendResults;
     }
-
-    public void sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, String> errors,
-                                         List<String> recipients, MetaData metaData, Format format,
-                                         IntegrationProfile integrationProfile) {
+    
+    // TODO:  @ARK 2020-07-14
+    // notes : sendValidationErrorEmail(), sendInternalErrorEmail(),
+    //  and sendAlertEmail()  may be candidates for refactoring.
+    //  There is much in common and maybe we can have
+    //  only ONE sendEmail() method  here called from OutboundServiceImpl with
+    //  different behaviour parameterization and encapsulating what varies.
+    public EmailResultCollector<EmailSendResult> sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, String> errors,
+																		  List<String> recipients, MetaData metaData, Format format,
+																		  IntegrationProfile integrationProfile) {
         if (recipients == null || recipients.isEmpty()) {
-            return;
+            return null;
         }
 
         Map<String, Object> vars = new HashMap<>();
@@ -213,27 +232,14 @@ public class OutboundEmailSender {
 
         metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
         vars.put("ValidationErrors", errors);
-        templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
-        //Requested by SD to remove see here: https://inttra.atlassian.net/wiki/x/JABAE
-        //sendExternalEmailInternally(contract, vars);
+        return templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
     }
 
-    private void sendExternalEmailInternally(Contract contract, Map<String, Object> vars) {
+    // TODO @ARK Notes : See comments for sendValidationErrorEmail
+    public EmailResultCollector<EmailSendResult> sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData, Format format,
+																		IntegrationProfile integrationProfile) {
         if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
-            return;
-        }
-        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract));
-
-        vars.put("notification", "Y");
-        vars.put("environment", "PROD");
-
-        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", emailSenderConfig.getInternalEmails(), vars);
-    }
-
-    public void sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData, Format format,
-                                       IntegrationProfile integrationProfile) {
-        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
-            return;
+            return null;
         }
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         Map<String, Object> vars = new HashMap<>();
@@ -261,8 +267,6 @@ public class OutboundEmailSender {
                     vars.put("submitter", declineReplaceMessage.getCarrier());
                     break;
                 case CANCEL:
-                    CancelMessage cancelMessage = (CancelMessage) contract;
-                    //vars = requestAmendEmailVariablesConverter.convert(cancelMessage);
                     break;
                 default:
                     log.error("No Booking state matched when sending email");
@@ -278,12 +282,13 @@ public class OutboundEmailSender {
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
-        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
+        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
-
-    public void sendAlertEmail(MultivaluedHashMap<String, String> errors, MetaData metaData, Format format, IntegrationProfile profile) {
+    
+    // TODO @ARK Notes : See comments for sendValidationErrorEmail
+    public EmailResultCollector<EmailSendResult> sendAlertEmail(MultivaluedHashMap<String, String> errors, MetaData metaData, Format format, IntegrationProfile profile) {
         if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
-            return;
+            return null;
         }
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         Map<String, Object> vars = new HashMap<>();
@@ -297,7 +302,7 @@ public class OutboundEmailSender {
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
-        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
+        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
 
     String getStackTrace(InternalException exception) {

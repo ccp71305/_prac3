@@ -7,7 +7,6 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;

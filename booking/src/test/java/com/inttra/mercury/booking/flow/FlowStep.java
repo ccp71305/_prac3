@@ -43,6 +43,8 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
+import com.inttra.mercury.email.service.EmailResultCollectorImpl;
+import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
@@ -435,9 +437,14 @@ public abstract class FlowStep<E extends Contract> {
 		}
 
 		@Override
-		public void sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars) {
+		public EmailResultCollector<EmailSendResult> sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars) {
+			EmailResultCollector<EmailSendResult> sendResults = new EmailResultCollectorImpl();
 			logger.info(String.format("%s: captured email to: %s", test.getName(), toEmails));
-			filterInvalidAddress(toEmails).forEach(x -> emailOutputs.put(x, generateEmail(templateName, x, x, vars)));
+			filterInvalidAddress(toEmails).forEach(x -> {
+				emailOutputs.put(x, generateEmail(templateName, x, x, vars));
+				sendResults.process(EmailSendResult.builder().emailAddress(x).build());
+			});
+			return sendResults;
 		}
 
 	}

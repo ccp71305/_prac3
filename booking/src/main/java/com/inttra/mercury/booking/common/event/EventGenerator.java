@@ -50,6 +50,7 @@ public class EventGenerator {
     public static final String TOKEN_SUBSCRIPTION = "subscription";
     public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
     public static final String TOKEN_SUBSCRIPTION_EMAILS = "subscriptionEmails";
+    public static final String TOKEN_EMAIL_SEND_FAILURES = "emailSendFailures";
     
     public static final String TOKEN_PUSHNOTIFICATION_EMAILS = "pushNotificationEmails";
     public static final String TOKEN_BUSINESS_ERROR_EMAILS = "businessErrorEmails";

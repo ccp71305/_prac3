@@ -668,7 +668,6 @@ public class OutboundServiceTest {
 
         verify(outboundEmailSender).sendInternalErrorEmail(any(BookingRequestContract.class),
                 eq(internalException), eq(metadata), eq(format), eq(profile));
-
     }
 
     @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No subscription .*")

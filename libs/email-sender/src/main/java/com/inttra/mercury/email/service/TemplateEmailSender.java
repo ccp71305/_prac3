@@ -17,9 +17,15 @@ public interface TemplateEmailSender {
 
     /**
      * Raw & Bulk Email Sender
+     * sends emails to multiple recipients
+     * Each send returns <code>EmailSendResult</code> capturing the send result
+     * Hence the return type is a collector of <code>EmailSendResult</code>
+     * Clients can get list of Failed Emails as a string by calling
+     * <code>getFailedEmailListAsString</code> on <code>EmailResultCollector</code>
      */
-    void sendTemplateEmail(String templateName,
-                                      List<String> toEmails,
-                                      Map<String, Object> vars);
-
+    EmailResultCollector<EmailSendResult> sendTemplateEmail(String templateName,
+                                                            List<String> toEmails,
+                                                            Map<String, Object> vars
+                           );
 }
+
