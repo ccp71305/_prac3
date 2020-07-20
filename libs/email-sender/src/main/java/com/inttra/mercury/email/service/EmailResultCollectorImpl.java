@@ -6,10 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class EmailSendResultProcessor implements EmailResultCollector<EmailSendResult> {
+public class EmailResultCollectorImpl implements EmailResultCollector<EmailSendResult> {
 	private final List<EmailSendResult> sendResultList;
 	
-	public EmailSendResultProcessor() {
+	public EmailResultCollectorImpl() {
 		sendResultList = new ArrayList<>();
 	}
 	

@@ -18,7 +18,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void process() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
+		EmailResultCollector<EmailSendResult> collector = new EmailResultCollectorImpl();
 		assertCollectorUnProcessed(collector);
 		
 		EmailSendResult emailException = buildEmailFailures("callProdSupprt@e2open.com");
@@ -29,7 +29,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getFailedEmailList() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
+		EmailResultCollector<EmailSendResult> collector = new EmailResultCollectorImpl();
 		assertCollectorUnProcessed(collector);
 		
 		EmailSendResult one = buildEmailFailures("callProdSupprt@e2open.com");
@@ -44,7 +44,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getFailCount() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
+		EmailResultCollector<EmailSendResult> collector = new EmailResultCollectorImpl();
 		EmailSendResult one = buildEmailFailures("callProdSupprt@e2open.com");
 		EmailSendResult two = buildEmailFailures("secondLineProdSupport@e2open.com");
 		EmailSendResult success = buildEmailSuccess();
@@ -56,7 +56,7 @@ public class EmailResultCollectorTest {
 	
 	@Test
 	public void getTotalCount() {
-		EmailResultCollector<EmailSendResult> collector = new EmailSendResultProcessor();
+		EmailResultCollector<EmailSendResult> collector = new EmailResultCollectorImpl();
 		
 		EmailSendResult successOne = buildEmailSuccess();
 		EmailSendResult successTwo = buildEmailSuccess();

@@ -302,28 +302,26 @@ public class OutboundServiceImpl implements OutboundService {
                     });
         }
         
-        EmailResultCollector<EmailSendResult> sendResults = null;
+        EmailResultCollector<EmailSendResult> sendResults;
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
         sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
                 latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
                 booking.getDetails().size());
     
-        updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_NOTIFYME_EMAILS, notifyMeEmailAddresses, "NotifyMe emails: %s");
-        updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, pushNotificationEmailAddresses, "PushNotificationEmails: %s");
-        
+        final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
+        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
+        log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
+    
+        final String tokenPushNotifEmails = StringUtils.join(pushNotificationEmailAddresses, ";");
+        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, tokenPushNotifEmails);
+        log.debug(String.format("PushNotificationEmails: %s", tokenPushNotifEmails));
+    
         if(sendResults != null && sendResults.getFailCount() >0) {
-            updateNotificationTokenWithEmailAddressList(notificationTokens, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+            notificationTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+            log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
-    }
-    
-    private void updateNotificationTokenWithEmailAddressList(Map<String, String> notificationTokens,
-                                                             String evtGeneratorKey,
-                                                             List<String> emailAddressList,
-                                                             String formatString) {
-       final String listOfEmailAddress = StringUtils.join(emailAddressList, ",");
-        notificationTokens.put(evtGeneratorKey, listOfEmailAddress);
-        log.debug(String.format(formatString, listOfEmailAddress));
     }
     
     /*
@@ -598,11 +596,15 @@ public class OutboundServiceImpl implements OutboundService {
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
                     booking.getDetails().size(), diff,isIncludeHTMLAttachment);
         }
-
-        updateNotificationTokenWithEmailAddressList(subscriptionTokens, EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, filteredRecipients, "subscriptionEmails: %s");
+    
+        final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");
+        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, tokenSubscriptionEmails);
+        log.debug(String.format("subscriptionEmails: %s", tokenSubscriptionEmails));
         
         if(emailSendResults != null && emailSendResults.getFailCount() > 0) {
-                updateNotificationTokenWithEmailAddressList(subscriptionTokens, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, emailSendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+            final String tokenEmailSendFails = StringUtils.join(emailSendResults.getFailedEmailListAsString(), ",");
+            subscriptionTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
         return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
     }
@@ -710,8 +712,14 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, errorEmailList, "businessErrorEmails: %s");
-        updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, emailSendFailures, "EmailSendFailures: %s");
+        final String tokenBusinessErrorEmails = StringUtils.join(errorEmailList, ",");
+        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
+        log.debug(String.format("businessErrorEmails %s", tokenBusinessErrorEmails));
+        
+        final String tokenEmailSendFails = StringUtils.join(emailSendFailures, ",");
+        tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+        log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+        
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
     }
 
@@ -730,7 +738,9 @@ public class OutboundServiceImpl implements OutboundService {
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
         if(sendResults != null && sendResults.getFailCount() > 0){
-            updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(), "EmailSendFailures: %s");
+            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
         publishErrorsToTracking(inputContract, metaData, exception, tokenAccumalator, event);
     }
@@ -745,7 +755,9 @@ public class OutboundServiceImpl implements OutboundService {
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile);
         if(sendResults != null && sendResults.getFailCount() > 0){
-            updateNotificationTokenWithEmailAddressList(tokenAccumalator, EventGenerator.TOKEN_EMAIL_SEND_FAILURES, sendResults.getFailedEmailListAsString(),"EmailSendFailures: %s");
+            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event);
     }
