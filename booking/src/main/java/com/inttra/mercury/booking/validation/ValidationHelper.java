@@ -26,7 +26,7 @@ public class ValidationHelper {
     // Regex -> Zero digits + "." (dot) +  1-3 digits EG: XX.XXX
     static final String REGEX_0_DIGIT_WITH_DEC_POINT = "^(\\.)(\\d{1,})$";
 
-    static final String REGEX_4_DEC_POINT = "^(\\d+)(\\.)(\\d{1,4})$";
+    static final String REGEX_4_DEC_POINT = "^(\\d*)(\\.)(\\d{1,4})$";
 
     // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";

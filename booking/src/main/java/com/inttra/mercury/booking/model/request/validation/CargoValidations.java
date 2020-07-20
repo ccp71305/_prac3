@@ -87,6 +87,9 @@ public class CargoValidations {
                                 .identifierValue(grossWeightValue).actualLength(index + 1)
                                 .build());
                     }
+                    if (errors.size() == 0  && validationHelper.checkForThreeDecimalPointWithZeroDigit(grossWeightValue)) {
+                        packageDetail.getGoodsGrossWeight().setWeightValue("0".concat(grossWeightValue));
+                    }
                 }
             }
 
@@ -99,6 +102,9 @@ public class CargoValidations {
                         errors.add(ValidationError.builder(messages, ERROR_215097)
                                 .identifierValue(grossVolumeValue).actualLength(index + 1)
                                 .build());
+                    }
+                    if (errors.size() == 0  && validationHelper.checkForThreeDecimalPointWithZeroDigit(grossVolumeValue)) {
+                        packageDetail.getGoodsGrossVolume().setVolumeValue("0".concat(grossVolumeValue));
                     }
                 }
             }
