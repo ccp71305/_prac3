@@ -159,6 +159,7 @@ public class ValidationService {
                 .filter(p -> p != null
                             && p.calcPartyRole() != null
                             && p.calcPartyRole() != Carrier
+                            && p.calcPartyRole() != Booker // Booker is resolved in advance
                             && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
                 .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
