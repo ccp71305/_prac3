@@ -75,12 +75,6 @@ public class ProcessorTest {
       ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
       when(blacklistService.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
       processor.handleRequest(event, context);
-      BlacklistEmail blResult = valueCapture.getValue();
-      Assert.assertNotNull(blResult);
-      Assert.assertEquals("Katherine.Fugelseth@inttra.com", blResult.getEmailAddress());
-      Assert.assertEquals("Bounce", blResult.getType());
-      Assert.assertEquals("Transient", blResult.getSubType());
-      Assert.assertEquals(true, DateUtils.isSameDay(blResult.getExpiresOn(), Date.from(OffsetDateTime.now().plusDays(1).toInstant())));
-
+      Assert.assertTrue(valueCapture.getAllValues().isEmpty());
   }
 }

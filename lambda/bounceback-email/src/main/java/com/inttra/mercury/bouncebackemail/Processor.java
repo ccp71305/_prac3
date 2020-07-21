@@ -12,6 +12,7 @@ import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.bouncebackemail.model.BounceNotification;
+import com.inttra.mercury.bouncebackemail.model.NotificationSubType;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.BlacklistService;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
 import java.io.File;
@@ -79,8 +80,11 @@ public class Processor {
                 if(bounceNotification != null && bounceNotification.getBounce() != null && bounceNotification.getBounce().getBouncedRecipients() != null) {
                     bounceNotification.getBounce().getBouncedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
                         if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
-                            blacklistEmailList.add(new BlacklistEmail(recipient.getEmailAddress(),new ArrayList<>(),bounceNotification.getNotificationType(),
-                                bounceNotification.getBounce().getBounceType()));
+                            if (bounceNotification.getBounce() != null &&
+                                    !NotificationSubType.Transient.name().equalsIgnoreCase(bounceNotification.getBounce().getBounceType())) {
+                                blacklistEmailList.add(new BlacklistEmail(recipient.getEmailAddress(), new ArrayList<>(), bounceNotification.getNotificationType(),
+                                        bounceNotification.getBounce().getBounceType()));
+                            }
                         }
                     });
                 }
@@ -96,7 +100,6 @@ public class Processor {
                 throw e;
             }
         }
-
         blacklistEmailList.forEach(BlacklistEmail::setDates);
         return blacklistEmailList;
     }
