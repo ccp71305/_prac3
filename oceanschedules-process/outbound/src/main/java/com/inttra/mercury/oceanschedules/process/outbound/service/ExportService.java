@@ -20,7 +20,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
 import org.apache.spark.SparkConf;
