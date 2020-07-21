@@ -80,8 +80,8 @@ public class Processor {
                 if(bounceNotification != null && bounceNotification.getBounce() != null && bounceNotification.getBounce().getBouncedRecipients() != null) {
                     bounceNotification.getBounce().getBouncedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
                         if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
-                            if (!StringUtils.isNullOrEmpty(bounceNotification.getBounce().getBounceType()) &&
-                                    !bounceNotification.getBounce().getBounceType().equalsIgnoreCase(NotificationSubType.Transient.name())) {
+                            if (bounceNotification.getBounce() != null &&
+                                    !NotificationSubType.Transient.name().equalsIgnoreCase(bounceNotification.getBounce().getBounceType())) {
                                 blacklistEmailList.add(new BlacklistEmail(recipient.getEmailAddress(), new ArrayList<>(), bounceNotification.getNotificationType(),
                                         bounceNotification.getBounce().getBounceType()));
                             }
