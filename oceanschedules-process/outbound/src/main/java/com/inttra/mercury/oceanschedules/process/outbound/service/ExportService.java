@@ -415,17 +415,17 @@ public class ExportService implements Serializable {
         if (lloydsCode != null &&
                 lloydsCode.length() == LLOYDS_CHARACTER_LIMIT &&
                 !INVALID_LLOYDS_CODE.equals(lloydsCode)) {
-            int sum = -1;
+            int sum = 0;
             for (int j = 0; j < LLOYDS_CHARACTER_LIMIT_INDEX; j++) {
                 char c = lloydsCode.charAt(j);
                 if ('0' <= c && c <= '9') {
                     sum += (c - 48) * (LLOYDS_CHARACTER_LIMIT-j);
                 } else {
-                    sum = -1;
+                    sum = 0;
                     break;
                 }
             }
-            return ((sum != -1) && ((sum % 10) == (lloydsCode.charAt(LLOYDS_CHARACTER_LIMIT_INDEX) - 48)));
+            return ((sum != 0) && ((sum % 10) == (lloydsCode.charAt(LLOYDS_CHARACTER_LIMIT_INDEX) - 48)));
         }
         return false;
     }
