@@ -197,6 +197,8 @@ public class BookingProcessorTask {
     		 * respectively. If this is no longer the case this should be reworked to catch
     		 * parse exception thrown from Json.fromJsonString method and then serialize Cancel/Decline
     		 */
+
+    		log.info("TempLog: " + responseString);
     		switch (contextCode) {
     		case RAC:
     			return executeRAC(metaData, tokens, annotations, contextCode, isStructuralError, responseString, errors);
