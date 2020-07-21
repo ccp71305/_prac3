@@ -20,6 +20,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
 import org.apache.spark.SparkConf;
@@ -50,13 +51,13 @@ import java.util.Set;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static org.apache.spark.sql.functions.regexp_replace;
 
 @Slf4j
 public class ExportService implements Serializable {
-
     private final static StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(DeltaPortPairSchedule.class).schema();
     private final static String BACK_SLASH = "/";
     private final static String STAR = "*";
@@ -64,6 +65,8 @@ public class ExportService implements Serializable {
     private final static String S3_Prefix = "s3://";
     private final static String KEY_DELIMITER = "_";
     private final static int LLOYDS_CHARACTER_LIMIT = 7;
+    private final static int LLOYDS_CHARACTER_LIMIT_INDEX = LLOYDS_CHARACTER_LIMIT-1;
+    private final static String INVALID_LLOYDS_CODE = "9999999";
     private final static String COMPLETED_FILENAME = "completed.txt";
     private final static String COMPLETED_FILE_EXISTS = "exists";
     private final static String CREATE_COMPLETED_FILE = "create";
@@ -410,17 +413,20 @@ public class ExportService implements Serializable {
     }
 
     private static Boolean checkLloydsCodeValid(String lloydsCode) {
-        if (!Strings.isNullOrEmpty(lloydsCode) && lloydsCode.length() == LLOYDS_CHARACTER_LIMIT) {
-            int sum = 0;
-            char[] chars = lloydsCode.toCharArray();
-            int size = chars.length;
-            for (int i = size, j = 0; i > 1; i--, j++) {
-                sum += Character.getNumericValue(chars[j]) * i;
+        if (lloydsCode != null &&
+                lloydsCode.length() == LLOYDS_CHARACTER_LIMIT &&
+                !INVALID_LLOYDS_CODE.equals(lloydsCode)) {
+            int sum = -1;
+            for (int j = 0; j < LLOYDS_CHARACTER_LIMIT_INDEX; j++) {
+                char c = lloydsCode.charAt(j);
+                if ('0' <= c && c <= '9') {
+                    sum += (c - 48) * (LLOYDS_CHARACTER_LIMIT-j);
+                } else {
+                    sum = -1;
+                    break;
+                }
             }
-            int lastDigit = sum % 10;
-            if (lastDigit == Character.getNumericValue(chars[size - 1])) {
-                return true;
-            }
+            return ((sum != -1) && ((sum % 10) == (lloydsCode.charAt(LLOYDS_CHARACTER_LIMIT_INDEX) - 48)));
         }
         return false;
     }
