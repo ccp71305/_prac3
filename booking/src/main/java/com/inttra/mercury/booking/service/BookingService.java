@@ -343,8 +343,7 @@ public class BookingService {
 
     	Booking original = context.getBooking();
     	if (original != null) {
-    	    boolean isSplitAllowed = isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue());
-            if (!isSplitAllowed) {
+            if (!isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue())) {
                 throw new StateTransitionException(ERROR_213001,
                         messages.resolveMessage(ERROR_213001,
                                 MessageSupport.newELContext("fromState", original.calcState().getDisplayCode(),
@@ -389,16 +388,16 @@ public class BookingService {
     	}
     }
 
-    private boolean isCarrierSplitAllowed(boolean isSplit, BookingState fromState, BookingState toState) {
-        return isSplit && ( (fromState == BookingState.REPLACE
-                || fromState == BookingState.CONFIRM
-                || fromState == BookingState.PENDING
-                || fromState == BookingState.REQUEST
-                || fromState == BookingState.AMEND)
+    private boolean isCarrierSplitAllowed(boolean isSplit, BookingState originalBookingState, BookingState splitBookingState) {
+        return isSplit && ( (originalBookingState == BookingState.REPLACE
+                || originalBookingState == BookingState.CONFIRM
+                || originalBookingState == BookingState.PENDING
+                || originalBookingState == BookingState.REQUEST
+                || originalBookingState == BookingState.AMEND)
                 &&
-                (toState == BookingState.CONFIRM
-                        || toState == BookingState.PENDING
-                        || toState == BookingState.DECLINE));
+                (splitBookingState == BookingState.CONFIRM
+                        || splitBookingState == BookingState.PENDING
+                        || splitBookingState == BookingState.DECLINE));
     }
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
