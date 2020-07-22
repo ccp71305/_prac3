@@ -11,18 +11,20 @@ import java.util.Optional;
 @Singleton
 public class LocationAliasRepository {
     private final LocationAliasMapper mapper;
+    private final LocationAliasReadOnlyMapper readOnlyMapper;
 
     @Inject
-    public LocationAliasRepository(LocationAliasMapper mapper) {
+    public LocationAliasRepository(LocationAliasMapper mapper, LocationAliasReadOnlyMapper readOnlyMapper) {
         this.mapper = mapper;
+        this.readOnlyMapper = readOnlyMapper;
     }
 
     public Optional<LocationAlias> find(int id) {
-        return Optional.ofNullable(mapper.getAliasById(id));
+        return Optional.ofNullable(readOnlyMapper.getAliasById(id));
     }
 
     public Optional<LocationAlias> find(OwnerEntityType ownerType, int ownerId, String alias) {
-        List<LocationAlias> result = mapper.findByAliasName(ownerType, ownerId, alias);
+        List<LocationAlias> result = readOnlyMapper.findByAliasName(ownerType, ownerId, alias);
         LocationAlias aliasRecord = null;
         if(result != null){
             // If only one row is return then ignore defaultLocation check.
@@ -38,7 +40,7 @@ public class LocationAliasRepository {
     }
 
     public Optional<LocationAlias> find(OwnerEntityType ownerType, int ownerId, int refId) {
-        LocationAlias result = mapper.findByReferencedId(ownerType, ownerId, refId);
+        LocationAlias result = readOnlyMapper.findByReferencedId(ownerType, ownerId, refId);
         return Optional.ofNullable(result);
     }
 

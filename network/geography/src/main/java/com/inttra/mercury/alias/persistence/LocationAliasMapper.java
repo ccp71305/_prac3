@@ -29,26 +29,6 @@ public interface LocationAliasMapper {
             @Result(column = "defaultLocation", property = "defaultLocation", javaType = Boolean.class),
             @Result(column = "locationName", property = "locationName"),
     })
-    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName " +
-            "FROM " + TABLE_NAME +
-            " WHERE " +
-            "ownerType = #{ownerType} AND " +
-            "ownerId = #{ownerId} AND " +
-            "alias = #{alias}",
-            "ORDER BY defaultLocation DESC LIMIT 2"})
-    List<LocationAlias> findByAliasName(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("alias") String alias);
-
-    @ResultMap("AliasResult")
-    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName " +
-            "FROM " + TABLE_NAME +
-            " WHERE " +
-            "ownerType = #{ownerType} AND " +
-            "ownerId  = #{ownerId} AND " +
-            "refId = #{refId} ",
-            "ORDER BY prime DESC LIMIT 1"})
-    LocationAlias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
-
-    @ResultMap("AliasResult")
     @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, ",
             "active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName ",
             "FROM " + TABLE_NAME + " WHERE id = #{id}"})
