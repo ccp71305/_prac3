@@ -23,6 +23,7 @@ import static com.inttra.mercury.csbooking.service.APIConstants.*;
 
 public class PartnerMapper {
     static String COMMA_SEPERATOR = ", ";
+    private static final String CARRIER_PARTY_TYPE = "Carrier";
 
     List<TRANSACTIONHEADERTYPE.TRANSACTIONHEADERPARTNER> buildTransactionHeaderPartners(String inttraReference,
                                                                                         List<Equipment> equipments,
@@ -53,8 +54,10 @@ public class PartnerMapper {
         transactionHeaderPartner.setPTNRORGCODE(COMPANY_CODE);
         String partyId = party.getPartyId() != null ? party.getPartyId() : (inttraRef + PARTY_ID_STRING + (++index));
         transactionHeaderPartner.setPTNRID(partyId);
-        transactionHeaderPartner.setFREETEXT(new JAXBElement<>(new QName(APIConstants.FREE_TEXT),
-                String.class, buildPartyFreeText(party)));
+        if(!CARRIER_PARTY_TYPE.equals(party.getPartyRole())) {
+            transactionHeaderPartner.setFREETEXT(new JAXBElement<>(new QName(APIConstants.FREE_TEXT),
+                    String.class, buildPartyFreeText(party)));
+        }
         return transactionHeaderPartner;
     }
 
