@@ -56,10 +56,7 @@ public class ProcessorTest {
     @Test
     public void handleRequest_PermanentBounce() throws Exception {
         String snsEventStr = TestSupport.getResourceAsString("bounceNotification_permanent.json");
-        SNSEvent event = om.readValue(snsEventStr, SNSEvent.class);
-        ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
-        when(blacklistService.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
-        processor.handleRequest(event, context);
+        ArgumentCaptor<BlacklistEmail> valueCapture = getBlacklistEmailArgumentCaptor(snsEventStr);
         BlacklistEmail blResult = valueCapture.getValue();
         Assert.assertNotNull(blResult);
         Assert.assertEquals("Katherine.Fugelseth@inttra.com", blResult.getEmailAddress());
@@ -71,10 +68,22 @@ public class ProcessorTest {
   @Test
   public void handleRequest_transientBounce() throws Exception {
       String snsEventStr = TestSupport.getResourceAsString("bounceNotification_transient.json");
-      SNSEvent event = om.readValue(snsEventStr, SNSEvent.class);
-      ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
-      when(blacklistService.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
-      processor.handleRequest(event, context);
+      ArgumentCaptor<BlacklistEmail> valueCapture = getBlacklistEmailArgumentCaptor(snsEventStr);
       Assert.assertTrue(valueCapture.getAllValues().isEmpty());
   }
+
+  @Test
+  public void handleRequest_undeterminedBounce() throws Exception {
+      String snsEventStr = TestSupport.getResourceAsString("bounceNotification_undetermined.json");
+      ArgumentCaptor<BlacklistEmail> valueCapture = getBlacklistEmailArgumentCaptor(snsEventStr);
+      Assert.assertTrue(valueCapture.getAllValues().isEmpty());
+  }
+
+  private ArgumentCaptor<BlacklistEmail> getBlacklistEmailArgumentCaptor(String snsEventStr) throws Exception {
+        SNSEvent event = om.readValue(snsEventStr, SNSEvent.class);
+        ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
+        when(blacklistService.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
+        processor.handleRequest(event, context);
+        return valueCapture;
+    }
 }
