@@ -11,10 +11,12 @@ import java.util.Optional;
 @Singleton
 public class LocationAliasRepository {
     private final LocationAliasMapper mapper;
+    private final LocationAliasMapperReadOnly mapperReadOnly;
 
     @Inject
-    public LocationAliasRepository(LocationAliasMapper mapper) {
+    public LocationAliasRepository(LocationAliasMapper mapper, LocationAliasMapperReadOnly mapperReadOnly) {
         this.mapper = mapper;
+        this.mapperReadOnly = mapperReadOnly;
     }
 
     public Optional<LocationAlias> find(int id) {
@@ -44,12 +46,15 @@ public class LocationAliasRepository {
 
     public Optional<LocationAlias> create(LocationAlias alias) {
         mapper.create(alias);
-        return Optional.ofNullable(mapper.getAliasById(alias.getId()));
+        System.out.println("@@@Changes are working@@@");
+        LocationAlias la = mapperReadOnly.getAliasById(alias.getId());
+        la.setLocationName("Changes are working");
+        return Optional.ofNullable(la);
     }
 
     public Optional<LocationAlias> update(LocationAlias alias) {
         mapper.update(alias);
-        return Optional.ofNullable(mapper.getAliasById(alias.getId()));
+        return Optional.ofNullable(mapperReadOnly.getAliasById(alias.getId()));
     }
 
     public void delete(int id) {

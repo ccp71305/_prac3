@@ -5,6 +5,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
+import com.inttra.mercury.alias.persistence.LocationAliasMapperReadOnly;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
@@ -115,7 +116,7 @@ public class NetworkServices {
                 GeographyMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
-                LocationAliasMapper.class,
+                LocationAliasMapperReadOnly.class,
                 ParticipantAliasReadOnlyMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class,
@@ -126,7 +127,7 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
 
-        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class, CustomLocationMapper.class, PartnerCustomLocationMapper.class);
+        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class, CustomLocationMapper.class, PartnerCustomLocationMapper.class,LocationAliasMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
