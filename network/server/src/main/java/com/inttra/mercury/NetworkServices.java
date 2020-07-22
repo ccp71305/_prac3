@@ -5,7 +5,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
 import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
-import com.inttra.mercury.alias.persistence.LocationAliasMapperReadOnly;
+import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
 import com.inttra.mercury.alias.resource.LocationAliasResource;
@@ -116,7 +116,7 @@ public class NetworkServices {
                 GeographyMapper.class,
                 FormatMapper.class,
                 UIConfigurationMapper.class,
-                LocationAliasMapperReadOnly.class,
+                LocationAliasReadOnlyMapper.class,
                 ParticipantAliasReadOnlyMapper.class,
                 ConnectionsMapper.class,
                 CarrierServiceMapper.class,
