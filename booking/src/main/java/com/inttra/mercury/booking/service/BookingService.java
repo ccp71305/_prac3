@@ -343,7 +343,8 @@ public class BookingService {
 
     	Booking original = context.getBooking();
     	if (original != null) {
-            if (!BookingState.isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue())) {
+    	    boolean isSplitAllowed = isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue());
+            if (!isSplitAllowed) {
                 throw new StateTransitionException(ERROR_213001,
                         messages.resolveMessage(ERROR_213001,
                                 MessageSupport.newELContext("fromState", original.calcState().getDisplayCode(),
@@ -386,6 +387,18 @@ public class BookingService {
     		//Ignore non-inttra bookings for now. 
     		return ignore(BookingState.CONFIRM, original);
     	}
+    }
+
+    private boolean isCarrierSplitAllowed(boolean isSplit, BookingState fromState, BookingState toState) {
+        return isSplit && ( (fromState == BookingState.REPLACE
+                || fromState == BookingState.CONFIRM
+                || fromState == BookingState.PENDING
+                || fromState == BookingState.REQUEST
+                || fromState == BookingState.AMEND)
+                &&
+                (toState == BookingState.CONFIRM
+                        || toState == BookingState.PENDING
+                        || toState == BookingState.DECLINE));
     }
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {

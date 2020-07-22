@@ -321,14 +321,4 @@ public enum BookingState {
     		return Optional.empty();
     	}
     }
-
-    public static boolean isCarrierSplitAllowed(boolean isSplit, BookingState fromState, BookingState toState) {
-        return isSplit && ( (fromState == BookingState.REPLACE
-                            || fromState == BookingState.CONFIRM
-                            || fromState == BookingState.PENDING )
-                          &&
-                             (toState == BookingState.CONFIRM
-                            || toState == BookingState.PENDING
-                            || toState == BookingState.DECLINE));
-    }
 }
