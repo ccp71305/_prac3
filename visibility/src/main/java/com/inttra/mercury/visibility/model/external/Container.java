@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * TODO: merge with internal container object
@@ -16,6 +17,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 public class Container implements Comparable<Container> {
+    public static final String ESTIMATED_EVENT_CODE = "PZ";
 
     private List<ContainerTrackingEventMessage> events;
     private String carrierScac;
@@ -32,16 +34,17 @@ public class Container implements Comparable<Container> {
 
     public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.inttraBookingReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getInttraBookingReference);
-        this.carrierScac = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierScac);
-        this.billOfLadingNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBillOfLadingNumber);
-        this.carrierBookingReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierBookingReference);
-        this.equipmentReference = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentReference);
-        this.equipmentSizeTypeCode = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeCode);
-        this.equipmentSizeTypeDescription = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentSizeTypeDescription);
-        this.sealNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getSealNumber);
-        this.latestEventLocation = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEventLocation);
-        this.latestEventDateTime = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEventDateTime);
+        List<ContainerTrackingEventMessage> actualEvents = events.stream().filter(e -> !ESTIMATED_EVENT_CODE.equals(e.getEventTypeCode())).collect(Collectors.toList());
+        this.inttraBookingReference = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getInttraBookingReference);
+        this.carrierScac = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getCarrierScac);
+        this.billOfLadingNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getBillOfLadingNumber);
+        this.carrierBookingReference = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getCarrierBookingReference);
+        this.equipmentReference = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentReference);
+        this.equipmentSizeTypeCode = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentSizeTypeCode);
+        this.equipmentSizeTypeDescription = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentSizeTypeDescription);
+        this.sealNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getSealNumber);
+        this.latestEventLocation = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEventLocation);
+        this.latestEventDateTime = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEventDateTime);
     }
 
     @Override

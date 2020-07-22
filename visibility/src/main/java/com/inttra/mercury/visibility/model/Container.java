@@ -7,11 +7,14 @@ import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @ApiModel
 @Data
 @Deprecated
 public class Container implements Comparable<Container> {
+
+    public static final String ESTIMATED_EVENT_CODE = "PZ";
 
     private List<ContainerTrackingEventMessage> events;
     private String carrierId;
@@ -31,18 +34,19 @@ public class Container implements Comparable<Container> {
 
     public Container(List<ContainerTrackingEventMessage> events) {
         this.events = events;
-        this.inttraReferenceNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getInttraReferenceNumber);
-        this.carrierId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierId);
-        this.billOfLading = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBillOfLading);
-        this.bookingNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getBookingNumber);
-        this.carrierReferenceNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getCarrierReferenceNumber);
-        this.equipmentId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentId);
-        this.equipmentTypeId = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentTypeId);
-        this.equipmentType = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getEquipmentType);
-        this.sealNumber = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getSealNumber);
-        this.latestStatusLocationCode = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusLocationCode);
-        this.latestStatusLocation = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusLocation);
-        this.latestStatusDate = CollectionSupport.firstOrNull(events, ContainerTrackingEventMessage::getStatusDate);
+        List<ContainerTrackingEventMessage> actualEvents = events.stream().filter(e -> !ESTIMATED_EVENT_CODE.equals(e.getStatusCode())).collect(Collectors.toList());
+        this.inttraReferenceNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getInttraReferenceNumber);
+        this.carrierId = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getCarrierId);
+        this.billOfLading = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getBillOfLading);
+        this.bookingNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getBookingNumber);
+        this.carrierReferenceNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getCarrierReferenceNumber);
+        this.equipmentId = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentId);
+        this.equipmentTypeId = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentTypeId);
+        this.equipmentType = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getEquipmentType);
+        this.sealNumber = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getSealNumber);
+        this.latestStatusLocationCode = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getStatusLocationCode);
+        this.latestStatusLocation = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getStatusLocation);
+        this.latestStatusDate = CollectionSupport.firstOrNull(actualEvents, ContainerTrackingEventMessage::getStatusDate);
     }
 
     @Override
