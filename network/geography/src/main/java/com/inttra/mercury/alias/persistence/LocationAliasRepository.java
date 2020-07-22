@@ -46,10 +46,7 @@ public class LocationAliasRepository {
 
     public Optional<LocationAlias> create(LocationAlias alias) {
         mapper.create(alias);
-        System.out.println("@@@Changes are working@@@");
-        LocationAlias la = mapperReadOnly.getAliasById(alias.getId());
-        la.setLocationName("Changes are working");
-        return Optional.ofNullable(la);
+        return Optional.ofNullable(mapperReadOnly.getAliasById(alias.getId()));
     }
 
     public Optional<LocationAlias> update(LocationAlias alias) {
