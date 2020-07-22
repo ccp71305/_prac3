@@ -99,6 +99,14 @@ public class ValidationService {
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
+
+            // Resolve Booker if available.
+            bookerParty = partyLocator.resolveParty(contract.getBooker(), ownerResolvedParty.getPartyINTTRACompanyId());
+            if (bookerParty != null && !Strings.isNullOrEmpty(bookerParty.getPartyINTTRACompanyId())) {
+                // party resolved -- add to the resolved list.
+                resolvedParties.add(bookerParty);
+            }
+
         } else {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
@@ -151,7 +159,7 @@ public class ValidationService {
                 .filter(p -> p != null
                             && p.calcPartyRole() != null
                             && p.calcPartyRole() != Carrier
-                            && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
+                            && p.calcPartyRole() != Booker) // Booker is resolved in advance
                 .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
