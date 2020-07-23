@@ -112,12 +112,14 @@ public class EquipmentValidations {
 
             }
 
-            if (equipment.getCount() == null || equipment.getCount() < 1) {
-                errors.add(ValidationError.builder(messages, ERROR_200801)
-                        .identifierValue(equipment.getIdentifierValue() != null ? equipment.getIdentifierValue() : "")
-                        .actualLength(i + 1)
-                        .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "")
-                        .build());
+            if (ServiceType.FCLFCL.name().equalsIgnoreCase(equipment.getServiceType())) {
+                if (equipment.getCount() == null || equipment.getCount() < 1) {
+                    errors.add(ValidationError.builder(messages, ERROR_200801)
+                            .identifierValue(equipment.getIdentifierValue() != null ? equipment.getIdentifierValue() : "")
+                            .actualLength(i + 1)
+                            .equipmentSizeCodeType(equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "")
+                            .build());
+                }
             }
 
             if (StringUtils.isNotEmpty(equipment.getIdentifierValue())) {

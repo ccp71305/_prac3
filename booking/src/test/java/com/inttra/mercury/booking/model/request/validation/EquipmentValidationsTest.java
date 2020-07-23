@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.validation.DateValidations;
@@ -77,6 +78,7 @@ public class EquipmentValidationsTest {
     public void testEquipmentCountNotProvided() {
         Equipment equipment = TestSupport.getTestEquipment();
         equipment.setCount(null);
+        equipment.setServiceType(ServiceType.FCLFCL.name());
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
