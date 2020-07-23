@@ -1,20 +1,19 @@
 package com.inttra.mercury.booking.model;
 
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.inttra.mercury.booking.exceptions.StateTransitionException;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.util.MessageSupport;
-
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
 
 public enum BookingState {
 	
@@ -307,9 +306,9 @@ public enum BookingState {
     	}
     	@Override
     	public Optional<BookingState> calcState(Contract contract, EnrichedAttributes enrichedAttributes) {
-    		throw new StateTransitionException(message, 
-    				messages.resolveMessage(message, 
-    						MessageSupport.newELContext("fromState", fromState.getDisplayCode(), 
+    		throw new StateTransitionException(message,
+    				messages.resolveMessage(message,
+    						MessageSupport.newELContext("fromState", fromState.getDisplayCode(),
     								"toState", toState.getDisplayCode())),
     				contract,
     				enrichedAttributes);
