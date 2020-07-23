@@ -9,6 +9,7 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Amoun
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIAdditionalDetails;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIBillOfLadingClause;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SICargo;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIControlTotal;
@@ -16,6 +17,8 @@ import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIEquipmen
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIManifestFilingDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SITransport;
+import com.inttra.mercury.shippinginstruction.model.request.types.Channel;
+import com.inttra.mercury.shippinginstruction.model.request.types.DataSource;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIType;
 import io.swagger.annotations.ApiModel;
@@ -98,9 +101,19 @@ public class SIContract {
     @Valid
     private List<SIEquipment> equipment;
 
-    //TODO: how is this determined?
     @DynamoDBTypeConvertedEnum
     @ApiModelProperty(value = "Submitted channel")
     private Channel channel;
 
+    @DynamoDBTypeConvertedEnum
+    @ApiModelProperty(value = "Processing source system generating shipping instructions transactions")
+    private DataSource dataSource;
+
+    @ApiModelProperty(value = "Customer identifier of shipping instructions transactions")
+    private String shipmentId;
+
+    private Date issueDatetime;
+
+    @ApiModelProperty(value = "Additional details about shipping instructions transaction")
+    private SIAdditionalDetails additionalDetails;
 }
