@@ -103,3 +103,4 @@ cloudFormationConfig:
     CodeS3Bucket: inttra2-software
     DynamoDbEnvironment: inttra2_prod
     TableStreamSNSTopic: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_pi_si
+    BucketLoggingDestinationBucket: inttra2-logs

@@ -52,8 +52,7 @@
     },
     "BucketLoggingDestinationBucket": {
       "Description": "Send S3 bucket logs here",
-      "Type": "String",
-      "Default": "inttra.logs"
+      "Type": "String"
     },
     "LambdaRole": {
       "Description": "Lambda Role for Partner-Integration",
