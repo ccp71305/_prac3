@@ -490,5 +490,18 @@ public class CargoValidationsTest {
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
 	}
-	
+
+	@Test
+	public void testTemperatureFormat() {
+		DangerousGoods dangerous0 = new DangerousGoods();
+		dangerous0.setCode("1");
+		dangerous0.setUndgNumber("2345");
+		dangerous0.setShippingName("shippingName");
+		dangerous0.setShipmentFlashpoint("99");
+		List<ValidationError> errors0 = new ArrayList<ValidationError>();
+		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
+		Assert.assertEquals(errors0.size(), 0);
+		Assert.assertEquals(dangerous0.getShipmentFlashpoint(), "99.0");
+	}
+
 }

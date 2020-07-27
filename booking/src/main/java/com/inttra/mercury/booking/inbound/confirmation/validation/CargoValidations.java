@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -27,11 +28,6 @@ public class CargoValidations {
     private static final String ERROR_221111 = "221111";
     private static final String ERROR_215147 = "215147";
     private static final String ERROR_215331 = "215331";
-
-    private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
-    private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
-    private static final String REEFER_TEMP_REGEX3 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
-    private static final String REEFER_TEMP_REGEX4 = "^(\\+{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
 
     private static final MessageSupport cargoMessages = new MessageSupport("CargoValidations");
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
@@ -156,11 +152,11 @@ public class CargoValidations {
     //215331: The format of the dangerous goods flash point temperature is invalid.
     private void flashPointTemperatureFormatCheck(DangerousGoods dangerousGoods, List<ValidationError> errors) {
         if (!Strings.isNullOrEmpty(dangerousGoods.getShipmentFlashpoint())) {
-            if (!(dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX1)
-                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX2)
-                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX3)
-                    || dangerousGoods.getShipmentFlashpoint().matches(REEFER_TEMP_REGEX4))) {
+            String convertedTemp = TemperatureFormatValidationAndConversion.validateAndConvertValues(dangerousGoods.getShipmentFlashpoint());
+            if (convertedTemp == null) {
                 errors.add(ValidationError.builder(cargoMessages, ERROR_215331).build());
+            } else {
+                dangerousGoods.setShipmentFlashpoint(convertedTemp);
             }
         }
     }

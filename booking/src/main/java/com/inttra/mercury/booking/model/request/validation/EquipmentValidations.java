@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model.request.validation;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.common.validation.TemperatureFormatValidationAndConversion;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -60,9 +61,6 @@ public class EquipmentValidations {
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
-
-    private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
-    private static final String REEFER_TEMP_REGEX2 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
 
     private static final Set<String> validHaulagePartyRoleSet =
             new HashSet<>(Arrays.asList(PartyRole.EmptyPickUp.toString(),
@@ -272,10 +270,11 @@ public class EquipmentValidations {
     private void reeferTemperatureFormatCheck(Equipment equipment, List<ValidationError> errors) {
         if(equipment.getTemperature() != null) {
             String temperatureValue = equipment.getTemperature().getValue();
-            if(!Strings.isNullOrEmpty(temperatureValue)) {
-                if(!(temperatureValue.matches(REEFER_TEMP_REGEX1) || temperatureValue.matches(REEFER_TEMP_REGEX2))) {
-                    errors.add(ValidationError.builder(messages, ERROR_215332).build());
-                }
+            String convertedTemp = TemperatureFormatValidationAndConversion.validateAndConvertValues(temperatureValue);
+            if (convertedTemp == null) {
+                errors.add(ValidationError.builder(messages, ERROR_215332).build());
+            } else {
+                equipment.getTemperature().setValue(convertedTemp);
             }
         }
     }
