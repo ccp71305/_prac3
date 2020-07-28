@@ -161,7 +161,7 @@ useSequenceId: ${awsps:/inttra2/cvt/booking/config/useSequence}
 customizationConfig:
   regionConfig:
     #Zim
-    850803:
+    804405:
       DEFAULT: ZIMHF
       AF: ZIMHK
       AU: ZIMHK
@@ -257,7 +257,7 @@ customizationConfig:
       VG: ZIMOR
       VI: ZIMOR
       AN: ZIMOR
-    900395: #Goldstar
+    804410: #Goldstar
       DEFAULT: ZIMHF
       AF: ZIMHK
       AU: ZIMHK
