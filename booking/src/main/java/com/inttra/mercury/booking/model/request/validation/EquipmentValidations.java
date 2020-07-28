@@ -112,7 +112,8 @@ public class EquipmentValidations {
 
             }
 
-            if (ServiceType.FCLFCL.name().equalsIgnoreCase(equipment.getServiceType())) {
+            if (bookingRequestContract.getServiceType() == ServiceType.FCLFCL ||
+                    ServiceType.FCLFCL.name().equalsIgnoreCase(equipment.getServiceType())) {
                 if (equipment.getCount() == null || equipment.getCount() < 1) {
                     errors.add(ValidationError.builder(messages, ERROR_200801)
                             .identifierValue(equipment.getIdentifierValue() != null ? equipment.getIdentifierValue() : "")
