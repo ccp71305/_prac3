@@ -135,4 +135,27 @@ public class CargoValidationsTest {
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), com.inttra.mercury.booking.model.request.validation.CargoValidations.ERROR_996011);
     }
+
+
+    @Test
+    public void checkFlashpointTemperature() {
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGoods = new DangerousGoods();
+        dangerousGoods.setCode("1");
+        dangerousGoods.setShipmentFlashpoint("1");
+        dangerousGoods.setUndgNumber("2345");
+        dangerousGoods.setShippingName("shippingName");
+        List<String> phones = Collections.singletonList("201-202-5544");
+        Contact contact = Contact.builder().name("John Doe").phones(phones).build();
+        List<Contact> contacts = Collections.singletonList(contact);
+        dangerousGoods.setContacts(contacts);
+        List<DangerousGoods> dangerousGoodsList = Collections.singletonList(dangerousGoods);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        List<PackageDetails> packageDetailsList = Collections.singletonList(packageDetails);
+        confirmPendingMessage.setPackageDetails(packageDetailsList);
+        List<ValidationError> errors = cargoValidations.executeCargoValidations(confirmPendingMessage, validationContext);
+        Assert.assertEquals(errors.size(), 0);
+        Assert.assertEquals(dangerousGoods.getShipmentFlashpoint(), "01.0");
+    }
+
 }

@@ -253,7 +253,7 @@ public class EquipmentValidationsTest {
         Mockito.when(referenceDataService.getContainerGroupType(Mockito.anyString())).thenReturn(Optional.of(containerType));
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215332")).collect(Collectors.toList());
-        Assert.assertEquals(1, errors.size());
+        Assert.assertEquals(0, errors.size());
 
     }
 
