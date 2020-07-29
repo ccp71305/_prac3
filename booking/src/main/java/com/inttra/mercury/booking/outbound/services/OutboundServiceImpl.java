@@ -484,7 +484,9 @@ public class OutboundServiceImpl implements OutboundService {
 
         List<Action> actionsPerformed = new ArrayList<Action>();
 
+
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            SupplementationUtil.supplementOutboundContract(inputContract, booking);
 
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
@@ -492,10 +494,9 @@ public class OutboundServiceImpl implements OutboundService {
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
                 Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-                    copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                    copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 }
 
                 if(subscription.concatenateHeaderPartyNames()) {
