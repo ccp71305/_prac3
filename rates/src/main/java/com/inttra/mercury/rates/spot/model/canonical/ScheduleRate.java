@@ -27,5 +27,14 @@ public class ScheduleRate {
 
     @JsonProperty
     private long totalBaseOceanFreightPriceUSD;
+    
+    @JsonProperty
+    private boolean rollable;
+    
+    @JsonProperty
+    private List<DetentionAndDemurrage> detentionAndDemurrageList;
+    
+    @JsonProperty
+    private List<Penalties> penaltiesList;
 
 }

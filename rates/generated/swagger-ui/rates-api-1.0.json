@@ -372,6 +372,41 @@
         }
       }
     },
+    "DetentionAndDemurrage" : {
+      "type" : "object",
+      "properties" : {
+        "displayName" : {
+          "type" : "string"
+        },
+        "chargeType" : {
+          "type" : "string",
+          "enum" : [ "Demurrage", "Detention", "Storage" ]
+        },
+        "direction" : {
+          "type" : "string",
+          "enum" : [ "Import", "Export" ]
+        },
+        "commodity" : {
+          "type" : "string"
+        },
+        "containerSizeType" : {
+          "type" : "string"
+        },
+        "freeTimeInDays" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "freeTimeStartEvent" : {
+          "type" : "string"
+        },
+        "perDiemChargeList" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/PerDiemCharge"
+          }
+        }
+      }
+    },
     "FreightCalculation" : {
       "type" : "object",
       "properties" : {
@@ -807,6 +842,58 @@
         }
       }
     },
+    "Penalties" : {
+      "type" : "object",
+      "properties" : {
+        "containerSizeType" : {
+          "type" : "string"
+        },
+        "currency" : {
+          "type" : "string"
+        },
+        "penaltyChargeList" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/PenaltyCharge"
+          }
+        }
+      }
+    },
+    "PenaltyCharge" : {
+      "type" : "object",
+      "properties" : {
+        "penaltyType" : {
+          "type" : "string"
+        },
+        "chargeFee" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "penaltyDisplayName" : {
+          "type" : "string"
+        }
+      }
+    },
+    "PerDiemCharge" : {
+      "type" : "object",
+      "properties" : {
+        "startDay" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "endDay" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "chargePerDay" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "chargeCurrency" : {
+          "type" : "string"
+        }
+      }
+    },
     "Price" : {
       "type" : "object",
       "properties" : {
@@ -1021,6 +1108,21 @@
         "totalBaseOceanFreightPriceUSD" : {
           "type" : "integer",
           "format" : "int64"
+        },
+        "rollable" : {
+          "type" : "boolean"
+        },
+        "detentionAndDemurrageList" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/DetentionAndDemurrage"
+          }
+        },
+        "penaltiesList" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/Penalties"
+          }
         }
       }
     },
