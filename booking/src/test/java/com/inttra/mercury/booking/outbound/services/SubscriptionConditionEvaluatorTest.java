@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
@@ -139,6 +140,19 @@ public class SubscriptionConditionEvaluatorTest {
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),1);
+    }
 
+    @Test
+    public void testForChannelCondition() {
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.getChannel()).thenReturn(Channel.EDI);
+        Condition condition = getCondition(TargetType.CHANNEL, Operator.EQ,
+                ValueType.CHANNEL, Arrays.asList(Channel.EDI.getDescription()));
+        Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(),1);
     }
 }
