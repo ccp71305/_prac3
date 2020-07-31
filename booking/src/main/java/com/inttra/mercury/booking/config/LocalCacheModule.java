@@ -325,7 +325,7 @@ public class LocalCacheModule extends AbstractModule {
     @Named(SUBSCRIPTION_CACHE)
     @Singleton
     public ServiceCache<String, List<Subscription>> provideCompanyIdToSubscriptionCache(SubscriptionServiceImpl subscriptionService) {
-        CacheLoader<String, Optional<List<Subscription>>> cacheLoader = new CacheLoader<>() {
+        CacheLoader<String, Optional<List<Subscription>>> cacheLoader = new CacheLoader<String, Optional<List<Subscription>>>() {
             @Override
             public Optional<List<Subscription>> load(final String inttraCompanyId) {
                 log.info("Loading {} with key {}", SUBSCRIPTION_CACHE, inttraCompanyId);
