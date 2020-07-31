@@ -24,6 +24,8 @@ import com.inttra.mercury.booking.networkservices.referencedata.PackageTypeCache
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.subscription.model.Subscription;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,6 +47,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String MULTIPLE_ALIAS_CACHE = "MULTIPLE_ALIAS_CACHE";
     public static final String PARTICIPANT_CHILDREN_CACHE = "PARTICIPANT_CHILDREN_CACHE";
     public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
+    public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     private final int EXPIRE_DURATION = 5;
 
     private Environment environment;
@@ -312,6 +315,30 @@ public class LocalCacheModule extends AbstractModule {
                         .build(geographyCacheLoader),
                 PARTNER_CUSTOM_LOCATION_CACHE
         );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(SUBSCRIPTION_CACHE)
+    @Singleton
+    public ServiceCache<String, List<Subscription>> provideCompanyIdToSubscriptionCache(SubscriptionServiceImpl subscriptionService) {
+        CacheLoader<String, Optional<List<Subscription>>> cacheLoader = new CacheLoader<String, Optional<List<Subscription>>>() {
+            @Override
+            public Optional<List<Subscription>> load(final String inttraCompanyId) {
+                log.info("Loading {} with key {}", SUBSCRIPTION_CACHE, inttraCompanyId);
+                return Optional.of(subscriptionService.getSubscriptions(Integer.parseInt(inttraCompanyId)));
+            }
+        };
+
+        ServiceCache<String, List<Subscription>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                SUBSCRIPTION_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 
