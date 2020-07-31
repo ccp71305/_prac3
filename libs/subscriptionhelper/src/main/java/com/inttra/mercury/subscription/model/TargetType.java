@@ -18,7 +18,7 @@ public enum TargetType {
     IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN),
     BOOKING_SOURCE("Booking Source", ValueType.BOOKING_SOURCE),
     TRANSACTION_PARTY("Transaction Party", ValueType.INTTRA_COMPANY_ID),
-    CHANNEL("Channel", ValueType.CHANNEL);
+    BOOKING_ORIGINATED_CHANNEL("Booking Originated Channel", ValueType.BOOKING_ORIGINATED_CHANNEL);
 
     @Getter
     private String description;

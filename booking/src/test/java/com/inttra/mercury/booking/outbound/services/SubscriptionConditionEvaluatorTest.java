@@ -145,9 +145,10 @@ public class SubscriptionConditionEvaluatorTest {
     @Test
     public void testForChannelCondition() {
         when(booking.calcState()).thenReturn(BookingState.REQUEST);
-        when(booking.getChannel()).thenReturn(Channel.EDI);
-        Condition condition = getCondition(TargetType.CHANNEL, Operator.EQ,
-                ValueType.CHANNEL, Arrays.asList(Channel.EDI.getDescription()));
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        when(booking.getLatestCustomerBookingDetail().getChannel()).thenReturn(Channel.EDI);
+        Condition condition = getCondition(TargetType.BOOKING_ORIGINATED_CHANNEL, Operator.EQ,
+                ValueType.BOOKING_ORIGINATED_CHANNEL, Arrays.asList(Channel.EDI.getDescription()));
         Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(condition))
                 .actions(Collections.emptyList()).build();
 

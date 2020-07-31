@@ -128,7 +128,7 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
 
         // Booking Channel
-        valuesMap.put(ConditionEvaluator.CONDITION_CHANNEL, getBookingChannel(booking));
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
 
         return valuesMap;
     }
@@ -295,6 +295,11 @@ public class SubscriptionConditionEvaluator {
     }
 
     private String getBookingChannel(Booking booking) {
-        return booking.getChannel() != null ? booking.getChannel().name() : "";
+        Channel channel = null;
+        BookingDetail bookingDetail = booking.getLatestCustomerBookingDetail();
+        if (bookingDetail != null) {
+            channel = booking.getLatestCustomerBookingDetail().getChannel();
+        }
+        return (bookingDetail != null && channel != null) ? channel.name() : "";
     }
 }

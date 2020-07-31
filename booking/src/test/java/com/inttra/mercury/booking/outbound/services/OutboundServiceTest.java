@@ -512,7 +512,7 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CHANNEL",Channel.EDI.name());
+        conditionValueMap.put("CONDITION_BOOKING_ORIGINATED_CHANNEL",Channel.EDI.name());
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1233,8 +1233,8 @@ public class OutboundServiceTest {
     }
 
     private Condition getChannelCondition(String channelValue) {
-        return Condition.builder().targetType(TargetType.CHANNEL).operator(Operator.EQ)
-                .valueType(ValueType.CHANNEL).values(Arrays.asList(channelValue)).build();
+        return Condition.builder().targetType(TargetType.BOOKING_ORIGINATED_CHANNEL).operator(Operator.EQ)
+                .valueType(ValueType.BOOKING_ORIGINATED_CHANNEL).values(Arrays.asList(channelValue)).build();
     }
 
     private Action getEmailAction(String emailAddress) {

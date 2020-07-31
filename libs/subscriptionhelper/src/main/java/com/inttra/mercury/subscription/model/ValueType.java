@@ -11,5 +11,5 @@ public enum ValueType {
     BOOKING_STATE,
     BOOLEAN,
     BOOKING_SOURCE,
-    CHANNEL;
+    BOOKING_ORIGINATED_CHANNEL;
 }
