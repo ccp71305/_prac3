@@ -35,7 +35,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
@@ -83,7 +83,7 @@ import static java.util.stream.Collectors.groupingBy;
 public class OutboundServiceImpl implements OutboundService {
 
     private EnrichmentService enrichmentService;
-    private SubscriptionServiceImpl subscriptionService;
+    private SubscriptionService subscriptionService;
     private TransformerService transformerService;
     private IntegrationProfileService integrationProfileService;
     private IntegrationProfileFormatService integrationProfileFormatService;
@@ -107,7 +107,7 @@ public class OutboundServiceImpl implements OutboundService {
     @Inject
     public OutboundServiceImpl(
             EnrichmentService enrichmentService,
-            SubscriptionServiceImpl subscriptionService,
+            SubscriptionService subscriptionService,
             TransformerService transformerService,
             NetworkParticipantService networkParticipantService,
             IntegrationProfileService integrationProfileService,
@@ -223,8 +223,10 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
+            log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
             processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true);
+            log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
         }
 
         // send notification(Push & NotifyMe).
