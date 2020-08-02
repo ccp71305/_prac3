@@ -5,6 +5,10 @@ import com.inttra.mercury.auth.config.IdpConfig;
 import com.inttra.mercury.auth.config.KeyStoreLocator;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
+import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
+import com.inttra.mercury.auth.config.assertion.Customization;
+import com.inttra.mercury.auth.config.assertion.CustomizationParameter;
+import com.inttra.mercury.auth.config.assertion.CustomizationType;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import com.inttra.mercury.utils.misc.ResourceHelper;
@@ -70,6 +74,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -113,6 +118,16 @@ public class SamlTestHelper {
                 .build();
     }
 
+    public static SamlConfig getSamlConfig(IdpConfig idpConfig, SpConfig spConfig) throws Exception {
+        return SamlConfig.builder()
+                .keyStorePassPhrase(PASS_PHRASE)
+                .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
+                .idp(idpConfig)
+                .sp(spConfig)
+                .referEntityIds(Arrays.asList("staging.e2open.com|staging-idp.staging.e2open.com","e2open.com|staging-idp.staging.e2open.com"))
+                .build();
+    }
+
     public static ConsumerServiceConfig getConsumerServiceConfig() {
         return ConsumerServiceConfig.builder()
                 .entityId(E2OPEN_SP_ENTITY_ID)
@@ -132,6 +147,31 @@ public class SamlTestHelper {
                 .baseUrl(TEST_BASE_URL)
                 .keyStorePassword(TEST_SP_KSPASSWORD)
                 .build();
+    }
+
+    public static IdpConfig getIdpConfigWithCustomization() throws Exception {
+        KeyPair keyPair = getKeyPair();
+        return IdpConfig.builder()
+                .privateKey(getEncodedPrivateKey(keyPair))
+                .certificate(getEncodedCertificate(keyPair))
+                .clockSkew(300)
+                .expiresAfter(300)
+                .entityId(INTTRA_IDP_ENTITY_ID)
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_SP_KSPASSWORD)
+                .assertionCustomizations(Collections.singletonList(getTestAssertionCustom()))
+                .build();
+    }
+
+    private static AssertionCustomization getTestAssertionCustom() {
+        return AssertionCustomization.builder()
+            .spEntityId(E2OPEN_SP_ENTITY_ID)
+            .customizations(Collections.singletonList(Customization.builder()
+                    .customizationType(CustomizationType.AppendIDPNameAsSuffix)
+                    .parameters(Collections.singletonList(CustomizationParameter.builder().name("suffix").value("inttra-dev").build()))
+                    .build()
+            ))
+            .build();
     }
 
     public static SpConfig getSpConfig() throws Exception {

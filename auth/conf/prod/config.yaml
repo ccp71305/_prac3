@@ -161,6 +161,13 @@ samlConfig:
     baseUrl: https://api.inttra.com/auth
     clockSkew: 300
     expiresAfter: 300
+    assertionCustomizations:
+      - spEntityId: PROD-INTTRA
+        customizations:
+          - customizationType: AppendIDPNameAsSuffix
+            parameters:
+              - name: suffix
+                value: inttra
   sp:
     entityId: https://api.inttra.com/saml/sp
     privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}

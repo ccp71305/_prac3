@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
+import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -11,6 +13,8 @@ import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
+import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
+import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
@@ -42,6 +46,7 @@ import javax.ws.rs.core.SecurityContext;
 import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
@@ -201,6 +206,7 @@ public class IdpService extends SamlService {
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig.getEntityId(),
                 assertionConsumerService.getLocation(), null);
+        customizeAssertion(assertion, consumerServiceConfig.getEntityId());
 
         // Sign Assertion only if requested.
         if (spssoDescriptor.getWantAssertionsSigned()) {
@@ -246,7 +252,9 @@ public class IdpService extends SamlService {
         }
 
         // build & Sign Assertion.
-        Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId, assertionConsumerService.getLocation(), authnRequest.getID());
+        Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId,
+                assertionConsumerService.getLocation(), authnRequest.getID());
+        customizeAssertion(assertion, recipientEntityId);
 
         // Sign Assertion only if requested.
         if (spssoDescriptor.getWantAssertionsSigned()) {
@@ -291,5 +299,39 @@ public class IdpService extends SamlService {
         Map<String, String> mappedElements = new HashMap<>();
         mappedElements.put(EMAIL_ADDRESS, emailAddress);
         return mappedElements;
+    }
+
+    private List<Customization> getCustomizationsForEntityId(String spEntityId) {
+        List<Customization> customizationList = new ArrayList<>();
+        if (samlConfig.getIdp().getAssertionCustomizations() != null) {
+            customizationList = samlConfig.getIdp().getAssertionCustomizations().stream().filter(Objects::nonNull)
+                    .filter(assertionCustomization -> spEntityId.equalsIgnoreCase(assertionCustomization.getSpEntityId()))
+                    .filter(Objects::nonNull)
+                    .map(AssertionCustomization::getCustomizations)
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+        }
+        return customizationList;
+    }
+
+    private void customizeAssertion(Assertion assertion, String recipientEntityId) {
+        List<Customization> customizationList = getCustomizationsForEntityId(recipientEntityId);
+        if (customizationList != null && !customizationList.isEmpty()) {
+            for (Customization customization : customizationList) {
+                CustomizationHandler customizationHandler =  getCustomizationHandler(customization);
+                customizationHandler.customizeAssertion(assertion);
+            }
+        }
+    }
+
+    private CustomizationHandler getCustomizationHandler(Customization customization) {
+
+        switch (customization.getCustomizationType()) {
+            case AppendIDPNameAsSuffix:
+                return new AppendIdpNameCustomizationHandler(customization);
+
+                default:
+                    throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
+        }
     }
 }
