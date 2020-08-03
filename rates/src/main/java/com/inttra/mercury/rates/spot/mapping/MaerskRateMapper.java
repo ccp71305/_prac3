@@ -3,14 +3,18 @@ package com.inttra.mercury.rates.spot.mapping;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskTermsAndConditionsClient;
 import com.inttra.mercury.rates.spot.model.canonical.ChargeType;
+import com.inttra.mercury.rates.spot.model.canonical.DetentionAndDemurrage;
+import com.inttra.mercury.rates.spot.model.canonical.Penalties;
 import com.inttra.mercury.rates.spot.model.canonical.Price;
 import com.inttra.mercury.rates.spot.model.canonical.PriceLineItem;
 import com.inttra.mercury.rates.spot.model.canonical.Schedule;
 import com.inttra.mercury.rates.spot.model.canonical.ScheduleDetail;
 import com.inttra.mercury.rates.spot.model.canonical.ScheduleRate;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.model.maersk.ImportDnDConditions;
 import com.inttra.mercury.rates.spot.model.maersk.Offer;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
+import com.inttra.mercury.rates.spot.model.maersk.PenaltyFees;
 import com.inttra.mercury.rates.spot.model.maersk.Price_Per_Container;
 import com.inttra.mercury.rates.spot.model.maersk.RouteScheduleFull;
 import com.inttra.mercury.rates.spot.model.maersk.RouteSchedulesWithPrice;
@@ -26,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class MaerskRateMapper {
@@ -53,6 +58,9 @@ public class MaerskRateMapper {
             scheduleRate.setPrices(mapPrices(routeSchedulesWithPrice.getPrice()));
             scheduleRate.setTotalPriceUSD(routeSchedulesWithPrice.getPrice().getTotal());
             scheduleRate.setTotalBaseOceanFreightPriceUSD(routeSchedulesWithPrice.getPrice().getTotalbas());
+            scheduleRate.setRollable(routeSchedulesWithPrice.isRollableOptionEnabled());
+            scheduleRate.setDetentionAndDemurrageList(mapDemurrageAndDetention(routeSchedulesWithPrice.getImportDnDConditions()));
+            scheduleRate.setPenaltiesList(mapPenalties(routeSchedulesWithPrice.getPenaltyFees()));
             scheduleRates.add(scheduleRate);
         }
 
@@ -194,6 +202,26 @@ public class MaerskRateMapper {
         return priceLineItem;
     }
 
+    private List<DetentionAndDemurrage> mapDemurrageAndDetention(List<ImportDnDConditions> importDnDConditionsList){
+        List<DetentionAndDemurrage> mapResult = new ArrayList<>();
+        if(importDnDConditionsList != null && importDnDConditionsList.size() > 0){
+            mapResult = importDnDConditionsList.stream()
+               .map(mapper -> DetentionAndDemurrageMapper.MAPPER.toDetentionAndDemurrage(mapper))
+               .collect(Collectors.toList());
+        }
+        return mapResult;
+    }
+    
+    private List<Penalties> mapPenalties(List<PenaltyFees> penaltyFeesList){
+        List<Penalties> mapResult = new ArrayList<>();
+        if(penaltyFeesList != null && penaltyFeesList.size() > 0){
+            mapResult = penaltyFeesList.stream()
+                .map(mapper -> PenaltyMapper.MAPPER.mapToPenalties(mapper))
+                .collect(Collectors.toList());
+        }
+        return mapResult;
+    }
+    
     private Date parseDate(String dateValue, String dateField) {
         try {
             if (StringUtils.isNotBlank(dateValue)) {

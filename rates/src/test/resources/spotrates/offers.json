@@ -1,0 +1,1111 @@
+{
+  "offers": [
+    {
+      "productOffer": {
+        "offerId": 31259,
+        "productCode": "MaerskSpot",
+        "productName": "Maersk Spot",
+        "productVersion": 1,
+        "gcssProductId": 2,
+        "gcssProductIdWithVR": 5,
+        "brandScac": "maeu",
+        "routeCode": "F4R",
+        "originRkstCode": "INJHT",
+        "originGeoId": "20JS07ETK8AE1",
+        "originDisplayName": "Jawaharlal Nehru, India",
+        "originCityName": "Jawaharlal Nehru",
+        "originCountryName": "India",
+        "originRegionName": "MAHARASHTRA",
+        "originUnLocCode": "INNSA",
+        "destinationRkstCode": "AEJAL",
+        "destinationGeoId": "31RTK5H2BLBS3",
+        "destinationDisplayName": "Jebel Ali, United Arab Emirates",
+        "destinationCityName": "Jebel Ali",
+        "destinationCountryName": "United Arab Emirates",
+        "destinationRegionName": null,
+        "destinationUnLocCode": "AEJEA",
+        "originServiceMode": "CY",
+        "destinationServiceMode": "CY",
+        "validFromDate": "2020-04-19",
+        "validToDate": null,
+        "deepLink": "https://offers.apistage.maersk.com/offers/deeplink/brand/maeu/origin/INJHT/destination/AEJAL?containers=1x40DRYx24",
+        "containers": [
+          {
+            "size": "40",
+            "height": "8 6",
+            "type": "DRY",
+            "iso": "42G1",
+            "name": "40DRY",
+            "label": "40' Dry Standard",
+            "amount": 1,
+            "mtonPrCntr": 10.0,
+            "reefer": false,
+            "cargoType": "DRY"
+          }
+        ]
+      },
+      "routeSchedulesWithPrices": [
+        {
+          "routeScheduleFull": {
+            "brandScac": "maeu",
+            "routeCode": "F4",
+            "direction": "R",
+            "productId": "2944350675",
+            "productSequence": "1",
+            "fromLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-11",
+              "time": "08:00:00"
+            },
+            "toLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-14",
+              "time": "19:00:00"
+            },
+            "firstLoadPort": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-11",
+              "time": "08:00:00"
+            },
+            "lastDischargePort": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-14",
+              "time": "19:00:00"
+            },
+            "hasInlandExport": false,
+            "hasInlandImport": false,
+            "vessel": {
+              "code": "8NF",
+              "name": "MAERSK KAMPALA",
+              "longName": "MAERSK KAMPALA",
+              "flagCode": "NL",
+              "flagName": "Netherlands",
+              "imoNumber": "9215311",
+              "buildYear": "2001",
+              "callSign": "PFDH",
+              "capacityTEU": 6802,
+              "vesselClass": "LR +100A1"
+            },
+            "voyageNumber": "024W",
+            "transitTime": "4980",
+            "fmcRegulationApplies": false,
+            "scheduleDetails": [
+              {
+                "deadlines": [
+                  {
+                    "deadlineKey": "CY",
+                    "name": "Commercial Cargo Cutoff",
+                    "type": "Documentation",
+                    "deadline": "2020-06-09 18:00:00"
+                  },
+                  {
+                    "deadlineKey": "SINONAMS",
+                    "name": "Shipping Instructions Deadline",
+                    "type": "Documentation",
+                    "deadline": "2020-06-09 06:00:00"
+                  },
+                  {
+                    "deadlineKey": "LCD",
+                    "name": "Loadlist Closure Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-09 21:00:00"
+                  },
+                  {
+                    "deadlineKey": "CSPD",
+                    "name": "Coprar to Stowage Planners Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-10 00:00:00"
+                  },
+                  {
+                    "deadlineKey": "FLD",
+                    "name": "Final Loadlist Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-10 00:30:00"
+                  },
+                  {
+                    "deadlineKey": "SCDD",
+                    "name": "Special Cargo Documentation Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-09 21:00:00"
+                  }
+                ],
+                "fromLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "11UEBQAN0FAD8",
+                  "cityGeoId": "20JS07ETK8AE1",
+                  "rkstCode": "INJHTGT",
+                  "unLocCode": "INNSA",
+                  "siteName": "Gateway Terminals India APMT",
+                  "cityName": "Jawaharlal Nehru",
+                  "regionName": "MAHARASHTRA",
+                  "countryCode": "IN",
+                  "countryName": "India",
+                  "date": "2020-06-11",
+                  "time": "08:00:00"
+                },
+                "toLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "035ZCENG0J317",
+                  "cityGeoId": "31RTK5H2BLBS3",
+                  "rkstCode": "AEJALT2",
+                  "unLocCode": "AEJEA",
+                  "siteName": "Jebel Ali Terminal 2",
+                  "cityName": "Jebel Ali",
+                  "countryCode": "AE",
+                  "countryName": "United Arab Emirates",
+                  "date": "2020-06-14",
+                  "time": "19:00:00"
+                },
+                "transport": {
+                  "transportMode": "MVS",
+                  "vessel": {
+                    "code": "8NF",
+                    "name": "MAERSK KAMPALA",
+                    "longName": "MAERSK KAMPALA",
+                    "flagCode": "NL",
+                    "flagName": "Netherlands",
+                    "imoNumber": "9215311",
+                    "buildYear": "2001",
+                    "callSign": "PFDH",
+                    "capacityTEU": 6802,
+                    "vesselClass": "LR +100A1"
+                  },
+                  "tradeLane": "MEA/MEA",
+                  "voyageNumber": "024W"
+                },
+                "serviceCode": "404",
+                "serviceName": "ME3",
+                "carrierCode": "E4404M",
+                "routingType": "M"
+              }
+            ]
+          },
+          "importDnDConditions": [
+            {
+              "direction": "Import",
+              "chargeType": "Detention",
+              "containerSizeType": "40DRY",
+              "commodity": "GENERAL CARGO",
+              "freetimeStartEvent": "DISCHARGE",
+              "freetimeGrantInDays": 14,
+              "rkstCode": null,
+              "chargePerDiemAfterFreetime": [
+                {
+                  "startDayOfCharge": 15,
+                  "endDayOfCharge": null,
+                  "chargePerDiem": 700,
+                  "currencyOfCharge": "AED"
+                }
+              ],
+              "displayName": "Import Detention"
+            }
+          ],
+          "penaltyFees": [
+            {
+              "containerSizeType": "40DRY",
+              "currency": "USD",
+              "charges": [
+                {
+                  "penaltyType": "AmendmentFee",
+                  "chargeFee": 30,
+                  "displayName": "Amendment Fee"
+                },
+                {
+                  "penaltyType": "CancellationFee",
+                  "chargeFee": 30,
+                  "displayName": "Cancellation Fee"
+                },
+                {
+                  "penaltyType": "NoShowFee",
+                  "chargeFee": 50,
+                  "displayName": "No Show Fee"
+                },
+                {
+                  "penaltyType": "CompensationFee",
+                  "chargeFee": -30,
+                  "displayName": "Compensation Fee"
+                }
+              ]
+            }
+          ],
+          "price": {
+            "surcharges_per_doc": [
+              {
+                "rate": 4050.0,
+                "rateusd": 55.1,
+                "qty": 1,
+                "amount": 4050.0,
+                "amountusd": 55.1,
+                "currency": "INR",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Origin",
+                "ratetypecode": "Origin",
+                "chargecode": "ODF",
+                "chargedescription": "Documentation Fee Origin"
+              },
+              {
+                "rate": 475.0,
+                "rateusd": 128.54,
+                "qty": 1,
+                "amount": 475.0,
+                "amountusd": 128.54,
+                "currency": "AED",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Destination",
+                "ratetypecode": "Destination",
+                "chargecode": "DDF",
+                "chargedescription": "Documentation fee - Destination"
+              }
+            ],
+            "prices_per_container": [
+              {
+                "priceid": "P_65033359",
+                "containersizetype": "40DRY",
+                "priceValidFromDate": null,
+                "bas": {
+                  "rate": 32.0,
+                  "rateusd": 32.0,
+                  "qty": 1,
+                  "amount": 32.0,
+                  "amountusd": 32.0,
+                  "currency": "USD",
+                  "ratebasis": "PER_CONTAINER",
+                  "ratetype": "Paid with Freight",
+                  "ratetypecode": "Freight",
+                  "chargecode": "BAS",
+                  "chargedescription": "Basic Ocean Freight"
+                },
+                "surcharges_per_container": [
+                  {
+                    "rate": 1150.0,
+                    "rateusd": 311.19,
+                    "qty": 1,
+                    "amount": 1150.0,
+                    "amountusd": 311.19,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "DHC",
+                    "chargedescription": "Terminal Handling Service - Destination"
+                  },
+                  {
+                    "rate": 5.0,
+                    "rateusd": 5.0,
+                    "qty": 1,
+                    "amount": 5.0,
+                    "amountusd": 5.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "EXP",
+                    "chargedescription": "Export Service"
+                  },
+                  {
+                    "rate": 84.0,
+                    "rateusd": 84.0,
+                    "qty": 1,
+                    "amount": 84.0,
+                    "amountusd": 84.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid with Freight",
+                    "ratetypecode": "Freight",
+                    "chargecode": "GRS",
+                    "chargedescription": "Gulf Emergency Risk Surcharge"
+                  },
+                  {
+                    "rate": 182.0,
+                    "rateusd": 49.25,
+                    "qty": 1,
+                    "amount": 182.0,
+                    "amountusd": 49.25,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "IMP",
+                    "chargedescription": "Import Service"
+                  },
+                  {
+                    "rate": 11555.0,
+                    "rateusd": 157.21,
+                    "qty": 1,
+                    "amount": 11555.0,
+                    "amountusd": 157.21,
+                    "currency": "INR",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "OHC",
+                    "chargedescription": "Terminal Handling Service - Origin"
+                  }
+                ]
+              }
+            ],
+            "total": 822,
+            "totalbas": 32
+          },
+          "rollableOptionEnabled": false
+        },
+        {
+          "routeScheduleFull": {
+            "brandScac": "maeu",
+            "routeCode": "F4",
+            "direction": "R",
+            "productId": "2944350675",
+            "productSequence": "1",
+            "fromLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-18",
+              "time": "08:00:00"
+            },
+            "toLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-21",
+              "time": "19:00:00"
+            },
+            "firstLoadPort": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-18",
+              "time": "08:00:00"
+            },
+            "lastDischargePort": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-21",
+              "time": "19:00:00"
+            },
+            "hasInlandExport": false,
+            "hasInlandImport": false,
+            "vessel": {
+              "code": "8HF",
+              "name": "MAERSK KIEL"
+            },
+            "voyageNumber": "025W",
+            "transitTime": "4980",
+            "fmcRegulationApplies": false,
+            "scheduleDetails": [
+              {
+                "deadlines": [
+                  {
+                    "deadlineKey": "CY",
+                    "name": "Commercial Cargo Cutoff",
+                    "type": "Documentation",
+                    "deadline": "2020-06-16 18:00:00"
+                  },
+                  {
+                    "deadlineKey": "SINONAMS",
+                    "name": "Shipping Instructions Deadline",
+                    "type": "Documentation",
+                    "deadline": "2020-06-16 06:00:00"
+                  },
+                  {
+                    "deadlineKey": "LCD",
+                    "name": "Loadlist Closure Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-16 21:00:00"
+                  },
+                  {
+                    "deadlineKey": "CSPD",
+                    "name": "Coprar to Stowage Planners Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-17 00:00:00"
+                  },
+                  {
+                    "deadlineKey": "FLD",
+                    "name": "Final Loadlist Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-17 00:30:00"
+                  },
+                  {
+                    "deadlineKey": "SCDD",
+                    "name": "Special Cargo Documentation Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-16 21:00:00"
+                  }
+                ],
+                "fromLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "11UEBQAN0FAD8",
+                  "cityGeoId": "20JS07ETK8AE1",
+                  "rkstCode": "INJHTGT",
+                  "unLocCode": "INNSA",
+                  "siteName": "Gateway Terminals India APMT",
+                  "cityName": "Jawaharlal Nehru",
+                  "regionName": "MAHARASHTRA",
+                  "countryCode": "IN",
+                  "countryName": "India",
+                  "date": "2020-06-18",
+                  "time": "08:00:00"
+                },
+                "toLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "035ZCENG0J317",
+                  "cityGeoId": "31RTK5H2BLBS3",
+                  "rkstCode": "AEJALT2",
+                  "unLocCode": "AEJEA",
+                  "siteName": "Jebel Ali Terminal 2",
+                  "cityName": "Jebel Ali",
+                  "countryCode": "AE",
+                  "countryName": "United Arab Emirates",
+                  "date": "2020-06-21",
+                  "time": "19:00:00"
+                },
+                "transport": {
+                  "transportMode": "MVS",
+                  "vessel": {
+                    "code": "8HF",
+                    "name": "MAERSK KIEL"
+                  },
+                  "tradeLane": "MEA/MEA",
+                  "voyageNumber": "025W"
+                },
+                "serviceCode": "404",
+                "serviceName": "ME3",
+                "carrierCode": "E4404M",
+                "routingType": "M"
+              }
+            ]
+          },
+          "importDnDConditions": [
+            {
+              "direction": "Import",
+              "chargeType": "Detention",
+              "containerSizeType": "40DRY",
+              "commodity": "GENERAL CARGO",
+              "freetimeStartEvent": "DISCHARGE",
+              "freetimeGrantInDays": 14,
+              "rkstCode": null,
+              "chargePerDiemAfterFreetime": [
+                {
+                  "startDayOfCharge": 15,
+                  "endDayOfCharge": null,
+                  "chargePerDiem": 700,
+                  "currencyOfCharge": "AED"
+                }
+              ],
+              "displayName": "Import Detention"
+            }
+          ],
+          "penaltyFees": [
+            {
+              "containerSizeType": "40DRY",
+              "currency": "USD",
+              "charges": [
+                {
+                  "penaltyType": "AmendmentFee",
+                  "chargeFee": 30,
+                  "displayName": "Amendment Fee"
+                },
+                {
+                  "penaltyType": "CancellationFee",
+                  "chargeFee": 30,
+                  "displayName": "Cancellation Fee"
+                },
+                {
+                  "penaltyType": "NoShowFee",
+                  "chargeFee": 50,
+                  "displayName": "No Show Fee"
+                },
+                {
+                  "penaltyType": "CompensationFee",
+                  "chargeFee": -30,
+                  "displayName": "Compensation Fee"
+                }
+              ]
+            }
+          ],
+          "price": {
+            "surcharges_per_doc": [
+              {
+                "rate": 4050.0,
+                "rateusd": 55.1,
+                "qty": 1,
+                "amount": 4050.0,
+                "amountusd": 55.1,
+                "currency": "INR",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Origin",
+                "ratetypecode": "Origin",
+                "chargecode": "ODF",
+                "chargedescription": "Documentation Fee Origin"
+              },
+              {
+                "rate": 475.0,
+                "rateusd": 128.54,
+                "qty": 1,
+                "amount": 475.0,
+                "amountusd": 128.54,
+                "currency": "AED",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Destination",
+                "ratetypecode": "Destination",
+                "chargecode": "DDF",
+                "chargedescription": "Documentation fee - Destination"
+              }
+            ],
+            "prices_per_container": [
+              {
+                "priceid": "P_65033360",
+                "containersizetype": "40DRY",
+                "priceValidFromDate": null,
+                "bas": {
+                  "rate": 23.0,
+                  "rateusd": 23.0,
+                  "qty": 1,
+                  "amount": 23.0,
+                  "amountusd": 23.0,
+                  "currency": "USD",
+                  "ratebasis": "PER_CONTAINER",
+                  "ratetype": "Paid with Freight",
+                  "ratetypecode": "Freight",
+                  "chargecode": "BAS",
+                  "chargedescription": "Basic Ocean Freight"
+                },
+                "surcharges_per_container": [
+                  {
+                    "rate": 1150.0,
+                    "rateusd": 311.19,
+                    "qty": 1,
+                    "amount": 1150.0,
+                    "amountusd": 311.19,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "DHC",
+                    "chargedescription": "Terminal Handling Service - Destination"
+                  },
+                  {
+                    "rate": 5.0,
+                    "rateusd": 5.0,
+                    "qty": 1,
+                    "amount": 5.0,
+                    "amountusd": 5.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "EXP",
+                    "chargedescription": "Export Service"
+                  },
+                  {
+                    "rate": 84.0,
+                    "rateusd": 84.0,
+                    "qty": 1,
+                    "amount": 84.0,
+                    "amountusd": 84.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid with Freight",
+                    "ratetypecode": "Freight",
+                    "chargecode": "GRS",
+                    "chargedescription": "Gulf Emergency Risk Surcharge"
+                  },
+                  {
+                    "rate": 182.0,
+                    "rateusd": 49.25,
+                    "qty": 1,
+                    "amount": 182.0,
+                    "amountusd": 49.25,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "IMP",
+                    "chargedescription": "Import Service"
+                  },
+                  {
+                    "rate": 11555.0,
+                    "rateusd": 157.21,
+                    "qty": 1,
+                    "amount": 11555.0,
+                    "amountusd": 157.21,
+                    "currency": "INR",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "OHC",
+                    "chargedescription": "Terminal Handling Service - Origin"
+                  }
+                ]
+              }
+            ],
+            "total": 813,
+            "totalbas": 23
+          },
+          "rollableOptionEnabled": false
+        },
+        {
+          "routeScheduleFull": {
+            "brandScac": "maeu",
+            "routeCode": "F4",
+            "direction": "R",
+            "productId": "2944350675",
+            "productSequence": "1",
+            "fromLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-25",
+              "time": "09:30:00"
+            },
+            "toLocation": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-28",
+              "time": "19:00:00"
+            },
+            "firstLoadPort": {
+              "type": "TERMINAL",
+              "siteGeoId": "11UEBQAN0FAD8",
+              "cityGeoId": "20JS07ETK8AE1",
+              "rkstCode": "INJHTGT",
+              "unLocCode": "INNSA",
+              "siteName": "Gateway Terminals India APMT",
+              "cityName": "Jawaharlal Nehru",
+              "regionName": "MAHARASHTRA",
+              "countryCode": "IN",
+              "countryName": "India",
+              "date": "2020-06-25",
+              "time": "09:30:00"
+            },
+            "lastDischargePort": {
+              "type": "TERMINAL",
+              "siteGeoId": "035ZCENG0J317",
+              "cityGeoId": "31RTK5H2BLBS3",
+              "rkstCode": "AEJALT2",
+              "unLocCode": "AEJEA",
+              "siteName": "Jebel Ali Terminal 2",
+              "cityName": "Jebel Ali",
+              "countryCode": "AE",
+              "countryName": "United Arab Emirates",
+              "date": "2020-06-28",
+              "time": "19:00:00"
+            },
+            "hasInlandExport": false,
+            "hasInlandImport": false,
+            "vessel": {
+              "code": "8KF",
+              "name": "MAERSK KITHIRA"
+            },
+            "voyageNumber": "026W",
+            "transitTime": "4890",
+            "fmcRegulationApplies": false,
+            "scheduleDetails": [
+              {
+                "deadlines": [
+                  {
+                    "deadlineKey": "CY",
+                    "name": "Commercial Cargo Cutoff",
+                    "type": "Documentation",
+                    "deadline": "2020-06-23 18:00:00"
+                  },
+                  {
+                    "deadlineKey": "SINONAMS",
+                    "name": "Shipping Instructions Deadline",
+                    "type": "Documentation",
+                    "deadline": "2020-06-23 06:00:00"
+                  },
+                  {
+                    "deadlineKey": "LCD",
+                    "name": "Loadlist Closure Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-23 21:00:00"
+                  },
+                  {
+                    "deadlineKey": "CSPD",
+                    "name": "Coprar to Stowage Planners Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-24 00:00:00"
+                  },
+                  {
+                    "deadlineKey": "FLD",
+                    "name": "Final Loadlist Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-24 00:30:00"
+                  },
+                  {
+                    "deadlineKey": "SCDD",
+                    "name": "Special Cargo Documentation Deadline",
+                    "type": "Marine Services",
+                    "deadline": "2020-06-23 21:00:00"
+                  }
+                ],
+                "fromLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "11UEBQAN0FAD8",
+                  "cityGeoId": "20JS07ETK8AE1",
+                  "rkstCode": "INJHTGT",
+                  "unLocCode": "INNSA",
+                  "siteName": "Gateway Terminals India APMT",
+                  "cityName": "Jawaharlal Nehru",
+                  "regionName": "MAHARASHTRA",
+                  "countryCode": "IN",
+                  "countryName": "India",
+                  "date": "2020-06-25",
+                  "time": "09:30:00"
+                },
+                "toLocation": {
+                  "type": "TERMINAL",
+                  "siteGeoId": "035ZCENG0J317",
+                  "cityGeoId": "31RTK5H2BLBS3",
+                  "rkstCode": "AEJALT2",
+                  "unLocCode": "AEJEA",
+                  "siteName": "Jebel Ali Terminal 2",
+                  "cityName": "Jebel Ali",
+                  "countryCode": "AE",
+                  "countryName": "United Arab Emirates",
+                  "date": "2020-06-28",
+                  "time": "19:00:00"
+                },
+                "transport": {
+                  "transportMode": "MVS",
+                  "vessel": {
+                    "code": "8KF",
+                    "name": "MAERSK KITHIRA"
+                  },
+                  "tradeLane": "MEA/MEA",
+                  "voyageNumber": "026W"
+                },
+                "serviceCode": "404",
+                "serviceName": "ME3",
+                "carrierCode": "E4404M",
+                "routingType": "M"
+              }
+            ]
+          },
+          "importDnDConditions": [
+            {
+              "direction": "Import",
+              "chargeType": "Detention",
+              "containerSizeType": "40DRY",
+              "commodity": "GENERAL CARGO",
+              "freetimeStartEvent": "DISCHARGE",
+              "freetimeGrantInDays": 14,
+              "rkstCode": null,
+              "chargePerDiemAfterFreetime": [
+                {
+                  "startDayOfCharge": 15,
+                  "endDayOfCharge": null,
+                  "chargePerDiem": 700,
+                  "currencyOfCharge": "AED"
+                }
+              ],
+              "displayName": "Import Detention"
+            }
+          ],
+          "penaltyFees": [
+            {
+              "containerSizeType": "40DRY",
+              "currency": "USD",
+              "charges": [
+                {
+                  "penaltyType": "AmendmentFee",
+                  "chargeFee": 30,
+                  "displayName": "Amendment Fee"
+                },
+                {
+                  "penaltyType": "CancellationFee",
+                  "chargeFee": 30,
+                  "displayName": "Cancellation Fee"
+                },
+                {
+                  "penaltyType": "NoShowFee",
+                  "chargeFee": 50,
+                  "displayName": "No Show Fee"
+                },
+                {
+                  "penaltyType": "CompensationFee",
+                  "chargeFee": -30,
+                  "displayName": "Compensation Fee"
+                }
+              ]
+            }
+          ],
+          "price": {
+            "surcharges_per_doc": [
+              {
+                "rate": 4050.0,
+                "rateusd": 55.1,
+                "qty": 1,
+                "amount": 4050.0,
+                "amountusd": 55.1,
+                "currency": "INR",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Origin",
+                "ratetypecode": "Origin",
+                "chargecode": "ODF",
+                "chargedescription": "Documentation Fee Origin"
+              },
+              {
+                "rate": 475.0,
+                "rateusd": 128.54,
+                "qty": 1,
+                "amount": 475.0,
+                "amountusd": 128.54,
+                "currency": "AED",
+                "ratebasis": "PER_DOC",
+                "ratetype": "Paid at Destination",
+                "ratetypecode": "Destination",
+                "chargecode": "DDF",
+                "chargedescription": "Documentation fee - Destination"
+              }
+            ],
+            "prices_per_container": [
+              {
+                "priceid": "P_65033361",
+                "containersizetype": "40DRY",
+                "priceValidFromDate": null,
+                "bas": {
+                  "rate": 15.0,
+                  "rateusd": 15.0,
+                  "qty": 1,
+                  "amount": 15.0,
+                  "amountusd": 15.0,
+                  "currency": "USD",
+                  "ratebasis": "PER_CONTAINER",
+                  "ratetype": "Paid with Freight",
+                  "ratetypecode": "Freight",
+                  "chargecode": "BAS",
+                  "chargedescription": "Basic Ocean Freight"
+                },
+                "surcharges_per_container": [
+                  {
+                    "rate": 1150.0,
+                    "rateusd": 311.19,
+                    "qty": 1,
+                    "amount": 1150.0,
+                    "amountusd": 311.19,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "DHC",
+                    "chargedescription": "Terminal Handling Service - Destination"
+                  },
+                  {
+                    "rate": 5.0,
+                    "rateusd": 5.0,
+                    "qty": 1,
+                    "amount": 5.0,
+                    "amountusd": 5.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "EXP",
+                    "chargedescription": "Export Service"
+                  },
+                  {
+                    "rate": 84.0,
+                    "rateusd": 84.0,
+                    "qty": 1,
+                    "amount": 84.0,
+                    "amountusd": 84.0,
+                    "currency": "USD",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid with Freight",
+                    "ratetypecode": "Freight",
+                    "chargecode": "GRS",
+                    "chargedescription": "Gulf Emergency Risk Surcharge"
+                  },
+                  {
+                    "rate": 182.0,
+                    "rateusd": 49.25,
+                    "qty": 1,
+                    "amount": 182.0,
+                    "amountusd": 49.25,
+                    "currency": "AED",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Destination",
+                    "ratetypecode": "Destination",
+                    "chargecode": "IMP",
+                    "chargedescription": "Import Service"
+                  },
+                  {
+                    "rate": 11555.0,
+                    "rateusd": 157.21,
+                    "qty": 1,
+                    "amount": 11555.0,
+                    "amountusd": 157.21,
+                    "currency": "INR",
+                    "ratebasis": "PER_CONTAINER",
+                    "ratetype": "Paid at Origin",
+                    "ratetypecode": "Origin",
+                    "chargecode": "OHC",
+                    "chargedescription": "Terminal Handling Service - Origin"
+                  }
+                ]
+              }
+            ],
+            "total": 805,
+            "totalbas": 15
+          },
+          "rollableOptionEnabled": false
+        }
+      ]
+    }
+  ],
+  "offerFilteredReasons": [
+    {
+      "requestId": "3f6ef5ef-e51a-4fa0-a774-78c724d49ced",
+      "productCode": "MaerskSpot",
+      "brandScac": "maeu",
+      "routeCode": "F4R",
+      "originServiceMode": "CY",
+      "destinationServiceMode": "CY",
+      "origin": "INJHT",
+      "originLabel": "Jawaharlal Nehru India",
+      "destination": "AEJAL",
+      "destinationLabel": "Jebel Ali United Arab Emirates",
+      "firstLoadPort": "INJHTGT",
+      "firstLoadPortLabel": "Jawaharlal Nehru India",
+      "lastDischargePort": "AEJALT2",
+      "lastDischargePortLabel": "Jebel Ali United Arab Emirates",
+      "container": "40DRY",
+      "departureDate": "2020-07-02",
+      "departureWeek": 27,
+      "detailedSchedule": "Schedule segments: INJHTGT > AEJALT2. ",
+      "status": "NOT_ALLOWED",
+      "type": "PRICE",
+      "reason": "No Price for INJHT > AEJAL on 2020-07-02",
+      "time": "2020-06-08T10:00:16.936"
+    },
+    {
+      "requestId": "3f6ef5ef-e51a-4fa0-a774-78c724d49ced",
+      "productCode": "MaerskSpot",
+      "brandScac": "maeu",
+      "routeCode": "F4R",
+      "originServiceMode": "CY",
+      "destinationServiceMode": "CY",
+      "origin": "INJHT",
+      "originLabel": "Jawaharlal Nehru India",
+      "destination": "AEJAL",
+      "destinationLabel": "Jebel Ali United Arab Emirates",
+      "firstLoadPort": "INJHTGT",
+      "firstLoadPortLabel": "Jawaharlal Nehru India",
+      "lastDischargePort": "AEJALT2",
+      "lastDischargePortLabel": "Jebel Ali United Arab Emirates",
+      "container": "40DRY",
+      "departureDate": "2020-07-09",
+      "departureWeek": 28,
+      "detailedSchedule": "Schedule segments: INJHTGT > AEJALT2. ",
+      "status": "NOT_ALLOWED",
+      "type": "PRICE",
+      "reason": "No Price for INJHT > AEJAL on 2020-07-09",
+      "time": "2020-06-08T10:00:16.941"
+    },
+    {
+      "requestId": "3f6ef5ef-e51a-4fa0-a774-78c724d49ced",
+      "productCode": "MaerskSpot",
+      "brandScac": "maeu",
+      "routeCode": "F4R",
+      "originServiceMode": "CY",
+      "destinationServiceMode": "CY",
+      "origin": "INJHT",
+      "originLabel": "Jawaharlal Nehru India",
+      "destination": "AEJAL",
+      "destinationLabel": "Jebel Ali United Arab Emirates",
+      "firstLoadPort": "INJHTGT",
+      "firstLoadPortLabel": "Jawaharlal Nehru India",
+      "lastDischargePort": "AEJALT2",
+      "lastDischargePortLabel": "Jebel Ali United Arab Emirates",
+      "container": "40DRY",
+      "departureDate": "2020-07-16",
+      "departureWeek": 29,
+      "detailedSchedule": "Schedule segments: INJHTGT > AEJALT2. ",
+      "status": "NOT_ALLOWED",
+      "type": "PRICE",
+      "reason": "No Price for INJHT > AEJAL on 2020-07-16",
+      "time": "2020-06-08T10:00:16.945"
+    }
+  ],
+  "spotScope": {
+    "spotSupported": true,
+    "spotOnlyAllowedFreesale": false
+  }
+}
