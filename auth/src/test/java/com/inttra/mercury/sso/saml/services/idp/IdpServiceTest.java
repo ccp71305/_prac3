@@ -241,8 +241,8 @@ public class IdpServiceTest {
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
         when(response.getOutputStream()).thenReturn(testServletStream);
         idpService.doSSOWithAuthnRequest(request, response, actor);
-        Response resonseSent = validateSamlMessage(testServletStream.toString());
-        String nameIdValue = resonseSent.getAssertions().get(0).getSubject().getNameID().getValue();
+        Response responseSent = validateSamlMessage(testServletStream.toString());
+        String nameIdValue = responseSent.getAssertions().get(0).getSubject().getNameID().getValue();
         Assert.assertEquals(userLoginName.toLowerCase(), nameIdValue);
     }
 

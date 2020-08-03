@@ -24,7 +24,7 @@ public class Customization {
         if (this.parameters != null && !this.parameters.isEmpty()) {
             return this.parameters.stream().filter(Objects::nonNull)
                     .filter(parameter -> parameterName.equalsIgnoreCase(parameter.getName()))
-                    .filter(Objects::nonNull).map(CustomizationParameter::getValue).findFirst().orElse(null);
+                    .map(CustomizationParameter::getValue).findFirst().orElse(null);
         }
         return null;
     }
