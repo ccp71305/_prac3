@@ -756,14 +756,27 @@ public class Booking {
 	}
 
 	public BookingDetail getLatestCustomerBookingDetail() {
-	    final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
-	    List<BookingDetail> bookingDetailList = details.stream().filter(detail -> requestAmendStateList.contains(detail.getState()))
-            .collect(Collectors.toList());
-	    if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
+		List<BookingDetail> bookingDetailList = getCustomerBookingDetails();
+		if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
 	        return bookingDetailList.get(bookingDetailList.size() - 1);
         }
         return null;
     }
+
+	public BookingDetail getEarliestCustomerBookingDetail() {
+		List<BookingDetail> bookingDetailList = getCustomerBookingDetails();
+		if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
+			return bookingDetailList.get(0);
+		}
+		return null;
+	}
+
+	private List<BookingDetail> getCustomerBookingDetails() {
+		final List<BookingState> requestAmendStateList = Arrays.asList(BookingState.REQUEST, BookingState.AMEND);
+		List<BookingDetail> bookingDetailList = details.stream().filter(detail -> requestAmendStateList.contains(detail.getState()))
+			.collect(Collectors.toList());
+		return bookingDetailList;
+	}
 
 	public BookingDetail getLatestCarrierBookingDetail() {
 

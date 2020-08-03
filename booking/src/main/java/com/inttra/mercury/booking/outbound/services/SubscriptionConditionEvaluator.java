@@ -127,9 +127,10 @@ public class SubscriptionConditionEvaluator {
         // TransactionParty
         valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
 
-        // Booking Channel
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
-
+        // Booking Channel - only applicable for Inttra bookings and valid channel values
+        if (!booking.isNonInttraBooking() && isBookingChannelConditionApplicable(booking)) {
+            valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
+        }
         return valuesMap;
     }
 
@@ -294,12 +295,19 @@ public class SubscriptionConditionEvaluator {
         return null;
     }
 
-    private String getBookingChannel(Booking booking) {
-        Channel channel = null;
-        BookingDetail bookingDetail = booking.getLatestCustomerBookingDetail();
-        if (bookingDetail != null) {
-            channel = booking.getLatestCustomerBookingDetail().getChannel();
+    private boolean isBookingChannelConditionApplicable(Booking booking) {
+        BookingDetail bookingDetail = booking.getEarliestCustomerBookingDetail();
+        if (bookingDetail == null) {
+            return false;
         }
-        return (bookingDetail != null && channel != null) ? channel.name() : "";
+        Channel channel = booking.getEarliestCustomerBookingDetail().getChannel();
+        if (channel == null) {
+            return false;
+        }
+        return true;
+    }
+
+    private String getBookingChannel(Booking booking) {
+        return booking.getEarliestCustomerBookingDetail().getChannel().name();
     }
 }
