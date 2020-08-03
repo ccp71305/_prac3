@@ -100,7 +100,8 @@ cloudFormationConfig:
     Environment: qa
     Application: si
     LambdaRole: arn:aws:iam::642960533737:role/INTTRA2-LAMBDA-QA-SI-S3-ARCHIVE
-    CodeS3Bucket: inttra2-software
+    CodeS3Bucket: inttra-deployment
+    CodeS3Key: tmp/shipping-instruction-1.0.jar
     DynamoDbEnvironment: inttra2_qa
     TableStreamSNSTopic: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_si
     BucketLoggingDestinationBucket: inttra2-logs
