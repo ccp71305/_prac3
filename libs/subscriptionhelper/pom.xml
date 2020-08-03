@@ -7,14 +7,26 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.inttra.mercury</groupId>
     <version>1.0</version>
-   
+
     <parent>
         <artifactId>mercury-services</artifactId>
         <groupId>com.inttra.mercury</groupId>
         <version>1.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
-    
+
+    <properties>
+        <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
+    </properties>
+
+    <distributionManagement>
+        <repository>
+            <id>booking-model-s3-release</id>
+            <name>booking-model-s3-release</name>
+            <url>${booking-model-s3-repo-url}/release</url>
+        </repository>
+    </distributionManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -45,4 +57,37 @@
             <version>2.9.9.3</version>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <profile>
+            <id>booking-model</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-deploy-plugin</artifactId>
+                        <version>3.0.0-M1</version>
+                        <executions>
+                            <execution>
+                                <id>subscriptionhelper-deploy</id>
+                                <goals>
+                                    <goal>deploy-file</goal>
+                                </goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <file>${project.basedir}/target/subscriptionhelper-${project.version}.jar</file>
+                                    <repositoryId>booking-model-s3-release</repositoryId>
+                                    <url>${booking-model-s3-repo-url}/release</url>
+                                    <groupId>com.inttra.mercury</groupId>
+                                    <artifactId>subscriptionhelper</artifactId>
+                                    <version>${project.version}.M</version>
+                                    <generatePom>true</generatePom>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
