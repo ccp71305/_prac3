@@ -107,7 +107,7 @@ public class ConditionEvaluator {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKER, ValueType.INTTRA_COMPANY_ID), ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.TRANSACTION_PARTY, ValueType.INTTRA_COMPANY_ID),
                 ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID);
-        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_ORIGINATED_CHANNEL, ValueType.BOOKING_ORIGINATED_CHANNEL), ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_ORIGINATED_CHANNEL, ValueType.CHANNEL), ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL);
 
         return conditionRuleNames;
     }

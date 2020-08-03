@@ -1234,7 +1234,7 @@ public class OutboundServiceTest {
 
     private Condition getChannelCondition(String channelValue) {
         return Condition.builder().targetType(TargetType.BOOKING_ORIGINATED_CHANNEL).operator(Operator.EQ)
-                .valueType(ValueType.BOOKING_ORIGINATED_CHANNEL).values(Arrays.asList(channelValue)).build();
+                .valueType(ValueType.CHANNEL).values(Arrays.asList(channelValue)).build();
     }
 
     private Action getEmailAction(String emailAddress) {
