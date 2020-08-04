@@ -64,8 +64,7 @@
     },
     "CodeS3Key": {
       "Description": "Name of the JAR file containing Lambda code",
-      "Type": "String",
-      "Default": "shipping-instruction-1.0.jar"
+      "Type": "String"
     },
     "DynamoDbEnvironment": {
       "Description": "Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
