@@ -33,6 +33,7 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKING_SOURCE = "CONDITION_BOOKING_SOURCE";
     public static final String CONDITION_BOOKER_INTTRACOMPANYID = "CONDITION_BOOKER_INTTRACOMPANYID";
     public static final String CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID = "CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID";
+    public static final String CONDITION_BOOKING_ORIGINATED_CHANNEL = "CONDITION_BOOKING_ORIGINATED_CHANNEL";
 
     private static String keyNameFormat = "%s_%s";
 
@@ -106,6 +107,8 @@ public class ConditionEvaluator {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKER, ValueType.INTTRA_COMPANY_ID), ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.TRANSACTION_PARTY, ValueType.INTTRA_COMPANY_ID),
                 ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_ORIGINATED_CHANNEL, ValueType.CHANNEL), ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL);
+
         return conditionRuleNames;
     }
 

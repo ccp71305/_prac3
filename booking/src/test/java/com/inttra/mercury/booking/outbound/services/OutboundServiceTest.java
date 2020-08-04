@@ -488,6 +488,60 @@ public class OutboundServiceTest {
     }
 
     @Test
+    public void testEmailSubscriptionForChannel() {
+        Subscription subscriptionD = Subscription.builder().conditions(Arrays.asList(getChannelCondition(Channel.EDI.name())))
+                .actions(Arrays.asList(getEmailAction("testD@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.EDI);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = mock(MetaData.class);
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_BOOKING_ORIGINATED_CHANNEL",Channel.EDI.name());
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionD),
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+
+        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
+        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(1, actionsPerformed.size());
+        List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
+        Assert.assertTrue(emailAddresses.contains("testD@inttra.com"));
+    }
+
+    @Test
     public void testEmailSubscriptionForGroupingAndPriorityWithDefault() {
 
         Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("confirmBooking")))
@@ -1176,6 +1230,11 @@ public class OutboundServiceTest {
     private Condition getContextCondition(String contextCodeValue) {
         return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
                 .valueType(ValueType.CONTEXT_CODE).values(Arrays.asList(contextCodeValue)).build();
+    }
+
+    private Condition getChannelCondition(String channelValue) {
+        return Condition.builder().targetType(TargetType.BOOKING_ORIGINATED_CHANNEL).operator(Operator.EQ)
+                .valueType(ValueType.CHANNEL).values(Arrays.asList(channelValue)).build();
     }
 
     private Action getEmailAction(String emailAddress) {

@@ -2,13 +2,10 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -129,8 +126,12 @@ public class SubscriptionConditionEvaluator {
 
         // TransactionParty
         valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
-        return valuesMap;
 
+        // Booking Channel - only applicable for Inttra bookings and valid channel values
+        if (!booking.isNonInttraBooking() && isBookingChannelConditionApplicable(booking)) {
+            valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
+        }
+        return valuesMap;
     }
 
     private List<String> getAllTransactionPartyId(Booking booking) {
@@ -292,5 +293,21 @@ public class SubscriptionConditionEvaluator {
                     .map(CountryIdentifier::getValue).findFirst().orElse("");
         }
         return null;
+    }
+
+    private boolean isBookingChannelConditionApplicable(Booking booking) {
+        BookingDetail bookingDetail = booking.getEarliestCustomerBookingDetail();
+        if (bookingDetail == null) {
+            return false;
+        }
+        Channel channel = booking.getEarliestCustomerBookingDetail().getChannel();
+        if (channel == null) {
+            return false;
+        }
+        return true;
+    }
+
+    private String getBookingChannel(Booking booking) {
+        return booking.getEarliestCustomerBookingDetail().getChannel().name();
     }
 }

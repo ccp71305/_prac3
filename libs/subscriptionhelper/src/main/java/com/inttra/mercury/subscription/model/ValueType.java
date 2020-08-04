@@ -10,5 +10,6 @@ public enum ValueType {
     PORT_PAIR_COMBINATION,
     BOOKING_STATE,
     BOOLEAN,
-    BOOKING_SOURCE;
+    BOOKING_SOURCE,
+    CHANNEL;
 }
