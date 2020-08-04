@@ -16,14 +16,14 @@
     </parent>
 
     <properties>
-        <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
+        <maven-s3-repo-url>s3://inttra-deployment/maven-repo</maven-s3-repo-url>
     </properties>
 
     <distributionManagement>
         <repository>
-            <id>booking-model-s3-release</id>
-            <name>booking-model-s3-release</name>
-            <url>${booking-model-s3-repo-url}/release</url>
+            <id>maven-s3-release</id>
+            <name>maven-s3-release</name>
+            <url>${maven-s3-repo-url}/release</url>
         </repository>
     </distributionManagement>
 
@@ -76,8 +76,8 @@
                                 <phase>package</phase>
                                 <configuration>
                                     <file>${project.basedir}/target/subscriptionhelper-${project.version}.jar</file>
-                                    <repositoryId>booking-model-s3-release</repositoryId>
-                                    <url>${booking-model-s3-repo-url}/release</url>
+                                    <repositoryId>maven-s3-release</repositoryId>
+                                    <url>${maven-s3-repo-url}/release</url>
                                     <groupId>com.inttra.mercury</groupId>
                                     <artifactId>subscriptionhelper</artifactId>
                                     <version>${project.version}.M</version>
