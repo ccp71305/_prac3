@@ -99,14 +99,6 @@ public class ValidationService {
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
-
-            // Resolve Booker if available.
-            bookerParty = partyLocator.resolveParty(contract.getBooker(), ownerResolvedParty.getPartyINTTRACompanyId());
-            if (bookerParty != null && !Strings.isNullOrEmpty(bookerParty.getPartyINTTRACompanyId())) {
-                // party resolved -- add to the resolved list.
-                resolvedParties.add(bookerParty);
-            }
-
         } else {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
@@ -128,24 +120,31 @@ public class ValidationService {
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
 
-        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
-                .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId(), carrierPartyId, bookerPartyId);
-
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
                     contract,
-                    buildEnrichedAttributes(resolvedParties, locationAdditionalInfos));
+                    buildEnrichedAttributes(resolvedParties, Collections.emptyList()));
         } catch (BookingNotFoundException e) {
             throw new BookingNotFoundException(e.getCode(),
                     e.getMessage(),
                     contract,
-                    buildEnrichedAttributes(resolvedParties, locationAdditionalInfos));
+                    buildEnrichedAttributes(resolvedParties, Collections.emptyList()));
         }
 
         resolvedParties.addAll(this.collectParties(contract, ownerResolvedParty, booking));
+
+        if(Strings.isNullOrEmpty(bookerPartyId)) {
+            bookerPartyId = resolvedParties.stream()
+                    .filter(p -> p.calcPartyRole() == Booker)
+                    .map(TransactionParty::getPartyId)
+                    .findFirst()
+                    .orElse(null);
+        }
+        final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
+                .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId(), carrierPartyId, bookerPartyId);
         final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
         final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
@@ -159,7 +158,7 @@ public class ValidationService {
                 .filter(p -> p != null
                             && p.calcPartyRole() != null
                             && p.calcPartyRole() != Carrier
-                            && p.calcPartyRole() != Booker) // Booker is resolved in advance
+                            && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
                 .map(x -> partyLocator.resolveParty(x, resolvedOwnerParty.getPartyId(), getLatestCustomerResolvedParties(booking)))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());
