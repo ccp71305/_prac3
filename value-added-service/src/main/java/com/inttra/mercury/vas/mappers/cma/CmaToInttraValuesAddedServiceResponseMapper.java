@@ -79,7 +79,7 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
                     .build();
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
-            log.info("Mapping CMA VAS Response to INTTRA VAS Response took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+            log.debug("Mapping CMA VAS Response to INTTRA VAS Response took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
     }
 

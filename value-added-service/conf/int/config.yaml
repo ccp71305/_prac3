@@ -27,6 +27,8 @@ logging:
       level: ERROR
     "com.inttra.mercury":
       level: INFO
+    "com.inttra.mercury.vas":
+      level: DEBUG
   appenders:
     - type: console
       logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"

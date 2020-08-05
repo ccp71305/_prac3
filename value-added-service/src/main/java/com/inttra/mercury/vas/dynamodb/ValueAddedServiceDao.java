@@ -55,7 +55,7 @@ public class ValueAddedServiceDao extends DynamoDBCrudRepository<DynamoDBValueAd
             this.save(dynamoDBValueAddedService);
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
-            log.info("VAS persistence took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+            log.debug("VAS persistence took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
     }
 

@@ -92,7 +92,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
             return inttraValueAddedServiceResponse;
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
-            log.info("INTTRA VAS request/response took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+            log.debug("INTTRA to CMA VAS took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
     }
 

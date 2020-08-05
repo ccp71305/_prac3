@@ -67,7 +67,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
             return cmaValueAddedServiceRequest;
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
-            log.info("Mapping INTTRA VAS Request to CMA VAS Request took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+            log.debug("Mapping INTTRA VAS Request to CMA VAS Request took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
     }
 

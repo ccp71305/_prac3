@@ -76,7 +76,7 @@ public class ExternalClient {
                 throw new WebApplicationException(String.format("Critical error making a %s request to service: %s", method, webTarget.getUri().toASCIIString()), e, Response.Status.INTERNAL_SERVER_ERROR);
             } finally {
                 LocalDateTime endDateTime = LocalDateTime.now();
-                log.info("Request to {} took {} ms", externalUrl, ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+                log.debug("Request to {} took {} ms", externalUrl, ChronoUnit.MILLIS.between(startDateTime, endDateTime));
             }
         }
         throw new WebApplicationException(String.format("Error calling %s after %s retries.", webTarget.getUri().toASCIIString(), retries), lastException, Response.Status.INTERNAL_SERVER_ERROR);
