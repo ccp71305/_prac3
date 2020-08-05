@@ -15,6 +15,8 @@ import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -60,6 +62,7 @@ public class ExternalClient {
         final WebTarget webTarget = createWebTargetWithParameters(externalUrl, queryParams);
         Exception lastException = null;
         for (int i = 0; i < retries; i++) {
+            LocalDateTime startDateTime = LocalDateTime.now();
             final Invocation.Builder request = createRequest(webTarget, headers);
             try {
                 return function.apply(request);
@@ -71,6 +74,9 @@ public class ExternalClient {
                 lastException = pe;
             } catch (Exception e) {
                 throw new WebApplicationException(String.format("Critical error making a %s request to service: %s", method, webTarget.getUri().toASCIIString()), e, Response.Status.INTERNAL_SERVER_ERROR);
+            } finally {
+                LocalDateTime endDateTime = LocalDateTime.now();
+                log.debug("Request to {} took {} ms", externalUrl, ChronoUnit.MILLIS.between(startDateTime, endDateTime));
             }
         }
         throw new WebApplicationException(String.format("Error calling %s after %s retries.", webTarget.getUri().toASCIIString(), retries), lastException, Response.Status.INTERNAL_SERVER_ERROR);
