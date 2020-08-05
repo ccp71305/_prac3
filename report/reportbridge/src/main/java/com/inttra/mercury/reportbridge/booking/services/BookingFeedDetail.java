@@ -102,7 +102,7 @@ public class BookingFeedDetail {
                 .moveType(getMoveType())
                 .mainTransportName(firstMainCarriageLeg != null ? firstMainCarriageLeg.getVesselName() : null)
                 .mainConveyanceNumber(firstMainCarriageLeg != null ? firstMainCarriageLeg.getConveyanceNumber() : null)
-                .totalContainerCount(bookingDetail.getPayload().calcEquipment().size())
+                .totalContainerCount(getTotalContainerCount())
                 .hazmatFlag(bookingDetail.getPayload().calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods))
                 .reeferFlag(bookingDetail.getPayload().calcEquipment().stream().anyMatch(equipment -> equipment.getReeferHandling() != null))
                 .nonInttraBooking(bookingDetail.isNonInttraBooking())
@@ -361,5 +361,15 @@ public class BookingFeedDetail {
         // Supplementation for booker details is only done in Carrier transactions (Booker is optional here)
         return this.bookingDetail.getState().isCarrierStatus() &&
                 (Strings.isNullOrEmpty(this.bookingVersion.getBookerId()) ||  Strings.isNullOrEmpty(this.bookingVersion.getBookerCountryName()));
+    }
+
+    private int getTotalContainerCount() {
+        List<Equipment> equipmentList = bookingDetail.getPayload().calcEquipment()
+                .stream().filter(Objects::nonNull).collect(Collectors.toList());
+        if (equipmentList != null && !equipmentList.isEmpty()) {
+            return equipmentList.stream().filter(equipment ->  equipment.getCount() != null)
+                    .map(equipment -> equipment.getCount()).reduce(0, Integer::sum);
+        }
+        return 0;
     }
 }
