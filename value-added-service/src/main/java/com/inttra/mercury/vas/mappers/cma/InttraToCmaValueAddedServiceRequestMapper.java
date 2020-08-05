@@ -19,10 +19,12 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -43,24 +45,30 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
      */
     @Override
     public CmaValueAddedServiceRequest mapRequest(ValueAddedServiceRequest inttraValueAddedServiceRequest) {
-        if (inttraValueAddedServiceRequest == null) {
-            throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            if (inttraValueAddedServiceRequest == null) {
+                throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
+            }
+            CmaValueAddedServiceRequest cmaValueAddedServiceRequest = new CmaValueAddedServiceRequest();
+            mapCompany(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapPlaceOfReceipt(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapPortOfLoading(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapPortOfDischarge(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapPlaceOfDelivery(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapImportMovementType(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapImportHaulageMode(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapExportMovementType(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapExportHaulageMode(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapDepartureDate(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapLocale(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapChannel(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            mapCargoes(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
+            return cmaValueAddedServiceRequest;
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.info("Mapping INTTRA VAS Request to CMA VAS Request took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
         }
-        CmaValueAddedServiceRequest cmaValueAddedServiceRequest = new CmaValueAddedServiceRequest();
-        mapCompany(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapPlaceOfReceipt(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapPortOfLoading(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapPortOfDischarge(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapPlaceOfDelivery(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapImportMovementType(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapImportHaulageMode(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapExportMovementType(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapExportHaulageMode(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapDepartureDate(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapLocale(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapChannel(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        mapCargoes(inttraValueAddedServiceRequest, cmaValueAddedServiceRequest);
-        return cmaValueAddedServiceRequest;
     }
 
     private void mapCompany(ValueAddedServiceRequest inttraValueAddedServiceRequest,  CmaValueAddedServiceRequest cmaValueAddedServiceRequest) {

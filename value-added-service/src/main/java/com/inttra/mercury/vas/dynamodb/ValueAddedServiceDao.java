@@ -13,7 +13,9 @@ import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 
@@ -40,15 +42,21 @@ public class ValueAddedServiceDao extends DynamoDBCrudRepository<DynamoDBValueAd
 
     // Save
     public <T> void save(InttraPrincipal actor, String scacCode, T carrierResponse, ValueAddedServiceResponse inttraResponse) {
-        Audit audit = new Audit(actor);
-        DynamoDBValueAddedService dynamoDBValueAddedService = new DynamoDBValueAddedService();
-        dynamoDBValueAddedService.setHashKey(inttraResponse.getId());
-        dynamoDBValueAddedService.setScacCode(scacCode);
-        dynamoDBValueAddedService.setInttraResponse(inttraResponse);
-        dynamoDBValueAddedService.setCarrierResponse(carrierResponse);
-        dynamoDBValueAddedService.setAudit(audit);
-        dynamoDBValueAddedService.setExpiresOn(calcExpiresOn(audit.getCreatedDateUtc()));
-        this.save(dynamoDBValueAddedService);
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            Audit audit = new Audit(actor);
+            DynamoDBValueAddedService dynamoDBValueAddedService = new DynamoDBValueAddedService();
+            dynamoDBValueAddedService.setHashKey(inttraResponse.getId());
+            dynamoDBValueAddedService.setScacCode(scacCode);
+            dynamoDBValueAddedService.setInttraResponse(inttraResponse);
+            dynamoDBValueAddedService.setCarrierResponse(carrierResponse);
+            dynamoDBValueAddedService.setAudit(audit);
+            dynamoDBValueAddedService.setExpiresOn(calcExpiresOn(audit.getCreatedDateUtc()));
+            this.save(dynamoDBValueAddedService);
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.info("VAS persistence took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+        }
     }
 
     private Date calcExpiresOn(OffsetDateTime odt) {

@@ -18,6 +18,8 @@ import org.apache.commons.lang3.EnumUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -68,11 +70,17 @@ public class CmaToInttraValuesAddedServiceResponseMapper {
      * @return INTTRA's VAS Response
      */
     public ValueAddedServiceResponse mapResponse(String scacCode, String locale, CmaValueAddedServiceResponse carrierValueAddedServiceResponse) {
-        return ValueAddedServiceResponse
-                .builder()
-                .id(UUID.randomUUID().toString())
-                .valueAddedServiceProducts(createValueAddedServiceProducts(carrierValueAddedServiceResponse, scacCode, locale))
-                .build();
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            return ValueAddedServiceResponse
+                    .builder()
+                    .id(UUID.randomUUID().toString())
+                    .valueAddedServiceProducts(createValueAddedServiceProducts(carrierValueAddedServiceResponse, scacCode, locale))
+                    .build();
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.info("Mapping CMA VAS Response to INTTRA VAS Response took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+        }
     }
 
     private List<ValueAddedServiceProduct> createValueAddedServiceProducts(CmaValueAddedServiceResponse carrierValueAddedServiceResponse, String scacCode, String locale) {

@@ -24,6 +24,8 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Set;
 
@@ -79,13 +81,19 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
      */
     @Override
     public ValueAddedServiceResponse process(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) {
-        inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
-        CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
-        CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
-        String locale = (cmaValueAddedServiceRequest.getLocale() == null) ? Locale.en_US.name() : cmaValueAddedServiceRequest.getLocale().name();
-        ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), locale, cmaValueAddedServiceResponse);
-        valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
-        return inttraValueAddedServiceResponse;
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
+            CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
+            String locale = (cmaValueAddedServiceRequest.getLocale() == null) ? Locale.en_US.name() : cmaValueAddedServiceRequest.getLocale().name();
+            ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), locale, cmaValueAddedServiceResponse);
+            valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), cmaValueAddedServiceResponse, inttraValueAddedServiceResponse);
+            return inttraValueAddedServiceResponse;
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.info("INTTRA VAS request/response took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+        }
     }
 
     private CmaValueAddedServiceResponse sendRequest(CmaValueAddedServiceRequest carrierValueAddedServiceRequest) {
