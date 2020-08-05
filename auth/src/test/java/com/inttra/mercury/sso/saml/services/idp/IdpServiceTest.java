@@ -40,6 +40,7 @@ import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.security.SecurityException;
+import org.opensaml.xml.util.Base64;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
@@ -65,6 +66,7 @@ import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_ENTITY_ID;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_METADATA_FILE;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getIdpMetadata;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getSpMetadata;
+import static com.inttra.mercury.sso.saml.SamlTestHelper.unmarshallMessage;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -154,7 +156,7 @@ public class IdpServiceTest {
         idpService.doSingleLogout(request, response);
     }
 
-    private void validateSamlMessage(String samlHtmlMessage) {
+    private Response validateSamlMessage(String samlHtmlMessage) {
         Assert.assertNotNull(samlHtmlMessage);
         Document htmlDoc = Jsoup.parse(samlHtmlMessage);
         Assert.assertNotNull(htmlDoc);
@@ -170,6 +172,16 @@ public class IdpServiceTest {
         Assert.assertNotNull(elementNameValueMap.getOrDefault("Signature", null));
         Assert.assertNotNull(elementNameValueMap.getOrDefault("SigAlg", null));
         Assert.assertNotNull(elementNameValueMap.getOrDefault("KeyInfo", null));
+
+        String samlResponseSTREndoded = elementNameValueMap.getOrDefault("SAMLResponse", null);
+        String samlResponseStr = new String(Base64.decode(samlResponseSTREndoded));
+        Response response = (Response) unmarshallMessage(samlResponseStr, Response.DEFAULT_ELEMENT_NAME);
+
+        Assert.assertNotNull(response);
+        Assert.assertNotNull(response.getAssertions());
+        Assert.assertFalse(response.getAssertions().isEmpty());
+        Assert.assertNotNull(response.getAssertions().get(0));
+        return response;
     }
 
     private String getAttributeValue(String attributeName, Attributes attributes) {
@@ -204,7 +216,8 @@ public class IdpServiceTest {
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-        when(actor.getName()).thenReturn("testUserName");
+        String userLoginName = "testUserName";
+        when(actor.getName()).thenReturn(userLoginName);
 
         SAMLObject testAuthNRequest =
             (SAMLObject)
@@ -228,6 +241,49 @@ public class IdpServiceTest {
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
         when(response.getOutputStream()).thenReturn(testServletStream);
         idpService.doSSOWithAuthnRequest(request, response, actor);
-        validateSamlMessage(testServletStream.toString());
+        Response responseSent = validateSamlMessage(testServletStream.toString());
+        String nameIdValue = responseSent.getAssertions().get(0).getSubject().getNameID().getValue();
+        Assert.assertEquals(userLoginName.toLowerCase(), nameIdValue);
+    }
+
+
+    @Test
+    public void doSSOWithAuthnRequestWithSPCustomization() throws Exception {
+        samlConfig = SamlTestHelper.getSamlConfig(SamlTestHelper.getIdpConfigWithCustomization(), SamlTestHelper.getSpConfig());
+        keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
+        idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService);
+
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        String userLoginName = "testUserName";
+        when(actor.getName()).thenReturn(userLoginName);
+
+        SAMLObject testAuthNRequest =
+                (SAMLObject)
+                        SamlTestHelper.getXmlObjectFromResource(
+                                String.format(IDP_TESTFILES_PATH_FORMAT, "authnrequest.xml"),
+                                AuthnRequest.DEFAULT_ELEMENT_NAME);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        doAnswer(
+                (Answer)
+                        invocation -> {
+                            SAMLMessageContext messageContext = invocation.getArgument(0);
+                            messageContext.setRelayState("testRelayState");
+                            messageContext.setInboundMessage(testAuthNRequest);
+                            messageContext.setInboundSAMLMessage(testAuthNRequest);
+                            return messageContext;
+                        })
+                .when(mockMessageDecoder)
+                .decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        idpService.doSSOWithAuthnRequest(request, response, actor);
+        Response resonseSent = validateSamlMessage(testServletStream.toString());
+        String nameIdValue = resonseSent.getAssertions().get(0).getSubject().getNameID().getValue();
+        Assert.assertEquals(userLoginName.toLowerCase() + "-inttra-dev", nameIdValue);
     }
 }

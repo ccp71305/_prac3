@@ -163,6 +163,13 @@ samlConfig:
     baseUrl: https://api-gamma.inttra.com/auth
     clockSkew: 300
     expiresAfter: 300
+    assertionCustomizations:
+      - spEntityId: UAT-INTTRA
+        customizations:
+          - customizationType: AppendIDPNameAsSuffix
+            parameters:
+              - name: suffix
+                value: inttrastress
   sp:
     entityId: https://api-gamma.inttra.com/saml/sp
     privateKey: ${awsps:/inttra2/stress/mercuryservices/delphiadmin/saml/sp/privatekey}
