@@ -173,7 +173,7 @@ samlConfig:
   consumerServiceConfigs:
     - serviceName: shipmentexecution
       serviceUrl: https://logisticssolution.e2open.com/GLOBLOGISTICS_sc/e2sc/home.do
-      entityId: https://logisticssolution.e2open.com
+      entityId: https://logistics.e2open.com
   referEntityIds:
     - e2open.com|idp1.chg.e2open.com
     - gocloudlogistics.com|idp1.chg.e2open.com
