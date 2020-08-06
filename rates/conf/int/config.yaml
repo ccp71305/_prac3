@@ -76,6 +76,9 @@ spotRateConfig:
       scacs:
         - MAEU
         - SAFM
+        - SEJJ
+        - SEAU
+        - MCCQ
     - name: maersk-container-types
       uri: https://offers.api.maersk.com/offers/v2/offers/containers
       method: GET
@@ -87,6 +90,9 @@ spotRateConfig:
       scacs:
         - MAEU
         - SAFM
+        - SEJJ
+        - SEAU
+        - MCCQ
     - name: maersk-terms-and-conditions
       uri: https://terms.maersk.com/terms-spot-booking
       method: GET
@@ -97,6 +103,9 @@ spotRateConfig:
       scacs:
         - MAEU
         - SAFM
+        - SEJJ
+        - SEAU
+        - MCCQ
 
 serviceDefinitions:
   - name: auth
