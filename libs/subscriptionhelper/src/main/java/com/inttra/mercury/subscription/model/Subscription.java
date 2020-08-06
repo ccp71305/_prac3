@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -106,6 +107,19 @@ public class Subscription {
             String includeHTMLAttachment = preferences.get(INCLUDEHTMLATTACHMENT.getCode());
             if (includeHTMLAttachment != null) {
                 result = Boolean.valueOf(includeHTMLAttachment);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean isRemoveAccentCharacters() {
+        boolean result = false;
+        try {
+            String removeAccentCharacters = preferences.get(REMOVEACCENTCHARACTERS.getCode());
+            if (removeAccentCharacters != null) {
+                result = Boolean.valueOf(removeAccentCharacters);
             }
         } catch (Exception ex){
             result = false;

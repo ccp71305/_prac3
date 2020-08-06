@@ -99,7 +99,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.*;
 
 public class OutboundServiceTest {
 
@@ -1172,6 +1172,97 @@ public class OutboundServiceTest {
 
     }
 
+    @Test
+    public  void testAccentSubscription() {
+        Map<String, String> preferenceMap = new HashMap<>();
+        preferenceMap.put("BK_RemoveAccentCharacters", "true");
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testA@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1).build();
+
+        Subscription subscription_DEFAULT = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testDEFAULT@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName(String.format("%s_%s", bookerID, "DEFAULT"))
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1000).build();
+
+        Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1).build();
+
+        Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(2).build();
+
+        Subscription subscriptionC = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testC@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        // Some String which has accent diacritics and superscripts
+        bookingRequestContract.getTransactionLocations().get(0).setLocationSystemLiteral("élevàtor ôperàtor coöperate Ø Ų á ã à ä Ç M² M³ 1ª 1º 3ª 4º");
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = mock(MetaData.class);
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        EnrichmentService enrichmentService1 = mock(EnrichmentService.class);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Integer.class), anyBoolean());
+
+        Contract contract = contractArgumentCaptor.getValue();
+        assertNotNull(contract);
+        assertTrue(!contract.getTransactionLocations().isEmpty());
+        // Confirm that Accents diacritics and superscript values are replaced
+        assertEquals(contract.getTransactionLocations().get(0).getLocationSystemLiteral(), "elevator operator cooperate Ø U a a a a C M2 M3 1a 1o 3a 4o");
+    }
 
     private Condition getContextCondition(String contextCodeValue) {
         return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
