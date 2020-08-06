@@ -7,8 +7,10 @@ import com.inttra.mercury.reportbridge.booking.persistence.BookingFeedDao;
 import com.inttra.mercury.reportbridge.common.s3.S3WorkspaceService;
 import com.inttra.mercury.reportbridge.config.FeedConfiguration;
 import com.inttra.mercury.reportbridge.config.SQSConfiguration;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -50,12 +52,19 @@ public class BookingFeedServiceTest {
             .s3FileKey("testS3FilePath")
             .build();
 
+    ArgumentCaptor<BookingFeedDetail> argumentCaptor = ArgumentCaptor.forClass(BookingFeedDetail.class);
+
     String requestJsonString = TestSupport.getResourceAsString("booking/bookingdetail_request.json");
     when(s3WorkspaceService.getContent("testBucket", "testS3FilePath", Charset.forName("UTF-8"))).thenReturn(requestJsonString);
     bookingFeedService.processMessage(messageDetail);
     verify(bookingFeedDao, times(1)).versionIdExist(anyLong(), anyBoolean());
     verify(bookingFeedDao, times(1)).getPartitionDateForBooking(any(BookingDetail.class));
-    verify(bookingFeedDao, times(1)).persistBookingFeedDetail(any(BookingFeedDetail.class));
+    verify(bookingFeedDao, times(1)).persistBookingFeedDetail(argumentCaptor.capture());
+
+    Assert.assertNotNull(argumentCaptor.getValue());
+    Assert.assertNotNull(argumentCaptor.getValue().getBookingPartyList());
+    Assert.assertEquals(4, argumentCaptor.getValue().getBookingPartyList().size());
+
     verify(s3WorkspaceService, times(1)).getContent("testBucket", "testS3FilePath", Charset.forName("UTF-8"));
     verifyNoMoreInteractions(s3WorkspaceService, bookingFeedDao);
   }

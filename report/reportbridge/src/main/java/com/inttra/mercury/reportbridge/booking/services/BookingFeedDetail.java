@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingAdditionalDetails;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingLocation;
 import com.inttra.mercury.reportbridge.booking.persistence.model.BookingParty;
@@ -113,14 +114,27 @@ public class BookingFeedDetail {
     }
 
     private void populateBookingParties() {
+        List<TransactionParty> transactionPartyList = new ArrayList<>();
+
+        // Add resolved parties.
         if (this.bookingDetail.getEnrichedAttributes() != null && this.bookingDetail.getEnrichedAttributes().getTransactionPartyList() != null) {
-            this.bookingPartyList = this.bookingDetail.getEnrichedAttributes().getTransactionPartyList().stream()
-                    .filter(Objects::nonNull)
-                    .map(this::getBookingFeedParty)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
-            log.debug(String.format("Booking Parties populated for versionId: %s", versionId));
+            transactionPartyList.addAll(this.bookingDetail.getEnrichedAttributes().getTransactionPartyList());
         }
+
+        for (Party party : this.bookingDetail.getPayload().getParties()) {
+            if (!transactionPartyList.stream().anyMatch(p ->
+                    (p.calcPartyRole().equals(party.calcPartyRole()) && p.getPartyINTTRACompanyId().equalsIgnoreCase(party.getPartyId())))) {
+                transactionPartyList.add((TransactionParty) party);
+            }
+        }
+
+        this.bookingPartyList = transactionPartyList.stream()
+                .filter(Objects::nonNull)
+                .map(this::getBookingFeedParty)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        log.debug(String.format("Booking Parties populated for versionId: %s", versionId));
     }
 
     private void populateBookingLocations() {
@@ -205,7 +219,7 @@ public class BookingFeedDetail {
                 .versionId(versionId)
                 .partitionDate(partitionDateTime)
                 .partyType(transactionParty.getPartyRole())
-                .inttraCompanyId(transactionParty.getPartyINTTRACompanyId())
+                .inttraCompanyId(transactionParty.getPartyINTTRACompanyId() != null ? transactionParty.getPartyINTTRACompanyId() : "0")
                 .name(transactionParty.getPartyName())
                 .scac(transactionParty.getPartyScac())
                 .cityName(transactionParty.getAddress() != null ? transactionParty.getAddress().getCity() : null)
