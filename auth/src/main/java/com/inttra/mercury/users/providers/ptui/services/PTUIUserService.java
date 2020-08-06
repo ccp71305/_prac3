@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.UserRole;
@@ -25,7 +26,9 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.InputMismatchException;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class PTUIUserService {
@@ -170,7 +173,13 @@ public class PTUIUserService {
     private User prepareUser(User inttraUser) {
         //Todo: This is temporary, should me removed in future. Entitlements are built in Userservice
         Set<String> entitlementSet = new HashSet<>();
-        entitlementSet.addAll(entitlementsService.getEntitlementModulesSet(inttraUser.getCompanyId().toString()));
+
+        List<Entitlement> entitlementListForCompanyId = entitlementsService.getEntitlements(inttraUser.getCompanyId().toString());
+        if (entitlementListForCompanyId != null && !entitlementListForCompanyId.isEmpty()) {
+            entitlementSet.addAll(entitlementListForCompanyId.stream().filter(Objects::nonNull)
+                    .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
+                    .collect(Collectors.toSet()));
+        }
         entitlementSet.addAll(DEFAULT_LEGACY_ENTITLEMENTSET);
         inttraUser.setEntitlements(entitlementSet);
         if (inttraUser.isLegacyAdmin()) {
