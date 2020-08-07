@@ -57,6 +57,13 @@ public class SharedConstants {
     public static final String WECC_DEF_KEY = "wecc";
     public static final String ELASTICSEARCH_DEF_KEY = "es_api";
 
-
+    public static final String CMA_ORIGIN_KEY = "placeOfLoading";
+    public static final String CMA_DESTINATION_KEY = "placeOfDischarge";
+    public static final String CMA_SHIPPING_COMPANY = "shippingCompany";
+    public static final String CMA_SEARCH_BY_DEPARTURE = "departureDate";
+    public static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
+    public static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
+    public static final Integer CMA_MAX_SEARCH_DAYS = 35;
+    public static final String CMA_TERMINAL_FACILITY = "Terminal";
 
 }

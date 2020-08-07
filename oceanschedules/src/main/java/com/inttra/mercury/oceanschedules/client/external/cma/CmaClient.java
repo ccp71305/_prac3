@@ -38,6 +38,14 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DESTINATION_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_MAX_SEARCH_DAYS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_ORIGIN_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_ARRIVAL;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_DEPARTURE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_RANGE_IN_DAYS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SHIPPING_COMPANY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_TERMINAL_FACILITY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
@@ -64,14 +72,6 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                     "0011", "CHNL",
                     "0015", "APLU");
 
-    private static final String CMA_ORIGIN_KEY = "placeOfLoading";
-    private static final String CMA_DESTINATION_KEY = "placeOfDischarge";
-    private static final String CMA_SHIPPING_COMPANY = "shippingCompany";
-    private static final String CMA_SEARCH_BY_DEPARTURE = "departureDate";
-    private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
-    private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
-    private static final Integer CMA_MAX_SEARCH_DAYS = 35;
-    private static final String TERMINAL_FACILITY = "Terminal";
 
     @Inject
     public CmaClient(@Named(CMA_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
@@ -252,7 +252,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     }
 
     private String getTerminalNameFromLocation(Location location) {
-        return (location != null && location.getFacility() != null && TERMINAL_FACILITY.equalsIgnoreCase(location.getFacility().getFacilityType()))
+        return (location != null && location.getFacility() != null && CMA_TERMINAL_FACILITY.equalsIgnoreCase(location.getFacility().getFacilityType()))
                 ? location.getFacility().getName()
                 : null;
     }

@@ -26,6 +26,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DESTINATION_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_ORIGIN_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_ARRIVAL;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_DEPARTURE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_RANGE_IN_DAYS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -174,11 +179,6 @@ public class CmaClientTest {
             "]";
     private static final ObjectMapper mapper = new ObjectMapper();
     private static final DateTimeFormatter scheduleFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    private static final String CMA_ORIGIN_KEY = "placeOfLoading";
-    private static final String CMA_DESTINATION_KEY = "placeOfDischarge";
-    private static final String CMA_SEARCH_BY_DEPARTURE = "departureDate";
-    private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
-    private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
 
     String CMDU = "CMDU";
     String URI = "http://cma.com/api";
