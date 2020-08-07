@@ -107,7 +107,7 @@ externalServiceDefinitions:
     headers:
     scacs:
   - name: cma
-    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
+    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v2/routings
     method: GET
     queryParams:
     headers:
