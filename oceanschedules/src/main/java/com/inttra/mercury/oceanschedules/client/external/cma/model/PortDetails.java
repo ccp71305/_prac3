@@ -9,15 +9,16 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 public class PortDetails {
-    private PointDetails point;             // Port (unloc code)
-    private TerminalDetails terminal;       // Terminal details
-    private String callId;                  // Unknown
-    private String date;                    // Local datetime of departure or arrival
-    private String dateGmt;                 // GMT datetime of departure or arrival
+    private Location location;              // Port details (unloc code)
+    private String callId;                  // CMA internal id for port
+    private String departureDateLocal;      // Local datetime of departure or arrival
+    private String departureDateGmt;        // GMT datetime of departure or arrival
     private String portCutoffDate;          // Local datetime of Port Cutoff - latest time equipment can arrival at port to be loaded
     private String portCutoffDateGmt;       // GMT datetime of Port Cutoff - latest time equipment can arrival at port to be loaded
     private String vgmCutoffDate;           // Local datetime of VGM Cutoff - latest time VGM can be given to carrier (?)
     private String vgmCutoffDateGmt;        // GMT datetime of VGM Cutoff - latest time VGM can be given to carrier (?)
     private String customsCutoffDate;       // Unknown - Local date
     private String customsCutoffDateGmt;    // Unknown - GMT date
+    private String arrivalDateLocal;        // Local datetime of arrival
+    private String arrivalDateGmt;          // GMT datetime of arrival
 }

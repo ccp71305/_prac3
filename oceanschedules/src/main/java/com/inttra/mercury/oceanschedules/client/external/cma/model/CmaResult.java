@@ -13,9 +13,8 @@ import java.util.List;
 @Data
 public class CmaResult {
     private Integer transitTime;        // total transit time for a schedule (port to port)
-    //TODO: Consider ignoring these elements since they are unknown and are not being used
-    private String shippingCompany;     // Unknown - Assumed to be  a CMA internal code referring to their company
+    private String shippingCompany;     // CMA internal code referring to their company
     private Integer solutionNo;         // Unknown -
-    private Object specificRoutings;    // Unknown -
+    private String specificRoutings;    // Unknown -
     private List<Leg> routingDetails;   // The port-pairs making up the schedule
 }

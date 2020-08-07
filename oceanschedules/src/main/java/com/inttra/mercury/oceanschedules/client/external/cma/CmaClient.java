@@ -7,8 +7,16 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.CodificationType;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.Facility;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.Leg;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.Location;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.LocationCodification;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.PortDetails;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.ReferenceType;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.Transportation;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.Vehicle;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.Voyage;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
@@ -30,6 +38,14 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DESTINATION_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_MAX_SEARCH_DAYS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_ORIGIN_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_ARRIVAL;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_BY_DEPARTURE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SEARCH_RANGE_IN_DAYS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_SHIPPING_COMPANY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_TERMINAL_FACILITY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
@@ -56,13 +72,6 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                     "0011", "CHNL",
                     "0015", "APLU");
 
-    private static final String CMA_ORIGIN_KEY = "portOfLoading";
-    private static final String CMA_DESTINATION_KEY = "portOfDischarge";
-    private static final String CMA_SHIPPING_COMPANY = "shippingCompany";
-    private static final String CMA_SEARCH_BY_DEPARTURE = "sailingDate";
-    private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
-    private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
-    private static final Integer CMA_MAX_SEARCH_DAYS = 35;
 
     @Inject
     public CmaClient(@Named(CMA_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
@@ -109,6 +118,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         }
         return carrierResponse
                 .parallelStream()
+                .filter(Objects::nonNull)
                 .map(cmaSchedule ->{
                     InttraSchedule schedule = new InttraSchedule();
                     schedule.setScac(shippingCompanyToScac.get(cmaSchedule.getShippingCompany()));
@@ -119,66 +129,58 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                         inttraLeg.setSequence(sequence+1);
                         setDeparture(inttraLeg, cmaLeg.getPointFrom());
                         setDestination(inttraLeg, cmaLeg.getPointTo());
-                        setVessel(inttraLeg, cmaLeg);
-                        setService(inttraLeg, cmaLeg);
-                        setTransportMode(inttraLeg, cmaLeg);
+                        setTransportation(inttraLeg, cmaLeg.getTransportation());
                         setTransshipmentIndicator(schedule, sequence, inttraLeg, cmaLeg);
                         scheduleLegs.add(inttraLeg);
                     }
                     setScheduleArrivalPortAndLegs(schedule, scheduleLegs);
                     return schedule;
                 })
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList())
-                ;
+                .collect(Collectors.toList());
     }
 
     private void setDeparture(InttraLeg inttraLeg, PortDetails origin) {
-        if (origin.getPoint() != null) {
-            inttraLeg.setDepartureUnloc(origin.getPoint().getCode());
+        if (origin != null) {
+            inttraLeg.setDepartureUnloc(getUnlocFromLocation(origin.getLocation()));
+            inttraLeg.setDepartureTerminal(getTerminalNameFromLocation(origin.getLocation()));
+            inttraLeg.setDepartureDate(parseDate("departureDate", origin.getDepartureDateLocal()));
         }
-        if (origin.getTerminal() != null) {
-            inttraLeg.setDepartureTerminal(origin.getTerminal().getName());
-        }
-        LocalDateTime departureDate = parseDate("departureDate", origin.getDate());
-        inttraLeg.setDepartureDate(departureDate);
     }
 
     private void setDestination(InttraLeg inttraLeg, PortDetails destination) {
-        if (destination.getPoint() != null) {
-            inttraLeg.setArrivalUnloc(destination.getPoint().getCode());
+        if (destination != null) {
+            inttraLeg.setArrivalUnloc(getUnlocFromLocation(destination.getLocation()));
+            inttraLeg.setArrivalTerminal(getTerminalNameFromLocation(destination.getLocation()));
+            inttraLeg.setArrivalDate(parseDate("arrivalDate", destination.getArrivalDateLocal()));
         }
-        if (destination.getTerminal() != null) {
-            inttraLeg.setArrivalTerminal(destination.getTerminal().getName());
-        }
-        LocalDateTime arrivalDate = parseDate("arrivalDate", destination.getDate());
-        inttraLeg.setArrivalDate(arrivalDate);
     }
 
-    private void setVessel(InttraLeg inttraLeg, Leg cmaLeg) {
-        if (cmaLeg.hasVessel()) {
-            inttraLeg.setTransportName(cmaLeg.getVessel().getName());
-            inttraLeg.setTransportID(cmaLeg.getVessel().getImo());
-        } else if (!Strings.isNullOrEmpty(cmaLeg.getTransportMode())) {
-            inttraLeg.setTransportName(cmaLeg.getTransportMode());
-        }
-        inttraLeg.setConveyanceNumber(cmaLeg.getVoyageReference());
-    }
+    private void setTransportation(InttraLeg inttraLeg, Transportation transportation) {
+        if (transportation != null) {
 
-    private void setService(InttraLeg inttraLeg, Leg cmaLeg) {
-        if (cmaLeg.hasService()) {
-            inttraLeg.setServiceName(cmaLeg.getService().getName());
-            if (Strings.isNullOrEmpty(inttraLeg.getServiceName())) {
-                inttraLeg.setServiceName(cmaLeg.getService().getCode());
+            if (transportation.isVessel()) {
+                inttraLeg.setTransportType(LINER);
+                setVessel(inttraLeg, transportation.getVehicule());
+                setVoyage(inttraLeg, transportation.getVoyage());
+            } else {
+                inttraLeg.setTransportType(transportation.getMeanOfTransport());
+                inttraLeg.setTransportName(transportation.getMeanOfTransport());
             }
         }
     }
 
-    private void setTransportMode(InttraLeg inttraLeg, Leg cmaLeg) {
-        if (cmaLeg.getTransportMode() == null) {
-            inttraLeg.setTransportType(LINER);
-        } else {
-            inttraLeg.setTransportType(cmaLeg.getTransportMode());
+    private void setVessel(InttraLeg inttraLeg, Vehicle vehicle) {
+        inttraLeg.setTransportName(vehicle.getVehiculeName());
+        String imoNumber = (ReferenceType.IMO == vehicle.getReferenceType()) ? vehicle.getReference() : null;
+        inttraLeg.setTransportID(imoNumber);
+    }
+
+    private void setVoyage(InttraLeg inttraLeg, Voyage voyage) {
+        if (voyage != null) {
+            inttraLeg.setConveyanceNumber(voyage.getVoyageReference());
+            if (voyage.getService() != null) {
+                inttraLeg.setServiceName(voyage.getService().getCode());
+            }
         }
     }
 
@@ -235,5 +237,23 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
             log.warn("Could not parse {} with date value {}, using ISO_OFFSET_DATE_TIME (\"yyyy-MM-dd'T'HH:mm:ssxxx\") format", dateType, cmaDateValue);
             return null;
         }
+    }
+
+    private String getUnlocFromLocation(Location location) {
+        return ((location != null) && (location.getLocationCodifications() != null))
+                ? location.getLocationCodifications().stream()
+                .filter(code -> {
+                    return code.getCodificationType() == CodificationType.UnLoc;
+                })
+                .map(LocationCodification::getCodification)
+                .findFirst()
+                .orElse(null)
+                : null;
+    }
+
+    private String getTerminalNameFromLocation(Location location) {
+        return (location != null && location.getFacility() != null && CMA_TERMINAL_FACILITY.equalsIgnoreCase(location.getFacility().getFacilityType()))
+                ? location.getFacility().getName()
+                : null;
     }
 }
