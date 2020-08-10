@@ -131,4 +131,22 @@ public class CSIFeedConstants {
     public static final String NONE = "NONE";
     public static final String COUNTRY_UN_CODE = "country_un_code";
     public static final String GEOGRAPHY_AREA_ID = "geography_area_id";
+
+    // Report Details Elements
+    public static final String DATA_SOURCE = "dataSource";
+    public static final String SHIPMENT_ID = "shipmentId";
+    public static final String ISSUE_DATETIME = "issueDatetime";
+    public static final String ISSUE_DATETIME_FORMAT = "issueDatetimeFormat";
+    public static final String ROUTING_INSTRUCTIONS = "routingInstructions";
+    public static final String CREATION_METHOD = "creationMethod";
+    public static final String TRANSACTION_VERSION = "transactionVersion";
+    public static final String PRODUCT_VERSION = "productVersion";
+    public static final String TRANSACTION_FORMAT = "transactionFormat";
+    public static final String TRANSACTION_FORMAT_VERSION = "transactionFormatVersion";
+    public static final String SUBSCRIPTION_DETAILS_ID = "subscriptionDetailId";
+    public static final String SUBSCRIPTION_DETAILS_COMPANY_ID = "subscriptionDetailInttraCompanyId";
+    public static final String SUBSCRIPTION_DETAILS_COMPANY_NAME = "subscriptionDetailInttraCompanyName";
+    public static final String SUBSCRIPTION_DETAILS_SENDER_DETAIL = "subscriptionDetailSenderDetail";
+    public static final String SUBSCRIPTION_DETAILS_SENDER_EDIID = "subscriptionDetailSenderEdiId";
+
 }

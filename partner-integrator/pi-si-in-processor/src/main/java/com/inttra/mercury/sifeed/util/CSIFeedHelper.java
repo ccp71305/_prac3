@@ -7,6 +7,7 @@
 package com.inttra.mercury.sifeed.util;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 
 import java.sql.CallableStatement;
 import java.sql.ResultSet;
@@ -52,6 +53,7 @@ public class CSIFeedHelper {
         ResultSet vesselDetails = null;
         ResultSet blClause = null;
         ResultSet compId = null;
+        ResultSet reportDetails = null;
 
         try {
             /* result set from cursor P_SI_ACCESSKEY */
@@ -303,7 +305,65 @@ public class CSIFeedHelper {
                 }
                 csiBuilderVO.setBlClause(blClauseMap);
             }
+
+            /* result set from the cursor P_SI_REPORT_DETAILS */
+            reportDetails = (ResultSet) stmt.getObject(12);
+            if (null != reportDetails) {
+                CSIReportDetails csiReportDetails = new CSIReportDetails();
+                while (reportDetails.next()) {
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.DATA_SOURCE))) {
+                        csiReportDetails.setDataSource(reportDetails.getString(CSIFeedConstants.DATA_SOURCE));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SHIPMENT_ID))) {
+                        csiReportDetails.setShipmentId(reportDetails.getString(CSIFeedConstants.SHIPMENT_ID));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.ISSUE_DATETIME))) {
+                        csiReportDetails.setIssueDatetime(reportDetails.getString(CSIFeedConstants.ISSUE_DATETIME));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.ISSUE_DATETIME_FORMAT))) {
+                        csiReportDetails.setIssueDatetimeFormat(reportDetails.getString(CSIFeedConstants.ISSUE_DATETIME_FORMAT));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.ROUTING_INSTRUCTIONS))) {
+                        csiReportDetails.setRoutingInstructions(reportDetails.getString(CSIFeedConstants.ROUTING_INSTRUCTIONS));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.CREATION_METHOD))) {
+                        csiReportDetails.setCreationMethod(reportDetails.getString(CSIFeedConstants.CREATION_METHOD));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.TRANSACTION_VERSION))) {
+                        csiReportDetails.setTransactionVersion(reportDetails.getString(CSIFeedConstants.TRANSACTION_VERSION));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.PRODUCT_VERSION))) {
+                        csiReportDetails.setProductVersion(reportDetails.getString(CSIFeedConstants.PRODUCT_VERSION));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.TRANSACTION_FORMAT))) {
+                        csiReportDetails.setTransactionFormat(reportDetails.getString(CSIFeedConstants.TRANSACTION_FORMAT));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.TRANSACTION_FORMAT_VERSION))) {
+                        csiReportDetails.setTransactionFormatVersion(reportDetails.getString(CSIFeedConstants.TRANSACTION_FORMAT_VERSION));
+                    }
+                    CSISubscriptionDetail subscriptionDetail = new CSISubscriptionDetail();
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_ID))) {
+                        subscriptionDetail.setId(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_ID));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_COMPANY_ID))) {
+                        subscriptionDetail.setInttraCompanyId(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_COMPANY_ID));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_COMPANY_NAME))) {
+                        subscriptionDetail.setInttraCompanyName(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_COMPANY_NAME));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_SENDER_DETAIL))) {
+                        subscriptionDetail.setSenderDetail(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_SENDER_DETAIL));
+                    }
+                    if (Strings.isNotBlank(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_SENDER_EDIID))) {
+                        subscriptionDetail.setSenderEdiId(reportDetails.getString(CSIFeedConstants.SUBSCRIPTION_DETAILS_SENDER_EDIID));
+                    }
+                    csiReportDetails.setCsiSubscriptionDetail(subscriptionDetail);
+                }
+                csiBuilderVO.setReportDetails(csiReportDetails);
+            }
         } finally {
+            if(reportDetails != null)
+                reportDetails.close();
             if(blClause != null)
                 blClause.close();
             if(vesselDetails != null)

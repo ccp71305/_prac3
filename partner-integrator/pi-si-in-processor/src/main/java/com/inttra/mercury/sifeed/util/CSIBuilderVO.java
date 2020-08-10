@@ -29,6 +29,7 @@ public class CSIBuilderVO {
     Map<String, CSIContainerVO> containerVO;
     Map<String, String> vesselDetails;
     Map<String, String> blClause;
+    CSIReportDetails reportDetails;
 
     /**
      * @return the sid
@@ -227,5 +228,19 @@ public class CSIBuilderVO {
         this.blClause = blClause;
     }
 
+    /**
+     * @return the reportDetails
+     */
+    public CSIReportDetails getReportDetails() {
+        return reportDetails;
+    }
+
+
+    /**
+     * @param reportDetails the reportDetails to set
+     */
+    public void setReportDetails(CSIReportDetails reportDetails) {
+        this.reportDetails = reportDetails;
+    }
 
 }
