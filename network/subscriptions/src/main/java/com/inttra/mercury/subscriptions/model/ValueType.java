@@ -13,7 +13,8 @@ public enum ValueType {
     PORT_PAIR_COMBINATION("Portpair Combination"),
     BOOKING_STATE("Booking State"),
     BOOLEAN("Boolean"),
-    BOOKING_SOURCE("Booking Source");
+    BOOKING_SOURCE("Booking Source"),
+    CHANNEL("CHANNEL");
 
     @Getter
     private String description;
