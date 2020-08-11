@@ -58,10 +58,11 @@ public class SIFeedHandler extends CFeedHandler {
             log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
             Long startTime = new Date().getTime();
             ValidateSI validateSI = getValidateSI(messageContext);
+            CSIBuilderVO csiBuilderVO = getCSIBuilderVO(messageContext);
 
-            ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext, validateSI);
+            ExportSIPartInt exportSIPartInt = buildCoreXMLFormat(messageContext, validateSI, csiBuilderVO);
             SIVersion siVersion = buildSIWrapper(exportSIPartInt);
-            siVersion.setContract(canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI));
+            siVersion.setContract(canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI, csiBuilderVO));
             siFeedService.save(siVersion);
 
             Long endTime = new Date().getTime();
@@ -82,10 +83,14 @@ public class SIFeedHandler extends CFeedHandler {
         return unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
     }
 
-    private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext, ValidateSI validateSI) throws Exception {
+    private CSIBuilderVO getCSIBuilderVO(CMessageContext messageContext) throws Exception {
         CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
         csiBuilderVO.setSid(messageContext.getTransactionId().toString());
         siFeedService.getSIDetails(csiBuilderVO);
+        return csiBuilderVO;
+    }
+
+    private ExportSIPartInt buildCoreXMLFormat(CMessageContext messageContext, ValidateSI validateSI, CSIBuilderVO csiBuilderVO) throws Exception {
         CSIFeedBuilder builder = new CSIFeedBuilder(siFeedService, aliasService);
         ExportCoreHeaderType header = getHeader(messageContext);
         return builder.buildKewillXML(header, validateSI, csiBuilderVO);

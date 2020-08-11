@@ -112,7 +112,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
-import com.inttra.mercury.shippinginstruction.model.Channel;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Address;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Charge;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Contact;
@@ -149,6 +148,7 @@ import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.Transport
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.VolumeUomType;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.WeightUomType;
 import com.inttra.mercury.shippinginstruction.model.SIContract;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIAdditionalDetails;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIBillOfLadingClause;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SICargo;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SICarriage;
@@ -162,7 +162,10 @@ import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReeferDe
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SIReference;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISeal;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISplitGoods;
+import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISubscriptionDetail;
 import com.inttra.mercury.shippinginstruction.model.request.artifacts.SITransport;
+import com.inttra.mercury.shippinginstruction.model.request.types.Channel;
+import com.inttra.mercury.shippinginstruction.model.request.types.DataSource;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIBillOfLadingClauseType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIContainerSupplierType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIExportDeclarationType;
@@ -173,8 +176,12 @@ import com.inttra.mercury.shippinginstruction.model.request.types.SIReferenceTyp
 import com.inttra.mercury.shippinginstruction.model.request.types.SISealType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIStateType;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIType;
+import com.inttra.mercury.sifeed.util.CSIBuilderVO;
+import com.inttra.mercury.sifeed.util.CSIReportDetails;
+import com.inttra.mercury.sifeed.util.CSISubscriptionDetail;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -1158,7 +1165,48 @@ public class CanonicalBuilder {
         }
     }
 
-    public SIContract buildContract(ExportSIPartInt exportSIPartInt, ValidateSI validateSI) throws Exception {
+    private void setDataSource(SIContract siContract, String dataSource) {
+        if (StringUtils.isNotBlank(dataSource)) {
+            siContract.setDataSource(getSIContractEnumByValue(DataSource.class, dataSource, "data source"));
+        }
+    }
+
+    private void setShipmentId(SIContract siContract, String shipmentId) {
+        siContract.setShipmentId(shipmentId);
+    }
+
+    private void setIssueDate(SIContract siContract, CSIReportDetails reportDetails) {
+        if (StringUtils.isNotBlank(reportDetails.getIssueDatetime()) && StringUtils.isNotBlank(reportDetails.getIssueDatetimeFormat())) {
+            DateFormat dateFormat = getSIContractEnumByValue(DateFormat.class, reportDetails.getIssueDatetimeFormat(), "Issue Date");
+            siContract.setIssueDatetime(new Date(reportDetails.getIssueDatetime(), dateFormat));
+        }
+    }
+
+    private void setAdditionalDetails(SIContract siContract, CSIReportDetails reportDetails) {
+        SIAdditionalDetails additionalDetails = new SIAdditionalDetails();
+        additionalDetails.setRoutingInstructions(reportDetails.getRoutingInstructions());
+        additionalDetails.setCreationMethod(reportDetails.getCreationMethod());
+        additionalDetails.setProductVersion(reportDetails.getProductVersion());
+        additionalDetails.setTransactionFormat(reportDetails.getTransactionFormat());
+        additionalDetails.setTransactionFormatVersion(reportDetails.getTransactionFormatVersion());
+        additionalDetails.setTransactionVersion(reportDetails.getTransactionVersion());
+
+        CSISubscriptionDetail csiSubscriptionDetail = reportDetails.getCsiSubscriptionDetail();
+        if (csiSubscriptionDetail != null) {
+            SISubscriptionDetail subscriptionDetail = new SISubscriptionDetail();
+            subscriptionDetail.setId(csiSubscriptionDetail.getId());
+            subscriptionDetail.setInttraCompanyId(csiSubscriptionDetail.getInttraCompanyId());
+            subscriptionDetail.setInttraCompanyName(csiSubscriptionDetail.getInttraCompanyName());
+            subscriptionDetail.setSenderDetail(csiSubscriptionDetail.getSenderDetail());
+            subscriptionDetail.setSenderEdiId(csiSubscriptionDetail.getSenderEdiId());
+
+            additionalDetails.setSubscriptionDetail(subscriptionDetail);
+        }
+        
+        siContract.setAdditionalDetails(additionalDetails);
+    }
+
+    public SIContract buildContract(ExportSIPartInt exportSIPartInt, ValidateSI validateSI, CSIBuilderVO csiBuilderVO) throws Exception {
         if (exportSIPartInt == null) {
             throw new IllegalArgumentException("ExportSIPartInt is required");
         }
@@ -1195,6 +1243,10 @@ public class CanonicalBuilder {
             throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction");
         }
 
+        if (csiBuilderVO == null || csiBuilderVO.getReportDetails() == null) {
+            throw new IllegalArgumentException("Missing report details");
+        }
+
         ValidateSITransactionType siTransactionType = validateSI.getIPayloadBody().getTransactions().getTransaction().get(0);
         if (siTransactionType == null) {
             throw new IllegalArgumentException("Missing ValidateSI.PayloadBody.Transactions.Transaction.get(0)");
@@ -1223,11 +1275,16 @@ public class CanonicalBuilder {
 
         setChannel(siContract, siTransactionType);
 
+        setDataSource(siContract, csiBuilderVO.getReportDetails().getDataSource());
+        setShipmentId(siContract, csiBuilderVO.getReportDetails().getShipmentId());
+        setIssueDate(siContract, csiBuilderVO.getReportDetails());
+        setAdditionalDetails(siContract, csiBuilderVO.getReportDetails());
+
         return siContract;
     }
 
-    public String buildContractAsString(ExportSIPartInt exportSIPartInt, ValidateSI validateSI) throws Exception {
-        SIContract siContract = buildContract(exportSIPartInt, validateSI);
+    public String buildContractAsString(ExportSIPartInt exportSIPartInt, ValidateSI validateSI, CSIBuilderVO csiBuilderVO) throws Exception {
+        SIContract siContract = buildContract(exportSIPartInt, validateSI, csiBuilderVO);
         return OBJECT_MAPPER.writeValueAsString(siContract);
     }
 

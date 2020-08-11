@@ -144,8 +144,8 @@ public class CSIFeedConstants {
     public static final String TRANSACTION_FORMAT = "transactionFormat";
     public static final String TRANSACTION_FORMAT_VERSION = "transactionFormatVersion";
     public static final String SUBSCRIPTION_DETAILS_ID = "subscriptionDetailId";
-    public static final String SUBSCRIPTION_DETAILS_COMPANY_ID = "subscriptionDetailInttraCompanyId";
-    public static final String SUBSCRIPTION_DETAILS_COMPANY_NAME = "subscriptionDetailInttraCompanyName";
+    public static final String SUBSCRIPTION_DETAILS_COMPANY_ID = "subscriptionDetailCompanyId";
+    public static final String SUBSCRIPTION_DETAILS_COMPANY_NAME = "subscriptionDetailCompanyName";
     public static final String SUBSCRIPTION_DETAILS_SENDER_DETAIL = "subscriptionDetailSenderDetail";
     public static final String SUBSCRIPTION_DETAILS_SENDER_EDIID = "subscriptionDetailSenderEdiId";
 
