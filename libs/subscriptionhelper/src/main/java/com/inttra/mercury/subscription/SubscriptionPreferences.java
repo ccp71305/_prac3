@@ -6,7 +6,8 @@ package com.inttra.mercury.subscription;
 public enum SubscriptionPreferences {
     CONVERTCONTAINERCODES("BK_ConvertContainerCodes"),
     CONCATENATE_HDR_PARTYNAMES("BK_ConcatenateHeaderPartyNames"),
-    INCLUDEHTMLATTACHMENT("BK_IncludeHTMLAttachment");
+    INCLUDEHTMLATTACHMENT("BK_IncludeHTMLAttachment"),
+    REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters");
 
     String code;
 

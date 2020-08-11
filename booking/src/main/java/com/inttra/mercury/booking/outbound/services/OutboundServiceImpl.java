@@ -59,6 +59,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -495,7 +496,13 @@ public class OutboundServiceImpl implements OutboundService {
                 Map<String, String> subscriptionTokens = new HashMap<>();
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
-                Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
+                Contract copyOfContract;
+                if (subscription.isRemoveAccentCharacters()) {
+                    copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(inputContract)), inputContract.getClass());
+                } else {
+                    copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
+                }
+
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
@@ -1008,5 +1015,11 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
         return false;
+    }
+
+    private String removeDiacriticAccentsAndSuperscripts(String inputString) {
+        String s = StringUtils.stripAccents(inputString);
+        s = Normalizer.normalize(s, Normalizer.Form.NFKD);
+        return new String(s.getBytes());
     }
 }
