@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.common.ExternalRequest;
 import com.inttra.mercury.rates.common.JsonUtil;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.config.ExternalServiceDefinition;
+import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.spot.model.maersk.Container;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -33,15 +34,18 @@ public class MaerskContainerClient {
     private final ExternalRequest<List<Container>> externalRequest;
     private final ServiceCache<String, List<Container>> cacheAllContainers;
     private final MultivaluedMap<String, Object> headers;
+    private final ContainerTypeClient inttraContainerClient;
 
     @Inject
     public MaerskContainerClient(@Named(SERVICE_NAME) final ExternalServiceDefinition containerDefinition,
-                                 ExternalClient externalClient) {
+                                 ExternalClient externalClient,
+                                 ContainerTypeClient inttraContainerClient) {
         this.containerDefinition = containerDefinition;
         this.externalClient = externalClient;
         this.externalClient.setConnectionTimeout(containerDefinition.getConnectTimeout());
         this.externalClient.setReadTimeout(containerDefinition.getReadTimeout());
         this.externalRequest = externalClient.createRequest(containerDefinition.getMethod());
+        this.inttraContainerClient = inttraContainerClient;
         this.cacheAllContainers = new ServiceCache<>(createCacheAllContainers());
 
         this.headers = new MultivaluedHashMap<>(containerDefinition.getHeaders());
@@ -73,8 +77,11 @@ public class MaerskContainerClient {
                         new GenericType<List<Container>>() {});
                 if (containers == null || containers.isEmpty()) {
                     log.warn("Maersk container request failed. Using default list");
-                    return getDefaultContainerList();
+                    containers =  getDefaultContainerList();
                 }
+                containers.forEach(container ->
+                        inttraContainerClient.getContainerGroupType(container.getIso())
+                        .ifPresent(type -> container.setGroupCode(type.getGroupCode())));
                 return containers;
             }
         };
