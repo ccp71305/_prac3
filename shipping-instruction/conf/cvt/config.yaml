@@ -93,7 +93,7 @@ siElasticSearch:
   service: es
 
 cloudFormationConfig:
-  stackName: qa-si-ddb-to-s3-lambda
+  stackName: cv-si-ddb-to-s3-lambda
   templateFileResource: cloudFormatiom/template.json
   parameters:
     Account: inttra2
