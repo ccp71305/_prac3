@@ -10,8 +10,10 @@ import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSIIPayloadBodyType;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSITransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
-import com.inttra.mercury.shippinginstruction.model.Channel;
 import com.inttra.mercury.shippinginstruction.model.SIContract;
+import com.inttra.mercury.shippinginstruction.model.request.types.Channel;
+import com.inttra.mercury.sifeed.util.CSIBuilderVO;
+import com.inttra.mercury.sifeed.util.CSIReportDetails;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -1096,14 +1098,16 @@ public class CanonicalBuilderTest {
     @Test
     public void buildContract() throws Exception {
         ValidateSI validateSI = createValidateSI();
-        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
         assertEquals(siContract.getChannel(), Channel.WEB);
     }
 
     @Test
     public void buildContractAsString() throws Exception {
         ValidateSI validateSI = createValidateSI();
-        String siContract = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        String siContract = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI, csiBuilderVO);
         assertTrue(siContract.contains(Channel.WEB.name()));
     }
 
@@ -1121,5 +1125,13 @@ public class CanonicalBuilderTest {
         when(validateSIIPayloadBodyTypeTransactions.getTransaction()).thenReturn(transactions);
 
         return validateSI;
+    }
+    
+    private CSIBuilderVO createCSIBuilderVO() {
+        CSIReportDetails reportDetails = new CSIReportDetails();
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+        return csiBuilderVO;
     }
 }
