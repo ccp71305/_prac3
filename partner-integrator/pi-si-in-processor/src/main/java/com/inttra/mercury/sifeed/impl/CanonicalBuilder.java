@@ -1191,16 +1191,18 @@ public class CanonicalBuilder {
         additionalDetails.setTransactionFormatVersion(reportDetails.getTransactionFormatVersion());
         additionalDetails.setTransactionVersion(reportDetails.getTransactionVersion());
 
-        SISubscriptionDetail subscriptionDetail = new SISubscriptionDetail();
         CSISubscriptionDetail csiSubscriptionDetail = reportDetails.getCsiSubscriptionDetail();
-        subscriptionDetail.setId(csiSubscriptionDetail.getId());
-        subscriptionDetail.setInttraCompanyId(csiSubscriptionDetail.getInttraCompanyId());
-        subscriptionDetail.setInttraCompanyName(csiSubscriptionDetail.getInttraCompanyName());
-        subscriptionDetail.setSenderDetail(csiSubscriptionDetail.getSenderDetail());
-        subscriptionDetail.setSenderEdiId(csiSubscriptionDetail.getSenderEdiId());
+        if (csiSubscriptionDetail != null) {
+            SISubscriptionDetail subscriptionDetail = new SISubscriptionDetail();
+            subscriptionDetail.setId(csiSubscriptionDetail.getId());
+            subscriptionDetail.setInttraCompanyId(csiSubscriptionDetail.getInttraCompanyId());
+            subscriptionDetail.setInttraCompanyName(csiSubscriptionDetail.getInttraCompanyName());
+            subscriptionDetail.setSenderDetail(csiSubscriptionDetail.getSenderDetail());
+            subscriptionDetail.setSenderEdiId(csiSubscriptionDetail.getSenderEdiId());
 
-        additionalDetails.setSubscriptionDetail(subscriptionDetail);
-
+            additionalDetails.setSubscriptionDetail(subscriptionDetail);
+        }
+        
         siContract.setAdditionalDetails(additionalDetails);
     }
 

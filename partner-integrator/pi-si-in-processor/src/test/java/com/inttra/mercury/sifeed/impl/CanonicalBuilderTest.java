@@ -1126,7 +1126,7 @@ public class CanonicalBuilderTest {
 
         return validateSI;
     }
-    
+
     private CSIBuilderVO createCSIBuilderVO() {
         CSIReportDetails reportDetails = new CSIReportDetails();
 
