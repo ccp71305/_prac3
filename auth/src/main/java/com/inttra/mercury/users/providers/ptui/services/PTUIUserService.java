@@ -163,6 +163,7 @@ public class PTUIUserService {
                 .legacyAdmin(ptuiUserDetails.isAdmin())
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
+                .migrated(ptuiUserDetails.getMigrated())
                 .build();
         return prepareUser(inttraUser);
     }
