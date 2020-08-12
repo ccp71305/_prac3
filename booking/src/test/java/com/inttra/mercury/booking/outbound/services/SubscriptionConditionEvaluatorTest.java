@@ -144,7 +144,7 @@ public class SubscriptionConditionEvaluatorTest {
 
     @Test
     public void testForChannelCondition() {
-        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.calcState()).thenReturn(BookingState.CONFIRM);
         when(booking.isNonInttraBooking()).thenReturn(false);
         when(booking.getEarliestCustomerBookingDetail()).thenReturn(bookingDetail);
         when(booking.getEarliestCustomerBookingDetail().getChannel()).thenReturn(Channel.EDI);

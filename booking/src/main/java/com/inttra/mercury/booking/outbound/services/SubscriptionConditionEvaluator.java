@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -130,7 +131,7 @@ public class SubscriptionConditionEvaluator {
         // Booking Channel - only applicable for Inttra bookings, valid channel values and context code being present
         if (!booking.isNonInttraBooking() &&
                 isBookingChannelConditionApplicable(booking) &&
-                bookingState != null && bookingState.getContextCode() != null && !StringUtils.isEmpty(bookingState.getContextCode())) {
+                bookingState != null && BookingProcessorTask.CPD.equalsIgnoreCase(bookingState.getContextCode())) {
             valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
         }
         return valuesMap;
