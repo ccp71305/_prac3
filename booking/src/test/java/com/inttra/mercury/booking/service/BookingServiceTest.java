@@ -361,7 +361,11 @@ public class BookingServiceTest {
         Assert.assertNotNull(details.get(0).getExpiresOn());
         Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());
 
-        Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        if(expectedState.isCarrierStatus()){
+            Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
+        } else {
+            Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        }
         Mockito.verify(bookingDetailDao).save(Mockito.eq(details.get(0)));
         Mockito.verify(bookingEventRelay).bookingWasCreated(Mockito.eq(res.getBooking()), Mockito.eq(context));
         Mockito.verifyNoMoreInteractions(bookingLocator, bookingDetailDao, bookingEventRelay);
