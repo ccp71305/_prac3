@@ -7,7 +7,8 @@ public enum SubscriptionPreferences {
     CONVERTCONTAINERCODES("BK_ConvertContainerCodes"),
     CONCATENATE_HDR_PARTYNAMES("BK_ConcatenateHeaderPartyNames"),
     INCLUDEHTMLATTACHMENT("BK_IncludeHTMLAttachment"),
-    REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters");
+    REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters"),
+    SENDVASDETAILS("BK_SendVASDetails");
 
     String code;
 

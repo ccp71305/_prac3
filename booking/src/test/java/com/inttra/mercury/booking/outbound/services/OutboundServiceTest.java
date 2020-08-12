@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -421,9 +422,12 @@ public class OutboundServiceTest {
                 .inttraCompanyId(Integer.valueOf(bookerID))
                 .priority(1000).build();
 
+        Map<String, String> preferenceMap = new HashMap<>();
+        preferenceMap.put("BK_SendVASDetails", "true");
         Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
                 .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
                 .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .preferences(preferenceMap)
                 .inttraCompanyId(Integer.valueOf(bookerID))
                 .priority(1).build();
 
@@ -441,6 +445,8 @@ public class OutboundServiceTest {
 
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        ValueAddedServiceOffer vasOffer = new ValueAddedServiceOffer();
+        request.setValueAddedServiceOffers(Arrays.asList(vasOffer));
         BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
         detail0.setState(BookingState.REQUEST);
         detail0.setEnrichedAttributes(enrichedAttributes);

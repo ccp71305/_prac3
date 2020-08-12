@@ -522,6 +522,10 @@ public class OutboundServiceImpl implements OutboundService {
                 List<Action> emailActions = subscription.getEmailActions();
                 List<Action> webHookActions = subscription.getWebHookActions();
 
+                // if sendVASDetails is false & VAS details on Contract is not null
+                if(!subscription.isSendVASDetails() && copyOfContract != null && ((BookingRequestContract) copyOfContract).getValueAddedServiceOffers() != null){
+                    ((BookingRequestContract) copyOfContract).setValueAddedServiceOffers(null);
+                }
                 // send to transformer if EDI Actions Exists
                 if (ediActions.size() > 0) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
