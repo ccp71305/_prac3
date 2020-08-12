@@ -127,8 +127,10 @@ public class SubscriptionConditionEvaluator {
         // TransactionParty
         valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
 
-        // Booking Channel - only applicable for Inttra bookings and valid channel values
-        if (!booking.isNonInttraBooking() && isBookingChannelConditionApplicable(booking)) {
+        // Booking Channel - only applicable for Inttra bookings, valid channel values and context code being present
+        if (!booking.isNonInttraBooking() &&
+                isBookingChannelConditionApplicable(booking) &&
+                bookingState != null && bookingState.getContextCode() != null && !StringUtils.isEmpty(bookingState.getContextCode())) {
             valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
         }
         return valuesMap;
