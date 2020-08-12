@@ -27,7 +27,9 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
@@ -72,6 +74,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Arrays;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -1338,5 +1341,44 @@ public class BookingServiceTest {
 
     }
 
+    @Test
+    public void testTruncateStringsToMaxLength() throws Exception {
+        String originalBookingId = BookingService.calcBookingId();
+        String originalInttraReference = TestSupport.genRandomString("INTTRA_REFERENCE_");
+        String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
 
+        DeclineReplaceMessage decline = new DeclineReplaceMessage();
+        decline.setBookingState(BookingState.DECLINE);
+        decline.setChannel(Channel.WEB);
+
+        setupSplit(originalBookingId, originalInttraReference, null, splitCarrierReferenceNumber, null, decline);
+        String longInputString = "LongStringBeyondMaxLength1234567890abcdefghijklmnopqrstuvwxyz";
+        String resultTruncatedString = "LongStringBeyondMaxLength1234567890";
+        Contact contact = new Contact();
+        contact.setName(longInputString);
+        contact.setContactType(ContactType.InformationContact);
+        decline.getParties().forEach(party -> {
+            party.setPartyINTTRACompanyId(longInputString);
+            party.setPartyAlias(longInputString);
+            party.setPartyName1(longInputString);
+            party.setPartyName2(longInputString);
+            party.setDunsNumber(longInputString);
+            party.setPassThroughCode(longInputString);
+            party.setContacts(Arrays.asList(contact));
+        });
+
+        InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
+        BookingResult result = bookingService.decline(actor, decline, null);
+        String splitInttraReference = result.getBooking().getInttraReferenceNumber();
+
+        TransactionParty tp = (TransactionParty) result.getBooking().getLatestCarrierBookingDetail().getPayload().getParties().get(0);
+        Assert.assertNotNull(tp);
+        Assert.assertEquals(tp.getPartyINTTRACompanyId(), resultTruncatedString);
+        Assert.assertEquals(tp.getPartyAlias(), resultTruncatedString);
+        Assert.assertEquals(tp.getPartyName1(), resultTruncatedString);
+        Assert.assertEquals(tp.getPartyName2(), resultTruncatedString);
+        Assert.assertEquals(tp.getDunsNumber(), resultTruncatedString);
+        Assert.assertEquals(tp.getPassThroughCode(), resultTruncatedString);
+        Assert.assertEquals(tp.getContacts().get(0).getName(), resultTruncatedString);
+    }
 }
