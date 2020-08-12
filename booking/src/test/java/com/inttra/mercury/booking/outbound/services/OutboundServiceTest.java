@@ -447,6 +447,7 @@ public class OutboundServiceTest {
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         ValueAddedServiceOffer vasOffer = new ValueAddedServiceOffer();
         request.setValueAddedServiceOffers(Arrays.asList(vasOffer));
+
         BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
         detail0.setState(BookingState.REQUEST);
         detail0.setEnrichedAttributes(enrichedAttributes);
