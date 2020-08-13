@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,12 +11,14 @@ import lombok.Setter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.SENDVASDETAILS;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -120,6 +123,19 @@ public class Subscription {
             String removeAccentCharacters = preferences.get(REMOVEACCENTCHARACTERS.getCode());
             if (removeAccentCharacters != null) {
                 result = Boolean.valueOf(removeAccentCharacters);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean isPreferred(SubscriptionPreferences preference){
+        boolean result = false;
+        try {
+            String preferenceValue = preferences.get(preference.getCode());
+            if (preferenceValue != null) {
+                result = Boolean.valueOf(preferenceValue);
             }
         } catch (Exception ex){
             result = false;
