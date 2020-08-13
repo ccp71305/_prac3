@@ -400,7 +400,7 @@ public class UserService {
                 user.setPassword(cryptoLib.hash(user.getPassword()));
             }
             User newUser = userDao.addUser(user);
-            newUser.setEntitlements(entitlementsService.getEntitlementModules(String.valueOf(newUser.getCompanyId())));
+            newUser.setEntitlements(getEntitlementModules(String.valueOf(newUser.getCompanyId())));
             return newUser;
         } catch (PersistenceException pe) {
             log.error("Persistence Error", pe);
@@ -815,6 +815,15 @@ public class UserService {
         } catch (PersistenceException pe) {
             log.error("Persistence Error", pe);
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private Set<String> getEntitlementModules(String inttraCompanyId) {
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(inttraCompanyId);
+        if (entitlements != null && entitlements.size() > 0) {
+            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
 }

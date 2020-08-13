@@ -112,7 +112,7 @@ public class UserLegalAgreementResourceTest {
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123456).build());
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
+        userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(),
                 databaseRule.getInstance(XlogService.class), inttraUserDao);
 

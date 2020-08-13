@@ -1,13 +1,13 @@
 package com.inttra.mercury.entitlements.providers.inttra;
 
-import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,13 +21,21 @@ public class EntitlementsService {
 
     public static final String AUTH_ENTITLEMENT = "Auth";
 
+    private static final String MODULE_VAS = "Vas";
+    private static final String MODULE_RATES = "Rates";
+    private static final String ROOT_PATH_VAS = "vas";
+    private static final String ROOT_PATH_RATES = "rates";
+
     private final EntitlementsDao entitlementsDao;
     private List<Entitlement> masterEntitlements;
+
+    private final List<Entitlement> defaultEntitlements;
 
     @Inject
     public EntitlementsService(EntitlementsDao entitlementsDao) {
         this.entitlementsDao = entitlementsDao;
         this.masterEntitlements = entitlementsDao.getAllEntitlements();
+        this.defaultEntitlements = getDefaultEntitlements();
     }
 
     public void checkEntitlements(int networkParticipantId, String rootPath) {
@@ -81,38 +89,37 @@ public class EntitlementsService {
     }
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
-        return entitlementsDao.getEntitlements(networkParticipantId);
-    }
-
-    //TODO Deprecate this in separate PR. 
-    public String getEntitlementsString(String inttraCompanyId) {
-        List<Entitlement> entitlementsList = entitlementsDao.getEntitlements(inttraCompanyId);
-        Set<String> entitlements = entitlementsList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
-        entitlements.add(AUTH_ENTITLEMENT);
-        return Joiner.on(" ").join(entitlements);
+        List<Entitlement> entitlementList = entitlementsDao.getEntitlements(networkParticipantId);
+        return addDefaultEntitlement(entitlementList, networkParticipantId);
     }
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
-        return entitlementsDao.getEntitlements(inttraCompanyId);
+        List<Entitlement> entitlementList = entitlementsDao.getEntitlements(inttraCompanyId);
+        return addDefaultEntitlement(entitlementList);
     }
 
-    //TODO Deprecate this in separate PR.
-    public Set<String> getEntitlementModulesSet(String inttraCompanyId) {
-        List<Entitlement> entitlementList = getEntitlements(inttraCompanyId);
-        if (entitlementList != null && !entitlementList.isEmpty()) {
-            return entitlementList.stream().map(Entitlement::getModule).collect(Collectors.toSet());
-        }
-        return Collections.emptySet();
+    private List<Entitlement> getDefaultEntitlements() {
+        return Arrays.asList(Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
+                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build());
     }
 
-    //TODO Deprecate this in separate PR
-    public Set<String> getEntitlementModules(String inttraCompanyId) {
-        List<Entitlement> entitlements = entitlementsDao.getEntitlements(inttraCompanyId);
-        if (entitlements != null && entitlements.size() > 0) {
-            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    private List<Entitlement> addDefaultEntitlement(List<Entitlement> entitlementList) {
+        return addDefaultEntitlement(entitlementList, 0);
+    }
+
+    private List<Entitlement> addDefaultEntitlement(List<Entitlement> entitlementList, int networkParticipantId) {
+        List<Entitlement> resultEntitlementList = new ArrayList<>();
+        if (entitlementList != null) {
+            resultEntitlementList.addAll(entitlementList);
         }
+
+        for (Entitlement defaultEntitlement : defaultEntitlements) {
+            Entitlement dEntitlement = Entitlement.builder().module(defaultEntitlement.getModule())
+                    .rootPath(defaultEntitlement.getRootPath())
+                    .networkParticipantId(networkParticipantId).build();
+            resultEntitlementList.add(dEntitlement);
+        }
+        return resultEntitlementList;
     }
 
 }

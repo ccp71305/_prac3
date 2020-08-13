@@ -51,8 +51,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -323,7 +321,7 @@ public class AuthResource {
         final User loggedInUser = validateContextSwitchRequest(authorization, contextSwitchRequest);
 
         // Get entitlements of the company to switch to (Even for Admin Sudo - Modules restricted @ company level
-        Set<String> entitlements = entitlementsService.getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
+        Set<String> entitlements = getEntitlementModules(String.valueOf(contextSwitchRequest.getSwitchCompanyId()));
         if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(SUDO_ADMIN_ROLE)) {
             switch (contextSwitchRequest.getContextSwitchType()) {
                 case AdminSudo: { //get all roles possible for entitlements of the company
@@ -611,6 +609,13 @@ public class AuthResource {
     }
 
 
-
+    private Set<String> getEntitlementModules(String inttraCompanyId) {
+        List<Entitlement> entitlements = entitlementsService.getEntitlements(inttraCompanyId);
+        if (entitlements != null && entitlements.size() > 0) {
+            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
 
 }

@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.InttraCurrentUser;
@@ -39,9 +40,11 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -597,11 +600,19 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        final String entitlementsForCompany = entitlementsService.getEntitlementsString(String.valueOf(userCompanyId));
+        List<Entitlement> entitlementListForCompany = entitlementsService.getEntitlements(String.valueOf(userCompanyId));
+        List<String> modulesFromEntitlements = new ArrayList<>();
+        if(entitlementListForCompany != null && !entitlementListForCompany.isEmpty()) {
+            modulesFromEntitlements = entitlementListForCompany.stream().filter(Objects::nonNull)
+                    .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
+                    .collect(Collectors.toList());
+        }
+        modulesFromEntitlements.add(EntitlementsService.AUTH_ENTITLEMENT);
+
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();
-        userRoles = userRoles.stream().filter(userRole -> (entitlementsForCompany.contains(userRole.getModule()))).collect(Collectors.toList());
+        userRoles = userRoles.stream().filter(userRole -> entitlementListForCompany.contains(userRole.getModule())).collect(Collectors.toList());
 
         if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
@@ -696,4 +707,5 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
+
 }
