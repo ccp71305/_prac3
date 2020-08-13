@@ -158,12 +158,14 @@ public class UserResourceTest {
 
         EntitlementsService entitlementsService = mock(EntitlementsService.class);
         when(entitlementsService.getEntitlements(1000)).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("1000")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("800000")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("800002")).thenReturn(entitlements);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao);
 
-        userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService);
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
