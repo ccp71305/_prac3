@@ -48,6 +48,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailResultCollector;
+import com.inttra.mercury.subscription.SubscriptionPreferences;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -75,6 +76,7 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
+import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.groupingBy;
@@ -523,8 +525,8 @@ public class OutboundServiceImpl implements OutboundService {
                 List<Action> webHookActions = subscription.getWebHookActions();
 
                 // if sendVASDetails is false & VAS details on Contract is not null
-                if(!subscription.isSendVASDetails() && copyOfContract != null && ((BookingRequestContract) copyOfContract).getValueAddedServiceOffers() != null){
-                    ((BookingRequestContract) copyOfContract).setValueAddedServiceOffers(null);
+                if(!subscription.isPreferred(SubscriptionPreferences.SENDVASDETAILS) && copyOfContract != null && copyOfContract.getValueAddedServiceOffers() != null){
+                    copyOfContract.setValueAddedServiceOffers(null);
                 }
                 // send to transformer if EDI Actions Exists
                 if (ediActions.size() > 0) {

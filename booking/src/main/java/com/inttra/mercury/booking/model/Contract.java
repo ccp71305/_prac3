@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -145,4 +146,9 @@ public interface Contract {
 
     @JsonIgnore
     default String getSpotRateId() { return null; }
+
+    @JsonIgnore
+    default List<ValueAddedServiceOffer> getValueAddedServiceOffers(){ return null; }
+
+    default void setValueAddedServiceOffers(List<ValueAddedServiceOffer> valueAddedServiceOffers) {}
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,6 +11,7 @@ import lombok.Setter;
 
 import java.util.List;
 import java.util.Map;
+import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
@@ -128,12 +130,12 @@ public class Subscription {
         return result;
     }
 
-    public boolean isSendVASDetails() {
+    public boolean isPreferred(SubscriptionPreferences preference){
         boolean result = false;
         try {
-            String sendVASDetails = preferences.get(SENDVASDETAILS.getCode());
-            if (sendVASDetails != null) {
-                result = Boolean.valueOf(sendVASDetails);
+            String preferenceValue = preferences.get(preference.getCode());
+            if (preferenceValue != null) {
+                result = Boolean.valueOf(preferenceValue);
             }
         } catch (Exception ex){
             result = false;
