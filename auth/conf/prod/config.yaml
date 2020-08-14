@@ -108,6 +108,7 @@ environmentConfig:
   myAdminPortalURL: https://myadmin.inttra.com
   myAccountPortalURL: https://myaccount.inttra.com
   authApiURL: https://api.inttra.com/auth
+  visibilityPortalUrl: https://visibility.inttra.com
 
 accuityConfig:
   accuityURL: https://www.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -178,7 +179,7 @@ samlConfig:
     expiresAfter: 300
   keyStorePassPhrase: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
-    - serviceName: shipmentexecution
+    - serviceName: intransitvisibility
       serviceUrl: https://logistics.e2open.com/ITV_sc/e2sc/home.do
       entityId: https://logistics.e2open.com
   referEntityIds:

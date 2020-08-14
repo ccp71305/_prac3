@@ -1,39 +1,20 @@
 package com.inttra.mercury.menus.resources;
 
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
-import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
-import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
-import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
-import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
-import com.inttra.mercury.users.persistence.InttraUserDao;
-import com.inttra.mercury.users.persistence.UserDao;
-import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
-import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
-import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
-import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.users.service.AccuityValidationService;
-import com.inttra.mercury.users.service.PasswordValidationService;
-import com.inttra.mercury.utils.email.EmailSender;
-import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
-import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
@@ -42,6 +23,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -58,12 +40,25 @@ public class MenuResourceTest {
 
     @BeforeClass
     public static void setUp() throws Exception {
+
+        ConsumerServiceConfig consumerServiceConfig = ConsumerServiceConfig.builder().serviceName("intransitvisibility")
+                .serviceUrl("https://linktoitv")
+                .entityId("itventityid").build();
+
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().build());
+        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().consumerServiceConfigs(Collections.singletonList(consumerServiceConfig)).build());
 
-        EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").authApiURL("https://api.inttra.com").build();
+
+        EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com")
+                .bookingPortalURL("https://booking.inttra.com")
+                .myAccountPortalURL("https://myaccount.inttra.com")
+                .myAdminPortalURL("https://myadmin.inttra.com")
+                .osPortalURL("https://os.inttra.com")
+                .authApiURL("https://api.inttra.com")
+                .visibilityPortalUrl("https://visibility.inttra.com")
+                .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
@@ -88,8 +83,42 @@ public class MenuResourceTest {
     public void getMenuItems() {
         when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
-        
-        Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
+
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
+
+        Assert.assertNotNull(menuList);
+        Assert.assertEquals(4, menuList.size());
+        Assert.assertNotNull(trackMenu);
+        Assert.assertEquals(1, trackMenu.getChildItems().size());
+        Assert.assertEquals(1, trackMenu.getChildItems().get(0).getChildItems().size());
+        Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
+
+    }
+
+    @Test
+    public void getMenuItemsWithITVEnabled() {
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
+
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
+
+        Assert.assertNotNull(menuList);
+        Assert.assertEquals(4, menuList.size());
+        Assert.assertNotNull(trackMenu);
+        Assert.assertEquals(1, trackMenu.getChildItems().size());
+        Assert.assertEquals(2, trackMenu.getChildItems().get(0).getChildItems().size());
+        Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
+        Assert.assertEquals("https://linktoitv", trackMenu.getChildItems().get(0).getChildItems().get(1).getItemLinkUrl());
+
     }
 
     @Test

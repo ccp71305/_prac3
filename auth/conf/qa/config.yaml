@@ -110,6 +110,7 @@ environmentConfig:
   myAdminPortalURL: https://myadmin-beta.inttra.com
   myAccountPortalURL: https://myaccount-beta.inttra.com
   authApiURL: https://api-beta.inttra.com/auth
+  visibilityPortalUrl: https://visibility-beta.inttra.com
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -179,8 +180,8 @@ samlConfig:
     expiresAfter: 300
   keyStorePassPhrase: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
-    - serviceName: shipmentexecution
-      serviceUrl: https://logisticssolution.staging.e2open.com
+    - serviceName: intransitvisibility
+      serviceUrl: https://logisticssolution.staging.e2open.com/ITVDEMO_sc/e2sc/home.do
       entityId: https://logisticssolution.staging.e2open.com
   referEntityIds:
     - staging.e2open.com|staging-idp.staging.e2open.com

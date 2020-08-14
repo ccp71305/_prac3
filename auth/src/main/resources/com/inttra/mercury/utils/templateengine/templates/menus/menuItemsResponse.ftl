@@ -143,14 +143,11 @@
         childItems: 
           - itemName: oneClickTracking
             itemLabel: ${langBundle['header.label.vision.oneCLick']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/search/{ts}
-          - itemName: advancedTracking
-            itemLabel: ${langBundle['header.label.vision.advancedTracking']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/advancedSearch/{ts}
-    <#if showShipmentExecutionLink>
-          - itemName: shipmentexecution
-            itemLabel: ${langBundle['header.label.shipmentexecution']}
-            itemLinkUrl: ${shipmentExecutionLink}
+            itemLinkUrl: ${environmentConfig.visibilityPortalUrl}
+    <#if showIntransitvisibilityLink>
+          - itemName: intransitvisibility
+            itemLabel: ${langBundle['header.label.intransitvisibility']}
+            itemLinkUrl: ${intransitvisibilityLink}
     </#if>
 <#if roles?contains("3020")>
   - itemName: analyze

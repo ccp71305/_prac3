@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class MenuResource {
-    private static String SERVICE_NAME_SHIPMENT_EXECUTION = "shipmentexecution";
+    private final String SERVICE_NAME_INTRANSIT_VISIBILITY = "intransitvisibility";
 
     private List<Menu> moduleItemsResponse;
     private final String COMMON_MODULE_ENTITLEMENTS = " Administration Profile Shipment Shop";
@@ -103,13 +103,13 @@ public class MenuResource {
 
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
-            boolean enableShipmentExecution = userService.isGLVEnabled(loggedInUser);
+            boolean enableIntransitVisibility = userService.isGLVEnabled(loggedInUser);
             /**
-             * Shipment execution link in stored in saml configuration.
+             * Intransit Visibility link in stored in saml configuration.
              */
-            String shipmentExecutionLink = enableShipmentExecution ?
+            String intransitVisibilityLink = enableIntransitVisibility ?
                                                 samlConfig.getConsumerServiceConfigs().stream()
-                                                        .filter(csConfig -> SERVICE_NAME_SHIPMENT_EXECUTION.equalsIgnoreCase(csConfig.getServiceName()))
+                                                        .filter(csConfig -> SERVICE_NAME_INTRANSIT_VISIBILITY.equalsIgnoreCase(csConfig.getServiceName()))
                                                         .map(ConsumerServiceConfig::getServiceUrl)
                                                         .findFirst()
                                                         .orElse(null)
@@ -122,8 +122,8 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
-                    .showShipmentExecutionLink(enableShipmentExecution)
-                    .shipmentExecutionLink(shipmentExecutionLink)
+                    .showIntransitvisibilityLink(enableIntransitVisibility)
+                    .intransitvisibilityLink(intransitVisibilityLink)
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
