@@ -108,6 +108,7 @@ environmentConfig:
   myAdminPortalURL: https://myadmin-alpha.inttra.com
   myAccountPortalURL: https://myaccount-alpha.inttra.com
   authApiURL: https://api-alpha.inttra.com/auth
+  visibilityPortalUrl: https://visibility-alpha.inttra.com
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portal/delphi/user/create
@@ -155,8 +156,8 @@ samlConfig:
     expiresAfter: 300
   keyStorePassPhrase: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
-    - serviceName: shipmentexecution
-      serviceUrl: https://logisticssolution.staging.e2open.com
+    - serviceName: intransitvisibility
+      serviceUrl: https://logisticssolution.staging.e2open.com/ITVDEMO_sc/e2sc/home.do
       entityId: https://logisticssolution.staging.e2open.com
   referEntityIds:
     - staging.e2open.com|staging-idp.staging.e2open.com
