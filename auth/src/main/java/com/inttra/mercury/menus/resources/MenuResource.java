@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class MenuResource {
-    private static String SERVICE_NAME_INTRANSIT_VISIBILITY = "intransitvisibility";
+    private final String SERVICE_NAME_INTRANSIT_VISIBILITY = "intransitvisibility";
 
     private List<Menu> moduleItemsResponse;
     private final String COMMON_MODULE_ENTITLEMENTS = " Administration Profile Shipment Shop";
