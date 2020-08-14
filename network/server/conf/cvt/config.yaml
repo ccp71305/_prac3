@@ -43,7 +43,7 @@ xlogDatabase:
   # the password
   password: ${awsps:/inttra2/cvt/mercuryservices/xlogdb/password}
   # the JDBC URL;
-  url: jdbc:oracle:thin:@110.130.233.120:1521/cvt.nj.inttra.com
+  url: jdbc:oracle:thin:@10.130.233.120:1521/cvt.nj.inttra.com
   # Connection pool Settings
   initialSize: 5
   minSize: 5
