@@ -101,6 +101,12 @@ public class MenuResourceTest {
         when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
 
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
