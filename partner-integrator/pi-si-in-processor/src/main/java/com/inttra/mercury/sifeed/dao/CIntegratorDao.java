@@ -37,7 +37,7 @@ public class CIntegratorDao {
 
         try{
             conn = handle.getConnection();
-            call = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_DATA_FEED_DETAILS (:p_si_id, :p_si_acceskey, :p_si_reefer_ind, :p_si_details, :p_si_location, :p_si_payterm_dtls, :p_si_es_comp_id, :p_si_packag_dtls, :p_si_container_location, :p_si_vessel_details, :p_si_clause ) }");
+            call = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_DATA_FEED_DETAILS (:p_si_id, :p_si_acceskey, :p_si_reefer_ind, :p_si_details, :p_si_location, :p_si_payterm_dtls, :p_si_es_comp_id, :p_si_packag_dtls, :p_si_container_location, :p_si_vessel_details, :p_si_clause, :p_si_report_details ) }");
             setSIParameters(csiBuilderVO.getSid(), call);
             call.execute();
             CSIFeedHelper.getInstance().setCSIBuilderObject(call, csiBuilderVO);
@@ -68,6 +68,7 @@ public class CIntegratorDao {
         stmt.registerOutParameter(9, oracle.jdbc.driver.OracleTypes.CURSOR);
         stmt.registerOutParameter(10, oracle.jdbc.driver.OracleTypes.CURSOR);
         stmt.registerOutParameter(11, oracle.jdbc.driver.OracleTypes.CURSOR);
+        stmt.registerOutParameter(12, oracle.jdbc.driver.OracleTypes.CURSOR);
     }
 
     /**
