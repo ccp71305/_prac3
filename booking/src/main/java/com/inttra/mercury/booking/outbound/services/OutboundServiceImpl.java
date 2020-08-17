@@ -77,6 +77,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.prefs.Preferences;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.groupingBy;
@@ -1022,10 +1023,18 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return false;
     }
-
     private String removeDiacriticAccentsAndSuperscripts(String inputString) {
-        String s = StringUtils.stripAccents(inputString);
-        s = Normalizer.normalize(s, Normalizer.Form.NFKD);
-        return new String(s.getBytes());
+        String s = stripAccents(inputString);
+        return org.apache.commons.codec.binary.StringUtils.newStringUtf8(org.apache.commons.codec.binary.StringUtils.getBytesUtf8(s));
+    }
+
+    private String stripAccents(String input) {
+        if (input == null) {
+            return null;
+        } else {
+            Pattern pattern = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
+            String decomposed = Normalizer.normalize(input, Normalizer.Form.NFKD);
+            return pattern.matcher(decomposed).replaceAll("");
+        }
     }
 }

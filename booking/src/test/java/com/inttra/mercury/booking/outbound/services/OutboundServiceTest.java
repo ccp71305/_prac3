@@ -1276,7 +1276,7 @@ public class OutboundServiceTest {
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         // Some String which has accent diacritics and superscripts
-        bookingRequestContract.getTransactionLocations().get(0).setLocationSystemLiteral("élevàtor ôperàtor coöperate Ų á ã à ä Ç M² M³ 1ª 1º 3ª 4º");
+        bookingRequestContract.getTransactionLocations().get(0).setLocationSystemLiteral(":ÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãä' élevàtor ôperàtor coöperate Ų á ã à ä Ç M² M³ 1ª 1º 3ª 4º");
         BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
         detail0.setState(BookingState.REQUEST);
         detail0.setEnrichedAttributes(enrichedAttributes);
@@ -1321,7 +1321,7 @@ public class OutboundServiceTest {
         assertNotNull(contract);
         assertTrue(!contract.getTransactionLocations().isEmpty());
         // Confirm that Accents diacritics and superscript values are replaced
-        assertEquals(contract.getTransactionLocations().get(0).getLocationSystemLiteral(), "elevator operator cooperate U a a a a C M2 M3 1a 1o 3a 4o");
+        assertEquals(contract.getTransactionLocations().get(0).getLocationSystemLiteral(), ":AAAAÆCEEEEIIIIÐNOOOOO×ØUUUUYÞßaaaaa' elevator operator cooperate U a a a a C M2 M3 1a 1o 3a 4o");
     }
 
     private Condition getContextCondition(String contextCodeValue) {
