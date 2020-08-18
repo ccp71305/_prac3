@@ -40,4 +40,5 @@ public class ValueAddedServiceOffer {
     private String containerDescription;
     private String currencyCode;
     private Double totalAmount;
+    private String productName;
 }
