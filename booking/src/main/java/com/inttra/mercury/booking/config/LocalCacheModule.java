@@ -49,6 +49,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     private final int EXPIRE_DURATION = 5;
+    private final int EXPIRE_DURATION_30 = 30;
 
     private Environment environment;
 
@@ -335,7 +336,7 @@ public class LocalCacheModule extends AbstractModule {
 
         ServiceCache<String, List<Subscription>> cache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
-                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
                 SUBSCRIPTION_CACHE);
