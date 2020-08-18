@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 public class ValueAddedServiceOffer {
     private String chargeCode;
     private String variantName;
-    private String productName;
     private String variantDescription;
     private String subscriptionMode;
     private Integer quantity;
@@ -41,4 +40,5 @@ public class ValueAddedServiceOffer {
     private String containerDescription;
     private String currencyCode;
     private Double totalAmount;
+    private String productName;
 }
