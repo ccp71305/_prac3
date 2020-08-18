@@ -133,4 +133,28 @@ public class MenuResourceTest {
     public void getHeaderItems() {
         Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
     }
+
+    @Test
+    public void validateMenuServiceForAllLanguages() {
+        validateMenuServiceForLanguage(1); // English
+        validateMenuServiceForLanguage(2); // Spanish
+        validateMenuServiceForLanguage(3); // Portuguese
+        validateMenuServiceForLanguage(4); //Simplified Chinese
+        validateMenuServiceForLanguage(5); //French
+        validateMenuServiceForLanguage(8); // Turkish
+        validateMenuServiceForLanguage(9); //Traditional Chinese
+        validateMenuServiceForLanguage(10); //Japanese
+    }
+
+
+    private void validateMenuServiceForLanguage(int languageId) {
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, String.valueOf(languageId), null);
+        Assert.assertNotNull(menuList);
+        Assert.assertEquals(4, menuList.size());
+    }
 }
