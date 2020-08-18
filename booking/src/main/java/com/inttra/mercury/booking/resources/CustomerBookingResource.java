@@ -114,17 +114,6 @@ public class CustomerBookingResource {
         return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, null));
     }
 
-    @Timed
-    @POST
-    @Path("/request/validate")
-    @RolesAllowed({"BOOKING_ADMIN"})
-    @ApiOperation(value = "Validate a new booking message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public ValidationContext validateRequest(@Context SecurityContext sc, BookingRequestContract contract) {
-        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate(actor, contract);
-    }
 
     @Timed
     @POST
@@ -139,21 +128,6 @@ public class CustomerBookingResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
-    }
-
-    @Timed
-    @POST
-    @Path("{inttraReferenceId}/amend/validate")
-    @RolesAllowed({"BOOKING_ADMIN"})
-    @ApiOperation(value = "Validate an amendment message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public ValidationContext validateAmend(@Context SecurityContext sc,
-                                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                           BookingRequestContract contract) {
-        contract.setInttraReference(inttraReference);
-        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
     }
 
     @Timed
@@ -190,21 +164,7 @@ public class CustomerBookingResource {
         cancelMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return BookingResourceUtil.calcResponse(bookingService.cancel(actor, cancelMessage, null));
     }
-
-    @Timed
-    @POST
-    @Path("{inttraReferenceId}/cancel/validate")
-	@RolesAllowed({"BOOKING_ADMIN"})
-    @ApiOperation(value = "Validate an cancellation message, but make no changes to the system", notes = "BOOKING_ADMIN role is required")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public ValidationContext validateCancel(@Context SecurityContext sc,
-                                            @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                            CancelMessage contract) {
-        contract.setInttraReference(inttraReference);
-        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate(actor, contract);
-    }
+    
 
     @Timed
     @DELETE
