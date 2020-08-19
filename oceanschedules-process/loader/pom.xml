@@ -17,35 +17,6 @@
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <profiles>
-        <profile>
-            <id>os-current</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <properties>
-                <jvm.options></jvm.options>
-                <jmockit.version>1.31</jmockit.version>
-                <beanutils.version>1.9.3</beanutils.version>
-                <guice.version>4.1.0</guice.version>
-                <hadoop.version>3.0.1</hadoop.version>
-            </properties>
-        </profile>
-        <profile>
-            <id>os-jdk11</id>
-            <activation>
-                <jdk>11</jdk>
-            </activation>
-            <properties>
-                <jmockit.version>1.34</jmockit.version>
-                <beanutils.version>1.9.3</beanutils.version>
-                <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
-                <guice.version>4.2.2</guice.version>
-                <hadoop.version>3.0.1</hadoop.version>
-            </properties>
-        </profile>
-    </profiles>
-
     <properties>
         <!-- overriding any parent setting -->
         <java.version>1.8</java.version>
@@ -59,11 +30,6 @@
         <hystrix.version>1.5.12</hystrix.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
-        <jacoco.reportPaths>target/test-reports/jacoco-ut.exec</jacoco.reportPaths>
-        <jacoco.instruction.percentage>0.00</jacoco.instruction.percentage>
-        <jacoco.branch.percentage>0.00</jacoco.branch.percentage>
-        <jacoco.complexity.max>1000</jacoco.complexity.max>
-        <skip.integration.tests>true</skip.integration.tests>
 
         <jest.version>6.3.1</jest.version>
         <es.version>6.6.2</es.version>
@@ -77,6 +43,11 @@
 
         <!-- Set Jackson version compatible with Spark -->
         <jackson.databind.version>2.6.7</jackson.databind.version>
+
+        <jmockit.version>1.34</jmockit.version>
+        <beanutils.version>1.9.3</beanutils.version>
+        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
+        <guice.version>4.2.2</guice.version>
     </properties>
 
     <dependencies>
@@ -373,154 +344,6 @@
                     <!-- Sets the VM argument line used when unit tests are run. -->
                     <argLine>${jvm.options}</argLine>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.0.0-M3</version>
-                <executions>
-                    <!--
-                        Ensures that both integration-test and verify goals of the Failsafe Maven
-                        plugin are executed.
-                    -->
-                    <execution>
-                        <id>integration-tests</id>
-                        <goals>
-                            <goal>integration-test</goal>
-                            <goal>verify</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Sets the VM argument line used when integration tests are run. -->
-                            <argLine>${failsafeArgLine}</argLine>
-                            <!--
-                                Skips integration tests if the value of skip.integration.tests property
-                                is true
-                            -->
-                            <skipTests>${skip.integration.tests}</skipTests>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.jacoco</groupId>
-                <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.4</version>
-                <executions>
-                    <!--
-                        Prepares the property pointing to the JaCoCo runtime agent which
-                        is passed as VM argument when Maven the Surefire plugin is executed.
-                    -->
-                    <execution>
-                        <id>pre-unit-test</id>
-                        <goals>
-                            <goal>prepare-agent</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Sets the path to the file which contains the execution data. -->
-                            <destFile>${jacoco.reportPaths}/jacoco-ut.exec</destFile>
-                            <!--
-                                Sets the name of the property containing the settings
-                                for JaCoCo runtime agent.
-                            -->
-                            <propertyName>surefireArgLine</propertyName>
-                        </configuration>
-                    </execution>
-                    <!--
-                        Ensures that the code coverage report for unit tests is created after
-                        unit tests have been run.
-                    -->
-                    <execution>
-                        <id>post-unit-test</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>report</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Sets the path to the file which contains the execution data. -->
-                            <dataFile>${jacoco.reportPaths}/jacoco-ut.exec</dataFile>
-                            <!-- Sets the output directory for the code coverage report. -->
-                            <outputDirectory>${jacoco.reportPaths}/jacoco-ut</outputDirectory>
-                        </configuration>
-                    </execution>
-                    <!-- The Executions required by unit tests are omitted. -->
-                    <!--
-                        Prepares the property pointing to the JaCoCo runtime agent which
-                        is passed as VM argument when Maven the Failsafe plugin is executed.
-                    -->
-                    <execution>
-                        <id>pre-integration-test</id>
-                        <phase>pre-integration-test</phase>
-                        <goals>
-                            <goal>prepare-agent</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Sets the path to the file which contains the execution data. -->
-                            <destFile>${jacoco.reportPaths}/jacoco-it.exec</destFile>
-                            <!--
-                                Sets the name of the property containing the settings
-                                for JaCoCo runtime agent.
-                            -->
-                            <propertyName>failsafeArgLine</propertyName>
-                        </configuration>
-                    </execution>
-                    <!--
-                        Ensures that the code coverage report for integration tests after
-                        integration tests have been run.
-                    -->
-                    <execution>
-                        <id>post-integration-test</id>
-                        <phase>post-integration-test</phase>
-                        <goals>
-                            <goal>report</goal>
-                        </goals>
-                        <configuration>
-                            <!-- Sets the path to the file which contains the execution data. -->
-                            <dataFile>${jacoco.reportPaths}/jacoco-it.exec</dataFile>
-                            <!-- Sets the output directory for the code coverage report. -->
-                            <outputDirectory>${project.reporting.outputDirectory}/jacoco-it</outputDirectory>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>jacoco-check</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                        <configuration>
-                            <rules>
-                                <rule>
-                                    <element>BUNDLE</element>
-                                    <limits>
-                                        <limit>
-                                            <counter>INSTRUCTION</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>${jacoco.instruction.percentage}</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>${jacoco.branch.percentage}</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
-                                <rule>
-                                    <element>METHOD</element>
-                                    <limits>
-                                        <limit>
-                                            <counter>COMPLEXITY</counter>
-                                            <value>TOTALCOUNT</value>
-                                            <maximum>${jacoco.complexity.max}</maximum>
-                                        </limit>
-                                    </limits>
-                                </rule>
-                            </rules>
-                        </configuration>
-                    </execution>
-                </executions>
-                <configuration>
-                    <destFile>${jacoco.reportPaths}/jacoco-ut.exec</destFile>
-                    <dataFile>${jacoco.reportPaths}/jacoco-ut.exec</dataFile>
                 </configuration>
             </plugin>
         </plugins>

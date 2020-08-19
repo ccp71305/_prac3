@@ -35,7 +35,6 @@
         <beanutils.version>1.9.3</beanutils.version>
         <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
         <guice.version>4.2.2</guice.version>
-        <hadoop.version>3.0.1</hadoop.version>
     </properties>
 
     <dependencies>
