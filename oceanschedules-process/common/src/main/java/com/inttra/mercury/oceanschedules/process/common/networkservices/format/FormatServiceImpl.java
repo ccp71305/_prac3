@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
@@ -31,7 +30,6 @@ public class FormatServiceImpl implements FormatService {
     }
 
     @Override
-    @ExternalCall
     public Optional<Format> findFormat(String id) {
         return formatIdToFormatCache.getValue(id);
     }

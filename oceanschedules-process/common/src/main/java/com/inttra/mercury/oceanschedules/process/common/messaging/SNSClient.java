@@ -7,7 +7,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -22,7 +21,6 @@ public class SNSClient implements MessageSender {
     }
 
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = SdkClientException.class)
     public void sendMessage(String target, String content) {
 
         PublishRequest publishRequest = new PublishRequest();

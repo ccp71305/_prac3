@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.auth;
 
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,7 +30,6 @@ public class AuthClient {
         return token;
     }
 
-    @ExternalCall(maxAttempts = 2)
     public synchronized boolean newToken() {
         if (token == null || !token.isValid()) {//Guard against generating tokens for every thread making a newToken request.
             long start = System.currentTimeMillis();

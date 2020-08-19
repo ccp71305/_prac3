@@ -29,14 +29,12 @@ public class SubscriptionServiceImpl {
         serviceUri = serviceDefinition.getUri() + BACK_SLASH + MODULE_TYPE;
     }
 
-    @ExternalCall
     public Set<Subscription> getIndividualSubscription(String inttraCompanyId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         return client.get(serviceUri + BACK_SLASH + inttraCompanyId, params, new GenericType<Set<Subscription>>() {
         });
     }
 
-    @ExternalCall
     public Set<Subscription> getAllSubscriptions() {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         return client.get(serviceUri, params, new GenericType<Set<Subscription>>() {

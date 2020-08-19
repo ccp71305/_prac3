@@ -27,7 +27,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     }
 
     @Override
-    @ExternalCall
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params) throws NetworkServicesException {
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
@@ -48,7 +47,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     }
 
     @Override
-    @ExternalCall
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
         return client.get(path + "/" + id, null, IntegrationProfileFormat.class);
     }

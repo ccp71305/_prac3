@@ -26,7 +26,6 @@ public class AliasServiceImpl {
         this.serviceDefinition = serviceDefinition;
     }
 
-    @ExternalCall
     public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
         params.add(OWNER_ID, ownerId);

@@ -53,7 +53,6 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     }
 
     @Override
-    @ExternalCall
     public Optional<IntegrationProfile> getIntegrationProfile(IntegrationProfileRequestParams params) {
 
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
@@ -79,7 +78,6 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     }
 
     @Override
-    @ExternalCall
     public IntegrationProfile getIntegrationProfileById(String id) {
         return client.get(path + "/" + id, null, IntegrationProfile.class);
     }

@@ -45,13 +45,11 @@ public class GeographyService {
         this.locationCodeToGeographyCache = new ServiceCache<>(createCacheLoaderForLocationCodeToGeographyCache());
     }
 
-    @ExternalCall
     public Optional<Geography> getByLocationCode(String code) {
         // if absent then trigger cache loader to load from geography service
         return locationCodeToGeographyCache.getValue(code);
     }
 
-    @ExternalCall
     public Optional<Alias> getByAlias(String alias, int ownerId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.putSingle("ownerId", ownerId);
@@ -59,7 +57,6 @@ public class GeographyService {
         return Optional.ofNullable(al);
     }
 
-    @ExternalCall
     public List<Geography> getByLocationCodes(List<String> codes) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
 
@@ -71,13 +68,11 @@ public class GeographyService {
         return Optional.ofNullable(geographies).orElse(Collections.emptyList());
     }
     
-    @ExternalCall
     public Optional<Country> getCountryById(Integer id) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
     	return Optional.ofNullable(client.get(countryDefinition.getUri() + "/" + id, params, Country.class));
     }
     
-    @ExternalCall
     public Optional<Geography> getGeographyById(Integer id) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         return Optional.ofNullable(client.get(geoDefinition.getUri() + "/" + id, params, Geography.class));
