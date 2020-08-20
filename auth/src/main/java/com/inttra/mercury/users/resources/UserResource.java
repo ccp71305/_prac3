@@ -601,18 +601,18 @@ public class UserResource {
         }
 
         List<Entitlement> entitlementListForCompany = entitlementsService.getEntitlements(String.valueOf(userCompanyId));
-        List<String> modulesFromEntitlements = new ArrayList<>();
+        final List<String> modulesFromEntitlements = new ArrayList<>();
         if(entitlementListForCompany != null && !entitlementListForCompany.isEmpty()) {
-            modulesFromEntitlements = entitlementListForCompany.stream().filter(Objects::nonNull)
+            modulesFromEntitlements.addAll(entitlementListForCompany.stream().filter(Objects::nonNull)
                     .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toList()));
         }
         modulesFromEntitlements.add(EntitlementsService.AUTH_ENTITLEMENT);
 
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
         List<UserRole> userRoles = persistenceLayer.getAllRoles();
-        userRoles = userRoles.stream().filter(userRole -> entitlementListForCompany.contains(userRole.getModule())).collect(Collectors.toList());
+        userRoles = userRoles.stream().filter(userRole -> modulesFromEntitlements.contains(userRole.getModule())).collect(Collectors.toList());
 
         if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
