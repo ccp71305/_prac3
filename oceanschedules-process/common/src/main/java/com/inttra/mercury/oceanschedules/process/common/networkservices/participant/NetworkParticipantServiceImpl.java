@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
@@ -36,7 +35,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     }
 
     @Override
-    @ExternalCall
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
 
@@ -48,7 +46,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return Optional.ofNullable(participants).orElse(Collections.emptyList());
     }
 
-    @ExternalCall
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         // if absent then trigger cache loader to load from network service
         return scacCodeToParticipantCache.getValue(scacCode);
@@ -69,7 +66,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         };
     }
 
-    @ExternalCall
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)

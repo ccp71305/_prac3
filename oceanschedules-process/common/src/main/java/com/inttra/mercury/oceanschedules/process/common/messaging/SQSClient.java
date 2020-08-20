@@ -10,7 +10,6 @@ import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -27,7 +26,6 @@ public class SQSClient implements MessageSender {
     }
 
     @Override
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
     public void sendMessage(String target, String content) {
         SendMessageRequest messageRequest = new SendMessageRequest();
         messageRequest.setQueueUrl(target);
@@ -35,7 +33,6 @@ public class SQSClient implements MessageSender {
         sendMessage(target, messageRequest);
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
     public void sendMessage(String target, String content, int delay) {
         SendMessageRequest messageRequest = new SendMessageRequest();
         messageRequest.setQueueUrl(target);
@@ -44,7 +41,6 @@ public class SQSClient implements MessageSender {
         sendMessage(target, messageRequest);
     }
 
-    @ExternalCall(maxAttempts = 3, retryableException = {SdkClientException.class})
     public void sendMessage(String target, String content, int delay, int failedAttempts) {
         SendMessageRequest messageRequest = new SendMessageRequest();
         messageRequest.setQueueUrl(target);
@@ -71,13 +67,11 @@ public class SQSClient implements MessageSender {
         }
     }
 
-    @ExternalCall(maxAttempts = 3, isRecoverable = false)
     public void deleteMessage(String queueUrl, String messageReceiptHandle) {
         log.debug("Deleting {} from SQS {}", messageReceiptHandle, queueUrl);
         amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
     }
 
-    @ExternalCall(maxAttempts = 3, isRecoverable = false)
     public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
         ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
         return amazonSQS.receiveMessage(request);
