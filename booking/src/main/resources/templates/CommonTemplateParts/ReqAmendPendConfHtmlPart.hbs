@@ -223,7 +223,55 @@
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
      </span><br/>
-     {{~#if Contract.bookingResponseType }}
+
+                {{#if Contract.valueAddedServiceOffers }}
+     			<span class="w">
+     			 </span><br/><br/>
+     					<span class="t">
+     					The following Carrier Value Added Services were requested for this booking
+     			 </span><br/>
+     			<table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+     				<tbody>
+     				<tr valign="top">
+     					<td>
+     						<strong>Service Name</strong>
+     					</td>
+     					<td>
+     						<strong>No of Containers</strong>
+     					</td>
+     					<td>
+     						<strong>Container Size / Type</strong>
+     					</td>
+     					<td>
+     						<strong>Estimated Total</strong>
+     					</td>
+     				</tr>
+     				{{~#each Contract.valueAddedServiceOffers }}
+     				    <tr valign="top">
+                            <td>
+                            <span class="data_nopad">
+                                    {{ productName }}<br/></span>
+                            </td>
+                            <td>
+                            <span class="data_nopad">
+                                    {{ quantity }}<br/></span>
+                            </td>
+                            <td>
+                            <span class="data_nopad">
+                                    {{containerDescription}} ({{ containerIsoCode }})<br/></span>
+                            </td>
+                            <td>
+                            <span class="data_nopad">
+                                    {{ currencyCode }} {{ totalAmount }}<br/></span>
+                            </td>
+                        </tr>
+     				{{~/each }}
+     				</tbody>
+     			</table>
+            {{~/if }}
+
+
+     {{~#if Contract.bookingResponseType }}<br/>
      <span class="w">
         Carrier Response Type: <strong>{{ Contract.bookingResponseType.description }}</strong>
      </span><br/><br/>
