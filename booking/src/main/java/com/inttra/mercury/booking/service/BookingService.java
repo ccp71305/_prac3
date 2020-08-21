@@ -782,6 +782,7 @@ public class BookingService {
                         .inttraReference(bookingDetail.getInttraReferenceNumber())
                         .priceId(contractNumber.get().getReferenceValue())
                         .spotRateId(spotRateId)
+                        .carrierId(bookingDetail.getCarrierId())
                         .build();
                 this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), saveSpotRateRef);
             }
