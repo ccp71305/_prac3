@@ -33,7 +33,6 @@
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
-        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
     </properties>
 
     <distributionManagement>
