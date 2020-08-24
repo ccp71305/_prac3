@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -44,7 +45,7 @@ public class ValueAddedServiceResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/search")
     public List<ValueAddedServiceResponse> searchValueAddedService(@Context SecurityContext sc,
-                                                                   @ApiParam(name = "valueAddedServiceRequest", value = "Search parameters for Value Added Services", required = true) ValueAddedServiceRequest valueAddedServiceRequest) {
+                                                                   @ApiParam(name = "valueAddedServiceRequest", value = "Search parameters for Value Added Services", required = true) @NotNull  ValueAddedServiceRequest valueAddedServiceRequest) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         return valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
     }

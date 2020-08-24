@@ -19,11 +19,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class ValueAddedServiceClientService {
-    private final Map<String, ExternalValueAddedServiceClient> scacToValueAddedServiceClientMap = new HashMap<>();
+    private final Map<String, ExternalValueAddedServiceClient> scacToValueAddedServiceClientMap = new ConcurrentHashMap<>();
     private final ValueAddedServiceDao valueAddedServiceDao;
     private final ValueAddedServiceConfig valueAddedServiceConfig;
 
@@ -54,13 +55,17 @@ public class ValueAddedServiceClientService {
         if (!valueAddedServiceConfig.isValueAddedServiceEnabled()) {
             return Collections.emptyList();
         }
+
         if (valueAddedServiceRequest == null) {
-            throw new WebApplicationException("Value Added Request is required", Response.Status.BAD_REQUEST);
+            return Collections.emptyList();
         }
+
         ExternalValueAddedServiceClient valueAddedServiceClient = getClientByScacCode(valueAddedServiceRequest.getScacCode());
-        return (valueAddedServiceClient == null)
-                ? Collections.emptyList()
-                : List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
+        if (valueAddedServiceClient == null) {
+            return Collections.emptyList();
+        }
+
+        return processRequest(valueAddedServiceClient, valueAddedServiceRequest, actor);
     }
 
     public List<ValueAddedServiceResponse> findSavedValueAddedServiceById(String id) {
@@ -71,6 +76,14 @@ public class ValueAddedServiceClientService {
                 .map(DynamoDBValueAddedService::getInttraResponse)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+    }
+
+    private List<ValueAddedServiceResponse> processRequest(ExternalValueAddedServiceClient valueAddedServiceClient, ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor ) {
+        try {
+            return List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
+        } catch (WebApplicationException webApplicationException) {
+            return Collections.emptyList();
+        }
     }
 }
 
