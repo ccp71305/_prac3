@@ -34,7 +34,7 @@ public class ValueAddedServiceClientServiceTest {
         valueAddedServiceConfig.setValueAddedServiceEnabled("true");
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testNullRequest() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
@@ -125,7 +125,7 @@ public class ValueAddedServiceClientServiceTest {
         assertEquals(0, valueAddedServices.size());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testClientWithScacListFailedProcess(@Mocked CmaValueAddedServiceClient cmaClient,
                                                     @Mocked InttraPrincipal actor) {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
@@ -138,7 +138,8 @@ public class ValueAddedServiceClientServiceTest {
             result = new WebApplicationException("mocked error");
         }};
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
-        valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
+        List<ValueAddedServiceResponse> result = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
+        assertEquals(0, result.size());
     }
 
     @Test
