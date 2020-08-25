@@ -22,4 +22,7 @@ public class SaveSpotRateRef {
 
     @JsonProperty
     String priceId;
+
+    @JsonProperty
+    String carrierId;
 }

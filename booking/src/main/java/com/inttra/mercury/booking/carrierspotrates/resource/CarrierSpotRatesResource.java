@@ -86,7 +86,7 @@ public class CarrierSpotRatesResource {
     @GET
     @Path("/isSpotRateBooking/{inttraReferenceId}")
     @ApiOperation("verify a booking is Spot Rate Or Not, given its INTTRA reference ID")
-    public SpotRates isSpotRateBooking(@Context SecurityContext sc,
+    public boolean isSpotRateBooking(@Context SecurityContext sc,
                                        @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
         return carrierSpotRatesService.isSpotRateBooking(inttraReference);
     }
