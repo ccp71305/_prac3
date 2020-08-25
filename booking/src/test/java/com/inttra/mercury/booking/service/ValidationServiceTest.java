@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
+import com.inttra.mercury.booking.carrierrule.model.ModuleType;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
@@ -51,7 +52,7 @@ public class ValidationServiceTest {
 				new Condition(TargetType.BOOKER, Operator.IN, ValueType.INTTRA_COMPANY_ID, CollectionSupport.list(bookerId.toString())),
 				new Condition(TargetType.CHANNEL, Operator.IN, ValueType.CHANNEL, CollectionSupport.list(Channel.WEB.name())));
 
-		OptionalValidation carrierRule = new OptionalValidation(carrierId, "Booking", "cargoWeightRequired",
+		OptionalValidation carrierRule = new OptionalValidation(carrierId, ModuleType.Booking, "cargoWeightRequired",
 				conditions, ConditionOperator.AND, null);
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
