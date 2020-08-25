@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
-import com.inttra.mercury.booking.carrierrule.model.ModuleType;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
@@ -11,8 +10,8 @@ import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.CargoValidations;
 import com.inttra.mercury.booking.model.request.validation.EquipmentValidations;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
@@ -29,14 +28,13 @@ import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.time.Clock;
-import java.util.List;
-
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.time.Clock;
+import java.util.List;
 
 public class ValidationServiceTest {
 
@@ -53,7 +51,7 @@ public class ValidationServiceTest {
 				new Condition(TargetType.BOOKER, Operator.IN, ValueType.INTTRA_COMPANY_ID, CollectionSupport.list(bookerId.toString())),
 				new Condition(TargetType.CHANNEL, Operator.IN, ValueType.CHANNEL, CollectionSupport.list(Channel.WEB.name())));
 
-		OptionalValidation carrierRule = new OptionalValidation(carrierId, ModuleType.Booking, "cargoWeightRequired",
+		OptionalValidation carrierRule = new OptionalValidation(carrierId, "Booking", "cargoWeightRequired",
 				conditions, ConditionOperator.AND, null);
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);

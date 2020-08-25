@@ -24,7 +24,7 @@ public class OptionalValidation {
 
     @Valid
     @NotNull
-    private ModuleType moduleType;
+    private String moduleType;
 
     private String ruleName;
 
