@@ -15,10 +15,10 @@ import com.inttra.mercury.users.providers.ptui.model.PTUIUser;
 import com.inttra.mercury.users.providers.ptui.model.UserCreateRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleResponse;
+import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -55,8 +55,10 @@ public class PTUIUserMgmtService {
 
     public Random random;
 
+    private PTUIUserDao ptuiUserDao;
+
     @Inject
-    public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient) {
+    public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient, PTUIUserDao ptuiUserDao) {
         this.authServiceConfig = authServiceConfig;
         this.jerseyClient = jerseyClient;
 
@@ -70,6 +72,7 @@ public class PTUIUserMgmtService {
         this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
         this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
         random = new Random();
+        this.ptuiUserDao = ptuiUserDao;
     }
 
     public User createUser(User user) {
@@ -132,42 +135,11 @@ public class PTUIUserMgmtService {
         }
     }
 
-    //TODO Optimize performance, validates tokens too frequently, switch to lazy validation retry on 401.  
-    public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
-        validateToken();
-
-        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(legacyUserId));
-        Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
-        Response response = null;
-        for (int i = 0; i < 3; i++) {
-            try {
-                response = invocationBuilder.cookie("TOKEN", accessToken).get();
-                break;
-            }
-            catch (ProcessingException pe) {
-                log.error("ProcessingException occurred while calling GET  to following service: " + getRoleURL + ": " + pe.getMessage());
-            }
+    public List<UserRole> getUserRoles(Integer legacyUserId) {
+        if(legacyUserId == null) {
+            return Collections.emptyList();
         }
-
-        if (response != null && response.getStatus() == 200) {
-            PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
-            List<UserRole> userRoles = new ArrayList<>();
-
-            if (ptuiResponse.getStatus().equalsIgnoreCase(PTUI_STATUS_SUCCESS) &&
-                    ptuiResponse.getContent() != null &&
-                    ptuiResponse.getContent().getUserRoleResponse() != null &&
-                    ptuiResponse.getContent().getUserRoleResponse().getExistingRoles() != null) {
-                ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
-                        userRoles.add(UserRole.builder().userId(userId).inttraCompanyId(userCompanyId)
-                                .role(ptuiRole.getId()).description(ptuiRole.getDescription())
-                                .name(ptuiRole.getName()).type(LEGACY_ROLE_TYPE).build()));
-            }
-
-            return userRoles;
-        }
-
-        // return empty list of PTUI getRoles failed.
-        return Collections.emptyList();
+        return ptuiUserDao.getLegacyUserRoleForId(legacyUserId);
     }
 
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
@@ -199,6 +171,9 @@ public class PTUIUserMgmtService {
         }
 
         response.close();
+
+        // update the legacy roles in Legacy_UserRole table (Network).
+        ptuiUserDao.updateLegacyUserRoles(roles, userId);
     }
 
     private void validateToken() {

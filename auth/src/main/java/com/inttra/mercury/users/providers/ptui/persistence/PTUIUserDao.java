@@ -4,21 +4,28 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class PTUIUserDao {
 
-    @Inject
     private PTUIUserMapper mapper;
+    private PTUIUserMapperReadOnly mapperReadOnly;
 
     @Inject
-    private PTUIUserMapperReadOnly mapperReadOnly;
+    public PTUIUserDao(PTUIUserMapper mapper, PTUIUserMapperReadOnly mapperReadOnly) {
+        this.mapper = mapper;
+        this.mapperReadOnly = mapperReadOnly;
+    }
+
 
     public PTUIUserDetails getUserDetailsForLoginName(String loginName) {
         List<PTUIUserDetails> ptuiUserDetailsList = mapperReadOnly.getUserDetailsByLogin(loginName);
@@ -111,9 +118,21 @@ public class PTUIUserDao {
         return mapperReadOnly.getLegacyUsersForNetworkUser(userId);
     }
 
+    @Transactional
     public PTUIUserDetails createLegacyUser(User user) {
         user.setCreatedDateUtc(new Date());
         mapper.insertUser(user);
+        if (user.getLegacyRoles() != null && !user.getLegacyRoles().isEmpty()) {
+            List<UserRole> legacyUserRoleList = user.getLegacyRoles().stream()
+                    .map(legacyRoleId -> UserRole.builder()
+                            .userId(user.getLegacyUserId())
+                            .inttraCompanyId(user.getCompanyId())
+                            .role(legacyRoleId)
+                            .lastModifiedBy(user.getCreatedBy())
+                            .build())
+                    .collect(Collectors.toList());
+            mapper.insertLegacyUserRoles(legacyUserRoleList);
+        }
         return getUserDetailsForUserIdForUpsert(user.getLegacyUserId());
     }
 
@@ -147,5 +166,15 @@ public class PTUIUserDao {
             ptuiUserDetails.setAddress(address);
         }
         return ptuiUserDetails;
+    }
+
+    public List<UserRole> getLegacyUserRoleForId(int userId) {
+        return mapperReadOnly.getLegacyRolesForUserId(userId);
+    }
+
+    @Transactional
+    public void updateLegacyUserRoles(List<UserRole> userRoles, int legacyUserId) {
+        mapper.deleteLegacyUserRolesForUserId(legacyUserId);
+        mapper.insertLegacyUserRoles(userRoles);
     }
 }

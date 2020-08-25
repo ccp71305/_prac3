@@ -63,7 +63,7 @@ public class MenuResourceTest {
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
-        when(ptuiUserMgmtService.getUserRoles(userId, userId, inttraCompanyId))
+        when(ptuiUserMgmtService.getUserRoles(userId))
                 .thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
 
@@ -123,7 +123,7 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItemsWithPTUIServiceFailure() {
-        when(ptuiUserMgmtService.getUserRoles(userId, userId, inttraCompanyId)).thenReturn(Collections.EMPTY_LIST);
+        when(ptuiUserMgmtService.getUserRoles(userId)).thenReturn(Collections.EMPTY_LIST);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Assert.assertEquals(4, menuList.size());
     }
