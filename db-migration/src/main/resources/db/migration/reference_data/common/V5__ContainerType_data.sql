@@ -8,7 +8,7 @@ VALUES('22K7', '22KL', '2', 'Pressurized tank container: Cryogenic tank', '20 Ta
 
 INSERT INTO Network.ContainerType
 (typeCode, groupCode, typeCategory, description, shortDescription, oogFlag, listHeight, height, listLength, `length`, listWidth, width, spareIndicator, nonStandardType, displayFlag, displayCategory, statusCode, lastModifiedDate, lastModifiedBy)
-VALUES('20K2', '20KL', '2', 'Pressurized tank container: Liquid tank dangerous goods >2,65 barc and ≤ 10 barc pressure', '20 Tank (liquid dangerous goods) (20K2)', 0, '8ft 6in', 8.5, '20ft', 20, '8ft', 8, 0, '9', false, '', 'active', CURRENT_TIMESTAMP, 'Admin');
+VALUES('20K2', '20KL', '2', 'Pressurized tank container: Liquid tank dangerous goods >2,65 barc and ≤ 10 barc pressure', '20 Tank (liquid tank) (20K2)', 0, '8ft 6in', 8.5, '20ft', 20, '8ft', 8, 0, '9', false, '', 'active', CURRENT_TIMESTAMP, 'Admin');
 
 INSERT INTO Network.ContainerType
 (typeCode, groupCode, typeCategory, description, shortDescription, oogFlag, listHeight, height, listLength, `length`, listWidth, width, spareIndicator, nonStandardType, displayFlag, displayCategory, statusCode, lastModifiedDate, lastModifiedBy)
