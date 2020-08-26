@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServicesException;
 import lombok.extern.slf4j.Slf4j;
