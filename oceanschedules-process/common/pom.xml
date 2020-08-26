@@ -18,9 +18,6 @@
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <hystrix.version>1.5.12</hystrix.version>
-        <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
-        <guava-retrying.version>2.0.0</guava-retrying.version>
         <jmockit.version>1.49</jmockit.version>
     </properties>
 
@@ -40,11 +37,6 @@
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
             <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.github.rholder</groupId>
-            <artifactId>guava-retrying</artifactId>
-            <version>${guava-retrying.version}</version>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
