@@ -222,8 +222,7 @@
      </span><br/>
             <span class="w">
       Provided Via INTTRA - {{ Channel.description }}
-     </span><br/>
-                {{#if Contract.valueAddedServiceOffers }}
+     </span><br/>{{#if Contract.valueAddedServiceOffers }}
      			<span class="w">
      			 </span><br/><br/>
      					<span class="t">
@@ -270,7 +269,7 @@
             {{~/if }}
 
 
-     {{~#if Contract.bookingResponseType }}<br/>
+     {{~#if Contract.bookingResponseType }}
      <span class="w">
         Carrier Response Type: <strong>{{ Contract.bookingResponseType.description }}</strong>
      </span><br/><br/>

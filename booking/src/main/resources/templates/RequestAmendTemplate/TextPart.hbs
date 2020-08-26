@@ -1,7 +1,18 @@
 {{> templates/CommonTemplateParts/HeaderPart ~}}
 
 {{!-- Clean line break --}}
-
+{{#if Contract.valueAddedServiceOffers }}
+CARRIER VALUE ADDED SERVICES
+----------------------------
+{{!-- Clean line break --}}
+{{~#each Contract.valueAddedServiceOffers }}
+Service Name: {{ productName }}
+Number of Containers: {{ quantity }}
+Container Size / Type: {{containerDescription}} ({{ containerIsoCode }})
+Estimated Total: {{ currencyCode }} {{ totalAmount }}
+{{!-- Clean line break --}}
+{{~/each }}
+{{~/if }}
 BOOKING {{#equals 'REQUEST' Contract.bookingStateValue }}REQUEST{{else equals 'AMEND' Contract.bookingStateValue }}AMENDMENT{{/equals}}
 --------------------------------------------------
 The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
