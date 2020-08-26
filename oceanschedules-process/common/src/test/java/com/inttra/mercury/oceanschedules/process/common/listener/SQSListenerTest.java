@@ -5,27 +5,17 @@ import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import mockit.Deencapsulation;
 import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
-@RunWith(JMockit.class)
 public class SQSListenerTest {
     @Mocked
     private SQSClient sqs;
@@ -50,26 +40,6 @@ public class SQSListenerTest {
     }
 
     /**
-     * Test constructor without limit
-     */
-    @Test
-    public void testConstructorWithoutLimit() {
-        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor);
-        boolean actualExitOnEmptyQueue = Deencapsulation.getField(sqsListener, "exitOnEmptyQueue");
-        assertTrue(!actualExitOnEmptyQueue);
-    }
-
-
-    /**
-     * Test constructor with limit
-     */
-    @Test
-    public void testConstructorWithLimit() {
-        boolean actualExitOnEmptyQueue = Deencapsulation.getField(sqsListener, "exitOnEmptyQueue");
-        assertTrue(actualExitOnEmptyQueue);
-    }
-
-    /**
      * Test constructor without URL - throws exception
      */
     @Test(expected = IllegalArgumentException.class)
@@ -78,33 +48,18 @@ public class SQSListenerTest {
     }
 
     /**
-     * Test isStop - shutdown invoked
-     */
-    @Test
-    public void testIsStopShutdownInvoked() {
-        sqsListener.shutdown();
-        boolean shutdown = Deencapsulation.invoke(sqsListener, "isStop");
-        assertTrue(shutdown);
-    }
-
-    /**
-     * Test isStop - shutdown not invoked
-     */
-    @Test
-    public void testIsStopShutdownNotInvoked() {
-        boolean shutdown = Deencapsulation.invoke(sqsListener, "isStop");
-        assertTrue(!shutdown);
-    }
-
-    /**
      * Test submitMessage - messages are empty and exitOnEmptyQueue = true
      */
     @Test
     public void testSubmitMessageWithEmptyListExitTrue() {
         List<Message> messages = new ArrayList<>();
-        Deencapsulation.invoke(sqsListener, "submitMessage", messages);
-        boolean result = Deencapsulation.invoke(sqsListener, "isStop");
-        assertTrue(result);
+        sqsListener.submitMessage(messages);
+        new Verifications() {
+            {
+                sqsListener.shutdown();
+                times = 1;
+            }
+        };
     }
 
     /**
@@ -112,8 +67,15 @@ public class SQSListenerTest {
      */
     @Test
     public void testSubmitMessageWithEmptyListExitFalse() {
-        boolean result = Deencapsulation.invoke(sqsListener, "isStop");
-        assertTrue(!result);
+        List<Message> messages = new ArrayList<>();
+        SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
+        sqsListener.submitMessage(messages);
+        new Verifications() {
+            {
+                sqsListener.shutdown();
+                times = 0;
+            }
+        };
     }
 
     /**
@@ -123,7 +85,7 @@ public class SQSListenerTest {
     public void testSubmitMessage() {
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
-        Deencapsulation.invoke(sqsListener, "submitMessage", messages);
+        sqsListener.submitMessage(messages);
         new Verifications() {{
             taskProcessor.accept(messages); times = 1;
             sqs.deleteMessage(queueUrl, anyString); times = 1;
@@ -134,11 +96,11 @@ public class SQSListenerTest {
      * Test pollAndExecute - SQS Client throws an Exception
      */
     @Test(expected = Exception.class)
-    public void testPollAndExecuteWithException(@Mocked ReceiveMessageRequest receiveMessageRequest) {
+    public void testPollAndExecuteWithException(@Mocked ReceiveMessageRequest receiveMessageRequest) throws Exception {
         new Expectations() {{ // an "expectation block"
             sqs.receiveMessage(receiveMessageRequest); result = new Exception("Faked error");
         }};
-        Deencapsulation.invoke(sqsListener, "pollAndExecute", receiveMessageRequest);
+        sqsListener.pollAndExecute(receiveMessageRequest);
     }
 
     /**
@@ -146,7 +108,7 @@ public class SQSListenerTest {
      */
     @Test
     public void testPollAndExecute(@Mocked ReceiveMessageRequest receiveMessageRequest,
-                                   @Mocked ReceiveMessageResult receiveMessageResult) {
+                                   @Mocked ReceiveMessageResult receiveMessageResult) throws Exception {
         List<Message> messages = new ArrayList<>();
         messages.add(new Message());
 
@@ -154,44 +116,13 @@ public class SQSListenerTest {
             sqs.receiveMessage(receiveMessageRequest); result = receiveMessageResult;
             receiveMessageResult.getMessages(); result = messages;
         }};
-        Deencapsulation.invoke(sqsListener, "pollAndExecute", receiveMessageRequest);
+        sqsListener.pollAndExecute(receiveMessageRequest);
         new Verifications() {{
             taskProcessor.accept(messages); times = 1;
             sqs.deleteMessage(queueUrl, anyString); times = 1;
         }};
     }
 
-    /**
-     * Test startup whn exitOnEmptyQueue = false
-     */
-    @Test
-    public void testStartupFalseExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
-                                                 @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
-        List<Message> messages = new ArrayList<>();
-        messages.add(new Message());
-        AtomicInteger counter = new AtomicInteger(0);
-        sqs = new MockUp<SQSClient>() {
-            @Mock
-            public ReceiveMessageResult receiveMessage(ReceiveMessageRequest request) {
-                // first few message respond with an SQS message
-                // second few responses respond with an empty SQS
-                // in the end, invoke shutdown to stop reading.
-                if (counter.incrementAndGet() < 2) {
-                    receiveMessageResult.setMessages(messages);
-                } else if (counter.incrementAndGet() < 5) {
-                    receiveMessageResult.setMessages(new ArrayList<>());
-                } else if (counter.incrementAndGet() > 5) {
-                    sqsListener.shutdown();
-                }
-                return receiveMessageResult;
-            }
-        }.getMockInstance();
-
-        sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
-        sqsListener.startup();
-        assertTrue(counter.get() > 5);
-
-    }
 
     /**
      * Test startup whn exitOnEmptyQueue = true

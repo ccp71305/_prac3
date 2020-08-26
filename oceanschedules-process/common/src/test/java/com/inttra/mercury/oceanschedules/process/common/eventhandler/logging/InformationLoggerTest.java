@@ -1,20 +1,14 @@
 package com.inttra.mercury.oceanschedules.process.common.eventhandler.logging;
 
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import mockit.Deencapsulation;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 
-@RunWith(JMockit.class)
 public class InformationLoggerTest {
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
@@ -53,16 +47,6 @@ public class InformationLoggerTest {
         list = logger.getMessageList();
         assertEquals(list.size(), 0);
 
-    }
-
-    /**
-     * Test createFilename
-     */
-    @Test
-    public void testCreateFilename() {
-        String s3Folder = "folder";
-        String filename = Deencapsulation.invoke(logger, "createFilename", s3Folder);
-        assertEquals(2, filename.split(S3WorkspaceService.S3_PATH_DELIMITER,-1).length);
     }
 
     /**

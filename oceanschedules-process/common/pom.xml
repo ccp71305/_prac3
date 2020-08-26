@@ -21,8 +21,7 @@
         <hystrix.version>1.5.12</hystrix.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
-        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
-        <jmockit.version>1.34</jmockit.version>
+        <jmockit.version>1.49</jmockit.version>
     </properties>
 
     <dependencies>
@@ -40,11 +39,7 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.netflix.hystrix</groupId>
-            <artifactId>hystrix-core</artifactId>
-            <version>${hystrix.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.github.rholder</groupId>
@@ -101,8 +96,9 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.0.0-M3</version>
                 <configuration>
-                    <!-- Sets the VM argument line used when unit tests are run. -->
-                    <argLine>${jvm.options}</argLine>
+                    <argLine>
+                        -javaagent:"${settings.localRepository}"/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
+                    </argLine>
                 </configuration>
             </plugin>
             <plugin>
