@@ -10,13 +10,14 @@ import com.amazonaws.services.s3.model.PartETag;
 import com.amazonaws.services.s3.model.UploadPartRequest;
 import com.amazonaws.services.s3.model.UploadPartResult;
 import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.RecoverableException;
+import com.inttra.mercury.oceanschedules.process.common.exception.RecoverableException;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.ProcessingException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import javax.ws.rs.ProcessingException;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This class will provide access to uploading large files via S3s multipart upload process

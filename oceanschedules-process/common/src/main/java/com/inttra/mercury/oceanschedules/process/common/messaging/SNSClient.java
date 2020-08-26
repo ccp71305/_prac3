@@ -1,12 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.common.messaging;
 
-import com.amazonaws.SdkClientException;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.AWSUtil;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.UnrecoverableAWSException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -26,15 +23,6 @@ public class SNSClient implements MessageSender {
         PublishRequest publishRequest = new PublishRequest();
         publishRequest.setTopicArn(target);
         publishRequest.setMessage(content);
-
-        try {
-            amazonSNS.publish(publishRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new UnrecoverableAWSException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
-            }
-
-            throw e;
-        }
+        amazonSNS.publish(publishRequest);
     }
 }

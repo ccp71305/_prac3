@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.common.externalwrapper;
 import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.ExternalCallExecutionException;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception.RecoverableException;
+import com.inttra.mercury.oceanschedules.process.common.exception.RecoverableException;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.hystrix.GenericHystrixCommandWithCallable;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.hystrix.GenericHystrixCommandWithInvocation;
 import com.netflix.hystrix.HystrixCommand;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.common.externalwrapper.exception;
+package com.inttra.mercury.oceanschedules.process.common.exception;
 
 public class RecoverableException extends RuntimeException {
 
