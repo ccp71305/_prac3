@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.alias;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import lombok.extern.slf4j.Slf4j;

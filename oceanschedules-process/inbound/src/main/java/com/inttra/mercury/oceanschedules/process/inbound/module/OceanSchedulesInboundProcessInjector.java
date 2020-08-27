@@ -17,14 +17,13 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.E
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
@@ -55,8 +54,6 @@ public class OceanSchedulesInboundProcessInjector extends AbstractModule {
         bind(EventHandlerConfig.class).toInstance(osInboundConfig.getEventHandlerConfig());
         bind(ExceptionEventHandler.class).to(QueueExceptionEventHandler.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
-
-        install(new ExternalWrapperModule());
 
         this.osInboundConfig.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)

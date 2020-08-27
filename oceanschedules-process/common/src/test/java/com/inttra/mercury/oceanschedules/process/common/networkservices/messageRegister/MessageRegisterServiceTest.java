@@ -5,10 +5,8 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.GenericType;
 import java.util.HashMap;
@@ -17,7 +15,6 @@ import java.util.Map;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class MessageRegisterServiceTest {
     private static final String messageKey = "key";
     private static final String responseKey = "response";

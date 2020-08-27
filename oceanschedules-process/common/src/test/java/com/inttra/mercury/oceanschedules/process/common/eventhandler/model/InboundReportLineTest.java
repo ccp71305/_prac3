@@ -1,17 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.common.eventhandler.model;
 
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
@@ -19,7 +13,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-@RunWith(JMockit.class)
 public class InboundReportLineTest {
     private static final String carrierName = "carrierName";
     private static final String inboundFile = "inboundFile";

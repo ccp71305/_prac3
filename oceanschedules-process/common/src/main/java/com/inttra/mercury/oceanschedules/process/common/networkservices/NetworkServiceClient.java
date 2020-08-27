@@ -3,19 +3,20 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.Token;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
 public class NetworkServiceClient {
@@ -136,12 +137,12 @@ public class NetworkServiceClient {
         final String url = webTarget.getUri().toString();
         int httpStatusCode = wae.getResponse().getStatus();
         if (httpStatusCode == 401) {
-            log.debug("HTTP 401 Unauthorized was returned, Retrying {} with new token", url, wae);
+            log.debug("HTTP 401 Unauthorized was returned, Retrying {} with new token - {}", url, wae.getMessage());
             authClient.newToken();
         } else if (httpStatusCode == 404) {
-            log.debug("404 occurred while calling " + method + " to service: " + url, wae);
+            log.debug("404 occurred while calling {} to service: {} - {}", method, url, wae.getMessage());
         } else {
-            log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
+            log.error("Exception occurred while calling {} to service: {} - {}", method, url, wae.getMessage());
         }
         return httpStatusCode;
     }

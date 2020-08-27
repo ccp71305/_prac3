@@ -3,19 +3,14 @@ package com.inttra.mercury.oceanschedules.process.common.eventhandler.exception;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import junit.framework.Assert;
-import mockit.Deencapsulation;
-import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
+import mockit.Verifications;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 
 /**
  *
  *
  */
-@RunWith(JMockit.class)
 public class QueueExceptionEventHandlerTest {
 
     public QueueExceptionEventHandlerTest() {
@@ -33,14 +28,14 @@ public class QueueExceptionEventHandlerTest {
         ExceptionEvent exceptionEvent = null;
         QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
 
-        new Expectations() {
+        instance.handle(exceptionEvent);
+        new Verifications() {
             {
-                sqsClient.sendMessage(anyString, anyString);
+                sqsClient.sendMessage(anyString, QueueExceptionEventHandler.NO_MESSAGE_CONTENT);
                 times = 1;
             }
         };
 
-        instance.handle(exceptionEvent);
     }
 
     /**
@@ -48,38 +43,24 @@ public class QueueExceptionEventHandlerTest {
      * valid exceptionEvent
      *
      * @param sqsClient mock object
-     * @param message mock object
      */
     @Test
-    public void testHandleValidExceptionEvent(@Mocked SQSClient sqsClient, @Mocked Message message) {
+    public void testHandleValidExceptionEvent(@Mocked SQSClient sqsClient) {
         System.out.println("testHandleValidExceptionEvent");
+        Message message = new Message();
+        String errorMessage = message.toString();
         ExceptionEvent exceptionEvent = new ExceptionEvent(message, "Something happened");
         QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
 
-        new Expectations() {
+        instance.handle(exceptionEvent);
+        new Verifications() {
             {
-                sqsClient.sendMessage(anyString, anyString);
+                sqsClient.sendMessage(anyString, errorMessage);
                 times = 1;
             }
         };
-
-        instance.handle(exceptionEvent);
     }
 
-    /**
-     * Test of handle method, of class QueueExceptionEventHandler.
-     * null exception event
-     *
-     * @param sqsClient mock object
-     */
-    @Test
-    public void testMapExceptionEventNull(@Mocked SQSClient sqsClient) {
-        System.out.println("testMapExceptionEventNull");
-        ExceptionEvent exceptionEvent = null;
-        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
-        String messageString = Deencapsulation.invoke(instance, "mapExceptionEvent", new Class<?>[]{ExceptionEvent.class}, exceptionEvent);
-        Assert.assertEquals(QueueExceptionEventHandler.NO_MESSAGE_CONTENT, messageString);
-    }
 
     /**
      * Test of handle method, of class QueueExceptionEventHandler.
@@ -92,23 +73,13 @@ public class QueueExceptionEventHandlerTest {
         System.out.println("testMapExceptionEventEmpty");
         ExceptionEvent exceptionEvent = new ExceptionEvent(null, null);
         QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
-        String messageString = Deencapsulation.invoke(instance, "mapExceptionEvent", new Class<?>[]{ExceptionEvent.class}, exceptionEvent);
-        Assert.assertEquals(QueueExceptionEventHandler.NO_MESSAGE_CONTENT, messageString);
+        instance.handle(exceptionEvent);
+        new Verifications() {
+            {
+                sqsClient.sendMessage(anyString, QueueExceptionEventHandler.NO_MESSAGE_CONTENT);
+                times = 1;
+            }
+        };
     }
 
-    /**
-     * Test of handle method, of class QueueExceptionEventHandler.
-     * null exception event
-     *
-     * @param sqsClient mock object
-     */
-    @Test
-    public void testMapExceptionEventValid(@Mocked SQSClient sqsClient) {
-        System.out.println("testMapExceptionEventNull");
-        Message message = new Message();
-        ExceptionEvent exceptionEvent = new ExceptionEvent(message, "some exception message");
-        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
-        String messageString = Deencapsulation.invoke(instance, "mapExceptionEvent", new Class<?>[]{ExceptionEvent.class}, exceptionEvent);
-        Assert.assertEquals("{Attributes: {},MessageAttributes: {}}", messageString);
-    }
 }
