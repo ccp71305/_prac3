@@ -5,8 +5,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Price;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateCarrierConfig;
@@ -20,6 +23,7 @@ import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -125,16 +129,32 @@ public class CarrierSpotRatesService {
         return false;
     }
 
-    public boolean isSpotRateBooking(String inttraReference) {
+    public SpotRates isSpotRateBooking(String inttraReference) {
         try {
             List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
-            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() == 1) {
-                return true;
+            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
+                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
+                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                    SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
+
+                    for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {
+                        for (Price price : scheduleRate.getPrices()) {
+                            if (price.getPriceId().equalsIgnoreCase(spotRatesToInttraRefDetails.get(0).getPriceId())) {
+                                spotRates.setScheduleRates(Collections.singletonList(ScheduleRate
+                                        .builder()
+                                        .schedule(scheduleRate.getSchedule())
+                                        .prices(Collections.singletonList(price))
+                                        .build()));
+                                return spotRates;
+                            }
+                        }
+                    }
+                }
             }
         } catch (Exception ex) {
             log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
         }
-        return false;
+        return null;
     }
 
     private boolean isSpotRate(String carrierId, String bookerId, String carrierScac) {
