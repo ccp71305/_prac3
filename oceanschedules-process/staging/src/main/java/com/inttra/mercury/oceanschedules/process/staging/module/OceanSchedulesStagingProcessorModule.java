@@ -17,7 +17,6 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.E
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.QueueExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventPublisher;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.SNSEventPublisher;
-import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.ExternalWrapperModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
@@ -55,8 +54,6 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
         bind(MessageSender.class).to(SQSClient.class);
         bind(Listener.class).to(SQSListener.class);
         bind(Clock.class).toInstance(Clock.systemUTC());
-
-        install(new ExternalWrapperModule());
 
         this.configuration.getServiceDefinitions().forEach(serviceDefinition -> {
             bind(ServiceDefinition.class)
