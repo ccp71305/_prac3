@@ -74,7 +74,7 @@ public class S3ArchiveHandler {
 
                 switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     case INSERT:
-                        String key = calcKey(siContract.getCreationDatetime().getLocalDateTime(), siContract.getInttraReference(), siContract.getVersionId());
+                        String key = calcKey(siContract.getMessageDatetime().getLocalDateTime(), siContract.getInttraReference(), siContract.getVersionId());
                         writeToS3(s3ArchiveBucket, key, siJson);
                         break;
 
