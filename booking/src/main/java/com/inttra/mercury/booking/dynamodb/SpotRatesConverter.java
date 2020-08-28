@@ -29,21 +29,17 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
     public SpotRates unconvert(String s) {
     	try {
     		String[] parts = s.split(":", 2);
-            Class<?> clazz;
             String dataStr;
     		if(parts[0].contains("|")) {
                 String[] arr = parts[0].split("\\|");
-                clazz = Class.forName(arr[1]);
                 byte[] tmpCompressedByteArr = Base64.getDecoder().decode(parts[1]);
                 dataStr = new String(GZip.decompress(tmpCompressedByteArr), CHARSET_UTF8);
             }
             else{
-                clazz = Class.forName(parts[0]);
                 dataStr = parts[1];
             }
 
-				
-    		return (SpotRates)om.readValue(dataStr, clazz);
+    		return om.readValue(dataStr, SpotRates.class);
     	}
     	catch (Exception e) {
     		throw new IllegalArgumentException(e);
