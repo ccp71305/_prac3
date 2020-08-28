@@ -52,10 +52,10 @@ public class SIContract {
     @ApiModelProperty(value = "Shipping Instruction state")
     private SIStateType siStateType;
 
-    @ApiModelProperty(value = "Date/time when the Shipping Instruction was received")
+    @ApiModelProperty(value = "Date/time when this version of Shipping Instruction was created")
     private Date messageDatetime;
 
-    @ApiModelProperty(value = "Date/time when the Shipping Instruction was created")
+    @ApiModelProperty(value = "Date/time when the original Shipping Instruction was created")
     private Date creationDatetime;
 
     @ApiModelProperty(value = "General comments")
