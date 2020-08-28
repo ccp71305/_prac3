@@ -68,3 +68,4 @@ bookingFeedConfiguration:
   maximumThreadCount: 1
   enabled: true
   s3BucketName: inttra-int-s3-bookingdetail-s3archive
+  feedInclusionFilterEnabled: false
