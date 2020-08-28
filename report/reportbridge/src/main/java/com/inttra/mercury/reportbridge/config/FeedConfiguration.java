@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
@@ -20,5 +22,9 @@ public class FeedConfiguration {
     private boolean enabled;
 
     private String s3BucketName;
+
+    private boolean feedInclusionFilterEnabled = false;
+
+    private List<FeedInclusionFilter> feedInclusionFilterList;
 }
 

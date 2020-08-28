@@ -8,13 +8,19 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.reportbridge.booking.model.MessageDetail;
 import com.inttra.mercury.reportbridge.booking.persistence.BookingFeedDao;
 import com.inttra.mercury.reportbridge.common.s3.S3WorkspaceService;
 import com.inttra.mercury.reportbridge.config.FeedConfiguration;
+import com.inttra.mercury.reportbridge.config.FeedInclusionFilter;
+import com.inttra.mercury.reportbridge.config.FeedInclusionFilterType;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -54,6 +60,14 @@ public class BookingFeedService {
         }
         BookingDetail bookingDetail = JsonSupport.fromJson(objectMapperForBookingDetail, bookingJsonString, BookingDetail.class);
         validateBookingDetail(messageDetail, bookingDetail);
+
+        if(bookingFeedConfiguration.isFeedInclusionFilterEnabled()) {
+            if(!applyFeedInclusionFilter(bookingDetail)) {
+                log.info(String.format("Feed inclusion filter rule failed: for bookingId: %s and sequence number: %s" , bookingDetail.getBookingId(), bookingDetail.getSequenceNumber()));
+                return true;
+            }
+        }
+
         Date partitionDate = bookingFeedDao.getPartitionDateForBooking(bookingDetail);
         BookingFeedDetail bookingFeedDetail = new BookingFeedDetail(bookingDetail, partitionDate);
         if(bookingFeedDetail.getBookingDetail().isCoreBooking()) {
@@ -96,5 +110,65 @@ public class BookingFeedService {
                     " BookingId(input): %s , BookingId(bookingdetail) %s , SequenceNumber(input) %s, SequenceNumber(bookingdetail) %s", messageDetail.getBookingId()
                     , bookingDetail.getBookingId(), messageDetail.getSequenceNumber(), bookingDetail.getSequenceNumber()));
         }
+    }
+
+
+    private boolean applyFeedInclusionFilter(BookingDetail bookingDetail) {
+        return applyChannelFilter(bookingDetail) || applyEDIIDFilter(bookingDetail);
+    }
+
+    private FeedInclusionFilter getFeedInclusionFilter(FeedInclusionFilterType feedInclusionFilterType) {
+        if (bookingFeedConfiguration.getFeedInclusionFilterList() != null && !bookingFeedConfiguration.getFeedInclusionFilterList().isEmpty()) {
+            return bookingFeedConfiguration.getFeedInclusionFilterList().stream().filter(feedInclusionFilter -> feedInclusionFilterType.equals(feedInclusionFilter.getFilterType()))
+                    .findFirst().orElse(null);
+        }
+        return null;
+    }
+
+    private boolean applyChannelFilter(BookingDetail bookingDetail) {
+        FeedInclusionFilter channelFeedInclusionFilter = getFeedInclusionFilter(FeedInclusionFilterType.BK_CHANNEL);
+        if (validateFeedInclusionFilter(channelFeedInclusionFilter)) {
+            return channelFeedInclusionFilter.getParameterValues().contains(bookingDetail.getChannel().name());
+        }
+        return true;
+    }
+
+    private boolean applyEDIIDFilter(BookingDetail bookingDetail) {
+        FeedInclusionFilter ediFeedInclusionFilter = getFeedInclusionFilter(FeedInclusionFilterType.BK_EDIID);
+        if (validateFeedInclusionFilter(ediFeedInclusionFilter)) {
+            String senderId = getSenderId(bookingDetail);
+            return ediFeedInclusionFilter.getParameterValues().stream().anyMatch(ediId -> ediId.equalsIgnoreCase(senderId));
+        }
+        return true;
+    }
+
+    private boolean validateFeedInclusionFilter(FeedInclusionFilter feedInclusionFilter) {
+        return  (feedInclusionFilter != null
+                && feedInclusionFilter.isEnabled()
+                && feedInclusionFilter.getParameterValues() != null
+                && !feedInclusionFilter.getParameterValues().isEmpty());
+    }
+
+    private String getSenderId(BookingDetail bookingDetail) {
+       if (bookingDetail.getPayloadType() != null) {
+           switch (bookingDetail.getPayloadType()) {
+               case RequestAmend:
+                   return ((BookingRequestContract) bookingDetail.getPayload()).getSenderID();
+
+               case Cancel:
+                   return ((CancelMessage) bookingDetail.getPayload()).getSenderID();
+
+               case ConfirmPending:
+                   return ((ConfirmPendingMessage) bookingDetail.getPayload()).getSenderID();
+
+               case DeclineReplace:
+                   return ((DeclineReplaceMessage) bookingDetail.getPayload()).getSenderID();
+
+                   default:
+                       return null;
+
+           }
+       }
+       return null;
     }
 }

@@ -68,3 +68,19 @@ bookingFeedConfiguration:
   maximumThreadCount: 1
   enabled: true
   s3BucketName: inttra2-qa-s3-bookingdetail-s3archive
+  feedInclusionFilterEnabled: true
+  feedInclusionFilterList:
+    - enabled: true
+      filterType: BK_CHANNEL
+      parameterValues:
+        - WEB
+    - enabled: true
+      filterType: BK_EDIID
+      parameterValues:
+        - CA2000
+        - CU2100
+        - CU2000
+        - CUBK001
+        - CA1000
+        - CABK001
+        - CUBK003
