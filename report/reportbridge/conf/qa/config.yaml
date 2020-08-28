@@ -71,9 +71,9 @@ bookingFeedConfiguration:
   feedInclusionFilterEnabled: true
   feedInclusionFilterList:
     - enabled: true
-        filterType: BK_CHANNEL
-        parameterValues:
-          - WEB
+      filterType: BK_CHANNEL
+      parameterValues:
+        - WEB
     - enabled: true
       filterType: BK_EDIID
       parameterValues:
