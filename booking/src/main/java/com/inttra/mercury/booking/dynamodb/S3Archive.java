@@ -9,22 +9,19 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 import net.sourceforge.argparse4j.inf.Subparser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 public class S3Archive extends ConfiguredCommand<BookingConfig> {
 
-	private static final Logger logger = LoggerFactory.getLogger(ImportEvents.class);
+	private static final Logger logger = LoggerFactory.getLogger(S3Archive.class);
 
 	public S3Archive() {
 		super("s3archive", "Archive (or re-archive) all details for a given booking to S3");

@@ -10,17 +10,14 @@ import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.util.SequenceId;
 import com.inttra.mercury.booking.util.UniqueId;
-import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 
 
@@ -41,7 +38,7 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, UniqueId.class,
-                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
+                RapidReservation.class, TemplateSummary.class, SequenceId.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);

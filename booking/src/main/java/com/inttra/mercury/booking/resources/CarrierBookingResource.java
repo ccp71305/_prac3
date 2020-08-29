@@ -15,9 +15,6 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.containertracking.model.Container;
-import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
-import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -28,8 +25,6 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -54,17 +49,14 @@ public class CarrierBookingResource {
     private BookingService bookingService;
 
     private ValidationService validationService;
-
-	private ContainerTrackingService containerTrackingService;
-
+    
     @Inject
     public CarrierBookingResource(BookingService bookingService,
-                                  ValidationService validationService,
-                                  ContainerTrackingService containerTrackingService) {
+                                  ValidationService validationService) {
         this.bookingService = bookingService;
         this.validationService = validationService;
-        this.containerTrackingService = containerTrackingService;
     }
+    
     @Timed
     @POST
     @Path("{inttraReferenceId}/confirm")
@@ -204,54 +196,6 @@ public class CarrierBookingResource {
         return validationService.validate(actor, contract);
     }
 
-	@GET
-	@Path("/{inttraReferenceNumber}/containers")
-	@ApiOperation(value = "Fetch all containers and associated events for a given booking")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public List<Container> findByInttraReferenceNumber(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber) throws Exception {
-		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-		List<Container> containers = containerTrackingService.getContainers(actor, inttraReferenceNumber); 
-		if (containers != null) {
-			return containers;
-		}
-		else {
-			throw new NotFoundException(
-					messages.resolveMessage(
-							"bookingNotFound",
-							MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
-		}
-	}
-
-	@GET
-	@Path("/{inttraReferenceNumber}/containers/{equipmentId}")
-	@ApiOperation(value = "Fetch a single container and associated events for a given booking")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public Container findByInttraReferenceNumberAndEquipmentId(@Context SecurityContext sc, 
-			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
-			@NotNull @NotEmpty @PathParam("equipmentId") String equipmentId) throws Exception {
-		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-		Container container = containerTrackingService.getContainer(actor, inttraReferenceNumber, equipmentId);
-		if (container != null) {
-			return container;
-		}
-		else {
-			throw new NotFoundException(
-					messages.resolveMessage(
-							"bookingNotFound",
-							MessageSupport.newELContext("bookingId", inttraReferenceNumber)));
-		}
-	}
-	
-	@POST
-	@Path("/containers")
-	@ApiOperation(value = "Add container tracking events")
-	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public int addContainerTrackingEvents(@Context SecurityContext sc, List<ContainerTrackingEventMessage> payloads) throws Exception {
-		InttraPrincipal actor = (InttraPrincipal)sc.getUserPrincipal();
-		payloads.forEach(x -> x.setZip("API"));
-		return containerTrackingService.addEvents(actor, payloads);
-	}
-	
 	@POST
 	@Path("/{inttraReferenceNumber}/s3archive")
 	@ApiOperation(value = "Archive (or re-archive) all details for a given booking to S3")

@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 
-
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -23,8 +22,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
@@ -35,9 +32,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.containertracking.model.Container;
-import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
-import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.core.SearchResult;
 import org.testng.Assert;
@@ -49,7 +43,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -907,52 +900,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(confirmResult.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(confirmResult.getBooking().getCarrierId());
         Assert.assertEquals(confirmResult.getBooking().getCarrierId(), request.getCarrierId());
-
-        ContainerTrackingService containerTrackingService = getInstance(ContainerTrackingService.class);
-        Booking booking = confirmResult.getBooking();
-        List<Equipment> equipment = booking.calcEquipment();
-        int totalEvents = 0;
-        for (int i = 0, ilen = equipment.size(); i < ilen; i++) {
-        	List<ContainerTrackingEventMessage> messages = new ArrayList<ContainerTrackingEventMessage>();
-        	int numEvents = TestSupport.genRandomInt(3, 8);
-        	for (int j = 0, jlen = numEvents; j < jlen; j++) {
-        		messages.add(genRandomContainerTrackngEventMessage(equipment.get(i), booking));
-        	}
-        	containerTrackingService.addEvents(booker, messages);
-        	totalEvents += numEvents;
-        }
-
-        List<Container> containers = containerTrackingService.getContainers(booker, confirmResult.getBooking().getInttraReferenceNumber());
-        Assert.assertNotNull(containers);
-        Assert.assertEquals(containers.size(), equipment.size());
-        int foundEvents = 0;
-        for (Container container : containers) {
-        	foundEvents += container.getEvents().size();
-        }
-        Assert.assertEquals(foundEvents, totalEvents);
-
     }
-
-    private static final List<String> CONTAINER_TRACKING_EVENT_STATUS_CODES = Collections.list(ResourceBundle.getBundle("containertracking/i18n/StatusCode").getKeys());
-
-    private ContainerTrackingEventMessage genRandomContainerTrackngEventMessage(Equipment equipment, Booking booking) {
-    	String statusCode = CONTAINER_TRACKING_EVENT_STATUS_CODES.get(TestSupport.genRandomInt(0, CONTAINER_TRACKING_EVENT_STATUS_CODES.size() - 1));
-    	return ContainerTrackingEventMessage.builder()
-		.statusCode(statusCode)
-		.equipmentId(equipment.getIdentifierValue())
-		.equipmentTypeId(equipment.getEquipmentSizeCode().getSizeCodeValue())
-		.carrierReferenceNumber(booking.getCarrierReferenceNumber())
-		.carrierScac(booking.calcEnrichedParty(PartyRole.Carrier).getPartyScac())
-		.sealNumber(TestSupport.genRandomString("SEAL_"))
-		.statusLocationCode(booking.calcPlaceOfReceipt().getIdentifierValue())
-		.statusDate(new Date(LocalDateTime.now()))
-		.conveyanceNumber(booking.calcMainCarriageConveyanceNumber() != null ? booking.calcMainCarriageConveyanceNumber() : TestSupport.genRandomString("VOYAGE_"))
-		.vesselName(booking.calcMainCarriageVesselName())
-		.txSetHdrNumber(System.currentTimeMillis())
-		.zip(TestSupport.genRandomString("ZIP_"))
-		.fullEmptyIndicatorCode(TestSupport.genRandomInt(0,10) % 2 == 0 ? "E" : "L")
-		.build();
-    }
+    
 
     @Test(groups = {"integration"})
     public void testRequestLocationEnrichment() throws Exception {

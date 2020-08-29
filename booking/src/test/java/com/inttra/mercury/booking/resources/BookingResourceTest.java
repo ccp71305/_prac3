@@ -1,31 +1,27 @@
 package com.inttra.mercury.booking.resources;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
-
-import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
-import com.inttra.mercury.booking.model.CancelRequest;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.CancelRequest;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
-import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.CollectionSupport;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 public class BookingResourceTest {
 
@@ -50,9 +46,8 @@ public class BookingResourceTest {
 		Mockito.when(networkParticipantService.getByNetworkParticipantId(Mockito.eq(user.getNetworkParticipantId())))
 		.thenReturn(Optional.of(new NetworkParticipant(user.getNetworkParticipantId(), TestSupport.genRandomString("NP_"), String.valueOf(user.getCompanyId()), null)));
 		
-		ContainerTrackingService containerTrackingService = Mockito.mock(ContainerTrackingService.class);
 
-		CarrierBookingResource carrierResource = new CarrierBookingResource(bookingService, validationService, containerTrackingService);
+		CarrierBookingResource carrierResource = new CarrierBookingResource(bookingService, validationService);
 		CustomerBookingResource customerResource = new CustomerBookingResource(bookingService, validationService, networkParticipantService);
 
 		SecurityContext securityContext = Mockito.mock(SecurityContext.class);

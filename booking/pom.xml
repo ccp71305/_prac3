@@ -33,7 +33,7 @@
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
         <jackson.dataformat.xml.version>2.9.9</jackson.dataformat.xml.version>
     </properties>
-    
+
     <distributionManagement>
         <repository>
             <id>booking-model-s3-release</id>
@@ -81,23 +81,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-	    <dependency>
-	    <groupId>com.syncron.amazonaws</groupId>
-	    <artifactId>simba-athena-jdbc-driver</artifactId>
-	    <version>2.0.2</version>
-	</dependency>
-	    <dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>aws-java-sdk-athena</artifactId>
-            <version>${aws.java.sdk.version}</version>
-
-            <exclusions>
-                <exclusion>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-databind</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-datapipeline</artifactId>
@@ -123,16 +106,16 @@
             <artifactId>aws-lambda-java-events</artifactId>
             <version>2.2.2</version>
         </dependency>
-	    <dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
             <version>1.0</version>
-	    <exclusions>
-		<exclusion>
-		    <groupId>com.amazonaws</groupId>
-		    <artifactId>aws-java-sdk-dynamodb</artifactId>
-		</exclusion>
-	    </exclusions>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.amazonaws</groupId>
+                    <artifactId>aws-java-sdk-dynamodb</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -327,12 +310,12 @@
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-forms</artifactId>
             <version>${dropwizard.version}</version>
-	    <exclusions>
+            <exclusions>
                 <exclusion>
                     <groupId>org.glassfish.hk2.external</groupId>
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
-	    </exclusions>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.dropwizard.metrics</groupId>
@@ -375,77 +358,77 @@
             <groupId>io.swagger</groupId>
             <artifactId>swagger-jersey2-jaxrs</artifactId>
             <version>${swagger.version}</version>
-	    <exclusions>
+            <exclusions>
                 <exclusion>
                     <groupId>org.glassfish.hk2.external</groupId>
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
-	    </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>io.swagger</groupId>
-        <artifactId>swagger-models</artifactId>
-        <version>${swagger.version}</version>
-    </dependency>
-    <dependency>
-        <groupId>org.webjars</groupId>
-        <artifactId>swagger-ui</artifactId>
-        <version>3.0.19</version>
-        <scope>runtime</scope>
-    </dependency>
-    <dependency>
-        <groupId>pl.allegro.tech</groupId>
-        <artifactId>embedded-elasticsearch</artifactId>
-        <version>2.10.0</version>
-        <scope>test</scope>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-models</artifactId>
+            <version>${swagger.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.webjars</groupId>
+            <artifactId>swagger-ui</artifactId>
+            <version>3.0.19</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>pl.allegro.tech</groupId>
+            <artifactId>embedded-elasticsearch</artifactId>
+            <version>2.10.0</version>
+            <scope>test</scope>
 
-        <exclusions>
-            <exclusion>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-	<dependency>
-	    <groupId>com.palominolabs.metrics</groupId>
-	    <artifactId>metrics-guice</artifactId>
-	    <version>3.2.2</version>
-        <exclusions>
-            <exclusion>
-                <groupId>io.dropwizard.metrics</groupId>
-                <artifactId>metrics-core</artifactId>
-            </exclusion>
-        </exclusions>
-	</dependency>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-databind</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.palominolabs.metrics</groupId>
+            <artifactId>metrics-guice</artifactId>
+            <version>3.2.2</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.dropwizard.metrics</groupId>
+                    <artifactId>metrics-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>com.github.tomakehurst</groupId>
             <artifactId>wiremock-standalone</artifactId>
             <version>2.18.0</version>
             <scope>test</scope>
         </dependency>
-	<dependency>
-	    <groupId>com.fasterxml.jackson.module</groupId>
-	    <artifactId>jackson-module-jsonSchema</artifactId>
-	    <version>2.9.8</version>
-	    <scope>test</scope>
-	</dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-jsonSchema</artifactId>
+            <version>2.9.8</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury.transformer</groupId>
             <artifactId>transformer</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>test</scope>
         </dependency>
-	<dependency>
-	    <groupId>com.github.wumpz</groupId>
-	    <artifactId>diffutils</artifactId>
-	    <version>3.0</version>
-	    <scope>test</scope>
-	</dependency>
-    <dependency>
-        <groupId>org.javers</groupId>
-        <artifactId>javers-core</artifactId>
-        <version>5.1.3</version>
-    </dependency>
+        <dependency>
+            <groupId>com.github.wumpz</groupId>
+            <artifactId>diffutils</artifactId>
+            <version>3.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.javers</groupId>
+            <artifactId>javers-core</artifactId>
+            <version>5.1.3</version>
+        </dependency>
         <dependency>
             <groupId>org.elasticsearch</groupId>
             <artifactId>elasticsearch</artifactId>
@@ -481,7 +464,9 @@
                         <executions>
                             <execution>
                                 <id>booking-model</id>
-                                <goals><goal>jar</goal></goals>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
                                 <phase>package</phase>
                                 <configuration>
                                     <finalName>booking-model-${project.version}</finalName>
@@ -493,8 +478,10 @@
                                         <include>com/inttra/mercury/booking/util/**/*.*</include>
                                         <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
                                         <include>com/inttra/mercury/booking/validation/ValidationContext.*</include>
-                                        <include>com/inttra/mercury/booking/networkservices/geography/model/**/*.*</include>
-                                        <include>com/inttra/mercury/booking/networkservices/referencedata/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/networkservices/geography/model/**/*.*
+                                        </include>
+                                        <include>com/inttra/mercury/booking/networkservices/referencedata/model/**/*.*
+                                        </include>
                                         <include>com/inttra/mercury/booking/networkservices/Status.*</include>
                                         <include>com/inttra/mercury/booking/validation/ValidationHelper.*</include>
                                         <include>com/inttra/mercury/booking/validation/MessageGenerator.*</include>
@@ -510,7 +497,9 @@
                         <executions>
                             <execution>
                                 <id>booking-model-deploy</id>
-                                <goals><goal>deploy-file</goal></goals>
+                                <goals>
+                                    <goal>deploy-file</goal>
+                                </goals>
                                 <phase>package</phase>
                                 <configuration>
                                     <file>${project.basedir}/target/booking-model-${project.version}.jar</file>
@@ -639,12 +628,12 @@
                     <groups>integration</groups>
                     <includes>
                         <include>**/*Test.java</include>
-			            <include>**/FlowTests.java</include>
+                        <include>**/FlowTests.java</include>
                     </includes>
-                      <excludes>
-                    <!-- Instances will be found dynamically by FlowTests::factory-->
-			            <exclude>**/FlowTest.java</exclude>
-		            </excludes>
+                    <excludes>
+                        <!-- Instances will be found dynamically by FlowTests::factory-->
+                        <exclude>**/FlowTest.java</exclude>
+                    </excludes>
                     <systemProperties>
                         <property>
                             <name>config</name>
@@ -732,7 +721,8 @@
                                 <location>com.inttra.mercury.booking.carrierrule.resource</location>
                                 <location>com.inttra.mercury.booking.resources</location>
                                 <location>com.inttra.mercury.booking.template.TemplateResource</location>
-                                <location>com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource</location>
+                                <location>com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource
+                                </location>
                             </locations>
                             <basePath>/booking</basePath>
                             <info>
@@ -743,7 +733,8 @@
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
                             <swaggerFileName>booking-2.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
-                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
+                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter
+                            </modelConverters>
                         </apiSource>
 
                         <!-- Generate the customer side api swagger json file-->
@@ -762,7 +753,8 @@
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
                             <swaggerFileName>booking-customer-2.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
-                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
+                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter
+                            </modelConverters>
                         </apiSource>
                     </apiSources>
                 </configuration>
