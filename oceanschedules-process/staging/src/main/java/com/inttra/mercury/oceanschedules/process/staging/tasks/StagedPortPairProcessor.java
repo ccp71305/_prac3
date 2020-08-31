@@ -312,6 +312,8 @@ public class StagedPortPairProcessor {
         }
 
         // Non yaml configurable
+        conf.set("spark.hadoop.mapreduce.fileoutputcommitter.algorithm.version","2");
+        conf.set("spark.hadoop.mapreduce.fileoutputcommitter.cleanup-failures.ignored","true");
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_AWS_CREDENTIALS_PROVIDER.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_CONNECTION_MAX.getDefaultValue());
         conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_THREADS_MAX.getKey(), SparkConfigDefaultValues.SPARK_HADOOP_FS_S3A_THREADS_MAX.getDefaultValue());
