@@ -9,18 +9,21 @@ import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.PropertyConfigurator;
+
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Set;
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.ValidationException;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This application will listen to an SQS listener for inbound messages
@@ -69,6 +72,7 @@ public class OceanSchedulesStagingProcessor {
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide at most one configuration file");
         }
+        //loadLog4jProperties();
         String configFile = args[0];
         OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(configFile);
         validateConfig(osLoaderConfig, configFile);
@@ -86,4 +90,8 @@ public class OceanSchedulesStagingProcessor {
 
     }
 
+    private static void loadLog4jProperties() {
+        LogManager.resetConfiguration();
+        PropertyConfigurator.configure(OceanSchedulesStagingProcessor.class.getClassLoader().getResource("log4j.properties"));
+    }
 }
