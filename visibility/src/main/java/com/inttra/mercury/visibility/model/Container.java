@@ -6,6 +6,8 @@ import com.inttra.mercury.visibility.networkservices.referencedata.model.Contain
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -51,14 +53,9 @@ public class Container implements Comparable<Container> {
 
     @Override
     public int compareTo(Container other) {
-        if (latestStatusDate == null || other == null || other.latestStatusDate == null
-            || latestStatusLocation == null || other.latestStatusLocation == null
-            || latestStatusLocation.getLocationName() == null || other.latestStatusLocation.getLocationName() == null) {
-            throw new IllegalStateException("Missing latestStatusDate or latestStatusLocation fields for comparison.");
-        }
-        int result = latestStatusDate.getDateValue().compareTo(other.latestStatusDate.getDateValue());
+        int result = Comparator.nullsFirst(Geography::compareTo).compare(latestStatusLocation, other.latestStatusLocation);
         if (result == 0) {
-            result = latestStatusLocation.getLocationName().compareTo(other.latestStatusLocation.getLocationName());
+            result = Comparator.nullsFirst(Date::compareTo).compare(latestStatusDate, other.latestStatusDate);
         }
         return result;
     }

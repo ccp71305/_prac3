@@ -7,6 +7,7 @@ import io.swagger.annotations.ApiModel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,14 +50,9 @@ public class Container implements Comparable<Container> {
 
     @Override
     public int compareTo(Container other) {
-        if (latestEventDateTime == null || other == null || other.latestEventDateTime == null
-            || latestEventLocation == null || other.latestEventLocation == null
-            || latestEventLocation.getLocationName() == null || other.latestEventLocation.getLocationName() == null) {
-            throw new IllegalStateException("Missing latestEventDateTime or latestEventLocation fields for comparison.");
-        }
-        int result = latestEventDateTime.getDateValue().compareTo(other.latestEventDateTime.getDateValue());
+        int result = Comparator.nullsFirst(Geography::compareTo).compare(latestEventLocation, other.latestEventLocation);
         if (result == 0) {
-            result = latestEventLocation.getLocationName().compareTo(other.latestEventLocation.getLocationName());
+            result = Comparator.nullsFirst(Date::compareTo).compare(latestEventDateTime, other.latestEventDateTime);
         }
         return result;
     }
