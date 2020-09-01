@@ -19,6 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +63,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testNullSqsBody() {
         Message message = buildSqsMessage(null);
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
             new ExceptionEvent(message, "Body content is null or missing from SQS Message. Could not process SQS message ID null");
@@ -75,7 +76,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testNullSNSBody() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(null));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
             new ExceptionEvent(message, "No Metadata found in SNS message. Could not process SQS message ID null");
@@ -88,7 +89,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testNullRootWorkFlowId() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData(null, null)));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
             new ExceptionEvent(message, "Root Work Flow Id was not provided");
@@ -101,7 +102,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testEmptyProjections() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", new HashMap<>())));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
             new ExceptionEvent(message, "No Projections found in Metadata");
@@ -114,7 +115,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testNullScacInProjection() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", ""))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
             new ExceptionEvent(message, "SCAC code is missing from meta data for root workflow id rootWorkflowId");
@@ -127,7 +128,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedCanProcessCheck() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -146,7 +147,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedPublishEvent() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -167,7 +168,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void alreadyProcessingScac() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -182,7 +183,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedStartEvent() throws IOException {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -204,7 +205,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedStagingProcess() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -236,7 +237,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedDeltaProcess() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -269,7 +270,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedSendLoaderSqs() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -303,7 +304,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void failedSendOutboundSqs() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -338,7 +339,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Test
     public void testProcessPassedStagedPortPairProcessor() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
-        List<Message> messages = List.of(message);
+        List<Message> messages = Arrays.asList(message);
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
             result = true;
