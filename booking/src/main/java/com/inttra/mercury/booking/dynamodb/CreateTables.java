@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.util.SequenceId;
 import com.inttra.mercury.booking.util.UniqueId;
-import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
@@ -64,7 +63,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, UniqueId.class,
-                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class, SpotRatesDetail.class, SpotRatesToInttraRefDetail.class);
+                RapidReservation.class, TemplateSummary.class, SequenceId.class, SpotRatesDetail.class, SpotRatesToInttraRefDetail.class);
 
         for (Class<?> table : tables) {
 
