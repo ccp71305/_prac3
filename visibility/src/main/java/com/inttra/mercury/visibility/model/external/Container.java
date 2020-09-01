@@ -50,10 +50,7 @@ public class Container implements Comparable<Container> {
 
     @Override
     public int compareTo(Container other) {
-        int result = Comparator.nullsFirst(Geography::compareTo).compare(latestEventLocation, other.latestEventLocation);
-        if (result == 0) {
-            result = Comparator.nullsFirst(Date::compareTo).compare(latestEventDateTime, other.latestEventDateTime);
-        }
-        return result;
+        int result = Comparator.nullsFirst(Date::compareTo).compare(latestEventDateTime, other.latestEventDateTime);
+        return result == 0 ? Comparator.nullsFirst(Geography::compareTo).compare(latestEventLocation, other.latestEventLocation) : result;
     }
 }
