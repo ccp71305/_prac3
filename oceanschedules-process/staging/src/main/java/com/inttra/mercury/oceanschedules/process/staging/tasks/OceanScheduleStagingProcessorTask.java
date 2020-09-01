@@ -13,10 +13,11 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Eve
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
-import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 import java.io.IOException;
 import java.time.ZoneId;
@@ -24,9 +25,6 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 
 /**
  * Main task manager for processing a carrier's inbound OS staging data
@@ -126,14 +124,6 @@ public class OceanScheduleStagingProcessorTask {
         return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
-    private String getMessageId(MetaData metaData) {
-        String messageId = metaData.getMessageId();
-        if (Strings.isNullOrEmpty(messageId)) {
-            throw new NullPointerException("MessageId was not provided in MetaData.");
-        }
-        return messageId;
-    }
-
     private String getScac(Map<String, String> projections, String rootWorkflowId) {
         String scac = projections.get(SCAC);
         if (Strings.isNullOrEmpty(scac)) {
@@ -195,19 +185,6 @@ public class OceanScheduleStagingProcessorTask {
                 message.getBody(),
                 oceanSchedulesLoaderConfig.getAwsConfig().getComponentName(),
                 result
-        );
-    }
-
-    private MetaData buildInitialMetaData(final String rootWorkflowId, final Map<String, String> projections) {
-        return new MetaData(
-                UUID.randomUUID().toString(),
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                null,
-                projections
         );
     }
 

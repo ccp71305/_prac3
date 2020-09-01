@@ -3,22 +3,26 @@ package com.inttra.mercury.oceanschedules.process.staging.tasks;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
+import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
-import mockit.Mock;
-import mockit.MockUp;
+import mockit.Expectations;
 import mockit.Mocked;
+import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.ArrayList;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
-
-import static org.junit.Assert.assertTrue;
+import java.util.Map;
 
 public class OceanScheduleStagingProcessorTaskTest {
 
@@ -45,109 +49,341 @@ public class OceanScheduleStagingProcessorTaskTest {
 
     private OceanScheduleStagingProcessorTask task;
 
-    private String metaData;
-
-    private String snsBody;
-
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
 
     @Before
     public void setup() {
         task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor, messageRegisterService);
-        metaData = "{  \n" +
-                "   \"messageId\":\"dc981f7c-b718-4490-b885-b39086771faa\",\n" +
-                "   \"workflowId\":\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\",\n" +
-                "   \"rootWorkflowId\":\"rudra-test\",\n" +
-                "   \"parentWorkflowId\":\"2337736c-f65c-45ac-85ef-9a09e7debf3a\",\n" +
-                "   \"bucket\":\"inttra-int-workspace\",\n" +
-                "   \"fileName\":\"rudra-test/oneTransFileForTest.txt\",\n" +
-                "   \"component\":\"router\",\n" +
-                "   \"exitStatus\":\"success\",\n" +
-                "   \"timestamp\":\"2018-03-01 03:40:02.75\",\n" +
-                "   \"projections\":{  \n" +
-                "      \"formatId\":\"58\",\n" +
-                "      \"scac\":\"HLCU\",\n" +
-                "      \"mftId\":\"CA2000\",\n" +
-                "      \"s3EventCreationTime\":\"2018-03-01 03:40:04.06\",\n" +
-                "      \"dispatcherStartRunTime\":\"2018-02-28 22:39:58.91\",\n" +
-                "      \"contextCode\":\"publishSchedule\",\n" +
-                "      \"ediId\":\"CA2000\",\n" +
-                "      \"structuralValidationForFormatDisabled\":\"true\",\n" +
-                "      \"integrationProfileId\":\"2\",\n" +
-                "      \"integrationProfileFormatId\":\"7\"\n" +
-                "   }\n" +
-                "}";
-        snsBody = "{\n" +
-                "  \"Type\" : \"Notification\",\n" +
-                "  \"MessageId\" : \"a87b27cd-4198-5a09-b0cb-7434597d3b6b\",\n" +
-                "  \"TopicArn\" : \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader\",\n" +
-                "  \"Subject\" : \"os-Outbound\",\n" +
-                "  \"Message\" : \"{  \\n  \\\"messageId\\\":\\\"25\\\",\\n  \\\"workflowId\\\":\\\"f6de168c-4e70-4bdb-bf6b-ffcdc0b61cac\\\",\\n  \\\"rootWorkflowId\\\":\\\"rudra-test\\\",\\n  \\\"parentWorkflowId\\\":\\\"2337736c-f65c-45ac-85ef-9a09e7debf3a\\\",\\n  \\\"bucket\\\":\\\"inttra-int-workspace\\\",\\n  \\\"fileName\\\":\\\"rudra-test/oneTransFileForTest.txt\\\",\\n  \\\"component\\\":\\\"router\\\",\\n  \\\"exitStatus\\\":\\\"success\\\",\\n  \\\"timestamp\\\":\\\"2018-03-01 03:40:02.75\\\",\\n  \\\"projections\\\":{  \\n     \\\"processDate\\\": \\\"2018-08-08\\\",\\n     \\\"scac\\\": \\\"test\\\"\\n  }\\n}\",\n" +
-                "  \"Timestamp\" : \"2018-08-23T20:18:45.180Z\",\n" +
-                "  \"SignatureVersion\" : \"1\",\n" +
-                "  \"Signature\" : \"Osn6z8CK62qYM2SFOVHmu7yWmWEMPiTHPYI1LO+21gmDY045Warq26rUKQ3lH5X5COmWj7T52rYtoSn8+xd9Jr6e707qQrF7Hff7ZtJRBoHyVK5Tw5IkcCY8ZbcP3vmgMDouiTvgWN2lrMjvN1x8aKOvcA/PyHXxZpo9th3d4gCKo4bsGW9zqPju63yj9MWEjrBODb+7WHUd+FjtniSyEfdwxINRAw8JXCUw9ckDhs9BCvxaENzanJD3wHZt4WWkgaeVXilHjeC4mDxww51LCBUKHxobxfQziZiqSUc5UbsUNu2fjmJ4J/z/GTnCDYTQQg8XEKrtMoeFSfvoYZ3E0A==\",\n" +
-                "  \"SigningCertURL\" : \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-eaea6120e66ea12e88dcd8bcbddca752.pem\",\n" +
-                "  \"UnsubscribeURL\" : \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader:76c92586-6a01-41f0-b04b-c76ead6e5c01\"\n" +
-                "}";
     }
 
 
-
     /**
-     * Test process - StagedPortPairProcessor failure
+     * Null SQS Body
      */
     @Test
-    public void testProcessFailedStagedPortPairProcessor() {
-        String errorMsg = "This is a mocked error";
-        new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            public void process(String scac) throws Exception {
-                throw new Exception(errorMsg);
-            }
-        };
+    public void testNullSqsBody() {
+        Message message = buildSqsMessage(null);
+        List<Message> messages = Arrays.asList(message);
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, "Body content is null or missing from SQS Message. Could not process SQS message ID null");
+        }};
+    }
 
-        new MockUp<InformationLogger>() {
-            @Mock
-            String saveToS3(String bucket, String folder, boolean clearList) {
-                return "key";
-            }
-        };
+    /**
+     * Null SNS Body
+     */
+    @Test
+    public void testNullSNSBody() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(null));
+        List<Message> messages = Arrays.asList(message);
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, "No Metadata found in SNS message. Could not process SQS message ID null");
+        }};
+    }
 
-        List<Message> messages = new ArrayList<>();
-        Message message = new Message();
-        message.setBody(metaData);
-        messages.add(message);
-        try {
-            task.process(messages);
-        } catch (Exception e) {
-            assertTrue(e.getMessage().contains(errorMsg));
-        }
+    /**
+     * Null RootWorkflow ID
+     */
+    @Test
+    public void testNullRootWorkFlowId() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData(null, null)));
+        List<Message> messages = Arrays.asList(message);
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, "Root Work Flow Id was not provided");
+        }};
+    }
+
+    /**
+     * Empty Projections
+     */
+    @Test
+    public void testEmptyProjections() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection(null, null))));
+        List<Message> messages = Arrays.asList(message);
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, "No Projections found in Metadata");
+        }};
+    }
+
+    /**
+     * Null SCAC in Projections
+     */
+    @Test
+    public void testNullScacInProjection() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", ""))));
+        List<Message> messages = Arrays.asList(message);
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, "SCAC code is missing from meta data for root workflow id rootWorkflowId");
+        }};
+    }
+
+    /**
+     * Failed canProcess Check
+     */
+    @Test
+    public void failedCanProcessCheck() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = new IOException(errorMessage);
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed publish event
+     */
+    @Test
+    public void failedPublishEvent() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            result = new IOException(errorMessage);
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed publish event
+     */
+    @Test
+    public void alreadyProcessingScac() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = false;
+        }};
+        task.process(messages);
+    }
+
+    /**
+     * Failed start event
+     */
+    @Test
+    public void failedStartEvent() throws IOException {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            result = new IOException(errorMessage);
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed staged processing
+     */
+    @Test
+    public void failedStagingProcess() throws Exception {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            stagedPortPairProcessor.process(anyString, anyString);
+            result = new IOException(errorMessage);
+            eventLogger.logCloseRunEvent(
+                    (MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    anyBoolean,
+                    (Map<String, String>)any
+            );
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed delta processing
+     */
+    @Test
+    public void failedDeltaProcess() throws Exception {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            stagedPortPairProcessor.process(anyString, anyString);
+            deltaProcessor.process(anyString, anyString);
+            result = new IOException(errorMessage);
+            eventLogger.logCloseRunEvent(
+                    (MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    anyBoolean,
+                    (Map<String, String>)any
+            );
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed send loader sqs
+     */
+    @Test
+    public void failedSendLoaderSqs() throws Exception {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            stagedPortPairProcessor.process(anyString, anyString);
+            deltaProcessor.process(anyString, anyString);
+            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
+            result = new IOException(errorMessage);
+            eventLogger.logCloseRunEvent(
+                    (MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    anyBoolean,
+                    (Map<String, String>)any
+            );
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
+    }
+
+    /**
+     * Failed send outbound sqs
+     */
+    @Test
+    public void failedSendOutboundSqs() throws Exception {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        String errorMessage = "mocked error";
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            stagedPortPairProcessor.process(anyString, anyString);
+            deltaProcessor.process(anyString, anyString);
+            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
+            osMaintenanceService.startOceanScheduleOutboundProcess((MetaData)any);
+            result = new IOException(errorMessage);
+            eventLogger.logCloseRunEvent(
+                    (MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    anyBoolean,
+                    (Map<String, String>)any
+            );
+        }};
+
+        task.process(messages);
+        new Verifications() {{
+            new ExceptionEvent(message, errorMessage);
+        }};
     }
 
     /**
      * Test process - StagedPortPairProcessor passed
      */
     @Test
-    public void testProcessPassedStagedPortPairProcessor() {
-        new MockUp<StagedPortPairProcessor>() {
-            @Mock
-            public void process(String scac) throws Exception {
-            }
-        };
-
-        new MockUp<InformationLogger>() {
-            @Mock
-            String saveToS3(String bucket, String folder, boolean clearList) {
-                return "key";
-            }
-        };
-
-        List<Message> messages = new ArrayList<>();
-        Message message = new Message();
-        message.setBody(metaData);
-        messages.add(message);
+    public void testProcessPassedStagedPortPairProcessor() throws Exception {
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
+        List<Message> messages = Arrays.asList(message);
+        new Expectations() {{
+            messageRegisterService.blockMessage(anyString);
+            result = true;
+            eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
+            eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
+            stagedPortPairProcessor.process(anyString, anyString);
+            deltaProcessor.process(anyString, anyString);
+            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
+            osMaintenanceService.startOceanScheduleOutboundProcess((MetaData)any);
+            eventLogger.logCloseRunEvent(
+                    (MetaData)any,
+                    (Event)any,
+                    anyString,
+                    anyString,
+                    anyString,
+                    anyBoolean,
+                    (Map<String, String>)any
+            );
+        }};
         task.process(messages);
     }
 
+    private Message buildSqsMessage(String body) {
+        Message message = new Message();
+        message.setBody(body);
+        return message;
+    }
 
+    private String buildSnsMessage(String body) throws IOException {
+        SNSNotification snsNotification = new SNSNotification();
+        snsNotification.setMessage(body);
+        return OBJECT_MAPPER.writeValueAsString(snsNotification);
+    }
+
+    private String buildMetaData(String id, Map<String, String> projections) throws IOException{
+        MetaData metaData = new MetaData(id, id, id, id, id, id, null, projections);
+        return OBJECT_MAPPER.writeValueAsString(metaData);
+    }
+
+    private Map<String, String> buildProjection(String key, String value) throws IOException{
+        Map<String, String> projection = new HashMap<>();
+        if (key != null) {
+            projection.put(key, value);
+        }
+        return projection;
+    }
 }
