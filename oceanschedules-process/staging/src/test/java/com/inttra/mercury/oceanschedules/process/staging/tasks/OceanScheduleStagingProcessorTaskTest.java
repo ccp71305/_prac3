@@ -101,7 +101,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testEmptyProjections() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", new HashMap<>())));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection(null, null))));
         List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
@@ -114,7 +114,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testNullScacInProjection() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", ""))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", ""))));
         List<Message> messages = Arrays.asList(message);
         task.process(messages);
         new Verifications() {{
@@ -127,7 +127,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedCanProcessCheck() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -146,7 +146,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedPublishEvent() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -167,7 +167,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void alreadyProcessingScac() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -182,7 +182,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedStartEvent() throws IOException {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -204,7 +204,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedStagingProcess() throws Exception {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -236,7 +236,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedDeltaProcess() throws Exception {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -269,7 +269,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedSendLoaderSqs() throws Exception {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -303,7 +303,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void failedSendOutboundSqs() throws Exception {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         String errorMessage = "mocked error";
         new Expectations() {{
@@ -338,7 +338,7 @@ public class OceanScheduleStagingProcessorTaskTest {
      */
     @Test
     public void testProcessPassedStagedPortPairProcessor() throws Exception {
-        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", Map.of("scac", "scac"))));
+        Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
         new Expectations() {{
             messageRegisterService.blockMessage(anyString);
@@ -379,4 +379,11 @@ public class OceanScheduleStagingProcessorTaskTest {
         return OBJECT_MAPPER.writeValueAsString(metaData);
     }
 
+    private Map<String, String> buildProjection(String key, String value) throws IOException{
+        Map<String, String> projection = new HashMap<>();
+        if (key != null) {
+            projection.put(key, value);
+        }
+        return projection;
+    }
 }
