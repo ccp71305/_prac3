@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -42,6 +43,8 @@ import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.validation.constraints.Size;
+import java.lang.reflect.Field;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Date;
@@ -53,6 +56,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.Arrays;
 
 
 @Singleton
@@ -734,13 +738,18 @@ public class BookingService {
     private List<TransactionParty> filterBookerAndCarrier(Booking booking, CancelMessage cancelMessage) {
     	TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : cancelMessage.getSingleParty(PartyRole.Booker);
     	TransactionParty carrier = booking.calcCarrier();
-    	return CollectionSupport.list(booker, carrier);
+        return getTransactionParties(booker, carrier);
+    }
+
+    private List<TransactionParty> getTransactionParties(TransactionParty booker, TransactionParty carrier) {
+        Arrays.asList(booker, carrier).forEach(this::truncateStringValuesForTransactionParty);
+        return CollectionSupport.list(booker, carrier);
     }
 
     private List<TransactionParty> filterBookerAndCarrier(Booking booking, DeclineReplaceMessage declineReplaceMessage) {
         TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : declineReplaceMessage.getSingleParty(PartyRole.Booker);
         TransactionParty carrier = booking.calcCarrier() !=null ? booking.calcCarrier() : declineReplaceMessage.getSingleParty(PartyRole.Carrier);
-        return CollectionSupport.list(booker, carrier);
+        return getTransactionParties(booker, carrier);
     }
 
     private boolean hasMigratedParties(ValidationContext context) {
@@ -814,5 +823,48 @@ public class BookingService {
             companiesWithAccess.retainAll(childrenCompanies);
             return companiesWithAccess.size() > 0;
         }
+    }
+
+    private String truncateString(String inputString, int length) {
+        return StringUtils.left(inputString, length);
+    }
+
+    private void truncateStringValuesForTransactionParty(TransactionParty transactionParty) {
+        //Get all fields which have the Size annotation defined for TransactionParty
+        List<Field> fieldList = Arrays.stream(TransactionParty.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
+        fieldList.forEach(field -> {
+            try {
+                field.setAccessible(true);
+                String s = (String) field.get(transactionParty);
+                int maxLen = getMaxLimitSize(field);
+                field.set(transactionParty, truncateString(s, maxLen));
+            } catch (IllegalAccessException e) {
+                log.warn("Could not truncate value for field " + field.getName());
+            }
+        });
+
+        //Get all fields which have the Size annotation defined for Contact (name)
+        List<Contact> contacts = transactionParty.getContacts();
+        if (contacts != null && !contacts.isEmpty()) {
+            contacts.forEach(contact -> {
+                String name = contact.getName();
+                if (name != null && !StringUtils.isEmpty(name)) {
+                    try {
+                        contact.setName(truncateString(name, Contact.class.getDeclaredField("name").getAnnotation(Size.class).max()));
+                    } catch (NoSuchFieldException e) {
+                        log.warn("Could not truncate value for Contact name ");
+                    }
+                }
+            });
+        }
+    }
+
+    private int getMaxLimitSize(Field field) {
+        field.setAccessible(true);
+        Size annotation = field.getAnnotation(Size.class);
+        if (annotation == null) {
+            return 0;
+        }
+        return annotation.max();
     }
 }
