@@ -124,8 +124,8 @@ public class UserRolesResourceTest {
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
 
-        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
-        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);
+        when(ptuiUserService.getUserRoles(expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService, ptuiUserService);
     }
 
 

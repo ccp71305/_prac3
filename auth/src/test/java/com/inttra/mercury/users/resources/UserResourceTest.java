@@ -176,7 +176,7 @@ public class UserResourceTest {
         userCompanyA2 = createUser(800000, "cassy.coder@dhl.com", "cassy.coder@dhl.com", "INTTRA");
         userCompanyB = createUser( 800002, "max.coder@flexport.com", "max.coder@flexport.com", "INTTRA");
 
-        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
+        when(ptuiUserService.getUserRoles(expectedUserResult.getUserId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
     }
 
     private static SecurityContext getSecurityContext(int userId, int companyId, Set<String> roles) {

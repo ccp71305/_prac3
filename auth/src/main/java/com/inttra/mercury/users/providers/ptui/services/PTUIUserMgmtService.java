@@ -15,7 +15,6 @@ import com.inttra.mercury.users.providers.ptui.model.PTUIUser;
 import com.inttra.mercury.users.providers.ptui.model.UserCreateRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleRequest;
 import com.inttra.mercury.users.providers.ptui.model.UserRoleResponse;
-import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,7 +25,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -55,10 +53,8 @@ public class PTUIUserMgmtService {
 
     public Random random;
 
-    private PTUIUserDao ptuiUserDao;
-
     @Inject
-    public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient, PTUIUserDao ptuiUserDao) {
+    public PTUIUserMgmtService(AuthServiceConfig authServiceConfig, Client jerseyClient) {
         this.authServiceConfig = authServiceConfig;
         this.jerseyClient = jerseyClient;
 
@@ -72,7 +68,6 @@ public class PTUIUserMgmtService {
         this.PTUI_ADMIN_USER = authServiceConfig.getPtuiConfig().getAdminUserId();
         this.PTUI_ADMIN_SECRET = authServiceConfig.getPtuiConfig().getAdminPassword();
         random = new Random();
-        this.ptuiUserDao = ptuiUserDao;
     }
 
     public User createUser(User user) {
@@ -135,13 +130,6 @@ public class PTUIUserMgmtService {
         }
     }
 
-    public List<UserRole> getUserRoles(Integer legacyUserId) {
-        if(legacyUserId == null) {
-            return Collections.emptyList();
-        }
-        return ptuiUserDao.getLegacyUserRoleForId(legacyUserId);
-    }
-
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
         validateToken();
 
@@ -171,9 +159,6 @@ public class PTUIUserMgmtService {
         }
 
         response.close();
-
-        // update the legacy roles in Legacy_UserRole table (Network).
-        ptuiUserDao.updateLegacyUserRoles(roles, userId);
     }
 
     private void validateToken() {

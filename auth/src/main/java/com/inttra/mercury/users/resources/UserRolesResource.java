@@ -1,7 +1,6 @@
 package com.inttra.mercury.users.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
@@ -14,9 +13,14 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,13 +36,16 @@ public class UserRolesResource {
     private final UserDao persistenceLayer;
     private final UserService userService;
     private final PTUIUserMgmtService ptuiUserMgmtService;
+    private final PTUIUserService ptuiUserService;
 
     @Inject
     public UserRolesResource(ApplicationConfiguration applicationConfiguration, UserDao persistenceLayer,
-                             UserService userService, PTUIUserMgmtService ptuiUserMgmtService) {
+                             UserService userService, PTUIUserMgmtService ptuiUserMgmtService,
+                             PTUIUserService ptuiUserService) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
         this.ptuiUserMgmtService = ptuiUserMgmtService;
+        this.ptuiUserService = ptuiUserService;
     }
 
     @GET
@@ -73,6 +80,7 @@ public class UserRolesResource {
         }
 
         ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
+        ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
     }
 
     @DELETE

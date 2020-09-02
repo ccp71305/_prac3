@@ -9,7 +9,6 @@ import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
-import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
@@ -62,10 +61,6 @@ public class MenuResourceTest {
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-
-        when(ptuiUserMgmtService.getUserRoles(userId))
-                .thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
-
 
         userService = mock(UserService.class);
         menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
@@ -123,7 +118,6 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItemsWithPTUIServiceFailure() {
-        when(ptuiUserMgmtService.getUserRoles(userId)).thenReturn(Collections.EMPTY_LIST);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Assert.assertEquals(4, menuList.size());
     }
