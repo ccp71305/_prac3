@@ -40,4 +40,7 @@ public class AperakMessage {
 
     @JsonProperty
     private List<Error> errors;
+    
+    @JsonProperty
+    private String payloadID;
 }
