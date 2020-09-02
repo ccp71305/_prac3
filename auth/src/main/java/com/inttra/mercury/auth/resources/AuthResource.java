@@ -119,11 +119,7 @@ public class AuthResource {
                               @NotNull @HeaderParam("grant_type") String grant_type) {
         switch (grant_type) {
             case CLIENT_CREDENTIALS: {
-                Client client = clientService.validateCredentials(client_id, client_secret, grant_type);
-                if (client == null) {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                }
-                return generateTokenForClient(client);
+                return authenticateClient(client_id, client_secret, grant_type);
             }
             case SESSION_KEY: {
                 throw new WebApplicationException("Session Key Grant Not Supported", Response.Status.NOT_IMPLEMENTED);
@@ -143,11 +139,10 @@ public class AuthResource {
 
         User user;
         switch (authRequest.getGrantType()) {
+            case CLIENT_CREDENTIALS: {
+                return authenticateClient(authRequest.getClientId(), authRequest.getClientSecret(), authRequest.getGrantType());
+            }
             case AUTHORIZATION_CODE: {
-                if (Strings.isNullOrEmpty(authRequest.getClientId()) || Strings.isNullOrEmpty(authRequest.getClientSecret())) {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                }
-
                 Client client = clientService.validateCredentials(authRequest.getClientId(), authRequest.getClientSecret(), authRequest.getGrantType());
                 Token token = tokenService.validateToken(authRequest.getCode());
                 user = userService.getUserById(token.getUserId());
@@ -184,6 +179,18 @@ public class AuthResource {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
         }
+    }
+    
+    private Token authenticateClient(String clientId, String clientSecret, String grantType) {
+        if (Strings.isNullOrEmpty(clientId) || Strings.isNullOrEmpty(clientSecret)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        Client client = clientService.validateCredentials(clientId, clientSecret, grantType);
+        if (client == null) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        return generateTokenForClient(client);
     }
 
     @GET
