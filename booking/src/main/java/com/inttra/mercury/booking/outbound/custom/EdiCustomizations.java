@@ -17,6 +17,7 @@ public class EdiCustomizations {
 
     public static final String MSCU = "MSCU";
     public static final String NCLU = "NCLU";
+    public static final String SUFFIX = "_01";
 
     //KN Customization for IFTMBC OUT
     public boolean kuehneNagelCustomization(Contract contract, String carrierSCAC) {
@@ -31,16 +32,19 @@ public class EdiCustomizations {
             String shipmentID = getReferenceValue(references, BCReferenceType.ShipmentID);
 
             if (suppressFileForKN(purchaseOrderNumbers, shipperReferenceNumbers, bookingNumber, carrierSCAC)) {
+                log.info("Matched Condition. Suppressing File for KN");
                 return false;
             }
 
             //When Shipment ID in BGM segment is ended with '_01' , strip off the '_01' from the Shipment ID, else SID will remain as is
-            if (StringUtils.isNotBlank(shipmentID) && shipmentID.endsWith("_01")) {
+            if (StringUtils.isNotBlank(shipmentID) && shipmentID.endsWith(SUFFIX)) {
                 shipmentID = shipmentID.substring(0, shipmentID.length() - 3);
+                references.removeIf(f -> BCReferenceType.ShipmentID == f.getReferenceType());
+                references.add(BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue(shipmentID).build());
             }
 
             removePurchaseOrderNumbers(references, carrierSCAC);
-
+            confirmPendingMessage.setReferences(references);
 
         }
         return  true;
