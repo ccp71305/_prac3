@@ -61,7 +61,9 @@ public class BookingRequestContract implements Contract {
     private String senderID;
 
     @JsonProperty
-    @ApiModelProperty(value ="Not used")
+    @ApiModelProperty(value ="Display correct identifying information of the inbound transaction being acknowledged in APERAK notification. \n" +
+        "(For EDIFACT, Interchange Control Number and Transaction Control Number are concatenated with an \"_\" in the middle, \n" +
+        "For XML, this will be the DocumentIdentifier ")
     private String payloadID;
 
     @JsonProperty
