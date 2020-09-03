@@ -861,11 +861,12 @@ public class OutboundServiceTest {
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any())).thenReturn(CollectionSupport.list(subscription));
 
         when(blacklistEmailService.validate(any())).thenReturn(CollectionSupport.list("stooge@test.com"));
+        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
 
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
         List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey);
