@@ -11,6 +11,7 @@ import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUse
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -168,13 +169,33 @@ public class PTUIUserDao {
         return ptuiUserDetails;
     }
 
-    public List<UserRole> getLegacyUserRoleForId(int userId) {
-        return mapperReadOnly.getLegacyRolesForUserId(userId);
+    public List<UserRole> getLegacyUserRole(int userId) {
+        return mapperReadOnly.getLegacyRoles(userId);
     }
 
     @Transactional
-    public void updateLegacyUserRoles(List<UserRole> userRoles, int legacyUserId) {
-        mapper.deleteLegacyUserRolesForUserId(legacyUserId);
-        mapper.insertLegacyUserRoles(userRoles);
+    public void updateLegacyUserRoles(List<UserRole> userRolesToUpdate, int legacyUserId) {
+
+        List<UserRole> rolesToAdd =  new ArrayList<>();
+        List<UserRole> rolesToRemove = new ArrayList<>();
+
+        // Mybatis always return empty list when no results is found. hence no null check.
+        List<UserRole> rolesFromDB = mapper.getLegacyRoles(legacyUserId);
+
+        // add new roles not present in DB, but in update list
+        rolesToAdd = userRolesToUpdate.stream().filter(role ->
+                !rolesFromDB.stream().anyMatch(dbRole -> dbRole.getRole().equalsIgnoreCase(role.getRole()))).collect(Collectors.toList());
+
+        // remove roles present in DB, but not un update list
+        rolesToRemove = rolesFromDB.stream().filter(dbRole ->
+                !userRolesToUpdate.stream().anyMatch(roleToUpdate -> roleToUpdate.getRole().equalsIgnoreCase(dbRole.getRole()))).collect(Collectors.toList());
+
+        if(rolesToRemove != null && !rolesToRemove.isEmpty()) {
+            mapper.deleteLegacyUserRoles(rolesToRemove, legacyUserId);
+        }
+
+        if(rolesToAdd != null && !rolesToAdd.isEmpty()) {
+            mapper.insertLegacyUserRoles(rolesToAdd);
+        }
     }
 }

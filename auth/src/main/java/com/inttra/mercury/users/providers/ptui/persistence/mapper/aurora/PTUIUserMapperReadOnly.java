@@ -60,6 +60,6 @@ public interface PTUIUserMapperReadOnly {
   @Select("SELECT lur.userId userId , lur.inttraCompanyId, CAST(lur.role_id as CHAR) as `role`, lr.name , lr.description, " +
           " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
           " where lur.userId = #{userId}")
-  List<UserRole> getLegacyRolesForUserId(int userId);
+  List<UserRole> getLegacyRoles(int userId);
 }
 

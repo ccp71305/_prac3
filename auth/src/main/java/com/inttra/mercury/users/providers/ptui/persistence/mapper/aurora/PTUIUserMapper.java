@@ -94,8 +94,22 @@ public interface PTUIUserMapper {
     })
     void insertLegacyUserRoles(@Param("userRoles") List<UserRole> userRoles);
 
+    @Delete({
+            "<script>",
+                "Delete from Network.Legacy_UserRole where userId =  #{userId} and role_id in ",
+                    "(",
+                        "<foreach item='userRole' collection='userRoles' open='' separator=', ' close=''>",
+                            "#{userRole.role,jdbcType=INTEGER}",
+                        "</foreach>",
+                    ")",
+            "</script>"
 
-    @Delete("Delete from Network.Legacy_UserRole where userId =  #{userId}")
-    void deleteLegacyUserRolesForUserId(int userId);
+    })
+    void deleteLegacyUserRoles(@Param("userRoles") List<UserRole> userRoles, @Param("userId") int userId);
+
+    @Select("SELECT lur.userId userId , lur.inttraCompanyId, CAST(lur.role_id as CHAR) as `role`, lr.name , lr.description, " +
+            " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
+            " where lur.userId = #{userId}")
+    List<UserRole> getLegacyRoles(int userId);
 }
 

@@ -9,6 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -67,21 +68,53 @@ public class PTUIUserDaoTest {
 
   @Test
   public void getLegacyUserRoleForId() {
-    when(mapperReadOnly.getLegacyRolesForUserId(1000)).thenReturn(Collections.singletonList(UserRole.builder().role("30000").build()));
-    List<UserRole> userRoleList = ptuiUserDao.getLegacyUserRoleForId(1000);
+    when(mapperReadOnly.getLegacyRoles(1000)).thenReturn(Collections.singletonList(UserRole.builder().role("30000").build()));
+    List<UserRole> userRoleList = ptuiUserDao.getLegacyUserRole(1000);
     Assert.assertNotNull(userRoleList);
     Assert.assertEquals(1, userRoleList.size());
     Assert.assertEquals("30000", userRoleList.get(0).getRole());
 
-    verify(mapperReadOnly, times(1)).getLegacyRolesForUserId(1000);
+    verify(mapperReadOnly, times(1)).getLegacyRoles(1000);
     verifyNoMoreInteractions(mapperReadOnly, mapper);
   }
 
   @Test
   public void updateLegacyUserRoles() {
-    ptuiUserDao.updateLegacyUserRoles(Collections.singletonList(UserRole.builder().build()), 1000);
-    verify(mapper, times(1)).deleteLegacyUserRolesForUserId(1000);
-    verify(mapper, times(1)).insertLegacyUserRoles(anyList());
+
+    List<UserRole> rolesFromDB = Arrays.asList(UserRole.builder().userId(1000).role("30000").build(), UserRole.builder().userId(1000).role("30001").build());
+    List<UserRole> rolesToUpdate = Arrays.asList(UserRole.builder().userId(1000).role("30001").build(), UserRole.builder().userId(1000).role("30002").build());
+    when(mapper.getLegacyRoles(1000)).thenReturn(rolesFromDB);
+
+    ptuiUserDao.updateLegacyUserRoles(rolesToUpdate, 1000);
+    verify(mapper, times(1)).getLegacyRoles(1000);
+    verify(mapper, times(1)).deleteLegacyUserRoles(Collections.singletonList(UserRole.builder().userId(1000).role("30000").build()),1000);
+    verify(mapper, times(1)).insertLegacyUserRoles(Collections.singletonList(UserRole.builder().userId(1000).role("30002").build()));
+    verifyNoMoreInteractions(mapper, mapperReadOnly);
+  }
+
+  @Test
+  public void updateLegacyUserRolesOnlyAdd() {
+
+    List<UserRole> rolesFromDB = Arrays.asList(UserRole.builder().userId(1000).role("30000").build(), UserRole.builder().userId(1000).role("30001").build());
+    List<UserRole> rolesToUpdate = Arrays.asList(UserRole.builder().userId(1000).role("30000").build(), UserRole.builder().userId(1000).role("30001").build(), UserRole.builder().userId(1000).role("30002").build());
+    when(mapper.getLegacyRoles(1000)).thenReturn(rolesFromDB);
+
+    ptuiUserDao.updateLegacyUserRoles(rolesToUpdate, 1000);
+    verify(mapper, times(1)).getLegacyRoles(1000);
+    verify(mapper, times(1)).insertLegacyUserRoles(Collections.singletonList(UserRole.builder().userId(1000).role("30002").build()));
+    verifyNoMoreInteractions(mapper, mapperReadOnly);
+  }
+
+  @Test
+  public void updateLegacyUserRolesOnlyDelete() {
+
+    List<UserRole> rolesFromDB = Arrays.asList(UserRole.builder().userId(1000).role("30000").build(), UserRole.builder().userId(1000).role("30001").build());
+    List<UserRole> rolesToUpdate = new ArrayList<>();
+    when(mapper.getLegacyRoles(1000)).thenReturn(rolesFromDB);
+
+    ptuiUserDao.updateLegacyUserRoles(rolesToUpdate, 1000);
+    verify(mapper, times(1)).getLegacyRoles(1000);
+    verify(mapper, times(1)).deleteLegacyUserRoles(rolesFromDB,1000);
     verifyNoMoreInteractions(mapper, mapperReadOnly);
   }
 }

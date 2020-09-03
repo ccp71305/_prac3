@@ -318,10 +318,10 @@ public class PTUIUserService {
     }
 
     public List<UserRole> getUserRoles(Integer legacyUserId) {
-        if(legacyUserId == null) {
+        if (legacyUserId == null) {
             return Collections.emptyList();
         }
-        return ptuiUserDao.getLegacyUserRoleForId(legacyUserId);
+        return ptuiUserDao.getLegacyUserRole(legacyUserId);
     }
 
     public void updateUserRoles (Integer userId, List<UserRole> roles) {
