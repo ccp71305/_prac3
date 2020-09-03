@@ -133,6 +133,7 @@ public class OutboundServiceTest {
     BlacklistEmailService blacklistEmailService;
     BookingDetail bookingDetail;
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
+    CustomizationHandler customizationHandler;
     MigrationLogic migrationLogic;
     DiffGenerator diffGenerator;
     WebHookService webHookService;
@@ -154,6 +155,7 @@ public class OutboundServiceTest {
         when(migrationLogic.isParticipantMigrated(any(), any())).thenReturn(true);
         integrationProfileFormatService = mock(IntegrationProfileFormatService.class);
         geographyService = mock(GeographyService.class);
+        customizationHandler = mock(CustomizationHandler.class);
     }
 
     private void setUpBookingDetail() {
@@ -352,14 +354,16 @@ public class OutboundServiceTest {
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
         when(blacklistEmailService.validate(Mockito.anyCollection())).thenReturn(subErrorEmailList);
 
+
         EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
-                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
+        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
         outboundService.process(newBooking, metaData);
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
