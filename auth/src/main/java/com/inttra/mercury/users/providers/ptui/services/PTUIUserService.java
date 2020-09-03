@@ -23,6 +23,7 @@ import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -314,5 +315,17 @@ public class PTUIUserService {
 
     public void softDeleteUser(Integer userId, String requestingPrincipal) {
         ptuiUserDao.softDeleteUser(userId, requestingPrincipal);
+    }
+
+    public List<UserRole> getUserRoles(Integer legacyUserId) {
+        if (legacyUserId == null) {
+            return Collections.emptyList();
+        }
+        return ptuiUserDao.getLegacyUserRole(legacyUserId);
+    }
+
+    public void updateUserRoles (Integer userId, List<UserRole> roles) {
+        // update the legacy roles in Legacy_UserRole table (Network).
+        ptuiUserDao.updateLegacyUserRoles(roles, userId);
     }
 }

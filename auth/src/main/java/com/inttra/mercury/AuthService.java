@@ -23,6 +23,7 @@ import com.inttra.mercury.sso.saml.resources.SpServiceResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
+import com.inttra.mercury.users.providers.ptui.persistence.PTUIUserDao;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
 import com.inttra.mercury.users.resources.UserLegalAgreementResource;
@@ -62,6 +63,10 @@ public class AuthService {
                 PTUIUserMapper.class
         );
 
+        List<Class<?>> classesWithTransactionalAnnotations = Arrays.asList(
+                PTUIUserDao.class
+        );
+
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 ClientResource.class,
                 UserResource.class,
@@ -99,6 +104,7 @@ public class AuthService {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMapperClassesWithNoLoadBalancing)
+                        .transactionalServiceClasses(classesWithTransactionalAnnotations)
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-inttra")

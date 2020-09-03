@@ -16,6 +16,7 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -33,12 +34,14 @@ import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -80,7 +83,7 @@ public class UserRolesResourceTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
             Arrays.asList(TokenWrapper.class),
-            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class),
+            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class, InttraUserMapper.class),
             Arrays.asList(),
             ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
     );
@@ -105,16 +108,19 @@ public class UserRolesResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-        when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123456).build());
+        when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(12345677).build());
 
-        userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, mock(InttraUserDao.class));
+        userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), ptuiUserService, ptuiUserMgmtService, tokenService,
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, databaseRule.getInstance(InttraUserDao.class));
+
 
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
-        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
-                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org").legacyUserId(100)
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org")
+                .legacyRoles(Collections.singleton("3000") )
+                .lastLogin(new Date()).userStatus("ACTIVE").build();
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
@@ -123,19 +129,33 @@ public class UserRolesResourceTest {
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
-
-        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
-        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService);
+        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService, ptuiUserService);
     }
 
 
     @Test
     public void getUserRoles() throws Exception {
         List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
-        assertEquals(userRoles.size(), userRolesResult.size());
-        for (UserRole role : userRolesResult) {
-            assertTrue(userRoles.contains(role.getRole()));
-        }
+        assertEquals(3, userRolesResult.size());
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("NETWORK_USER")));
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("OCEANSCHEDULE_USER")));
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3000")));
+    }
+
+    @Test
+    public void addRoles() {
+        List<UserRole> rolesToAdd = Arrays.asList(UserRole.builder().role("3000").type("legacy").build(), UserRole.builder().role("3001").type("legacy").build());
+        userRolesResource.addUserRole(expectedUserResult.getLegacyUserId(), rolesToAdd);
+
+        List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
+        assertEquals(4, userRolesResult.size());
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3001")));
+
+        List<UserRole> rolesToRemove = Arrays.asList(UserRole.builder().role("3000").type("legacy").build());
+        userRolesResource.addUserRole(expectedUserResult.getLegacyUserId(), rolesToRemove);
+        userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
+        assertEquals(3, userRolesResult.size());
+        assertFalse(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3001")));
     }
 
     @AfterClass

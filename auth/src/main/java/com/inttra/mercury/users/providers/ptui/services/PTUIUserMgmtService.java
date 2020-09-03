@@ -18,7 +18,6 @@ import com.inttra.mercury.users.providers.ptui.model.UserRoleResponse;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -26,7 +25,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -130,44 +128,6 @@ public class PTUIUserMgmtService {
         } else {
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
-    }
-
-    //TODO Optimize performance, validates tokens too frequently, switch to lazy validation retry on 401.  
-    public List<UserRole> getUserRoles(Integer legacyUserId, Integer userId, Integer userCompanyId) {
-        validateToken();
-
-        String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(legacyUserId));
-        Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
-        Response response = null;
-        for (int i = 0; i < 3; i++) {
-            try {
-                response = invocationBuilder.cookie("TOKEN", accessToken).get();
-                break;
-            }
-            catch (ProcessingException pe) {
-                log.error("ProcessingException occurred while calling GET  to following service: " + getRoleURL + ": " + pe.getMessage());
-            }
-        }
-
-        if (response != null && response.getStatus() == 200) {
-            PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
-            List<UserRole> userRoles = new ArrayList<>();
-
-            if (ptuiResponse.getStatus().equalsIgnoreCase(PTUI_STATUS_SUCCESS) &&
-                    ptuiResponse.getContent() != null &&
-                    ptuiResponse.getContent().getUserRoleResponse() != null &&
-                    ptuiResponse.getContent().getUserRoleResponse().getExistingRoles() != null) {
-                ptuiResponse.getContent().getUserRoleResponse().getExistingRoles().forEach(ptuiRole ->
-                        userRoles.add(UserRole.builder().userId(userId).inttraCompanyId(userCompanyId)
-                                .role(ptuiRole.getId()).description(ptuiRole.getDescription())
-                                .name(ptuiRole.getName()).type(LEGACY_ROLE_TYPE).build()));
-            }
-
-            return userRoles;
-        }
-
-        // return empty list of PTUI getRoles failed.
-        return Collections.emptyList();
     }
 
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {

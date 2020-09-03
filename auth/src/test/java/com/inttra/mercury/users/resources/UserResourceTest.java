@@ -44,6 +44,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -175,8 +176,6 @@ public class UserResourceTest {
         userCompanyA = createUser(800000, "bill.coder@dhl.com", "bill.coder@dhl.com", "INTTRA");
         userCompanyA2 = createUser(800000, "cassy.coder@dhl.com", "cassy.coder@dhl.com", "INTTRA");
         userCompanyB = createUser( 800002, "max.coder@flexport.com", "max.coder@flexport.com", "INTTRA");
-
-        when(ptuiUserMgmtService.getUserRoles(expectedUserResult.getUserId(), expectedUserResult.getUserId(), expectedUserResult.getCompanyId())).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
     }
 
     private static SecurityContext getSecurityContext(int userId, int companyId, Set<String> roles) {
@@ -194,11 +193,13 @@ public class UserResourceTest {
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
         user.setRoles(userRoles);
+        user.setLegacyRoles(Collections.singleton("3000"));
         expectedUserResult = userResource.addUser(securityContext, user);
         user.setLoginName(expectedUserResult.getLoginName());
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
+        assertTrue(expectedUserResult.getLegacyRoles().size() == 1);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
     }
 

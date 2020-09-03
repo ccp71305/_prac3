@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -18,6 +19,7 @@ import javax.ws.rs.WebApplicationException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 public class PTUIUserServiceTest {
 
@@ -78,5 +80,17 @@ public class PTUIUserServiceTest {
         user.setLegacyUserId(ptuiUserDetails.getUserId());
         User updatedPtuiUserDetails = instance.updateUser(user);
         Assert.assertEquals(user.getFirstName(), updatedPtuiUserDetails.getFirstName());
+    }
+
+    @Test
+    public void createUserWithRoles() {
+        user.setLegacyUserId(200002);
+        user.setLegacyRoles(Collections.singleton("3000"));
+        PTUIUserDetails ptuiUserDetails = instance.createUser(user);
+        Assert.assertNotNull(ptuiUserDetails);
+        List<UserRole> roles = instance.getUserRoles(200002);
+        Assert.assertNotNull(roles);
+        Assert.assertEquals(1, roles.size());
+        Assert.assertEquals("3000", roles.get(0).getRole());
     }
 }

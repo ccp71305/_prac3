@@ -3,11 +3,17 @@ package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
+
 import static com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserSearchSQLBuilder.SELECT_LEGACY_USER;
 
 public interface PTUIUserMapper {
@@ -74,5 +80,36 @@ public interface PTUIUserMapper {
     @Update("UPDATE Network.LEGACY_USERS " +
             "SET USER_ACCOUNT_STATUS = 'DEL', DELETED_DATE = CURRENT_TIMESTAMP, LAST_MODIFIED_BY = #{lastModifiedBy} where USER_ID=#{userId}")
     void softDeleteUser(User.UserBuilder userBuilder);
+
+    @Insert({
+            "<script>",
+                "INSERT INTO Network.Legacy_UserRole (userId, inttraCompanyId, role_id, createdBy, lastModifiedBy) VALUES ",
+                    "<foreach item='userRole' collection='userRoles' open='' separator=',' close=''>",
+                        "(",
+                            "#{userRole.userId,jdbcType=INTEGER}, #{userRole.inttraCompanyId,jdbcType=VARCHAR}, #{userRole.role,jdbcType=INTEGER}",
+                            ", #{userRole.lastModifiedBy,jdbcType=VARCHAR}, #{userRole.lastModifiedBy,jdbcType=VARCHAR}",
+                        ")",
+                    "</foreach>",
+            "</script>"
+    })
+    void insertLegacyUserRoles(@Param("userRoles") List<UserRole> userRoles);
+
+    @Delete({
+            "<script>",
+                "Delete from Network.Legacy_UserRole where userId =  #{userId} and role_id in ",
+                    "(",
+                        "<foreach item='userRole' collection='userRoles' open='' separator=', ' close=''>",
+                            "#{userRole.role,jdbcType=INTEGER}",
+                        "</foreach>",
+                    ")",
+            "</script>"
+
+    })
+    void deleteLegacyUserRoles(@Param("userRoles") List<UserRole> userRoles, @Param("userId") int userId);
+
+    @Select("SELECT lur.userId userId , lur.inttraCompanyId, CAST(lur.role_id as CHAR) as `role`, lr.name , lr.description, " +
+            " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
+            " where lur.userId = #{userId}")
+    List<UserRole> getLegacyRoles(int userId);
 }
 

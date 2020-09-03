@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import org.apache.ibatis.annotations.Select;
@@ -56,5 +57,9 @@ public interface PTUIUserMapperReadOnly {
             "SET PREFERRED_LANGUAGE = #{preferredLanguage} where USER_ID=#{userId}")
     void setPreferredLanguage(User user);
 
+  @Select("SELECT lur.userId userId , lur.inttraCompanyId, CAST(lur.role_id as CHAR) as `role`, lr.name , lr.description, " +
+          " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
+          " where lur.userId = #{userId}")
+  List<UserRole> getLegacyRoles(int userId);
 }
 
