@@ -21,7 +21,8 @@ public enum BCReferenceType {
     CanadianCargoControlNumber("Canadian Cargo Control Number"),
     ShipmentID("Shipment ID"),
     UniqueConsignmentNumber("Unique Consignment Number"),
-    OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number");
+    OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number"),
+    OriginatorsReference("Originator's reference");
 
     private String description;
 

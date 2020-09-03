@@ -97,6 +97,10 @@ public class Subscription implements DynamoHashKey<String> {
     @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean activeFlag;
 
+    @Valid
+    @DynamoDBAttribute
+    private List<Customization> customizations;
+
 
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
