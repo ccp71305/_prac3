@@ -102,7 +102,7 @@ public class ExternalContainerTrackingService {
 
     private List<ContainerTrackingEventMessage> extractEventsWithLastOrNullInttraReference(List<ContainerTrackingEventMessage> eventList) {
         if (!eventList.isEmpty()) {
-            String lastInttraBookingReference = CollectionSupport.lastOrNull(eventList, ContainerTrackingEventMessage::getInttraBookingReference);
+            String lastInttraBookingReference = CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getInttraBookingReference);
             return eventList.stream()
                 .filter(e -> e.getInttraBookingReference() == null || e.getInttraBookingReference().equals(lastInttraBookingReference))
                 .collect(Collectors.toList());

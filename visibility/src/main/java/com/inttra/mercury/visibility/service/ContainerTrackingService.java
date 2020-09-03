@@ -102,7 +102,7 @@ public class ContainerTrackingService {
 
     private List<ContainerTrackingEventMessage> extractEventsWithLastOrNullInttraReference(List<ContainerTrackingEventMessage> eventList) {
         if (!eventList.isEmpty()) {
-            String lastInttraReference = CollectionSupport.lastOrNull(eventList, ContainerTrackingEventMessage::getInttraReferenceNumber);
+            String lastInttraReference = CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getInttraReferenceNumber);
             return eventList.stream()
                 .filter(e -> e.getInttraReferenceNumber() == null || e.getInttraReferenceNumber().equals(lastInttraReference))
                 .collect(Collectors.toList());
