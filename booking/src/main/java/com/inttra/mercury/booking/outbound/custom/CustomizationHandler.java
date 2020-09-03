@@ -152,20 +152,24 @@ public class CustomizationHandler {
 
     public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations) {
 
-        if(customizations != null && !customizations.isEmpty()) {
-            String carrierSCAC = enrichedAttributes.getResolvedParty(PartyRole.Carrier).getPartyScac();
-            for (Customization customization: customizations) {
-                if(processCustomization(customization, carrierSCAC)) {
-                    try {
-                        Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class);
-                        return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC);
-                    } catch (NoSuchMethodException e) {
-                        log.error("Customization: " + customization.getName() +" doesn't exists", e);
-                    } catch (IllegalAccessException | InvocationTargetException e) {
-                        log.error("Error in Customization Handler", e);
+        try {
+            if (customizations != null && !customizations.isEmpty()) {
+                String carrierSCAC = enrichedAttributes.getResolvedParty(PartyRole.Carrier).getPartyScac();
+                for (Customization customization : customizations) {
+                    if (processCustomization(customization, carrierSCAC)) {
+                        try {
+                            Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class);
+                            return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC);
+                        } catch (NoSuchMethodException e) {
+                            log.error("Customization: " + customization.getName() + " doesn't exists", e);
+                        } catch (IllegalAccessException | InvocationTargetException e) {
+                            log.error("Error in Customization Handler", e);
+                        }
                     }
                 }
             }
+        } catch (Exception ex) {
+            log.error("Error in Applying EDI customization", ex);
         }
 
         return true;
