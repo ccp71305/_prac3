@@ -10,6 +10,9 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 bld_dir=./build_tmp
 mkdir ${bld_dir}
 
+# bundle ECS task definition, check and create task if need before starting task
+tar -czf /build/src/out/${RELEASE_NAME}_taskdef.tar.gz  -C ${app_dir} conf  --exclude **/*.yaml
+
 mv ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
 
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/install.sh > ${bld_dir}/install.sh
