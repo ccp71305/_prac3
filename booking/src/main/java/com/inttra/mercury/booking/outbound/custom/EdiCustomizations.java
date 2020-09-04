@@ -76,8 +76,7 @@ public class EdiCustomizations {
                 .orElse(null);
 
     }
-
-
+    
     /*
           To remove the original value in RFF+SI
           To map the value of RFF+ON to RFF+SI ( RFF+ON will be multiple occurrences)
