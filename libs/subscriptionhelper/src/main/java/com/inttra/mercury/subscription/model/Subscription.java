@@ -11,14 +11,12 @@ import lombok.Setter;
 
 import java.util.List;
 import java.util.Map;
-import java.util.prefs.Preferences;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
-import static com.inttra.mercury.subscription.SubscriptionPreferences.SENDVASDETAILS;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -39,6 +37,7 @@ public class Subscription {
     private List<Action> actions;
     private Map<String, String> preferences;
     private Boolean activeFlag;
+    private List<Customization> customizations;
 
     public List<Action> getEDIActions(){
         return actions.stream()

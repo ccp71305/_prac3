@@ -7,13 +7,19 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.subscription.model.Customization;
 import com.mysql.cj.util.StringUtils;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,20 +29,25 @@ import java.util.Optional;
  * 
  */
 @Slf4j
+@NoArgsConstructor
 public class CustomizationHandler {
     
     static final String DEFAULT = "DEFAULT";
     
     private NetworkParticipantService networkParticipantService;
+    private EdiCustomizations ediCustomizations;
     
     private Map<Integer, Map<String, String>> regionCustomizations;
     private Map<Integer, Map<String, String>> globalIds;
     
     @Inject
-    public CustomizationHandler(CustomizationConfig config, NetworkParticipantService networkParticipantService) {
+    public CustomizationHandler(CustomizationConfig config,
+                                NetworkParticipantService networkParticipantService,
+                                EdiCustomizations ediCustomizations) {
         regionCustomizations = (config.getRegionConfig() == null) ? Collections.EMPTY_MAP : config.getRegionConfig();
         globalIds = (config.getGlobalIdConfig() == null) ? Collections.EMPTY_MAP : config.getGlobalIdConfig();
         this.networkParticipantService = networkParticipantService;
+        this.ediCustomizations = ediCustomizations;
     }
     
     
@@ -136,5 +147,37 @@ public class CustomizationHandler {
         if (!StringUtils.isNullOrEmpty(booking.getShipmentId())) {
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SHIPMENTID, booking.getShipmentId());
         }
+    }
+
+
+    public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations) {
+
+        try {
+            if (customizations != null && !customizations.isEmpty()) {
+                String carrierSCAC = enrichedAttributes.getResolvedParty(PartyRole.Carrier).getPartyScac();
+                for (Customization customization : customizations) {
+                    if (processCustomization(customization, carrierSCAC)) {
+                        try {
+                            Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class);
+                            return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC);
+                        } catch (NoSuchMethodException e) {
+                            log.error("Customization: " + customization.getName() + " doesn't exists", e);
+                        } catch (IllegalAccessException | InvocationTargetException e) {
+                            log.error("Error in Customization Handler", e);
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error in Applying EDI customization", ex);
+        }
+
+        return true;
+    }
+
+    private boolean processCustomization(Customization customization, String carrierSCAC) {
+        return customization.isEnabled() && (customization.getCarrierSCACs() == null ||
+                                                customization.getCarrierSCACs().isEmpty() ||
+                                                customization.getCarrierSCACs().contains(carrierSCAC));
     }
 }

@@ -76,7 +76,6 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
-import java.util.prefs.Preferences;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -530,7 +529,8 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract.setValueAddedServiceOffers(null);
                 }
                 // send to transformer if EDI Actions Exists
-                if (ediActions.size() > 0) {
+                if (ediActions.size() > 0
+                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations() )) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
                     actionsPerformed.addAll(ediActions);
