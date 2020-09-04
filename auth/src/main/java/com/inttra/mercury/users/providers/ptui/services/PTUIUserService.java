@@ -325,6 +325,10 @@ public class PTUIUserService {
     }
 
     public void updateUserRoles (Integer userId, List<UserRole> roles) {
+
+        if(roles != null && !roles.isEmpty()) {
+            roles.forEach(role -> role.setUserId(userId));
+        }
         // update the legacy roles in Legacy_UserRole table (Network).
         ptuiUserDao.updateLegacyUserRoles(roles, userId);
     }
