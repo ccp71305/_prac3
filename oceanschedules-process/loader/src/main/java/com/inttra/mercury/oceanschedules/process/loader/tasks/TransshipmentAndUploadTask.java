@@ -111,6 +111,7 @@ public class TransshipmentAndUploadTask {
         return true;
     }
 
+    @Deprecated
     private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
         SparkConf conf = createSparkConf(scac, newIndexName);
         try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
