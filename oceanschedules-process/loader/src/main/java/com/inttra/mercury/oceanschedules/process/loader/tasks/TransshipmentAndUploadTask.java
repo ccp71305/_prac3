@@ -46,17 +46,14 @@ public class TransshipmentAndUploadTask {
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final S3WorkspaceService s3WorkspaceService;
     private final ElasticSearchUtil elasticsearchUtil;
-    private final InformationLogger informationLogger;
 
     @Inject
     public TransshipmentAndUploadTask(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
                                       S3WorkspaceService s3WorkspaceService,
-                                      ElasticSearchUtil elasticsearchUtil,
-                                      InformationLogger informationLogger) {
+                                      ElasticSearchUtil elasticsearchUtil) {
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.s3WorkspaceService = s3WorkspaceService;
         this.elasticsearchUtil = elasticsearchUtil;
-        this.informationLogger = informationLogger;
     }
 
     /**
@@ -84,7 +81,7 @@ public class TransshipmentAndUploadTask {
 
                 // delete index is exception is thrown
                 try {
-                    createTransshipmentsAndUploadToES(scac, newIndexName);
+                    uploadToEs(scac, newIndexName);
                 } catch (Exception e) {
                     elasticsearchUtil.deleteIndex(newIndexName);
                     throw e;
@@ -94,10 +91,10 @@ public class TransshipmentAndUploadTask {
             }
 
             // TODO: Make this an event for event tracking api
-            informationLogger.addInfoLog("OS Loader Processor - Completed");
+            log.info("OS Loader Processor - Completed");
         } catch (Exception e) {
             // TODO: Make this an event for event tracking api
-            informationLogger.addInfoLog("OS Loader Processor - Failed");
+            log.info("OS Loader Processor - Failed");
             throw e;
         }
     }
@@ -108,12 +105,13 @@ public class TransshipmentAndUploadTask {
         List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(sourceBucket, carrierPath);
         if (s3Objects.size() == 0) {
             String s3Location = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierPath);
-            informationLogger.addWarnLog(String.format("Could not find files in S3 Path %s", s3Location));
+            log.warn(String.format("Could not find files in S3 Path %s", s3Location));
             return false;
         }
         return true;
     }
 
+    @Deprecated
     private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
         SparkConf conf = createSparkConf(scac, newIndexName);
         try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
@@ -123,16 +121,16 @@ public class TransshipmentAndUploadTask {
                 Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
 
                 long portPairCount = portPairs.count();
-                informationLogger.addInfoLog(String.format("Port Pairs being processed: %d", portPairCount));
+                log.info(String.format("Port Pairs being processed: %d", portPairCount));
                 if (portPairCount == 0) {
-                    informationLogger.addWarnLog("No port-pairs were found in source data.");
+                    log.warn("No port-pairs were found in source data.");
                     esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
                 } else {
                     createTransshipmentDataset(javaSparkContext, sparkSession);
 
                     // Get carrier ID from port pairs
                     String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
-                    informationLogger.addInfoLog(String.format("Carrier ID: %s", carrierId));
+                    log.info(String.format("Carrier ID: %s", carrierId));
 
                     // Get service transshipment port rows for the given carrier ID
                     Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
@@ -146,7 +144,7 @@ public class TransshipmentAndUploadTask {
                         esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
                     }
                 }
-                informationLogger.addInfoLog(String.format("Total Port Pairs being saved: %d", esUpload.count()));
+                log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
                 JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
             }
         }
@@ -169,7 +167,7 @@ public class TransshipmentAndUploadTask {
 
         String sourceFolder = getLatestCarrierSubFolder(s3WorkspaceBucket, carrierCurrentFolder);
         sourceFolder = createSparkPath(s3WorkspaceBucket, sourceFolder);
-        informationLogger.addInfoLog(String.format("Reading from %s", sourceFolder));
+        log.info(String.format("Reading from %s", sourceFolder));
 
         return SparkUtil.createPortPairDataset(sparkSession, sourceFolder);
     }
@@ -217,4 +215,16 @@ public class TransshipmentAndUploadTask {
         return path;
     }
 
+    private void uploadToEs(String scac, String newIndexName) throws FileNotFoundException {
+        SparkConf conf = createSparkConf(scac, newIndexName);
+        try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
+            try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
+
+                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
+                JavaRDD<ElasticSearchOSRecord> esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
+                JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
+            }
+        }
+    }
 }
