@@ -15,7 +15,7 @@ public class Customization {
 
     boolean enabled;
 
-    String Name;
+    String name;
 
-    List<String> CarrierSCACs;
+    List<String> carrierSCACs;
 }
