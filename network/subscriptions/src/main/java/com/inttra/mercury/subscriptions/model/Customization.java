@@ -22,8 +22,7 @@ public class Customization {
     @NotNull
     @DynamoDBAttribute
     String name;
-
-    @NotNull
+    
     @DynamoDBAttribute
     List<String> carrierSCACs;
 }
