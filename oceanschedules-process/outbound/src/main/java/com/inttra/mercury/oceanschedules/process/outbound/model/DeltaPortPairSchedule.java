@@ -21,5 +21,4 @@ import lombok.Setter;
 )
 public class DeltaPortPairSchedule extends SparkPortPairSchedule {
     private String deltaFlag;
-    private Boolean validLloydsCode;
 }

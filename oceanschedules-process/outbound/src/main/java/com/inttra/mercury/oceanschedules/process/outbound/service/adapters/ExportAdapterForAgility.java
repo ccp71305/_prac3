@@ -141,7 +141,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
 
     private void addTDT(BufferedWriter bw, DeltaPortPairSchedule deltaPortPairSchedule, AtomicInteger segmentCount) throws IOException {
         String lloydsCodeStatus = "IV";
-        if (deltaPortPairSchedule.getValidLloydsCode()) {
+        if (deltaPortPairSchedule.getValidLloydsNumber()) {
             lloydsCodeStatus = "VD";
         }
         bw.write(String.format("TDT+20+%s+++%s:172++%s+%s:146:11:%s'",
