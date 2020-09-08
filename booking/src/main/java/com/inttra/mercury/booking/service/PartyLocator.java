@@ -48,15 +48,7 @@ public class PartyLocator {
     if (StringUtils.isNotBlank(party.getPartyId())) {
       return resolveInttraCompanyId(party.calcPartyRole(), party.getPartyId());
     } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
-      if (party.calcPartyRole() == Carrier) {
-        TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
-        if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, null);
-        }
-        return resolvedParty;
-      } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, null);
-      }
+      return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, null);
     }
     return null;
   }
@@ -69,15 +61,7 @@ public class PartyLocator {
     if (StringUtils.isNotBlank(party.getPartyId())) {
       return resolveInttraCompanyId(party.calcPartyRole(), party.getPartyId());
     } else if (StringUtils.isNotBlank(party.getPartyAlias())) { // added if missed condition.
-      if (party.calcPartyRole() == Carrier) {
-        TransactionParty resolvedParty = resolveCarrierScac(party.getPartyAlias());
-        if (resolvedParty == null) {
-          resolvedParty = resolveAlias(Carrier, party.getPartyAlias(), ownerId, latestCustomerResolvedParties);
-        }
-        return resolvedParty;
-      } else {
-        return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, latestCustomerResolvedParties);
-      }
+      return resolveAlias(party.calcPartyRole(), party.getPartyAlias(), ownerId, latestCustomerResolvedParties);
     }
     return null;
   }
@@ -206,5 +190,21 @@ public class PartyLocator {
             .partyScac(networkParticipant.getScacCode())
             .address(getFirstAddressFromNetwork(networkParticipant))
             .build();
+  }
+
+  TransactionParty resolveCarrier(Party party){
+    TransactionParty resolvedParty = resolveParty(party, INTTRA_ID);
+    if (resolvedParty == null) {
+      resolvedParty = resolveCarrierScac(party.getPartyAlias());
+    }
+    return  resolvedParty;
+  }
+
+  TransactionParty resolveCarrier(Party party, String ownerId){
+    TransactionParty resolvedParty = resolveParty(party, ownerId);
+    if (resolvedParty == null) {
+      resolvedParty = resolveCarrier(party);
+    }
+    return  resolvedParty;
   }
 }

@@ -34,7 +34,6 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -95,7 +94,7 @@ public class ValidationService {
 
         if (state.isCarrierStatus()) {
             // Carrier Validation
-            carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
+            carrierParty = partyLocator.resolveCarrier(contract.getCarrier());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
@@ -103,10 +102,7 @@ public class ValidationService {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
-            carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
-            if(carrierParty == null || StringUtils.isBlank(carrierParty.getPartyINTTRACompanyId())) {
-                carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
-            }
+            carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
