@@ -88,6 +88,9 @@ public abstract class InboundToCanonicalMapper {
     private static final String DEFAULT_LLOYDS_NUMBER = "9999999";
     private static final String DEFAULT_VESSEL_NAME = "TO BE DECIDED";
     private static final int SERVICE_NAME_LENGTH = 60;
+    private final static int LLOYDS_CHARACTER_LIMIT = 7;
+    private final static int LLOYDS_CHARACTER_LIMIT_INDEX = LLOYDS_CHARACTER_LIMIT-1;
+
 
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
     private final GeographyService geographyService;
@@ -218,6 +221,7 @@ public abstract class InboundToCanonicalMapper {
         } else {
             canonicalSchedule.setLloydsNumber(lloydsNumber);
         }
+        canonicalSchedule.setValidLloydsNumber(checkLloydsCodeValid(lloydsNumber));
     }
 
     protected void mapVesselName(String vesselName, CanonicalSchedule canonicalSchedule) {
@@ -372,4 +376,22 @@ public abstract class InboundToCanonicalMapper {
         return false;
     }
 
+    private static Boolean checkLloydsCodeValid(String lloydsCode) {
+        if (lloydsCode != null &&
+                lloydsCode.length() == LLOYDS_CHARACTER_LIMIT &&
+                !DEFAULT_LLOYDS_NUMBER.equals(lloydsCode)) {
+            int sum = 0;
+            for (int j = 0; j < LLOYDS_CHARACTER_LIMIT_INDEX; j++) {
+                char c = lloydsCode.charAt(j);
+                if ('0' <= c && c <= '9') {
+                    sum += (c - 48) * (LLOYDS_CHARACTER_LIMIT-j);
+                } else {
+                    sum = 0;
+                    break;
+                }
+            }
+            return ((sum != 0) && ((sum % 10) == (lloydsCode.charAt(LLOYDS_CHARACTER_LIMIT_INDEX) - 48)));
+        }
+        return false;
+    }
 }

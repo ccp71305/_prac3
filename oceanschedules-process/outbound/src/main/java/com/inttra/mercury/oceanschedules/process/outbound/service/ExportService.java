@@ -327,8 +327,8 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortActualDepartureIndicator(row.getAs("destinationPortActualDepartureIndicator"));
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
+        sparkPortPairSchedule.setValidLloydsNumber(Boolean.TRUE.equals(row.getAs("validLloydsNumber")));
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
-        sparkPortPairSchedule.setValidLloydsCode(checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber()));
         return sparkPortPairSchedule;
     }
 

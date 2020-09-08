@@ -31,6 +31,7 @@ public class CanonicalSchedule implements Serializable {
     private String voyageNumber;
     private String alternateVoyageNumber;
     private String serviceName;
+    private Boolean validLloydsNumber;
     private List<CanonicalPort> ports;
     private List<String> errors = new ArrayList<>();
 
