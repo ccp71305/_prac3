@@ -18,7 +18,6 @@ import java.io.Serializable;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class SparkPortPairSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;
