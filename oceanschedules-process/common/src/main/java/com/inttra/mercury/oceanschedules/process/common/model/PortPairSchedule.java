@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.common.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import lombok.Data;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class PortPairSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;
@@ -59,6 +61,7 @@ public class PortPairSchedule implements Serializable {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime destinationPortArrivalDate;
     private Boolean destinationPortActualArrivalIndicator;
+    private Boolean validLloydsNumber;
 
     /**
      * @return String with a shortened list of fields identifying this por-pair

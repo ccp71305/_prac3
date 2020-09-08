@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.common.model;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,7 @@ import java.io.Serializable;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class SparkPortPairSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;
@@ -50,5 +52,6 @@ public class SparkPortPairSchedule implements Serializable {
     private Boolean destinationPortActualDepartureIndicator;
     private String destinationPortArrivalDate;
     private Boolean destinationPortActualArrivalIndicator;
+    private Boolean validLloydsNumber;
 }
 
