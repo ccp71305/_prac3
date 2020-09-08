@@ -51,14 +51,11 @@ public class TransshipmentAndUploadTaskTest {
     @Mocked
     JavaSparkContext javaSparkContext;
 
-    @Mocked
-    private InformationLogger informationLogger;
-
     private TransshipmentAndUploadTask transshipmentAndUploadTask;
 
     @Before
     public void setUp() throws Exception {
-        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil, informationLogger);
+        transshipmentAndUploadTask = new TransshipmentAndUploadTask(oceanSchedulesLoaderConfig, s3WorkspaceService, elasticsearchUtil);
     }
 
     @Test
