@@ -93,7 +93,13 @@ public class ValidationService {
         Set<TransactionParty> resolvedParties = new HashSet<>();
 
         if (state.isCarrierStatus()) {
-            // Carrier Validation
+            /*
+            Carrier resolution sequence
+            1. if InttraId is present, validate inttra company id
+            2. if Alias is present,
+               a. resolve the Alias by inttra as owner
+               b. if step a doesn't resolve to a valid ID, then resolve carrier by scac
+            */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(carrierParty);
@@ -102,6 +108,14 @@ public class ValidationService {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
+            /*
+            Carrier resolution sequence
+            1. if InttraId is present, validate inttra company id
+            2. if Alias is present,
+               a. resolve the Alias by Booker as owner
+               b. if step a doesn't resolve to a valid ID, then resolve the Alias by Inttra as as owner
+               c. if step b doesn't resolve to a valid ID, then resolve carrier by scac
+            */
             carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(bookerParty);

@@ -383,7 +383,12 @@ public class BookingProcessorTask {
             principal.setClientName(message.getTransactionContact().getName());
         }
 
-        Party party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
+		Party party;
+		if(PartyRole.Carrier == role) {
+			party = partyLocator.resolveCarrier(message.getParty(role));
+		} else {
+			party = partyLocator.resolveParty(message.getParty(role), INTTRA_ID);
+		}
         if (party == null || StringUtils.isBlank(party.getPartyId())) {
             log.error("No submitter found.");
             throw new RuntimeException("No submitter found.");

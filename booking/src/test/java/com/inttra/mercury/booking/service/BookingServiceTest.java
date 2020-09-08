@@ -296,8 +296,9 @@ public class BookingServiceTest {
 
         when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
         when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
-        when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
-        when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
         when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
         when(partyLocator.resolveParty(input.getBooker(),carrierId, null)).thenReturn(booker);
         when(partyLocator.resolveParty(SimpleParty.builder()
@@ -419,8 +420,9 @@ public class BookingServiceTest {
                 .thenReturn(booking);
 
         when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
-        when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
-        when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
         when(partyLocator.resolveParty(SimpleParty.builder()
                 .partyRole(PartyRole.Requestor)
                 .partyId(requestorId.toString())
@@ -694,12 +696,14 @@ public class BookingServiceTest {
         when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
 
         when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
-        when(partyLocator.resolveParty(input.getCarrier(),bookerId)).thenReturn(carrier);
-        when(partyLocator.resolveParty(input.getCarrier(),INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
         when(partyLocator.resolveParty(SimpleParty.builder()
                 .partyRole(PartyRole.Requestor)
                 .partyId(requestorId.toString())
                 .build(), null)).thenReturn(requestor);
+
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -823,9 +827,10 @@ public class BookingServiceTest {
         setup();
 
         when(partyLocator.resolveParty(input.getBooker(), INTTRA_ALIAS_OWNER)).thenReturn(booker);
-        when(partyLocator.resolveParty(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
         when(partyLocator.resolveParty(input.getBooker(), carrierId)).thenReturn(booker);
-        when(partyLocator.resolveParty(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
 
         doNothing().when(partyValidations).verifyBooker(any(), any(), any());
         doNothing().when(partyValidations).verifyCarrier(any(), any(), any());
@@ -1122,6 +1127,13 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
+
+        when(partyLocator.resolveCarrier(Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
+            @Override
+            public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+                return invocation.getArgument(0);
+            }
+        });
     }
 
     private void verifySplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitInttraReference,
@@ -1174,7 +1186,7 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
-        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(confirm.getCarrier())).thenReturn(carrier);
         when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
 
@@ -1246,7 +1258,7 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
-        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(decline.getCarrier())).thenReturn(carrier);
         when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
 
@@ -1285,7 +1297,8 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
-        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+
+        when(partyLocator.resolveCarrier(carrier)).thenReturn(carrier);
         when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
 
@@ -1324,7 +1337,7 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
-        when(partyLocator.resolveParty(booker, INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(pending.getCarrier())).thenReturn(carrier);
         when(partyLocator.resolveParty(booker, carrier.getPartyId(), null)).thenReturn(booker);
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");

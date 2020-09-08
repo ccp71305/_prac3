@@ -192,17 +192,17 @@ public class PartyLocator {
             .build();
   }
 
-  TransactionParty resolveCarrier(Party party){
+  public TransactionParty resolveCarrier(Party party){
     TransactionParty resolvedParty = resolveParty(party, INTTRA_ID);
-    if (resolvedParty == null) {
+    if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
       resolvedParty = resolveCarrierScac(party.getPartyAlias());
     }
     return  resolvedParty;
   }
 
-  TransactionParty resolveCarrier(Party party, String ownerId){
+  public TransactionParty resolveCarrier(Party party, String ownerId){
     TransactionParty resolvedParty = resolveParty(party, ownerId);
-    if (resolvedParty == null) {
+    if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
       resolvedParty = resolveCarrier(party);
     }
     return  resolvedParty;
