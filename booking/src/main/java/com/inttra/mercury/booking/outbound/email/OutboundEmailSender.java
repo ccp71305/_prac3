@@ -232,25 +232,25 @@ public class OutboundEmailSender {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList());
-                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend, validationTypeForEmail));
+                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
                 vars.put("submitter", requestAmend.getCarrier());
                 break;
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage, validationTypeForEmail));
+                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
             case REPLACE: case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(declineReplaceMessage, validationTypeForEmail));
+                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(declineReplaceMessage));
                 vars.put("submitter", declineReplaceMessage.getCarrier());
                 break;
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(cancel, validationTypeForEmail));
+                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(cancel));
                 vars.put("submitter", cancel.getCarrier());
                 break;
             default:
@@ -278,7 +278,7 @@ public class OutboundEmailSender {
         }
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         Map<String, Object> vars = new HashMap<>();
-        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract, ValidationTypeForEmail.errorOnly));
+        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract));
 
         if (contract != null && contract.getBookingStateValue() != null) {
             switch (contract.getBookingStateValue()) {
@@ -327,7 +327,7 @@ public class OutboundEmailSender {
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         Map<String, Object> vars = new HashMap<>();
 
-        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(null, ValidationTypeForEmail.errorOnly));
+        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(null));
 
         metadataVariableConverter.convert(metaData, format, profile, vars);
 

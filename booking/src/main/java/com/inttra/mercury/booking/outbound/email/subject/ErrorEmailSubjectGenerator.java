@@ -13,17 +13,9 @@ import java.util.List;
 
 @Slf4j
 public class ErrorEmailSubjectGenerator {
-    private static final String errorSubjectLine = "INTTRA Booking 2.0 Error";
-    private static final String warningSubjectLine = "INTTRA Booking 2.0 Warning";
 
-    public String generateCustomerValidateEmailSubject(Contract contract, ValidationTypeForEmail validationTypeForEmail) {
-        String subjectLine;
-        if (validationTypeForEmail == ValidationTypeForEmail.warningOnly) {
-            subjectLine = warningSubjectLine;
-        } else {
-            subjectLine = errorSubjectLine;
-        }
-
+    public String generateCustomerValidateEmailSubject(Contract contract) {
+        String subjectLine = "INTTRA Booking 2.0 Error";
         if (contract == null) {
             return subjectLine;
         }
@@ -35,14 +27,8 @@ public class ErrorEmailSubjectGenerator {
         return subjectLine;
     }
 
-    public String generateCarrierValidateEmailSubject(Contract contract, ValidationTypeForEmail validationTypeForEmail) {
-        String subjectLine;
-        if (validationTypeForEmail == ValidationTypeForEmail.warningOnly) {
-            subjectLine = warningSubjectLine;
-        } else {
-            subjectLine = errorSubjectLine;
-        }
-
+    public String generateCarrierValidateEmailSubject(Contract contract) {
+        String subjectLine = "INTTRA Booking 2.0 Error";
         if (contract == null) {
             return subjectLine;
         }
@@ -62,8 +48,8 @@ public class ErrorEmailSubjectGenerator {
         return subjectLine;
     }
 
-    public String generateInternalSubject(Contract contract, ValidationTypeForEmail validationTypeForEmail) {
-        String subjectLine = generateCarrierValidateEmailSubject(contract, validationTypeForEmail);
+    public String generateInternalSubject(Contract contract) {
+        String subjectLine = generateCarrierValidateEmailSubject(contract);
 
         // append
         if (contract != null && contract.getCarrier() != null && contract.getCarrier().getPartyScac() != null) {
