@@ -118,13 +118,12 @@ public class PartyLocatorTest {
         ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
         PartyLocator partyLocator = new PartyLocator(networkService, aliasService);
 
-        Party carrier = partyLocator.resolveParty(transactionParty,TestSupport.genRandomString("Booker_"));
+        Party carrier = partyLocator.resolveCarrier(transactionParty,TestSupport.genRandomString("Booker_"));
 
         Assert.assertNotNull(carrier);
         Assert.assertNotNull(carrier.getPartyId());
         Assert.assertEquals(carrier.getPartyId(), carrierId);
         Mockito.verify(networkService).getByScacCode(Mockito.eq(carrierScac));
-        Mockito.verifyNoMoreInteractions(networkService);
     }
 
     @Test

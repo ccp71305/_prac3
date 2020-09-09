@@ -153,6 +153,7 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
@@ -191,6 +192,7 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
@@ -276,6 +278,7 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(confirm));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirm));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         StateTransitionException ex = new StateTransitionException(BookingState.ERROR_213001, "Message", confirm, enrichedAttributes);
 
@@ -490,6 +493,7 @@ public class BookingProcessorTaskTest {
 
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(confirm));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.confirm(any(), eq(confirm), eq(metaData)))
         .thenThrow(new BookingNotFoundException(expectedCode, expectedMessage, confirm, null));
 
@@ -679,6 +683,7 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(CollectionSupport.list(badMessage, goodMessage), successCallback);

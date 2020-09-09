@@ -34,7 +34,6 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -94,8 +93,14 @@ public class ValidationService {
         Set<TransactionParty> resolvedParties = new HashSet<>();
 
         if (state.isCarrierStatus()) {
-            // Carrier Validation
-            carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
+            /*
+            Carrier resolution sequence
+            1. if InttraId is present, validate inttra company id
+            2. if Alias is present,
+               a. resolve the Alias by inttra as owner
+               b. if step a doesn't resolve to a valid ID, then resolve carrier by scac
+            */
+            carrierParty = partyLocator.resolveCarrier(contract.getCarrier());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(carrierParty);
             ownerResolvedParty = carrierParty;
@@ -103,10 +108,15 @@ public class ValidationService {
             // Booker & Carrier Validation with Booker as Owner
             bookerParty = partyLocator.resolveParty(contract.getBooker(), INTTRA_ALIAS_OWNER);
             partyValidations.verifyBooker(contract.getBooker(), bookerParty, state);
-            carrierParty = partyLocator.resolveParty(contract.getCarrier(), INTTRA_ALIAS_OWNER);
-            if(carrierParty == null || StringUtils.isBlank(carrierParty.getPartyINTTRACompanyId())) {
-                carrierParty = partyLocator.resolveParty(contract.getCarrier(), bookerParty.getPartyId());
-            }
+            /*
+            Carrier resolution sequence
+            1. if InttraId is present, validate inttra company id
+            2. if Alias is present,
+               a. resolve the Alias by Booker as owner
+               b. if step a doesn't resolve to a valid ID, then resolve the Alias by Inttra as as owner
+               c. if step b doesn't resolve to a valid ID, then resolve carrier by scac
+            */
+            carrierParty = partyLocator.resolveCarrier(contract.getCarrier(), bookerParty.getPartyId());
             partyValidations.verifyCarrier(contract.getCarrier(), carrierParty, state);
             resolvedParties.add(bookerParty);
             resolvedParties.add(carrierParty);
