@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Builder;
@@ -144,6 +145,11 @@ public class ValidationError<T> implements CodedException {
 	@JsonIgnore
 	@Getter
 	private ConstraintViolation<?> constraintViolation;
+
+	@JsonIgnore
+	@Getter
+	@Builder.Default
+	private String validationType = ValidationType.ERROR.getValidationType();
 
 	public static ValidationErrorBuilder builder(MessageSupport messages, ConstraintViolation<?> cv) {
 		// message code is specified on the annotation via the "message" property or defaulted
@@ -337,7 +343,9 @@ public class ValidationError<T> implements CodedException {
 						         "expectedValues",
                                  calcExpectedValues(),
                                  "requiredValues",
-                                 requiredValues),
+                                 requiredValues,
+								"validationType",
+								validationType),
 						context.getLocale());
 	}
 
@@ -402,7 +410,9 @@ public class ValidationError<T> implements CodedException {
 				"invalidFieldValue",
 				invalidFieldValue,
 				"requiredValues",
-				requiredValues));
+				requiredValues,
+				validationType,
+				"validationType"));
     }
 
     public void setMessage(String message){

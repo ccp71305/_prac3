@@ -44,12 +44,14 @@ public class OptionalValidationsServiceTest {
                 .hashKey(UUID.randomUUID().toString())
                 .inttraCompanyId(inttraCompanyId).moduleType(ModuleType.Booking).activeFlag(true)
                 .ruleName("TestRuleOne")
+                .validationType("error")
                 .build();
 
         inactiveOv = OptionalValidation.builder()
                 .hashKey(UUID.randomUUID().toString())
                 .inttraCompanyId(inttraCompanyId).moduleType(ModuleType.Booking).activeFlag(false)
                 .ruleName("TestRuleTwo")
+                .validationType("warning")
                 .build();
 
         when(optionalValidationsDao.findByModuleAndCompanyId(eq(ModuleType.Booking),eq(inttraCompanyId), eq(false))).thenReturn(Collections.singletonList(activeOv));

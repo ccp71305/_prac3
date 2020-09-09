@@ -5,8 +5,14 @@
 Greetings,
 
 Thank you for using INTTRA's Booking 2.0 product.
+{{~#if warningsExist }}
+
+The following error(s) / warning(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ProcessedTimeInGMT }}.
+{{~ else }}
 
 The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ProcessedTimeInGMT }}.
+{{~/if ~}}
+{{!-- Clean line break --}}
 
 --------------------------------------------------
 ERROR MESSAGES:  (LOG ID: {{ workflowId }})
@@ -18,9 +24,25 @@ ERROR MESSAGES:  (LOG ID: {{ workflowId }})
     Error {{@key}}: {{this}}
 {{~/each~}}
 {{~/each~}}
+{{!-- Start line break --}}
+{{!-- End line break --}}
+{{~#if warningsExist }}
+--------------------------------------------------
+WARNING MESSAGES:  (LOG ID: {{ workflowId }})
+--------------------------------------------------
+NOTE: These warnings are being generated as the following are missing from your booking. Although your bookings will not fail due to these warnings today, we strongly recommend that you work with your IT department to provide these missing details as they will soon become mandatory.
+{{~#each ValidationWarnings }}
+    {{~# each this }}
 
+    Warning {{@key}}: {{this}}
+    {{~/each~}}
+{{~/each~}}
+{{!-- Start line break --}}
+
+{{!-- End line break --}}
+{{~ else }}
 {{!-- Clean line break --}}
-
+{{~/if~}}
 --------------------------------------------------
 TRANSACTION SUMMARY:
 --------------------------------------------------

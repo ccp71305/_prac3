@@ -267,7 +267,30 @@
      				</tbody>
      			</table>
             {{~/if }}
-
+    {{~#if warningsExist }}
+     <span class="w">
+     </span><br/><br/>
+     <span class="t">
+         These warnings are generated as the following information is missing from your booking. Please work with your IT Department to provide the missing details as they will soon become mandatory.
+     </span><br/>
+     <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+     <tbody>
+        <tr valign="top">
+            <td valign="top"><strong>Code</strong></td>
+            <td valign="top"><strong>Warning</strong></td>
+        </tr>
+        {{~#each ValidationWarnings }}
+         {{~# each this }}
+        <tr valign="top">
+            <td valign="top">
+                <strong>{{ @key }}</strong>
+            </td>
+            <td valign="top">
+                <span class="data_nopad">{{ this }}</span>
+            </td>
+        </tr>{{~/each~}}{{~/each }}</tbody>
+     </table>
+    {{~/if~}}
 
      {{~#if Contract.bookingResponseType }}
      <span class="w">

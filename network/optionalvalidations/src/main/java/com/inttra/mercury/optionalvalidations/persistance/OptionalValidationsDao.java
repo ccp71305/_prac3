@@ -37,11 +37,17 @@ public class OptionalValidationsDao extends DynamoDBCrudRepository<OptionalValid
                     .map(s -> findOne(s).orElse(null))
                     .collect(Collectors.toList());
         }
-        return optionalVallidations
+        List <OptionalValidation> optionalValidations = optionalVallidations
                 .stream()
                 .map(s -> findOne(s).orElse(null))
                 .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
                 .collect(Collectors.toList());
-
+        // default validationType to error if null or blank
+        optionalValidations.forEach(s -> {
+                if (s.getValidationType() == null || s.getValidationType().isEmpty()) {
+                    s.setValidationType(OptionalValidation.OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE);
+                }
+        });
+        return optionalValidations;
     }
 }

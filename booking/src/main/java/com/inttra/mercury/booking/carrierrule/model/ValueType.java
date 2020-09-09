@@ -8,7 +8,8 @@ public enum ValueType {
     COUNTRY_CODE("Country Code"),
     INTTRA_COMPANY_ID("INTTRA Company Id"),
     CHANNEL("Channel name"),
-    PARTY_ROLE("PartyRole");
+    PARTY_ROLE("PartyRole"),
+    GLOBAL_PARENT_ID("Global Parent Id");
 
     @Getter
     private String description;

@@ -765,7 +765,7 @@ public class BookingServiceTest {
         Assert.assertTrue(
                 details.stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
         Assert.assertFalse(details.get(last).isNonInttraBooking());
-        
+
         if(expectedState.isCarrierStatus()){
             Mockito.verify(bookingLocator, Mockito.times(1))
                     .getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
@@ -1273,7 +1273,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.DECLINE);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class));
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
 
     }
 
@@ -1313,10 +1313,10 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class));
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
 
     }
-    
+
     @Test
     public void testProcessNonInttraPending() throws Exception {
 
@@ -1350,8 +1350,8 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking);
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.PENDING);
-        
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class));
+
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
 
     }
 

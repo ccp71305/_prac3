@@ -10,7 +10,7 @@ public enum TargetType {
     PORT_OF_LOAD("Port Of Load", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     SUBMITTER("Submitter InttraCompanyId", ValueType.INTTRA_COMPANY_ID),
     SUBMITTER_LOCATION("Submitter's location", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID),
+    BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID, ValueType.GLOBAL_PARENT_ID),
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);

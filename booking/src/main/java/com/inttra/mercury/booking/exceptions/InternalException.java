@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import lombok.Getter;
 import org.apache.commons.lang.exception.ExceptionUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -53,11 +55,11 @@ public class InternalException extends RuntimeException {
             gen.writeStringField("message", value.getMessage());
             if (value.getException() != null) {
                 if (value.getException() instanceof StructuralValidationException) {
-                    MultivaluedHashMap<String, String> errors = ((StructuralValidationException)value.getException()).parseErrors();
+                    MultivaluedHashMap<String, ValidationMessage> errors = ((StructuralValidationException)value.getException()).parseErrors();
                     gen.writeObjectFieldStart("structural-errors");
                     for (String key : errors.keySet()) {
                         gen.writeArrayFieldStart(key);
-                        gen.writeString(String.join(",", errors.get(key)));
+                        gen.writeString(String.join(",", errors.get(key).stream().map(o -> o.getMessage()).collect(Collectors.toList())));
                         gen.writeEndArray();
                     }
                     gen.writeEndObject();

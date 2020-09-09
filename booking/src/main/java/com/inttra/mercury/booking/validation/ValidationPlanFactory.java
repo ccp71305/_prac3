@@ -175,7 +175,7 @@ public class ValidationPlanFactory {
 			rules.add(bookerValidations::checkShipmentIdExists);
 			rules.addAll(calcCarrierRules(context)
 					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
+					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
 					.collect(Collectors.toList()));
 		} else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
@@ -183,7 +183,7 @@ public class ValidationPlanFactory {
 			rules.add(bookerValidations::rejectIfNonInttra);
 			rules.addAll(calcCarrierRules(context)
 					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
+					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
 					.collect(Collectors.toList()));
 		}
 
@@ -287,10 +287,10 @@ public class ValidationPlanFactory {
 	/**
 	 * Get an optional validation rule, returning null if lookup fails.
 	 */
-	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, RuleParameters params) {
+	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, RuleParameters params, String validationType) {
 		return optionalValidationRuleCache.computeIfAbsent(new ValidationRuleCacheKey(ruleName, params), x -> {
 			try {
-				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params);
+				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params, validationType);
 			}
 			catch (Exception e) {
 				throw new RuntimeException(e);
@@ -302,14 +302,14 @@ public class ValidationPlanFactory {
 	 * Given an instance and method name, return a ValidationRule that invokes that method. The
 	 * specified method must conform to the ValidationRule functional interface.
 	 */
-	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName, RuleParameters params) throws NoSuchMethodException, IllegalAccessException {
+	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName, RuleParameters params, String validationType) throws NoSuchMethodException, IllegalAccessException {
 		final Class<?> returnType = List.class;
-		final Class<?>[] paramTypes = new Class[] { RuleParameters.class, Contract.class, ValidationContext.class };
+		final Class<?>[] paramTypes = new Class[] { RuleParameters.class, Contract.class, ValidationContext.class, String.class };
 		MethodHandles.Lookup lookup = MethodHandles.lookup().in(target.getClass());
 		MethodHandle mh = lookup.findVirtual(target.getClass(), methodName, MethodType.methodType(returnType, paramTypes));
 		return (c, ctx) -> {
 			try {
-				return (List<ValidationError>)mh.invoke(target, params, c, ctx);
+				return (List<ValidationError>)mh.invoke(target, params, c, ctx, validationType);
 			}
 			catch (Throwable t) {
 				throw new RuntimeException(t);

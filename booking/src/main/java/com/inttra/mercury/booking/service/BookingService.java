@@ -381,7 +381,7 @@ public class BookingService {
 
     		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-    			outboundService.processOutbound(split, metaData);
+    			outboundService.processOutbound(split, metaData, context);
     		}
 
     		return bookingResult;
@@ -446,7 +446,7 @@ public class BookingService {
         }
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
         }
         return bookingResult;
     }
@@ -493,7 +493,7 @@ public class BookingService {
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
 	}
 	return bookingResult;
     }
@@ -548,7 +548,7 @@ public class BookingService {
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
 	}
 	return bookingResult;
     }
@@ -574,7 +574,7 @@ public class BookingService {
         BookingResult bookingResult = update(contract, attributes, context, to.get());
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
         }
         return bookingResult;
     }
@@ -611,7 +611,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, context, to.get());
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
             }
 
             return bookingResult;
@@ -639,7 +639,7 @@ public class BookingService {
             BookingResult bookingResult = update(contract, attributes, context, to.get());
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData);
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
             }
             return bookingResult;
         } else {
@@ -667,7 +667,7 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            outboundService.processOutbound(bookingResult.getBooking(), metaData, context);
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;

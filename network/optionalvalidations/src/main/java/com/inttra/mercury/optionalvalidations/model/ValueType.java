@@ -9,7 +9,8 @@ public enum ValueType {
     INTTRA_COMPANY_ID("INTTRA Company Id"),
     CHANNEL("Channel name"),
     PARTY_ROLE("PartyRole"),
-    BOOKING_STATE("Booking State");
+    BOOKING_STATE("Booking State"),
+    GLOBAL_PARENT_ID("Global Parent Id");
 
     @Getter
     private String description;
