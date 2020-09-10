@@ -365,9 +365,9 @@ public class OptionalValidationsTest {
 			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(null, contract, context, ValidationType.WARNING.getValidationType());
 
 			Assert.assertNotNull(errors);
-			Assert.assertEquals(errors.size(), 2);
+			Assert.assertEquals(errors.size(), 1);
 			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201228);
-			Assert.assertTrue(errors.get(1).getValidationType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()));
+			Assert.assertTrue(errors.get(0).getValidationType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()));
 		}
 	}
 

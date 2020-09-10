@@ -153,8 +153,9 @@ public class OptionalValidations {
 				List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 				if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
 					errors.add(ValidationError.builder(messages, ERROR_201202).validationType(ValidationType.WARNING.getValidationType()).build());
+				} else {
+					errors.add(ValidationError.builder(messages, ERROR_201202).build());
 				}
-				errors.add(ValidationError.builder(messages, ERROR_201202).build());
 				return errors;
 			}
 		}
@@ -176,16 +177,18 @@ public class OptionalValidations {
 			if (packageDetails.size() > 0) {
 				for (PackageDetails packageDetail : packageDetails) {
 					if (!checkWeight(packageDetail)) {
-						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
 						if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
 							errors.add(ValidationError.builder(messages, ERROR_201229).validationType(ValidationType.WARNING.getValidationType()).cargoLineNumber(packageDetail.getLineNumber()).build());
+						} else {
+							errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
 						}
 					}
 				}
 			} else {
-				errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).build());
 				if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
 					errors.add(ValidationError.builder(messages, ERROR_201229).validationType(ValidationType.WARNING.getValidationType()).cargoLineNumber(0).build());
+				} else {
+					errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).build());
 				}
 			}
 		}
@@ -244,9 +247,10 @@ public class OptionalValidations {
 			List<PackageDetails> packageDetails = request.calcPackageDetails();
 			for (PackageDetails packageDetail : packageDetails) {
 				if (!checkHsCode(packageDetail)) {
-					errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
 					if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
 						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).validationType(ValidationType.WARNING.getValidationType()).build());
+					} else {
+						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
 					}
 				}
 			}
