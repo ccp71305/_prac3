@@ -55,4 +55,9 @@ public class BookingVersion {
 
     private String bookerName;
     private String carrierName;
+
+    private Date portOfLoadETD;
+    private Date portOfDischargeETA;
+
+    private Date first_ConfirmedDate;
 }

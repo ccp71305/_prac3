@@ -18,7 +18,7 @@ public interface BookingFeedInttraMapper {
             " (VERSION_ID, PARTITION_DATE, VERSION_DATE, BOOKING_ID, SEQUENCE_NUMBER, STATUS, CHANNEL, BOOKER_ID, " +
             " BOOKER_COUNTRY_NAME, CARRIER_ID, CARRIER_COUNTRY_NAME, INTTRA_REFERENCE_NUMBER, CARRIER_REFERENCE_NUMBER, " +
             " SHIPMENT_ID, SERVICE_TYPE, MOVE_TYPE, MAIN_CONVEYANCE_NUMBER, MAIN_TRANSPORT_NAME, TOTAL_CONTAINER_COUNT, " +
-            " HAZMAT_FLAG, REEFER_FLAG, CREATION_DATE, BOOKER_NAME, CARRIER_NAME) " +
+            " HAZMAT_FLAG, REEFER_FLAG, CREATION_DATE, BOOKER_NAME, CARRIER_NAME, POL_ESTIMATED_DEPARTURE_DATE, POD_ESTIMATED_ARRIVAL_DATE) " +
             " VALUES (#{versionId, jdbcType=NUMERIC}, #{partitionDate, jdbcType=DATE}, " +
             " #{versionDate , jdbcType=DATE}, #{bookingId , jdbcType=VARCHAR}, #{sequenceNumber , jdbcType=VARCHAR}, " +
             " #{status , jdbcType=VARCHAR}, #{channel , jdbcType=VARCHAR}, " +
@@ -27,7 +27,7 @@ public interface BookingFeedInttraMapper {
             " #{shipmentId , jdbcType=VARCHAR}, #{serviceType , jdbcType=VARCHAR}, #{moveType , jdbcType=VARCHAR}, " +
             " #{mainConveyanceNumber, jdbcType=VARCHAR}, #{mainTransportName , jdbcType=VARCHAR}, #{totalContainerCount , jdbcType=NUMERIC}, " +
             " #{hazmatFlag , jdbcType=BOOLEAN}, #{reeferFlag, jdbcType=VARCHAR}, #{createdDateTime, jdbcType=TIMESTAMP}," +
-            " #{bookerName, jdbcType=VARCHAR}, #{carrierName, jdbcType=VARCHAR})")
+            " #{bookerName, jdbcType=VARCHAR}, #{carrierName, jdbcType=VARCHAR}, #{portOfLoadETD, jdbcType=DATE}, #{portOfDischargeETA, jdbcType=DATE})")
     void insertBooking(BookingVersion Version);
 
     // Supplement booker info in Carrier status
@@ -51,6 +51,7 @@ public interface BookingFeedInttraMapper {
             "        #{versionId, jdbcType=NUMERIC} VERSION_ID, " +
             "        #{versionDate , jdbcType=DATE} VERSION_DATE," +
             "        #{status , jdbcType=VARCHAR} STATUS, " +
+            "        #{first_ConfirmedDate , jdbcType=DATE} FIRST_CONFIRMED_DATE, " +
             "        #{createdDateTime, jdbcType=TIMESTAMP} CREATED_DATE FROM DUAL ) PAYLOAD " +
             " ON (BC.BOOKING_ID = PAYLOAD.BOOKING_ID) " +
             " WHEN MATCHED THEN " +
@@ -60,9 +61,10 @@ public interface BookingFeedInttraMapper {
             "        BC.LAST_VERSION_ID = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.VERSION_ID ELSE BC.LAST_VERSION_ID END," +
             "        BC.LAST_VERSION_DATE = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.VERSION_DATE ELSE BC.LAST_VERSION_DATE END, " +
             "        BC.LAST_STATUS = CASE WHEN PAYLOAD.VERSION_ID > BC.LAST_VERSION_ID THEN PAYLOAD.STATUS ELSE BC.LAST_STATUS END " +
+            "        BC.FIRST_CARRIER_VERSION_DATE = CASE WHEN BC.FIRST_CARRIER_VERSION_DATE IS NULL THEN PAYLOAD.FIRST_CONFIRMED_DATE ELSE BC.FIRST_CARRIER_VERSION_DATE END " +
             " WHEN NOT MATCHED THEN " +
-            " INSERT (BC.BOOKING_ID, BC.PARTITION_DATE, BC.FIRST_VERSION_ID, BC.FIRST_VERSION_DATE, BC.LAST_VERSION_ID, BC.LAST_VERSION_DATE, BC.LAST_STATUS, BC.CREATED_DATE) " +
-            " VALUES(PAYLOAD.BOOKING_ID, PAYLOAD.PARTITION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.STATUS, PAYLOAD.CREATED_DATE)")
+            " INSERT (BC.BOOKING_ID, BC.PARTITION_DATE, BC.FIRST_VERSION_ID, BC.FIRST_VERSION_DATE, BC.LAST_VERSION_ID, BC.LAST_VERSION_DATE, BC.LAST_STATUS, BC.CREATED_DATE, BC.FIRST_CARRIER_VERSION_DATE) " +
+            " VALUES(PAYLOAD.BOOKING_ID, PAYLOAD.PARTITION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.VERSION_ID, PAYLOAD.VERSION_DATE, PAYLOAD.STATUS, PAYLOAD.CREATED_DATE, PAYLOAD.FIRST_CONFIRMED_DATE)")
     void upsertBookingCurrent(BookingVersion bookingVersion);
 
     @Insert({
@@ -132,4 +134,6 @@ public interface BookingFeedInttraMapper {
 
     @Select("SELECT PARTITION_DATE FROM " + DBConstants.TABLE_NAME_INTTRA_BOOKING_CURRENT + " WHERE BOOKING_ID = #{bookingId , jdbcType=VARCHAR}")
     Date getPartitionDate(String bookingId);
+
+
 }
