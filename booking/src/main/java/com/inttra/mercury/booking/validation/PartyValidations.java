@@ -5,12 +5,10 @@ import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
@@ -93,17 +91,6 @@ public class PartyValidations {
                       validationErrorList.add(ValidationError.builder(messages, ERROR_214002).build());
                   }
               });
-          }
-      });
-
-      // check for ChargeType
-      List<ChargeType> chargeTypeList = bookingRequestContract.getTransactionParties().stream()
-          .map(TransactionParty::getCharges).filter(Objects::nonNull).flatMap(List::stream).map(Charge::getChargeType)
-          .collect(Collectors.toList());
-      Arrays.asList(ChargeType.values()).forEach(chargeType -> {
-          if(Collections.frequency(chargeTypeList, chargeType) > 1) {
-              validationErrorList.add(ValidationError.builder(messages, ERROR_221039)
-                  .identifierValue(chargeType.getDescription()).build());
           }
       });
 
