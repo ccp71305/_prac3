@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -83,6 +84,26 @@ public class BookingFeedDetail {
 
     private void populateBookingVersion() {
         TransportLeg firstMainCarriageLeg = CollectionSupport.firstOrNull(fetchMainCarriages(), Function.identity());
+        TransportLeg lastMainCarriageLeg = CollectionSupport.lastOrNull(fetchMainCarriages(), Function.identity());
+
+        Date portOfLoadETD = null;
+        Date portOfDischargeETA = null;
+        if (firstMainCarriageLeg != null && firstMainCarriageLeg.getStartLocation() != null) {
+            BookingLocation portOfLoad = getBookingLocation(firstMainCarriageLeg.getStartLocation());
+            if (portOfLoad.isValid()) {
+                portOfLoadETD = portOfLoad.getEstimatedDepartureDate();
+            }
+
+        }
+
+        if (lastMainCarriageLeg != null && lastMainCarriageLeg.getEndLocation() != null) {
+            BookingLocation portOfDischarge = getBookingLocation(lastMainCarriageLeg.getEndLocation());
+            if (portOfDischarge.isValid()) {
+                portOfDischargeETA = portOfDischarge.getEstimatedArrivalDate();
+            }
+        }
+
+
         this.bookingVersion = BookingVersion.builder()
                 .versionId(bookingDetail.getUniqueVersionId())
                 .partitionDate(partitionDateTime)
@@ -109,6 +130,9 @@ public class BookingFeedDetail {
                 .nonInttraBooking(bookingDetail.isNonInttraBooking())
                 .bookerName(getPartyName(PartyRole.Booker))
                 .carrierName(getPartyName(PartyRole.Carrier))
+                .portOfLoadETD(portOfLoadETD)
+                .portOfDischargeETA(portOfDischargeETA)
+                .first_ConfirmedDate(BookingState.CONFIRM.equals(bookingDetail.getState()) ? partitionDateTime : null)
                 .build();
         log.debug(String.format("BookingVersion populated for versionId: %s", versionId));
     }
