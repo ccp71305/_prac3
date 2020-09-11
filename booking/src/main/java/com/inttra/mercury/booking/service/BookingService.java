@@ -832,16 +832,12 @@ public class BookingService {
     private void truncateStringValuesForTransactionParty(TransactionParty transactionParty) {
         //Get all fields which have the Size annotation defined for TransactionParty
         List<Field> fieldList = Arrays.stream(TransactionParty.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
-        fieldList.forEach(field -> {
-            try {
-                field.setAccessible(true);
-                String s = (String) field.get(transactionParty);
-                int maxLen = getMaxLimitSize(field);
-                field.set(transactionParty, truncateString(s, maxLen));
-            } catch (IllegalAccessException e) {
-                log.warn("Could not truncate value for field " + field.getName());
-            }
-        });
+        setMaxLengthForFields(transactionParty, fieldList, null);
+
+        if (transactionParty.getAddress() != null) {
+            List<Field> addressFields = Arrays.stream(Address.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
+            setMaxLengthForFields(transactionParty, addressFields, transactionParty.getAddress());
+        }
 
         //Get all fields which have the Size annotation defined for Contact (name)
         List<Contact> contacts = transactionParty.getContacts();
@@ -857,6 +853,25 @@ public class BookingService {
                 }
             });
         }
+    }
+
+    private void setMaxLengthForFields(TransactionParty transactionParty, List<Field> fieldList, Address address) {
+        fieldList.forEach(field -> {
+            try {
+                field.setAccessible(true);
+                if (address != null) {
+                    String s = (String) field.get(transactionParty.getAddress());
+                    int maxLen = getMaxLimitSize(field);
+                    field.set(transactionParty.getAddress(), truncateString(s, maxLen));
+                } else {
+                    String s = (String) field.get(transactionParty);
+                    int maxLen = getMaxLimitSize(field);
+                    field.set(transactionParty, truncateString(s, maxLen));
+                }
+            } catch (IllegalAccessException e) {
+                log.warn("Could not truncate value for field " + field.getName());
+            }
+        });
     }
 
     private int getMaxLimitSize(Field field) {

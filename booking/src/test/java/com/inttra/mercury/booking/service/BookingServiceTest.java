@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -1370,6 +1371,18 @@ public class BookingServiceTest {
         Contact contact = new Contact();
         contact.setName(longInputString);
         contact.setContactType(ContactType.InformationContact);
+        Address address = Address.builder().
+                unstructuredAddress01(longInputString).
+                unstructuredAddress02(longInputString).
+                unstructuredAddress03(longInputString).
+                unstructuredAddress04(longInputString).
+                street01(longInputString).
+                street02(longInputString).
+                city(longInputString).
+                state(longInputString).
+                postalCode(longInputString).
+                build();
+
         decline.getParties().forEach(party -> {
             party.setPartyINTTRACompanyId(longInputString);
             party.setPartyAlias(longInputString);
@@ -1378,6 +1391,7 @@ public class BookingServiceTest {
             party.setDunsNumber(longInputString);
             party.setPassThroughCode(longInputString);
             party.setContacts(Arrays.asList(contact));
+            party.setAddress(address);
         });
 
         InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
@@ -1393,5 +1407,15 @@ public class BookingServiceTest {
         Assert.assertEquals(tp.getDunsNumber(), resultTruncatedString);
         Assert.assertEquals(tp.getPassThroughCode(), resultTruncatedString);
         Assert.assertEquals(tp.getContacts().get(0).getName(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getUnstructuredAddress01(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getUnstructuredAddress02(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getUnstructuredAddress03(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getUnstructuredAddress04(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getStreet01(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getStreet02(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getCity(), resultTruncatedString);
+        Assert.assertEquals(tp.getAddress().getState(), resultTruncatedString);
+        //Postcal code is maxLen 17
+        Assert.assertEquals(tp.getAddress().getPostalCode(), resultTruncatedString.substring(0, 17));
     }
 }
