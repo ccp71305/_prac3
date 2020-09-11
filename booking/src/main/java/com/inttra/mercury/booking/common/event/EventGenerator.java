@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.common.event;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.util.Json;
@@ -41,6 +40,8 @@ public class EventGenerator {
     public static final String TOKEN_BOOKER_NAME = "bookerName";
     public static final String TOKEN_SHIPPER_ID = "shipperId";
     public static final String TOKEN_SHIPPER_NAME = "shipperName";
+    public static final String TOKEN_FORWARDER_ID = "forwarderId";
+    public static final String TOKEN_FORWARDER_NAME = "forwarderName";
     public static final String TOKEN_CARRIER_ID = "carrierId";
     public static final String TOKEN_CARRIER_NAME = "carrierName";
     public static final String TOKEN_CHANNEL = "channel";
