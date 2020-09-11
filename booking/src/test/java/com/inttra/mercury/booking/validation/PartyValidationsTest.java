@@ -57,9 +57,9 @@ public class PartyValidationsTest {
         bookingRequestContract.setParties(Arrays.asList(freightParty, bookerPartyWithNoCharges));
         List<ValidationError> errors = validations.checkForCharges(bookingRequestContract, validationContext);
         Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 3);
+        Assert.assertEquals(errors.size(), 2);
         Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_214002);
-        Assert.assertEquals(errors.get(2).getCode(), PartyValidations.ERROR_221039);
+        Assert.assertEquals(errors.get(1).getCode(), PartyValidations.ERROR_214002);
     }
 
   @Test
