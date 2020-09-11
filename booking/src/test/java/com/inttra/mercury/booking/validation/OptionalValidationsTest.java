@@ -268,8 +268,38 @@ public class OptionalValidationsTest {
 		
 		}
 	}
-	
-	
+
+	@Test
+	public void testCargoWeightRequiredWarning() {
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND };
+
+		for (BookingState state : states) {
+
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
+
+			PackageDetails packageDetails = new PackageDetails();
+			packageDetails.setLineNumber(12345);
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
+
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+
+			Assert.assertNotNull(errors);
+			Assert.assertEquals(errors.size(), 1);
+			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201229);
+			Assert.assertTrue(errors.get(0).getValidationType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()));
+		}
+	}
+
 	@Test
 	public void testCheckHsCode() {
 		
@@ -337,37 +367,6 @@ public class OptionalValidationsTest {
 			errors.get(0).calcMessage(contract, context);
 			Assert.assertTrue(errors.get(0).getMessage().contains("12345"));
 
-		}
-	}
-
-	@Test
-	public void testHsCodeRequiredWarning() {
-
-		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-
-		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND };
-
-		for (BookingState state : states) {
-
-			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
-			Mockito.when(contract.getBookingState()).thenReturn(state);
-			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
-
-			PackageDetails packageDetails = new PackageDetails();
-			packageDetails.setLineNumber(12345);
-			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
-
-			ValidationContext context = Mockito.mock(ValidationContext.class);
-			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
-
-			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
-
-			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(null, contract, context, ValidationType.WARNING.getValidationType());
-
-			Assert.assertNotNull(errors);
-			Assert.assertEquals(errors.size(), 1);
-			Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_201228);
-			Assert.assertTrue(errors.get(0).getValidationType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()));
 		}
 	}
 

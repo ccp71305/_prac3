@@ -247,16 +247,10 @@ public class OptionalValidations {
 			List<PackageDetails> packageDetails = request.calcPackageDetails();
 			for (PackageDetails packageDetail : packageDetails) {
 				if (!checkHsCode(packageDetail)) {
-					if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
-						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).validationType(ValidationType.WARNING.getValidationType()).build());
-					} else {
-						errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
-					}
+					errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
 				}
 			}
-
 		}
-		
 		return errors;
 	}
 
