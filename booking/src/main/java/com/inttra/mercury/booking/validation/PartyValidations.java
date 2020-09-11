@@ -67,7 +67,6 @@ public class PartyValidations {
   public static final String ERROR_224099 = "224099";
   public static final String ERROR_224101 = "224101";
   public static final String ERROR_214002 = "214002";
-  public static final String ERROR_221039 = "221039";
   public static final String ERROR_228008 = "228008";
   public static final String ERROR_200664 = "200664";
     public static final int MAX_CONTACT_COMM_COUNT = 9;
