@@ -5,8 +5,10 @@ import java.util.Map;
 
 public enum Locale {
     EN("en"),
+    EN_US("en_US"),
     ES("es"),
     FR("fr"),
+    FR_FR("fr_FR"),
     PT("pt"),
     ZH_DASH_CN("zh-cn"),
     ZH_DASH_HK("zh-hk"),
