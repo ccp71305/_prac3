@@ -181,6 +181,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                         : inttraValueAddedServiceRequest.getLocale();
         switch (inttraLocale) {
             case EN:
+            case EN_US:
                 cmaValueAddedServiceRequest.setLocale(Locale.en_US);
                 break;
 
@@ -189,6 +190,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                 break;
 
             case FR:
+            case FR_FR:
                 cmaValueAddedServiceRequest.setLocale(Locale.fr_FR);
                 break;
 
@@ -233,7 +235,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                                 cargo.setTotalNetWeight(inttraContainer.getTotalNetWeight());
                                 cargo.setUomWeight(mapCmaWeightUom(inttraContainer.getTotalNetWeightUom()));
                                 cargo.setVolume(inttraContainer.getTotalVolume());
-                                cargo.setUomVolume(mapCmaWeightUom(inttraContainer.getTotalVolumeUom()));
+                                cargo.setUomVolume(mapCmaVolumeUom(inttraContainer.getTotalVolumeUom()));
                                 return cargo;
                             })
                             .collect(Collectors.toList())
@@ -256,7 +258,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         return cmaWeightUom;
     }
 
-    private VolumeUom mapCmaWeightUom(com.inttra.mercury.vas.model.inttra.constants.VolumeUom inttraVolumeUom) {
+    private VolumeUom mapCmaVolumeUom(com.inttra.mercury.vas.model.inttra.constants.VolumeUom inttraVolumeUom) {
         VolumeUom cmaVolumeUom = null;
         if (inttraVolumeUom != null) {
             switch (inttraVolumeUom) {
