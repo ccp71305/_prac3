@@ -63,9 +63,9 @@
             <properties>
                 <java.version>11</java.version>
                 <dropwizard.version>1.3.25</dropwizard.version>
-                <jackson.databind.version>2.11.2</jackson.databind.version>
+                <jackson.databind.version>2.9.10.4</jackson.databind.version>
                 <guice.version>4.1.0</guice.version>
-                <lombok.version>1.18.12</lombok.version>
+                <lombok.version>1.18.6</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
