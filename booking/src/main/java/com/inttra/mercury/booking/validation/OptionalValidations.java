@@ -446,7 +446,7 @@ public class OptionalValidations {
 					if (location != null && location.getLocationDates() != null) {
 						for (LocationDate locationDate : location.getLocationDates()) {
 							LocationDateType locationDateType = locationDate.getType();
-							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
+							if (locationDate != null && locationDate.getLocalDateTime() != null && locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
 									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
 								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
 								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
@@ -461,7 +461,7 @@ public class OptionalValidations {
 					if (location.getLocationDates() != null) {
 						for (LocationDate locationDate : location.getLocationDates()) {
 							LocationDateType locationDateType = locationDate.getType();
-							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
+							if (locationDate != null && locationDate.getLocalDateTime() != null && locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
 									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
 								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
 								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
