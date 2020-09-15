@@ -295,29 +295,7 @@ public class BookingService {
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
-        if(contract instanceof BookingRequestContract) {
-            BookingRequestContract requestContract = (BookingRequestContract) contract;
-            String offerSelected = "";
-            if(requestContract.getValueAddedServiceOffers() != null) {
-                for (ValueAddedServiceOffer offer:requestContract.getValueAddedServiceOffers()) {
-                    offerSelected = offerSelected + offer.getProductName() + ";";
-                }
-            }
-            log.info("Log Name: SubmittedBookingWithVas "
-                    +" Booking successfully created with Booking ID: "
-                    + booking.getBookingId()
-                    + " Number of selected VAS options: " + (requestContract.getValueAddedServiceOffers() != null ? String.valueOf(requestContract.getValueAddedServiceOffers().size()):"0")
-                    + " VASSubmitted :["+offerSelected+"] "
-                    + " Inttra Reference: " + booking.getInttraReferenceNumber()
-                    + " Booker ID: " + booking.getBookerId()
-                    + " Booker Name: " + booking.getBookerName()
-                    + " Carrier ID: " + booking.getCarrierId()
-                    + " Carrier Name: " + booking.getCarrierName()
-                    + " Place of Receipt Location Name: " +  (booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity():"")
-                    + " Place of Receipt Country Name: " + (booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName():""):"")
-                    + " Place of Delivery Location Name: " + (booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
-                    + " Place of Delivery Country Name: " + (booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):""));
-        }
+
         return new BookingResult(booking, detail);
     }
     BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to) {
@@ -688,9 +666,24 @@ public class BookingService {
         }
 
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST);
+        Booking booking = bookingResult.getBooking();
+        String offerSelected = "";
+        if(contract.getValueAddedServiceOffers() != null) {
+            for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
+                offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
+            }
+        }
+        offerSelected = offerSelected.replaceAll(",$","");
+        log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
+                +"\", \"CarrierId\" : \""+booking.getCarrierId()+"\", \"CarrierName\" : \""+booking.getCarrierName()
+                +"\", \"PlaceOfReceiptLocationName\": \""+(booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity():"")
+                +"\", \"PlaceOfReceiptCountryName\" : \""+(booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName():""):"")
+                +"\", \"PlaceOfDeliveryLocationName\" : \""+(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
+                +"\", \"PlaceOfDeliveryCountryname\" : \""+(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):"")
+                +"\", \"VASSubmitted\" : ["+offerSelected+"]}");
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking(), metaData);
+            outboundService.processOutbound(booking, metaData);
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
