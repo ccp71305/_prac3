@@ -19,7 +19,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <ibm.mq.version>7.0.1.9</ibm.mq.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
-        <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
+        <jackson.afterburner.version>2.9.10</jackson.afterburner.version>
         <aws-java-sdk.version>1.11.325</aws-java-sdk.version>
         <lombok.version>1.18.6</lombok.version>
         <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
