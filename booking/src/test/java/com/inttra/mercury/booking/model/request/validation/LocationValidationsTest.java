@@ -30,7 +30,8 @@ public class LocationValidationsTest {
     private ValidationContext validationContext;
     private List<ValidationRule<BookingRequestContract>> rules;
     LocationValidations requestAmendLocationValidations;
-
+    private static final String INVALID_DATE_STRING = "200903";
+  
   @BeforeMethod
   public void setUp() throws IOException {
       validationContext = new ValidationContext();
@@ -154,6 +155,53 @@ public class LocationValidationsTest {
 
         String errorText = String.format("Latest Delivery Date '%s' at Place of Delivery must be later than the Earliest Departure Date '%s' at Place of Receipt.", locationDate2.getDateValue(), locationDate1.getDateValue());
         validateHeaderLocationDate(Arrays.asList(location1, location2), "200040", errorText);
+    }
+  
+  @Test
+  public void testCheckForHeaderLocationDateRangeAndFormat_InvalidDate_DateFormat_CCYYMMDD() {
+    Location location1 = getTestLocation(LocationType.PlaceOfReceipt,
+        LocationDateType.EarliestDepartureDate,
+        DateFormat.CCYYMMDD,
+        INVALID_DATE_STRING);
+  
+    Location location2 = getTestLocation(LocationType.PlaceOfDelivery,
+        LocationDateType.LatestDeliveryDate,
+        DateFormat.CCYYMMDD,
+        TestSupport.formatDate(LocalDate.now()));
+    
+    String errorText = String.format("%s '%s' for %s is invalid. When format is 'CCYYMMDD' the date must not include time.",
+        LocationDateType.EarliestDepartureDate.getDescription(),
+        INVALID_DATE_STRING, LocationType.PlaceOfReceipt.getDescription());
+    validateHeaderLocationDate(Arrays.asList(location1, location2), "215024", errorText);
+  }
+  
+    @Test
+    public void testCheckForHeaderLocationDateRangeAndFormat_InvalidDate_DateFormat_CCYYMMDDHHMM() {
+      Location location1 = getTestLocation(LocationType.PlaceOfReceipt,
+                                                                          LocationDateType.EarliestDepartureDate,
+                                                                          DateFormat.CCYYMMDDHHMM,
+                                                                          INVALID_DATE_STRING);
+      
+      Location location2 = getTestLocation(LocationType.PlaceOfDelivery,
+                                                                          LocationDateType.LatestDeliveryDate,
+                                                                          DateFormat.CCYYMMDDHHMM,
+                                                                          TestSupport.formatDate(LocalDate.now()));
+  
+      String errorText = String.format("%s '%s' for %s is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359.",
+          LocationDateType.EarliestDepartureDate.getDescription(),
+          INVALID_DATE_STRING, LocationType.PlaceOfReceipt.getDescription());
+      validateHeaderLocationDate(Arrays.asList(location1, location2), "215025", errorText);
+    }
+    
+    private Location getTestLocation(LocationType locationType,
+                                     LocationDateType locationDateType,
+                                     DateFormat dateFormat,
+                                     String dateValue) {
+      Location location1 = TestSupport.genRandomLocation(locationType);
+      LocationDate locationDate1 = TestSupport.genRandomLocationDate(locationDateType, dateFormat);
+      locationDate1.setDateValue(dateValue);
+      location1.setLocationDates(Arrays.asList(locationDate1));
+      return location1;
     }
 
     @Test

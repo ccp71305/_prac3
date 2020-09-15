@@ -93,8 +93,8 @@ public class LocationValidations {
 
 
         //200040: Latest Delivery Date at Place of Delivery must be later than the Earliest Departure Date at Place of Receipt.
-        if(earliestDepartureDate != null && earliestDepartureDate.getLocalDateTime() != null &&
-            latestDeliveryDate != null && latestDeliveryDate.getLocalDateTime() != null) {
+        if(earliestDepartureDate != null && validationHelper.getDateValidations().isValidDateValue(earliestDepartureDate) &&
+            latestDeliveryDate != null && validationHelper.getDateValidations().isValidDateValue(latestDeliveryDate)) {
             if(latestDeliveryDate.getLocalDateTime().compareTo(earliestDepartureDate.getLocalDateTime()) <= 0) {
                 validationErrorList.add(ValidationError.builder(messages, ERROR_200040).datevalue1(latestDeliveryDate.getDateValue())
                     .datevalue2(earliestDepartureDate.getDateValue()).build());
