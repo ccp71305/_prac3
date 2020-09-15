@@ -30,7 +30,7 @@ public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, Dynam
     @Override
     public DynamodbEvent handleRequest(DynamodbEvent dynamodbEvent, Context context) {
         LambdaLogger logger = context.getLogger();
-        logger.log("DynamoDB Stream to SNS processor started.");
+        logger.log("DynamoDB Stream to SNS processor started....START");
 
         try {
             for (DynamodbEvent.DynamodbStreamRecord record : dynamodbEvent.getRecords()) {
@@ -48,7 +48,7 @@ public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, Dynam
         } catch (Exception e) {
             logger.log("Cannot send notification to SNS service due to error :" + e.getMessage());
         } finally {
-            logger.log("DynamoDB Stream to SNS processor ended.");
+            logger.log("DynamoDB Stream to SNS processor ended...END");
         }
 
         return null;
