@@ -367,7 +367,7 @@ public class OutboundServiceTest {
         MetaData metaData = mock(MetaData.class);
         ValidationContext validationContext = mock(ValidationContext.class);
         when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
-        outboundService.process(newBooking, metaData, validationContext);
+        outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
 

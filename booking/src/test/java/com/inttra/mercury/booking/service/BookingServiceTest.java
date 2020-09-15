@@ -1273,7 +1273,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.DECLINE);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class));
 
     }
 
@@ -1313,7 +1313,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class));
 
     }
 
@@ -1351,7 +1351,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.PENDING);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(ValidationContext.class));
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class));
 
     }
 

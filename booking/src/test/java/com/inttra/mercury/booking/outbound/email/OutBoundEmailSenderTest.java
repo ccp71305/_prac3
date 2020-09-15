@@ -242,7 +242,7 @@ public class OutBoundEmailSenderTest {
         errors.add(error);
         errors.add(error1);
         validationContext.addAllValidationError(errors);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, validationContext);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, validationContext.getValidationErrors());
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());

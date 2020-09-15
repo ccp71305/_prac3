@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.subscription.model.Action;
 
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -16,7 +17,7 @@ import java.util.List;
 
 public interface OutboundService {
 
-	public void processOutbound(Booking booking, MetaData metaData, ValidationContext context);
+	public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors);
 	
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData);
