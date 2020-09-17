@@ -59,7 +59,7 @@ public class InternalException extends RuntimeException {
                     gen.writeObjectFieldStart("structural-errors");
                     for (String key : errors.keySet()) {
                         gen.writeArrayFieldStart(key);
-                        gen.writeString(String.join(",", errors.get(key).stream().map(o -> o.getMessage()).collect(Collectors.toList())));
+                        gen.writeString(String.join(",", errors.get(key).stream().filter(x -> x!= null).map(o -> o.getMessage()).collect(Collectors.toList())));
                         gen.writeEndArray();
                     }
                     gen.writeEndObject();

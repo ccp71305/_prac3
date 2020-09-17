@@ -4,17 +4,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.exceptions.CodedException;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.ToString;
+import lombok.*;
 import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
 import org.hibernate.validator.internal.engine.path.PathImpl;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Payload;
 import javax.validation.metadata.ConstraintDescriptor;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -74,6 +74,8 @@ public class ValidationError<T> implements CodedException {
 	private Integer placeOfReceipt;
 
 	@JsonIgnore
+	@Getter
+	@Setter
 	private String placeOfReceiptCountryName;
 	
 	@JsonIgnore
@@ -104,6 +106,8 @@ public class ValidationError<T> implements CodedException {
 	private String systemdate;
 
 	@JsonIgnore
+	@Getter
+	@Setter
 	private String transportsequenceNo;
 
 	@JsonIgnore
@@ -116,6 +120,8 @@ public class ValidationError<T> implements CodedException {
 	private Exception exception;
 
 	@JsonIgnore
+	@Getter
+	@Setter
 	private long cargoLineNumber;
 	
 	@JsonIgnore
@@ -128,6 +134,8 @@ public class ValidationError<T> implements CodedException {
 	private String equipmentSizeCodeType;
 
 	@JsonIgnore
+	@Getter
+	@Setter
 	private String invalidFieldName;
 
 	@JsonIgnore
@@ -137,9 +145,13 @@ public class ValidationError<T> implements CodedException {
 	private String invalidListValue;
 	
 	@JsonIgnore
+	@Getter
+	@Setter
 	private int equipmentLineNumber;
 	
 	@JsonIgnore
+	@Getter
+	@Setter
 	private String requiredValues;
 
 	@JsonIgnore
@@ -148,6 +160,7 @@ public class ValidationError<T> implements CodedException {
 
 	@JsonIgnore
 	@Getter
+	@Setter
 	@Builder.Default
 	private String validationType = ValidationType.ERROR.getValidationType();
 
@@ -417,5 +430,18 @@ public class ValidationError<T> implements CodedException {
 
     public void setMessage(String message){
 		this.message = message;
+	}
+
+	public static MultivaluedHashMap<String, ValidationMessage> validationErrorsToResponse(List<ValidationError> validationErrors) {
+		MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>();
+		for (ValidationError error: validationErrors) {
+			ValidationMessage vaidationMessage = ValidationMessage.builder().
+					message(error.getMessage()).
+					messageType(error.getValidationType()).
+					messageCode(error.getCode()).
+					build();
+			errors.add(error.getCode(), vaidationMessage);
+		}
+		return errors;
 	}
 }

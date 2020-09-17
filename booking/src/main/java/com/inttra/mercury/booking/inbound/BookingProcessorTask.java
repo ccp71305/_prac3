@@ -230,7 +230,7 @@ public class BookingProcessorTask {
     	} catch (BookingValidationException e) {
     		log.error("Validation Exception occurred in processing message: ", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
-    				validationErrorsToResponse(e.getErrors()), metaData);
+    				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
     		log.error(e.getMessage());
@@ -431,19 +431,6 @@ public class BookingProcessorTask {
         errors.putSingle(coded.getCode(), vaidationMessage);
         return errors;
     }
-
-	public static MultivaluedHashMap<String, ValidationMessage> validationErrorsToResponse(List<ValidationError> validationErrors) {
-		MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>();
-		for (ValidationError error: validationErrors) {
-			ValidationMessage vaidationMessage = ValidationMessage.builder().
-					message(error.getMessage()).
-					messageType(error.getValidationType()).
-					messageCode(error.getCode()).
-					build();
-			errors.add(error.getCode(), vaidationMessage);
-		}
-		return errors;
-	}
 
 public static <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object

@@ -151,11 +151,7 @@ public class OptionalValidations {
 
 			if (refs.isEmpty() || !ValidationSupport.notNullNotEmpty(refs.get(0).getReferenceValue())) {
 				List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-				if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
-					errors.add(ValidationError.builder(messages, ERROR_201202).validationType(ValidationType.WARNING.getValidationType()).build());
-				} else {
-					errors.add(ValidationError.builder(messages, ERROR_201202).build());
-				}
+				errors.add(ValidationError.builder(messages, ERROR_201202).validationType(validationType).build());
 				return errors;
 			}
 		}
@@ -177,19 +173,11 @@ public class OptionalValidations {
 			if (packageDetails.size() > 0) {
 				for (PackageDetails packageDetail : packageDetails) {
 					if (!checkWeight(packageDetail)) {
-						if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
-							errors.add(ValidationError.builder(messages, ERROR_201229).validationType(ValidationType.WARNING.getValidationType()).cargoLineNumber(packageDetail.getLineNumber()).build());
-						} else {
-							errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).build());
-						}
+						errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(packageDetail.getLineNumber()).validationType(validationType).build());
 					}
 				}
 			} else {
-				if (validationType != null && ValidationType.WARNING.getValidationType().equalsIgnoreCase(validationType)) {
-					errors.add(ValidationError.builder(messages, ERROR_201229).validationType(ValidationType.WARNING.getValidationType()).cargoLineNumber(0).build());
-				} else {
-					errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).build());
-				}
+				errors.add(ValidationError.builder(messages, ERROR_201229).cargoLineNumber(0).validationType(validationType).build());
 			}
 		}
 
@@ -247,7 +235,7 @@ public class OptionalValidations {
 			List<PackageDetails> packageDetails = request.calcPackageDetails();
 			for (PackageDetails packageDetail : packageDetails) {
 				if (!checkHsCode(packageDetail)) {
-					errors.add(ValidationError.builder(messages, ERROR_201228).cargoLineNumber(packageDetail.getLineNumber()).build());
+					errors.add(ValidationError.builder(messages, ERROR_201228).validationType(validationType).cargoLineNumber(packageDetail.getLineNumber()).build());
 				}
 			}
 		}
@@ -267,7 +255,7 @@ public class OptionalValidations {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
-			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.EmptyPositioningDate) == null, ERROR_201232);
+			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.EmptyPositioningDate) == null, ERROR_201232, validationType);
 		}
 		return errors;
 	}
@@ -277,12 +265,12 @@ public class OptionalValidations {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
-			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.FullPickUpDateTime) == null, ERROR_201233);
+			assessHaulagePoints(request, errors, x -> x.isShipFrom() && x.calcDate(HaulageDateType.FullPickUpDateTime) == null, ERROR_201233, validationType);
 		}
 		return errors;
 	}
 	
-	private void assessHaulagePoints(BookingRequestContract request, List<ValidationError<BookingRequestContract>> errors, Predicate<HaulagePoint> p, String errorCode) {
+	private void assessHaulagePoints(BookingRequestContract request, List<ValidationError<BookingRequestContract>> errors, Predicate<HaulagePoint> p, String errorCode, String validationType) {
 		List<Equipment> equipments = request.getEquipments();
 		if (equipments != null) {
 			for (int i = 0, len = equipments.size(); i < len; i++) {
@@ -293,7 +281,7 @@ public class OptionalValidations {
 					if (haulagePoints != null) {
 						for (HaulagePoint haulagePoint : haulagePoints) {
 							if (p.test(haulagePoint)) {
-								errors.add(ValidationError.builder(messages, errorCode).equipmentLineNumber(i + 1).build());
+								errors.add(ValidationError.builder(messages, errorCode).validationType(validationType).equipmentLineNumber(i + 1).build());
 							}
 						}
 					}
@@ -312,7 +300,7 @@ public class OptionalValidations {
 					.filter(x -> x.getLocationType() == LocationType.BookingOffice)
 					.findFirst();
 			if (!bookingOffice.isPresent()) {
-				errors.add(ValidationError.builder(messages, ERROR_201236).build());
+				errors.add(ValidationError.builder(messages, ERROR_201236).validationType(validationType).build());
 			}
 		}
 		return errors;
@@ -328,7 +316,7 @@ public class OptionalValidations {
 					.filter(x -> x.getPartyRole().equals(PartyRole.ContractParty.name()))
 					.findFirst();
 			if (!contractParty.isPresent()) {
-				errors.add(ValidationError.builder(messages, ERROR_233180).build());
+				errors.add(ValidationError.builder(messages, ERROR_233180).validationType(validationType).build());
 			}
 		}
 		return errors;
@@ -356,7 +344,7 @@ public class OptionalValidations {
 					.map(Equipment::getTemperature).collect(Collectors.toCollection(HashSet::new));
 
 			if (temperatureHashSet.size() >  1) {
-				errors.add(ValidationError.builder(messages, ERROR_200617).build());
+				errors.add(ValidationError.builder(messages, ERROR_200617).validationType(validationType).build());
 			}
 		}
 		return errors;
@@ -385,7 +373,7 @@ public class OptionalValidations {
 					.filter(x -> x != null)
 					.collect(Collectors.toList());
 			if (!Stream.concat(equipmentTemperatures.stream(), flashpoints.stream()).allMatch(x -> x.indexOf(".") == -1)) {
-				errors.add(ValidationError.builder(messages, ERROR_201999).build());
+				errors.add(ValidationError.builder(messages, ERROR_201999).validationType(validationType).build());
 			}
 		}
 		return errors;
@@ -410,7 +398,7 @@ public class OptionalValidations {
 							contact.get().getPhones() == null || 
 							contact.get().getPhones().isEmpty() || 
 							contact.get().getPhones().stream().allMatch(StringUtils::isBlank)) {
-							errors.add(ValidationError.builder(messages, ERROR_201227).cargoLineNumber(packageDetail.getLineNumber()).build());
+							errors.add(ValidationError.builder(messages, ERROR_201227).validationType(validationType).cargoLineNumber(packageDetail.getLineNumber()).build());
 						}
 					}
 				}
@@ -440,7 +428,7 @@ public class OptionalValidations {
 			if (!(charges.contains(ChargeType.OceanFreight) &&
 					charges.contains(ChargeType.OriginTerminalHandling) &&
 					charges.contains(ChargeType.DestinationTerminalHandling))) {
-				errors.add(ValidationError.builder(messages, ERROR_233176).placeOfReceiptCountryName(countryName).build());
+				errors.add(ValidationError.builder(messages, ERROR_233176).validationType(validationType).placeOfReceiptCountryName(countryName).build());
 			}
 		}
 		return errors;
@@ -462,7 +450,7 @@ public class OptionalValidations {
 							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
 									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
 								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
-								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+								errors.add(ValidationError.builder(messages, ERROR_233177).validationType(validationType).invalidFieldName(invalidFieldName).build());
 							}
 						}
 					}
@@ -477,7 +465,7 @@ public class OptionalValidations {
 							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
 									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
 								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
-								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+								errors.add(ValidationError.builder(messages, ERROR_233177).validationType(validationType).invalidFieldName(invalidFieldName).build());
 							}
 						}
 					}
@@ -501,14 +489,14 @@ public class OptionalValidations {
 					if (leg.getStage() == TransportStageType.PreCarriage) {
 						seqNo = seqNo != null ? seqNo : String.valueOf(count_pre);
 						if (leg.getMode() == null) {
-							errors.add(ValidationError.builder(messages, ERROR_233178).transportsequenceNo(seqNo).build());
+							errors.add(ValidationError.builder(messages, ERROR_233178).validationType(validationType).transportsequenceNo(seqNo).build());
 						}
 						count_pre++;
 					}
 					else if (leg.getStage() == TransportStageType.OnCarriage) {
 						seqNo = seqNo != null ? seqNo : String.valueOf(count_on);
 						if (leg.getMode() == null) {
-							errors.add(ValidationError.builder(messages, ERROR_233179).transportsequenceNo(seqNo).build());
+							errors.add(ValidationError.builder(messages, ERROR_233179).validationType(validationType).transportsequenceNo(seqNo).build());
 						}
 						count_on++;
 					}
@@ -559,7 +547,7 @@ public class OptionalValidations {
                 }
             }
             if(hasDangerousGoods && hasNonDangerousGoods) {
-                errors.add(ValidationError.builder(messages, ERROR_233182).build());
+                errors.add(ValidationError.builder(messages, ERROR_233182).validationType(validationType).build());
             }
         }
         return errors;
@@ -575,7 +563,7 @@ public class OptionalValidations {
                         (StringUtils.isEmpty(party.getAddress().getUnstructuredAddress01()) && StringUtils.isEmpty(party.getAddress().getUnstructuredAddress02()) &&
                                 StringUtils.isEmpty(party.getAddress().getUnstructuredAddress03()) && StringUtils.isEmpty(party.getAddress().getUnstructuredAddress04()) &&
                                 StringUtils.isEmpty(party.getAddress().getStreet01()))) {
-                    errors.add(ValidationError.builder(messages, ERROR_233181).requiredValues(party.getPartyRole() + " address").build());
+                    errors.add(ValidationError.builder(messages, ERROR_233181).validationType(validationType).requiredValues(party.getPartyRole() + " address").build());
                 }
             }
         }

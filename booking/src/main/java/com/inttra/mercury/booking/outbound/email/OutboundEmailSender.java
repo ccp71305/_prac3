@@ -138,7 +138,7 @@ public class OutboundEmailSender {
 
     private void addWarningsToTemplateIfWarningsArePresent(List<ValidationError> errors, Map<String, Object> vars) {
         if (errors != null && !errors.isEmpty()) {
-            MultivaluedHashMap<String, ValidationMessage>  errorMap = BookingProcessorTask.validationErrorsToResponse(errors);
+            MultivaluedHashMap<String, ValidationMessage>  errorMap = ValidationError.validationErrorsToResponse(errors);
             MultivaluedHashMap<String, String> warningMap = extractErrorsOrWarnings(errorMap, ValidationType.WARNING);
             if (!warningMap.isEmpty()) {
                 vars.put("ValidationWarnings", warningMap);
