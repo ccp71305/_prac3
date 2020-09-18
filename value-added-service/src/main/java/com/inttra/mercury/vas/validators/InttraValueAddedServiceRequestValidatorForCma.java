@@ -127,9 +127,12 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
 
     private void setLocale(ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor) {
         Locale locale = null;
+        log.debug("actor type is {}", actor.getClass().getCanonicalName());
         if (actor instanceof User) {
+            log.debug("User preferred language is {}", ((User) actor).getPreferredLanguage());
             locale = Locale.getByValue(((User) actor).getPreferredLanguage());
         }
+        log.debug("locale was mapped to {}", locale);
         if (locale == null) {
             locale = Locale.EN;
         }

@@ -38,7 +38,16 @@ public class Date {
     @JsonIgnore
     @DynamoDBIgnore
     public LocalDateTime getLocalDateTime() {
-        return dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
+            LocalDateTime dateTime;
+            log.debug("DateFormat  used = %s, dateValue passed =%s", dateFormat != null? dateFormat.name(): null,  dateValue);
+            try{
+                dateTime = dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
+            }catch(DateTimeParseException dpe) {
+                dateTime = null;
+                log.error("DateTimeParseException caught, invalid date value. ParsedString = %s, Error Index = %s, Message =%s",
+                    dpe.getParsedString(), dpe.getErrorIndex(), dpe.getMessage());
+            }
+            return dateTime;
     }
 
 

@@ -446,15 +446,15 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_REF,
                 StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
         tokenAccumulator.put(EventGenerator.TOKEN_FORWARDER_REF,
-                StringUtils.join(booking.calcShipperReferenceNumbers(), ','));
+                StringUtils.join(booking.calcForwarderReferenceNumbers(), ','));
         tokenAccumulator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, booking.getBookerId());
         tokenAccumulator.put(EventGenerator.TOKEN_BOOKER_NAME, booking.getBookerName());
         tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_ID, booking.getCarrierId());
         tokenAccumulator.put(EventGenerator.TOKEN_CARRIER_NAME, booking.getCarrierName());
         tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getShipperId());
         tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getShipperName());
-        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_ID, booking.getForwarderId());
-        tokenAccumulator.put(EventGenerator.TOKEN_SHIPPER_NAME, booking.getForwarderName());
+        tokenAccumulator.put(EventGenerator.TOKEN_FORWARDER_ID, booking.getForwarderId());
+        tokenAccumulator.put(EventGenerator.TOKEN_FORWARDER_NAME, booking.getForwarderName());
 
         tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());

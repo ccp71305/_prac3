@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -665,6 +666,21 @@ public class BookingService {
         }
 
         BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST);
+        Booking booking = bookingResult.getBooking();
+        String offerSelected = "";
+        if(contract.getValueAddedServiceOffers() != null) {
+            for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
+                offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
+            }
+        }
+        offerSelected = offerSelected.replaceAll(",$","");
+        log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
+                +"\", \"CarrierId\" : \""+booking.getCarrierId()+"\", \"CarrierName\" : \""+booking.getCarrierName()
+                +"\", \"PlaceOfReceiptLocationName\": \""+(booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity():"")
+                +"\", \"PlaceOfReceiptCountryName\" : \""+(booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName():""):"")
+                +"\", \"PlaceOfDeliveryLocationName\" : \""+(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
+                +"\", \"PlaceOfDeliveryCountryname\" : \""+(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):"")
+                +"\", \"VASSubmitted\" : ["+offerSelected+"]}");
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
