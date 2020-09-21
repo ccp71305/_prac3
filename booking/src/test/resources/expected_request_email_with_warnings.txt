@@ -3,6 +3,7 @@ INTTRA is sending you this message because you requested it or because a party t
 WARNINGS
 ----------------------------
 These warnings are generated as the following information is missing from your booking. Please work with your IT Department to provide the missing details as they will soon become mandatory
+
 Warning testQuotedCharacter: The input with carrierId 888999 has a 'obscure' validation failure!
 Warning testResolveMessage: The input with carrierId 888999, inttraReference  and state REQUEST is being tested
 

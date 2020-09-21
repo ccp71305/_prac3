@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
@@ -157,7 +158,7 @@ public class ValidationContext {
 	}
 
 	public boolean hasValidationError() {
-		return !this.validationErrors.isEmpty();
+		return !this.validationErrors.isEmpty() && validationErrors.stream().allMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
 	private boolean isActivated(List<Condition> conditions) {
