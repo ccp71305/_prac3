@@ -39,6 +39,8 @@ import java.util.stream.Collectors;
 @Builder
 public class ValidationPlanFactory {
 
+	public static final String INTTRA_COMPANY_ID = "1000";
+
 	private CarrierValidations carrierValidations;
 
 	private BookerValidations bookerValidations;
@@ -174,24 +176,28 @@ public class ValidationPlanFactory {
 			rules.add(requestAmendCargoValidations::checkCargoCount);
 			rules.add(carrierValidations::doesCarrierAllowSMBN);
 			rules.add(bookerValidations::checkShipmentIdExists);
-			rules.addAll(calcCarrierRules(context)
-					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
-					.collect(Collectors.toList()));
+
 		} else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
 			rules.add(carrierValidations::matchCarrierOnRecord);
 			rules.add(bookerValidations::rejectIfNonInttra);
-			rules.addAll(calcCarrierRules(context)
-					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
-					.collect(Collectors.toList()));
 		}
-
+		addOVRules(context, rules);
 		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
 		rules.add(requestAmendCargoValidations::executeCargoValidations);
 
 		return new ValidationPlan(rules);
+	}
+
+	private void addOVRules(ValidationContext context, List<ValidationRule<BookingRequestContract>> rules) {
+		rules.addAll(calcCarrierRules(context)
+				.stream()
+				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.collect(Collectors.toList()));
+		rules.addAll(calcInttraOVRules(context)
+				.stream()
+				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.collect(Collectors.toList()));
 	}
 
 	public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
@@ -266,8 +272,13 @@ public class ValidationPlanFactory {
 				}
 			}
 		}
+		return activatedRules;
+	}
+
+	public List<OptionalValidation> calcInttraOVRules(ValidationContext context) {
+		List<OptionalValidation> activatedRules = new ArrayList<>();
 		// Add Inttra Company Id owned OV's.
-		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(PartyLocator.INTTRA_ID);
+		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(INTTRA_COMPANY_ID);
 		if (optionalValidationsForInttra != null) {
 			for (OptionalValidation optionalValidation : optionalValidationsForInttra) {
 				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
