@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
+import com.inttra.mercury.booking.service.PartyLocator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -262,6 +263,15 @@ public class ValidationPlanFactory {
 					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
 						activatedRules.add(optionalValidation);
 					}
+				}
+			}
+		}
+		// Add Inttra Company Id owned OV's.
+		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(PartyLocator.INTTRA_ID);
+		if (optionalValidationsForInttra != null) {
+			for (OptionalValidation optionalValidation : optionalValidationsForInttra) {
+				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
+					activatedRules.add(optionalValidation);
 				}
 			}
 		}
