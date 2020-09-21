@@ -16,7 +16,6 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
-import com.inttra.mercury.booking.service.PartyLocator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
