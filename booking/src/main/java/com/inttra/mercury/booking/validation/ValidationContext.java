@@ -158,7 +158,7 @@ public class ValidationContext {
 	}
 
 	public boolean hasValidationError() {
-		return !this.validationErrors.isEmpty() && validationErrors.stream().allMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
+		return !this.validationErrors.isEmpty() && validationErrors.stream().filter(o -> o != null && o.getValidationType() != null).allMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
 	private boolean isActivated(List<Condition> conditions) {
