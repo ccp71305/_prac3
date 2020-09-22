@@ -43,9 +43,11 @@ import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
@@ -147,13 +149,13 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking, MetaData inMetaData) {
+    public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors) {
         final MetaData metaData = (inMetaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
 
         executorService.submit(() -> {
             try {
                 log.info("Outbound executor: {}", executorService);
-                process(booking, metaData);
+                process(booking, metaData, errors);
             } catch (Exception ex) {
                 log.error(ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
@@ -166,7 +168,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Timed
-    void process(Booking booking, MetaData metaData) {
+    void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
         Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
@@ -228,7 +230,7 @@ public class OutboundServiceImpl implements OutboundService {
         for (Integer inttraCompanyId : inttraCompanyIdList) {
             log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
-            processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true);
+            processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors);
             log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
         }
 
@@ -311,7 +313,7 @@ public class OutboundServiceImpl implements OutboundService {
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
         sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
                 latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                booking.getDetails().size());
+                booking.getDetails().size(), errors);
     
         final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
         notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
@@ -346,7 +348,7 @@ public class OutboundServiceImpl implements OutboundService {
             throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
         }
 
-        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false);
+        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
     }
@@ -371,36 +373,37 @@ public class OutboundServiceImpl implements OutboundService {
         return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
         {
             if (subscriptionHashKey != null) {
-                return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+                return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
             } else if (inttraCompanyId != null) {
-                return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId);
+                return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId, null);
             } else {
                 //Improve in future to respond with executed Actions.
-                process(booking, metaData);
+                // Warnings will not be handled in Phase 1 for reprocess. We will implement this at a later date.
+                process(booking, metaData, null);
                 return Collections.emptyList();
             }
         });
     }
 
-    List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
+    List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey, List<ValidationError> errors) {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
     }
     
-    List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId) {
+    List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId, List<ValidationError> errors) {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptionList.size() > 0) {
             Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
             throw new IllegalArgumentException(String.format("No subscriptions found"));
         }
@@ -424,7 +427,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
             Map<String, String> tokens = new HashMap();
-            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false);
+            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false, null);
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
             return actionsPerformed;
@@ -462,7 +465,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
-                                      BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes, boolean enrichContract) {
+                                      BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes, boolean enrichContract, List<ValidationError> errors) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         List<Subscription> resultSubscriptionList = new ArrayList<>();
@@ -547,7 +550,7 @@ public class OutboundServiceImpl implements OutboundService {
                     actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                 }
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment()));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -595,7 +598,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment) {
+                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment, List<ValidationError> errors) {
 
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
@@ -611,7 +614,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (filteredRecipients.size() > 0) {
             emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff,isIncludeHTMLAttachment);
+                    booking.getDetails().size(), diff,isIncludeHTMLAttachment, errors);
         }
     
         final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");
@@ -628,7 +631,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
-                                      MultivaluedHashMap<String, String> errors, MetaData metaData) {
+                                      MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         if (inputContract == null) {
             processAlertError(errors, metaData);
@@ -762,7 +765,7 @@ public class OutboundServiceImpl implements OutboundService {
         publishErrorsToTracking(inputContract, metaData, exception, tokenAccumalator, event);
     }
 
-    private void processAlertError(MultivaluedHashMap<String, String> errors, MetaData metaData) {
+    private void processAlertError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
         
@@ -915,7 +918,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private Action sendOutboundAperakEdi(Contract enrichedContract,
-                                       MultivaluedHashMap<String, String> errors,
+                                       MultivaluedHashMap<String, ValidationMessage> errors,
                                        Event event,
                                        Subscription subscription,
                                        MetaData metaData,
@@ -925,7 +928,7 @@ public class OutboundServiceImpl implements OutboundService {
             aperakMessage.setBookingState(enrichedContract.getBookingStateValue());
             if (errors != null && errors.size() > 0) {
                 List<Error> listOfErrors = new ArrayList<>();
-                errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value))));
+                errors.forEach((key, values) -> values.forEach(value -> listOfErrors.add(new Error(key, value.getMessage()))));
                 aperakMessage.setErrors(listOfErrors);
             }
 

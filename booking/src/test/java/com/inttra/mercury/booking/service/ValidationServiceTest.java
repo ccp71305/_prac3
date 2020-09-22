@@ -53,7 +53,7 @@ public class ValidationServiceTest {
 				new Condition(TargetType.CHANNEL, Operator.IN, ValueType.CHANNEL, CollectionSupport.list(Channel.WEB.name())));
 
 		OptionalValidation carrierRule = new OptionalValidation(carrierId, ModuleType.Booking, "cargoWeightRequired",
-				conditions, ConditionOperator.AND, null);
+				conditions, ConditionOperator.AND, null, null);
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(bookerId);

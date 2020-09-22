@@ -33,6 +33,10 @@ public class OptionalValidation implements DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @JsonIgnore
+    public static final String OPTIONAL_VALIDATION_DEFAULT_VALIDATION_TYPE = "error";
+
+    @DynamoDBIgnore
+    @JsonIgnore
     private static final String OPTIONAL_VALIDATION_COMPANY_ID_MODULE_TYPE_INDEX = "company_id_module_type_index";
 
     @DynamoDBHashKey(attributeName = "hashKey")
@@ -94,5 +98,8 @@ public class OptionalValidation implements DynamoHashKey<String> {
     public static String getIndexName() {
         return OPTIONAL_VALIDATION_COMPANY_ID_MODULE_TYPE_INDEX;
     }
+
+    @DynamoDBAttribute
+    private String validationType;
 
 }

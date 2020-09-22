@@ -6,7 +6,10 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.subscription.model.Action;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,13 +27,13 @@ public class DummyOutboundService implements OutboundService {
 	private static final Logger logger = LoggerFactory.getLogger(DummyOutboundService.class);
 
     @Override
-    public void processOutbound(Booking booking, MetaData metaData) {
+    public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors) {
         logger.error("OutboundService disabled, not handling processOutbound()");
     }
 
     @Override
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
-									  MultivaluedHashMap<String, String> list, MetaData metaData) {
+                                      MultivaluedHashMap<String, ValidationMessage> list, MetaData metaData) {
 		logger.error("OutboundService disabled, not handling processBusinessErrors()");
 	}
 

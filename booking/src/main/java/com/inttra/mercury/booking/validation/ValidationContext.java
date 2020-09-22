@@ -7,15 +7,18 @@ import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.util.CollectionSupport;
@@ -26,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -74,8 +78,14 @@ public class ValidationContext {
     @Setter
 	private Set<PackageType> packageTypeSet = new HashSet<>();
 
+	private NetworkParticipantService networkParticipantService;
 
-    public ValidationContext(final InttraPrincipal actor, final Booking booking,
+	@Inject
+	public ValidationContext(NetworkParticipantService participantService) {
+		this.networkParticipantService = participantService;
+	}
+
+	public ValidationContext(final InttraPrincipal actor, final Booking booking,
         final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
         final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet) {
         this.actor = actor;
@@ -148,7 +158,7 @@ public class ValidationContext {
 	}
 
 	public boolean hasValidationError() {
-		return !this.validationErrors.isEmpty();
+		return !this.validationErrors.isEmpty() && validationErrors.stream().filter(o -> o != null && o.getValidationType() != null).allMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
 	private boolean isActivated(List<Condition> conditions) {
@@ -193,6 +203,14 @@ public class ValidationContext {
 				if (booker != null && valueType.equals(ValueType.INTTRA_COMPANY_ID)) {
 					return test(condition.getOperator(),
 							CollectionSupport.set(booker.getPartyId()),
+							condition.getValues());
+				} else if (booker != null && valueType.equals(ValueType.GLOBAL_PARENT_ID)) {
+					Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(booker.getPartyId());
+					if (!networkParticipantOptional.isPresent()) {
+						return false;
+					}
+					return test(condition.getOperator(),
+							CollectionSupport.set(networkParticipantOptional.get().getGlobalParentId()),
 							condition.getValues());
 				} else {
 					return false;

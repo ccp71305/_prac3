@@ -15,6 +15,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -39,6 +40,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -228,7 +230,7 @@ public class BookingProcessorTask {
     	} catch (BookingValidationException e) {
     		log.error("Validation Exception occurred in processing message: ", e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
-    				validationErrorsToResponse(e.getErrors()), metaData);
+    				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
     		log.error(e.getMessage());
@@ -419,18 +421,14 @@ public class BookingProcessorTask {
         BookingResult accept(InttraPrincipal t, T u, MetaData m);
     }
 
-    public static <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
-        MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>(1);
-
-        errors.putSingle(coded.getCode(), coded.getMessage());
-        return errors;
-    }
-
-    public static MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
-        MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
-        for (ValidationError error: validationErrors) {
-            errors.add(error.getCode(), error.getMessage());
-        }
+    public static <T extends CodedException> MultivaluedHashMap<String, ValidationMessage> codedToResponse(CodedException coded) {
+        MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>(1);
+		ValidationMessage vaidationMessage = ValidationMessage.builder().
+				message(coded.getMessage()).
+				messageType(ValidationType.ERROR.getValidationType()).
+				messageCode(coded.getCode()).
+				build();
+        errors.putSingle(coded.getCode(), vaidationMessage);
         return errors;
     }
 

@@ -7,6 +7,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -20,6 +21,7 @@ import com.inttra.mercury.booking.outbound.email.converter.*;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.outbound.services.SupplementationUtil;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -201,7 +203,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
@@ -216,6 +218,50 @@ public class OutBoundEmailSenderTest {
     }
 
     @Test
+    public void testRequestSuccessEmailWithWarnings() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email_with_warnings.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email_with_warnings.html");
+        Map<String,Object> vars = new HashMap<String,Object>();
+
+        // Send email
+        
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", requestContract);
+
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
+        List<ValidationError> errors = new ArrayList<>();
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType("warning").build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType("warning").build();
+        error.calcMessage(requestContract, validationContext);
+        error1.calcMessage(requestContract, validationContext);
+        errors.add(error);
+        errors.add(error1);
+        validationContext.addAllValidationError(errors);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, validationContext.getValidationErrors());
+        vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",requestContract.getInttraReference());
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        MultivaluedHashMap<String, String> warningMap = new MultivaluedHashMap<>();//extractErrorsOrWarnings(errorMap, ValidationTypeForEmail.warningOnly);
+        warningMap.add(error.getKey(), error.getMessage());
+        warningMap.add(error1.getKey(), error1.getMessage());
+        vars.put("ValidationWarnings", warningMap);
+        vars.put("warningsExist", "warning");
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+                "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+                "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+                "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
+    }
+
+    @Test
     public void testRequestReeferEmail() throws Exception {
         // expected
         Channel channel = Channel.WEB;
@@ -224,7 +270,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_reefer.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
@@ -256,7 +302,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(amendContract, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(amendContract, channel, 2, Collections.emptyList());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
@@ -289,7 +335,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
 
         Map<String,Object> vars = new HashMap<String,Object>();
 
@@ -318,7 +364,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
 
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
@@ -355,7 +401,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(pending, null, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
 
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = confirmPendingEmailVariablesConverter.convert(pending, channel, null, 2);
@@ -407,7 +453,7 @@ public class OutBoundEmailSenderTest {
         booking.addDetail(detail1);
         SupplementationUtil.supplementOutboundContract(decline, booking);
         outboundEmailSender.sendSuccessEmail(decline, request, null,
-				Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+				Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
 
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -447,7 +493,8 @@ public class OutBoundEmailSenderTest {
                 Collections.singletonList("xin.wang@inttra.com"),
                 Channel.WEB,
                 null,
-                2);
+                2,
+                null);
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"}, "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent)),any(Map.class));
     }
@@ -463,7 +510,7 @@ public class OutBoundEmailSenderTest {
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false);
+                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null);
 
 
 
@@ -615,14 +662,82 @@ public class OutBoundEmailSenderTest {
             .fileName("edialltheway.edi")
             .projections(projections).build();
 
-        MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<String, String>();
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder().messageCode(error.getCode()).message(error.getMessage()).messageType(ValidationType.ERROR.getValidationType()).build();
+        ValidationMessage validationMessage1 = ValidationMessage.builder().messageCode(error1.getCode()).message(error1.getMessage()).messageType(ValidationType.ERROR.getValidationType()).build();
 
-        errorsMap.add(error.getCode(), error.getMessage());
-        errorsMap.add(error1.getCode(), error1.getMessage());
+        errorsMap.add(error.getCode(), validationMessage);
+        errorsMap.add(error1.getCode(), validationMessage1);
 
         outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
             Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
             IntegrationProfile.builder().name("CU2000").build());
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender, times(1)).sendEmail(actual.capture(),any(Map.class));
+
+        List<EmailContent> emails = actual.getAllValues();
+
+        EmailContent actualEmail = emails.get(0);
+
+        log.debug("Actual Email: " + actualEmail.getContentText());
+        Assert.assertNotNull(actualEmail);
+        Assert.assertNotNull(actualEmail.getContentText());
+
+        log.debug("index: " + StringUtils.difference(actualEmail.getContentText(), expectedEmailContent));
+        Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
+    }
+
+    @Test
+    public void testValidationErrorAndWarningsEmail() throws Exception {
+        ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
+
+        String expectedEmailContent = loadExpectedEmailContent("expected_error_and_warning.txt");
+
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", confirmPendingMessage);
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").build();
+        errors.add(error);
+        errors.add(error1);
+
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
+
+        error.calcMessage(confirmPendingMessage, context);
+        error1.calcMessage(confirmPendingMessage, context);
+
+        Map projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "EDIEDIEDIEDI");
+        projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
+        projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
+        projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
+        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");
+
+        MetaData metadata = MetaData.builder()
+                .rootWorkflowId("rootWorkflowGuid")
+                .workflowId("workflowId")
+                .fileName("edialltheway.edi")
+                .projections(projections).build();
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder().messageCode(error.getCode()).message(error.getMessage()).messageType(ValidationType.ERROR.getValidationType()).build();
+        ValidationMessage validationMessage1 = ValidationMessage.builder().messageCode(error1.getCode()).message(error1.getMessage()).messageType(ValidationType.ERROR.getValidationType()).build();
+        ValidationMessage validationMessage2 = ValidationMessage.builder().messageCode(error.getCode()).message(error.getMessage()).messageType(ValidationType.WARNING.getValidationType()).build();
+        ValidationMessage validationMessage3 = ValidationMessage.builder().messageCode(error1.getCode()).message(error1.getMessage()).messageType(ValidationType.WARNING.getValidationType()).build();
+
+        errorsMap.add(error.getCode(), validationMessage);
+        errorsMap.add(error1.getCode(), validationMessage1);
+        errorsMap.add(error.getCode(), validationMessage2);
+        errorsMap.add(error1.getCode(), validationMessage3);
+
+        outboundEmailSender.sendValidationErrorEmail(confirmPendingMessage, errorsMap,
+                Collections.singletonList("test@test.com"), metadata, Format.builder().description("format").build(),
+                IntegrationProfile.builder().name("CU2000").build());
 
         ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
         verify(rawEmailSender, times(1)).sendEmail(actual.capture(),any(Map.class));
@@ -655,7 +770,7 @@ public class OutBoundEmailSenderTest {
         String expectedEmailContent = loadExpectedEmailContent(expectedEmailFileName);
         String expectedEmailHtmlContent = Strings.isNullOrEmpty(expectedEmailHTMLFileName) ? "" : loadExpectedEmailContent(expectedEmailHTMLFileName);
         outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
-                Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, versionNumber);
+                Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, versionNumber, null);
 
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},

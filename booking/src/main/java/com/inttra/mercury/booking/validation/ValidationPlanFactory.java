@@ -38,6 +38,8 @@ import java.util.stream.Collectors;
 @Builder
 public class ValidationPlanFactory {
 
+	public static final String INTTRA_COMPANY_ID = "1000";
+
 	private CarrierValidations carrierValidations;
 
 	private BookerValidations bookerValidations;
@@ -173,24 +175,28 @@ public class ValidationPlanFactory {
 			rules.add(requestAmendCargoValidations::checkCargoCount);
 			rules.add(carrierValidations::doesCarrierAllowSMBN);
 			rules.add(bookerValidations::checkShipmentIdExists);
-			rules.addAll(calcCarrierRules(context)
-					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
-					.collect(Collectors.toList()));
+
 		} else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
 			rules.add(carrierValidations::matchCarrierOnRecord);
 			rules.add(bookerValidations::rejectIfNonInttra);
-			rules.addAll(calcCarrierRules(context)
-					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters()))
-					.collect(Collectors.toList()));
 		}
-
+		addOVRules(context, rules);
 		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
 		rules.add(requestAmendCargoValidations::executeCargoValidations);
 
 		return new ValidationPlan(rules);
+	}
+
+	private void addOVRules(ValidationContext context, List<ValidationRule<BookingRequestContract>> rules) {
+		rules.addAll(calcCarrierRules(context)
+				.stream()
+				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.collect(Collectors.toList()));
+		rules.addAll(calcInttraOVRules(context)
+				.stream()
+				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.collect(Collectors.toList()));
 	}
 
 	public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
@@ -268,6 +274,20 @@ public class ValidationPlanFactory {
 		return activatedRules;
 	}
 
+	public List<OptionalValidation> calcInttraOVRules(ValidationContext context) {
+		List<OptionalValidation> activatedRules = new ArrayList<>();
+		// Add Inttra Company Id owned OV's.
+		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(INTTRA_COMPANY_ID);
+		if (optionalValidationsForInttra != null) {
+			for (OptionalValidation optionalValidation : optionalValidationsForInttra) {
+				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
+					activatedRules.add(optionalValidation);
+				}
+			}
+		}
+		return activatedRules;
+	}
+
 	public Set<String> getOptionalValidationRuleNames() {
 		return Arrays.stream(optionalValidations.getClass().getMethods())
 				.flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
@@ -287,10 +307,10 @@ public class ValidationPlanFactory {
 	/**
 	 * Get an optional validation rule, returning null if lookup fails.
 	 */
-	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, RuleParameters params) {
+	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, RuleParameters params, String validationType) {
 		return optionalValidationRuleCache.computeIfAbsent(new ValidationRuleCacheKey(ruleName, params), x -> {
 			try {
-				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params);
+				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params, validationType);
 			}
 			catch (Exception e) {
 				throw new RuntimeException(e);
@@ -302,14 +322,14 @@ public class ValidationPlanFactory {
 	 * Given an instance and method name, return a ValidationRule that invokes that method. The
 	 * specified method must conform to the ValidationRule functional interface.
 	 */
-	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName, RuleParameters params) throws NoSuchMethodException, IllegalAccessException {
+	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName, RuleParameters params, String validationType) throws NoSuchMethodException, IllegalAccessException {
 		final Class<?> returnType = List.class;
-		final Class<?>[] paramTypes = new Class[] { RuleParameters.class, Contract.class, ValidationContext.class };
+		final Class<?>[] paramTypes = new Class[] { RuleParameters.class, Contract.class, ValidationContext.class, String.class };
 		MethodHandles.Lookup lookup = MethodHandles.lookup().in(target.getClass());
 		MethodHandle mh = lookup.findVirtual(target.getClass(), methodName, MethodType.methodType(returnType, paramTypes));
 		return (c, ctx) -> {
 			try {
-				return (List<ValidationError>)mh.invoke(target, params, c, ctx);
+				return (List<ValidationError>)mh.invoke(target, params, c, ctx, validationType);
 			}
 			catch (Throwable t) {
 				throw new RuntimeException(t);

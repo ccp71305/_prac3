@@ -54,8 +54,10 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -363,8 +365,9 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
+        ValidationContext validationContext = mock(ValidationContext.class);
         when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
-        outboundService.process(newBooking, metaData);
+        outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
 
@@ -485,7 +488,7 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
         verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(3)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
@@ -541,7 +544,7 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionD),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
@@ -620,7 +623,7 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(2, actionsPerformed.size());
@@ -654,11 +657,11 @@ public class OutboundServiceTest {
 
         MetaData metadata = MetaData.builder().projections(projections).build();
 
-        MultivaluedHashMap<String, String> errorsMap = new MultivaluedHashMap<>();
-        errorsMap.add("Code1", "Error1");
-        errorsMap.add("Code1", "Error2");
-        errorsMap.add("Code2", "Error3");
-        errorsMap.add("Code1", "Error4");
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        errorsMap.add("Code1", ValidationMessage.builder().message("Error1").build());
+        errorsMap.add("Code1", ValidationMessage.builder().message("Error2").build());
+        errorsMap.add("Code2", ValidationMessage.builder().message("Error3").build());
+        errorsMap.add("Code1", ValidationMessage.builder().message("Error4").build());
 
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 
@@ -752,7 +755,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
-        outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+        outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -792,7 +795,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
-        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertTrue(actionsPerformed.isEmpty());
@@ -869,7 +872,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
-        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey);
+        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey, null);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(actionsPerformed.size(), 2);
@@ -894,7 +897,7 @@ public class OutboundServiceTest {
 
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched
                 eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false));
+                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null));
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -1080,7 +1083,7 @@ public class OutboundServiceTest {
         verify(blacklistEmailService).validate(eq(CollectionSupport.set(email)));
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), eq(request), eq(confirm),
                 eq(CollectionSupport.list(email)), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false));
+                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null));
 
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
@@ -1229,7 +1232,7 @@ public class OutboundServiceTest {
         when(integrationProfileFormatService.getIntegrationProfileFormat("432")).thenReturn(profileFormat1);
         when(integrationProfileService.getIntegrationProfileById("26")).thenReturn(integrationProfile);
         when(integrationProfileFormatService.getIntegrationProfileFormat("371")).thenReturn(profileFormat2);
-        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey);
+        List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey, null);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(actionsPerformed.size(), 1);
@@ -1318,7 +1321,7 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
 
         verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Integer.class), anyBoolean());
 

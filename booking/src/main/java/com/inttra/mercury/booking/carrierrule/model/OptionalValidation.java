@@ -33,4 +33,6 @@ public class OptionalValidation {
     private ConditionOperator conditionOperator;
 
     private RuleParameters ruleParameters;
+
+    private String validationType;
 }

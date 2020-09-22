@@ -201,12 +201,12 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			public List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context) {
+			public List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
-    	ValidationRule rule = ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
+    	ValidationRule rule = ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null, null);
     	
     	Assert.assertNotNull(rule);
     	
@@ -221,7 +221,7 @@ public class ValidationPlanFactoryTest {
 
     	Object target = new Object();
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null, null);
     	
     }
     
@@ -235,7 +235,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null, null);
     	
     }
     
@@ -244,12 +244,12 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			private List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context) {
+			private List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null, null);
     	
     }
 

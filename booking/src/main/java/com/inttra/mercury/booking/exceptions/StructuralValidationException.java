@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.exceptions;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -42,16 +44,21 @@ public class StructuralValidationException extends RuntimeException {
         mapper = new ObjectMapper();
     }
 
-    public MultivaluedHashMap<String, String> parseErrors() {
+    public MultivaluedHashMap<String, ValidationMessage> parseErrors() {
 
-        MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
+        MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>();
         
         if (!StringUtils.isBlank(annotations)) {
             try {
                 Map<String, JsonNode> annotationMap = mapper.readValue(this.annotations, new TypeReference<Map<String, JsonNode>>() {});
                 if (annotationMap.get(ANNOTATION_JSON) != null && annotationMap.get(ANNOTATION_JSON).isArray()) {
                     for (JsonNode node : annotationMap.get(ANNOTATION_JSON)) {
-                        errors.add(node.get(CODE).asText(), node.get(VALUE).asText());
+                        ValidationMessage vaidationMessage = ValidationMessage.builder().
+                                message(node.get(VALUE).asText()).
+                                messageType(ValidationType.ERROR.getValidationType()).
+                                messageCode(node.get(CODE).asText()).
+                                build();
+                        errors.add(node.get(CODE).asText(), vaidationMessage);
                     }
                 }
             } catch (IOException e) {
@@ -61,7 +68,12 @@ public class StructuralValidationException extends RuntimeException {
 
         if (validationErrors != null) {
             for (ValidationError error: validationErrors) {
-                errors.add(error.getCode(), error.getMessage());
+                ValidationMessage vaidationMessage = ValidationMessage.builder().
+                        message(error.getMessage()).
+                        messageType(error.getValidationType()).
+                        messageCode(error.getCode()).
+                        build();
+                errors.add(error.getCode(), vaidationMessage);
             }
         }
 

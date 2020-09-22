@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.outbound.email;
 import com.amazonaws.util.CollectionUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -20,7 +22,9 @@ import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConve
 import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
+import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
@@ -33,6 +37,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Singleton
@@ -71,14 +76,15 @@ public class OutboundEmailSender {
     }
 
     public EmailResultCollector<EmailSendResult> sendSuccessEmail(Contract contract,
-																  BookingRequestContract latestCustomerContract,
-																  ConfirmPendingMessage latestCarrierContract,
-																  List<String> recipients,
-																  Channel channel,
-																  String originalInttraReferenceNumber,
-																  int version,
-																  List<TranslatedDiff> diff,
-																  Boolean isIncludeHTMLAttachment) {
+                                                                  BookingRequestContract latestCustomerContract,
+                                                                  ConfirmPendingMessage latestCarrierContract,
+                                                                  List<String> recipients,
+                                                                  Channel channel,
+                                                                  String originalInttraReferenceNumber,
+                                                                  int version,
+                                                                  List<TranslatedDiff> diff,
+                                                                  Boolean isIncludeHTMLAttachment,
+                                                                  List<ValidationError> errors) {
         if (recipients == null || recipients.isEmpty()) {
             return null;
         }
@@ -92,6 +98,7 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",requestAmend.getInttraReference());
+                addWarningsToTemplateIfWarningsArePresent(errors, vars);
                 sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
                 break;
 
@@ -128,6 +135,18 @@ public class OutboundEmailSender {
         }
         return sendResults;
     }
+
+    private void addWarningsToTemplateIfWarningsArePresent(List<ValidationError> errors, Map<String, Object> vars) {
+        if (errors != null && !errors.isEmpty()) {
+            MultivaluedHashMap<String, ValidationMessage>  errorMap = ValidationError.validationErrorsToResponse(errors);
+            MultivaluedHashMap<String, String> warningMap = extractErrorsOrWarnings(errorMap, ValidationType.WARNING);
+            if (!warningMap.isEmpty()) {
+                vars.put("ValidationWarnings", warningMap);
+                vars.put("warningsExist", ValidationType.WARNING.getValidationType());
+            }
+        }
+    }
+
     // TODO:  @ARK 2020-07-14
     // Notes: possible candidate for refactor - Behavior parameterization
     // This looks like COPY PASTE CODE && 99.9 % similar to sendSuccessEmail().
@@ -140,7 +159,8 @@ public class OutboundEmailSender {
 																		   List<String> recipients,
 																		   Channel channel,
 																		   String originalInttraReferenceNumber,
-																		   int version) {
+																		   int version,
+                                                                           List<ValidationError> errors) {
         if (recipients == null || recipients.isEmpty()) {
             return null;
         }
@@ -153,6 +173,7 @@ public class OutboundEmailSender {
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, Collections.emptyList());
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
+                addWarningsToTemplateIfWarningsArePresent(errors, vars);
                 sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
@@ -192,7 +213,7 @@ public class OutboundEmailSender {
     //  There is much in common and maybe we can have
     //  only ONE sendEmail() method  here called from OutboundServiceImpl with
     //  different behaviour parameterization and encapsulating what varies.
-    public EmailResultCollector<EmailSendResult> sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, String> errors,
+    public EmailResultCollector<EmailSendResult> sendValidationErrorEmail(Contract contract, MultivaluedHashMap<String, ValidationMessage> errors,
 																		  List<String> recipients, MetaData metaData, Format format,
 																		  IntegrationProfile integrationProfile) {
         if (recipients == null || recipients.isEmpty()) {
@@ -231,7 +252,14 @@ public class OutboundEmailSender {
         }
 
         metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
-        vars.put("ValidationErrors", errors);
+        MultivaluedHashMap<String, String> errorMap = extractErrorsOrWarnings(errors, ValidationType.ERROR);
+        vars.put("ValidationErrors", errorMap);
+
+        MultivaluedHashMap<String, String> warningMap = extractErrorsOrWarnings(errors, ValidationType.WARNING);
+        if (!warningMap.isEmpty()) {
+            vars.put("ValidationWarnings", warningMap);
+            vars.put("warningsExist", true);
+        }
         return templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
     }
 
@@ -243,7 +271,6 @@ public class OutboundEmailSender {
         }
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         Map<String, Object> vars = new HashMap<>();
-
         vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract));
 
         if (contract != null && contract.getBookingStateValue() != null) {
@@ -286,7 +313,7 @@ public class OutboundEmailSender {
     }
     
     // TODO @ARK Notes : See comments for sendValidationErrorEmail
-    public EmailResultCollector<EmailSendResult> sendAlertEmail(MultivaluedHashMap<String, String> errors, MetaData metaData, Format format, IntegrationProfile profile) {
+    public EmailResultCollector<EmailSendResult> sendAlertEmail(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile) {
         if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
             return null;
         }
@@ -363,5 +390,27 @@ public class OutboundEmailSender {
                 input1.put(entry.getKey(), entry.getValue());
             }
         }
+    }
+
+    private MultivaluedHashMap<String, String> extractErrorsOrWarnings(MultivaluedHashMap<String, ValidationMessage> inMap, ValidationType validationType) {
+        MultivaluedHashMap<String, String> outMap = new MultivaluedHashMap();
+        if (validationType == ValidationType.WARNING) {
+            inMap.forEach((x, y) -> {
+                List<ValidationMessage> validationMessages = y.stream().filter(m -> m.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType())).collect(Collectors.toList());
+                if (!validationMessages.isEmpty()) {
+                    List<String> msg = validationMessages.stream().map(i -> i.getMessage()).collect(Collectors.toList());
+                    outMap.put(x, msg);
+                }
+            });
+        } else if (validationType == ValidationType.ERROR) {
+            inMap.forEach((x, y) -> {
+                List<ValidationMessage> validationMessages = y.stream().filter(m -> m.getMessageType().equalsIgnoreCase(ValidationType.ERROR.getValidationType())).collect(Collectors.toList());
+                if (!validationMessages.isEmpty()) {
+                    List<String> msg = validationMessages.stream().map(i -> i.getMessage()).collect(Collectors.toList());
+                    outMap.put(x, msg);
+                }
+            });
+        }
+        return outMap;
     }
 }
