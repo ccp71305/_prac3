@@ -83,11 +83,11 @@ public class SEFeedHandler extends CFeedHandler {
         log.info("Time to Build ExportSEPartInt: {}ms",(System.currentTimeMillis() - startTime));
         startTime = System.currentTimeMillis();
         supplementationService.supplementStatusEventsExport(exportData, booking);
-        log.info("Time for supplementStatusEventsExport: {}ms",(System.currentTimeMillis() - startTime));
+        log.info("Time for SupplementStatusEventsExport: {}ms",(System.currentTimeMillis() - startTime));
         messageContext.setPartnerObject(exportData);
         startTime = System.currentTimeMillis();
         ContainerEvent containerEvent = buildPersistObject(exportData, contentVO);
-        log.info("Time for buildPersistObject: {}ms",(System.currentTimeMillis() - startTime));
+        log.info("Time for BuildPersistObject: {}ms",(System.currentTimeMillis() - startTime));
         return containerEvent;
     }
 
