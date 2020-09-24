@@ -52,7 +52,9 @@ public class SEFeedHandler extends CFeedHandler {
             headerId = messageContext.getTransactionId();
             log.info("Processing SE inbound message with transaction id : " + headerId);
             ContainerEvent se = buildContainerEvent(headerId, messageContext);
+            long startTime = System.currentTimeMillis();
             service.save(se);
+            log.info("Time for Save Container Event: {}ms",(System.currentTimeMillis() - startTime));
             log.info("Successfully Processed SE message with transaction id : " + headerId);
         } catch (EDataSupplementationException e) {
             log.error("Error Processing SE message - Data Error" + headerId, e);
@@ -65,16 +67,28 @@ public class SEFeedHandler extends CFeedHandler {
     private ContainerEvent buildContainerEvent(BigDecimal headerId, CMessageContext messageContext) throws Exception {
         StatusEventHeaderInfo statusEventHeaderInfo = service.getStatusEventHeaderInfo(headerId.toString());
         Booking booking = null;
+        long startTime = System.currentTimeMillis();
         try {
             booking = service.getBooking(statusEventHeaderInfo);
+            log.info("Time for Get Booking: {}ms",(System.currentTimeMillis() - startTime));
         } catch (Exception ex) {
-            log.error("Error while reading Booking :", ex);
+            log.info("Error - Time for Get Booking: {}ms",(System.currentTimeMillis() - startTime));
+            log.info("Error while reading Booking :", ex);
         }
+        startTime = System.currentTimeMillis();
         final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);
+        log.info("Time to Build contentVO: {}ms",(System.currentTimeMillis() - startTime));
+        startTime = System.currentTimeMillis();
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
+        log.info("Time to Build ExportSEPartInt: {}ms",(System.currentTimeMillis() - startTime));
+        startTime = System.currentTimeMillis();
         supplementationService.supplementStatusEventsExport(exportData, booking);
+        log.info("Time for supplementStatusEventsExport: {}ms",(System.currentTimeMillis() - startTime));
         messageContext.setPartnerObject(exportData);
-        return buildPersistObject(exportData, contentVO);
+        startTime = System.currentTimeMillis();
+        ContainerEvent containerEvent = buildPersistObject(exportData, contentVO);
+        log.info("Time for buildPersistObject: {}ms",(System.currentTimeMillis() - startTime));
+        return containerEvent;
     }
 
     private ExportSEPartInt buildCannonical(CContentVO contentVO, CMessageContext messageContext) throws EDataSupplementationException {
