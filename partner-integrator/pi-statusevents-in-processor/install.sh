@@ -5,7 +5,7 @@ set -o pipefail
 echo ${ENV} ${JVM_Xmx}
 
 if [[ -z $JVM_Xmx ]]; then
-  JVM_Xmx=512m
+  JVM_Xmx=768m
 fi
 
 mkdir /app

@@ -295,8 +295,11 @@ public class SEFeedService {
             String companyName = reportingEntity.get().getCarrierName();
             contentVO.getDetails().getEventDetails().setReportingEntity(companyName);
 
+            long startTime = System.currentTimeMillis();
             Optional<NetworkParticipant> networkParticipant = this.networkParticipantService
                     .getByInttraCompanyId(reportingEntity.get().getCarrierId());
+            log.info("Network service call - ReportingEntityIdentifier Carrier :{} in {}ms",reportingEntity.get().getCarrierId(), (System.currentTimeMillis() - startTime));
+
             if (networkParticipant.isPresent()) {
                 contentVO.getDetails().getEventDetails().setReportingEntityIdentifier(networkParticipant.get().getScacCode());
             }
