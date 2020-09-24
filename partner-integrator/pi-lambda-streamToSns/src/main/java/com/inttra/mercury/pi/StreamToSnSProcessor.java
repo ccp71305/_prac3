@@ -30,25 +30,22 @@ public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, Dynam
     @Override
     public DynamodbEvent handleRequest(DynamodbEvent dynamodbEvent, Context context) {
         LambdaLogger logger = context.getLogger();
-        logger.log("DynamoDB Stream to SNS processor started....START");
+        logger.log("DynamoDB Stream to SNS processor started.");
 
         try {
             for (DynamodbEvent.DynamodbStreamRecord record : dynamodbEvent.getRecords()) {
-                logger.log("OperationType.fromValue(record.getEventName() -> " + OperationType.fromValue(record.getEventName()));
                 if (OperationType.INSERT.equals(OperationType.fromValue(record.getEventName()))) {
-                    logger.log("Insert .....");
                     String message = JsonHelper.toJson(jsonMapper, record);
                     logger.log("Record to publish: " + message);
                     PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(message);
                     snsClient.publish(publishReq);
                     logger.log("Record Published: ");
                 }
-                logger.log("Exit .....");
             }
         } catch (Exception e) {
             logger.log("Cannot send notification to SNS service due to error :" + e.getMessage());
         } finally {
-            logger.log("DynamoDB Stream to SNS processor ended...END");
+            logger.log("DynamoDB Stream to SNS processor ended.");
         }
 
         return null;
