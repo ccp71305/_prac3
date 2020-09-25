@@ -217,7 +217,7 @@ public class BookingServiceTest {
                 equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations,
                 requestAmendEquipmentValidations, requestAmendCargoValidations, requestAmendLocationValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
-                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService));
+                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService, networkParticipantService));
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig, null);
         EventLogger eventLogger = Mockito.mock(EventLogger.class);
 

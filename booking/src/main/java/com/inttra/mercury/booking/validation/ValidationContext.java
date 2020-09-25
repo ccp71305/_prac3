@@ -87,7 +87,7 @@ public class ValidationContext {
 
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
         final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-        final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet) {
+        final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService) {
         this.actor = actor;
         this.booking = booking;
         this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
@@ -96,6 +96,7 @@ public class ValidationContext {
         this.channel = channel;
         this.packageTypeSet = packageTypeSet;
         this.containerTypeSet = containerTypeSet;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public Party getCarrier() {

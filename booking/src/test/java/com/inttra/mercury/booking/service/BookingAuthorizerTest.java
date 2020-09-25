@@ -134,7 +134,7 @@ public class BookingAuthorizerTest {
 
         ValidationContext context =
             new ValidationContext(actor, booking, CollectionSupport.set(carrier, shipper, forwarder, booker)
-                , CollectionSupport.set(tranLocation1), Channel.WEB, Collections.emptySet(), Collections.emptySet());
+                , CollectionSupport.set(tranLocation1), Channel.WEB, Collections.emptySet(), Collections.emptySet(), service);
 
         Contract input = Mockito.mock(Contract.class);
         Mockito.when(input.getBookingStateValue()).thenReturn(action);
