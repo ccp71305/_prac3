@@ -65,11 +65,28 @@ public abstract class AbstractMQListener implements Listener {
             log.trace("no message found");
         } else if (mqex.reasonCode == MQException.MQRC_CONNECTION_BROKEN) {
             log.error("MQRC_CONNECTION_BROKEN Exception; will create new connection");
-            mqService = new MQService(configuration);
+            mqService = createNewConnection();
         } else {
             log.error("MQ Error; will create new connection", mqex);
-            mqService = new MQService(configuration);
+            mqService = createNewConnection();
         }
+    }
+
+    private MQService createNewConnection(){
+        boolean stop = false;
+        MQService mqService= null;
+        while(!stop) {
+            try {
+                log.info("tring to get new connection...");
+                mqService = new MQService(configuration);
+                break;
+            } catch (Exception e) {
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException ignoreException) {}
+            }
+        }
+        return mqService;
     }
 
     public abstract void process(String content) throws Exception;
