@@ -80,11 +80,6 @@ public class ValidationContext {
 
 	private NetworkParticipantService networkParticipantService;
 
-	@Inject
-	public ValidationContext(NetworkParticipantService participantService) {
-		this.networkParticipantService = participantService;
-	}
-
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
         final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
         final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet, final NetworkParticipantService networkParticipantService) {
