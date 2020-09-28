@@ -233,7 +233,7 @@ public class OutBoundEmailSenderTest {
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
         List<ValidationError> errors = new ArrayList<>();
         ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType("warning").build();
         ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType("warning").build();
@@ -644,7 +644,7 @@ public class OutBoundEmailSenderTest {
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
 
         error.calcMessage(confirmPendingMessage, context);
         error1.calcMessage(confirmPendingMessage, context);
@@ -706,7 +706,7 @@ public class OutBoundEmailSenderTest {
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
 
         error.calcMessage(confirmPendingMessage, context);
         error1.calcMessage(confirmPendingMessage, context);

@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
@@ -58,6 +59,7 @@ public class ValidationService {
   private final PartyValidations partyValidations;
   private static final String INTTRA_ALIAS_OWNER = "1000";
   private final ReferenceDataService referenceDataService;
+  private final NetworkParticipantService networkParticipantService;
 
     @Inject
     public ValidationService(
@@ -67,7 +69,8 @@ public class ValidationService {
         final BookingAuthorizer bookingAuthorizer,
         final ValidationPlanFactory validationPlanFactory,
         final PartyValidations partyValidations,
-        ReferenceDataService referenceDataService) {
+        ReferenceDataService referenceDataService,
+        final NetworkParticipantService networkParticipantService) {
         this.bookingLocator = bookingLocator;
         this.locationEnrichment = locationEnrichment;
         this.partyLocator = partyLocator;
@@ -75,6 +78,7 @@ public class ValidationService {
         this.validationPlanFactory = validationPlanFactory;
         this.partyValidations = partyValidations;
         this.referenceDataService = referenceDataService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
@@ -159,7 +163,7 @@ public class ValidationService {
         final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
 
         return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
-                , contract.getChannel(), packageTypeSet, containerTypeSet);
+                , contract.getChannel(), packageTypeSet, containerTypeSet, networkParticipantService);
     }
 
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty, Booking booking) {
@@ -300,7 +304,7 @@ public class ValidationService {
 
     	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId, carrierId, bookerId);
 
-    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet());
+    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 
     	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
     }

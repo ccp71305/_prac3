@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
@@ -53,7 +54,8 @@ public class ValidationContextTest {
 
 	private ValidationContext newValidationContextWithMocks(Booking booking, Set<TransactionParty> resolvedParties, Set<LocationAdditionalInfo> resolvedLocations) {
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, booking.getChannel(), Collections.emptySet(), Collections.emptySet());
+		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		return new ValidationContext(actor, booking, resolvedParties, resolvedLocations, booking.getChannel(), Collections.emptySet(), Collections.emptySet(), networkParticipantService);
 	}
 	
 	@Test
@@ -779,7 +781,7 @@ public class ValidationContextTest {
 	public void testGetLocaleUserLanguageOnly() {
 		User actor = Mockito.mock(User.class);
 		Mockito.when(actor.getPreferredLanguage()).thenReturn("en");
-		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null);
+		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null ,null);
 		Locale locale = context.getLocale();
 		Assert.assertNotNull(locale);
 		Assert.assertEquals(locale, new Locale("en"));
@@ -789,7 +791,7 @@ public class ValidationContextTest {
 	public void testGetLocaleUserLanguageAndCountry() {
 		User actor = Mockito.mock(User.class);
 		Mockito.when(actor.getPreferredLanguage()).thenReturn("es_ES");
-		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null);
+		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null, null);
 		Locale locale = context.getLocale();
 		Assert.assertNotNull(locale);
 		Assert.assertEquals(locale, new Locale("es", "ES"));
@@ -798,7 +800,7 @@ public class ValidationContextTest {
 	@Test
 	public void testGetLocaleUserNoPreferredLanguage() {
 		InttraPrincipal actor = Mockito.mock(User.class);
-		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null);
+		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null, null);
 		Locale locale = context.getLocale();
 		Assert.assertNotNull(locale);
 		Assert.assertEquals(locale, Locale.getDefault());
@@ -807,7 +809,7 @@ public class ValidationContextTest {
 	@Test
 	public void testGetLocaleClient() {
 		InttraPrincipal actor = Mockito.mock(Client.class);
-		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null);
+		ValidationContext context = new ValidationContext(actor, null, null, null, null, null, null, null);
 		Locale locale = context.getLocale();
 		Assert.assertNotNull(locale);
 		Assert.assertEquals(locale, Locale.getDefault());

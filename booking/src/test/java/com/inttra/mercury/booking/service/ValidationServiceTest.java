@@ -89,7 +89,7 @@ public class ValidationServiceTest {
 				.carrierValidations(new CarrierValidations(optionalValidationsService))
 				.build();
 
-		ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService);
+		ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService, networkParticipantService);
 		
 		List<String> carrierRules = validationService.calcCarrierRules(actor, String.valueOf(carrierId), String.valueOf(bookerId), placeOfReceiptLocationCode, placeOfDeliveryLocationCode, channel);
 
