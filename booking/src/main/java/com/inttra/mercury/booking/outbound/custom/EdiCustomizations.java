@@ -83,6 +83,7 @@ public class EdiCustomizations {
           To remove RFF+ON segments
      */
     private void removePurchaseOrderNumbers(List<BCReference> references, String carrierScac) {
+        //Reference Logic
         if (NCLU.equalsIgnoreCase(carrierScac)) {
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
         } else {
