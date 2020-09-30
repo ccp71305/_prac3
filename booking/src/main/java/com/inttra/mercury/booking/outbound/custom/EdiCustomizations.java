@@ -82,8 +82,11 @@ public class EdiCustomizations {
           To map the value of RFF+ON to RFF+SI ( RFF+ON will be multiple occurrences)
           To remove RFF+ON segments
      */
-    private void removePurchaseOrderNumbers(List<BCReference> references,String carrierScac) {
-        if(MSCU.equalsIgnoreCase(carrierScac)) {
+    private void removePurchaseOrderNumbers(List<BCReference> references, String carrierScac) {
+        //Reference Logic
+        if (NCLU.equalsIgnoreCase(carrierScac)) {
+            references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
+        } else {
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber);
             List<BCReference> purchaseOrderNumbers = getReferences(references, BCReferenceType.PurchaseOrderNumber);
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
@@ -94,10 +97,6 @@ public class EdiCustomizations {
                 });
                 references.addAll(purchaseOrderNumbers);
             }
-        }
-
-        if(NCLU.equalsIgnoreCase(carrierScac)) {
-            references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
         }
     }
 }
