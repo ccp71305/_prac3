@@ -20,11 +20,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 public class ExternalContainerTrackingService {
 
     private static final Logger logger = LoggerFactory.getLogger(ExternalContainerTrackingService.class);
+    private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
     private ContainerTrackingEventDao containerTrackingEventDao;
     private ReferenceDataService referenceDataService;
@@ -87,6 +89,7 @@ public class ExternalContainerTrackingService {
                 })
                 .map(this::enrichStatusLocation)
                 .map(this::enrichEquipmentSizeType)
+                .map(this::overrideCustomizedEventCodeDescription)
                 .sorted(Comparator.reverseOrder())
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference));
 
@@ -134,5 +137,14 @@ public class ExternalContainerTrackingService {
             containerType.ifPresent(ct -> message.setEquipmentSizeTypeDescription(ct.getShortDescription()));
         }
         return message;
+    }
+
+    private ContainerTrackingEventMessage overrideCustomizedEventCodeDescription(ContainerTrackingEventMessage containerTrackingEventMessage) {
+        String eventCode = containerTrackingEventMessage.getEventTypeCode();
+        if (eventCode != null && eventCodeDescription.containsKey(eventCode)) {
+            String description = eventCodeDescription.getString(eventCode);
+            containerTrackingEventMessage.setEventTypeDescription(description);
+        }
+        return containerTrackingEventMessage;
     }
 }

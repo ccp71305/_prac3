@@ -28,6 +28,7 @@ public class ContainerTrackingService {
 
     private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingService.class);
     private static final ResourceBundle fullEmptyIndicatorCodeDescription = ResourceBundle.getBundle("i18n/FullEmptyIndicatorCode");
+    private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
     private ContainerTrackingEventDao containerTrackingEventDao;
     private ReferenceDataService referenceDataService;
@@ -87,6 +88,7 @@ public class ContainerTrackingService {
                 .map(this::enrichFullEmptyIndicatorDescription)
                 .map(this::enrichStatusLocation)
                 .map(this::enrichContainerType)
+                .map(this::overrideCustomizedEventCodeDescription)
                 .sorted(Comparator.reverseOrder())
                 .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
             return groupedEvents.values().stream()
@@ -146,4 +148,12 @@ public class ContainerTrackingService {
         return container;
     }
 
+    private ContainerTrackingEventMessage overrideCustomizedEventCodeDescription(ContainerTrackingEventMessage containerTrackingEventMessage) {
+        String eventCode = containerTrackingEventMessage.getStatusCode();
+        if (eventCode != null && eventCodeDescription.containsKey(eventCode)) {
+            String description = eventCodeDescription.getString(eventCode);
+            containerTrackingEventMessage.setStatusDescription(description);
+        }
+        return containerTrackingEventMessage;
+    }
 }
