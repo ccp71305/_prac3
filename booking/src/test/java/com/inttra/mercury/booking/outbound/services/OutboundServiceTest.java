@@ -391,8 +391,8 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
+        verify(eventLogger, times(4)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(3)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
@@ -689,13 +689,13 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
+        verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), numberOfRuns);
+        assertEquals(tokensList.size(), 2);
 
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingRequestContract.getInttraReference());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
@@ -703,7 +703,7 @@ public class OutboundServiceTest {
         MultivaluedHashMap<String, String> outErrorMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.ERROR);
         MultivaluedHashMap<String, String> outWarningMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.WARNING);
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(outErrorMap));
-        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS), Json.toJsonString(outWarningMap));
+        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_WARNINGS), Json.toJsonString(outWarningMap));
 
         bookerSubscriptionList.forEach(
                 s -> {

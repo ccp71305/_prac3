@@ -333,7 +333,7 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
         // Publish Warnings (if any) for success case
         if (errors != null && !errors.isEmpty()) {
-            publishErrorsAndWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator, event, ValidationType.WARNING, null);
+            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator);
         }
     }
     
@@ -746,7 +746,13 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
         log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
 
-        publishErrorsAndWarningsToTracking(inputContract, metaData, errors, tokenAccumalator, event, ValidationType.ERROR, null);
+        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event, null);
+        Map<String, String> tokenAccumalatorWarnings = new HashMap<>();
+        tokenAccumalatorWarnings.putAll(tokenAccumalator);
+        if (tokenAccumalatorWarnings.containsKey(EventGenerator.TOKEN_ERRORS)) {
+            tokenAccumalatorWarnings.remove(EventGenerator.TOKEN_ERRORS);
+        }
+        publishWarningsToTracking(inputContract, metaData, errors, tokenAccumalatorWarnings);
     }
 
     private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
@@ -768,7 +774,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
-        publishErrorsAndWarningsToTracking(inputContract, metaData, null, tokenAccumalator, event, ValidationType.ERROR, exception);
+        publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
 
     private void processAlertError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
@@ -785,7 +791,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
-        publishErrorsAndWarningsToTracking(null, metaData, errors, tokenAccumalator, event, ValidationType.ERROR, null);
+        publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
 
     @Override
@@ -815,7 +821,35 @@ public class OutboundServiceImpl implements OutboundService {
         return bookingDetail;
     }
 
-    private void publishErrorsAndWarningsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator, Event event, ValidationType validationType, InternalException exception) {
+    private void publishErrorsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator, Event event, InternalException exception) {
+        addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
+
+        if (errors != null) {
+            MultivaluedHashMap<String, String> outmapErrors = extractErrorsOrWarnings(errors, ValidationType.ERROR);
+            if (!outmapErrors.isEmpty()) {
+                tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(outmapErrors));
+            }
+        } else if (exception != null) {
+            tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(exception));
+        }
+
+        eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
+    }
+
+    private void publishWarningsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator) {
+        if (errors != null &&
+                (errors.values().stream().filter(o -> o.stream().anyMatch(x -> x != null && x.getMessageType() != null && x.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()))).count() > 0)) {
+            MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
+            if (!outmapWarnings.isEmpty()) {
+                Event event = eventLogger.logStartRunEvent(metaData, "-warning");
+                addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
+                tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, Json.toJsonString(outmapWarnings));
+                eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
+            }
+        }
+    }
+
+    private void addCommonTokensForErrorsAndWarnings(Contract inputContract, Map<String, String> tokenAccumalator) {
         if (inputContract != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, inputContract.getShipmentId());
@@ -825,29 +859,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, inputContract.getShipperId());
             tokenAccumalator.put(EventGenerator.TOKEN_STATE, (inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode()));
         }
-
-        if (validationType == ValidationType.ERROR) {
-            if (errors != null) {
-                MultivaluedHashMap<String, String> outmapErrors = extractErrorsOrWarnings(errors, ValidationType.ERROR);
-                if (!outmapErrors.isEmpty()) {
-                    tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(outmapErrors));
-                }
-            } else if (exception != null) {
-                tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(exception));
-            }
-        }
-
-        if (errors != null && (validationType == ValidationType.WARNING ||
-                (errors.values().stream().filter(o -> o.stream().anyMatch(x -> x != null && x.getMessageType() != null && x.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()))).count() > 0))) {
-            MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
-            if (!outmapWarnings.isEmpty()) {
-                tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, Json.toJsonString(outmapWarnings));
-            }
-        }
-
-        eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
     }
-
 
     private Integer getNetworkParticipant(Integer inttraCompanyId) {
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
