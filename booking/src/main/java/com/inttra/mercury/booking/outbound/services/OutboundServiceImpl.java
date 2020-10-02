@@ -171,13 +171,16 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Timed
     void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
-        Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
-
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         Contract inputContract = detail.getPayload();
-        
         Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
 
+        // Publish Warnings (if any) for success case
+        if (errors != null && !errors.isEmpty()) {
+            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator);
+        }
+
+        Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
@@ -331,10 +334,6 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
-        // Publish Warnings (if any) for success case
-        if (errors != null && !errors.isEmpty()) {
-            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator);
-        }
     }
     
     /*
@@ -837,15 +836,12 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void publishWarningsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator) {
-        if (errors != null &&
-                (errors.values().stream().filter(o -> o.stream().anyMatch(x -> x != null && x.getMessageType() != null && x.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType()))).count() > 0)) {
-            MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
-            if (!outmapWarnings.isEmpty()) {
-                Event event = eventLogger.logStartRunEvent(metaData, "-warning");
-                addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
-                tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, Json.toJsonString(outmapWarnings));
-                eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
-            }
+        MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
+        if (!outmapWarnings.isEmpty()) {
+            Event event = eventLogger.logStartRunEvent(metaData, "-warning");
+            addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
+            tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, Json.toJsonString(outmapWarnings));
+            eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
         }
     }
 
