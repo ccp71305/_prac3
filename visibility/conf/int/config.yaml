@@ -58,7 +58,7 @@ logging:
       level: INFO
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
 
 jerseyClient:
   minThreads: 32
