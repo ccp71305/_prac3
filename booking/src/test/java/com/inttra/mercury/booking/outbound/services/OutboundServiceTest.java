@@ -1,6 +1,9 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -56,8 +59,10 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -365,7 +370,20 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
-        ValidationContext validationContext = mock(ValidationContext.class);
+
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", newBooking.getLatestCustomerContract());
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
+        List<ValidationError> errors = new ArrayList<>();
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType(ValidationType.WARNING.getValidationType()).build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType(ValidationType.WARNING.getValidationType()).build();
+        error.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        error1.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        errors.add(error);
+        errors.add(error1);
+        validationContext.addAllValidationError(errors);
+
         when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
         outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
 
@@ -373,8 +391,8 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
+        verify(eventLogger, times(4)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(3)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
@@ -387,7 +405,8 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
         assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
                 StringUtils.join(carrierSubscriptionList.get(0).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
-
+        tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS).
+                equalsIgnoreCase("{\"testQuotedCharacter\":[\"The input with carrierId 888999 has a 'obscure' validation failure!\"],\"testResolveMessage\":[\"The input with carrierId 888999, inttraReference  and state REQUEST is being tested\"]}");
         carrierSubscriptionList.forEach(
                 s -> {
                     ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
@@ -662,6 +681,7 @@ public class OutboundServiceTest {
         errorsMap.add("Code1", ValidationMessage.builder().message("Error2").build());
         errorsMap.add("Code2", ValidationMessage.builder().message("Error3").build());
         errorsMap.add("Code1", ValidationMessage.builder().message("Error4").build());
+        errorsMap.add("Code2", ValidationMessage.builder().message("Error3").messageType(ValidationType.WARNING.getValidationType()).build());
 
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 
@@ -669,18 +689,21 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
+        verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), numberOfRuns);
+        assertEquals(tokensList.size(), 2);
 
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingRequestContract.getInttraReference());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
-        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(errorsMap));
+        MultivaluedHashMap<String, String> outErrorMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.ERROR);
+        MultivaluedHashMap<String, String> outWarningMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.WARNING);
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(outErrorMap));
+        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_WARNINGS), Json.toJsonString(outWarningMap));
 
         bookerSubscriptionList.forEach(
                 s -> {

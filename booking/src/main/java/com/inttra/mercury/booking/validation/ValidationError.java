@@ -17,6 +17,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @ToString
 @Builder(builderMethodName = "privateBuilder")
@@ -443,5 +444,25 @@ public class ValidationError<T> implements CodedException {
 			errors.add(error.getCode(), vaidationMessage);
 		}
 		return errors;
+	}
+
+	public static MultivaluedHashMap<String, String> extractErrorsOrWarnings(MultivaluedHashMap<String, ValidationMessage> errorsAndWarning, ValidationType validationType) {
+		MultivaluedHashMap<String, String> outMap = new MultivaluedHashMap();
+		if (errorsAndWarning != null && !errorsAndWarning.isEmpty()) {
+			errorsAndWarning.forEach((x, y) -> {
+				List<ValidationMessage> validationMessages;
+				// Older OV's may have a null type defined in which case they are treated as errors
+				if (validationType == ValidationType.ERROR) {
+					validationMessages = y.stream().filter(m -> m != null && (m.getMessageType() == null || m.getMessageType().equalsIgnoreCase(validationType.getValidationType()))).collect(Collectors.toList());
+				} else {
+					validationMessages = y.stream().filter(m -> m != null && (m.getMessageType() != null && m.getMessageType().equalsIgnoreCase(validationType.getValidationType()))).collect(Collectors.toList());
+				}
+				if (!validationMessages.isEmpty()) {
+					List<String> msg = validationMessages.stream().map(i -> i.getMessage()).collect(Collectors.toList());
+					outMap.put(x, msg);
+				}
+			});
+		}
+		return outMap;
 	}
 }
