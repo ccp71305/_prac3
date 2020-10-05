@@ -60,6 +60,9 @@ public class EventGenerator {
 
     public static final String TOKEN_ERRORS = "tokenErrors";
     public static final String TOKEN_WARNINGS = "tokenWarnings";
+    public static final String TOKEN_GLOBAL_PARENT_ID = "globalParentId";
+    public static final String TOKEN_EDI_ID = "ediId";
+    public static final String TOKEN_CONTRACT_CREATION_DATE = "contractCreationDate";
 
     public static final String TOKEN_OUTBOUND_JSON_FILE = "outboundJsonFile";
     public static final String TOKEN_INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
