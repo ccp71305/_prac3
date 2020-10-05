@@ -58,6 +58,8 @@ import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.joda.time.DateTime;
+import org.joda.time.LocalDate;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -840,8 +842,26 @@ public class OutboundServiceImpl implements OutboundService {
         if (!outmapWarnings.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, "-warning");
             addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
-            tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, Json.toJsonString(outmapWarnings));
+            String warningString = Json.toJsonString(outmapWarnings);
+            LocalDate date = DateTime.now().toLocalDate();
+            tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
+            String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+            tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
+            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(inputContract.getBookerId()));
+            tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, ownerNetworkParticipantId.toString());
+            tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, inputContract.getBooker().getPartyName());
+            tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
             eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
+            log.info("{\"logName\" : \"BookingWarnings\", \"InttraReferenceNumber\" : \""+inputContract.getInttraReference()+"\", \"ShipmentId\" : \""+inputContract.getShipmentId()
+                    +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+inputContract.getBookerId()
+                    +"\", \"CarrierId\": \""+inputContract.getCarrierId()
+                    +"\", \"ShipperId\" : \""+inputContract.getShipperId()
+                    +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
+                    +"\", \"Warnings\" : \""+warningString
+                    +"\", \"EDId\" : \""+ediId
+                    +"\", \"GlobalParentId\" : \""+ownerNetworkParticipantId.toString()
+                    +"\", \"BookerName\" : \""+inputContract.getBooker().getPartyName()
+                    +"\", \"Date\" : "+(inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString())+"}");
         }
     }
 

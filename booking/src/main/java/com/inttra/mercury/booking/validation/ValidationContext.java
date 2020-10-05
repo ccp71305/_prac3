@@ -202,12 +202,13 @@ public class ValidationContext {
 							condition.getValues());
 				} else if (booker != null && valueType.equals(ValueType.GLOBAL_PARENT_ID)) {
 					Optional<NetworkParticipant> networkParticipantOptional = networkParticipantService.getByInttraCompanyId(booker.getPartyId());
-					if (!networkParticipantOptional.isPresent()) {
+					if (networkParticipantOptional.isPresent() && networkParticipantOptional.get().getGlobalParentId() != null) {
+						return test(condition.getOperator(),
+								CollectionSupport.set(Integer.toString(networkParticipantOptional.get().getGlobalParentId())),
+								condition.getValues());
+					} else {
 						return false;
 					}
-					return test(condition.getOperator(),
-							CollectionSupport.set(networkParticipantOptional.get().getGlobalParentId()),
-							condition.getValues());
 				} else {
 					return false;
 				}
