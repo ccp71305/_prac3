@@ -10,6 +10,7 @@ public abstract class AbstractMQListener implements Listener {
     protected final MQConfig configuration;
     protected MQService mqService;
     protected volatile boolean _interrupted = false;
+    public final int DELAY_RETRY_CONNECTION_IN_MS = 60000;
 
     public AbstractMQListener(MQConfig configuration, MQService mqservice) {
         this.mqService = mqservice;
@@ -82,7 +83,8 @@ public abstract class AbstractMQListener implements Listener {
                 break;
             } catch (Exception e) {
                 try {
-                    Thread.sleep(5000);
+                    log.info("retry for new connection in ms :" + DELAY_RETRY_CONNECTION_IN_MS);
+                    Thread.sleep(DELAY_RETRY_CONNECTION_IN_MS);
                 } catch (InterruptedException ignoreException) {}
             }
         }
