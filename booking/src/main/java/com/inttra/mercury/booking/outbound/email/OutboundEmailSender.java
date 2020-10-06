@@ -351,6 +351,7 @@ public class OutboundEmailSender {
 
         if (latestCustomerContract != null) {
             Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, Collections.emptyList());
+            subjectVars.put("Booker", currentContract.getBooker());
             mergeVars(subjectVars, customerSubjectVars);
         }
         if (latestCarrierContract != null) {
