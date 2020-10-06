@@ -135,10 +135,11 @@ externalServiceDefinitions:
       KeyId: c420e42f-8f19-44e0-96aa-d12b2ad80417
     retry: 1
     scacs:
-      - CMDU
-      - ANNU
-      - APLU
-      - CHNL
+      - N/A
+      #- CMDU
+      #- ANNU
+      #- APLU
+      #- CHNL
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
