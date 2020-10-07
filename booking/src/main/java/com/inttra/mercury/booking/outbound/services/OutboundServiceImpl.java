@@ -174,18 +174,19 @@ public class OutboundServiceImpl implements OutboundService {
     @Timed
     void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
+        EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         Contract inputContract = detail.getPayload();
         Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
 
         // Publish Warnings (if any) for success case
         if (errors != null && !errors.isEmpty()) {
-            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator);
+            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator, enrichedAttributes);
         }
 
         Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
         Channel channel = booking.getChannel();
-        EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
+
         // get subscriptions
         List<TransactionParty> allHeaderParties = getAllHeaderParties(booking);
         List<TransactionParty> transactionPartyList = allHeaderParties.stream()
@@ -753,7 +754,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (tokenAccumalatorWarnings.containsKey(EventGenerator.TOKEN_ERRORS)) {
             tokenAccumalatorWarnings.remove(EventGenerator.TOKEN_ERRORS);
         }
-        publishWarningsToTracking(inputContract, metaData, errors, tokenAccumalatorWarnings);
+        publishWarningsToTracking(inputContract, metaData, errors, tokenAccumalatorWarnings, enrichedAttributes);
     }
 
     private boolean IsPartyTheBookerForSubscription(TransactionParty party, Subscription subscription) {
@@ -837,21 +838,30 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
     }
 
-    private void publishWarningsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator) {
+    private void publishWarningsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator, EnrichedAttributes enrichedAttributes) {
         MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
         if (!outmapWarnings.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, "-warning");
+            Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
+            String bookerId = inputContract.getBookerId();
+            String bookerName = inputContract.getBooker().getPartyName();
+            if (booker.isPresent()) {
+                bookerId = booker.get().getPartyId();
+                bookerName = booker.get().getPartyName();
+            }
             addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
             String warningString = Json.toJsonString(outmapWarnings);
             LocalDate date = DateTime.now().toLocalDate();
             tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
             String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
             tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
-            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(inputContract.getBookerId()));
-            tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, ownerNetworkParticipantId.toString());
-            tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, inputContract.getBooker().getPartyName());
+            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(bookerId));
+            if (ownerNetworkParticipantId != null) {
+                tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, ownerNetworkParticipantId.toString());
+            }
+            tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, bookerName);
             tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
-            eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
+            eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
             log.info("{\"logName\" : \"BookingWarnings\", \"InttraReferenceNumber\" : \""+inputContract.getInttraReference()+"\", \"ShipmentId\" : \""+inputContract.getShipmentId()
                     +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+inputContract.getBookerId()
                     +"\", \"CarrierId\": \""+inputContract.getCarrierId()
@@ -859,8 +869,8 @@ public class OutboundServiceImpl implements OutboundService {
                     +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
                     +"\", \"Warnings\" : \""+warningString
                     +"\", \"EDId\" : \""+ediId
-                    +"\", \"GlobalParentId\" : \""+ownerNetworkParticipantId.toString()
-                    +"\", \"BookerName\" : \""+inputContract.getBooker().getPartyName()
+                    +"\", \"GlobalParentId\" : \""+(ownerNetworkParticipantId == null ? "" : ownerNetworkParticipantId.toString())
+                    +"\", \"BookerName\" : \""+bookerName
                     +"\", \"Date\" : "+(inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString())+"}");
         }
     }

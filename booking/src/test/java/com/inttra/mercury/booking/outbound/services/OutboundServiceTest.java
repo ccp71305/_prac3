@@ -392,18 +392,18 @@ public class OutboundServiceTest {
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
         verify(eventLogger, times(4)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(3)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
+        verify(eventLogger, times(4)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), numberOfRuns);
+        assertEquals(tokensList.size(), 4);
 
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingDetail.getInttraReferenceNumber());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKING_ID), bookingDetail.getBookingId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
-        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
+        assertEquals(tokensList.get(2).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
                 StringUtils.join(carrierSubscriptionList.get(0).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
         tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS).
                 equalsIgnoreCase("{\"testQuotedCharacter\":[\"The input with carrierId 888999 has a 'obscure' validation failure!\"],\"testResolveMessage\":[\"The input with carrierId 888999, inttraReference  and state REQUEST is being tested\"]}");
@@ -690,7 +690,7 @@ public class OutboundServiceTest {
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
         verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
