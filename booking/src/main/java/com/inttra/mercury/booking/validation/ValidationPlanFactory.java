@@ -308,7 +308,7 @@ public class ValidationPlanFactory {
 	 * Get an optional validation rule, returning null if lookup fails.
 	 */
 	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, RuleParameters params, String validationType) {
-		return optionalValidationRuleCache.computeIfAbsent(new ValidationRuleCacheKey(ruleName, params), x -> {
+		return optionalValidationRuleCache.computeIfAbsent(new ValidationRuleCacheKey(ruleName, params, validationType), x -> {
 			try {
 				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params, validationType);
 			}
@@ -342,6 +342,7 @@ public class ValidationPlanFactory {
 	static final class ValidationRuleCacheKey {
 		private String ruleName;
 		private RuleParameters params;
+		private String validationType;
 	}
 
 }
