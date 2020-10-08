@@ -4,7 +4,10 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
+import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
+import com.inttra.mercury.shippinginstruction.model.Common.SIDraftRequest;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
+import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,17 +15,20 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class SIService {
     private SIElasticSearchService SIElasticSearchService;
     private EDIReconcileDao ediReconcileDao;
+    private SIDraftDao siDraftDao;
 
     @Inject
-    public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao) {
+    public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao, SIDraftDao siDraftDao) {
         this.SIElasticSearchService = SIElasticSearchService;
         this.ediReconcileDao = ediReconcileDao;
+        this.siDraftDao = siDraftDao;
     }
 
     private LocalDateTime calculateFromDateTime(int daysInRange) {
@@ -74,5 +80,20 @@ public class SIService {
     public boolean updateSIAcknowledge(String siInttraRef, String status) {
         log.info(String.format("SI InttraReference : %s, Status : %s", siInttraRef, status));
         return ediReconcileDao.updateReconcile(siInttraRef, SIAcknowledgementStatus.valueOf(status.toUpperCase()));
+    }
+
+    /**
+     * Generate a new Draft ID as a 32 character hex string without dashes.
+     */
+    static final String calcSIDraftId() {
+        return UUID.randomUUID().toString().replaceAll("\\-", "");
+    }
+
+    public SIDraftResponse save(SIDraftRequest siDraftRequest) {
+       return siDraftDao.save(calcSIDraftId(), siDraftRequest);
+    }
+
+    public SIDraftResponse getSIDraftByID(String siDraftID) {
+        return siDraftDao.getSIDraftByID(siDraftID);
     }
 }

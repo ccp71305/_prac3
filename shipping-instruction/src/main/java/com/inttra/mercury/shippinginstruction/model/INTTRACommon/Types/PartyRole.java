@@ -31,7 +31,12 @@ public enum PartyRole {
     ShipTo("Ship To"),
     EmptyPickUp("Empty PickUp"),
     IntermediateStopOff("Intermediate Stop Off"),
-    FullDropOFF("Full DropOFF");
+    FullDropOFF("Full DropOFF"),
+
+    AdditionalNotifyParty1("Additional Notify Party 1"),
+    AdditionalNotifyParty2("Additional Notify Party 2"),
+    ActualShipper("Actual Shipper"),
+    ActualConsignor("Actual Consignor");
 
     private String description;
 

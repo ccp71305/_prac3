@@ -2,6 +2,8 @@ package com.inttra.mercury.shippinginstruction.service;
 
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
+import com.inttra.mercury.shippinginstruction.dao.SIDao;
+import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -23,10 +25,12 @@ public class SIServiceTest {
     private EDIReconcileDao ediReconcileDao;
     @Mock
     private SIElasticSearchService SIElasticSearchService;
+    @Mock
+    private SIDraftDao siDraftDao;
 
     @Before
     public void setUp() {
-        siService = new SIService(SIElasticSearchService, ediReconcileDao);
+        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao);
         when(SIElasticSearchService.getSISummary(any(), any())).thenReturn(new ElasticSearchResponse(1, 1, Arrays.asList("12345")));
         when(ediReconcileDao.getEDIReconcile(any())).thenReturn(Arrays.asList(
                 new EDIReconcile("", "ACCEPTED", ""),

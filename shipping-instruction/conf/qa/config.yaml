@@ -105,3 +105,14 @@ cloudFormationConfig:
     DynamoDbEnvironment: inttra2_qa
     TableStreamSNSTopic: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_si
     BucketLoggingDestinationBucket: inttra2-logs
+
+dynamoDbTableConfig:
+  - tableName: SIDraft
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: siDraftID-index
+        hashKey: siID
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
