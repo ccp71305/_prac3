@@ -9,8 +9,9 @@ import com.inttra.mercury.rps.model.Contact;
 import com.inttra.mercury.rps.model.ContactType;
 import com.inttra.mercury.rps.model.EndUserDesignationType;
 import com.inttra.mercury.rps.model.IntegrationMessageControl;
-import com.inttra.mercury.rps.model.Partner;
-import com.inttra.mercury.rps.model.PartnerInbound;
+import com.inttra.mercury.rps.model.PartnerIn;
+import com.inttra.mercury.rps.model.PartnerInboundRequest;
+import com.inttra.mercury.rps.model.PartnerOutboundResponse;
 import com.inttra.mercury.rps.model.PartnerType;
 import com.inttra.mercury.rps.model.PartnerTypeType;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
@@ -41,13 +42,13 @@ public class ComplianceTestRes {
 
     @POST
     @Timed
-    public String postComplianceCallToRps() throws ExecutionException, InterruptedException {
+    public PartnerOutboundResponse postComplianceCallToRps() throws ExecutionException, InterruptedException {
 
         IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
                 .action(Action.PARTIAL_UPDATE)
                 .businessKey(BusinessKey.builder().partnerId("878787").build())
                 .build();
-        Partner partner = Partner.builder()
+        PartnerIn partnerIn = PartnerIn.builder()
                 .addressLine1("12A")
                 .addressLine2("Victory Ave")
                 .city("Parsippany")
@@ -56,14 +57,15 @@ public class ComplianceTestRes {
                 .name("INTTRA International")
                 .postalCode("07054")
                 .partnerId("878787")
+                .skipNewDPL("Y")
                 .endUserDesignation(EndUserDesignationType.CIVIL)
                 .contacts(Collections.singletonList(Contact.builder().contactName("test").contactType(ContactType.IC).email("sandeep.gonthkar@inttra.com").build()))
                 .partnerTypes(Collections.singletonList(PartnerType.builder().partnerType(PartnerTypeType.SHIP_TO).build()))
                 .build();
 
-        PartnerInbound inbound = PartnerInbound.builder()
+        PartnerInboundRequest inbound = PartnerInboundRequest.builder()
                 .integrationMessageControl(integrationMessageControl)
-                .partner(partner)
+                .partnerIn(partnerIn)
                 .build();
 
         return restrictedPartyScreeningService.screenParty(inbound);

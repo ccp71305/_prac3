@@ -127,6 +127,6 @@ subscriptionConfig:
 
 rpsServiceDefinition:
   name: rps-service-definition
-  uri: https://e2opndev.amberroad.com/gtm/IntegrationMessageLoader?EXTERNAL_LOGIN=true
+  uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true
   clientId: INTTRA_ADMIN
   clientSecret: password
