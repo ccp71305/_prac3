@@ -20,13 +20,12 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import org.junit.Assert;
+import org.mockito.Mockito;
+import org.testng.annotations.Test;
+
 import java.util.Arrays;
 import java.util.Optional;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.mockito.Mockito;
-import org.testng.annotations.BeforeTest;
-import org.testng.annotations.Test;
 
 public class LocationEnrichmentTest {
     private static LocationAdditionalInfo paymentLocationAdditionalInfo;
@@ -171,7 +170,6 @@ public class LocationEnrichmentTest {
 
       Assert.assertNull(locationWithNoSupplementation.getSubdivision());
       Assert.assertNull(locationWithNoSupplementation.getCountry());
-      Assert.assertNotNull(locationWithSupplementation.getSubdivision());
       Assert.assertNotNull(locationWithSupplementation.getCountry());
   }
 
