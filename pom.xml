@@ -182,7 +182,7 @@
         <module>visibility</module>
         <module>network/xlog</module>
         <module>cargo-screening</module>
-        <module>network/compliance</module>
         <module>report/reportbridge</module>
+        <module>libs/rps</module>
     </modules>
 </project>
