@@ -1,0 +1,25 @@
+package com.inttra.mercury.rps.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+
+import javax.xml.bind.annotation.XmlElement;
+
+@AllArgsConstructor
+@Builder
+@NoArgsConstructor
+public class PartnerOut {
+
+    @XmlElement(name = "EX_STATUS")
+    private RpsStatus status;
+
+    @XmlElement(name = "NAME")
+    private String name;
+
+    @XmlElement(name = "ORG_CODE")
+    private String organizationCode;
+
+    @XmlElement(name = "PTNR_ID")
+    private String partnerId;
+}

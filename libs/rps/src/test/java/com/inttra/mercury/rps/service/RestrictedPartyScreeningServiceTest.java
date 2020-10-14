@@ -7,8 +7,8 @@ import com.inttra.mercury.rps.model.Contact;
 import com.inttra.mercury.rps.model.ContactType;
 import com.inttra.mercury.rps.model.EndUserDesignationType;
 import com.inttra.mercury.rps.model.IntegrationMessageControl;
-import com.inttra.mercury.rps.model.Partner;
-import com.inttra.mercury.rps.model.PartnerInbound;
+import com.inttra.mercury.rps.model.PartnerIn;
+import com.inttra.mercury.rps.model.PartnerInboundRequest;
 import com.inttra.mercury.rps.model.PartnerType;
 import com.inttra.mercury.rps.model.PartnerTypeType;
 import org.junit.Assert;
@@ -18,9 +18,6 @@ import org.junit.Test;
 import java.io.IOException;
 import java.util.Collections;
 
-import static org.junit.Assert.*;
-import static org.mockito.Mockito.mock;
-
 public class RestrictedPartyScreeningServiceTest {
 
   private RestrictedPartyScreeningService restrictedPartyScreeningService;
@@ -28,7 +25,10 @@ public class RestrictedPartyScreeningServiceTest {
   @Before
   public void setUp() throws Exception {
 
-      rpsSeriviceDefinition = mock(ServiceDefinition.class);
+      rpsSeriviceDefinition = new ServiceDefinition();
+      rpsSeriviceDefinition.setUri("https://TestRPSUrl");
+      rpsSeriviceDefinition.setClientId("CLIENT_ID");
+      rpsSeriviceDefinition.setClientSecret("CLIENT_SECRET");
       restrictedPartyScreeningService = new RestrictedPartyScreeningService(rpsSeriviceDefinition);
   }
 
@@ -38,7 +38,7 @@ public class RestrictedPartyScreeningServiceTest {
             .action(Action.FULL_UPDATE)
             .businessKey(BusinessKey.builder().partnerId("12345").build())
             .build();
-    Partner partner = Partner.builder()
+    PartnerIn partnerIn = PartnerIn.builder()
             .addressLine1("12A")
             .addressLine2("Victory Ave")
             .city("Parsippany")
@@ -52,9 +52,9 @@ public class RestrictedPartyScreeningServiceTest {
             .partnerTypes(Collections.singletonList(PartnerType.builder().partnerType(PartnerTypeType.SHIP_TO).build()))
             .build();
 
-    PartnerInbound inbound = PartnerInbound.builder()
+    PartnerInboundRequest inbound = PartnerInboundRequest.builder()
             .integrationMessageControl(integrationMessageControl)
-            .partner(partner)
+            .partnerIn(partnerIn)
             .build();
 
     String xmlValue = restrictedPartyScreeningService.buildInboundXml(inbound);

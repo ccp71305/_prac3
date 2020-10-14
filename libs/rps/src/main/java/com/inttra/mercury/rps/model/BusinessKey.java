@@ -15,7 +15,7 @@ public class BusinessKey {
     @XmlElement(name = "ORG_CODE")
     @NonNull
     @Builder.Default
-    private String organizationCode = "INTTRA_OFAC";
+    private String organizationCode = "INTTRA";
 
     @XmlElement(name = "PTNR_ID")
     @NonNull

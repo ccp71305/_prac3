@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @NoArgsConstructor
-public class Partner {
+public class PartnerIn {
 
     @XmlElement(name = "ADDRESS_LINE1")
     @Size(max = 250)

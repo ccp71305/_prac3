@@ -11,8 +11,8 @@ import javax.xml.bind.annotation.XmlRootElement;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@XmlRootElement(name = "PARTNER_INBOUND_V2")
-public class PartnerInbound {
+@XmlRootElement(name = "PARTNER_OUTBOUND_V2")
+public class PartnerOutboundResponse {
 
     @XmlElement(name = "INTEGRATION_MESSAGE_CONTROL")
     @NonNull
@@ -20,5 +20,5 @@ public class PartnerInbound {
 
     @XmlElement(name = "PARTNER")
     @NonNull
-    private Partner partner;
+    private PartnerOut partnerOut;
 }
