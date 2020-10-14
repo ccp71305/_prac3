@@ -16,6 +16,7 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.compliance.resources.ComplianceTestRes;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
@@ -172,7 +173,8 @@ public class NetworkServices {
                 OptionalValidationResource.class,
                 UMSServiceResource.class,
                 XlogServiceResource.class,
-                RegistrationResource.class));
+                RegistrationResource.class,
+                ComplianceTestRes.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
