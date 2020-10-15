@@ -37,20 +37,15 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @ApiModel(description = "The payload model for REQUEST and AMEND Shipping Instruction.")
-public class SIDraftRequest {
-
+public class SIDraft {
     @Valid
     private List<Party> parties;
-
     @Valid
     private List<Reference> references;
-
     @Valid
     private List<TransportDetail> transportDetail;
-
     @Valid
     private List<Cargo> cargo;
-
     @Valid
     private List<Equipments> equipments;
 }

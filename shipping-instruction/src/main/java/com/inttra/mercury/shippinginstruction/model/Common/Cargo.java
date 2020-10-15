@@ -26,7 +26,6 @@ import java.util.List;
 @AllArgsConstructor
 @JsonPropertyOrder({"lineItemNumber", "paymentTerm", "chargeLocation"})
 public class Cargo {
-
     private String lineItemNumber;
     @ApiModelProperty(value = "Outer, Inner, Inner-Inner")
     private SIPackageLevelType packingLevel;

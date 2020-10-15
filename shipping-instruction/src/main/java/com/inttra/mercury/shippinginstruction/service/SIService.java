@@ -5,7 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
-import com.inttra.mercury.shippinginstruction.model.Common.SIDraftRequest;
+import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
@@ -89,11 +89,13 @@ public class SIService {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    public SIDraftResponse save(SIDraftRequest siDraftRequest) {
-       return siDraftDao.save(calcSIDraftId(), siDraftRequest);
+    public SIDraftResponse save(SIDraft siDraft) {
+       return siDraftDao.save(calcSIDraftId(), siDraft);
     }
 
     public SIDraftResponse getSIDraftByID(String siDraftID) {
         return siDraftDao.getSIDraftByID(siDraftID);
     }
+
+    public SIDraftResponse updateSIID(String siDraftID,String siID){ return  siDraftDao.updateSIID(siDraftID,siID);}
 }

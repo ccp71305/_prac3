@@ -1,5 +1,6 @@
 package com.inttra.mercury.shippinginstruction.model.dynamodb;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
@@ -20,7 +21,6 @@ import lombok.NoArgsConstructor;
 public class DynamoDBSIDraft implements DynamoHashKey<String> {
     public static final String TABLE_NAME = "SIDraft";
     public static final String PRIMARY_KEY_ATTRIBUTE = "id";
-    public static final String SI_ID_INDEX = "siID-index";
 
     @DynamoDBHashKey(attributeName = PRIMARY_KEY_ATTRIBUTE)
     private String hashKey;
@@ -28,7 +28,10 @@ public class DynamoDBSIDraft implements DynamoHashKey<String> {
     @DynamoDBTypeConverted(converter = SIDraftConverter.class)
     private Object siDraft;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = SI_ID_INDEX)
+    @DynamoDBAttribute(attributeName = "sequenceNumber")
+    public String sequenceNumber;
+
+    @DynamoDBAttribute(attributeName = "siID")
     private String siID;
 
 }

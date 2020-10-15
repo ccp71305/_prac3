@@ -3,12 +3,10 @@ package com.inttra.mercury.shippinginstruction.dynamodb;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.shippinginstruction.model.Common.SIDraftDetail;
-import com.inttra.mercury.shippinginstruction.model.Common.SIDraftRequest;
+import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.model.dynamodb.DynamoDBSIDraft;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Slf4j
 public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHashKey<String>> {
@@ -35,22 +33,18 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
     }
 
     // find using hashkey
-    public List<DynamoDBSIDraft> findById(String id) {
-        return query(id, "id = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+    public Optional<DynamoDBSIDraft> findById(String id) {
+        return findOne(DynamoDBSIDraft.builder().hashKey(id).build());
     }
 
     // Save
-    public <T> SIDraftResponse save(String guid, SIDraftRequest siDraftRequest) {
+    public <T> SIDraftResponse save(String guid, SIDraft siDraft) {
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             DynamoDBSIDraft dynamoDBSIDraft = new DynamoDBSIDraft();
             dynamoDBSIDraft.setHashKey(guid);
-            dynamoDBSIDraft.setSiDraft(siDraftRequest);
-            DynamoDBSIDraft savedDraft = this.save(dynamoDBSIDraft);
-            SIDraftResponse response = new SIDraftResponse();
-            response.setSiDraftID(savedDraft.getHashKey());
-            response.setSiDraft((SIDraftRequest)savedDraft.getSiDraft());
-            return response;
+            dynamoDBSIDraft.setSiDraft(siDraft);
+            return mapResponse(this.save(dynamoDBSIDraft));
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
             log.debug("SIDraft persistence took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
@@ -58,11 +52,30 @@ public class SIDraftDao extends DynamoDBCrudRepository<DynamoDBSIDraft, DynamoHa
     }
 
     public <T> SIDraftResponse getSIDraftByID(String siDraftID){
+        return mapResponse(this.findById(siDraftID).orElse(null));
+    }
+
+    // Save
+    public <T> SIDraftResponse updateSIID(String siDraftID, String siID) {
+        LocalDateTime startDateTime = LocalDateTime.now();
+        try {
+            DynamoDBSIDraft siDraftRecord = this.findById(siDraftID).orElse(null);
+            if(siDraftRecord != null) {
+                siDraftRecord.setSiID(siID);
+            }
+            return mapResponse(save(siDraftRecord, DynamoDBMapperConfig.SaveBehavior.UPDATE));
+        } finally {
+            LocalDateTime endDateTime = LocalDateTime.now();
+            log.debug("SIDraft update took {} ms", ChronoUnit.MILLIS.between(startDateTime, endDateTime));
+        }
+    }
+
+    private SIDraftResponse mapResponse(DynamoDBSIDraft siDraftRecord){
         SIDraftResponse response = new SIDraftResponse();
-        List<DynamoDBSIDraft> siDraftRecords = this.findById(siDraftID);
-        if(siDraftRecords.size()>0){
-            response.setSiDraftID(siDraftRecords.get(0).getHashKey());
-            response.setSiDraft((SIDraftRequest)siDraftRecords.get(0).getSiDraft());
+        if(siDraftRecord != null) {
+            response.setSiDraft((SIDraft) siDraftRecord.getSiDraft());
+            response.setSiDraftID(siDraftRecord.getHashKey());
+            response.setSiID(siDraftRecord.getSiID());
         }
         return response;
     }
