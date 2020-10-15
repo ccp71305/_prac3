@@ -132,4 +132,7 @@ public interface InttraCompanyMapper {
           " WHERE EC.COMPANY_ID = ${inttraCompanyId}")
   List<ESContact> getESCompanyContactsByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
 
+  @Select("SELECT INTTRA.ES_COMPANY_SEQ.NEXTVAL as InttraCompanyId FROM dual")
+  long getNextInttraCompanyId();
+
 }
