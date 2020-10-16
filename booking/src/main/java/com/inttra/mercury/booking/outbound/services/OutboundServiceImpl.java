@@ -519,6 +519,15 @@ public class OutboundServiceImpl implements OutboundService {
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                } else {
+                    // Partner Intergrator needs Company Ids
+                    if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
+                        for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
+                            copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                            });
+                        }
+                    }
                 }
 
                 if(subscription.concatenateHeaderPartyNames()) {
