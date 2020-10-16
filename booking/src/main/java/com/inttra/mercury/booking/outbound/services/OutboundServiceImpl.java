@@ -14,17 +14,12 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -519,6 +514,15 @@ public class OutboundServiceImpl implements OutboundService {
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                } else {
+                    // Partner Intergrator needs Company Ids
+                    if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
+                        for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
+                            copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                            });
+                        }
+                    }
                 }
 
                 if(subscription.concatenateHeaderPartyNames()) {
