@@ -27,5 +27,5 @@ public class ESCompany {
     private Long globalId;
     private String cuit;
     private String cnpj;
-    private Long governmentId;
+    private String governmentId;
 }
