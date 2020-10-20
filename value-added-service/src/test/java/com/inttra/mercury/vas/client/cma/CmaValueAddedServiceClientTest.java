@@ -9,7 +9,6 @@ import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseM
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
-import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
@@ -94,7 +93,7 @@ public class CmaValueAddedServiceClientTest {
         new Expectations() {{
             requestMapper.mapRequest(inttraValueAddedServiceRequest);
             result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
+            cmaAuthClient.getToken();
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
@@ -106,57 +105,15 @@ public class CmaValueAddedServiceClientTest {
     }
 
     @Test
-    public void processNullAuth() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
-        InttraPrincipal actor = new User();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
-            result = null;
-        }};
-        try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
-            cmaClient.process(inttraValueAddedServiceRequest, actor);
-        } catch (WebApplicationException e) {
-            assertEquals("Could not retrieve CMA Auth token", e.getMessage());
-        }
-    }
-
-    @Test
-    public void processEmptyAuth() {
-        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
-        ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
-        InttraPrincipal actor = new User();
-        AuthResponse authResponse = new AuthResponse();
-        authResponse.setAccess_token("");
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
-            result = authResponse;
-        }};
-        try {
-            CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
-            cmaClient.process(inttraValueAddedServiceRequest, actor);
-        } catch (WebApplicationException e) {
-            assertEquals("Could not retrieve CMA Auth token", e.getMessage());
-        }
-    }
-
-    @Test
     public void processFailedCmaValueAddedServiceRequest() {
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        AuthResponse authResponse = new AuthResponse();
-        authResponse.setAccess_token("token");
         new Expectations() {{
             requestMapper.mapRequest(inttraValueAddedServiceRequest);
             result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
-            result = authResponse;
+            cmaAuthClient.getToken();
+            result = "token";
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),
@@ -178,14 +135,12 @@ public class CmaValueAddedServiceClientTest {
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        AuthResponse authResponse = new AuthResponse();
-        authResponse.setAccess_token("token");
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
         new Expectations() {{
             requestMapper.mapRequest(inttraValueAddedServiceRequest);
             result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
-            result = authResponse;
+            cmaAuthClient.getToken();
+            result = "token";
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),
@@ -210,15 +165,13 @@ public class CmaValueAddedServiceClientTest {
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        AuthResponse authResponse = new AuthResponse();
-        authResponse.setAccess_token("token");
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
         ValueAddedServiceResponse inttraValueAddedServiceResponse = new ValueAddedServiceResponse();
         new Expectations() {{
             requestMapper.mapRequest(inttraValueAddedServiceRequest);
             result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.sendRequest();
-            result = authResponse;
+            cmaAuthClient.getToken();
+            result = "token";
             client.makeApiCall(definition.getMethod(),
                     definition.getUri(),
                     definition.getRetries(),

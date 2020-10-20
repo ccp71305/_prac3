@@ -1,6 +1,5 @@
 package com.inttra.mercury.vas.client.cma;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -13,17 +12,14 @@ import com.inttra.mercury.vas.mappers.cma.CmaToInttraValuesAddedServiceResponseM
 import com.inttra.mercury.vas.mappers.cma.InttraToCmaValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
-import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -105,16 +101,8 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
                 (request) -> request.post(Entity.entity(carrierValueAddedServiceRequest, APPLICATION_JSON), CmaValueAddedServiceResponse.class));
     }
 
-    private String getAuthToken() {
-        AuthResponse authResponse = cmaAuthClient.sendRequest();
-        if (authResponse == null || Strings.isNullOrEmpty(authResponse.getAccess_token())) {
-            throw new WebApplicationException("Could not retrieve CMA Auth token", Response.Status.FORBIDDEN);
-        }
-        return authResponse.getAccess_token();
-    }
-
     private MultivaluedMap<String, Object> getHeaders() {
-        String token = TOKEN_TYPE_BEARER + " " + getAuthToken();
+        String token = TOKEN_TYPE_BEARER + " " + cmaAuthClient.getToken();
         Map<String, Object> headers = Map.of(AUTHORIZATION, token);
         return SharedUtil.convertMapToMultivaluedMap(headers);
     }
