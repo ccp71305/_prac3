@@ -1,16 +1,21 @@
 package com.inttra.mercury.compliance.resources;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.ServicePath;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.ComplianceListScreenRequest;
 import com.inttra.mercury.compliance.model.ComplianceListScreenResponse;
+import com.inttra.mercury.compliance.services.ComplianceService;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.Resource;
 import javax.jws.WebMethod;
 import javax.jws.WebParam;
 import javax.jws.WebService;
 import javax.jws.soap.SOAPBinding;
 import javax.validation.constraints.NotNull;
+import javax.xml.ws.WebServiceContext;
 
 import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLIANCE;
 
@@ -21,9 +26,20 @@ import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLI
 @WebService(name = "complianceservicePortType", serviceName = "complianceservice", targetNamespace = "http://xml.inttra.com/compliance/services/01" )
 public class ComplianceResource {
 
-    @WebMethod()
+    @Resource
+    WebServiceContext serviceContext;
+
+    private ComplianceService complianceService;
+
+    @Inject
+    public ComplianceResource(ComplianceService complianceService) {
+        this.complianceService = complianceService;
+    }
+
+    @WebMethod(operationName = "doCompliance", action = "doCompliance")
     public ComplianceListScreenResponse doCompliance(
             @NotNull @WebParam( name = "ComplianceListScreenRequest", targetNamespace = XML_NAMESPACE_COMPLIANCE) ComplianceListScreenRequest complianceListScreenRequest) {
-        return new ComplianceListScreenResponse();
+        InttraPrincipal loggedInUser = (InttraPrincipal) serviceContext.getUserPrincipal();
+        return complianceService.doCompliance(complianceListScreenRequest);
     }
 }

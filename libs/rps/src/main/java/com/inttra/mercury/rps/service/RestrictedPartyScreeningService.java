@@ -48,7 +48,14 @@ public class RestrictedPartyScreeningService {
                                 .target(rpsServiceDefinition.getUri())
                                 .request()
                                 .post(Entity.entity(inbound_Xml, MediaType.APPLICATION_XML_TYPE));
-        return response.readEntity(PartnerOutboundResponse.class);
+        if(Response.Status.OK.getStatusCode() == response.getStatus()) {
+            return response.readEntity(PartnerOutboundResponse.class);
+        }
+        else {
+            String error = String.format("Error: During RPS API Call.. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+            log.error(error);
+            throw new RuntimeException(error);
+        }
     }
 
     public String buildInboundXml(PartnerInboundRequest inbound) {
