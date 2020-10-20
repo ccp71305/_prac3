@@ -74,6 +74,7 @@ import com.inttra.mercury.registration.persistence.mercury.mapper.aurora.Registr
 import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
 import com.inttra.mercury.registration.resources.RegistrationResource;
 import com.inttra.mercury.registration.service.InttraCompanyService;
+import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
@@ -206,6 +207,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
+                        .transactionalServiceClasses(Collections.singletonList(MercuryCompanyAdapter.class))
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-xlog")
