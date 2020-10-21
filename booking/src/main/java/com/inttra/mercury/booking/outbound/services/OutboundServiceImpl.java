@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -526,6 +527,15 @@ public class OutboundServiceImpl implements OutboundService {
                             copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
                                 y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
                             });
+                            if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
+                                for (Equipment equipment : copyOfContract.calcEquipment()) {
+                                    if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                                        equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                            y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                        });
+                                    }
+                                }
+                            }
                         }
                     }
                 }
