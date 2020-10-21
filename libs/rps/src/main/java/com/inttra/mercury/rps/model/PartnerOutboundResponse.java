@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
+import javax.xml.bind.annotation.XmlTransient;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,4 +22,12 @@ public class PartnerOutboundResponse {
     @XmlElement(name = "PARTNER")
     @NonNull
     private PartnerOut partnerOut;
+
+    @XmlTransient
+    public RpsStatus getResponseStatus() {
+        if (partnerOut != null) {
+            return  partnerOut.getRPSStatus();
+        }
+        return null;
+    }
 }
