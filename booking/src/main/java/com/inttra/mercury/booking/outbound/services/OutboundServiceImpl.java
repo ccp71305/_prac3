@@ -529,9 +529,11 @@ public class OutboundServiceImpl implements OutboundService {
                             });
                             if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
                                 for (Equipment equipment : copyOfContract.calcEquipment()) {
-                                    equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach( y  -> {
-                                        y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                    });
+                                    if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                                        equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                            y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                                        });
+                                    }
                                 }
                             }
                         }
