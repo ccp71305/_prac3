@@ -111,6 +111,11 @@
             <artifactId>xlog</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>rps</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>
