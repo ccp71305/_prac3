@@ -8,6 +8,7 @@ import lombok.NonNull;
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
 import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlTransient;
 import java.util.List;
 
 @AllArgsConstructor
@@ -97,4 +98,8 @@ public class PartnerIn {
     private List<PartnerType> partnerTypes;
 
 
+    @XmlTransient
+    public String getPartner_Id() {
+        return this.partnerId;
+    }
 }

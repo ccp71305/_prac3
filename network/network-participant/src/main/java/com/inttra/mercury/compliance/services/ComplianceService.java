@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.compliance.model.ComplianceListScreenRequest;
 import com.inttra.mercury.compliance.model.ComplianceListScreenResponse;
+import com.inttra.mercury.compliance.model.Coordinate;
 import com.inttra.mercury.compliance.model.ExceptionType;
 import com.inttra.mercury.compliance.model.Party;
 import com.inttra.mercury.compliance.model.ProcessingException;
@@ -50,10 +51,12 @@ public class ComplianceService {
     public ComplianceListScreenResponse doCompliance(ComplianceListScreenRequest complianceListScreenRequest) {
         try {
             String registrationId = getRegistrationId(complianceListScreenRequest);
+
+            log.info("Compliance Check for registrationId: "  + registrationId);
             List<Party> partyList = complianceListScreenRequest.getRequestPayload().getPartyGroup().getPartyList();
 
             if(partyList.size() > 1) {
-                   throw new ValidationException("Only one party can be validated at a time");
+                throw new ValidationException("Only one party can be validated at a time");
             }
 
             PartnerOutboundResponse response = validateParty(partyList.get(0), registrationId);
@@ -61,7 +64,8 @@ public class ComplianceService {
             return buildResponse(complianceListScreenRequest.getRequestHeader(), response, null);
         }
         catch (Exception ex) {
-              return buildResponse(complianceListScreenRequest.getRequestHeader(), null, ex.getMessage());
+            log.error(String.format("Error during compliance check: %s", registrationService), ex);
+            return buildResponse(complianceListScreenRequest.getRequestHeader(), null, ex.getMessage());
         }
     }
 
@@ -83,6 +87,8 @@ public class ComplianceService {
         if (inttraCompanyId == null) {
             throw new RuntimeException("CompanyId not found for registrationId : " + registrationId);
         }
+
+        log.info(String.format("InttraCompanyId %s for registrationId: %s", inttraCompanyId.toString(), registrationId));
 
         IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
                 .action(Action.PARTIAL_UPDATE)
@@ -115,39 +121,65 @@ public class ComplianceService {
                     .forEach(pContact -> {
                         if(pContact != null && pContact.getCoordinateList() != null && !pContact.getCoordinateList().isEmpty()) {
                             String contactName = pContact.getName();
-                            pContact.getCoordinateList().stream().filter(Objects::nonNull)
-                                    .forEach(coordinate -> {
-                                        if(coordinate != null && coordinate.getEmailList() != null && !coordinate.getEmailList().isEmpty()) {
-                                            contactList.addAll(coordinate.getEmailList().stream()
-                                                    .filter(Objects::nonNull)
-                                                    .map(email ->
-                                                            Contact.builder()
-                                                                    .contactName(contactName)
-                                                                    .contactType(ContactType.IC)
-                                                                    .email(email)
-                                                                    .build())
-                                                    .collect(Collectors.toList()));
-
-                                        }
-
-                                        if(coordinate != null && coordinate.getPhoneList() != null && !coordinate.getPhoneList().isEmpty()) {
-                                            contactList.addAll(coordinate.getPhoneList().stream()
-                                                    .filter(Objects::nonNull)
-                                                    .map(phone ->
-                                                            Contact.builder()
-                                                                    .contactName(contactName)
-                                                                    .contactType(ContactType.IC)
-                                                                    .phone(phone)
-                                                                    .build())
-                                                    .collect(Collectors.toList()));
-
-                                        }
-                            });
+                            contactList.addAll(getContacts(pContact.getCoordinateList(), contactName));
                         }
             });
+
+            return contactList;
         }
 
         return Collections.emptyList();
+    }
+
+    private List<Contact> getContacts(List<Coordinate> coordinateList , String contactName) {
+        List<Contact> contactList = new ArrayList<>();
+
+        if(coordinateList != null && !coordinateList.isEmpty()) {
+            coordinateList.stream().filter(Objects::nonNull)
+                    .forEach(coordinate -> {
+                            if(coordinate != null && coordinate.getEmailList() != null && !coordinate.getEmailList().isEmpty()) {
+                                contactList.addAll(coordinate.getEmailList().stream()
+                                        .filter(Objects::nonNull)
+                                        .map(email ->buildContactFromEmail(email, contactName))
+                                        .filter(Objects::nonNull)
+                                        .collect(Collectors.toList()));
+
+                            }
+
+                            if(coordinate != null && coordinate.getPhoneList() != null && !coordinate.getPhoneList().isEmpty()) {
+                                contactList.addAll(coordinate.getPhoneList().stream()
+                                        .filter(Objects::nonNull)
+                                        .map(phone -> buildContactFromPhone(phone ,contactName))
+                                        .filter(Objects::nonNull)
+                                        .collect(Collectors.toList()));
+
+                            }
+                    });
+        }
+        return contactList;
+    }
+
+    private Contact buildContactFromEmail(String emailAddress, String contactName) {
+        if(Strings.isNullOrEmpty(emailAddress)) {
+            return null;
+        }
+
+        return Contact.builder()
+                .contactName(contactName)
+                .contactType(ContactType.IC)
+                .email(emailAddress)
+                .build();
+    }
+
+    private Contact buildContactFromPhone(String phoneNumber, String contactName) {
+        if(Strings.isNullOrEmpty(phoneNumber)) {
+            return null;
+        }
+        return Contact.builder()
+                .contactName(contactName)
+                .contactType(ContactType.IC)
+                .phone(phoneNumber)
+                .build();
     }
 
     private String getRegistrationId(ComplianceListScreenRequest request) {

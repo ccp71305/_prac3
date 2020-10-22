@@ -44,10 +44,12 @@ public class RestrictedPartyScreeningService {
 
     public PartnerOutboundResponse screenParty(PartnerInboundRequest inbound) {
         String inbound_Xml = buildInboundXml(inbound);
+        long startTime = System.currentTimeMillis();
         Response response = this.client
                                 .target(rpsServiceDefinition.getUri())
                                 .request()
                                 .post(Entity.entity(inbound_Xml, MediaType.APPLICATION_XML_TYPE));
+        log.info(String.format("Time taken to screen partnerId %s is %s ms", inbound.getPartner_Id(), System.currentTimeMillis() - startTime));
         if(Response.Status.OK.getStatusCode() == response.getStatus()) {
             return response.readEntity(PartnerOutboundResponse.class);
         }

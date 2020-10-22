@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
+import javax.xml.bind.annotation.XmlTransient;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,4 +22,9 @@ public class PartnerInboundRequest {
     @XmlElement(name = "PARTNER")
     @NonNull
     private PartnerIn partnerIn;
+
+    @XmlTransient
+    public String getPartner_Id() {
+        return partnerIn.getPartner_Id();
+    }
 }
