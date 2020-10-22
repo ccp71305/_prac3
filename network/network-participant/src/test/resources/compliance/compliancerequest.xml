@@ -1,0 +1,67 @@
+<ns:ComplianceListScreenRequest xmlns:ns="http://xml.inttra.com/compliance/services/01" xmlns:ns1="http://xml.inttra.com/compliance/services/01">
+    <ns:RequestHeader>
+        <ns:RequestDateTimeStamp>2020-10-20T10:00:00</ns:RequestDateTimeStamp>
+        <ns:RequestType>ComplianceListScreen</ns:RequestType>
+        <ns:RequestTarget>Production</ns:RequestTarget>
+        <!--Optional:-->
+        <ns:RequestXlogID>999999999</ns:RequestXlogID>
+        <ns:RequestMessageVersion>?</ns:RequestMessageVersion>
+        <!--Optional:-->
+        <ns:RequestActionIndicator>Original</ns:RequestActionIndicator>
+        <!--Optional:-->
+        <ns:TransactionType>?</ns:TransactionType>
+        <!--Optional:-->
+        <ns:TransactionChannel>DirectWebService</ns:TransactionChannel>
+        <!--Optional:-->
+        <ns:TransactionVersion>?</ns:TransactionVersion>
+        <!--Optional:-->
+        <ns:TransactionActionIndicator>?</ns:TransactionActionIndicator>
+        <!--Optional:-->
+        <ns:SubmitterID>?</ns:SubmitterID>
+        <!--Optional:-->
+        <ns:SubmitterPassword>?</ns:SubmitterPassword>
+    </ns:RequestHeader>
+    <ns:RequestPayload>
+        <!--Optional:-->
+        <ns:PartyGroup>
+            <!--1 or more repetitions:-->
+            <ns:Party>
+                <!--Optional:-->
+                <ns:Role>Requestor</ns:Role>
+                <!--Optional:-->
+                <ns:Name>TestUser</ns:Name>
+                <!--Optional:-->
+                <ns:Address>
+                    <!--Optional:-->
+                    <ns:StreetAddress>1 Upper pond road</ns:StreetAddress>
+                    <!--Optional:-->
+                    <ns:CityName>Parsippany</ns:CityName>
+                    <!--Optional:-->
+                    <ns:Subdivision>New Jersy</ns:Subdivision>
+                    <!--Optional:-->
+                    <ns:PostalCode>07054</ns:PostalCode>
+                    <!--Optional:-->
+                    <ns:CountryCode>US</ns:CountryCode>
+                    <!--Optional:-->
+                    <ns:CountryName>United States Of America</ns:CountryName>
+                </ns:Address>
+                <!--Zero or more repetitions:-->
+                <ns:Contacts>
+                    <ns:Type>InformationContact</ns:Type>
+                    <ns:Name>NA</ns:Name>
+                    <!--Optional:-->
+                    <ns:Coordinates>
+                        <!--Zero or more repetitions:-->
+                        <ns:Phone>999999999</ns:Phone>
+                        <!--Zero or more repetitions:-->
+                        <ns:Fax>999999999</ns:Fax>
+                        <!--Zero or more repetitions:-->
+                        <ns:Email>inttra@inttra.com</ns:Email>
+                        <!--Zero or more repetitions:-->
+                        <ns:WebSite>ship.inttra.com</ns:WebSite>
+                    </ns:Coordinates>
+                </ns:Contacts>
+            </ns:Party>
+        </ns:PartyGroup>
+    </ns:RequestPayload>
+</ns:ComplianceListScreenRequest>
