@@ -126,7 +126,7 @@ subscriptionConfig:
   passwordKey: /inttra/int/subscriptions/password
 
 rpsServiceDefinition:
-  name: rps-service-definition
-  uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true
-  clientId: INTTRA_ADMIN
-  clientSecret: password
+  name: rps-dev-service-definition
+  uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
+  clientId: ${awsps:/inttra/int/mercuryservices/rpsservice/clientid}
+  clientSecret: ${awsps:/inttra/int/mercuryservices/rpsservice/clientsecret}

@@ -148,3 +148,9 @@ serviceDefinitions:
 subscriptionConfig:
   saltKey: /inttra2/stress/subscriptions/salt
   passwordKey: /inttra2/stress/subscriptions/password
+
+rpsServiceDefinition:
+  name: rps-dev-service-definition
+  uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
+  clientId: ${awsps:/inttra2/stress/mercuryservices/rpsservice/clientid}
+  clientSecret: ${awsps:/inttra2/stress/mercuryservices/rpsservice/clientsecret}
