@@ -9,7 +9,7 @@ public enum SubscriptionPreferences {
     INCLUDEHTMLATTACHMENT("BK_IncludeHTMLAttachment"),
     REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters"),
     SENDVASDETAILS("BK_SendVASDetails"),
-    REMOVENEWLINECHARACTERS("BK_RemoveNewLineCharacters");
+    REMOVENEWLINECHARACTERS("BK_RemoveNewLinesFromAddressAndComments");
 
     String code;
 

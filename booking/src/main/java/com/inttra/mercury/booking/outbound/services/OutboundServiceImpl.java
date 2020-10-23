@@ -89,6 +89,7 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
+import static java.lang.reflect.Modifier.isFinal;
 
 @Singleton
 @Slf4j
@@ -595,13 +596,15 @@ public class OutboundServiceImpl implements OutboundService {
 
     private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
         // Get all Address String non-final fields
-        List<Field> fieldList = Arrays.stream(Address.class.getDeclaredFields()).filter(f -> f.getType().equals(String.class) && !java.lang.reflect.Modifier.isFinal(f.getModifiers())).collect(Collectors.toList());
+        List<Field> fieldList = Arrays.stream(Address.class.getDeclaredFields()).
+                filter(f -> f.getType().equals(String.class) && !isFinal(f.getModifiers())).
+                collect(Collectors.toList());
         copyOfContract.getTransactionParties().stream().filter(y -> y.getAddress() != null).forEach(x -> {
             fieldList.forEach(field -> {
                 try {
                     field.setAccessible(true);
                     String s = (String) field.get(x.getAddress());
-                    if (s != null && !StringUtils.isEmpty(s)) {
+                    if (!Strings.isNullOrEmpty(s)) {
                         s = stripNewLine(s);
                         field.set(x.getAddress(), s);
                     }
@@ -613,7 +616,7 @@ public class OutboundServiceImpl implements OutboundService {
         // Check and remove newline from generalComments
         if (copyOfContract.getGeneralComments() != null && !copyOfContract.getGeneralComments().isEmpty()) {
             List<String> list = new ArrayList<>();
-            copyOfContract.getGeneralComments().stream().filter(s -> s!= null && !StringUtils.isEmpty(s)).forEach(x -> {
+            copyOfContract.getGeneralComments().stream().filter(s -> !Strings.isNullOrEmpty(s)).forEach(x -> {
                 list.add(stripNewLine(x));
             });
             if (!list.isEmpty()) {
@@ -1159,6 +1162,9 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private String stripNewLine(String input) {
-        return input.replace("\n", " ").replace("\r", " ");
+        return input.replace("\n", " ").
+                replace("\r", " ").
+                replace("\r\n", " ").
+                replace("\n\r", " ");
     }
 }
