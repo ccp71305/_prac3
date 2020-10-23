@@ -44,8 +44,8 @@ public class RegistrationService {
         registrationDao.updateOfacStatus(registrationId, inttraCompanyid, ofacStatus);
     }
 
-    public void updateCompanyCreated(String registrationId, Long inttraCompanyid) {
-        registrationDao.updateCompanyCreated(registrationId, inttraCompanyid);
+    public void updateCompanyCreationStatus(String registrationId, Long inttraCompanyid, String status) {
+        registrationDao.updateCompanyCreationStatus(registrationId, inttraCompanyid, status);
     }
 
     public void disableCompanyRegistration(String registrationId, Long inttraCompanyId) {

@@ -52,16 +52,18 @@ public class InttraCompanyService {
     private InttraCompanyDao inttraCompanyDao;
     private InttraUserDao inttraUserDao;
     private XlogService xlogService;
+    private RegistrationService registrationService;
 
     private static int MAX_PASSWORD_GENERATION_RETRY = 10;
 
     private static Map<String, String> ROLESMAP = new HashMap<>();
 
     @Inject
-    public InttraCompanyService(InttraCompanyDao inttraCompanyDao, InttraUserDao inttraUserDao, XlogService xlogService) {
+    public InttraCompanyService(InttraCompanyDao inttraCompanyDao, InttraUserDao inttraUserDao, XlogService xlogService, RegistrationService registrationService) {
         this.inttraCompanyDao = inttraCompanyDao;
         this.xlogService = xlogService;
         this.inttraUserDao = inttraUserDao;
+        this.registrationService = registrationService;
 
         ROLESMAP.put("Customs House Broker", "Customshouse Broker");
         ROLESMAP.put("Freight Forwarder", "ExportForwarder");
@@ -97,8 +99,13 @@ public class InttraCompanyService {
                 Long requestForAccessId = createCompanyAccessRequest(account, companyAccessPassword);
                 log.debug("Request for access inserted: RequestForAccessId: " + requestForAccessId);
 
-                ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account);
+                Long inttraCompanyId = getInttraCompanyId(externalId);
+                log.info("Creating company for inttraCompanyId: " + inttraCompanyId);
+                ESApproveProcess approveResult = approveCompanyRequest(requestForAccessId, account, inttraCompanyId);
                 log.debug("Approve company completed: response: " + JsonSupport.toJson(approveResult));
+
+                registrationService.updateCompanyCreationStatus(externalId, inttraCompanyId,
+                        approveResult.getResponseMessage().equalsIgnoreCase(REG_COMPANY_APPROVED_RESPONSE) ? "CREATED" : "FAILED");
 
                 setResultResponse(account, approveResult, result);
                 xlogDetail.getXlog().setCustomerCompanyId(Integer.valueOf(approveResult.getCompanyId().toString()));
@@ -119,6 +126,16 @@ public class InttraCompanyService {
             xlogService.updateXLOG(xlogDetail);
         }
         return result;
+    }
+
+    private Long getInttraCompanyId(String registrationId) {
+        Long inttraCompanyId = registrationService.getInttraCompanyId(registrationId);
+
+        if(inttraCompanyId == null || inttraCompanyId == 0) {
+            throw new ValidationException("InttraCompanyId was not found for registrationId: " + registrationId);
+        }
+
+        return  inttraCompanyId;
     }
 
     private void setResultResponse(ReqAccessCompany account, ESApproveProcess approveResult, ReqAccessResult result) {
@@ -237,13 +254,14 @@ public class InttraCompanyService {
         return esRequestForAccess.getRequestForAccessId();
     }
 
-    private ESApproveProcess approveCompanyRequest(Long requestForAccessId, ReqAccessCompany account) {
+    private ESApproveProcess approveCompanyRequest(Long requestForAccessId, ReqAccessCompany account, Long inttraCompanyId) {
         ESApproveProcess approvalResponse =  inttraCompanyDao.approveCompany(ESApproveProcess.builder()
                 .requestAccessId(requestForAccessId)
                 .sessionUserId(account.getApproverId())
                 .updateStatus(STATUS_APR)
                 .activityType(resolveActivityRoleType(account.getPrimaryBusinessFunction()))
                 .clientHost(REG_CLIENT_HOST)
+                .companyId(inttraCompanyId)
                 .build());
 
         if (!REG_COMPANY_APPROVED_RESPONSE.equalsIgnoreCase(approvalResponse.getResponseMessage())) {
