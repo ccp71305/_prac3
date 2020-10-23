@@ -13,7 +13,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.subscription.SubscriptionPreferences.*;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWLINECHARACTERS;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
