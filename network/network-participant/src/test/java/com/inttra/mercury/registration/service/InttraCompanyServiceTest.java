@@ -34,13 +34,16 @@ public class InttraCompanyServiceTest {
 
   private InttraCompanyService inttraCompanyService;
 
+  private RegistrationService registrationService;
+
   @Before
   public void setUp() throws Exception {
     inttraCompanyDao = mock(InttraCompanyDao.class);
     inttraUserDao = mock(InttraUserDao.class);
     xlogService = mock(XlogService.class);
+    registrationService = mock(RegistrationService.class);
 
-    inttraCompanyService = new InttraCompanyService(inttraCompanyDao, inttraUserDao, xlogService);
+    inttraCompanyService = new InttraCompanyService(inttraCompanyDao, inttraUserDao, xlogService, registrationService);
   }
 
 
@@ -61,10 +64,12 @@ public class InttraCompanyServiceTest {
     ReqAccessCompany reqAccessCompany = ResourceHelper.getXmlResourceAsObject("registration/requestaccesscompany.xml", ReqAccessCompany.class);
     XlogDetail xlogDetail = ResourceHelper.getResourceAsObject("registration/xlogdetail.json", XlogDetail.class);
     BigDecimal externalRefId = new BigDecimal(reqAccessCompany.getExternalReferenceId());
+    Long inttraCompanyId = 123456L;
     when(xlogService.getXlogDetail(eq(externalRefId))).thenReturn(xlogDetail);
     when(inttraCompanyDao.requestAccountFoundByExternalId(externalRefId.toPlainString())).thenReturn(false);
     when(inttraCompanyDao.getNextSequenceNumberForESRequestForAccess()).thenReturn(new Random().nextLong());
-    when(inttraCompanyDao.approveCompany(any())).thenReturn(ESApproveProcess.builder().responseMessage("APPROVED").companyId(Long.parseLong("123456")).build());
+    when(registrationService.getInttraCompanyId(externalRefId.toPlainString())).thenReturn(inttraCompanyId);
+    when(inttraCompanyDao.approveCompany(any())).thenReturn(ESApproveProcess.builder().responseMessage("APPROVED").companyId(inttraCompanyId).build());
     ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(reqAccessCompany);
 
     assertNotNull(reqAccessResult);
@@ -82,6 +87,8 @@ public class InttraCompanyServiceTest {
     verify(inttraUserDao, times(1)).getUserIdFromloginName(any());
     verify(inttraUserDao, times(1)).doesUserPasswordExists(any());
     verify(xlogService, times(1)).updateXLOG(any());
+    verify(registrationService, times(1)).getInttraCompanyId(externalRefId.toPlainString());
+    verify(registrationService, times(1)).updateCompanyCreationStatus(externalRefId.toPlainString(), 123456L, "CREATED");
     verifyNoMoreInteractions(inttraCompanyDao, inttraUserDao, xlogService);
   }
 
@@ -90,6 +97,8 @@ public class InttraCompanyServiceTest {
     ReqAccessCompany reqAccessCompany = ResourceHelper.getXmlResourceAsObject("registration/requestaccesscompany.xml", ReqAccessCompany.class);
     XlogDetail xlogDetail = ResourceHelper.getResourceAsObject("registration/xlogdetail.json", XlogDetail.class);
     BigDecimal externalRefId = new BigDecimal(reqAccessCompany.getExternalReferenceId());
+    Long inttraCompanyId = 123456L;
+    when(registrationService.getInttraCompanyId(externalRefId.toPlainString())).thenReturn(inttraCompanyId);
     when(xlogService.getXlogDetail(eq(externalRefId))).thenReturn(xlogDetail);
     when(inttraCompanyDao.requestAccountFoundByExternalId(externalRefId.toPlainString())).thenReturn(false);
     when(inttraCompanyDao.getNextSequenceNumberForESRequestForAccess()).thenReturn(new Random().nextLong());
