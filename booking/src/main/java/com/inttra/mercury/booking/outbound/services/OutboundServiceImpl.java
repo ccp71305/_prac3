@@ -596,22 +596,8 @@ public class OutboundServiceImpl implements OutboundService {
 
     private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
         // Get all Address String non-final fields
-        List<Field> fieldList = Arrays.stream(Address.class.getDeclaredFields()).
-                filter(f -> f.getType().equals(String.class) && !isFinal(f.getModifiers())).
-                collect(Collectors.toList());
         copyOfContract.getTransactionParties().stream().filter(y -> y.getAddress() != null).forEach(x -> {
-            fieldList.forEach(field -> {
-                try {
-                    field.setAccessible(true);
-                    String s = (String) field.get(x.getAddress());
-                    if (!Strings.isNullOrEmpty(s)) {
-                        s = stripNewLine(s);
-                        field.set(x.getAddress(), s);
-                    }
-                } catch (IllegalAccessException e) {
-                    log.warn("Could not remove newline for field " + field.getName());
-                }
-            });
+            checkAndRemoveNewLineFromAddress(x.getAddress());
         });
         // Check and remove newline from generalComments
         if (copyOfContract.getGeneralComments() != null && !copyOfContract.getGeneralComments().isEmpty()) {
@@ -622,6 +608,36 @@ public class OutboundServiceImpl implements OutboundService {
             if (!list.isEmpty()) {
                 copyOfContract.setGeneralComments(list);
             }
+        }
+    }
+
+    private void checkAndRemoveNewLineFromAddress(Address address) {
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress01())) {
+            address.setUnstructuredAddress01(stripNewLine(address.getUnstructuredAddress01()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress02())) {
+            address.setUnstructuredAddress02(stripNewLine(address.getUnstructuredAddress02()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress03())) {
+            address.setUnstructuredAddress03(stripNewLine(address.getUnstructuredAddress03()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress04())) {
+            address.setUnstructuredAddress04(stripNewLine(address.getUnstructuredAddress04()));
+        }
+        if (!Strings.isNullOrEmpty(address.getStreet01())) {
+            address.setStreet01(stripNewLine(address.getStreet01()));
+        }
+        if (!Strings.isNullOrEmpty(address.getStreet02())) {
+            address.setStreet02(stripNewLine(address.getStreet02()));
+        }
+        if (!Strings.isNullOrEmpty(address.getCity())) {
+            address.setCity(stripNewLine(address.getCity()));
+        }
+        if (!Strings.isNullOrEmpty(address.getState())) {
+            address.setState(stripNewLine(address.getState()));
+        }
+        if (!Strings.isNullOrEmpty(address.getPostalCode())) {
+            address.setPostalCode(stripNewLine(address.getPostalCode()));
         }
     }
 
