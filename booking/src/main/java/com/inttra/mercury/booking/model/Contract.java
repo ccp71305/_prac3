@@ -64,8 +64,7 @@ public interface Contract {
     
     @JsonIgnore
     Contact getTransactionContact();
-    
-    
+
     /**
      * If this message expresses transaction references, return them. Otherwise
      * return an empty list.
@@ -126,6 +125,10 @@ public interface Contract {
     String getGlobalId();
     
     void setGlobalId(String globalId);
+
+    List<String> getGeneralComments();
+
+    void setGeneralComments(List<String> generalComments);
 
     @JsonIgnore
     default boolean isSplit() {

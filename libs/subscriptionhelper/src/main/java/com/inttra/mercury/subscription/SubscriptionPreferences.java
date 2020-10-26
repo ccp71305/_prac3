@@ -8,7 +8,8 @@ public enum SubscriptionPreferences {
     CONCATENATE_HDR_PARTYNAMES("BK_ConcatenateHeaderPartyNames"),
     INCLUDEHTMLATTACHMENT("BK_IncludeHTMLAttachment"),
     REMOVEACCENTCHARACTERS("BK_RemoveAccentCharacters"),
-    SENDVASDETAILS("BK_SendVASDetails");
+    SENDVASDETAILS("BK_SendVASDetails"),
+    REMOVENEWLINECHARACTERS("BK_RemoveNewLinesFromAddressAndComments");
 
     String code;
 

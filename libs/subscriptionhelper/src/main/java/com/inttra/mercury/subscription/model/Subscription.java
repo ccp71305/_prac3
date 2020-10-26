@@ -17,6 +17,7 @@ import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENAT
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDEHTMLATTACHMENT;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWLINECHARACTERS;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -122,6 +123,19 @@ public class Subscription {
             String removeAccentCharacters = preferences.get(REMOVEACCENTCHARACTERS.getCode());
             if (removeAccentCharacters != null) {
                 result = Boolean.valueOf(removeAccentCharacters);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
+    }
+
+    public boolean isRemoveNewLineCharacters() {
+        boolean result = false;
+        try {
+            String removeNewLineCharacters = preferences.get(REMOVENEWLINECHARACTERS.getCode());
+            if (removeNewLineCharacters != null) {
+                result = Boolean.valueOf(removeNewLineCharacters);
             }
         } catch (Exception ex){
             result = false;

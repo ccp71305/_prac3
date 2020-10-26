@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -66,6 +67,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.lang.reflect.Field;
 import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -87,6 +89,7 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
+import static java.lang.reflect.Modifier.isFinal;
 
 @Singleton
 @Slf4j
@@ -517,6 +520,10 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
                 }
 
+                if (subscription.isRemoveNewLineCharacters()) {
+                    removeNewLineFromAddressAndComments(copyOfContract);
+                }
+
                 if (enrichContract) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                     copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
@@ -585,6 +592,53 @@ public class OutboundServiceImpl implements OutboundService {
 
         actionsPerformed.removeIf(a -> a.getActionType() == null);
         return actionsPerformed;
+    }
+
+    private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
+        // Get all Address String non-final fields
+        copyOfContract.getTransactionParties().stream().filter(y -> y.getAddress() != null).forEach(x -> {
+            checkAndRemoveNewLineFromAddress(x.getAddress());
+        });
+        // Check and remove newline from generalComments
+        if (copyOfContract.getGeneralComments() != null && !copyOfContract.getGeneralComments().isEmpty()) {
+            List<String> list = new ArrayList<>();
+            copyOfContract.getGeneralComments().stream().filter(s -> !Strings.isNullOrEmpty(s)).forEach(x -> {
+                list.add(stripNewLine(x));
+            });
+            if (!list.isEmpty()) {
+                copyOfContract.setGeneralComments(list);
+            }
+        }
+    }
+
+    private void checkAndRemoveNewLineFromAddress(Address address) {
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress01())) {
+            address.setUnstructuredAddress01(stripNewLine(address.getUnstructuredAddress01()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress02())) {
+            address.setUnstructuredAddress02(stripNewLine(address.getUnstructuredAddress02()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress03())) {
+            address.setUnstructuredAddress03(stripNewLine(address.getUnstructuredAddress03()));
+        }
+        if (!Strings.isNullOrEmpty(address.getUnstructuredAddress04())) {
+            address.setUnstructuredAddress04(stripNewLine(address.getUnstructuredAddress04()));
+        }
+        if (!Strings.isNullOrEmpty(address.getStreet01())) {
+            address.setStreet01(stripNewLine(address.getStreet01()));
+        }
+        if (!Strings.isNullOrEmpty(address.getStreet02())) {
+            address.setStreet02(stripNewLine(address.getStreet02()));
+        }
+        if (!Strings.isNullOrEmpty(address.getCity())) {
+            address.setCity(stripNewLine(address.getCity()));
+        }
+        if (!Strings.isNullOrEmpty(address.getState())) {
+            address.setState(stripNewLine(address.getState()));
+        }
+        if (!Strings.isNullOrEmpty(address.getPostalCode())) {
+            address.setPostalCode(stripNewLine(address.getPostalCode()));
+        }
     }
 
     private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, Object> conditionValueMap) {
@@ -1121,5 +1175,12 @@ public class OutboundServiceImpl implements OutboundService {
             String decomposed = Normalizer.normalize(input, Normalizer.Form.NFKD);
             return pattern.matcher(decomposed).replaceAll("");
         }
+    }
+
+    private String stripNewLine(String input) {
+        return input.replace("\n", " ").
+                replace("\r", " ").
+                replace("\r\n", " ").
+                replace("\n\r", " ");
     }
 }
