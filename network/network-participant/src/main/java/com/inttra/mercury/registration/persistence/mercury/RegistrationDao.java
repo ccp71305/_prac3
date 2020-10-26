@@ -27,8 +27,8 @@ public class RegistrationDao {
         registrationMapper.updateOfacStatus(registrationId, inttraCompanyid, ofacStatus);
     }
 
-    public void updateCompanyCreated(String registrationId, Long inttraCompanyId) {
-        registrationMapper.updateCompanyCreatedStatus(registrationId, inttraCompanyId);
+    public void updateCompanyCreationStatus(String registrationId, Long inttraCompanyId, String status) {
+        registrationMapper.updateCompanyCreationStatus(registrationId, inttraCompanyId, status);
     }
 
     public void disableCompanyRegistration(String registrationId, Long inttraCompanyId) {

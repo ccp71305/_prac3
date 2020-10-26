@@ -18,9 +18,9 @@ public interface RegistrationMapper {
     void updateOfacStatus(@Param("registrationId") String registrationId, @Param("inttraCompanyId") long inttraCompanyId, @Param("ofacStatus") String ofacStatus);
 
 
-    @Update("UPDATE Network.RegistrationDetails SET Status = 'COMPANY CREATED', CompanyCreationDateTime = CURRENT_TIMESTAMP " +
+    @Update("UPDATE Network.RegistrationDetails SET Status = #{status}, CompanyCreationDateTime = CURRENT_TIMESTAMP " +
             "WHERE RegistrationId = #{registrationId} AND InttraCompanyId= #{inttraCompanyId}")
-    void updateCompanyCreatedStatus(@Param("registrationId") String registrationId, @Param("inttraCompanyId") long inttraCompanyId);
+    void updateCompanyCreationStatus(@Param("registrationId") String registrationId, @Param("inttraCompanyId") long inttraCompanyId, @Param("status") String status);
 
 
     @Update("UPDATE Network.RegistrationDetails SET Status = 'DISABLED' " +

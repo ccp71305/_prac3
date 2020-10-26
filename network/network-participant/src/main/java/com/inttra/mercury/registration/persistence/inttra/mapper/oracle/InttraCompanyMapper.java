@@ -75,11 +75,11 @@ public interface InttraCompanyMapper {
   void insertESRequestForAccessCarriers(ESRequestForAccessCarriers esRequestForAccessCarriers);
 
 
-  @Select("CALL INTTRA.PKG_REGISTRATION.PRC_WS_APPROVE(#{requestAccessId, mode=IN, jdbcType=NUMERIC}, " +
+  @Select("CALL INTTRA.PKG_REGISTRATIONV2.PRC_WS_APPROVE(#{requestAccessId, mode=IN, jdbcType=NUMERIC}, " +
           " #{sessionUserId, mode=IN, jdbcType=NUMERIC}, #{updateStatus, mode=IN, jdbcType=VARCHAR}, " +
           " #{globalCompanyId, mode=IN, jdbcType=NUMERIC}, #{activityType, mode=IN, jdbcType=VARCHAR}, " +
           " #{clientHost, mode=IN, jdbcType=VARCHAR}, #{responseMessage, mode=OUT, jdbcType=VARCHAR}, " +
-          " #{companyId, mode=OUT, jdbcType=NUMERIC}, #{userId, mode=OUT, jdbcType=NUMERIC}, #{contactId, mode=OUT, jdbcType=NUMERIC})")
+          " #{companyId, mode=IN, jdbcType=NUMERIC}, #{userId, mode=OUT, jdbcType=NUMERIC}, #{contactId, mode=OUT, jdbcType=NUMERIC})")
   @Options(statementType = StatementType.CALLABLE)
   ESApproveProcess approveCompany(ESApproveProcess approveProcess);
 
