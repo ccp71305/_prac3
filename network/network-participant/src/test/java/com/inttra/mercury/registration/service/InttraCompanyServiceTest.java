@@ -73,6 +73,7 @@ public class InttraCompanyServiceTest {
     ReqAccessResult reqAccessResult = inttraCompanyService.createAccount(reqAccessCompany);
 
     assertNotNull(reqAccessResult);
+    assertEquals(inttraCompanyId.toString(), reqAccessResult.getCompanyINTTRAID());
 
     verify(xlogService, times(1)).getXlogDetail(externalRefId);
     verify(inttraCompanyDao, times(1)).insertESRequestForAccess(any());
