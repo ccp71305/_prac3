@@ -59,7 +59,14 @@ public class ComplianceService {
                 throw new ValidationException("Only one party can be validated at a time");
             }
 
-            PartnerOutboundResponse response = validateParty(partyList.get(0), registrationId);
+            PartnerInboundRequest inboundRequest = buildPartnerInboundRequest(partyList.get(0), registrationId);
+            PartnerOutboundResponse response = rpsService.screenParty(inboundRequest);
+
+            if(response == null) {
+                throw new RuntimeException("Invalid/emtpy response from rps service");
+            }
+
+            registrationService.updateOfacStatus(registrationId, Long.parseLong(inboundRequest.getPartner_Id()), response.getResponseStatus().name());
 
             return buildResponse(complianceListScreenRequest.getRequestHeader(), response, null);
         }
@@ -67,11 +74,6 @@ public class ComplianceService {
             log.error(String.format("Error during compliance check: %s", registrationService), ex);
             return buildResponse(complianceListScreenRequest.getRequestHeader(), null, ex.getMessage());
         }
-    }
-
-    private PartnerOutboundResponse validateParty(Party party, String registrationId) {
-        PartnerInboundRequest inboundRequest = buildPartnerInboundRequest(party, registrationId);
-        return rpsService.screenParty(inboundRequest);
     }
 
     private PartnerInboundRequest buildPartnerInboundRequest(Party party, String registrationId) {
