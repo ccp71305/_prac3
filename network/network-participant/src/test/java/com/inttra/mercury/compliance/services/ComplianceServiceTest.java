@@ -66,6 +66,7 @@ public class ComplianceServiceTest {
     Assert.assertEquals(true, response.getResults().isFailureReported());
 
     verify(registrationService, times(1)).getInttraCompanyId(anyString());
+    verify(registrationService, times(1)).updateOfacStatus(anyString(),any(Long.class), anyString());
     verify(rpsService, times(1)).screenParty(any(PartnerInboundRequest.class));
     verifyNoMoreInteractions(registrationService, rpsService);
   }
