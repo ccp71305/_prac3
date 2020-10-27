@@ -23,8 +23,18 @@ public class RegistrationService {
 
 
     public RegistrationInfo persistRegistrationInfo(RegistrationInfo registrationInfo) {
-        if(registrationInfo == null || Strings.isNullOrEmpty(registrationInfo.getRegistrationId()) || Strings.isNullOrEmpty(registrationInfo.getUserId())) {
-            throw new BadRequestException("Data elements missing..");
+
+        if(registrationInfo == null ||
+                Strings.isNullOrEmpty(registrationInfo.getRegistrationId()) ||
+                Strings.isNullOrEmpty(registrationInfo.getUserId()) ||
+                Strings.isNullOrEmpty(registrationInfo.getRegistrationId().trim()) ||
+                Strings.isNullOrEmpty(registrationInfo.getUserId().trim())) {
+            throw new BadRequestException("Invalid input data");
+        }
+
+        if(registrationDao.registrationIdExists(registrationInfo.getRegistrationId())) {
+            throw new BadRequestException("RegistrationId is already used..");
+
         }
 
         registrationInfo.setInttraCompanyid(inttraCompanyDao.getNextInttraCompanyId());

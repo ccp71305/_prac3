@@ -35,4 +35,8 @@ public class RegistrationDao {
         registrationMapper.disableCompanyRegistration(registrationId, inttraCompanyId);
     }
 
+    public boolean registrationIdExists(String registrationId) {
+        return registrationMapper.getRegistrationIdCount(registrationId) > 0;
+    }
+
 }
