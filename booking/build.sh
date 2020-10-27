@@ -2,15 +2,17 @@
 set -e
 set -o pipefail
 
-echo RELEASE_NAME=${RELEASE_NAME}
-echo "app_dir=$app_dir; app_jar=$app_jar"
+echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar"
 
 . git-version.sh ./git.properties
 
-echo "maven package to upload the latest booking jar to S3 repo (used in partner integration"
-$M2_HOME/bin/mvn -q package -P booking-model -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME}
+echo "maven package to upload the latest booking jar to S3 repo used in partner integration"
+$M2_HOME/bin/mvn -q package -P booking-model -pl ${app_dir} --also-make
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -pl ${app_dir} --also-make
+# add deploy:deploy for jfrog publish - allow failure
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.test.skip=true -DskipTests package deploy:deploy -pl ${app_dir} --also-make \
+ -DbuildName=inttra-mercury-${app_dir} -DbuildNumber=${RELEASE} -DbuildUrl=${buildUrl} -Djfrog_inttra_user=${jfrog_inttra_user} -Djfrog_inttra_pass=${jfrog_inttra_pass} || true
 
 # move swagger json to out folder
 mv ${app_dir}/generated/swagger-ui/booking-2.0.json /build/src/out/booking-2.0.json
