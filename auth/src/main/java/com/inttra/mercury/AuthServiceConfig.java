@@ -3,14 +3,18 @@ package com.inttra.mercury;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.OfacCheckType;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
+import lombok.Getter;
 import lombok.NonNull;
+import lombok.Setter;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -39,6 +43,20 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     @NonNull
     private SamlConfig samlConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private ServiceDefinition rpsServiceDefinition;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    @JsonProperty("OFACBy")
+    private OfacCheckType ofacCheckType;
+
 
     @JsonProperty("ptuiConfig")
     public PTUIConfig getPtuiConfig() {

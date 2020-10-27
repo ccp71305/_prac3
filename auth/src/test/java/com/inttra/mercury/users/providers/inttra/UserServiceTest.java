@@ -1,12 +1,20 @@
 package com.inttra.mercury.users.providers.inttra;
 
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.OfacCheckType;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.rps.model.Action;
+import com.inttra.mercury.rps.model.BusinessKey;
+import com.inttra.mercury.rps.model.IntegrationMessageControl;
+import com.inttra.mercury.rps.model.PartnerInboundRequest;
+import com.inttra.mercury.rps.model.PartnerOut;
+import com.inttra.mercury.rps.model.PartnerOutboundResponse;
+import com.inttra.mercury.rps.model.RpsStatus;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
@@ -25,13 +33,17 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
+import java.net.MalformedURLException;
+import java.rmi.RemoteException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -42,10 +54,12 @@ public class UserServiceTest {
     private UserService userService;
     private EmailValidator emailValidator;
     private UserDao userDao;
-    private ApplicationConfiguration applicationConfiguration;
+    private AuthServiceConfig applicationConfiguration;
     private PTUIUserService ptuiUserService;
     private PTUIUserMgmtService ptuiUserMgmtService;
     private EntitlementsService entitlementsService;
+    private RestrictedPartyScreeningService rpsService;
+    private AccuityValidationService accuityValidationService;
 
     private final String emailAddress1 = "testOne@email.com";
     private final String emailAddress2 = "testTwo@email.com";
@@ -59,10 +73,11 @@ public class UserServiceTest {
 
         emailValidator = mock(EmailValidator.class);
         userDao = mock(UserDao.class);
-        applicationConfiguration = mock(ApplicationConfiguration.class);
         ptuiUserService = mock(PTUIUserService.class);
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         entitlementsService = mock(EntitlementsService.class);
+        rpsService = mock(RestrictedPartyScreeningService.class);
+        accuityValidationService = mock(AccuityValidationService.class);
         when(emailValidator.validate(emailAddress1)).thenReturn(true);
         when(emailValidator.validate(emailAddress2)).thenReturn(false);
         when(emailValidator.validate(emailAddress3)).thenReturn(true);
@@ -76,11 +91,12 @@ public class UserServiceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
         when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
 
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
-                mock(TokenService.class), mock(AccuityValidationService.class), mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class));
+                mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
     }
     
     @Test
@@ -153,5 +169,68 @@ public class UserServiceTest {
         verify(entitlementsService).getEntitlements(123);
         verify(userDao).getUserRoles(userId);
         verifyNoMoreInteractions(userDao, ptuiUserService, entitlementsService);
+    }
+
+    @Test
+    public void userOfacCheckAccuity_NoHit() throws MalformedURLException, RemoteException {
+        User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
+        when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.FALSE);
+
+        boolean ofacStatus =  userService.checkOFACHit(user, "123");
+        Assert.assertFalse(ofacStatus);
+
+        verify(accuityValidationService, times(1)).checkOFACHit("testf", "testm", "tests", 999);
+        verifyNoMoreInteractions(accuityValidationService, rpsService);
+
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void userOfacCheckAccuity_WithHit() throws MalformedURLException, RemoteException {
+        User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
+        when(userDao.getUserbyLogin(anyString())).thenReturn(user);
+        when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.TRUE);
+        userService.checkOFACHit(user, "123");
+    }
+
+
+    @Test
+    public void userOfacCheckRPS_NoHit() throws MalformedURLException, RemoteException {
+        User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
+        PartnerOutboundResponse response = PartnerOutboundResponse.builder()
+                .integrationMessageControl(IntegrationMessageControl.builder().action(Action.PARTIAL_UPDATE).businessKey(BusinessKey.builder().partnerId("999").build()).build())
+                .partnerOut(PartnerOut.builder().status(RpsStatus.PASS).build()).build();
+
+        when(rpsService.screenParty(any(PartnerInboundRequest.class))).thenReturn(response);
+
+        boolean ofacStatus =  userService.checkOFACHit(user, "123");
+        Assert.assertFalse(ofacStatus);
+
+        verify(rpsService, times(1)).screenParty(any(PartnerInboundRequest.class));
+        verifyNoMoreInteractions(accuityValidationService, rpsService);
+
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void userOfacCheckRPS_WithHit() throws MalformedURLException, RemoteException {
+        User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
+        when(userDao.getUserbyLogin(anyString())).thenReturn(user);
+        PartnerOutboundResponse response = PartnerOutboundResponse.builder()
+                .integrationMessageControl(IntegrationMessageControl.builder().action(Action.PARTIAL_UPDATE).businessKey(BusinessKey.builder().partnerId("999").build()).build())
+                .partnerOut(PartnerOut.builder().status(RpsStatus.HOLD).build()).build();
+
+        when(rpsService.screenParty(any(PartnerInboundRequest.class))).thenReturn(response);
+        userService.checkOFACHit(user, "123");
     }
 }

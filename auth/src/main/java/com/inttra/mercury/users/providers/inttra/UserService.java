@@ -3,13 +3,26 @@ package com.inttra.mercury.users.providers.inttra;
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.OfacCheckType;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.rps.model.Action;
+import com.inttra.mercury.rps.model.BusinessKey;
+import com.inttra.mercury.rps.model.Contact;
+import com.inttra.mercury.rps.model.ContactType;
+import com.inttra.mercury.rps.model.IntegrationMessageControl;
+import com.inttra.mercury.rps.model.PartnerIn;
+import com.inttra.mercury.rps.model.PartnerInboundRequest;
+import com.inttra.mercury.rps.model.PartnerOutboundResponse;
+import com.inttra.mercury.rps.model.PartnerType;
+import com.inttra.mercury.rps.model.PartnerTypeType;
+import com.inttra.mercury.rps.model.RpsStatus;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.GLVParticipantModule;
@@ -35,12 +48,14 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -108,14 +123,16 @@ public class UserService {
     private final String shipLandingPage;
     private final CryptoLib cryptoLib;
     private final XlogService xlogService;
+    private final OfacCheckType ofacCheckType;
+    private final RestrictedPartyScreeningService rpsService;
 
     @Inject
-    public UserService(ApplicationConfiguration applicationConfiguration,
+    public UserService(AuthServiceConfig applicationConfiguration,
                        UserDao userDao, EntitlementsService entitlementsService,
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
                        EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib,
-                       XlogService xlogService, InttraUserDao inttraUserDao) {
+                       XlogService xlogService, InttraUserDao inttraUserDao, RestrictedPartyScreeningService rpsService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.accuityValidationService = accuityValidationService;
@@ -135,6 +152,8 @@ public class UserService {
         this.cryptoLib = cryptoLib;
         this.xlogService = xlogService;
         this.inttraUserDao = inttraUserDao;
+        this.ofacCheckType = applicationConfiguration.getOfacCheckType();
+        this.rpsService = rpsService;
     }
 
     public User createUser(User user) {
@@ -337,7 +356,7 @@ public class UserService {
 
     public boolean checkOFACHit(User user, String requestingPrincipalId) {
         try {
-            if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
+            if (ofacHitFound(user)) {
                 tokenService.invalidateActiveOTTForUser(user.getUserId());
                 if ((!USER_STATUS_STAGED.equals(user.getUserStatus())) && (!USER_STATUS_SUSPENDED.equals(user.getUserStatus()))) {
                     if (user.isLegacyUser()) {
@@ -388,6 +407,80 @@ public class UserService {
             throw new WebApplicationException("User OFAC Check Error", Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
+
+    private boolean ofacHitFound(User user) throws MalformedURLException, RemoteException {
+        return OfacCheckType.RPS.equals(ofacCheckType) ? checkRPSHit(user) : checkAccuityHit(user);
+    }
+
+    private boolean checkAccuityHit(User user) throws MalformedURLException, RemoteException {
+        if(user == null || user.getUserId() == null) {
+            throw new BadRequestException("User/UserId cannot be null");
+        }
+
+        return accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId());
+    }
+
+    private boolean checkRPSHit(User user) {
+        PartnerOutboundResponse response = rpsService.screenParty(buildOfacRequest(user));
+        if(response == null) {
+            throw new RuntimeException("Empty response from RPS service.");
+        }
+        return RpsStatus.HOLD.equals(response.getResponseStatus());
+
+    }
+
+    private PartnerInboundRequest buildOfacRequest(User user) {
+        if(user == null || user.getUserId() == null) {
+            throw new BadRequestException("User/UserId cannot be null");
+        }
+
+        IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
+                .action(Action.PARTIAL_UPDATE)
+                .businessKey(BusinessKey.builder().partnerId(user.getUserId().toString()).build())
+                .build();
+
+        String userName = String.join(" ", Arrays.asList(Strings.nullToEmpty(user.getFirstName()), Strings.nullToEmpty(user.getMiddleName()), Strings.nullToEmpty(user.getSurName())));
+        PartnerIn partnerIn = PartnerIn.builder()
+                .active("Y")
+                .name(userName)
+                .partnerId(user.getUserId().toString())
+                .skipNewDPL("Y")
+                .contacts(getUserContacts(user))
+                .partnerTypes(Collections.singletonList(PartnerType.builder().partnerType(PartnerTypeType.EXPORTER).build()))
+                .build();
+
+        return PartnerInboundRequest.builder()
+                .integrationMessageControl(integrationMessageControl)
+                .partnerIn(partnerIn)
+                .build();
+    }
+
+    private List<Contact> getUserContacts(User user) {
+        List<Contact> userContacts = new ArrayList<>();
+
+        if(user != null) {
+
+            // primary contacts
+            if(!Strings.isNullOrEmpty(user.getEmailAddress())) {
+                userContacts.add(Contact.builder().contactType(ContactType.IC).email(user.getEmailAddress()).build());
+            }
+
+            if(!Strings.isNullOrEmpty(user.getPrimaryPhone())) {
+                userContacts.add(Contact.builder().contactType(ContactType.IC).phone(user.getPrimaryPhone()).build());
+            }
+
+            if(!Strings.isNullOrEmpty(user.getSecondaryEmailAddress())) {
+                userContacts.add(Contact.builder().contactType(ContactType.IC).email(user.getSecondaryEmailAddress()).build());
+            }
+
+            if(!Strings.isNullOrEmpty(user.getMobilePhone())) {
+                userContacts.add(Contact.builder().contactType(ContactType.IC).phone(user.getSecondaryEmailAddress()).build());
+            }
+
+        }
+        return userContacts;
+    }
+
 
     public boolean validateCompanyForUser(Integer userId, Integer switchCompanyId) {
         List<UserCompany> userCompanies = userDao.getUserCompanies(userId);

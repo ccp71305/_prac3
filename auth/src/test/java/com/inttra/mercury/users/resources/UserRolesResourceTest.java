@@ -10,6 +10,7 @@ import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.InttraUserDao;
@@ -111,7 +112,8 @@ public class UserRolesResourceTest {
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(12345677).build());
 
         userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), ptuiUserService, ptuiUserMgmtService, tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, databaseRule.getInstance(InttraUserDao.class));
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator,
+                new CryptoLib(), xlogService, databaseRule.getInstance(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
 
 
         userResource = new UserResource(userDao, userService,
