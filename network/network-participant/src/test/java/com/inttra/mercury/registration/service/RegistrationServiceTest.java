@@ -10,7 +10,11 @@ import org.junit.Test;
 import javax.ws.rs.BadRequestException;
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class RegistrationServiceTest {
@@ -39,12 +43,23 @@ public class RegistrationServiceTest {
       Assert.assertEquals(resultInfo.getRegistrationId(), regInfo.getRegistrationId());
       Assert.assertEquals(resultInfo.getUserId(), regInfo.getUserId());
       Assert.assertEquals(resultInfo.getInttraCompanyid(), nextInttraCompanyId);
+
+      verify(registrationDao, times(1)).registrationIdExists(anyString());
+      verify(registrationDao, times(1)).insertRegistrationDetails(regInfo);
+      verify(inttraCompanyDao, times(1)).getNextInttraCompanyId();
+      verifyNoMoreInteractions(registrationDao, inttraCompanyDao);
   }
 
   @Test(expected = BadRequestException.class)
   public void persistRegistrationInfo_Exception() {
     registrationService.persistRegistrationInfo(RegistrationInfo.builder().build());
   }
+
+    @Test(expected = BadRequestException.class)
+    public void persistRegistrationInfo_Duplicate() {
+        when(registrationDao.registrationIdExists("TEST_REG_ID")).thenReturn(true);
+        registrationService.persistRegistrationInfo(RegistrationInfo.builder().registrationId("TEST_REG_ID").userId("TEST_USER_ID").build());
+    }
 
   @Test
   public void getInttraCompanyId() {
@@ -54,5 +69,34 @@ public class RegistrationServiceTest {
 
       Long responseInttraCompanyId = registrationService.getInttraCompanyId(registrationId);
       Assert.assertEquals(inttraCompanyId, responseInttraCompanyId);
+  }
+
+  @Test
+  public void inputvalidate() {
+      RegistrationInfo input = null;
+      BadRequestExceptionHandler(input);  // Null Input
+
+      input = RegistrationInfo.builder().build();
+      BadRequestExceptionHandler(input); // Null fields
+
+      input = RegistrationInfo.builder().registrationId("").userId("").build();
+      BadRequestExceptionHandler(input); // Empty fields
+
+      input = RegistrationInfo.builder().registrationId("   ").userId("   ").build();
+      BadRequestExceptionHandler(input); // White Spaces
+  }
+
+
+  private void BadRequestExceptionHandler(RegistrationInfo registrationInfo) {
+
+      boolean exceptionFound = false;
+      try {
+          registrationService.persistRegistrationInfo(registrationInfo);
+      }
+      catch (BadRequestException bae) {
+         exceptionFound = true;
+      }
+
+      Assert.assertTrue(exceptionFound);
   }
 }

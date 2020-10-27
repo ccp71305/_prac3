@@ -30,4 +30,8 @@ public interface RegistrationMapper {
     @Select("SELECT InttraCompanyId FROM Network.RegistrationDetails WHERE RegistrationId = #{registrationId} and Status <> 'DISABLED'")
     Long getInttraCompanyId(@Param("registrationId") String registrationId);
 
+
+    @Select("SELECT count(1) cnt FROM Network.RegistrationDetails WHERE RegistrationId = #{registrationId}")
+    int getRegistrationIdCount(@Param("registrationId") String registrationId);
+
 }

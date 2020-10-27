@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.registration.model.RegistrationInfo;
 import com.inttra.mercury.registration.service.RegistrationService;
-import lombok.NonNull;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
@@ -36,7 +35,7 @@ public class RegistrationResource {
     @Path("/persistregistration")
     @Timed
     @RolesAllowed("NETWORK_ADMIN")
-    public RegistrationInfo persistRegistrationInfo(@NonNull RegistrationInfo registrationInfo) {
+    public RegistrationInfo persistRegistrationInfo(RegistrationInfo registrationInfo) {
         return registrationService.persistRegistrationInfo(registrationInfo);
     }
 
