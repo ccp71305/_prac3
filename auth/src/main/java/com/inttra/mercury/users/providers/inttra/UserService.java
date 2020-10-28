@@ -459,22 +459,23 @@ public class UserService {
         List<Contact> userContacts = new ArrayList<>();
 
         if(user != null) {
+            String contactName = String.join(" ", Arrays.asList(Strings.nullToEmpty(user.getFirstName()), Strings.nullToEmpty(user.getMiddleName()), Strings.nullToEmpty(user.getSurName())));
 
             // primary contacts
             if(!Strings.isNullOrEmpty(user.getEmailAddress())) {
-                userContacts.add(Contact.builder().contactType(ContactType.IC).email(user.getEmailAddress()).build());
+                userContacts.add(Contact.builder().contactName(contactName).contactType(ContactType.IC).email(user.getEmailAddress()).build());
             }
 
             if(!Strings.isNullOrEmpty(user.getPrimaryPhone())) {
-                userContacts.add(Contact.builder().contactType(ContactType.IC).phone(user.getPrimaryPhone()).build());
+                userContacts.add(Contact.builder().contactName(contactName).contactType(ContactType.IC).phone(user.getPrimaryPhone()).build());
             }
 
             if(!Strings.isNullOrEmpty(user.getSecondaryEmailAddress())) {
-                userContacts.add(Contact.builder().contactType(ContactType.IC).email(user.getSecondaryEmailAddress()).build());
+                userContacts.add(Contact.builder().contactName(contactName).contactType(ContactType.IC).email(user.getSecondaryEmailAddress()).build());
             }
 
             if(!Strings.isNullOrEmpty(user.getMobilePhone())) {
-                userContacts.add(Contact.builder().contactType(ContactType.IC).phone(user.getSecondaryEmailAddress()).build());
+                userContacts.add(Contact.builder().contactName(contactName).contactType(ContactType.IC).phone(user.getSecondaryEmailAddress()).build());
             }
 
         }
