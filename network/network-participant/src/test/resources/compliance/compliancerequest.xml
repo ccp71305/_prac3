@@ -1,67 +1,67 @@
-<ns:ComplianceListScreenRequest xmlns:ns="http://xml.inttra.com/compliance/services/01" xmlns:ns1="http://xml.inttra.com/compliance/services/01">
-    <ns:RequestHeader>
-        <ns:RequestDateTimeStamp>2020-10-20T10:00:00</ns:RequestDateTimeStamp>
-        <ns:RequestType>ComplianceListScreen</ns:RequestType>
-        <ns:RequestTarget>Production</ns:RequestTarget>
+<ComplianceListScreenRequest>
+    <RequestHeader>
+        <RequestDateTimeStamp>2020-10-20T10:00:00</RequestDateTimeStamp>
+        <RequestType>ComplianceListScreen</RequestType>
+        <RequestTarget>Production</RequestTarget>
         <!--Optional:-->
-        <ns:RequestXlogID>999999999</ns:RequestXlogID>
-        <ns:RequestMessageVersion>?</ns:RequestMessageVersion>
+        <RequestXlogID>999999999</RequestXlogID>
+        <RequestMessageVersion>?</RequestMessageVersion>
         <!--Optional:-->
-        <ns:RequestActionIndicator>Original</ns:RequestActionIndicator>
+        <RequestActionIndicator>Original</RequestActionIndicator>
         <!--Optional:-->
-        <ns:TransactionType>?</ns:TransactionType>
+        <TransactionType>?</TransactionType>
         <!--Optional:-->
-        <ns:TransactionChannel>DirectWebService</ns:TransactionChannel>
+        <TransactionChannel>DirectWebService</TransactionChannel>
         <!--Optional:-->
-        <ns:TransactionVersion>?</ns:TransactionVersion>
+        <TransactionVersion>?</TransactionVersion>
         <!--Optional:-->
-        <ns:TransactionActionIndicator>?</ns:TransactionActionIndicator>
+        <TransactionActionIndicator>?</TransactionActionIndicator>
         <!--Optional:-->
-        <ns:SubmitterID>?</ns:SubmitterID>
+        <SubmitterID>?</SubmitterID>
         <!--Optional:-->
-        <ns:SubmitterPassword>?</ns:SubmitterPassword>
-    </ns:RequestHeader>
-    <ns:RequestPayload>
+        <SubmitterPassword>?</SubmitterPassword>
+    </RequestHeader>
+    <RequestPayload>
         <!--Optional:-->
-        <ns:PartyGroup>
-            <!--1 or more repetitions:-->
-            <ns:Party>
+        <PartyGroup>
+            <!--1 or more repetitio-->
+            <Party>
                 <!--Optional:-->
-                <ns:Role>Requestor</ns:Role>
+                <Role>Requestor</Role>
                 <!--Optional:-->
-                <ns:Name>TestUser</ns:Name>
+                <Name>TestUser</Name>
                 <!--Optional:-->
-                <ns:Address>
+                <Address>
                     <!--Optional:-->
-                    <ns:StreetAddress>1 Upper pond road</ns:StreetAddress>
+                    <StreetAddress>1 Upper pond road</StreetAddress>
                     <!--Optional:-->
-                    <ns:CityName>Parsippany</ns:CityName>
+                    <CityName>Parsippany</CityName>
                     <!--Optional:-->
-                    <ns:Subdivision>New Jersy</ns:Subdivision>
+                    <Subdivision>New Jersy</Subdivision>
                     <!--Optional:-->
-                    <ns:PostalCode>07054</ns:PostalCode>
+                    <PostalCode>07054</PostalCode>
                     <!--Optional:-->
-                    <ns:CountryCode>US</ns:CountryCode>
+                    <CountryCode>US</CountryCode>
                     <!--Optional:-->
-                    <ns:CountryName>United States Of America</ns:CountryName>
-                </ns:Address>
-                <!--Zero or more repetitions:-->
-                <ns:Contacts>
-                    <ns:Type>InformationContact</ns:Type>
-                    <ns:Name>NA</ns:Name>
+                    <CountryName>United States Of America</CountryName>
+                </Address>
+                <!--Zero or more repetitio-->
+                <Contacts>
+                    <Type>InformationContact</Type>
+                    <Name>NA</Name>
                     <!--Optional:-->
-                    <ns:Coordinates>
-                        <!--Zero or more repetitions:-->
-                        <ns:Phone>999999999</ns:Phone>
-                        <!--Zero or more repetitions:-->
-                        <ns:Fax>999999999</ns:Fax>
-                        <!--Zero or more repetitions:-->
-                        <ns:Email>inttra@inttra.com</ns:Email>
-                        <!--Zero or more repetitions:-->
-                        <ns:WebSite>ship.inttra.com</ns:WebSite>
-                    </ns:Coordinates>
-                </ns:Contacts>
-            </ns:Party>
-        </ns:PartyGroup>
-    </ns:RequestPayload>
-</ns:ComplianceListScreenRequest>
+                    <Coordinates>
+                        <!--Zero or more repetitio-->
+                        <Phone>999999999</Phone>
+                        <!--Zero or more repetitio-->
+                        <Fax>999999999</Fax>
+                        <!--Zero or more repetitio-->
+                        <Email>inttra@inttra.com</Email>
+                        <!--Zero or more repetitio-->
+                        <WebSite>ship.inttra.com</WebSite>
+                    </Coordinates>
+                </Contacts>
+            </Party>
+        </PartyGroup>
+    </RequestPayload>
+</ComplianceListScreenRequest>
