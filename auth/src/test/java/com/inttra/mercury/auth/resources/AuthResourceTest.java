@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.resources;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -20,7 +21,6 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.clients.resources.ClientResource;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.config.SecurityResources;
@@ -30,6 +30,7 @@ import com.inttra.mercury.entitlements.persistence.EntitlementsDao;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
@@ -90,7 +91,7 @@ public class AuthResourceTest {
 
     private static UserService userService;
 
-    private static ApplicationConfiguration applicationConfiguration;
+    private static AuthServiceConfig applicationConfiguration;
 
     private static javax.ws.rs.client.Client jerseyClient;
 
@@ -127,7 +128,7 @@ public class AuthResourceTest {
     public static void before() {
         ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
         UserDao userDao = databaseRule.getInstance(UserDao.class);
-        ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
+        AuthServiceConfig applicationConfiguration = new AuthServiceConfig();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = new EmailClient(applicationConfiguration);
         clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(ClientService.class));
@@ -151,7 +152,7 @@ public class AuthResourceTest {
         idpService = mock(IdpService.class);
         spService = mock(SpService.class);
 
-        applicationConfiguration = mock(ApplicationConfiguration.class);
+        applicationConfiguration = mock(AuthServiceConfig.class);
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
@@ -161,7 +162,7 @@ public class AuthResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class));
+                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);

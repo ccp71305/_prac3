@@ -185,3 +185,11 @@ samlConfig:
   referEntityIds:
     - e2open.com|idp1.chg.e2open.com
     - gocloudlogistics.com|idp1.chg.e2open.com
+
+OFACBy: ${awsps:/inttra2/prod/mercuryservices/ofacserviceby}
+
+rpsServiceDefinition:
+  name: rps-prod-service-definition
+  uri: https://e2opn.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
+  clientId: ${awsps:/inttra2/prod/mercuryservices/rpsservice/clientid}
+  clientSecret: ${awsps:/inttra2/prod/mercuryservices/rpsservice/clientsecret}

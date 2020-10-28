@@ -206,6 +206,11 @@
             <artifactId>ojdbc10</artifactId>
             <version>${oracle.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>rps</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>
