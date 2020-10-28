@@ -53,15 +53,18 @@ public class MaerskRateMapper {
         ScheduleRate scheduleRate;
 
         for (RouteSchedulesWithPrice routeSchedulesWithPrice : offer.getRouteSchedulesWithPrices()) {
-            scheduleRate = new ScheduleRate();
-            scheduleRate.setSchedule(mapRouteSchedule(routeSchedulesWithPrice.getRouteScheduleFull()));
-            scheduleRate.setPrices(mapPrices(routeSchedulesWithPrice.getPrice()));
-            scheduleRate.setTotalPriceUSD(routeSchedulesWithPrice.getPrice().getTotal());
-            scheduleRate.setTotalBaseOceanFreightPriceUSD(routeSchedulesWithPrice.getPrice().getTotalbas());
-            scheduleRate.setRollable(routeSchedulesWithPrice.isRollableOptionEnabled());
-            scheduleRate.setDetentionAndDemurrageList(mapDemurrageAndDetention(routeSchedulesWithPrice.getImportDnDConditions()));
-            scheduleRate.setPenaltiesList(mapPenalties(routeSchedulesWithPrice.getPenaltyFees()));
-            scheduleRates.add(scheduleRate);
+            // Filter out all Spot rates where fmcRegulationApplies = true
+            if (!routeSchedulesWithPrice.getRouteScheduleFull().isFmcRegulationApplies()) {
+                scheduleRate = new ScheduleRate();
+                scheduleRate.setSchedule(mapRouteSchedule(routeSchedulesWithPrice.getRouteScheduleFull()));
+                scheduleRate.setPrices(mapPrices(routeSchedulesWithPrice.getPrice()));
+                scheduleRate.setTotalPriceUSD(routeSchedulesWithPrice.getPrice().getTotal());
+                scheduleRate.setTotalBaseOceanFreightPriceUSD(routeSchedulesWithPrice.getPrice().getTotalbas());
+                scheduleRate.setRollable(routeSchedulesWithPrice.isRollableOptionEnabled());
+                scheduleRate.setDetentionAndDemurrageList(mapDemurrageAndDetention(routeSchedulesWithPrice.getImportDnDConditions()));
+                scheduleRate.setPenaltiesList(mapPenalties(routeSchedulesWithPrice.getPenaltyFees()));
+                scheduleRates.add(scheduleRate);
+            }
         }
 
         return SpotRates.builder()

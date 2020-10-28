@@ -36,5 +36,8 @@ public class RouteScheduleFull {
     private String transitTime;
 
     @JsonProperty
+    private boolean fmcRegulationApplies;
+
+    @JsonProperty
     private List<ScheduleDetail> scheduleDetails;
 }
