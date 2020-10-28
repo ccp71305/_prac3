@@ -186,7 +186,7 @@ samlConfig:
     - e2open.com|idp1.chg.e2open.com
     - gocloudlogistics.com|idp1.chg.e2open.com
 
-OFACBy: RPS
+OFACBy: ${awsps:/inttra2/prod/mercuryservices/ofacserviceby}
 
 rpsServiceDefinition:
   name: rps-prod-service-definition

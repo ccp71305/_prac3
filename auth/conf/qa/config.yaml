@@ -189,7 +189,7 @@ samlConfig:
     - staging.gocloudlogistics.com|staging-idp.staging.e2open.com
     - demo.gocloudlogistics.com|staging-idp.staging.e2open.com
 
-OFACBy: RPS
+OFACBy: ${awsps:/inttra2/qa/mercuryservices/ofacserviceby}
 
 rpsServiceDefinition:
   name: rps-dev-service-definition
