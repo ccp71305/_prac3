@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlElement;
 @NoArgsConstructor
 @XmlAccessorType(XmlAccessType.FIELD)
 public class RequestPayload {
-    @XmlElement(name = "PartyGroup", namespace = Constants.XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "PartyGroup", required = true)
     @NonNull
     @Valid
     private PartyGroup partyGroup;

@@ -17,7 +17,7 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class PartyGroup {
 
-    @XmlElement(name = "Party", namespace = Constants.XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "Party", required = true)
     @Size(min = 1, message = "At least one party is required.")
     @Valid
     private List<Party> partyList;

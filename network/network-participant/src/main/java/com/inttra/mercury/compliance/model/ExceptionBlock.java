@@ -15,6 +15,6 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class ExceptionBlock {
 
-    @XmlElement(name = "Exception", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Exception")
     private List<ExceptionType> exceptionTypeList;
 }

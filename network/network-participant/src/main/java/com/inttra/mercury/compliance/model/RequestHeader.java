@@ -12,61 +12,59 @@ import javax.xml.bind.annotation.XmlElement;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLIANCE;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @XmlAccessorType(XmlAccessType.FIELD)
 public class RequestHeader {
 
-    @XmlElement(name = "Mock", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Mock")
     private String mock;
 
-    @XmlElement(name = "SenderId", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "SenderId")
     private String senderId;
 
-    @XmlElement(name = "ReceiverId", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ReceiverId")
     private String receiverId;
 
-    @XmlElement(name = "RequestId", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "RequestId")
     private String requestId;
 
-    @XmlElement(name = "RequestDateTimeStamp", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestDateTimeStamp", required = true)
     private Date requestDateTimeStamp;
 
-    @XmlElement(name = "RequestType", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestType", required = true)
     private RequestType requestType;
 
-    @XmlElement(name = "RequestTarget", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestTarget", required = true)
     private RequestTargetType requestTarget;
 
-    @XmlElement(name = "RequestXlogID", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestXlogID", required = true)
     @NonNull
     @Valid
     private BigDecimal requestXlogID;
 
-    @XmlElement(name = "RequestMessageVersion", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "RequestMessageVersion")
     private String requestMessageVersion;
 
-    @XmlElement(name = "RequestActionIndicator", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestActionIndicator", required = true)
     private RequestActionIndicatorType requestActionIndicator;
 
-    @XmlElement(name = "TransactionType", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "TransactionType")
     private TransactionType transactionType;
 
-    @XmlElement(name = "TransactionChannel", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "TransactionChannel", required = true)
     private TransactionChannelType transactionChannel;
 
-    @XmlElement(name = "TransactionVersion", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "TransactionVersion")
     private String transactionVersion;
 
-    @XmlElement(name = "TransactionActionIndicator", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "TransactionActionIndicator")
     private TransactionActionIndicator transactionActionIndicator;
 
-    @XmlElement(name = "SubmitterId", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "SubmitterId")
     private String submitterId;
 
-    @XmlElement(name = "SubmitterPassword", namespace = XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "SubmitterPassword")
     private String submitterPassword;
 }

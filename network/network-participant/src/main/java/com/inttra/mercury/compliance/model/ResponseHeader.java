@@ -18,31 +18,31 @@ import java.util.Date;
 @Builder
 public class ResponseHeader {
 
-    @XmlElement(name = "SenderId", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "SenderId")
     private String senderId;
 
-    @XmlElement(name = "ReceiverId", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ReceiverId")
     private String receiverId;
 
-    @XmlElement(name = "ResponseId", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ResponseId")
     private String responseId;
 
-    @XmlElement(name = "CorrelationId", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "CorrelationId")
     private String correlationId;
 
-    @XmlElement(name = "ResponseDateTimeStamp", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ResponseDateTimeStamp")
     private Date responseDateTimeStamp;
 
-    @XmlElement(name = "RequestXlogID", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "RequestXlogID")
     private BigDecimal requestXlogID;
 
-    @XmlElement(name = "ResponseMessageVersion", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ResponseMessageVersion")
     private String responseMessageVersion;
 
-    @XmlElement(name = "ResponseStatus", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ResponseStatus")
     private ResponseStatus responseStatus;
 
-    @XmlElement(name = "ProcessingExceptions", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ProcessingExceptions")
     private ProcessingException processingException;
 
 

@@ -15,6 +15,6 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Messages {
 
-    @XmlElement(name = "Message", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Message")
     private List<String> messageList;
 }

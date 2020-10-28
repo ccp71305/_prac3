@@ -15,12 +15,12 @@ import java.math.BigDecimal;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Context {
 
-    @XmlElement(name = "XrefID", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "XrefID")
     private BigDecimal xRefId;
 
-    @XmlElement(name = "TransactionType", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "TransactionType")
     private TransactionType transactionType;
 
-    @XmlElement(name = "Context", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Context")
     private ContextType context;
 }

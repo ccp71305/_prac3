@@ -14,21 +14,21 @@ import javax.xml.bind.annotation.XmlElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Address {
 
-    @XmlElement(name = "StreetAddress", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "StreetAddress")
     private String streetAddress;
 
-    @XmlElement(name = "CityName", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "CityName")
     private String cityName;
 
-    @XmlElement(name = "SubDivision", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "SubDivision")
     private String subDivision;
 
-    @XmlElement(name = "PostalCode", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "PostalCode")
     private String postalCode;
 
-    @XmlElement(name = "CountryCode", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "CountryCode")
     private String countryCode;
 
-    @XmlElement(name = "CountryName", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "CountryName")
     private String countryName;
 }
