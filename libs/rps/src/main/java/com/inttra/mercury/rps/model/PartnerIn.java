@@ -38,7 +38,6 @@ public class PartnerIn {
 
     @XmlElement(name = "COUNTRY_CODE")
     @Size(max = 5)
-    @NonNull
     private String countryCode;
 
     @XmlElement(name = "DO_NOT_SCREEN")
