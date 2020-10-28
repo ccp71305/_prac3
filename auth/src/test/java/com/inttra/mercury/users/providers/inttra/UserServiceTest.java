@@ -179,7 +179,12 @@ public class UserServiceTest {
         when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
         when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.FALSE);
 
-        boolean ofacStatus =  userService.checkOFACHit(user, "123");
+        UserService testUserService = new UserService(applicationConfiguration, userDao,
+                entitlementsService, ptuiUserService, ptuiUserMgmtService,
+                mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
+
+        boolean ofacStatus =  testUserService.checkOFACHit(user, "123");
         Assert.assertFalse(ofacStatus);
 
         verify(accuityValidationService, times(1)).checkOFACHit("testf", "testm", "tests", 999);
@@ -195,7 +200,11 @@ public class UserServiceTest {
         when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
         when(userDao.getUserbyLogin(anyString())).thenReturn(user);
         when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.TRUE);
-        userService.checkOFACHit(user, "123");
+        UserService testUserService = new UserService(applicationConfiguration, userDao,
+                entitlementsService, ptuiUserService, ptuiUserMgmtService,
+                mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
+        testUserService.checkOFACHit(user, "123");
     }
 
 
