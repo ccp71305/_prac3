@@ -2,12 +2,14 @@
 set -e
 set -o pipefail
 
-echo RELEASE_NAME=${RELEASE_NAME}
-echo "app_dir=$app_dir; app_jar=$app_jar"
+echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar"
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} -P dw-1.3.9-jdk11
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -pl ${app_dir} --also-make -P dw-1.3.9-jdk11
+# add deploy:deploy for jfrog publish - allow failure
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.test.skip=true -DskipTests package deploy:deploy -pl ${app_dir} --also-make \
+ -DbuildName=inttra-mercury-${app_dir} -DbuildNumber=${RELEASE} -DbuildUrl=${buildUrl} -Djfrog_inttra_user=${jfrog_inttra_user} -Djfrog_inttra_pass=${jfrog_inttra_pass} || true
 
 bld_dir=./build_tmp
 mkdir ${bld_dir}
