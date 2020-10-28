@@ -15,18 +15,18 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class ExceptionType {
 
-    @XmlElement(name = "Context", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Context")
     private Context context;
 
-    @XmlElement(name = "Code", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Code")
     private String code;
 
-    @XmlElement(name = "Description", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Description")
     private String description;
 
-    @XmlElement(name = "Severity", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Severity")
     private Severity severity;
 
-    @XmlElement(name = "Detail", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Detail")
     private List<String> detailList;
 }

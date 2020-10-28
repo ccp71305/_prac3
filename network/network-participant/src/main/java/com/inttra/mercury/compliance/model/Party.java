@@ -15,19 +15,19 @@ import java.util.List;
 @NoArgsConstructor
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Party {
-    @XmlElement(name = "Role", namespace = Constants.XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "Role", required = true)
     @NonNull
     private RoleType role;
 
-    @XmlElement(name = "Name", namespace = Constants.XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "Name", required = true)
     @NonNull
     private String name;
 
-    @XmlElement(name = "Address", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Address")
     @NonNull
     private Address address;
 
-    @XmlElement(name = "Contacts", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Contacts")
     @NonNull
     private List<Contact> contactList;
 }

@@ -15,9 +15,9 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class ProcessingException {
 
-    @XmlElement(name = "", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "")
     private ResponsiblePartyType responsibleParty;
 
-    @XmlElement(name = "", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "")
     private List<ExceptionType> exceptionTypeList;
 }

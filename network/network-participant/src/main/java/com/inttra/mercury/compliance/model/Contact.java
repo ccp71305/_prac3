@@ -15,12 +15,12 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Contact {
 
-    @XmlElement(name = "Type", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Type")
     private ContactType type;
 
-    @XmlElement(name = "Name", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Name")
     private String name;
 
-    @XmlElement(name = "Coordinates", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Coordinates")
     private List<Coordinate> coordinateList;
 }

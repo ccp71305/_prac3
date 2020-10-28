@@ -12,21 +12,19 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
 
-import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLIANCE;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {"requestHeader", "requestPayload"})
-@XmlRootElement(name = "ComplianceListScreenRequest" , namespace =  XML_NAMESPACE_COMPLIANCE)
+@XmlRootElement(name = "ComplianceListScreenRequest")
 public class ComplianceListScreenRequest {
-    @XmlElement(name = "RequestHeader", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestHeader", required = true)
     @NonNull
     @Valid
     private RequestHeader requestHeader;
 
-    @XmlElement(name = "RequestPayload", namespace = XML_NAMESPACE_COMPLIANCE, required = true)
+    @XmlElement(name = "RequestPayload", required = true)
     @NonNull
     @Valid
     private RequestPayload requestPayload;

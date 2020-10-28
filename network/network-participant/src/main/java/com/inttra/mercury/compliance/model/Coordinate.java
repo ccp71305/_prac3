@@ -17,15 +17,15 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Coordinate {
 
-    @XmlElement(name = "Phone", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Phone")
     private List<String> phoneList;
 
-    @XmlElement(name = "Fax", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Fax")
     private List<String> faxList;
 
-    @XmlElement(name = "Email", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Email")
     private List<String> emailList;
 
-    @XmlElement(name = "WebSite", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "WebSite")
     private List<String> websiteList;
 }

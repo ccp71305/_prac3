@@ -18,8 +18,6 @@ import javax.jws.soap.SOAPBinding;
 import javax.validation.constraints.NotNull;
 import javax.xml.ws.WebServiceContext;
 
-import static com.inttra.mercury.compliance.model.Constants.XML_NAMESPACE_COMPLIANCE;
-
 @Slf4j
 @NoArgsConstructor
 @SOAPBinding
@@ -38,9 +36,9 @@ public class ComplianceResource {
     }
 
     @WebMethod(action = "urn:doCompliance")
-    @WebResult(name = "ComplianceListScreenResponse", targetNamespace = XML_NAMESPACE_COMPLIANCE )
+    @WebResult(name = "ComplianceListScreenResponse")
     public ComplianceListScreenResponse doCompliance(
-            @NotNull @WebParam( name = "ComplianceListScreenRequest", targetNamespace = XML_NAMESPACE_COMPLIANCE) ComplianceListScreenRequest complianceListScreenRequest) {
+            @NotNull @WebParam(name = "ComplianceListScreenRequest") ComplianceListScreenRequest complianceListScreenRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) serviceContext.getUserPrincipal();
         return complianceService.doCompliance(complianceListScreenRequest);
     }

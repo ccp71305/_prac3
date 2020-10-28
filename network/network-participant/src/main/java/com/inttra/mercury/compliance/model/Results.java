@@ -16,12 +16,12 @@ import javax.xml.bind.annotation.XmlElement;
 @Builder
 public class Results {
 
-    @XmlElement(name = "FailuresReported", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "FailuresReported")
     private boolean failureReported;
 
-    @XmlElement(name = "Messages", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "Messages")
     private Messages messages;
 
-    @XmlElement(name = "ExceptionBlock", namespace = Constants.XML_NAMESPACE_COMPLIANCE)
+    @XmlElement(name = "ExceptionBlock")
     private ExceptionBlock exceptionBlock;
 }
