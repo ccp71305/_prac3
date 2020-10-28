@@ -227,11 +227,14 @@ public class ComplianceService {
     }
 
     private Results getResult(PartnerOutboundResponse response) {
-        if(RpsStatus.PASS.equals(response.getResponseStatus())) {
-            return Results.builder().failureReported(false).build();
+        if (response != null) {
+            if(RpsStatus.PASS.equals(response.getResponseStatus())) {
+                return Results.builder().failureReported(false).build();
+            }
+            else {
+                return Results.builder().failureReported(true).build();
+            }
         }
-        else {
-             return Results.builder().failureReported(true).build();
-        }
+        return Results.builder().build();
     }
 }
