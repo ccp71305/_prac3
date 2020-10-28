@@ -146,7 +146,7 @@ public class SpotRateMappingTest {
   public void test_rollableFlag_with_full_json_payload(){
     // Client Model
     Offers offers = getoffersfromjson(); // loads full json payload from Maersk
-  
+
     MaerskRateMapper mapper = new MaerskRateMapper(tncClientMock);
   
     // Cannonical Model
@@ -157,10 +157,11 @@ public class SpotRateMappingTest {
   
     // Query the Client Model #Offer to get the source Rollable flag
     List<Boolean> srcRollableOptionList = offer.getRouteSchedulesWithPrices().stream()
+        .filter(x -> !x.getRouteScheduleFull().isFmcRegulationApplies())
         .map(m -> m.isRollableOptionEnabled())
         .collect(Collectors.toList());
     assertThat(srcRollableOptionList).isNotNull();
-    assertThat(srcRollableOptionList.size()).isEqualTo(4);
+    assertThat(srcRollableOptionList.size()).isEqualTo(3);
   
     // Query the Cannonical Model #Offer to get the source Rollable flag
     List<Boolean> tgtRollableOptionList = spotRates.getScheduleRates().stream()
@@ -199,7 +200,7 @@ public class SpotRateMappingTest {
 
   private void assert_rollable_option_flag(List<Boolean> tgtRollableOptionList,
                                            List<Boolean> srcRollableOptionList){
-    assertThat(tgtRollableOptionList.size()+1).isEqualTo(srcRollableOptionList.size());
+    assertThat(tgtRollableOptionList.size()).isEqualTo(srcRollableOptionList.size());
     int index = 0;
     for(Boolean rollableFlag : tgtRollableOptionList){
       assertThat(rollableFlag).isNotNull();
