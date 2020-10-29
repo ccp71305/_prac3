@@ -124,3 +124,9 @@ serviceDefinitions:
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt
   passwordKey: /inttra/int/subscriptions/password
+
+customLocationCacheConfig:
+  cacheExpiration: 1440
+  initialCapacity: 1000
+  maxSize: 5000
+  cacheStrategy: expireAfterAccess

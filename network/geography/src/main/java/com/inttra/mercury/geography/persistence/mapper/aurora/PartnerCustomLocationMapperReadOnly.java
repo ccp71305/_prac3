@@ -32,5 +32,8 @@ public interface PartnerCustomLocationMapperReadOnly {
                     @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
             })
     List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId);
+    
+    @Select("SELECT DISTINCT pcl.inttraCompanyId FROM PartnerCustomLocation pcl where pcl.statusCode = 'Active'")
+    List<String> getDistinctCompanyIds();
 
 }

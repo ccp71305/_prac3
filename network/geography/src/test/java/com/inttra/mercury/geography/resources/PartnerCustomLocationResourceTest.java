@@ -5,6 +5,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.services.CustomLocationService;
+import com.inttra.mercury.geography.services.PartnerCustomLocationCacheImpl;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import org.junit.Before;
 import org.junit.Test;
@@ -30,6 +31,7 @@ public class PartnerCustomLocationResourceTest {
 
     private PartnerCustomLocationDao mockPartnerCustomLocationDao;
     private CustomLocationService customLocationService;
+    private PartnerCustomLocationCacheImpl mockCacheImpl;
     private SecurityContext securityContext;
     private PartnerCustomLocationResource instance;
     private CustomLocation customLocation = null;
@@ -39,7 +41,9 @@ public class PartnerCustomLocationResourceTest {
 
         mockPartnerCustomLocationDao = mock(PartnerCustomLocationDao.class);
         customLocationService = mock(CustomLocationService.class);
-        PartnerCustomLocationService partnerCustomLocationService = new PartnerCustomLocationService(mockPartnerCustomLocationDao, customLocationService);
+        mockCacheImpl = mock(PartnerCustomLocationCacheImpl.class);
+        PartnerCustomLocationService partnerCustomLocationService = new PartnerCustomLocationService(
+            mockPartnerCustomLocationDao, customLocationService, mockCacheImpl);
         instance = new PartnerCustomLocationResource(partnerCustomLocationService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")

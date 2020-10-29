@@ -47,5 +47,9 @@ public class PartnerCustomLocationDao {
     public boolean checkIfPartnerCustomLocationMappingExist(PartnerCustomLocationRequest request) {
         return mapper.getCountByInttraCompanyIdAndCustomLocationId(request.getInttraCompanyId(), request.getCustomLocationId()) > 0;
     }
+    
+    public List<String> getDistinctCompanies(){
+        return readOnlyMapper.getDistinctCompanyIds();
+    }
 
 }
