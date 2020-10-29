@@ -26,7 +26,7 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
           - itemName: bookings
             itemLabel: ${langBundle['header.label.workspace']}
-            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/search
     </#if>
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingnewsub
@@ -35,7 +35,7 @@
         <#if roles?contains("BOOKING_RAC")>
           - itemName: bookingCreateNew
             itemLabel: ${langBundle['header.label.new']}
-            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/create
           - itemName: newTemplates
             itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
@@ -45,7 +45,7 @@
         </#if>
           - itemName: bookings
             itemLabel: ${langBundle['header.label.workspace']}
-            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/search
     </#if>
 </#if>
 <#if ((migratedModules?contains("Booking") && entitlements?contains("Booking")) && (!companyFunction?contains("INTTRA"))) && (!(companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")))>
@@ -58,7 +58,7 @@
     <#if roles?contains("BOOKING_RAC")>
           - itemName: bookingCreateNew
             itemLabel: ${langBundle['header.label.new']}
-            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/create
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/create
           - itemName: newTemplates
             itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
@@ -68,7 +68,7 @@
     </#if>
           - itemName: bookings
             itemLabel: ${langBundle['header.label.workspace']}
-            itemLinkUrl: ${environmentConfig.bookingPortalURL}/#!/search
+            itemLinkUrl: ${environmentConfig.bookingPortalURL}/search
 </#if>
   - itemName: document
     itemLabel: ${langBundle['header.label.ship']}
