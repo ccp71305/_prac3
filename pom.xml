@@ -6,6 +6,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <publishArtifact>false</publishArtifact>
     </properties>
 
     <groupId>com.inttra.mercury</groupId>
@@ -182,7 +183,54 @@
         <module>visibility</module>
         <module>network/xlog</module>
         <module>cargo-screening</module>
-        <module>network/compliance</module>
         <module>report/reportbridge</module>
+        <module>libs/rps</module>
     </modules>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.jfrog.buildinfo</groupId>
+                <artifactId>artifactory-maven-plugin</artifactId>
+                <version>2.7.0</version>
+                <inherited>false</inherited>
+                <executions>
+                    <execution>
+                        <id>build-info</id>
+                        <goals>
+                            <goal>publish</goal>
+                        </goals>
+                        <configuration>
+                            <publisher>
+                                <contextUrl>https://artifactory.dev.e2open.com/artifactory</contextUrl>
+                                <username>${jfrog_inttra_user}</username>
+                                <password>${jfrog_inttra_pass}</password>
+                                <repoKey>e2open-release-dev</repoKey>
+                                <publishArtifacts>${publishArtifact}</publishArtifacts>
+                                <publishBuildInfo>true</publishBuildInfo>
+                                <excludePatterns>*-tests.*</excludePatterns>
+                                <filterExcludedArtifactsFromBuild>true</filterExcludedArtifactsFromBuild>
+                                <recordAllDependencies>true</recordAllDependencies>
+                            </publisher>
+                            <buildInfo>
+                                <buildName>${buildName}</buildName>
+                                <buildNumber>${buildNumber}</buildNumber>
+                                <buildUrl>${buildUrl}</buildUrl>
+                            </buildInfo>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+    <pluginRepositories>
+        <pluginRepository>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <id>jfrog-plugin</id>
+            <name>bintray-plugins</name>
+            <url>https://dl.bintray.com/jfrog/jfrog-jars/</url>
+        </pluginRepository>
+    </pluginRepositories>
+
 </project>

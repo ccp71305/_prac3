@@ -14,6 +14,7 @@ import com.inttra.mercury.rates.spot.model.maersk.ImportDnDConditions;
 import com.inttra.mercury.rates.spot.model.maersk.Offer;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import com.inttra.mercury.rates.spot.model.maersk.PenaltyFees;
+import com.inttra.mercury.rates.spot.model.maersk.RouteScheduleFull;
 import com.inttra.mercury.rates.spot.model.maersk.RouteSchedulesWithPrice;
 import com.inttra.mercury.rates.util.TestSupport;
 import org.junit.Before;
@@ -94,7 +95,7 @@ public class SpotRateMappingTest {
     List<ImportDnDConditions> importDnDConditionsList =
         getImportDnDConditionsFromClientModel(offer.getRouteSchedulesWithPrices());
     assertThat(importDnDConditionsList).isNotNull();
-    assertThat(importDnDConditionsList.size()).isEqualTo(3);
+    assertThat(importDnDConditionsList.size()).isEqualTo(4);
     
     // Query the Cannonical Model #SpotRate to get the Target DnD conditions
     List<DetentionAndDemurrage> detentionAndDemurrageList =
@@ -126,7 +127,7 @@ public class SpotRateMappingTest {
     List<PenaltyFees> penaltyFeesList =
         getPenaltyFeesFromClientModel(offer.getRouteSchedulesWithPrices());
     assertThat(penaltyFeesList).isNotNull();
-    assertThat(penaltyFeesList.size()).isEqualTo(3);
+    assertThat(penaltyFeesList.size()).isEqualTo(4);
   
     // Query the Cannonical Model #SpotRate to get the Target Penalties and Charges
     List<Penalties> penaltiesList =
@@ -145,7 +146,7 @@ public class SpotRateMappingTest {
   public void test_rollableFlag_with_full_json_payload(){
     // Client Model
     Offers offers = getoffersfromjson(); // loads full json payload from Maersk
-  
+
     MaerskRateMapper mapper = new MaerskRateMapper(tncClientMock);
   
     // Cannonical Model
@@ -156,6 +157,7 @@ public class SpotRateMappingTest {
   
     // Query the Client Model #Offer to get the source Rollable flag
     List<Boolean> srcRollableOptionList = offer.getRouteSchedulesWithPrices().stream()
+        .filter(x -> !x.getRouteScheduleFull().isFmcRegulationApplies())
         .map(m -> m.isRollableOptionEnabled())
         .collect(Collectors.toList());
     assertThat(srcRollableOptionList).isNotNull();
@@ -171,7 +173,31 @@ public class SpotRateMappingTest {
     // assert the flag across client and canonical models
     assert_rollable_option_flag(tgtRollableOptionList, srcRollableOptionList);
   }
-  
+
+
+  @Test
+  public void test_fmcRegulationApplies_with_full_json_payload(){
+    // Client Model
+    Offers offers = getoffersfromjson(); // loads full json payload from Maersk
+
+    MaerskRateMapper mapper = new MaerskRateMapper(tncClientMock);
+
+    // Cannonical Model
+    SpotRates spotRates = mapper.map(offers, "en");
+    assertThat(spotRates).isNotNull();
+
+    Offer offer = offers.getOffers().get(0);
+
+    // Query the Client Model #Offer to get all offers which have fmcRegulationApplies = false
+    List<RouteSchedulesWithPrice> srcFMCRegulationAppliesFalseList = offer.getRouteSchedulesWithPrices().stream()
+            .filter(m -> !m.getRouteScheduleFull().isFmcRegulationApplies())
+            .collect(Collectors.toList());
+    assertThat(srcFMCRegulationAppliesFalseList).isNotNull();
+    assertThat(srcFMCRegulationAppliesFalseList.size()).isEqualTo(3);
+
+    assertThat(spotRates.getScheduleRates().size()).isEqualTo(srcFMCRegulationAppliesFalseList.size());
+  }
+
   private void assert_rollable_option_flag(List<Boolean> tgtRollableOptionList,
                                            List<Boolean> srcRollableOptionList){
     assertThat(tgtRollableOptionList.size()).isEqualTo(srcRollableOptionList.size());

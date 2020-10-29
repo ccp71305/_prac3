@@ -519,7 +519,7 @@ public class OutBoundEmailSenderTest {
         "no-reply@booking-alpha.inttra.com", "Booking Cancelled, IR=null, REV=2, CARR=888999, " +
               "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent)), any(Map.class));
+              "SH=PARTYNAME_eXVJEU, BP=QATest-Booking-S...", expectedEmailHtmlContent, expectedEmailContent)), any(Map.class));
     }
 
     @Test

@@ -43,7 +43,7 @@ public class CmaAuthClientTest {
 
     @Test
     public void sendRequestWithValidServiceDefinition(@Mocked AuthRequest authRequest) {
-        AuthResponse authResponse = new AuthResponse();
+        AuthResponse authResponse = createAuthResponse();
         ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
@@ -58,7 +58,7 @@ public class CmaAuthClientTest {
         }};
 
         CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
-        assertEquals(authResponse, cmaAuthClient.sendRequest());
+        assertEquals(authResponse.getAccess_token(), cmaAuthClient.getToken());
     }
 
     @Test
@@ -79,9 +79,66 @@ public class CmaAuthClientTest {
 
         try {
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
-            cmaAuthClient.sendRequest();
+            cmaAuthClient.getToken();
         } catch (WebApplicationException e) {
             assertEquals(error, e.getMessage());
         }
+    }
+
+    @Test
+    public void sendRequestNullResponse() {
+        String error = "Could not retrieve CMA Auth token";
+        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        Map<String, String> queryParams = Map.of("grant_type", "v1");
+        definition.setQueryParams(queryParams);
+        new Expectations() {{
+            externalClient.makeApiCall(definition.getMethod(),
+                    definition.getUri(),
+                    definition.getRetries(),
+                    null,
+                    null,
+                    (Function)any);
+            result = null;
+        }};
+
+        try {
+            CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
+            cmaAuthClient.getToken();
+        } catch (WebApplicationException e) {
+            assertEquals(error, e.getMessage());
+        }
+    }
+
+    @Test
+    public void sendRequestNullToken() {
+        AuthResponse authResponse = createAuthResponse();
+        authResponse.setAccess_token(null);
+        String error = "Could not retrieve CMA Auth token";
+        ExternalValueAddedServiceDefinition definition = createExternalVasDefinition();
+        Map<String, String> queryParams = Map.of("grant_type", "v1");
+        definition.setQueryParams(queryParams);
+        new Expectations() {{
+            externalClient.makeApiCall(definition.getMethod(),
+                    definition.getUri(),
+                    definition.getRetries(),
+                    null,
+                    null,
+                    (Function)any);
+            result = authResponse;
+        }};
+
+        try {
+            CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
+            cmaAuthClient.getToken();
+        } catch (WebApplicationException e) {
+            assertEquals(error, e.getMessage());
+        }
+    }
+
+    private AuthResponse createAuthResponse() {
+        AuthResponse authResponse = new AuthResponse();
+        authResponse.setAccess_token("token");
+        authResponse.setExpires_in(300);
+        return authResponse;
     }
 }

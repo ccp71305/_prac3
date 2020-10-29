@@ -1,6 +1,9 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -17,11 +20,16 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -56,8 +64,10 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -365,7 +375,20 @@ public class OutboundServiceTest {
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
-        ValidationContext validationContext = mock(ValidationContext.class);
+
+        MessageSupport messages = new MessageSupport("MessageSupportTest");
+        messages.newELContext("input", newBooking.getLatestCustomerContract());
+        InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
+        ValidationContext validationContext = new ValidationContext(actor, null, null, null, Channel.WEB, null, null, null);
+        List<ValidationError> errors = new ArrayList<>();
+        ValidationError error = ValidationError.builder(messages, "testResolveMessage").validationType(ValidationType.WARNING.getValidationType()).build();
+        ValidationError error1 = ValidationError.builder(messages, "testQuotedCharacter").validationType(ValidationType.WARNING.getValidationType()).build();
+        error.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        error1.calcMessage(newBooking.getLatestCustomerContract(), validationContext);
+        errors.add(error);
+        errors.add(error1);
+        validationContext.addAllValidationError(errors);
+
         when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
         outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
 
@@ -373,21 +396,22 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(true), tokens.capture());
+        verify(eventLogger, times(4)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(4)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), numberOfRuns);
+        assertEquals(tokensList.size(), 4);
 
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingDetail.getInttraReferenceNumber());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKING_ID), bookingDetail.getBookingId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
-        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
+        assertEquals(tokensList.get(2).get(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS),
                 StringUtils.join(carrierSubscriptionList.get(0).getEmailActions().stream().map(a -> a.getRefId()).collect(Collectors.toList()), ","));
-
+        tokensList.get(0).get(EventGenerator.TOKEN_WARNINGS).
+                equalsIgnoreCase("{\"testQuotedCharacter\":[\"The input with carrierId 888999 has a 'obscure' validation failure!\"],\"testResolveMessage\":[\"The input with carrierId 888999, inttraReference  and state REQUEST is being tested\"]}");
         carrierSubscriptionList.forEach(
                 s -> {
                     ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
@@ -662,6 +686,7 @@ public class OutboundServiceTest {
         errorsMap.add("Code1", ValidationMessage.builder().message("Error2").build());
         errorsMap.add("Code2", ValidationMessage.builder().message("Error3").build());
         errorsMap.add("Code1", ValidationMessage.builder().message("Error4").build());
+        errorsMap.add("Code2", ValidationMessage.builder().message("Error3").messageType(ValidationType.WARNING.getValidationType()).build());
 
         outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
 
@@ -669,18 +694,21 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(numberOfRuns)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(numberOfRuns)).logCloseRunEvent(any(), any(), eq(false), tokens.capture());
+        verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), numberOfRuns);
+        assertEquals(tokensList.size(), 2);
 
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER), bookingRequestContract.getInttraReference());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_BOOKER_COMPANY_ID), bookingDetail.getBookerId());
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_CARRIER_ID), bookingDetail.getCarrierId());
-        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(errorsMap));
+        MultivaluedHashMap<String, String> outErrorMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.ERROR);
+        MultivaluedHashMap<String, String> outWarningMap = ValidationError.extractErrorsOrWarnings(errorsMap, ValidationType.WARNING);
+        assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(outErrorMap));
+        assertEquals(tokensList.get(1).get(EventGenerator.TOKEN_WARNINGS), Json.toJsonString(outWarningMap));
 
         bookerSubscriptionList.forEach(
                 s -> {
@@ -1330,6 +1358,135 @@ public class OutboundServiceTest {
         assertTrue(!contract.getTransactionLocations().isEmpty());
         // Confirm that Accents diacritics and superscript values are replaced
         assertEquals(contract.getTransactionLocations().get(0).getLocationSystemLiteral(), ":AAAAÆCEEEEIIIIÐNOOOOO×ØUUUUYÞßaaaaa' elevator operator cooperate U a a a a C M2 M3 1a 1o 3a 4o");
+    }
+
+    @Test
+    public  void testRemoveNewlineFromAddressAndCommentsSubscription() {
+        Map<String, String> preferenceMap = new HashMap<>();
+        preferenceMap.put("BK_RemoveNewLinesFromAddressAndComments", "true");
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testA@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1).build();
+
+        Subscription subscription_DEFAULT = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testDEFAULT@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName(String.format("%s_%s", bookerID, "DEFAULT"))
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1000).build();
+
+        Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(1).build();
+
+        Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .priority(2).build();
+
+        Subscription subscriptionC = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getEmailAction("testC@inttra.com")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(bookerID))
+                .preferences(preferenceMap)
+                .build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        List<String> commentsList =  Arrays.asList("Test Comment 1\nwithout line break",
+                "Test Comment 2\rwithout CR",
+                "Test Comment 3\r\nwithout CRLF");
+        bookingRequestContract.setGeneralComments(commentsList);
+        Address address = Address.builder().unstructuredAddress01("Test Street\n1000").
+                unstructuredAddress02("Test City").
+                unstructuredAddress03("Test Z\r\nip").
+                build();
+        TransactionParty booker = (TransactionParty) bookingRequestContract.getBooker();
+        booker.setAddress(address);
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        TransactionParty party;
+        HaulageDate haulageDate;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+                .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        haulageDate = new HaulageDate("20201029", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.EmptyPickUp);
+        party.setAddress(address);
+        haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
+        equipment = Equipment.builder()
+                .equipmentSizeCode(equipmentSizeCode)
+                .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+                .build();
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = mock(MetaData.class);
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metaData), any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        EnrichmentService enrichmentService1 = mock(EnrichmentService.class);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService);
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+
+        verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Integer.class), anyBoolean());
+
+        Contract contract = contractArgumentCaptor.getValue();
+        assertNotNull(contract);
+        assertTrue(!contract.getGeneralComments().isEmpty());
+        assertEquals(contract.getGeneralComments().get(0), "Test Comment 1 without line break");
+        assertEquals(contract.getGeneralComments().get(1), "Test Comment 2 without CR");
+        assertEquals(contract.getGeneralComments().get(2), "Test Comment 3  without CRLF");
+
+        assertEquals(((TransactionParty)contract.getBooker()).getAddress().getUnstructuredAddress01(),
+        "Test Street 1000");
+        assertEquals(((TransactionParty)contract.getBooker()).getAddress().getUnstructuredAddress03(),
+                "Test Z  ip");
+        assertEquals(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).
+                        getHaulageParty().getAddress().getUnstructuredAddress01(), "Test Street 1000");
+        assertEquals(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).
+                getHaulageParty().getAddress().getUnstructuredAddress03(), "Test Z  ip");
     }
 
     private Condition getContextCondition(String contextCodeValue) {

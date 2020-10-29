@@ -81,4 +81,8 @@ public class InttraCompanyDao {
     public List<ESContact> getESCompanyContact(Long inttraCompanyId) {
         return mapper.getESCompanyContactsByInttraCompanyId(inttraCompanyId);
     }
+
+    public long getNextInttraCompanyId() {
+        return mapper.getNextInttraCompanyId();
+    }
 }

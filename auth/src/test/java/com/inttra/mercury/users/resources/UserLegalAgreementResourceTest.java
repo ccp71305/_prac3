@@ -12,6 +12,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.InttraUserDao;
@@ -114,7 +115,7 @@ public class UserLegalAgreementResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(),
-                databaseRule.getInstance(XlogService.class), inttraUserDao);
+                databaseRule.getInstance(XlogService.class), inttraUserDao, mock(RestrictedPartyScreeningService.class));
 
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);

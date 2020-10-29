@@ -72,8 +72,11 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraCompanyMapper;
 import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraUserMapper;
+import com.inttra.mercury.registration.persistence.mercury.mapper.aurora.RegistrationMapper;
 import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
+import com.inttra.mercury.registration.resources.RegistrationResource;
 import com.inttra.mercury.registration.service.InttraCompanyService;
+import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
@@ -128,7 +131,11 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class));
 
-        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class, CustomLocationMapper.class, PartnerCustomLocationMapper.class,LocationAliasMapper.class);
+        List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
+                CustomLocationMapper.class,
+                PartnerCustomLocationMapper.class,
+                LocationAliasMapper.class,
+                RegistrationMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -166,7 +173,8 @@ public class NetworkServices {
                 SubscriptionIPFResource.class,
                 OptionalValidationResource.class,
                 UMSServiceResource.class,
-                XlogServiceResource.class));
+                XlogServiceResource.class,
+                RegistrationResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -177,8 +185,7 @@ public class NetworkServices {
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
-        List<Class<?>> soapServiceResourceList = Arrays.asList(CompanyRegistrationServiceResource.class,
-                ComplianceResource.class);
+        List<Class<?>> soapServiceResourceList = Arrays.asList(CompanyRegistrationServiceResource.class, ComplianceResource.class);
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
@@ -203,6 +210,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
+                        .transactionalServiceClasses(Collections.singletonList(MercuryCompanyAdapter.class))
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-xlog")

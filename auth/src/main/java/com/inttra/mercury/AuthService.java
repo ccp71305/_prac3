@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import com.inttra.mercury.auth.config.DynamoTableCommand;
+import com.inttra.mercury.auth.config.RPSModule;
 import com.inttra.mercury.auth.config.SSOModule;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
@@ -116,6 +117,7 @@ public class AuthService {
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new SSOModule(c.getSamlConfig(), e)) // Add SSOModule.
+                .moduleGenerator((c, e) -> new RPSModule(c, e))
                 .build();
 
         server.run(args);

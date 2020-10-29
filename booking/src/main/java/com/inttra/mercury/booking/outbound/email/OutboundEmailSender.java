@@ -351,6 +351,7 @@ public class OutboundEmailSender {
 
         if (latestCustomerContract != null) {
             Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, Collections.emptyList());
+            subjectVars.put("Booker", currentContract.getBooker());
             mergeVars(subjectVars, customerSubjectVars);
         }
         if (latestCarrierContract != null) {
@@ -396,7 +397,7 @@ public class OutboundEmailSender {
         MultivaluedHashMap<String, String> outMap = new MultivaluedHashMap();
         if (validationType == ValidationType.WARNING) {
             inMap.forEach((x, y) -> {
-                List<ValidationMessage> validationMessages = y.stream().filter(m -> m.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType())).collect(Collectors.toList());
+                List<ValidationMessage> validationMessages = y.stream().filter(m -> m != null && m.getMessageType() != null && m.getMessageType().equalsIgnoreCase(ValidationType.WARNING.getValidationType())).collect(Collectors.toList());
                 if (!validationMessages.isEmpty()) {
                     List<String> msg = validationMessages.stream().map(i -> i.getMessage()).collect(Collectors.toList());
                     outMap.put(x, msg);
@@ -404,7 +405,7 @@ public class OutboundEmailSender {
             });
         } else if (validationType == ValidationType.ERROR) {
             inMap.forEach((x, y) -> {
-                List<ValidationMessage> validationMessages = y.stream().filter(m -> m.getMessageType().equalsIgnoreCase(ValidationType.ERROR.getValidationType())).collect(Collectors.toList());
+                List<ValidationMessage> validationMessages = y.stream().filter(m -> m != null && m.getMessageType() != null && m.getMessageType().equalsIgnoreCase(ValidationType.ERROR.getValidationType())).collect(Collectors.toList());
                 if (!validationMessages.isEmpty()) {
                     List<String> msg = validationMessages.stream().map(i -> i.getMessage()).collect(Collectors.toList());
                     outMap.put(x, msg);

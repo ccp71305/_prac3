@@ -1,18 +1,19 @@
 package com.inttra.mercury.users.resources;
 
+import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -62,7 +63,7 @@ public class UserPasswordResourceTest {
 
     private static User user;
 
-    private static ApplicationConfiguration applicationConfiguration;
+    private static AuthServiceConfig applicationConfiguration;
 
     private  static PTUIUserService ptuiUserService;
 
@@ -86,7 +87,7 @@ public class UserPasswordResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
-        applicationConfiguration = mock(ApplicationConfiguration.class);
+        applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
@@ -94,7 +95,7 @@ public class UserPasswordResourceTest {
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class));
+                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
 
         instance = new UserPasswordResource(applicationConfiguration, userService,
                 databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);

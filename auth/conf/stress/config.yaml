@@ -189,3 +189,11 @@ samlConfig:
     - e2open.com|staging-idp.staging.e2open.com
     - staging.gocloudlogistics.com|staging-idp.staging.e2open.com
     - demo.gocloudlogistics.com|staging-idp.staging.e2open.com
+
+OFACBy: ${awsps:/inttra2/stress/mercuryservices/ofacserviceby}
+
+rpsServiceDefinition:
+  name: rps-dev-service-definition
+  uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
+  clientId: ${awsps:/inttra2/stress/mercuryservices/rpsservice/clientid}
+  clientSecret: ${awsps:/inttra2/stress/mercuryservices/rpsservice/clientsecret}

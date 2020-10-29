@@ -1,0 +1,67 @@
+<ComplianceListScreenRequest>
+    <RequestHeader>
+        <RequestDateTimeStamp>2020-10-20T10:00:00</RequestDateTimeStamp>
+        <RequestType>ComplianceListScreen</RequestType>
+        <RequestTarget>Production</RequestTarget>
+        <!--Optional:-->
+        <RequestXlogID>999999999</RequestXlogID>
+        <RequestMessageVersion>?</RequestMessageVersion>
+        <!--Optional:-->
+        <RequestActionIndicator>Original</RequestActionIndicator>
+        <!--Optional:-->
+        <TransactionType>?</TransactionType>
+        <!--Optional:-->
+        <TransactionChannel>DirectWebService</TransactionChannel>
+        <!--Optional:-->
+        <TransactionVersion>?</TransactionVersion>
+        <!--Optional:-->
+        <TransactionActionIndicator>?</TransactionActionIndicator>
+        <!--Optional:-->
+        <SubmitterID>?</SubmitterID>
+        <!--Optional:-->
+        <SubmitterPassword>?</SubmitterPassword>
+    </RequestHeader>
+    <RequestPayload>
+        <!--Optional:-->
+        <PartyGroup>
+            <!--1 or more repetitio-->
+            <Party>
+                <!--Optional:-->
+                <Role>Requestor</Role>
+                <!--Optional:-->
+                <Name>TestUser</Name>
+                <!--Optional:-->
+                <Address>
+                    <!--Optional:-->
+                    <StreetAddress>1 Upper pond road</StreetAddress>
+                    <!--Optional:-->
+                    <CityName>Parsippany</CityName>
+                    <!--Optional:-->
+                    <Subdivision>New Jersy</Subdivision>
+                    <!--Optional:-->
+                    <PostalCode>07054</PostalCode>
+                    <!--Optional:-->
+                    <CountryCode>US</CountryCode>
+                    <!--Optional:-->
+                    <CountryName>United States Of America</CountryName>
+                </Address>
+                <!--Zero or more repetitio-->
+                <Contacts>
+                    <Type>InformationContact</Type>
+                    <Name>NA</Name>
+                    <!--Optional:-->
+                    <Coordinates>
+                        <!--Zero or more repetitio-->
+                        <Phone>999999999</Phone>
+                        <!--Zero or more repetitio-->
+                        <Fax>999999999</Fax>
+                        <!--Zero or more repetitio-->
+                        <Email>inttra@inttra.com</Email>
+                        <!--Zero or more repetitio-->
+                        <WebSite>ship.inttra.com</WebSite>
+                    </Coordinates>
+                </Contacts>
+            </Party>
+        </PartyGroup>
+    </RequestPayload>
+</ComplianceListScreenRequest>

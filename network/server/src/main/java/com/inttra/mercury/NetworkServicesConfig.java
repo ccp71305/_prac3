@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
@@ -49,6 +50,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     
     @JsonProperty("customLocationCacheConfig")
     private CustomLocationCacheConfig customLocationCacheConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private ServiceDefinition rpsServiceDefinition;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {

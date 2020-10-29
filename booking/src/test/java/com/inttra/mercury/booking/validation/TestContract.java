@@ -46,6 +46,8 @@ public class TestContract implements Contract {
 
     private Channel channel;
 
+    private List<String> generalComments;
+
     @Override
     public Party getParty(PartyRole partyRole) {
         return null;
@@ -90,5 +92,14 @@ public class TestContract implements Contract {
     public void setMessageDate(Date now) {
     	this.now = now;
     }
-    
+
+    @Override
+    public List<String> getGeneralComments() {
+        return generalComments;
+    }
+
+    @Override
+    public void setGeneralComments(List<String> generalComments) {
+        this.generalComments = generalComments;
+    }
 }
