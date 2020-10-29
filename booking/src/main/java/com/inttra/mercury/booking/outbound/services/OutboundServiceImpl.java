@@ -599,6 +599,16 @@ public class OutboundServiceImpl implements OutboundService {
         copyOfContract.getTransactionParties().stream().filter(y -> y.getAddress() != null).forEach(x -> {
             checkAndRemoveNewLineFromAddress(x.getAddress());
         });
+        // Check and remove newline from HaulageParty addresses
+        if (!copyOfContract.calcEquipment().isEmpty()) {
+            copyOfContract.calcEquipment().stream().
+                    filter(e -> e != null && e.getHaulage() != null && !e.getHaulage().getPoints().isEmpty()).
+                    forEach(y -> {
+                        y.getHaulage().getPoints().stream().
+                                filter(hp -> hp != null && hp.getHaulageParty() != null && hp.getHaulageParty().getAddress() != null).
+                                forEach(hp -> checkAndRemoveNewLineFromAddress(hp.getHaulageParty().getAddress()));
+                    });
+        }
         // Check and remove newline from generalComments
         if (copyOfContract.getGeneralComments() != null && !copyOfContract.getGeneralComments().isEmpty()) {
             List<String> list = new ArrayList<>();

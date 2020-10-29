@@ -23,9 +23,13 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -1414,6 +1418,25 @@ public class OutboundServiceTest {
         detail0.setEnrichedAttributes(enrichedAttributes);
         detail0.setChannel(Channel.WEB);
 
+        TransactionParty party;
+        HaulageDate haulageDate;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+                .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        haulageDate = new HaulageDate("20201029", DateFormat.CCYYMMDD, HaulageDateType.EmptyPickupDate);
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.EmptyPickUp);
+        party.setAddress(address);
+        haulagePoint = HaulagePoint.builder().haulageParty(party).dates(Arrays.asList(haulageDate)).build();
+        equipment = Equipment.builder()
+                .equipmentSizeCode(equipmentSizeCode)
+                .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+                .build();
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+
         Booking booking = new Booking(CollectionSupport.list(detail0));
         MetaData metaData = mock(MetaData.class);
         Event event = mock(Event.class);
@@ -1460,6 +1483,10 @@ public class OutboundServiceTest {
         "Test Street 1000");
         assertEquals(((TransactionParty)contract.getBooker()).getAddress().getUnstructuredAddress03(),
                 "Test Z  ip");
+        assertEquals(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).
+                        getHaulageParty().getAddress().getUnstructuredAddress01(), "Test Street 1000");
+        assertEquals(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).
+                getHaulageParty().getAddress().getUnstructuredAddress03(), "Test Z  ip");
     }
 
     private Condition getContextCondition(String contextCodeValue) {
