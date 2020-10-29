@@ -149,8 +149,16 @@ subscriptionConfig:
   saltKey: /inttra2/cvt/subscriptions/salt
   passwordKey: /inttra2/cvt/subscriptions/password
 
+
+customLocationCacheConfig:
+  cacheExpiration: 1440
+  initialCapacity: 1000
+  maxSize: 5000
+  cacheStrategy: expireAfterAccess
+
 rpsServiceDefinition:
   name: rps-uat-service-definition
   uri: https://e2opnuat.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
   clientId: ${awsps:/inttra2/cvt/mercuryservices/rpsservice/clientid}
   clientSecret: ${awsps:/inttra2/cvt/mercuryservices/rpsservice/clientsecret}
+

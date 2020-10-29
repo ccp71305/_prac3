@@ -28,11 +28,11 @@ public class GeographySearchServiceTest {
                 .functionCode(GeographySearchService.SEAPORT_FUNCTION)
                 .build();
         given(geographyDao.getAll()).willReturn(Arrays.asList(
-                new Geography(1, "Location1", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null),
-                new Geography(2, "Location2", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null),
-                new Geography(3, "Location3", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null),
-                new Geography(10, "WaterPort1", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, Collections.singletonList(seaportFunction), null),
-                new Geography(20, "WaterPort2", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, Collections.singletonList(seaportFunction), null)
+                new Geography(1, "Location1", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null, Boolean.FALSE),
+                new Geography(2, "Location2", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null, Boolean.FALSE),
+                new Geography(3, "Location3", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, null, null, Boolean.FALSE),
+                new Geography(10, "WaterPort1", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, Collections.singletonList(seaportFunction), null, Boolean.FALSE),
+                new Geography(20, "WaterPort2", "SubCd", "Sub", 10, null, "CountryCd", "Country", "UNLOC", null, null, null, Collections.singletonList(seaportFunction), null, Boolean.FALSE)
         ));
         geographySearchService = new GeographySearchService(geographyDao);
 

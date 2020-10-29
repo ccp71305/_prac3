@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,11 +18,15 @@ public class PartnerCustomLocationService {
 
     private final PartnerCustomLocationDao persistenceLayer;
     private final CustomLocationService customLocationService;
+    private final PartnerCustomLocationCacheImpl cacheImpl;
 
     @Inject
-    public PartnerCustomLocationService(PartnerCustomLocationDao persistenceLayer, CustomLocationService customLocationService) {
+    public PartnerCustomLocationService(PartnerCustomLocationDao persistenceLayer,
+                                        CustomLocationService customLocationService,
+                                        PartnerCustomLocationCacheImpl cacheImpl) {
         this.persistenceLayer = persistenceLayer;
         this.customLocationService = customLocationService;
+        this.cacheImpl = cacheImpl;
     }
 
     public PartnerCustomLocation addPartnerCustomLocation(PartnerCustomLocationRequest request, String createdBy) {
@@ -31,7 +36,16 @@ public class PartnerCustomLocationService {
         }
         if (!persistenceLayer.checkIfPartnerCustomLocationMappingExist(request)) {
             persistenceLayer.addPartnerCustomLocation(request, createdBy);
-            return getPartnerLocationById(request.getId());
+            PartnerCustomLocation partnerCustomLocation = getPartnerLocationById(request.getId());
+            CustomLocation customLocation = partnerCustomLocation.getCustomLocation();
+            String companyId = partnerCustomLocation.getInttraCompanyId();
+            PartnerCustomLocationCacheKey key = PartnerCustomLocationCacheKey.builder()
+                .companyKey(companyId)
+                .build();
+            List<CustomLocation> insertList = new ArrayList<>();
+            insertList.add(customLocation);
+            cacheImpl.insertNewRecordToCache(key, insertList);
+            return partnerCustomLocation;
         } else {
             throw new IllegalArgumentException("PartnerCustomLocation already exist.");
         }

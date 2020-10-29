@@ -17,19 +17,23 @@ public class SearchIndex<T extends Searchable> {
         searchStringToObject = searchObjects.stream()
                 .collect(Collectors.toMap(Searchable::getSearchString, Function.identity()));
     }
-
+    
     public List<T> search(String searchBy, int maxResults) {
         return search(searchBy, any -> true, maxResults);
     }
-
+    
     public List<T> search(String searchBy, Predicate<T> valueFilter, int maxResults) {
+        return search(this.searchStringToObject, any -> true, searchBy, maxResults);
+    }
+    
+    public List<T> search(Map<String, T> searchStringToObject, Predicate<T> valueFilter, String searchBy, int maxResults){
         return searchStringToObject.keySet().stream()
-                .filter(searchStringKey -> searchStringKey.contains(searchBy))
-                .filter(key -> valueFilter.test(searchStringToObject.get(key)))
-                .sorted(new RelevancyComparator(searchBy))
-                .limit(maxResults)
-                .map(searchStringToObject::get)
-                .collect(Collectors.toList());
+            .filter(searchStringKey -> searchStringKey.contains(searchBy))
+            .filter(key -> valueFilter.test(searchStringToObject.get(key)))
+            .sorted(new RelevancyComparator(searchBy))
+            .limit(maxResults)
+            .map(searchStringToObject::get)
+            .collect(Collectors.toList());
     }
 
 

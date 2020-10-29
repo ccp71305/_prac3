@@ -45,6 +45,7 @@ import com.inttra.mercury.geography.resources.GeographyResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.PartnerCustomLocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
+import com.inttra.mercury.geography.services.LocalCacheModule;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
@@ -191,6 +192,7 @@ public class NetworkServices {
                 .command(new DynamoTableCommand())
                 .resources(resourceList)
                 .tasks(taskList)
+                .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
                 .moduleGenerator(JestModule::generator)
                 // With loadbalancing
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()

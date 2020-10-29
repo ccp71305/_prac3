@@ -57,6 +57,8 @@ public class Geography implements Searchable {
     private List<LocationFunction> functions;
 
     private List<Geography> portsOfEquivalence;
+    
+    private Boolean customLocation;
 
     @JsonIgnore
     public String getSearchString() {

@@ -6,6 +6,7 @@ import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
@@ -46,6 +47,9 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     @JsonProperty("subscriptionConfig")
     private SubscriptionConfig subscriptionConfig;
+    
+    @JsonProperty("customLocationCacheConfig")
+    private CustomLocationCacheConfig customLocationCacheConfig;
 
     @Valid
     @NotNull
@@ -124,5 +128,14 @@ public class NetworkServicesConfig extends ApplicationConfiguration
 
     public int getMaxRetries() {
 	return getTxTrackingElasticSearch().getMaxRetries();
+    }
+    
+    @JsonProperty("customLocationCacheConfig")
+    public CustomLocationCacheConfig getCustomLocationCacheConfig() {
+        return customLocationCacheConfig;
+    }
+    
+    public void setCustomLocationCacheConfig(CustomLocationCacheConfig config) {
+        this.customLocationCacheConfig = config;
     }
 }

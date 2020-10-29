@@ -9,12 +9,13 @@ import java.util.List;
 
 public interface PartnerCustomLocationMapperReadOnly {
 
-    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+    @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, ci.value as countryCode, cl.subdivisionReferenceId, " +
             " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
             " cl.lastModifiedDate, cl.lastModifiedBy FROM PartnerCustomLocation pcl " +
             " LEFT JOIN CustomLocation cl on pcl.customLocationId = cl.Id " +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active' AND cl.statusCode='Active'")
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id " +
+            " LEFT JOIN CountryIdentifier ci on cl.countryReferenceId = ci.countryReferenceId and ci.type = 'ISOAlpha2' where pcl.inttraCompanyId=#{inttraCompanyId} AND pcl.statusCode='Active' AND cl.statusCode='Active'")
     @Results(
             id = "CustomLocationResult",
             value = {
@@ -22,6 +23,7 @@ public interface PartnerCustomLocationMapperReadOnly {
                     @Result(column = "unlocCode", property = "unlocCode"),
                     @Result(column = "countryReferenceId", property = "countryReference"),
                     @Result(column = "countryName", property = "countryName"),
+                    @Result(column = "countryCode", property = "countryCode"),
                     @Result(column = "subdivisionReferenceId", property = "subdivisionReference"),
                     @Result(column = "subdivisionName", property = "subdivisionName"),
                     @Result(column = "standardName", property = "standardName"),
@@ -32,5 +34,8 @@ public interface PartnerCustomLocationMapperReadOnly {
                     @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
             })
     List<CustomLocation> getAllCustomLocationsByInttraCompanyId(String inttraCompanyId);
+    
+    @Select("SELECT DISTINCT pcl.inttraCompanyId FROM PartnerCustomLocation pcl where pcl.statusCode = 'Active'")
+    List<String> getDistinctCompanyIds();
 
 }
