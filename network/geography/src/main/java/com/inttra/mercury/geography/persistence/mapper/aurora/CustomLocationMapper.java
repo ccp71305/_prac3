@@ -38,11 +38,12 @@ public interface CustomLocationMapper {
                     @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
             })
 
-  @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+  @Select(" SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, ci.value as countryCode, c.standardName as countryName, cl.subdivisionReferenceId, " +
               " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
           " cl.lastModifiedDate, cl.lastModifiedBy  FROM CustomLocation cl " +
           " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-          " LEFT JOIN Country c on cl.countryReferenceId = c.Id where cl.Id = #{id}")
+          " LEFT JOIN Country c on cl.countryReferenceId = c.Id " +
+          " LEFT JOIN CountryIdentifier ci on cl.countryReferenceId = ci.countryReferenceId and ci.type = 'ISOAlpha2' where cl.Id = #{id}")
   CustomLocation selectById(int id);
 
     @Update("UPDATE `CustomLocation` SET `countryReferenceId` = #{countryReference}, `subdivisionReferenceId` = #{subdivisionReference}, `standardName` = #{standardName}, " +

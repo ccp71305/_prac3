@@ -41,7 +41,7 @@ public class LocalCacheModule  extends AbstractModule {
     CacheLoader<PartnerCustomLocationCacheKey, Optional<List<CustomLocation>>> cacheLoader = new CacheLoader<PartnerCustomLocationCacheKey, Optional<List<CustomLocation>>>() {
       @Override
       public Optional<List<CustomLocation>> load(final PartnerCustomLocationCacheKey key) throws Exception {
-        log.info("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
+        log.debug("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
         return loader.getCustomLocations(key.getCompanyKey());
       }
     };

@@ -52,6 +52,8 @@ public class CustomLocation implements Searchable {
     private String standardName;
 
     private Integer countryReference;
+    
+    private String countryCode;
 
     private String countryName;
 

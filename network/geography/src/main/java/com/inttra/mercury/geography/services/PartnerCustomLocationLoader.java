@@ -29,7 +29,7 @@ public class PartnerCustomLocationLoader {
     // Called by Cache
     public Optional<List<CustomLocation>> getCustomLocations(String cacheKey){
         // This log can give us metrics on how often database is called to get Custom Locations
-        log.info("Custom Locations not present in cache for cache key ="+cacheKey);
+        log.info("Cache Miss : Custom Locations not present in cache for cache key ="+cacheKey);
         
         // cacheKey would be in the form 1000 or bookerId or carrierId_bookerId
         String [] companies = cacheKey.split(CACHE_KEY_SEPERATOR);

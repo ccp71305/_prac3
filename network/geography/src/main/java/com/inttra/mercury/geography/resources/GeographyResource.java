@@ -120,7 +120,7 @@ public class GeographyResource {
             // Get list of Custom Locations matching search string and owned by INTTRA, carrier-id and booker-id
             if(StringUtils.isNullOrEmpty(bookerId)){
                 bookerId = getBookerIdFromContext();
-                log.info("BookerId from SecurityContext ="+bookerId);
+                log.debug("BookerId from SecurityContext ="+bookerId);
             }
             result.addAll(transform(customLocationSearchService.search(input, carrierId, bookerId)));
             return result;
@@ -143,8 +143,6 @@ public class GeographyResource {
         return geographyList;
     }
     
-    // TODO possible this transform will not suffice, country cd and subdiv cd missing
-    // NOte : Awaiting response from Robert on how UI code is handling API response.
     private Geography mapCustomLocationToGeography(CustomLocation customLocation){
         return Geography.builder()
             .locationId(customLocation.getId())
@@ -152,6 +150,7 @@ public class GeographyResource {
             .subdivisionName(customLocation.getSubdivisionName())
             .countryId(customLocation.getCountryReference())
             .countryName(customLocation.getCountryName())
+            .countryCode(customLocation.getCountryCode())
             .unLocode(customLocation.getUnlocCode())
             .customLocation(true)
             .build();

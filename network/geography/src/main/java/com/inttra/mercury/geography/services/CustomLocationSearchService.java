@@ -54,7 +54,7 @@ public class CustomLocationSearchService {
     // if not present, the cache provider will load the custom locations for the carrier and booker, store in cache and return
     List<CustomLocation> customLocations = partnerCustomLocationCache.getCustomLocations(carrierId, bookerId);
     
-    log.info("Number of Custom Locations found="+customLocations.size());
+    log.debug("Number of Custom Locations found="+customLocations.size());
     
     final Map<String, CustomLocation> searchMap = new HashMap<>();
     customLocations.stream()

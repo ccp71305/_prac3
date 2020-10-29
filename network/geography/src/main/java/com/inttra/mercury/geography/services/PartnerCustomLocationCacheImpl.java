@@ -32,10 +32,10 @@ public class PartnerCustomLocationCacheImpl {
         Optional<List<CustomLocation>> inttraOwnedCustomLocations = partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey.builder()
             .companyKey(INTTRA_COMPANY_ID).build());
         
-        log.info("Number of INTTRA owned Custom Locations ="+ (inttraOwnedCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
+        log.debug("Number of INTTRA owned Custom Locations ="+ (inttraOwnedCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
         
         String cacheKey = getCacheKey(carrierId, bookerId);
-        log.info("Computed CacheKey for Carried id="+carrierId +", Booker Id ="+bookerId +" = "+cacheKey);
+        log.debug("Computed CacheKey for Carried id="+carrierId +", Booker Id ="+bookerId +" = "+cacheKey);
     
         Optional<List<CustomLocation>> otherCustomLocations = Optional.of(Collections.emptyList());
         if(cacheKey != null){
@@ -44,7 +44,7 @@ public class PartnerCustomLocationCacheImpl {
                 .build());
         }
     
-        log.info("Number of non-INTTRA owned Custom Locations ="+ (otherCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
+        log.debug("Number of non-INTTRA owned Custom Locations ="+ (otherCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
         
         List<CustomLocation> resultSet = new ArrayList<>();
         resultSet.addAll(inttraOwnedCustomLocations.isPresent() ? inttraOwnedCustomLocations.get() : Collections.emptyList());
