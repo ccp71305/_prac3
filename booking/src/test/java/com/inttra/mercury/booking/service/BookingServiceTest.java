@@ -447,6 +447,10 @@ public class BookingServiceTest {
                 res = bookingService.pending(actor,(ConfirmPendingMessage)input, null);
                 break;
             case DECLINE:
+                //remove booker for decline test case since in Production, booker Party is not supplied by Carrier for Declines
+                //having the booker results in code working fine for tests, but resulting in NPE in Prod
+                booking.getDetails().get(0).getEnrichedAttributes().getTransactionPartyList().remove(0);
+                input.getTransactionParties().remove(0);
                 res = bookingService.decline(actor,(DeclineReplaceMessage)input, null);
                 break;
             case REPLACE:
