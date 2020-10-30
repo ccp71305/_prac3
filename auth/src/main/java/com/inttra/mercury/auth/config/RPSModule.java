@@ -20,6 +20,12 @@ public class RPSModule extends AbstractModule {
      */
     @Override
     protected void configure() {
+
+        // validatee OfacByValue
+        if(OfacCheckType.fromString(authServiceConfig.getOfacCheckType()) == null) {
+            throw new IllegalArgumentException("Invalid value for OFACByValue.");
+        }
+
         if(authServiceConfig.getRpsServiceDefinition() != null) {
             bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(authServiceConfig.getRpsServiceDefinition()));
         }

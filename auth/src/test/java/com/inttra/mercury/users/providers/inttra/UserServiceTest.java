@@ -91,7 +91,7 @@ public class UserServiceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
         when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
+        when(applicationConfiguration.getOfacCheckType()).thenReturn("RPS");
 
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
@@ -176,7 +176,7 @@ public class UserServiceTest {
         User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY.toString());
         when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.FALSE);
 
         UserService testUserService = new UserService(applicationConfiguration, userDao,
@@ -197,7 +197,7 @@ public class UserServiceTest {
         User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY);
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.ACCUITY.toString());
         when(userDao.getUserbyLogin(anyString())).thenReturn(user);
         when(accuityValidationService.checkOFACHit("testf", "testm", "tests", 999)).thenReturn(Boolean.TRUE);
         UserService testUserService = new UserService(applicationConfiguration, userDao,
@@ -213,7 +213,7 @@ public class UserServiceTest {
         User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS.toString());
         PartnerOutboundResponse response = PartnerOutboundResponse.builder()
                 .integrationMessageControl(IntegrationMessageControl.builder().action(Action.PARTIAL_UPDATE).businessKey(BusinessKey.builder().partnerId("999").build()).build())
                 .partnerOut(PartnerOut.builder().status(RpsStatus.PASS).build()).build();
@@ -233,7 +233,7 @@ public class UserServiceTest {
         User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
                 .userStatus("Active")
                 .primaryPhone("1234567").mobilePhone("1233421312").build();
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS);
+        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS.toString());
         when(userDao.getUserbyLogin(anyString())).thenReturn(user);
         PartnerOutboundResponse response = PartnerOutboundResponse.builder()
                 .integrationMessageControl(IntegrationMessageControl.builder().action(Action.PARTIAL_UPDATE).businessKey(BusinessKey.builder().partnerId("999").build()).build())
