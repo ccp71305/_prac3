@@ -152,8 +152,9 @@ public class UserService {
         this.cryptoLib = cryptoLib;
         this.xlogService = xlogService;
         this.inttraUserDao = inttraUserDao;
-        this.ofacCheckType = applicationConfiguration.getOfacCheckType();
+        this.ofacCheckType = OfacCheckType.fromString(applicationConfiguration.getOfacCheckType());
         this.rpsService = rpsService;
+        log.info("Ofac Check Type: " + ofacCheckType.name());
     }
 
     public User createUser(User user) {

@@ -3,7 +3,6 @@ package com.inttra.mercury;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
-import com.inttra.mercury.auth.config.OfacCheckType;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
@@ -55,7 +54,7 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @Getter
     @Setter
     @JsonProperty("OFACBy")
-    private OfacCheckType ofacCheckType;
+    private String ofacCheckType;
 
 
     @JsonProperty("ptuiConfig")
