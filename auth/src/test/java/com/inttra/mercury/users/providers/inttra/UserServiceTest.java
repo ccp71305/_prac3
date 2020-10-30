@@ -91,7 +91,7 @@ public class UserServiceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
         when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
-        when(applicationConfiguration.getOfacCheckType()).thenReturn(OfacCheckType.RPS.toString());
+        when(applicationConfiguration.getOfacCheckType()).thenReturn("RPS");
 
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
