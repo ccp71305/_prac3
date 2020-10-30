@@ -846,28 +846,31 @@ public class BookingService {
     }
 
     private void truncateStringValuesForTransactionParty(TransactionParty transactionParty) {
-        //Get all fields which have the Size annotation defined for TransactionParty
-        List<Field> fieldList = Arrays.stream(TransactionParty.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
-        setMaxLengthForFields(transactionParty, fieldList, null);
+        // Booker Party can be absent/null for Decline messages
+        if (transactionParty != null) {
+            //Get all fields which have the Size annotation defined for TransactionParty
+            List<Field> fieldList = Arrays.stream(TransactionParty.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
+            setMaxLengthForFields(transactionParty, fieldList, null);
 
-        if (transactionParty.getAddress() != null) {
-            List<Field> addressFields = Arrays.stream(Address.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
-            setMaxLengthForFields(transactionParty, addressFields, transactionParty.getAddress());
-        }
+            if (transactionParty.getAddress() != null) {
+                List<Field> addressFields = Arrays.stream(Address.class.getDeclaredFields()).filter(f -> f.getAnnotation(Size.class) != null).collect(Collectors.toList());
+                setMaxLengthForFields(transactionParty, addressFields, transactionParty.getAddress());
+            }
 
-        //Get all fields which have the Size annotation defined for Contact (name)
-        List<Contact> contacts = transactionParty.getContacts();
-        if (contacts != null && !contacts.isEmpty()) {
-            contacts.forEach(contact -> {
-                String name = contact.getName();
-                if (name != null && !StringUtils.isEmpty(name)) {
-                    try {
-                        contact.setName(truncateString(name, Contact.class.getDeclaredField("name").getAnnotation(Size.class).max()));
-                    } catch (NoSuchFieldException e) {
-                        log.warn("Could not truncate value for Contact name ");
+            //Get all fields which have the Size annotation defined for Contact (name)
+            List<Contact> contacts = transactionParty.getContacts();
+            if (contacts != null && !contacts.isEmpty()) {
+                contacts.forEach(contact -> {
+                    String name = contact.getName();
+                    if (name != null && !StringUtils.isEmpty(name)) {
+                        try {
+                            contact.setName(truncateString(name, Contact.class.getDeclaredField("name").getAnnotation(Size.class).max()));
+                        } catch (NoSuchFieldException e) {
+                            log.warn("Could not truncate value for Contact name ");
+                        }
                     }
-                }
-            });
+                });
+            }
         }
     }
 
