@@ -140,6 +140,8 @@ public class UserResourceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
+
 
         EmailSender templateEmailSender = mock(EmailSender.class);
 
