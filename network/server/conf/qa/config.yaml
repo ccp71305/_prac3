@@ -150,7 +150,7 @@ subscriptionConfig:
   passwordKey: /inttra2/qa/subscriptions/password
 
 customLocationCacheConfig:
-  cacheExpiration: 1440
+  cacheExpiration: 5
   initialCapacity: 1000
   maxSize: 5000
   cacheStrategy: expireAfterAccess
