@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -44,7 +45,7 @@ public class PartnerCustomLocationCacheImpl {
                 .build());
         }
     
-        log.debug("Number of non-INTTRA owned Custom Locations ="+ (otherCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
+        log.debug("Number of non-INTTRA owned Custom Locations ="+ (otherCustomLocations.isPresent()? otherCustomLocations.get().size(): 0));
         
         List<CustomLocation> resultSet = new ArrayList<>();
         resultSet.addAll(inttraOwnedCustomLocations.isPresent() ? inttraOwnedCustomLocations.get() : Collections.emptyList());
@@ -63,19 +64,34 @@ public class PartnerCustomLocationCacheImpl {
     }
     
     public void insertNewRecordToCache(PartnerCustomLocationCacheKey key, List<CustomLocation> customLocationList) {
-        int size = customLocationList.size();
-        List<CustomLocation> current = new ArrayList();
-    
-        // copy the elements from the view to a new List
-        getExistingCustomLocationsInCache(key).stream()
-            .forEach(e-> current.add(e));
+        // Check all keys where this company could be present in cache
+        Set<PartnerCustomLocationCacheKey> keys = getKeys().stream()
+            .filter(k-> k.getCompanyKey().contains(key.getCompanyKey())).collect(Collectors.toSet());;
         
-        if (!current.isEmpty()) {
-            log.info(partnerCustomLocationCache.getCacheName() + " has existing " + current.size() + " Custom Location entries for key = " + key);
-            customLocationList.addAll(current);
+        if(keys.size() == 0){
+            // new entry to cache
+            this.partnerCustomLocationCache.insertIntoCache(key, customLocationList);
+        }else{
+            keys.stream().forEach(k-> {
+                updateCacheEntry(k, new ArrayList<>(customLocationList));
+            });
+        }
+    }
+    
+    private void updateCacheEntry(PartnerCustomLocationCacheKey key, List<CustomLocation> customLocationList){
+        int size = customLocationList.size();
+        List<CustomLocation> existing = getExistingCustomLocationsInCache(key);
+    
+        if (!existing.isEmpty()) {
+            log.info(partnerCustomLocationCache.getCacheName() + " has existing " + existing.size() + " Custom Location entries for key = " + key);
+            customLocationList.addAll(existing);
             assert customLocationList.size() > size : "Existing list of CustomLocations was not added";
         }
         this.partnerCustomLocationCache.insertIntoCache(key, customLocationList);
+    }
+    
+    private Set<PartnerCustomLocationCacheKey> getKeys(){
+        return partnerCustomLocationCache.getCache().asMap().keySet();
     }
     
     public boolean entryExists(PartnerCustomLocationCacheKey key) {
