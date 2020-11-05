@@ -32,6 +32,10 @@ public class ParticipantAliasService {
         return aliasRepository.find(ownerType, ownerId, refId);
     }
 
+    public List<Alias> getAlias(int ownerId) {
+        return aliasRepository.find(ownerId);
+    }
+
     @Transactional
     public Optional<Alias> create(Alias alias) {
         ensureSinglePrime(alias);
