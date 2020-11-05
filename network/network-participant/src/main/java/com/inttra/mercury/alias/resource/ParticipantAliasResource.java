@@ -58,6 +58,14 @@ public class ParticipantAliasResource {
         return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
     }
 
+    @GET
+    @Timed
+    @Path("/aliases")
+    public Optional<List<Alias>> findParticipantsAlias(@NotNull @QueryParam("ownerId") Integer ownerId) {
+        List<Alias> aliasList = aliasService.getAlias(ownerId);
+        return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
+    }
+
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})

@@ -44,4 +44,11 @@ public interface ParticipantAliasReadOnlyMapper {
             "refId = #{refId}",
             "ORDER BY prime DESC LIMIT 1"})
     Alias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
+
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany " +
+            "FROM " + TABLE_NAME +
+            " WHERE " +
+            "ownerId = #{ownerId} AND " +
+            "active = true"})
+    List<Alias> findByOwnerId(@Param("ownerId") int ownerId);
 }
