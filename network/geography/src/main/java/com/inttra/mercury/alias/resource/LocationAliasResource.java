@@ -22,6 +22,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.List;
 import java.util.Optional;
 
 @Singleton
@@ -55,6 +56,15 @@ public class LocationAliasResource {
                            @QueryParam("participantId") Integer ownerId) {
         Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
+    }
+
+    @GET
+    @Path("/aliases")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    @Timed
+    public Optional<List<LocationAlias>> findLocationsAlias(@NotNull @QueryParam("ownerId") Integer ownerId) {
+        List<LocationAlias> locationAliasList = aliasService.getAlias(ownerId);
+        return locationAliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(locationAliasList);
     }
 
     @POST

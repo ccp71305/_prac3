@@ -61,6 +61,7 @@ public class ParticipantAliasResource {
     @GET
     @Timed
     @Path("/aliases")
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Optional<List<Alias>> findParticipantsAlias(@NotNull @QueryParam("ownerId") Integer ownerId) {
         List<Alias> aliasList = aliasService.getAlias(ownerId);
         return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
