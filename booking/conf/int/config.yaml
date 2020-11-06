@@ -39,7 +39,7 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   retries: 2
-  timeout: 2s
+  timeout: 10s
 
 serviceDefinitions:
   - name: auth
