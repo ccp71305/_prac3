@@ -7,6 +7,7 @@ import com.inttra.mercury.alias.persistence.LocationAliasRepository;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import java.util.List;
 import java.util.Optional;
 
 @Singleton
@@ -24,6 +25,10 @@ public class LocationAliasService {
 
     public Optional<LocationAlias> getAlias(OwnerEntityType ownerType, int ownerId, int refId) {
         return aliasRepository.find(ownerType, ownerId, refId);
+    }
+
+    public List<LocationAlias> getAlias(int ownerId) {
+        return aliasRepository.findByOwnerId(ownerId);
     }
 
     @Transactional

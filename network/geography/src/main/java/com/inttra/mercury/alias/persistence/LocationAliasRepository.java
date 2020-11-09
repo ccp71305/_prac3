@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,6 +43,11 @@ public class LocationAliasRepository {
     public Optional<LocationAlias> find(OwnerEntityType ownerType, int ownerId, int refId) {
         LocationAlias result = readOnlyMapper.findByReferencedId(ownerType, ownerId, refId);
         return Optional.ofNullable(result);
+    }
+
+    public List<LocationAlias> findByOwnerId(int ownerId) {
+        List<LocationAlias> locationsList = readOnlyMapper.findByOwnerId(ownerId);
+        return locationsList == null ? Collections.emptyList() : locationsList;
     }
 
     public Optional<LocationAlias> create(LocationAlias alias) {
