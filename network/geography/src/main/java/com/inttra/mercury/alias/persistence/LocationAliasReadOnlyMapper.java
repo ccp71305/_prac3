@@ -48,10 +48,10 @@ public interface LocationAliasReadOnlyMapper {
             "ORDER BY prime DESC LIMIT 1"})
     LocationAlias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
 
-  @Select({"SELECT a.id as id, a.ownerType as ownerType, a.ownerId as ownerId, a.alias as alias, a.refId as refId, p.name as refName, a.prime as prime, a.active as active, " +
-         "a.lastModifiedDate as lastModifiedDate, a.lastModifiedBy as lastModifiedBy, a.defaultLocation as defaultLocation , a.locationName as locationName" +
+  @Select({"SELECT a.id as id, a.ownerType as ownerType, a.ownerId as ownerId, a.alias as alias, a.refId as refId, a.prime as prime, a.active as active, " +
+         "a.lastModifiedDate as lastModifiedDate, a.lastModifiedBy as lastModifiedBy, a.defaultLocation as defaultLocation , p.standardName as locationName" +
          " FROM " + TABLE_NAME + " a" +
-         " INNER JOIN NetworkParticipant p" +
+         " INNER JOIN Location p" +
          " ON p.Id = a.refId" +
          " WHERE " +
          "ownerId = #{ownerId} AND " +
