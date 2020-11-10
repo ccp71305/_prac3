@@ -55,6 +55,8 @@ public class LocationAlias {
     @Min(1)
     private int refId;
 
+    private String refName;
+    
     /**
      * Flag for primary alias among other aliases to referenced entity
      */
