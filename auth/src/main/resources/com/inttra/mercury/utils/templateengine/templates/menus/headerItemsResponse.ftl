@@ -59,7 +59,7 @@
     childItems:
       - itemName: liveChat
         itemLabel: ${langBundle['header.label.live.chat']}
-        itemLinkUrl: http://inttra.force.com/liveagent
+        itemLinkUrl: https://e2open.secure.force.com/liveagent
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
         itemLinkUrl: https://www.inttra.com/services/customer-service
