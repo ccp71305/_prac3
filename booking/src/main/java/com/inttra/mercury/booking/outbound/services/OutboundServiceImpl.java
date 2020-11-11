@@ -111,10 +111,12 @@ public class OutboundServiceImpl implements OutboundService {
     private MigrationLogic migrationLogic;
     private DiffGenerator diffGenerator;
     private WebHookService webHookService;
+    private BookingConfig bookingConfig;
     private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
+   
 
     @Inject
     public OutboundServiceImpl(
@@ -154,9 +156,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.diffGenerator = diffGenerator;
         this.webHookService = webHookService;
         this.integrationProfileFormatService = integrationProfileFormatService;
-        if(bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){
-            REMOVE_NESTED_EMAIL_TAG = bookingConfig.getMailConfig().getRemoveNestedEmailTag().booleanValue();
-        }
+        this.bookingConfig = bookingConfig;
     }
 
     @Override
@@ -442,7 +442,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
             Map<String, String> tokens = new HashMap();
-            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false, null);
+            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false, null, null);
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
             return actionsPerformed;
@@ -587,7 +587,8 @@ public class OutboundServiceImpl implements OutboundService {
                     actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                 }
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
+                    subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -692,7 +693,8 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment, List<ValidationError> errors) {
+                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment, List<ValidationError> errors,
+                              Integer companyId) { // TODO remove the CompanyId argument. Temp code to check for Kintetsu companies
 
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
@@ -705,6 +707,11 @@ public class OutboundServiceImpl implements OutboundService {
         // filterout blacklisted email
         List<String> filteredRecipients = blacklistEmailService.validate(recipients);
         EmailResultCollector<EmailSendResult> emailSendResults = null;
+        
+        // TODO temporary check here
+        // Check if the Company id passed from the Subscription is a Kintetsu Company and if the
+        // flag to remove nested email tag in Config is true
+        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompany_and_removeNestedEmailTagTrue(companyId);
         if (filteredRecipients.size() > 0) {
             emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
@@ -1195,5 +1202,91 @@ public class OutboundServiceImpl implements OutboundService {
                 replace("\r", " ").
                 replace("\r\n", " ").
                 replace("\n\r", " ");
+    }
+    
+    /* TODO - temporary check for Kintetsu companies. Will be removed with next release */
+    private boolean isKintetsuCompany_and_removeNestedEmailTagTrue(Integer company){
+        // return true only if the company passed in argument is in the list and the email config is true
+        // else return false
+        List<String> kintetsuCompanies = Arrays.asList(
+            "824042",
+            "804709",
+            "805438",
+            "825460",
+            "807306",
+            "808066",
+            "838506",
+            "828593",
+            "839644",
+            "817262",
+            "817327",
+            "841068",
+            "842525",
+            "820858",
+            "844591",
+            "823174",
+            "857115",
+            "861525",
+            "850019",
+            "862535",
+            "851031",
+            "852614",
+            "864537",
+            "853921",
+            "854518",
+            "866918",
+            "873401",
+            "856272",
+            "856770",
+            "874657",
+            "875225",
+            "875676",
+            "877028",
+            "877432",
+            "891007",
+            "893135",
+            "885586",
+            "886704",
+            "887616",
+            "887728",
+            "911618",
+            "889262",
+            "912814",
+            "930065",
+            "930066",
+            "913804",
+            "931630",
+            "947018",
+            "953161",
+            "919123",
+            "954642",
+            "920558",
+            "921119",
+            "924220",
+            "925590",
+            "972883",
+            "976473",
+            "983988",
+            "986471",
+            "987023",
+            "988197",
+            "991308",
+            "991366",
+            "991413",
+            "991426",
+            "991456",
+            "991458",
+            "991459",
+            "991464",
+            "991530",
+            "992220",
+            "802442" // not a Kintetsu company, for Testing purpose only
+        );
+        if(company != null && bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){
+            return kintetsuCompanies.contains(company.toString()) && bookingConfig.getMailConfig().getRemoveNestedEmailTag().booleanValue();
+        }
+        else{
+            return false;
+        }
     }
 }
