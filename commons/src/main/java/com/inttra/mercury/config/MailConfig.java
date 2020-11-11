@@ -13,4 +13,5 @@ public class MailConfig {
     private String senderEmailAddress;
     private String replyToEmailAddress;
     private String copyToEmailAddress;
+    private Boolean removeNestedEmailTag;
 }

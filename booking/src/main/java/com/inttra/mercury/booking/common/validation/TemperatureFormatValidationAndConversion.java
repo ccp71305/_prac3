@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.common.validation;
 
 import com.google.common.base.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 public class TemperatureFormatValidationAndConversion {
     public final static String TEMP_FORMAT_REGEX1 = "^(-{0,1})(\\d{1,3})$";
@@ -58,7 +59,7 @@ public class TemperatureFormatValidationAndConversion {
     }
 
     private static String handleMainDigits(String temperatureString, boolean hasDecimal) {
-        if (temperatureString.isBlank()) {
+        if (StringUtils.isBlank(temperatureString)) {
             temperatureString = "0";
         }
         if (hasDecimal) {

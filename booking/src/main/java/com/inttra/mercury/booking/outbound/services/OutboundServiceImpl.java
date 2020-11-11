@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
@@ -67,7 +68,6 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.lang.reflect.Field;
 import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -89,7 +89,6 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
-import static java.lang.reflect.Modifier.isFinal;
 
 @Singleton
 @Slf4j
@@ -112,30 +111,31 @@ public class OutboundServiceImpl implements OutboundService {
     private MigrationLogic migrationLogic;
     private DiffGenerator diffGenerator;
     private WebHookService webHookService;
-
+    private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
 
     @Inject
     public OutboundServiceImpl(
-            EnrichmentService enrichmentService,
-            SubscriptionService subscriptionService,
-            TransformerService transformerService,
-            NetworkParticipantService networkParticipantService,
-            IntegrationProfileService integrationProfileService,
-            FormatService formatService,
-            OutboundEmailSender outboundEmailSender,
-            BlacklistEmailService blacklistEmailService,
-            EventLogger eventLogger,
-            SubscriptionConditionEvaluator subscriptionConditionEvaluator,
-            CustomizationHandler customizationHandler,
-            BookingDetailDao bookingDetailDao,
-            @Named("outbound") ExecutorService executor,
-            MigrationLogic migrationLogic,
-            DiffGenerator diffGenerator,
-            WebHookService webHookService,
-            IntegrationProfileFormatService integrationProfileFormatService) {
+        EnrichmentService enrichmentService,
+        SubscriptionService subscriptionService,
+        TransformerService transformerService,
+        NetworkParticipantService networkParticipantService,
+        IntegrationProfileService integrationProfileService,
+        FormatService formatService,
+        OutboundEmailSender outboundEmailSender,
+        BlacklistEmailService blacklistEmailService,
+        EventLogger eventLogger,
+        SubscriptionConditionEvaluator subscriptionConditionEvaluator,
+        CustomizationHandler customizationHandler,
+        BookingDetailDao bookingDetailDao,
+        @Named("outbound") ExecutorService executor,
+        MigrationLogic migrationLogic,
+        DiffGenerator diffGenerator,
+        WebHookService webHookService,
+        IntegrationProfileFormatService integrationProfileFormatService,
+        BookingConfig bookingConfig) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -154,6 +154,9 @@ public class OutboundServiceImpl implements OutboundService {
         this.diffGenerator = diffGenerator;
         this.webHookService = webHookService;
         this.integrationProfileFormatService = integrationProfileFormatService;
+        if(bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){
+            REMOVE_NESTED_EMAIL_TAG = bookingConfig.getMailConfig().getRemoveNestedEmailTag().booleanValue();
+        }
     }
 
     @Override
@@ -705,7 +708,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (filteredRecipients.size() > 0) {
             emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff,isIncludeHTMLAttachment, errors);
+                    booking.getDetails().size(), diff,isIncludeHTMLAttachment, errors, REMOVE_NESTED_EMAIL_TAG);
         }
     
         final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");

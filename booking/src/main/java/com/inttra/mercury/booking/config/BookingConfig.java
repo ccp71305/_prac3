@@ -62,4 +62,6 @@ public class BookingConfig extends ApplicationConfiguration {
             return false;
         }
     }
+    
+    private boolean removeNestedEmailTag = false;
 }
