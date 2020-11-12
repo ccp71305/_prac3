@@ -39,6 +39,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.email.service.RawEmailSender.REMOVE_NESTED_EMAIL_TAG;
+
 
 @Singleton
 @Slf4j
@@ -84,7 +86,8 @@ public class OutboundEmailSender {
                                                                   int version,
                                                                   List<TranslatedDiff> diff,
                                                                   Boolean isIncludeHTMLAttachment,
-                                                                  List<ValidationError> errors) {
+                                                                  List<ValidationError> errors,
+                                                                  boolean removeNestedEmailTag) {
         if (recipients == null || recipients.isEmpty()) {
             return null;
         }
@@ -98,6 +101,7 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",requestAmend.getInttraReference());
+                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
                 addWarningsToTemplateIfWarningsArePresent(errors, vars);
                 sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
                 break;
@@ -108,6 +112,7 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",pendingConfirm.getInttraReference());
+                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
                 sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
                 
@@ -117,6 +122,7 @@ public class OutboundEmailSender {
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",declineReplace.getInttraReference());
+                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
                 sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -126,6 +132,7 @@ public class OutboundEmailSender {
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
                 vars.put("InttraReference",cancel.getInttraReference());
+                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
                 sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 

@@ -497,3 +497,6 @@ spotRatesConfig:
       containerTypesURL: https://offers.api.maersk.com/offers/v2/offers/containers
       authToken: ${awsps:/inttra2/qa/booking/config/maerskAPIToken}
       termsAndConditionsUrl: https://terms.maersk.com/terms-spot-booking
+
+mailConfig:
+  removeNestedEmailTag: true

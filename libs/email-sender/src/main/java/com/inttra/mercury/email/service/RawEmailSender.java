@@ -33,6 +33,7 @@ import java.util.Properties;
 public class RawEmailSender {
 
     private final AmazonSimpleEmailService amazonSimpleEmailService;
+    public static String REMOVE_NESTED_EMAIL_TAG = "removeNestedEmailTag";
 
     @Inject
     public RawEmailSender(AmazonSimpleEmailService amazonSimpleEmailService) {
@@ -59,7 +60,8 @@ public class RawEmailSender {
 
     private SendRawEmailRequest createRawEmailRequest(EmailContent content, Map<String,Object> vars) throws IOException, MessagingException {
         // define body and attachment
-        MimeMessage message = createMessageBody(content,vars);
+        MimeMessage message = isEmailConfigAndHtmlPreferenceTrue(vars) ? createMessageBodyRemoveNestedTags(content, vars)
+                                                                         : createMessageBody(content,vars);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
@@ -67,7 +69,107 @@ public class RawEmailSender {
             .withDestinations(content.getToEmail())
             .withRawMessage(new RawMessage(ByteBuffer.wrap(outputStream.toByteArray())));
     }
-
+    
+    private boolean isEmailConfigAndHtmlPreferenceTrue(Map<String,Object> vars){
+        boolean retValue = false;
+        if(vars != null){
+            boolean emailConfigFlag = ((Boolean)vars.getOrDefault(REMOVE_NESTED_EMAIL_TAG, false)).booleanValue();
+            boolean isIncludeHTMLAttachment = ((Boolean) vars.getOrDefault("IsIncludeHTMLAttachment",false)).booleanValue();
+            retValue = emailConfigFlag && isIncludeHTMLAttachment;
+        }
+        return retValue;
+    }
+    
+    /**
+     * This creates a MimeMessage which supports
+     * 1. plain text as message body &
+     * 2. HTML attachments
+     *
+     * Generally,
+     * a) If we want to send just text and Attachment, we use Content-Type as multipart/mixed.
+     *
+     * mime -- multipart/mixed --text
+     *                         |--attachment
+     * The email agent will show the message serially - one after another
+     *
+     * @param content
+     * @param vars
+     * @return
+     * @throws MessagingException
+     */
+    private MimeMessage createMessageBodyRemoveNestedTags(EmailContent content, Map<String, Object> vars) throws MessagingException{
+        Session session = Session.getDefaultInstance(new Properties());
+        
+        MimeMessage message = new MimeMessage(session);
+        message.setFrom(new InternetAddress(content.getSource()));
+        message.setSubject(content.getSubject(), "UTF-8");
+    
+        // create Body parts for text/plain content and attachment
+        MimeBodyPart textPart = new MimeBodyPart();
+        if(content.getContentText() != null){
+            textPart.setContent(content.getContentText(), "text/plain; charset=UTF-8");
+        }
+        
+        // create the BodyPart for the attachment
+        MimeBodyPart attachmentPart = new MimeBodyPart();
+        if(!Strings.isNullOrEmpty(content.getContentHtml())){
+            if(vars != null){
+                    String inttraReferenceNumber = (String) vars.get("InttraReference");
+                    ByteArrayDataSource source = new ByteArrayDataSource(content.getContentHtml().getBytes(StandardCharsets.UTF_8), "text/html; charset=UTF-8");
+                    attachmentPart.setDataHandler(new DataHandler(source));
+                    attachmentPart.setFileName("INTTRA_BKG_"+inttraReferenceNumber+".html");
+                    attachmentPart.setDisposition(BodyPart.ATTACHMENT);
+            }
+        }
+        MimeMultipart mixed = new MimeMultipart("mixed"); // Mime Content-Type is multipart/mixed
+        mixed.addBodyPart(textPart);
+        mixed.addBodyPart(attachmentPart);
+        message.setContent(mixed);
+        return message;
+        
+        /** For reference only, the other possible structures are mentioned as below
+         * i) If we want to send a pretty HTML message, it is customary to include both a plaintext
+         * version and an HTML version. The recipient can then read the message even if the email reader
+         * does not support HTML.
+         * In this case we need to use multipart/alternative.
+         *
+         * mime -- multipart/alternative --text/plain
+         *                               |--text/html
+         *
+         * ii) And, if we want to send both text and html version as well an attachment,
+         * we have to use the following structure.
+         *
+         * mime --> multipart/mixed --- multipart/alternative --- text/plain
+         *                           |                          |-- text/html
+         *                           |-- attachment
+         *
+         * The attachment is going to be displayed serially after the body as it is next in
+         * the main level of multipart/mixed.
+         *
+         */
+    }
+    
+    /**
+     * The method implementation uses the following structure
+     * mime --> multipart/mixed -- multipart/alternative -- text/plain
+     *                                                    |-- text/html
+     *                                                    |-- attachment
+     * Notice the Attachment is nested under the multipart/alternative part instead of being directly
+     * under the multipart/mixed part.
+     *
+     * This caused problem in the way email messages with HTML attachments are processed by some
+     * client since it was different from the way Core (legacy booking) was producing emails with HTML
+     * attachments.
+     *
+     * Core (legacy booking) was creating the email messages without the nested tags with
+     * the attachment directly under multipart/mixed
+     *
+     * @See #createMessageBodyRemoveNestedTags
+     * @param content
+     * @param vars
+     * @return
+     * @throws MessagingException
+     */
     private MimeMessage createMessageBody(EmailContent content, Map<String,Object> vars) throws MessagingException {
         Session session = Session.getDefaultInstance(new Properties());
         MimeMessage message = new MimeMessage(session);
