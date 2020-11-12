@@ -10,5 +10,6 @@ import java.util.List;
 public class HsProduct {
     private List<String> equipmentSize;
     private List<String> equipmentType;
+    private List<String> tariffCommodities;
     private List<String> scac;
 }
