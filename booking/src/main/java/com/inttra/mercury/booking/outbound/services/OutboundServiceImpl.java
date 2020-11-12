@@ -711,7 +711,7 @@ public class OutboundServiceImpl implements OutboundService {
         // TODO temporary check here
         // Check if the Company id passed from the Subscription is a Kintetsu Company and if the
         // flag to remove nested email tag in Config is true
-        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompany_and_removeNestedEmailTagTrue(companyId);
+        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompanyAndRemoveNestedFlagTrue(companyId);
         if (filteredRecipients.size() > 0) {
             emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
                     filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
@@ -1205,7 +1205,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
     
     /* TODO - temporary check for Kintetsu companies. Will be removed with next release */
-    private boolean isKintetsuCompany_and_removeNestedEmailTagTrue(Integer company){
+    private boolean isKintetsuCompanyAndRemoveNestedFlagTrue(Integer company){
         // return true only if the company passed in argument is in the list and the email config is true
         // else return false
         List<String> kintetsuCompanies = Arrays.asList(
@@ -1232,11 +1232,13 @@ public class OutboundServiceImpl implements OutboundService {
             "851031",
             "852614",
             "864537",
+            "872362",
             "853921",
             "854518",
             "866918",
             "873401",
             "856272",
+            "873754",
             "856770",
             "874657",
             "875225",
@@ -1252,8 +1254,11 @@ public class OutboundServiceImpl implements OutboundService {
             "911618",
             "889262",
             "912814",
+            "901774",
+            "901789",
             "930065",
             "930066",
+            "930067",
             "913804",
             "931630",
             "947018",
@@ -1264,6 +1269,7 @@ public class OutboundServiceImpl implements OutboundService {
             "921119",
             "924220",
             "925590",
+            "969125",
             "972883",
             "976473",
             "983988",
@@ -1280,6 +1286,15 @@ public class OutboundServiceImpl implements OutboundService {
             "991464",
             "991530",
             "992220",
+            "806895", // CVT companies
+            "808439",
+            "808397",
+            "808440",
+            "808441",
+            "808443",
+            "808444",
+            "808445",
+            "808446",
             "802442" // not a Kintetsu company, for Testing purpose only
         );
         if(company != null && bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){

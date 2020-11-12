@@ -68,6 +68,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -169,6 +170,7 @@ public class OutboundServiceTest {
         geographyService = mock(GeographyService.class);
         customizationHandler = mock(CustomizationHandler.class);
         bookingConfig = mock(BookingConfig.class);
+        when(bookingConfig.getMailConfig()).thenReturn(MailConfig.builder().removeNestedEmailTag(Boolean.FALSE).build());
     }
 
     private void setUpBookingDetail() {
