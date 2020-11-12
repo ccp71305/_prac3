@@ -99,8 +99,8 @@ public abstract class FlowStep<E extends Contract> {
 
 	private static final DateTimeFormatter ediTime1 = DateTimeFormatter.ofPattern("kkmm").withZone(ZoneOffset.systemDefault());
 
-	private static final DateTimeFormatter emailDateTimeFormatter = DateTimeFormatter.ofPattern("YYYY-MM-dd HH:mm");
-	private static final DateTimeFormatter emailDateFormatter = DateTimeFormatter.ofPattern("YYYY-MM-dd");
+	private static final DateTimeFormatter emailDateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+	private static final DateTimeFormatter emailDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 	private static final Handlebars handlebars = new Handlebars()
 			.with(new ConcurrentMapTemplateCache())

@@ -574,8 +574,8 @@ public final class TestSupport {
     }
 
     public static void setDates(Contract inputContract) {
-        String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMddHHMM"));
-        String futureTime = LocalDateTime.now().plusDays(50).format(DateTimeFormatter.ofPattern("YYYYMMddHHMM"));
+        String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHMM"));
+        String futureTime = LocalDateTime.now().plusDays(50).format(DateTimeFormatter.ofPattern("yyyyMMddHHMM"));
 
         if (inputContract.getCreationDate() != null) {
             inputContract.getCreationDate().setDateFormat(com.inttra.mercury.booking.model.Common.Types.DateFormat.CCYYMMDDHHMM);
