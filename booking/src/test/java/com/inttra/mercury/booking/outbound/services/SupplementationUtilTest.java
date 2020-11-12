@@ -184,8 +184,8 @@ public class SupplementationUtilTest {
 
         // Check - L1 excluded
         List<BCReference> expectedReferences = Arrays.asList(
-                new BCReference(BCReferenceType.FreightForwarderRefNumber, "F2"),
-                new BCReference(BCReferenceType.FreightForwarderRefNumber, "F1")
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "F1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "F2")
         );
 
         Assert.assertEquals(expectedReferences, decline.getReferences());

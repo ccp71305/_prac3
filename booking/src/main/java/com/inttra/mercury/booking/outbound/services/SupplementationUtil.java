@@ -89,10 +89,17 @@ public class SupplementationUtil {
                 }
             }
 
-            // Carrier Reference Supplementation (SI, FF, ON, AGB)
+            /* Sequence in outbound EDI -
+            1. Booking Number
+            2. Shipment ID
+            3. Customer provided references
+            4. Carrier provided references
+
+            Carrier Reference Supplementation (SI, FF, ON, AGB)
+             */
             List<Contract> supplementedContracts = new ArrayList<>();
-            supplementedContracts.add(booking.getLatestCarrierContract());
             supplementedContracts.add(latestCustomerContract);
+            supplementedContracts.add(booking.getLatestCarrierContract());
 
             List<BCReference> allSupplementedReferences = supplementedContracts.stream()
                 .filter(Objects::nonNull)
