@@ -18,4 +18,5 @@ public class HsLeg {
     private String expectedArrivalLT;
     private String expectedArrivalUTC;
     private String cargoAvailabilityLT;
+    private String cargoAvailabilityUTC;
 }

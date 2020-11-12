@@ -225,42 +225,35 @@ public abstract class ExternalClient<T> extends CommonClient implements External
             try {
                 T response = function.apply(request);
                 long durationInMillis = System.currentTimeMillis() - startTime;
-                log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis , response.toString());
+                log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString());
                 return response;
             } catch (Exception e) {
-                log.error(buildWebAppError(e, method, webTarget));
+                long durationInMillis = System.currentTimeMillis() - startTime;
+                log.error("{} request made to {} took {} ms, with error {}"
+                        , method
+                        , webTarget.getUri().toString()
+                        , durationInMillis
+                        , e.getMessage() + getResponsePayload(e));
                 return null;
             }
         }
         throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
 
-    private String buildWebAppError(Exception webAppError,
-                                    String method,
-                                    WebTarget webTarget) {
-        String errormessage = webAppError.getMessage() +
-                " while making a " +
-                method +
-                " request to " +
-                webTarget.getUri().toString();
-        if (webAppError instanceof WebApplicationException) {
-            errormessage += getResponsePayload((WebApplicationException)webAppError);
-        }
-        return errormessage;
-    }
-
-    private String getResponsePayload(WebApplicationException webAppError) {
-        Response response = webAppError.getResponse();
+    private String getResponsePayload(Exception webAppError) {
         String payloadMessage = "";
-        if (response != null && response.getEntity() != null) {
-            if (response.getEntity() instanceof InputStream) {
-                try {
-                    payloadMessage = " with error response " + IOUtils.toString((InputStream) response.getEntity());
-                } catch (IOException e) {
-                    log.warn("Could not read response.getEntity() as an InputStream: {}", response.getEntity());
+        if (webAppError instanceof WebApplicationException) {
+            Response response = ((WebApplicationException) webAppError).getResponse();
+            if (response != null && response.getEntity() != null) {
+                if (response.getEntity() instanceof InputStream) {
+                    try {
+                        payloadMessage = " and response " + IOUtils.toString((InputStream) response.getEntity());
+                    } catch (IOException e) {
+                        log.warn("Could not read response.getEntity() as an InputStream: {}", response.getEntity());
+                    }
+                } else {
+                    payloadMessage = " and response " + response.readEntity(String.class);
                 }
-            } else {
-                payloadMessage = " with error response " + response.readEntity(String.class);
             }
         }
         return payloadMessage;

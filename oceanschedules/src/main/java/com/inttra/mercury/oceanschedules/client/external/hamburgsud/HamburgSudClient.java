@@ -98,9 +98,6 @@ public class HamburgSudClient extends ExternalClient<String> {
         hsRequest.add(HS_REQUEST_TO, (String) inputQueryParam.get(DESTINATION_PORT));
         hsRequest.add(HS_REQUEST_SEARCH_DATE, getHsRequestSearchDate(inputQueryParam));
         hsRequest.add(HS_REQUEST_DATE_QUALIFIER, getHsRequestSearchDateType(inputQueryParam));
-        hsRequest.add(HS_REQUEST_EQUIPMENT_TYPE, HS_DEFAULT_REQUEST_EQUIPMENT_TYPE);
-        hsRequest.add(HS_REQUEST_CARGO_TYPE, HS_DEFAULT_REQUEST_CARGO_TYPE);
-        hsRequest.add(HS_REQUEST_LIMIT, HS_DEFAULT_REQUEST_RESULT_LIMIT);
         hsRequest.add(HS_REQUEST_DIRECT_ONLY, (Boolean) inputQueryParam.getOrDefault(DIRECT_ONLY, Boolean.FALSE));
         hsRequest.add(HS_REQUEST_SCAC, (String) inputQueryParam.get(SCACS));
         return hsRequest;

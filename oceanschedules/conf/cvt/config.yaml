@@ -150,11 +150,11 @@ externalServiceDefinitions:
     scacs:
       - SPNU
   - name: hs
-    uri: https://b2b-prd.hamburgsud.com:10114/api/v1/schedules/pointtopoint
+    uri: https://api.hamburgsud-line.com/v1/schedules/point-to-point
     method: GET
     queryParams:
     headers:
-      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      x-api-key: xxLEnUAN5KlC56w0DaEZj69HxUmEcgTf
     retry: 1
     scacs:
       - SUDU
