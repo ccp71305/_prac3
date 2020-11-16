@@ -141,13 +141,13 @@ public class SupplementationUtil {
             contractReference = ((DeclineReplaceMessage) contract).getReferences();
         }
 
-        for (BCReference reference : contractReference) {
+        for (BCReference reference : supplementedReferences) {
             if (!unique.contains(reference)) {
                 unique.add(reference);
                 result.add(reference);
             }
         }
-        for (BCReference reference : supplementedReferences) {
+        for (BCReference reference : contractReference) {
             if (!unique.contains(reference)) {
                 unique.add(reference);
                 result.add(reference);
