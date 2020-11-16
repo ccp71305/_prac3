@@ -1295,9 +1295,10 @@ public class OutboundServiceImpl implements OutboundService {
             "808444",
             "808445",
             "808446",
-            "802442" // not a Kintetsu company, for Testing purpose only
+            "802442", // not a Kintetsu company, for Testing purpose only
+            "804545" // QA CVT company
         );
-        if(company != null && bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){
+        if(company != null && bookingConfig.getMailConfig() != null && bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null){
             return kintetsuCompanies.contains(company.toString()) && bookingConfig.getMailConfig().getRemoveNestedEmailTag().booleanValue();
         }
         else{
