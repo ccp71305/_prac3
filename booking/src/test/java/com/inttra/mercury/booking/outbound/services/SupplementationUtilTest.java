@@ -101,7 +101,18 @@ public class SupplementationUtilTest {
         BookingRequestContract request = new BookingRequestContract();
         request.setBookingState(BookingState.REQUEST);
         request.setReferences(CollectionSupport.list(
-            new BRReference(BRReferenceType.FreightForwarderRefNumber, "F1"))
+            new BRReference(BRReferenceType.BookingNumber, "REQUEST_BN1"),
+            new BRReference(BRReferenceType.OutboundBookingAgentRefNumber, "REQUEST_AGE1"),
+            new BRReference(BRReferenceType.ContractNumber, "REQUEST_CT1"),
+            new BRReference(BRReferenceType.ContractLineItemNumber, "REQUEST_LI1"),
+            new BRReference(BRReferenceType.BillOfLadingNumber, "REQUEST_BM1"),
+            new BRReference(BRReferenceType.VehicleIdentificationNumber, "REQUEST_AKG1"),
+            new BRReference(BRReferenceType.ConsigneeReferenceNumber, "REQUEST_ANT1"),
+            new BRReference(BRReferenceType.ShipperReferenceNumber, "REQUEST_SI1"),
+            new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
+            new BRReference(BRReferenceType.PurchaseOrderNumber, "REQUEST_ON1"),
+            new BRReference(BRReferenceType.ContractPartyReferenceNumber, "REQUEST_AGB1"),
+            new BRReference(BRReferenceType.ExportLicenseNumber, "REQUEST_EX1"))
         );
         BookingDetail detail0 = new BookingDetail();
         detail0.setState(BookingState.REQUEST);
@@ -110,7 +121,17 @@ public class SupplementationUtilTest {
         ConfirmPendingMessage confirm1 = new ConfirmPendingMessage();
         confirm1.setBookingState(BookingState.CONFIRM);
         confirm1.setReferences(CollectionSupport.list(
-            new BCReference(BCReferenceType.FreightForwarderRefNumber, "F2"))
+                new BCReference(BCReferenceType.BookingNumber, "CARRIER_BN1"),
+                new BCReference(BCReferenceType.OutboundBookingAgentRefNumber, "CARRIER_AGE1"),
+                new BCReference(BCReferenceType.ContractNumber, "CARRIER_CT1"),
+                new BCReference(BCReferenceType.ContractLineItemNumber, "CARRIER_LI1"),
+                new BCReference(BCReferenceType.BillOfLadingNumber, "CARRIER_BM1"),
+                new BCReference(BCReferenceType.VehicleIdentificationNumber, "CARRIER_AKG1"),
+                new BCReference(BCReferenceType.ConsigneeReferenceNumber, "CARRIER_ANT1"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SI1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1"),
+                new BCReference(BCReferenceType.ContractPartyReferenceNumber, "CARRIER_AGB1"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "CARRIER_ON1"))
         );
         BookingDetail detail1 = new BookingDetail();
         detail1.setState(BookingState.CONFIRM);
@@ -119,7 +140,7 @@ public class SupplementationUtilTest {
         BookingRequestContract amend = new BookingRequestContract();
         amend.setBookingState(BookingState.AMEND);
         amend.setReferences(CollectionSupport.list(
-            new BRReference(BRReferenceType.FreightForwarderRefNumber, "F3"))
+            new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF3"))
         );
         BookingDetail detail2 = new BookingDetail();
         detail2.setState(BookingState.AMEND);
@@ -128,7 +149,7 @@ public class SupplementationUtilTest {
         ConfirmPendingMessage confirm2 = new ConfirmPendingMessage();
         confirm2.setBookingState(BookingState.CONFIRM);
         confirm2.setReferences(CollectionSupport.list(
-                new BCReference(BCReferenceType.FreightForwarderRefNumber, "F4"))
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF4"))
         );
         BookingDetail detail3 = new BookingDetail();
         detail3.setState(BookingState.CONFIRM);
@@ -141,12 +162,34 @@ public class SupplementationUtilTest {
 
         // Check
         List<BCReference> expectedReferences = Arrays.asList(
-            new BCReference(BCReferenceType.FreightForwarderRefNumber, "F4"),
-            new BCReference(BCReferenceType.FreightForwarderRefNumber, "F3")
+            new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF3"),
+            new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF4")
         );
 
         Assert.assertEquals(expectedReferences, confirm2.getReferences());
 
+        Booking booking2 = new Booking();
+        booking2.setDetails(CollectionSupport.list(detail0, detail1));
+        SupplementationUtil.supplementCarrierReferences(confirm1, booking2);
+
+        // Check
+        List<BCReference> expectedReferences2 = Arrays.asList(
+                new BCReference(BCReferenceType.BookingNumber, "CARRIER_BN1"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "REQUEST_SI1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "REQUEST_ON1"),
+                new BCReference(BCReferenceType.ContractPartyReferenceNumber, "REQUEST_AGB1"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SI1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1"),
+                new BCReference(BCReferenceType.ContractPartyReferenceNumber, "CARRIER_AGB1"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "CARRIER_ON1"),
+                new BCReference(BCReferenceType.OutboundBookingAgentRefNumber, "CARRIER_AGE1"),
+                new BCReference(BCReferenceType.ContractNumber, "CARRIER_CT1"),
+                new BCReference(BCReferenceType.ContractLineItemNumber, "CARRIER_LI1"),
+                new BCReference(BCReferenceType.BillOfLadingNumber, "CARRIER_BM1"),
+                new BCReference(BCReferenceType.VehicleIdentificationNumber, "CARRIER_AKG1"),
+                new BCReference(BCReferenceType.ConsigneeReferenceNumber, "CARRIER_ANT1")
+        );
     }
 
     @Test
