@@ -185,6 +185,7 @@
         <module>cargo-screening</module>
         <module>report/reportbridge</module>
         <module>libs/rps</module>
+        <module>network/user-service</module>
     </modules>
     <build>
         <plugins>
