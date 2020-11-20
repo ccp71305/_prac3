@@ -22,7 +22,8 @@ public enum BCReferenceType {
     ShipmentID("Shipment ID"),
     UniqueConsignmentNumber("Unique Consignment Number"),
     OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number"),
-    OriginatorsReference("Originator's reference");
+    OriginatorsReference("Originator's reference"),
+    InternalTransactionNumber("Internal Transaction Number");
 
     private String description;
 
