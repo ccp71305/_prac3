@@ -938,10 +938,20 @@ public class OutboundServiceImpl implements OutboundService {
             Event event = eventLogger.logStartRunEvent(metaData, "-warning");
             Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
             String bookerId = inputContract.getBookerId();
+            String carrierId = inputContract.getCarrierId();
             String bookerName = inputContract.getBooker().getPartyName();
             if (booker.isPresent()) {
                 bookerId = booker.get().getPartyId();
                 bookerName = booker.get().getPartyName();
+                if (Strings.isNullOrEmpty(bookerId)) {
+                    TransactionParty bookerParty = enrichedAttributes.getResolvedParty(PartyRole.Booker);
+                    bookerId = bookerParty.getPartyINTTRACompanyId();
+                    bookerName = bookerParty.getPartyName();
+                }
+            }
+            if (Strings.isNullOrEmpty(carrierId)) {
+                TransactionParty carrierParty = enrichedAttributes.getResolvedParty(PartyRole.Carrier);
+                carrierId = carrierParty.getPartyINTTRACompanyId();
             }
             addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
             String warningString = Json.toJsonString(outmapWarnings);
@@ -957,8 +967,8 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
             eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
             log.info("{\"logName\" : \"BookingWarnings\", \"InttraReferenceNumber\" : \""+inputContract.getInttraReference()+"\", \"ShipmentId\" : \""+inputContract.getShipmentId()
-                    +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+inputContract.getBookerId()
-                    +"\", \"CarrierId\": \""+inputContract.getCarrierId()
+                    +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+bookerId
+                    +"\", \"CarrierId\": \""+carrierId
                     +"\", \"ShipperId\" : \""+inputContract.getShipperId()
                     +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
                     +"\", \"Warnings\" : \""+warningString
