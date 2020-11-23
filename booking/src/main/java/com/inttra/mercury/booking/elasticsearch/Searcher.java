@@ -261,6 +261,7 @@ public class Searcher {
 	@Timed
 	public SearchResult findByInttraReferenceNumberAndCompanyId(String inttraReferenceNumber, String inttraCompanyId) throws IOException {
 		List<String> companyIds = getChildren(inttraCompanyId);
+		companyIds.add(inttraCompanyId);
 		BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery()
 				.must(QueryBuilders.termQuery(ElasticsearchSupport.INTTRA_REFERENCE_FIELD, inttraReferenceNumber))
 				.must(QueryBuilders.termsQuery(ElasticsearchSupport.COMPANYIDS, companyIds));

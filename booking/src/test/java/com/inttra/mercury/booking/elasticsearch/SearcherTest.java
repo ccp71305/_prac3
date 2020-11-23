@@ -49,6 +49,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.testng.AssertJUnit.assertEquals;
 import static org.testng.AssertJUnit.assertNotNull;
@@ -650,7 +651,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String bookingId = TestSupport.genRandomString("BOOKING_");
 		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
 
-		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber);
+		SimpleParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyINTTRACompanyId("802441").build();
+        SimpleParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyINTTRACompanyId("800000").build();
+
+
+		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber, Stream.of(booker, carrier).collect(Collectors.toSet()));
 
 		Indexer indexer = getInstance(Indexer.class);
 
@@ -660,13 +665,11 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		Searcher searcher = getInstance(Searcher.class);
 
-		SearchResult result1 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, "888999");
-		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
-		Assert.assertTrue(indexedBooking1.isPresent());
+		SearchResult result1 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, "802441");
+		Assert.assertTrue(result1.getTotal() > 0);
 
-		SearchResult result3 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, TestSupport.genRandomString("COMPANYID_"));
-		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
-		Assert.assertFalse(indexedBooking3.isPresent());
+		SearchResult result2 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, TestSupport.genRandomString("COMPANYID_"));
+		Assert.assertFalse(result2.getTotal() >  0);
 
 	}
 	
