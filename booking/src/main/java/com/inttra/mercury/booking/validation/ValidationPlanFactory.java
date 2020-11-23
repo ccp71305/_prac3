@@ -301,7 +301,7 @@ public class ValidationPlanFactory {
 						.anyMatch(y -> y.ruleName().equals(ruleName)))
 				.findFirst()
 				.map(Method::getName)
-				.orElseThrow(() -> new IllegalArgumentException(String.format("Unable to resolve optional rule %s: %s", ruleName)));
+				.orElseThrow(() -> new IllegalArgumentException(String.format("Unable to resolve optional rule: %s", ruleName)));
 	}
 
 	/**

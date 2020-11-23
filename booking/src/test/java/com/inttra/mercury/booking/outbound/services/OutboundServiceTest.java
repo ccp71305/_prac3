@@ -392,7 +392,7 @@ public class OutboundServiceTest {
         errors.add(error1);
         validationContext.addAllValidationError(errors);
 
-        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
+        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
         outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
@@ -895,7 +895,7 @@ public class OutboundServiceTest {
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any())).thenReturn(CollectionSupport.list(subscription));
 
         when(blacklistEmailService.validate(any())).thenReturn(CollectionSupport.list("stooge@test.com"));
-        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any())).thenReturn(true);
+        when(customizationHandler.ApplyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
 
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,

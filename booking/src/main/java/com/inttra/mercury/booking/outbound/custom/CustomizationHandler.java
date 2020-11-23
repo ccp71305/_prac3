@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
@@ -72,9 +73,7 @@ public class CustomizationHandler {
      * geography country is used to identify Place of Receipt country. This country is mapped to a region token that is
      * added to the Metadata Tokens so that 
      * @param subscriptTargetInttraCompanyId
-     * @param contract
      * @param attributes
-     * @param tokens
      */
     void applyRegionFileToken(Integer subscriptTargetInttraCompanyId,
                               EnrichedAttributes attributes,
@@ -102,8 +101,7 @@ public class CustomizationHandler {
      * 
      * @param subscriptTargetInttraCompanyId
      * @param contract
-     * @param attributes
-     * @param tokens
+     * @param booking
      */
     void applyGlobalId(Integer subscriptTargetInttraCompanyId, Contract contract, Booking booking) {
         Map<String, String> globalIdMappings = globalIds.get(subscriptTargetInttraCompanyId);
@@ -150,16 +148,16 @@ public class CustomizationHandler {
     }
 
 
-    public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations) {
+    public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
 
         try {
             if (customizations != null && !customizations.isEmpty()) {
                 String carrierSCAC = enrichedAttributes.getResolvedParty(PartyRole.Carrier).getPartyScac();
                 for (Customization customization : customizations) {
-                    if (processCustomization(customization, carrierSCAC)) {
+                    if (processCustomization(customization)) {
                         try {
-                            Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class);
-                            return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC);
+                            Method customizationMethod = EdiCustomizations.class.getMethod(customization.getName(), Contract.class, String.class, List.class, List.class);
+                            return (boolean) customizationMethod.invoke(ediCustomizations, contract, carrierSCAC, customization.getCarrierSCACs(), customerReferences);
                         } catch (NoSuchMethodException e) {
                             log.error("Customization: " + customization.getName() + " doesn't exists", e);
                         } catch (IllegalAccessException | InvocationTargetException e) {
@@ -175,9 +173,7 @@ public class CustomizationHandler {
         return true;
     }
 
-    private boolean processCustomization(Customization customization, String carrierSCAC) {
-        return customization.isEnabled() && (customization.getCarrierSCACs() == null ||
-                                                customization.getCarrierSCACs().isEmpty() ||
-                                                customization.getCarrierSCACs().contains(carrierSCAC));
+    private boolean processCustomization(Customization customization) {
+        return customization.isEnabled();
     }
 }

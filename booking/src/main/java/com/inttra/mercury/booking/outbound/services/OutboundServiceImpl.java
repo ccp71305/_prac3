@@ -570,7 +570,8 @@ public class OutboundServiceImpl implements OutboundService {
                 }
                 // send to transformer if EDI Actions Exists
                 if (ediActions.size() > 0
-                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations() )) {
+                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations(),
+                        (booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null))) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
                     actionsPerformed.addAll(ediActions);
@@ -948,9 +949,9 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
             String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
             tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
-            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(bookerId));
-            if (ownerNetworkParticipantId != null) {
-                tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, ownerNetworkParticipantId.toString());
+            String globalId = getGlobalId(Integer.parseInt(bookerId));
+            if (globalId != null) {
+                tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, globalId);
             }
             tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, bookerName);
             tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
@@ -962,7 +963,7 @@ public class OutboundServiceImpl implements OutboundService {
                     +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
                     +"\", \"Warnings\" : \""+warningString
                     +"\", \"EDId\" : \""+ediId
-                    +"\", \"GlobalParentId\" : \""+(ownerNetworkParticipantId == null ? "" : ownerNetworkParticipantId.toString())
+                    +"\", \"GlobalParentId\" : \""+ globalId
                     +"\", \"BookerName\" : \""+bookerName
                     +"\", \"Date\" : "+(inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString())+"}");
         }
@@ -986,6 +987,14 @@ public class OutboundServiceImpl implements OutboundService {
             throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
 
         return networkParticipant.get().getId();
+    }
+
+    private String getGlobalId(Integer inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
+        if (!networkParticipant.isPresent())
+            throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
+
+        return networkParticipant.get().getGlobalId();
     }
 
     private IntegrationProfile getIntegrationProfileById(MetaData metaData) {
