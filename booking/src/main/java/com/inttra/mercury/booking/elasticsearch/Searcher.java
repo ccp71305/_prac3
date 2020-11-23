@@ -258,6 +258,28 @@ public class Searcher {
 	}
 
 
+	@Timed
+	public SearchResult findByInttraReferenceNumberAndCompanyId(String inttraReferenceNumber, String inttraCompanyId) throws IOException {
+		List<String> companyIds = getChildren(inttraCompanyId);
+		BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery()
+				.must(QueryBuilders.termQuery(ElasticsearchSupport.INTTRA_REFERENCE_FIELD, inttraReferenceNumber))
+				.must(QueryBuilders.termsQuery(ElasticsearchSupport.COMPANYIDS, companyIds));
+
+		SearchSourceBuilder searchSourceBuilder = SearchSourceBuilder.searchSource()
+				.query(queryBuilder)
+				.size(ElasticsearchSupport.MIN_RESULT_SET_SIZE);
+
+		String request = searchSourceBuilder.toString();
+		Search search = new Search.Builder(request)
+						.addIndex(ElasticsearchSupport.INDEX_NAME)
+						.addType(ElasticsearchSupport.BOOKING_MAPPING_NAME)
+						.build();
+
+		SearchResult searchResult = jestClient.execute(search);
+		return searchResult;
+	}
+
+
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public BookingSummaryResponse getBookingSummary(Integer companyId, int daysInRange) {
 

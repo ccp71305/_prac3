@@ -643,6 +643,32 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Assert.assertFalse(indexedBooking3.isPresent());
 
 	}
+
+	@Test(groups = { "integration"} )
+	public void testFindByInttraReferenceNumber_CompanyId() throws Exception {
+
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber);
+
+		Indexer indexer = getInstance(Indexer.class);
+
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
+
+		Thread.sleep(3000);
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult result1 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, "888999");
+		Optional<IndexedBooking> indexedBooking1 = extractBooking(result1, indexedBooking0);
+		Assert.assertTrue(indexedBooking1.isPresent());
+
+		SearchResult result3 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, TestSupport.genRandomString("COMPANYID_"));
+		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
+		Assert.assertFalse(indexedBooking3.isPresent());
+
+	}
 	
 	private void assertSimpleSearchWithFiltersFinds(Searcher searcher, InttraPrincipal actor, String query, SearchFilters searchFilters, Long expectedCount) throws Exception {
 		

@@ -19,6 +19,8 @@ public class ElasticsearchSupport {
 	public static final String BOOKING_MAPPING_NAME = "Booking";
 	public static String INTTRA_REFERENCE_FIELD = "inttraReferenceNumber";
 
+	public static String COMPANYIDS = "companyIds";
+
 
 	
 	public static final int DEFAULT_FROM = 0;

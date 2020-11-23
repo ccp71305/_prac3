@@ -1,37 +1,45 @@
 package com.inttra.mercury.booking.resources;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.userservice.UserService;
+import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.booking.preferences.CargoScreenPreference;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.search.aggregation.MetricAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.NotFoundException;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class SearchResourceTest {
 
 	private SearchResult newMockSearchResult(List<Entry> entries, Long total) {
 		
-		TermsAggregation termsAggregation = Mockito.mock(TermsAggregation.class);
+		TermsAggregation termsAggregation = mock(TermsAggregation.class);
 		Mockito.when(termsAggregation.getBuckets()).thenReturn(entries);
 		
-		MetricAggregation metricAggregation = Mockito.mock(MetricAggregation.class);
+		MetricAggregation metricAggregation = mock(MetricAggregation.class);
 
-		TermsAggregation emptyAggregation = Mockito.mock(TermsAggregation.class);
+		TermsAggregation emptyAggregation = mock(TermsAggregation.class);
 		Mockito.when(emptyAggregation.getBuckets()).thenReturn(Collections.emptyList());
 		
 		Mockito.when(metricAggregation.getTermsAggregation(Mockito.eq(Searcher.CARRIER_ID_AGGREGATION_NAME)))
@@ -43,7 +51,7 @@ public class SearchResourceTest {
 		Mockito.when(metricAggregation.getTermsAggregation(Mockito.eq(Searcher.CREATED_BY_AGGREGATION_NAME)))
 		.thenReturn(emptyAggregation);
 		
-		SearchResult result = Mockito.mock(SearchResult.class);
+		SearchResult result = mock(SearchResult.class);
 		Mockito.when(result.getAggregations()).thenReturn(metricAggregation);
 		Mockito.when(result.getTotal()).thenReturn(total);
 		
@@ -53,26 +61,28 @@ public class SearchResourceTest {
 	@Test
 	public void testNewSearchResponseBlankCarrierNamesAreFiltered1() {
 		
-		Searcher searcher = Mockito.mock(Searcher.class);
+		Searcher searcher = mock(Searcher.class);
 		
-		Indexer indexer = Mockito.mock(Indexer.class);
+		Indexer indexer = mock(Indexer.class);
 		
-		BookingService bookingService = Mockito.mock(BookingService.class);
+		BookingService bookingService = mock(BookingService.class);
 
-		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
+		BookingConfig bookingConfig = mock(BookingConfig.class);
 		
-		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
 
-		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
+		CargoScreenPreference cargoScreenPreference = mock(CargoScreenPreference.class);
+
+		UserServiceImpl userService = mock(UserServiceImpl.class);
 		
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, userService);
 		
-		Entry entryWithName = Mockito.mock(Entry.class);
+		Entry entryWithName = mock(Entry.class);
 		Mockito.when(entryWithName.getKey()).thenReturn("888999|Beluga Ocean Logistics");
 		Mockito.when(entryWithName.getCount()).thenReturn(1L);
 		Mockito.when(entryWithName.getName()).thenReturn("bucket");
 		
-		Entry entryWithoutName = Mockito.mock(Entry.class);
+		Entry entryWithoutName = mock(Entry.class);
 		Mockito.when(entryWithoutName.getKey()).thenReturn("888999|");
 		Mockito.when(entryWithoutName.getCount()).thenReturn(1L);
 		Mockito.when(entryWithoutName.getName()).thenReturn("bucket");
@@ -99,27 +109,28 @@ public class SearchResourceTest {
 	@Test
 	public void testNewSearchResponseBlankCarrierNamesAreFiltered2() {
 		
-		Searcher searcher = Mockito.mock(Searcher.class);
+		Searcher searcher = mock(Searcher.class);
 		
-		Indexer indexer = Mockito.mock(Indexer.class);
+		Indexer indexer = mock(Indexer.class);
 		
-		BookingService bookingService = Mockito.mock(BookingService.class);
+		BookingService bookingService = mock(BookingService.class);
 
-		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
+		BookingConfig bookingConfig = mock(BookingConfig.class);
 		
-		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByInttraCompanyId("888999")).thenReturn(Optional.of(NetworkParticipant.builder().inttraCompanyId("888999").name("Beluga Ocean Logistics").build()));
 		
-		Entry entryWithoutName = Mockito.mock(Entry.class);
+		Entry entryWithoutName = mock(Entry.class);
 		Mockito.when(entryWithoutName.getKey()).thenReturn("888999|");
 		Mockito.when(entryWithoutName.getCount()).thenReturn(1L);
 		Mockito.when(entryWithoutName.getName()).thenReturn("bucket");
 		
 		SearchResult result = newMockSearchResult(CollectionSupport.list(entryWithoutName), 1L);
 
-		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
+		CargoScreenPreference cargoScreenPreference = mock(CargoScreenPreference.class);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
+
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, mock(UserServiceImpl.class));
 		
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		
@@ -143,22 +154,22 @@ public class SearchResourceTest {
 	@Test
 	public void testNewSearchResponseNullTotal() {
 		
-		Searcher searcher = Mockito.mock(Searcher.class);
+		Searcher searcher = mock(Searcher.class);
 		
-		Indexer indexer = Mockito.mock(Indexer.class);
+		Indexer indexer = mock(Indexer.class);
 		
-		BookingService bookingService = Mockito.mock(BookingService.class);
+		BookingService bookingService = mock(BookingService.class);
 
-		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
+		BookingConfig bookingConfig = mock(BookingConfig.class);
 		
-		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByInttraCompanyId("888999")).thenReturn(Optional.of(NetworkParticipant.builder().inttraCompanyId("888999").name("Beluga Ocean Logistics").build()));
 		
 		SearchResult result = newMockSearchResult(Collections.emptyList(), null);
 
-		CargoScreenPreference cargoScreenPreference = Mockito.mock(CargoScreenPreference.class);
+		CargoScreenPreference cargoScreenPreference = mock(CargoScreenPreference.class);
 
-		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference);
+		SearchResource searchResource = new SearchResource(searcher, indexer, bookingService, networkParticipantService, bookingConfig, cargoScreenPreference, mock(UserServiceImpl.class));
 
 		SearchResponse searchResponse = searchResource.newSearchResponse(result, 0);
 		
@@ -166,5 +177,46 @@ public class SearchResourceTest {
 		
 	}
 
+
+	@Test(expectedExceptions =  {BadRequestException.class, NotFoundException.class})
+	public void testDoesUserHaveAccessOnBooking_InvalidInput() throws IOException {
+
+		SearchResource searchResource = new SearchResource(mock(Searcher.class), mock(Indexer.class), mock(BookingService.class), mock(NetworkParticipantServiceImpl.class),
+				mock(BookingConfig.class), mock(CargoScreenPreference.class), mock(UserService.class));
+
+		boolean result = searchResource.doesUserHaveAccessOnBooking(null,null);
+
+	}
+
+
+	@Test
+	public void testDoesUserHaveAccessOnBooking() throws IOException {
+		UserService userService = mock(UserService.class);
+		Searcher searcher = mock(Searcher.class);
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTAREFNUM_");
+		String loginName = "devTest@inttra.com";
+		String loginNameWithNoAccess = "devTest222@inttra.com";
+
+		SearchResult resultFound = mock(SearchResult.class);
+		when(resultFound.getTotal()).thenReturn(1L);
+
+		SearchResult resultNotFound = mock(SearchResult.class);
+		when(resultNotFound.getTotal()).thenReturn(0L);
+
+		when(userService.getUserCompanyId(eq(loginName))).thenReturn("1000");
+		when(userService.getUserCompanyId(eq(loginNameWithNoAccess))).thenReturn("2000");
+		when(searcher.findByInttraReferenceNumberAndCompanyId(eq(inttraReferenceNumber), eq("1000"))).thenReturn(resultFound);
+		when(searcher.findByInttraReferenceNumberAndCompanyId(eq(inttraReferenceNumber), eq("2000"))).thenReturn(resultNotFound);
+
+		SearchResource searchResource = new SearchResource(searcher, mock(Indexer.class), mock(BookingService.class), mock(NetworkParticipantServiceImpl.class),
+				mock(BookingConfig.class), mock(CargoScreenPreference.class), userService);
+
+		boolean resultTrue = searchResource.doesUserHaveAccessOnBooking(inttraReferenceNumber, loginName);
+		Assert.assertTrue(resultTrue);
+
+		boolean resultFalse = searchResource.doesUserHaveAccessOnBooking(inttraReferenceNumber, loginNameWithNoAccess);
+		Assert.assertFalse(resultFalse);
+
+	}
 	
 }
