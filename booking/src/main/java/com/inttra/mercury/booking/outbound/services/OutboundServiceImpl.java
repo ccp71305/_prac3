@@ -958,14 +958,21 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
             String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
             if (Strings.isNullOrEmpty(ediId)) {
-                if (inputContract.getBookingStateValue().equals(BookingState.REQUEST)) {
+                if (inputContract.getBookingStateValue().equals(BookingState.REQUEST) ||
+                        inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
                     ediId = ((BookingRequestContract) inputContract).getSenderID();
                 }
             }
             tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
-            String globalId = getGlobalId(Integer.parseInt(bookerId));
-            if (globalId != null) {
-                tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, globalId);
+            Optional<NetworkParticipant> networkParticipant = getGlobalParent(Integer.parseInt(bookerId));
+            String globalId = networkParticipant.get().getGlobalId();
+            tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_ID, globalId);
+            String countryName = "";
+            if (networkParticipant.get().getAddress() != null &&
+                    !networkParticipant.get().getAddress().isEmpty()) {
+                countryName = networkParticipant.get().getAddress().stream()
+                        .map(com.inttra.mercury.booking.networkservices.participant.model.Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
+                tokenAccumalator.put(EventGenerator.TOKEN_COUNTRY, countryName);
             }
             tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, bookerName);
             tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
@@ -977,7 +984,8 @@ public class OutboundServiceImpl implements OutboundService {
                     +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
                     +"\", \"Warnings\" : \""+warningString
                     +"\", \"EDId\" : \""+ediId
-                    +"\", \"GlobalParentId\" : \""+ globalId
+                    +"\", \"GlobalId\" : \""+ globalId
+                    +"\", \"Country\" : \""+ countryName
                     +"\", \"BookerName\" : \""+bookerName
                     +"\", \"Date\" : "+(inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString())+"}");
         }
@@ -1003,12 +1011,12 @@ public class OutboundServiceImpl implements OutboundService {
         return networkParticipant.get().getId();
     }
 
-    private String getGlobalId(Integer inttraCompanyId) {
+    private Optional<NetworkParticipant> getGlobalParent(Integer inttraCompanyId) {
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
         if (!networkParticipant.isPresent())
             throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
 
-        return networkParticipant.get().getGlobalId();
+        return networkParticipant;
     }
 
     private IntegrationProfile getIntegrationProfileById(MetaData metaData) {
