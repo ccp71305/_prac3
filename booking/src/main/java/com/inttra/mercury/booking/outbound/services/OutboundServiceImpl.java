@@ -570,7 +570,8 @@ public class OutboundServiceImpl implements OutboundService {
                 }
                 // send to transformer if EDI Actions Exists
                 if (ediActions.size() > 0
-                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations() )) {
+                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations(),
+                        (booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null))) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
                     actionsPerformed.addAll(ediActions);
@@ -935,34 +936,56 @@ public class OutboundServiceImpl implements OutboundService {
         MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
         if (!outmapWarnings.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, "-warning");
+            addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
             Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
             String bookerId = inputContract.getBookerId();
+            String carrierId = inputContract.getCarrierId();
             String bookerName = inputContract.getBooker().getPartyName();
             if (booker.isPresent()) {
                 bookerId = booker.get().getPartyId();
                 bookerName = booker.get().getPartyName();
+                tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, bookerId);
             }
-            addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
+            if (Strings.isNullOrEmpty(carrierId)) {
+                Optional<TransactionParty> carrierParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier);
+                if (carrierParty.isPresent()) {
+                    carrierId = carrierParty.get().getPartyId();
+                    tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, carrierId);
+                }
+            }
             String warningString = Json.toJsonString(outmapWarnings);
             LocalDate date = DateTime.now().toLocalDate();
             tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
             String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+            if (Strings.isNullOrEmpty(ediId)) {
+                if (inputContract.getBookingStateValue().equals(BookingState.REQUEST) ||
+                        inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
+                    ediId = ((BookingRequestContract) inputContract).getSenderID();
+                }
+            }
             tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
-            Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(bookerId));
-            if (ownerNetworkParticipantId != null) {
-                tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_PARENT_ID, ownerNetworkParticipantId.toString());
+            Optional<NetworkParticipant> networkParticipant = getGlobalParent(Integer.parseInt(bookerId));
+            String globalId = networkParticipant.get().getGlobalId();
+            tokenAccumalator.put(EventGenerator.TOKEN_GLOBAL_ID, globalId);
+            String countryName = "";
+            if (networkParticipant.get().getAddress() != null &&
+                    !networkParticipant.get().getAddress().isEmpty()) {
+                countryName = networkParticipant.get().getAddress().stream()
+                        .map(com.inttra.mercury.booking.networkservices.participant.model.Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
+                tokenAccumalator.put(EventGenerator.TOKEN_COUNTRY, countryName);
             }
             tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_NAME, bookerName);
             tokenAccumalator.put(EventGenerator.TOKEN_CONTRACT_CREATION_DATE, (inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString()));
             eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
             log.info("{\"logName\" : \"BookingWarnings\", \"InttraReferenceNumber\" : \""+inputContract.getInttraReference()+"\", \"ShipmentId\" : \""+inputContract.getShipmentId()
-                    +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+inputContract.getBookerId()
-                    +"\", \"CarrierId\": \""+inputContract.getCarrierId()
+                    +"\", \"CarrierRef\" : \""+inputContract.getCarrierReferenceNumber()+"\", \"BookerCompanyId\" : \""+bookerId
+                    +"\", \"CarrierId\": \""+carrierId
                     +"\", \"ShipperId\" : \""+inputContract.getShipperId()
                     +"\", \"BookingState\" : \""+(inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode())
                     +"\", \"Warnings\" : \""+warningString
                     +"\", \"EDId\" : \""+ediId
-                    +"\", \"GlobalParentId\" : \""+(ownerNetworkParticipantId == null ? "" : ownerNetworkParticipantId.toString())
+                    +"\", \"GlobalId\" : \""+ globalId
+                    +"\", \"Country\" : \""+ countryName
                     +"\", \"BookerName\" : \""+bookerName
                     +"\", \"Date\" : "+(inputContract.getCreationDate() != null ? inputContract.getCreationDate().getDateValue() : date.toString())+"}");
         }
@@ -986,6 +1009,14 @@ public class OutboundServiceImpl implements OutboundService {
             throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
 
         return networkParticipant.get().getId();
+    }
+
+    private Optional<NetworkParticipant> getGlobalParent(Integer inttraCompanyId) {
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByInttraCompanyId(inttraCompanyId.toString());
+        if (!networkParticipant.isPresent())
+            throw new RuntimeException("Network participant not found for InttraCompanyId:" + inttraCompanyId.toString());
+
+        return networkParticipant;
     }
 
     private IntegrationProfile getIntegrationProfileById(MetaData metaData) {

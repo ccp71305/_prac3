@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.outbound.custom;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -10,15 +13,22 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.subscription.model.Customization;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -199,5 +209,51 @@ public class CustomizationHandlerTest {
         customizationHandler.applyGlobalId(111111, contract, booking);
         Assert.assertEquals(contract.getGlobalId(), globalIdConfig.get(111111).get("888888"));
 
+    }
+
+    @Test
+    public void testApplyCompanySpecificEDICustomizations() {
+
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("777777").build();
+        Booking booking = mock(Booking.class);
+        when(booking.calcCarrier()).thenReturn(booker);
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
+                new BCReference(BCReferenceType.BookingNumber, "CARRIER_SR1"),
+                new BCReference(BCReferenceType.ShipmentID, "CARRIER_SI1_01"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SR1"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1")
+        ));
+        List<BRReference> customerReferences = new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
+                new BRReference(BRReferenceType.BookingNumber, "REQUEST_SR1"),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "REQUEST_ON1"),
+                new BRReference(BRReferenceType.ShipmentID, "REQUEST_SI1_01"),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF1")
+        ));
+        contract.setReferences(confirmReferences);
+        List<Customization> customizations = new ArrayList<>();
+        List<String> carrierList = Arrays.asList("MSCU", "NCLU");
+        Customization customization = Customization.builder().enabled(true).name("kuehneNagelCustomization").carrierSCACs(carrierList).build();
+        customizations.add(customization);
+        EnrichedAttributes attributes = mock(EnrichedAttributes.class);
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("666666").partyScac("0BEL").build();
+        when(attributes.getResolvedParty(PartyRole.Carrier)).thenReturn(carrier);
+
+        ediCustomizations = new EdiCustomizations();
+        customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
+
+        customizationHandler.ApplyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
+        Assert.assertEquals(contract.getReferences().size(), 4);
+        //Check if Carrier RFF+FF & RFF+SI are removed & Customer ones are still present
+        Assert.assertTrue(!contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1")));
+        Assert.assertTrue(!contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SR1")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF1")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "REQUEST_SR1")));
     }
 }
