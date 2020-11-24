@@ -249,6 +249,12 @@ public class BookingRequestContract implements Contract {
 
     @DynamoDBIgnore
     @JsonIgnore
+    public String getSenderID() {
+        return senderID;
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
     public String getForwarderId() {
         return getPartyID(PartyRole.Forwarder);
     }

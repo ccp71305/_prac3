@@ -936,6 +936,7 @@ public class OutboundServiceImpl implements OutboundService {
         MultivaluedHashMap<String, String> outmapWarnings = extractErrorsOrWarnings(errors, ValidationType.WARNING);
         if (!outmapWarnings.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, "-warning");
+            addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
             Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
             String bookerId = inputContract.getBookerId();
             String carrierId = inputContract.getCarrierId();
@@ -943,21 +944,24 @@ public class OutboundServiceImpl implements OutboundService {
             if (booker.isPresent()) {
                 bookerId = booker.get().getPartyId();
                 bookerName = booker.get().getPartyName();
-                if (Strings.isNullOrEmpty(bookerId)) {
-                    TransactionParty bookerParty = enrichedAttributes.getResolvedParty(PartyRole.Booker);
-                    bookerId = bookerParty.getPartyINTTRACompanyId();
-                    bookerName = bookerParty.getPartyName();
-                }
+                tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, bookerId);
             }
             if (Strings.isNullOrEmpty(carrierId)) {
-                TransactionParty carrierParty = enrichedAttributes.getResolvedParty(PartyRole.Carrier);
-                carrierId = carrierParty.getPartyINTTRACompanyId();
+                Optional<TransactionParty> carrierParty = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Carrier);
+                if (carrierParty.isPresent()) {
+                    carrierId = carrierParty.get().getPartyId();
+                    tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, carrierId);
+                }
             }
-            addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
             String warningString = Json.toJsonString(outmapWarnings);
             LocalDate date = DateTime.now().toLocalDate();
             tokenAccumalator.put(EventGenerator.TOKEN_WARNINGS, warningString);
             String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
+            if (Strings.isNullOrEmpty(ediId)) {
+                if (inputContract.getBookingStateValue().equals(BookingState.REQUEST)) {
+                    ediId = ((BookingRequestContract) inputContract).getSenderID();
+                }
+            }
             tokenAccumalator.put(EventGenerator.TOKEN_EDI_ID, ediId);
             String globalId = getGlobalId(Integer.parseInt(bookerId));
             if (globalId != null) {
