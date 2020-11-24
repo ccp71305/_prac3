@@ -34,6 +34,8 @@ import java.util.Optional;
 @Consumes(MediaType.APPLICATION_JSON)
 public class ParticipantAliasResource {
 
+    public static final int INTTRA_COMPANY_ID = 1000;
+
     private ParticipantAliasService aliasService;
 
     @Inject
@@ -44,16 +46,24 @@ public class ParticipantAliasResource {
     @GET
     @Timed
     @Path("/{participantId}/aliases")
-    public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public Optional<Alias> findAlias(@Context SecurityContext context, @PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, ownerId);
+
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
     }
 
     @GET
     @Timed
     @Path("/aliases/{alias}")
-    public Optional<List<Alias>> findAlias(@NotNull @PathParam("alias") String alias,
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public Optional<List<Alias>> findAlias(@Context SecurityContext context, @NotNull @PathParam("alias") String alias,
                                  @NotNull @QueryParam("participantId") Integer ownerId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, ownerId);
+
         List<Alias> aliasList = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
     }
@@ -62,16 +72,21 @@ public class ParticipantAliasResource {
     @Timed
     @Path("/aliases")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public Optional<List<Alias>> findParticipantsAlias(@NotNull @QueryParam("ownerId") Integer ownerId) {
+    public Optional<List<Alias>> findParticipantsAlias(@Context SecurityContext context, @NotNull @QueryParam("ownerId") Integer ownerId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, ownerId);
+
         List<Alias> aliasList = aliasService.getAlias(ownerId);
         return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
     }
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias addAlias(@Context SecurityContext context, @Valid Alias newAlias) {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(actor, newAlias.getOwnerId());
+
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = aliasService.create(newAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
@@ -80,9 +95,11 @@ public class ParticipantAliasResource {
     @PUT
     @Timed
     @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias updateAlias(@Context SecurityContext context, @Valid Alias changedAlias, @PathParam("id") int aliasId) {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(actor, changedAlias.getOwnerId());
+
         changedAlias.setLastModifiedBy(actor.calcFullName());
         changedAlias.setId(aliasId);
         Optional<Alias> alias = aliasService.update(changedAlias);
@@ -92,9 +109,28 @@ public class ParticipantAliasResource {
     @DELETE
     @Timed
     @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public void deleteAlias(@PathParam("id") int aliasId) {
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
+        Alias alias = findAliasById(aliasId);
+        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+
+        if (alias != null) {
+        verifyUserCompany(actor, alias.getOwnerId());
         aliasService.delete(aliasId);
+        }
+    }
+
+
+    public Alias findAliasById(int aliasId) {
+        Optional<Alias> alias = aliasService.getAliasById(aliasId);
+        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+    }
+
+
+    private void verifyUserCompany(InttraPrincipal loggedInUser, int ownerId) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(ownerId))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
     }
 
 }

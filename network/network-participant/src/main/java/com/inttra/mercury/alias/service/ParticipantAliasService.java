@@ -32,8 +32,12 @@ public class ParticipantAliasService {
         return aliasRepository.find(ownerType, ownerId, refId);
     }
 
+    public Optional<Alias> getAliasById(int aliasId) {
+        return aliasRepository.findByAliasId(aliasId);
+    }
+
     public List<Alias> getAlias(int ownerId) {
-        return aliasRepository.find(ownerId);
+        return aliasRepository.findByOwnerId(ownerId);
     }
 
     @Transactional
