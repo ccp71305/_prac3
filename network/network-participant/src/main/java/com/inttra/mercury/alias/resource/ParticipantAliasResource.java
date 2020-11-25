@@ -46,24 +46,16 @@ public class ParticipantAliasResource {
     @GET
     @Timed
     @Path("/{participantId}/aliases")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public Optional<Alias> findAlias(@Context SecurityContext context, @PathParam("participantId") Integer refParticipantId,
+    public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(loggedInUser, ownerId);
-
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
     }
 
     @GET
     @Timed
     @Path("/aliases/{alias}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public Optional<List<Alias>> findAlias(@Context SecurityContext context, @NotNull @PathParam("alias") String alias,
-                                 @NotNull @QueryParam("participantId") Integer ownerId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(loggedInUser, ownerId);
-
+    public Optional<List<Alias>> findAlias(@NotNull @PathParam("alias") String alias,
+                                           @NotNull @QueryParam("participantId") Integer ownerId) {
         List<Alias> aliasList = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
     }
