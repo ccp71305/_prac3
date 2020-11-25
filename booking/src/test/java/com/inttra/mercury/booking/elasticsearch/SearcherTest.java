@@ -49,6 +49,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.testng.AssertJUnit.assertEquals;
 import static org.testng.AssertJUnit.assertNotNull;
@@ -641,6 +642,34 @@ public class SearcherTest extends AbstractIntegrationTest {
 		SearchResult result3 = searcher.findByInttraReferenceNumber(unrelatedActor, inttraReferenceNumber);
 		Optional<IndexedBooking> indexedBooking3 = extractBooking(result3, indexedBooking0);
 		Assert.assertFalse(indexedBooking3.isPresent());
+
+	}
+
+	@Test(groups = { "integration"} )
+	public void testFindByInttraReferenceNumber_CompanyId() throws Exception {
+
+		String bookingId = TestSupport.genRandomString("BOOKING_");
+		String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+		SimpleParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyINTTRACompanyId("802441").build();
+        SimpleParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyINTTRACompanyId("800000").build();
+
+
+		BookingAndValidationContext bookingAndValidationContext = genRandomBookingAndValidationContext(bookingId, inttraReferenceNumber, Stream.of(booker, carrier).collect(Collectors.toSet()));
+
+		Indexer indexer = getInstance(Indexer.class);
+
+		IndexedBooking indexedBooking0 = indexer.index(bookingAndValidationContext.getBooking());
+
+		Thread.sleep(3000);
+
+		Searcher searcher = getInstance(Searcher.class);
+
+		SearchResult result1 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, "802441");
+		Assert.assertTrue(result1.getTotal() > 0);
+
+		SearchResult result2 = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, TestSupport.genRandomString("COMPANYID_"));
+		Assert.assertFalse(result2.getTotal() >  0);
 
 	}
 	
