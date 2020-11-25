@@ -21,13 +21,13 @@ VALUES (26,8,'fileNamePattern','[ipName]_[format]_[gmtDateTime]_[randomSequence]
 INSERT INTO `IntegrationProfileFormatAttribute` (`Id`,`integrationProfileFormatId`,`integrationProfileFormatAttrTypeCode`,`value`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
 VALUES (27,8,'fileNameSuffix','txt','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
 INSERT INTO `IntegrationProfileFormatAttribute` (`Id`,`integrationProfileFormatId`,`integrationProfileFormatAttrTypeCode`,`value`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
-VALUES (28,8,'senderEDIId','INTTRA','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
+VALUES (28,8,'senderEDIId','INTTRANG2','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
 INSERT INTO `IntegrationProfileFormatAttribute` (`Id`,`integrationProfileFormatId`,`integrationProfileFormatAttrTypeCode`,`value`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
 VALUES (29,8,'receiverEDIId','CA2000','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
 INSERT INTO `IntegrationProfileFormatAttribute` (`Id`,`integrationProfileFormatId`,`integrationProfileFormatAttrTypeCode`,`value`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
 VALUES (30,8,'groupReceiverEDIId','CA2000','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
 INSERT INTO `IntegrationProfileFormatAttribute` (`Id`,`integrationProfileFormatId`,`integrationProfileFormatAttrTypeCode`,`value`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
-VALUES (31,8,'groupSenderEDIId','INTTRA','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
+VALUES (31,8,'groupSenderEDIId','INTTRANG2','2018-03-01 00:00:00','Admin','2018-03-01 00:00:00','Admin');
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;

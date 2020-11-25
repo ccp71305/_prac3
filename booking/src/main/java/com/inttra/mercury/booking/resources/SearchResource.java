@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
@@ -9,6 +10,7 @@ import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.preferences.CargoScreenPreference;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -35,6 +37,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -65,9 +68,11 @@ public class SearchResource {
 
 	private CargoScreenPreference cargoScreenPreference;
 
+	private UserService userService;
+
 	@Inject
 	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService,
-                          BookingConfig bookingConfig, CargoScreenPreference cargoScreenPreference
+                          BookingConfig bookingConfig, CargoScreenPreference cargoScreenPreference, UserService userService
                           ) {
 		this.searcher = searcher;
 		this.indexer = indexer;
@@ -75,6 +80,7 @@ public class SearchResource {
 		this.networkParticipantService = networkParticipantService;
 		this.bookingConfig = bookingConfig;
 		this.cargoScreenPreference = cargoScreenPreference;
+		this.userService = userService;
 	}
 	
 	@GET
@@ -223,6 +229,20 @@ public class SearchResource {
 														@NotNull @QueryParam("rangeInDays") Integer rangeInDays) {
 		InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
 		return searcher.getBookingSummary(actor.getCompanyId(), rangeInDays);
+	}
+
+
+	@GET
+	@Path("/hasaccess")
+	@ApiOperation(value = "Booking - Check User access on booking ")
+	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+	public boolean doesUserHaveAccessOnBooking(@NotNull @QueryParam("inttrareferencenumber") String inttraReferenceNumber, @NotNull @QueryParam("loginname") String loginName) throws IOException {
+		String inttraCompanyId = userService.getUserCompanyId(loginName);
+		if(Strings.isNullOrEmpty(inttraCompanyId)) {
+			throw new NotFoundException("User info not found.");
+		}
+		SearchResult searchResult = searcher.findByInttraReferenceNumberAndCompanyId(inttraReferenceNumber, inttraCompanyId);
+		return searchResult.getTotal() > 0;
 	}
 
 }

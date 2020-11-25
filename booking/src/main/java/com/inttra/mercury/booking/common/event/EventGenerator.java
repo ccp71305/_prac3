@@ -60,7 +60,8 @@ public class EventGenerator {
 
     public static final String TOKEN_ERRORS = "tokenErrors";
     public static final String TOKEN_WARNINGS = "tokenWarnings";
-    public static final String TOKEN_GLOBAL_PARENT_ID = "globalParentId";
+    public static final String TOKEN_GLOBAL_ID = "globalId";
+    public static final String TOKEN_COUNTRY = "country";
     public static final String TOKEN_EDI_ID = "ediId";
     public static final String TOKEN_CONTRACT_CREATION_DATE = "contractCreationDate";
 
