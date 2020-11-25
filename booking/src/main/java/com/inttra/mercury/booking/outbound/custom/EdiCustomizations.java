@@ -39,6 +39,8 @@ public class EdiCustomizations {
         List<BCReference> references = confirmPendingMessage.getReferences();
 
         if (references != null && !references.isEmpty()) {
+            //KN does not need Carrier FF & SI to be sent to them
+            removeCarrierFFAndSIIfPresent(references, customerReferernces);
 
             List<BCReference> purchaseOrderNumbers = getReferences(references, BCReferenceType.PurchaseOrderNumber);
             List<BCReference> shipperReferenceNumbers = getReferences(references, BCReferenceType.ShipperReferenceNumber);
@@ -58,8 +60,6 @@ public class EdiCustomizations {
                 }
                 removePurchaseOrderNumbers(references, carrierSCAC);
             }
-            //KN does not need Carrier FF & SI to be sent to them
-            removeCarrierFFAndSIIfPresent(references, customerReferernces);
             confirmPendingMessage.setReferences(references);
         }
         return  true;

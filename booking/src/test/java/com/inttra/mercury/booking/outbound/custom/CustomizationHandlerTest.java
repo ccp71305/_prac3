@@ -220,29 +220,28 @@ public class CustomizationHandlerTest {
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
-                new BCReference(BCReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
-                new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
-                new BCReference(BCReferenceType.BookingNumber, "CARRIER_SR1"),
-                new BCReference(BCReferenceType.ShipmentID, "CARRIER_SI1_01"),
-                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SR1"),
-                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1")
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "SICARRRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCARRRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.BookingNumber, "BN2007022004"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001Carrier01"),
+
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
+
         List<BRReference> customerReferences = new ArrayList<>(Arrays.asList(
-                new BRReference(BRReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
-                new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF1"),
-                new BRReference(BRReferenceType.BookingNumber, "REQUEST_SR1"),
-                new BRReference(BRReferenceType.PurchaseOrderNumber, "REQUEST_ON1"),
-                new BRReference(BRReferenceType.ShipmentID, "REQUEST_SI1_01"),
-                new BRReference(BRReferenceType.ShipperReferenceNumber, "REQUEST_SR1"),
-                new BRReference(BRReferenceType.FreightForwarderRefNumber, "REQUEST_FF1")
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01"),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
         contract.setReferences(confirmReferences);
         List<Customization> customizations = new ArrayList<>();
-        List<String> carrierList = Arrays.asList("MSCU", "NCLU");
+        List<String> carrierList = Arrays.asList("MSCU", "NCLU", "CA20");
         Customization customization = Customization.builder().enabled(true).name("kuehneNagelCustomization").carrierSCACs(carrierList).build();
         customizations.add(customization);
         EnrichedAttributes attributes = mock(EnrichedAttributes.class);
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("666666").partyScac("0BEL").build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("666666").partyScac("CA20").build();
         when(attributes.getResolvedParty(PartyRole.Carrier)).thenReturn(carrier);
 
         ediCustomizations = new EdiCustomizations();
@@ -251,9 +250,52 @@ public class CustomizationHandlerTest {
         customizationHandler.ApplyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
         Assert.assertEquals(contract.getReferences().size(), 4);
         //Check if Carrier RFF+FF & RFF+SI are removed & Customer ones are still present
-        Assert.assertTrue(!contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF1")));
-        Assert.assertTrue(!contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "CARRIER_SR1")));
-        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "REQUEST_FF1")));
-        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "REQUEST_SR1")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01")));
+        Assert.assertFalse(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCARRRFFSINOTEQTOBN1125_01")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.BookingNumber, "BN2007022004")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "ON001Carrier01")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")));
+        Assert.assertFalse(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "SICARRRFFSINOTEQTOBN1125_01")));
     }
+
+    @Test
+    public void testNoOutboundFileForMSC() {
+
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("777777").build();
+        Booking booking = mock(Booking.class);
+        when(booking.calcCarrier()).thenReturn(booker);
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
+                new BCReference(BCReferenceType.BookingNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARR001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARR001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "CARR001_ON1EQTOBN1125_01"),
+
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
+        ));
+
+        List<BRReference> customerReferences = new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
+        ));
+        contract.setReferences(confirmReferences);
+        List<Customization> customizations = new ArrayList<>();
+        List<String> carrierList = Arrays.asList("MSCU", "NCLU", "CA20");
+        Customization customization = Customization.builder().enabled(true).name("kuehneNagelCustomization").carrierSCACs(carrierList).build();
+        customizations.add(customization);
+        EnrichedAttributes attributes = mock(EnrichedAttributes.class);
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("666666").partyScac("MSCU").build();
+        when(attributes.getResolvedParty(PartyRole.Carrier)).thenReturn(carrier);
+
+        ediCustomizations = new EdiCustomizations();
+        customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
+
+        boolean obFileTobeSent = customizationHandler.ApplyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
+        Assert.assertFalse(obFileTobeSent);
+    }
+
 }
