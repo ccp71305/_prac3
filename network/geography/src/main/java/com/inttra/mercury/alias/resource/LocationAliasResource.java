@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.service.LocationAliasService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -20,8 +21,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +33,8 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class LocationAliasResource {
+
+    public static final int INTTRA_COMPANY_ID = 1000;
 
     private LocationAliasService aliasService;
 
@@ -40,7 +45,6 @@ public class LocationAliasResource {
 
     @GET
     @Path("/{locationId}/aliases")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
                            @NotNull @QueryParam("ownerId") Integer ownerId) {
@@ -50,7 +54,6 @@ public class LocationAliasResource {
 
     @GET
     @Path("/aliases/{alias}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@NotNull @PathParam("alias") String alias,
                            @QueryParam("participantId") Integer ownerId) {
@@ -60,26 +63,36 @@ public class LocationAliasResource {
 
     @GET
     @Path("/aliases")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
-    public Optional<List<LocationAlias>> findLocationsAlias(@NotNull @QueryParam("ownerId") Integer ownerId) {
+    public Optional<List<LocationAlias>> findLocationsAlias(@Context SecurityContext context,
+                                         @NotNull @QueryParam("ownerId") Integer ownerId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, ownerId);
+
         List<LocationAlias> locationAliasList = aliasService.getAlias(ownerId);
         return locationAliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(locationAliasList);
     }
 
     @POST
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
-    public LocationAlias addAlias(@Valid LocationAlias newAlias) {
+    public LocationAlias addAlias(@Context SecurityContext context, @Valid LocationAlias newAlias) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, newAlias.getOwnerId());
+
         Optional<LocationAlias> alias = aliasService.create(newAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
     }
 
     @PUT
     @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
-    public LocationAlias updateAlias(@Valid LocationAlias changedAlias, @PathParam("id") int aliasId) {
+    public LocationAlias updateAlias(@Context SecurityContext context, @Valid LocationAlias changedAlias, @PathParam("id") int aliasId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
+
         changedAlias.setId(aliasId);
         Optional<LocationAlias> alias = aliasService.update(changedAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
@@ -87,9 +100,27 @@ public class LocationAliasResource {
 
     @DELETE
     @Path("/aliases/{id}")
-    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
-    public void updateAlias(@PathParam("id") int aliasId) {
-        aliasService.delete(aliasId);
+    public void deleteAlias(@Context SecurityContext context, @PathParam("id") int aliasId) {
+        LocationAlias locationAlias = findAliasById(aliasId);
+        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+
+        if (locationAlias != null) {
+            verifyUserCompany(actor, locationAlias.getOwnerId());
+            aliasService.delete(aliasId);
+        }
     }
+
+    public LocationAlias findAliasById(int aliasId) {
+        Optional<LocationAlias> alias = aliasService.getAliasById(aliasId);
+        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+    }
+
+    private void verifyUserCompany(InttraPrincipal loggedInUser, int ownerId) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(ownerId))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
 }
