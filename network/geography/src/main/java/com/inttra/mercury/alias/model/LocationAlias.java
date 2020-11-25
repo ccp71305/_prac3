@@ -80,4 +80,6 @@ public class LocationAlias {
      * Name of the locationName
      */
     private String locationName;
+
+    private String description;
 }
