@@ -81,6 +81,7 @@ public class LocationAliasResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, newAlias.getOwnerId());
 
+        newAlias.setLastModifiedBy(loggedInUser.calcFullName());
         Optional<LocationAlias> alias = aliasService.create(newAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
     }
@@ -93,6 +94,7 @@ public class LocationAliasResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
 
+        changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
         changedAlias.setId(aliasId);
         Optional<LocationAlias> alias = aliasService.update(changedAlias);
         return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
