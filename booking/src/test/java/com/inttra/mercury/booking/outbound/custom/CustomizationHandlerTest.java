@@ -268,17 +268,17 @@ public class CustomizationHandlerTest {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
                 new BCReference(BCReferenceType.BookingNumber, "CUBK001_SI1EQTOBN1125_01"),
-                new BCReference(BCReferenceType.ShipperReferenceNumber, "CARR001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARR001_SI1EQTOBN1125_01"),
                 new BCReference(BCReferenceType.PurchaseOrderNumber, "CARR001_ON1EQTOBN1125_01"),
 
-                new BCReference(BCReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "CUBK001_SI1EQTOBN1125_01"),
                 new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
 
         List<BRReference> customerReferences = new ArrayList<>(Arrays.asList(
-                new BRReference(BRReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
                 new BRReference(BRReferenceType.FreightForwarderRefNumber, "CUBK001_SI1EQTOBN1125_01"),
                 new BRReference(BRReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
