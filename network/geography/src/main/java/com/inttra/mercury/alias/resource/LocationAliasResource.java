@@ -67,13 +67,12 @@ public class LocationAliasResource {
     @Path("/aliases")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
-    public Optional<List<LocationAlias>> findLocationsAlias(@Context SecurityContext context,
+    public List<LocationAlias> findLocationsAlias(@Context SecurityContext context,
                                          @NotNull @QueryParam("ownerId") Integer ownerId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, ownerId);
 
-        List<LocationAlias> locationAliasList = aliasService.getAlias(ownerId);
-        return locationAliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(locationAliasList);
+        return aliasService.getAlias(ownerId);
     }
 
     @POST

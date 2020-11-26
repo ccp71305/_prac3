@@ -64,12 +64,11 @@ public class ParticipantAliasResource {
     @Timed
     @Path("/aliases")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public Optional<List<Alias>> findParticipantsAlias(@Context SecurityContext context, @NotNull @QueryParam("ownerId") Integer ownerId) {
+    public List<Alias> findParticipantsAlias(@Context SecurityContext context, @NotNull @QueryParam("ownerId") Integer ownerId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, ownerId);
 
-        List<Alias> aliasList = aliasService.getAlias(ownerId);
-        return aliasList.isEmpty() ? Optional.empty() : Optional.ofNullable(aliasList);
+        return aliasService.getAlias(ownerId);
     }
 
     @POST
