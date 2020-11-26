@@ -1,16 +1,5 @@
 package com.inttra.mercury.dynamo.respository;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
-import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
-import com.google.common.base.Strings;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.SaveBehavior;
@@ -18,14 +7,23 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.KeyPair;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
+import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoDBId;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implements CrudRepository<T, ID> {
@@ -99,6 +97,18 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
 
     public <S extends T> S save(S entity, SaveBehavior saveBehavior) {
         DynamoDBMapperConfig newDynamoDBConfig = getClonedDynamoDBMapperConfigBuilder().withSaveBehavior(saveBehavior).build();
+        dynamoDBMapper.save(entity, newDynamoDBConfig);
+        return entity;
+    }
+
+    /**
+     * Save with Custom DynamoDBMapperConfig
+     * @param entity
+     * @param newDynamoDBConfig
+     * @param <S>
+     * @return
+     */
+    public <S extends T> S save(S entity, DynamoDBMapperConfig newDynamoDBConfig) {
         dynamoDBMapper.save(entity, newDynamoDBConfig);
         return entity;
     }

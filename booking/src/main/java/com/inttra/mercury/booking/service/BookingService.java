@@ -18,9 +18,9 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -47,6 +48,7 @@ import javax.inject.Singleton;
 import javax.validation.constraints.Size;
 import java.lang.reflect.Field;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
@@ -57,7 +59,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.Arrays;
 
 
 @Singleton
@@ -692,14 +693,17 @@ public class BookingService {
     public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
         String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
         try{
-            String rrCarrierReferenceNumber;
+            String rrCarrierReferenceNumber = "";
             boolean rrNumberAlreadyExists;
             int attempt = 0;
             do{
                 attempt++;
                 rrNumberAlreadyExists = false; // initiate to false;
-                rrCarrierReferenceNumber = rapidReservationService.getCarrierReferenceNumber(enrichedAttributes);
-                log.info(String.format("Rapid reserved carrierreferencenumber obtained from service: %s in %s attempt(s)", rrCarrierReferenceNumber, String.valueOf(attempt)));
+
+                Optional<RapidReservation> evaluatedRapidReservationSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+                if(evaluatedRapidReservationSeries.isPresent()) {
+                    rrCarrierReferenceNumber = rapidReservationService.getRapidReservationNumber(evaluatedRapidReservationSeries.get());
+                }
 
                 // check if this carrierReferenceNumber is been used before.
                 if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
@@ -713,11 +717,11 @@ public class BookingService {
             if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber) && !rrNumberAlreadyExists) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
                 bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
-                log.info(String.format("Rapid reserved carrier booking number assigned: %s", rrCarrierReferenceNumber));
+                log.info(String.format("Rapid reserved carrier booking number for carrierId: %s assigned: %s ", carrierId,  rrCarrierReferenceNumber));
             }
         }
         catch (Exception ex) {
-            log.info("Error occurred during rapid reservation process: ", ex);
+            log.info(String.format("Error occurred during rapid reservation process for carrierId: %s : ", carrierId), ex);
         }
         return bookingRequestContract;
     }
