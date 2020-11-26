@@ -45,6 +45,7 @@ public class LocationAliasResource {
 
     @GET
     @Path("/{locationId}/aliases")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
                            @NotNull @QueryParam("ownerId") Integer ownerId) {
@@ -54,6 +55,7 @@ public class LocationAliasResource {
 
     @GET
     @Path("/aliases/{alias}")
+    @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@NotNull @PathParam("alias") String alias,
                            @QueryParam("participantId") Integer ownerId) {
@@ -116,7 +118,7 @@ public class LocationAliasResource {
 
     public LocationAlias findAliasById(int aliasId) {
         Optional<LocationAlias> alias = aliasService.getAliasById(aliasId);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, int ownerId) {

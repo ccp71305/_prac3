@@ -115,7 +115,7 @@ public class ParticipantAliasResource {
 
     public Alias findAliasById(int aliasId) {
         Optional<Alias> alias = aliasService.getAliasById(aliasId);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
 
 
