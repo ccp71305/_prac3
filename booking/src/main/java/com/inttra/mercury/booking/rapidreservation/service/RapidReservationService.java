@@ -181,17 +181,20 @@ public class RapidReservationService {
 
         int attempt = 1;
         String rrNumber = "";
+        boolean retry = false;
         do {
 
+            retry = false;
             try {
                 rrNumber = getNextRapidReservationNumber(rapidReservation);
             }
             catch (ConditionalCheckFailedException cce) {
                 log.warn("ConditionalCheckFailedException Occured during RR: Attempt: " + attempt);
+                retry = true;
             }
             attempt++;
         }
-        while (!Strings.isNullOrEmpty(rrNumber) || attempt <= MAX_RETRY_COUNT);
+        while (retry && attempt <= MAX_RETRY_COUNT);
         return rrNumber;
     }
 

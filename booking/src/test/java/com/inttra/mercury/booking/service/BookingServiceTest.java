@@ -46,6 +46,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
+import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
@@ -70,12 +71,13 @@ import org.testng.annotations.Test;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.Arrays;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
@@ -83,6 +85,9 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requ
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class BookingServiceTest {
@@ -617,7 +622,8 @@ public class BookingServiceTest {
         enrichedAttributes.addTransactionParty(carrier);
 
         String expectedRRCarrierReferenceNumber = TestSupport.genRandomString("RR_CARRIER_REFERENCE");
-        when(rapidReservationService.getCarrierReferenceNumber(Mockito.any())).thenReturn(expectedRRCarrierReferenceNumber);
+        when(rapidReservationService.getEvaluatedRapidResevationSeries(Mockito.any(EnrichedAttributes.class))).thenReturn(Optional.of(RapidReservation.builder().build()));
+        when(rapidReservationService.getRapidReservationNumber(Mockito.any(RapidReservation.class))).thenReturn(expectedRRCarrierReferenceNumber);
         BookingRequestContract inputContract = new BookingRequestContract();
         inputContract = bookingService.assignRapidReservedCarrierBookingNumber(inputContract, enrichedAttributes);
 
@@ -627,6 +633,33 @@ public class BookingServiceTest {
         Assert.assertEquals(inputContract.getReferences().get(0).getReferenceType(), BRReferenceType.BookingNumber);
         Assert.assertEquals(inputContract.getReferences().get(0).getReferenceValue(), expectedRRCarrierReferenceNumber);
         Assert.assertEquals(inputContract.getCarrierReferenceNumber(), expectedRRCarrierReferenceNumber);
+    }
+
+    @Test
+    public void testRapidReservationAssignmentForCompanyWithoutRR() {
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.addTransactionLocationInfo(LocationAdditionalInfo.builder().build());
+
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId(TestSupport.genRandomString("ID_"))
+                .partyRole(PartyRole.Booker.toString()).partyName1(TestSupport.genRandomString("PN_"))
+                .build();
+
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(TestSupport.genRandomString("ID_"))
+                .partyRole(PartyRole.Carrier.toString()).partyName1(TestSupport.genRandomString("PN_"))
+                .build();
+
+        enrichedAttributes.addTransactionParty(booker);
+        enrichedAttributes.addTransactionParty(carrier);
+
+        when(rapidReservationService.getEvaluatedRapidResevationSeries(eq(enrichedAttributes))).thenReturn(Optional.empty());
+        BookingRequestContract inputContract = new BookingRequestContract();
+        inputContract = bookingService.assignRapidReservedCarrierBookingNumber(inputContract, enrichedAttributes);
+
+        Assert.assertNotNull(inputContract);
+        Assert.assertNotNull(inputContract.getReferences());
+        Assert.assertEquals(inputContract.getReferences().size(), 0);
+        verify(rapidReservationService, times(1)).getEvaluatedRapidResevationSeries(any());
+        verifyNoMoreInteractions(rapidReservationService);
     }
 
     void testUpdate(BookingState currentState, BookingState expectedState) throws Exception {
