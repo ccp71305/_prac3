@@ -692,6 +692,8 @@ public class BookingService {
 
     public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
         String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
+        String bookerId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse("");
+
         try{
             String rrCarrierReferenceNumber = "";
             boolean rrNumberAlreadyExists;
@@ -700,7 +702,7 @@ public class BookingService {
                 attempt++;
                 rrNumberAlreadyExists = false; // initiate to false;
 
-                Optional<RapidReservation> evaluatedRapidReservationSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+                Optional<RapidReservation> evaluatedRapidReservationSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
                 if(evaluatedRapidReservationSeries.isPresent()) {
                     rrCarrierReferenceNumber = rapidReservationService.getRapidReservationNumber(evaluatedRapidReservationSeries.get());
 
@@ -717,11 +719,11 @@ public class BookingService {
             if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber) && !rrNumberAlreadyExists) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
                 bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
-                log.info(String.format("Rapid reserved carrier booking number for carrierId: %s assigned: %s ", carrierId,  rrCarrierReferenceNumber));
+                log.info(String.format("Rapid reserved carrier booking number for CarrierId: %s, BookerId %s, assigned: %s ", carrierId, bookerId,  rrCarrierReferenceNumber));
             }
         }
         catch (Exception ex) {
-            log.info(String.format("Error occurred during rapid reservation process for carrierId: %s : ", carrierId), ex);
+            log.error(String.format("Error occurred during rapid reservation process for CarrierId: %s, BookerId: %s ", carrierId, bookerId), ex);
         }
         return bookingRequestContract;
     }

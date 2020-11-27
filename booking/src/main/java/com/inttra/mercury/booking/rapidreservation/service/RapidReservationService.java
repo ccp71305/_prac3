@@ -116,12 +116,15 @@ public class RapidReservationService {
     }
 
     private List<RapidReservation> getRapidReservations(String inttraCompanyId) {
+        if(Strings.isNullOrEmpty(inttraCompanyId)) {
+            return Collections.emptyList();
+        }
         List<RapidReservation> rapidReservationList = rapidReservationDao.findByInttraCompanyId(inttraCompanyId);
         return rapidReservationList != null ? rapidReservationList : Collections.emptyList();
     }
 
 
-    public Optional<RapidReservation> getEvaluatedRapidResevationSeries(EnrichedAttributes enrichedAttributes) {
+    public Optional<RapidReservation> getEligibleRapidReservationSeries(EnrichedAttributes enrichedAttributes) {
         String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
 
         // Master list.
@@ -180,13 +183,12 @@ public class RapidReservationService {
     public String getRapidReservationNumber(RapidReservation rapidReservation) {
 
         int attempt = 1;
-        String rrNumber = "";
         boolean retry = false;
         do {
 
             retry = false;
             try {
-                rrNumber = getNextRapidReservationNumber(rapidReservation);
+                return getNextRapidReservationNumber(rapidReservation);
             }
             catch (ConditionalCheckFailedException cce) {
                 log.warn("ConditionalCheckFailedException Occured during RR: Attempt: " + attempt);
@@ -195,12 +197,13 @@ public class RapidReservationService {
             attempt++;
         }
         while (retry && attempt <= MAX_RETRY_COUNT);
-        return rrNumber;
+
+        return null;
     }
 
     private String getNextRapidReservationNumber(RapidReservation sourceRapidReservation) {
 
-        String rrNumber = "";
+        String rrNumber = null;
         if (sourceRapidReservation == null) {
             return rrNumber;
         }

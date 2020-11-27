@@ -248,7 +248,7 @@ public class RapidReservationServiceTest {
       EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
           .transactionPartyList(Arrays.asList(carrier, booker)).build();
 
-      Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+      Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
       Assert.assertTrue(rrSeries.isPresent());
 	  String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
 	  Assert.assertNotNull(rapidReservationNumber);
@@ -278,7 +278,7 @@ public class RapidReservationServiceTest {
       EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
           .transactionPartyList(Arrays.asList(carrier, booker)).build();
 
-      Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+      Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
       Assert.assertTrue(rrSeries.isPresent());
       String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
 	  
@@ -299,7 +299,7 @@ public class RapidReservationServiceTest {
           .build();
     Country country = Country.builder().identifiers(Arrays.asList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
     when(geographyService.getCountryById(Mockito.anyInt())).thenReturn(Optional.of(country));
-    Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+    Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
     Assert.assertTrue(rrSeries.isPresent());
     String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
     Assert.assertNotNull(rapidReservationNumber);
@@ -316,7 +316,7 @@ public class RapidReservationServiceTest {
           .transactionPartyList(Arrays.asList(carrier, booker))
           .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
           .build();
-    Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+    Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
     Assert.assertTrue(rrSeries.isPresent());
     String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
     Assert.assertNotNull(rapidReservationNumber);
@@ -333,7 +333,7 @@ public class RapidReservationServiceTest {
           .transactionPartyList(Arrays.asList(carrier, booker))
           .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
           .build();
-    Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+    Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
     Assert.assertTrue(rrSeries.isPresent());
     String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
     Assert.assertNotNull(rapidReservationNumber);
@@ -378,7 +378,7 @@ public class RapidReservationServiceTest {
         when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
         when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.of(bookerNetworkParticipant));
 
-        Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+        Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         Assert.assertTrue(rrSeries.isPresent());
         String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
         Assert.assertNotNull(rapidReservationNumber);
@@ -395,7 +395,7 @@ public class RapidReservationServiceTest {
             .transactionPartyList(Arrays.asList(carrier, booker))
             .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
             .build();
-        Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+        Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         Assert.assertTrue(rrSeries.isPresent());
         String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
         Assert.assertNotNull(rapidReservationNumber);
@@ -413,7 +413,7 @@ public class RapidReservationServiceTest {
                 .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
                 .build();
         when(rapidReservationDao.updateRapidReservation(any(RapidReservation.class))).thenThrow(new ConditionalCheckFailedException("Test Error"));
-        Optional<RapidReservation> rrSeries = rapidReservationService.getEvaluatedRapidResevationSeries(enrichedAttributes);
+        Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         Assert.assertTrue(rrSeries.isPresent());
         String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
         Assert.assertTrue(Strings.isNullOrEmpty(rapidReservationNumber));

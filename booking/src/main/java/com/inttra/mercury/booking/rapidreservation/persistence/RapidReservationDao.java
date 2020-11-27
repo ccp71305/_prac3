@@ -16,16 +16,11 @@ import java.util.Optional;
 @Slf4j
 public class RapidReservationDao extends DynamoDBCrudRepository<RapidReservation, DynamoHashAndSortKey<String, String>> {
 
-    private DynamoDBMapperConfig dynamoDBMapperConfigForUpdate;
-
     @Inject
     public RapidReservationDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper, dynamoDBMapperConfig,
             DynamoRepositoryConfig.builder().domainType(RapidReservation.class)
                 .build());
-
-        dynamoDBMapperConfigForUpdate = getClonedDynamoDBMapperConfigBuilder()
-                .withSaveBehavior(DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES).build();
     }
 
     public List<RapidReservation> findByInttraCompanyId(String inttraCompanyId) {
@@ -38,6 +33,6 @@ public class RapidReservationDao extends DynamoDBCrudRepository<RapidReservation
     }
 
     public RapidReservation updateRapidReservation(RapidReservation rapidReservation) {
-        return save(rapidReservation, dynamoDBMapperConfigForUpdate);
+        return this.update(rapidReservation);
     }
 }

@@ -38,6 +38,8 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
 
     private String tableName;
 
+    protected DynamoDBMapperConfig dynamoDBMapperConfigForUpdate;
+
     public DynamoDBCrudRepository(
         DynamoDBMapper dynamoDBMapper,
         DynamoDBMapperConfig dynamoDBMapperConfig,
@@ -47,6 +49,8 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         this.dynamoDBMapper = dynamoDBMapper;
         this.dynamoDBMapperConfig = dynamoDBMapperConfig;
         this.domainType = entityInformation.getDomainType();
+        this.dynamoDBMapperConfigForUpdate = getClonedDynamoDBMapperConfigBuilder()
+                .withSaveBehavior(SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES).build();
     }
 
     @Override
@@ -102,14 +106,13 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     /**
-     * Save with Custom DynamoDBMapperConfig
+     * Update with Skip Null Attributes
      * @param entity
-     * @param newDynamoDBConfig
      * @param <S>
      * @return
      */
-    public <S extends T> S save(S entity, DynamoDBMapperConfig newDynamoDBConfig) {
-        dynamoDBMapper.save(entity, newDynamoDBConfig);
+    public <S extends T> S update(S entity) {
+        dynamoDBMapper.save(entity, dynamoDBMapperConfigForUpdate);
         return entity;
     }
 
