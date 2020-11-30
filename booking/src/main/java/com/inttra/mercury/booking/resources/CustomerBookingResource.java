@@ -192,7 +192,7 @@ public class CustomerBookingResource {
         if (party.getPartyINTTRACompanyId() != null || party.getPartyAlias() != null) {
             TransactionParty tempParty = partyLocator.resolveParty(party, "1000");
             participant = participantService.getByInttraCompanyId(tempParty.getPartyINTTRACompanyId())
-                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));             
+                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for Party" + party.getPartyINTTRACompanyId() + " with provided alias: " + party.getPartyAlias()));             
         } else {
              participant = participantService.getByNetworkParticipantId(principal.getNetworkParticipantId())
                     .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
