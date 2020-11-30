@@ -50,6 +50,11 @@ public class LocationAliasRepository {
         return locationsList == null ? Collections.emptyList() : locationsList;
     }
 
+    public Optional<LocationAlias> findByAliasId(int aliasId) {
+        LocationAlias result = readOnlyMapper.findByAliasId(aliasId);
+        return Optional.ofNullable(result);
+    }
+
     public Optional<LocationAlias> create(LocationAlias alias) {
         mapper.create(alias);
         return Optional.ofNullable(mapper.getAliasById(alias.getId()));

@@ -31,6 +31,10 @@ public class LocationAliasService {
         return aliasRepository.findByOwnerId(ownerId);
     }
 
+    public Optional<LocationAlias> getAliasById(int aliasId) {
+        return aliasRepository.findByAliasId(aliasId);
+    }
+    
     @Transactional
     public Optional<LocationAlias> create(LocationAlias alias) {
         ensureSinglePrime(alias);
