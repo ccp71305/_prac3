@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -67,14 +68,17 @@ public class CustomerBookingResource {
     private ValidationService validationService;
 
     private NetworkParticipantService participantService;
+    
+    private PartyLocator partyLocator;
 
     @Inject
     CustomerBookingResource(BookingService bookingService,
                            ValidationService validationService,
-                           NetworkParticipantService networkParticipantService) {
+                           NetworkParticipantService networkParticipantService, PartyLocator partyLocator) {
         this.bookingService = bookingService;
         this.validationService = validationService;
         this.participantService = networkParticipantService;
+        this.partyLocator = partyLocator;
     }
 
     @Timed
@@ -110,6 +114,7 @@ public class CustomerBookingResource {
             contract.addTransactionParty(party);
         }
         setBooker(actor, party);
+
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, null));
     }
@@ -183,9 +188,16 @@ public class CustomerBookingResource {
 
     private void setBooker(InttraPrincipal principal, TransactionParty party) {
         // This exception should never happen.
-        NetworkParticipant participant = participantService.getByNetworkParticipantId(principal.getNetworkParticipantId())
-                .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
-
+        NetworkParticipant participant;
+        if (party.getPartyINTTRACompanyId() != null || party.getPartyAlias() != null) {
+            TransactionParty tempParty = partyLocator.resolveParty(party, "1000");
+            participant = participantService.getByInttraCompanyId(tempParty.getPartyINTTRACompanyId())
+                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));             
+        } else {
+             participant = participantService.getByNetworkParticipantId(principal.getNetworkParticipantId())
+                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
+        }
+        
         party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
         party.setPartyName1(participant.getName1());
         party.setPartyName2(participant.getName2());
@@ -237,7 +249,7 @@ public class CustomerBookingResource {
                         .collect(Collectors.toList());
 
         // if no information contact is available or if no contacts are available
-        if (informationContacts.isEmpty()) {
+        if (informationContacts.isEmpty() && principal instanceof User) {
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
                 Contact userInformationContact = Contact.builder()
