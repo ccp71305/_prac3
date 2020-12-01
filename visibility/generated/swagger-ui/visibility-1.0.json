@@ -1,0 +1,453 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "version" : "1.0",
+    "title" : "Visibility API"
+  },
+  "basePath" : "/visibility",
+  "tags" : [ {
+    "name" : "Visibility API"
+  } ],
+  "paths" : {
+    "/publish" : {
+      "post" : {
+        "tags" : [ "Visibility API" ],
+        "summary" : "Submit container status event",
+        "description" : "",
+        "operationId" : "createContainerEvent",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "body",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/definitions/ContainerEventRequest"
+          }
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "default" : {
+            "description" : "successful operation"
+          }
+        }
+      }
+    },
+    "/track" : {
+      "get" : {
+        "tags" : [ "Visibility API" ],
+        "summary" : "Search all events that associated with an identifier which can be either inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
+        "description" : "Notes: 1. Only one param at a time is supported. 2.Events are grouped by different containers, which contain the latest event information for the container.",
+        "operationId" : "getEvents",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "inttra_booking_reference",
+          "in" : "query",
+          "description" : "gets all milestone events associated with the equiment. Only events related to the latest shipment to which the equipment is associated should be displayed.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "carrier_booking_reference",
+          "in" : "query",
+          "description" : "gets all milestone events associated with all equipments associated with the carrier booking reference.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "bill_of_lading_number",
+          "in" : "query",
+          "description" : "gets all milestone events associated with all equipments associated with the bill of lading number.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "equipment_reference",
+          "in" : "query",
+          "description" : "gets all milestone events associated with all equipments associated with the INTTRA booking reference.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/Container"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/track/{broad_search_key}" : {
+      "get" : {
+        "tags" : [ "Visibility API" ],
+        "summary" : "Search events through all indexes. {broad_search_key} can be any type within inttra_booking_reference, bill_of_lading_number, carrier_booking_reference or equipment_reference.",
+        "description" : "",
+        "operationId" : "broadSearchEvents",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "broad_search_key",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/Container"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions" : {
+    "Container" : {
+      "type" : "object",
+      "properties" : {
+        "events" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/ContainerTrackingEventMessage"
+          }
+        },
+        "carrierScac" : {
+          "type" : "string"
+        },
+        "billOfLadingNumber" : {
+          "type" : "string"
+        },
+        "carrierBookingReference" : {
+          "type" : "string"
+        },
+        "inttraBookingReference" : {
+          "type" : "string"
+        },
+        "equipmentReference" : {
+          "type" : "string"
+        },
+        "equipmentSizeTypeCode" : {
+          "type" : "string"
+        },
+        "equipmentSizeTypeDescription" : {
+          "type" : "string"
+        },
+        "sealNumber" : {
+          "type" : "string"
+        },
+        "latestEventLocationCode" : {
+          "type" : "string"
+        },
+        "latestEventLocation" : {
+          "$ref" : "#/definitions/Geography"
+        },
+        "latestEventDateTime" : {
+          "$ref" : "#/definitions/Date"
+        }
+      }
+    },
+    "ContainerEventRequest" : {
+      "type" : "object",
+      "properties" : {
+        "carrierScac" : {
+          "type" : "string"
+        },
+        "eventTypeCode" : {
+          "type" : "string"
+        },
+        "eventDateTime" : {
+          "$ref" : "#/definitions/Date"
+        },
+        "eventLocation" : {
+          "$ref" : "#/definitions/Location"
+        },
+        "containerDetails" : {
+          "$ref" : "#/definitions/EquipmentDetail"
+        },
+        "carrierBookingReferences" : {
+          "type" : "array",
+          "uniqueItems" : true,
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "billOfLadingNumbers" : {
+          "type" : "array",
+          "uniqueItems" : true,
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "recipients" : {
+          "type" : "array",
+          "uniqueItems" : true,
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "transportationDetails" : {
+          "$ref" : "#/definitions/TransportationDetail"
+        },
+        "comments" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "ContainerTrackingEventMessage" : {
+      "type" : "object",
+      "properties" : {
+        "carrierScac" : {
+          "type" : "string",
+          "description" : "SCAC of the Carrier reporting the event. For e.g. HLCU for Hapag Lloyd."
+        },
+        "carrierBookingReference" : {
+          "type" : "string",
+          "description" : "The identifier for a shipment / booking, which is issued by and is unique within each of the carriers."
+        },
+        "billOfLadingNumber" : {
+          "type" : "string",
+          "description" : "Bill of lading number is an identifier that links to a shipment. Bill of Lading is the legal document issued to the customer, which confirms the carrier's receipt of the cargo from the customer acknowledging goods being shipped and specifying the terms of delivery."
+        },
+        "inttraBookingReference" : {
+          "type" : "string",
+          "description" : "Unique identifier for a shipment / booking issued by INTTRA."
+        },
+        "equipmentReference" : {
+          "type" : "string",
+          "description" : "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible."
+        },
+        "equipmentSizeTypeCode" : {
+          "type" : "string",
+          "description" : "ISO Size Type Code associated with the equiment"
+        },
+        "equipmentSizeTypeDescription" : {
+          "type" : "string",
+          "description" : "ISO Size Type description associated with the equiment"
+        },
+        "sealNumber" : {
+          "type" : "string",
+          "description" : "Seal Number associated with the equipment"
+        },
+        "eventTypeCode" : {
+          "type" : "string",
+          "description" : "Unique identifier for Event Type Code."
+        },
+        "eventTypeDescription" : {
+          "type" : "string",
+          "description" : "Description associated with the event type. E.g. \"Vessel Arrival\""
+        },
+        "eventDateTime" : {
+          "description" : "The local date and time, when the event took place or is scheduled to take place.",
+          "$ref" : "#/definitions/Date"
+        },
+        "eventLocation" : {
+          "description" : "The location where the event took place or is scheduled to take place. UN Location Code will be provided. E.g. USNYC for New York.",
+          "$ref" : "#/definitions/Geography"
+        },
+        "eventClassifierCode" : {
+          "type" : "string",
+          "description" : "Code indicating if the event is an Actual (\"ACT\")or an Estimated (\"EST\") event.",
+          "enum" : [ "ACT", "EST" ]
+        },
+        "emptyIndicatorCode" : {
+          "type" : "string",
+          "description" : "Code to denote whether the equipment is empty or laden.",
+          "enum" : [ "L", "E", "UNKNOWN" ]
+        },
+        "emptyIndicatorCodeDescription" : {
+          "type" : "string",
+          "description" : "Code description to denote whether the equipment is empty or laden."
+        },
+        "vesselName" : {
+          "type" : "string",
+          "description" : "Name of the vessel associated with equipment's movement."
+        },
+        "vesselIMONumber" : {
+          "type" : "string",
+          "description" : "IMO Number of the vessel associated with the equipment's movement."
+        },
+        "voyageNumber" : {
+          "type" : "string",
+          "description" : "Number of voyage asscociated with equipment's movement."
+        },
+        "transportationDetails" : {
+          "type" : "array",
+          "description" : "Transportation details.",
+          "items" : {
+            "$ref" : "#/definitions/TransportationDetail"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "type" : "object",
+      "properties" : {
+        "dateValue" : {
+          "type" : "string"
+        },
+        "dateFormat" : {
+          "type" : "string",
+          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+        }
+      }
+    },
+    "EquipmentDetail" : {
+      "type" : "object",
+      "properties" : {
+        "equipmentReference" : {
+          "type" : "string"
+        },
+        "equipmentSizeTypeCode" : {
+          "type" : "string"
+        },
+        "emptyIndicatorCode" : {
+          "type" : "string",
+          "enum" : [ "L", "E", "UNKNOWN" ]
+        },
+        "sealNumbers" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "Geography" : {
+      "type" : "object",
+      "properties" : {
+        "locationName" : {
+          "type" : "string"
+        },
+        "countryName" : {
+          "type" : "string"
+        },
+        "unLocode" : {
+          "type" : "string"
+        },
+        "countryCode" : {
+          "type" : "string"
+        }
+      }
+    },
+    "Location" : {
+      "type" : "object",
+      "properties" : {
+        "locationIdentifier" : {
+          "$ref" : "#/definitions/LocationIdentifier"
+        },
+        "locationName" : {
+          "type" : "string"
+        }
+      }
+    },
+    "LocationIdentifier" : {
+      "type" : "object",
+      "properties" : {
+        "identifierType" : {
+          "type" : "string",
+          "enum" : [ "UNLOC", "Alias", "CityName" ]
+        },
+        "identifierValue" : {
+          "type" : "string"
+        }
+      }
+    },
+    "TransportationDate" : {
+      "type" : "object",
+      "properties" : {
+        "transportationDateType" : {
+          "type" : "string",
+          "description" : "Transportation date type - EstimatedArrivalDate, ActualArrivalDate, EstimatedDepartureDate, ActualDepartureDate"
+        },
+        "transportationDateTime" : {
+          "description" : "Transportation date time.",
+          "$ref" : "#/definitions/Date"
+        }
+      }
+    },
+    "TransportationDetail" : {
+      "type" : "object",
+      "properties" : {
+        "transportationLocationType" : {
+          "type" : "string",
+          "description" : "key locations on the transportation plan - PlaceOfDelivery, PlaceOfReceipt, PortOfLoad, PortOfDischarge, TransshipmentLocation."
+        },
+        "transportationLocationCode" : {
+          "type" : "string",
+          "description" : "UN Location code"
+        },
+        "transportationDates" : {
+          "type" : "array",
+          "description" : "Transportation plan dates - EstimatedArrivalDate, ActualArrivalDate, EstimatedDeparturelDate, ActualDepartureDates",
+          "items" : {
+            "$ref" : "#/definitions/TransportationDate"
+          }
+        }
+      }
+    },
+    "TransportationLocation" : {
+      "type" : "object",
+      "properties" : {
+        "transportationLocationType" : {
+          "type" : "string",
+          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
+        },
+        "transportationLocationIdentifier" : {
+          "$ref" : "#/definitions/LocationIdentifier"
+        },
+        "transportationLocationName" : {
+          "type" : "string"
+        },
+        "transportationDates" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/TransportationDate"
+          }
+        }
+      }
+    },
+    "VesselDetail" : {
+      "type" : "object",
+      "properties" : {
+        "vesselName" : {
+          "type" : "string"
+        },
+        "imoNumber" : {
+          "type" : "string"
+        },
+        "mmsiNumber" : {
+          "type" : "string"
+        },
+        "vesselOperator" : {
+          "type" : "string"
+        },
+        "vesselCountryFlag" : {
+          "type" : "string"
+        }
+      }
+    }
+  }
+}

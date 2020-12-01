@@ -56,6 +56,14 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getSingleResult(networkParticipants);
     }
 
+    public Optional<NetworkParticipant> getByScacCode(String scacCode) {
+        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .scacCode(scacCode)
+                .build();
+        final List<NetworkParticipant> networkParticipants = getNetworkParticipants(query);
+        return getSingleResult(networkParticipants);
+    }
+
     private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
         if (networkParticipants == null || networkParticipants.size() == 0) {
             return Optional.empty();
