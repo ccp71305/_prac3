@@ -76,6 +76,16 @@ public class ServiceClient {
     }
 
 
+    /**
+     * REST API DELETE
+     * @param token
+     * @param url
+     */
+    public void delete(final String token, final String url) {
+        restInternalCall(token, url, null, (request) -> request.delete());
+    }
+
+
 
     /**
      * REST API GET
