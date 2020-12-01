@@ -324,7 +324,7 @@ public class ValidationService {
 
     /*
     1.Added re arranging logic to ansi processing. Couldn't map in required order in ANSI IB Map due to conitvo limitations.
-    2.No harm for for other formats
+    TODO : This logic is only for ANSI Format. Once Arijit adds the format field to the contracts (BookingRequestContract and CancelMessage), Will add Format check condition
     */
     private void reArrangePackagesInLineItemOrder(Contract contract){
         if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().size() > 0) {
