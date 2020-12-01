@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -206,6 +207,7 @@ public class ValidationService {
     }
 
     private Set<ContainerType> collectContainerTypes(Contract contract) {
+        reArrangePackagesInLineItemOrder(contract);
         return contract.calcEquipment().stream().filter(Objects::nonNull)
             .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
             .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
@@ -318,6 +320,28 @@ public class ValidationService {
             }
         }
         return  null;
+    }
+
+    /*
+    1.Added re arranging logic to ansi processing. Couldn't map in required order in ANSI IB Map due to conitvo limitations.
+    2.No harm for for other formats
+    */
+    private void reArrangePackagesInLineItemOrder(Contract contract){
+        if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().size() > 0) {
+            List<PackageDetails> outerPackages = contract.calcPackageDetails().stream()
+                    .filter(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType()))
+                    .collect(Collectors.toList());
+
+            List<PackageDetails> reArrangedPackageDetails = new ArrayList<>();
+            for (PackageDetails packageDetails : outerPackages) {
+                reArrangedPackageDetails.add(packageDetails);
+                reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
+                        .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
+                        .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
+                        .collect(Collectors.toList()));
+            }
+            contract.setPackageDetails(reArrangedPackageDetails);
+        }
     }
 
 }
