@@ -5,7 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.visibility.model.Date;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
-import com.inttra.mercury.visibility.model.containerEvent.ContainerEventRequest;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifier;
@@ -43,23 +43,23 @@ public class ContainerEventValidationService {
         this.referenceDataService = referenceDataService;
     }
 
-    public ContainerEvent validate(ContainerEventRequest containerEventRequest) {
-        if (containerEventRequest == null) {
+    public ContainerEvent validate(ContainerEventSubmission containerEventSubmission) {
+        if (containerEventSubmission == null) {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
-                .carrierNetworkParticipant(validateCarrier(containerEventRequest.getCarrierScac()))
-                .eventLocationGeography(validateEventLocation(containerEventRequest.getEventLocation()))
-                .isoContainerType(validateContainerDetails(containerEventRequest.getContainerDetails()))
-                .transportationLocationGeography(validateTransportationLocation(containerEventRequest.getTransportationDetails()))
+                .carrierNetworkParticipant(validateCarrier(containerEventSubmission.getCarrierScac()))
+                .eventLocationGeography(validateEventLocation(containerEventSubmission.getEventLocation()))
+                .isoContainerType(validateContainerDetails(containerEventSubmission.getContainerDetails()))
+                .transportationLocationGeography(validateTransportationLocation(containerEventSubmission.getTransportationDetails()))
                 .build();
 
-        validateEventDate(containerEventRequest.getEventDateTime());
+        validateEventDate(containerEventSubmission.getEventDateTime());
 
         return ContainerEvent.builder()
-                .containerEventRequest(containerEventRequest)
+                .containerEventSubmission(containerEventSubmission)
                 .enrichedProperties(containerEventEnrichedProperties)
                 .build();
     }

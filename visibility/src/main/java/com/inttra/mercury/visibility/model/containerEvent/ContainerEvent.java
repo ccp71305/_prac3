@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ContainerEvent {
-    private ContainerEventRequest containerEventRequest;
+    private ContainerEventSubmission containerEventSubmission;
     private ContainerEventEnrichedProperties enrichedProperties;
 }

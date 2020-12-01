@@ -21,7 +21,7 @@
           "name" : "body",
           "required" : false,
           "schema" : {
-            "$ref" : "#/definitions/ContainerEventRequest"
+            "$ref" : "#/definitions/ContainerEventSubmission"
           }
         }, {
           "name" : "Authorization",
@@ -166,7 +166,7 @@
         }
       }
     },
-    "ContainerEventRequest" : {
+    "ContainerEventSubmission" : {
       "type" : "object",
       "properties" : {
         "carrierScac" : {
@@ -184,18 +184,11 @@
         "containerDetails" : {
           "$ref" : "#/definitions/EquipmentDetail"
         },
-        "carrierBookingReferences" : {
+        "references" : {
           "type" : "array",
           "uniqueItems" : true,
           "items" : {
-            "type" : "string"
-          }
-        },
-        "billOfLadingNumbers" : {
-          "type" : "array",
-          "uniqueItems" : true,
-          "items" : {
-            "type" : "string"
+            "$ref" : "#/definitions/Reference"
           }
         },
         "recipients" : {
@@ -355,10 +348,10 @@
     "Location" : {
       "type" : "object",
       "properties" : {
-        "locationIdentifier" : {
+        "identifier" : {
           "$ref" : "#/definitions/LocationIdentifier"
         },
-        "locationName" : {
+        "name" : {
           "type" : "string"
         }
       }
@@ -371,6 +364,18 @@
           "enum" : [ "UNLOC", "Alias", "CityName" ]
         },
         "identifierValue" : {
+          "type" : "string"
+        }
+      }
+    },
+    "Reference" : {
+      "type" : "object",
+      "properties" : {
+        "referenceType" : {
+          "type" : "string",
+          "enum" : [ "carrierBookingReference", "billOfLadingNumber" ]
+        },
+        "referenceValue" : {
           "type" : "string"
         }
       }
@@ -411,15 +416,15 @@
     "TransportationLocation" : {
       "type" : "object",
       "properties" : {
-        "transportationLocationType" : {
-          "type" : "string",
-          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
-        },
-        "transportationLocationIdentifier" : {
+        "identifier" : {
           "$ref" : "#/definitions/LocationIdentifier"
         },
-        "transportationLocationName" : {
+        "name" : {
           "type" : "string"
+        },
+        "locationType" : {
+          "type" : "string",
+          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
         },
         "transportationDates" : {
           "type" : "array",

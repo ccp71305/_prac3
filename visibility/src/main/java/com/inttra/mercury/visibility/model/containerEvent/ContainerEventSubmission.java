@@ -15,7 +15,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel
-public class ContainerEventRequest {
+public class ContainerEventSubmission {
     private String carrierScac;
     private String eventTypeCode;
     private Date eventDateTime;
