@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
+import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.util.CollectionSupport;
 import org.mockito.Mockito;
@@ -45,10 +46,11 @@ public class BookingResourceTest {
 		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 		Mockito.when(networkParticipantService.getByNetworkParticipantId(Mockito.eq(user.getNetworkParticipantId())))
 		.thenReturn(Optional.of(new NetworkParticipant(user.getNetworkParticipantId(), TestSupport.genRandomString("NP_"), String.valueOf(user.getCompanyId()), null)));
-		
+
+		PartyLocator partyLocator = Mockito.mock(PartyLocator.class);
 
 		CarrierBookingResource carrierResource = new CarrierBookingResource(bookingService, validationService);
-		CustomerBookingResource customerResource = new CustomerBookingResource(bookingService, validationService, networkParticipantService);
+		CustomerBookingResource customerResource = new CustomerBookingResource(bookingService, validationService, networkParticipantService, partyLocator);
 
 		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
 		Mockito.when(securityContext.getUserPrincipal()).thenReturn(user);
