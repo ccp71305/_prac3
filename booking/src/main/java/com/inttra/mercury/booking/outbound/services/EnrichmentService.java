@@ -1,23 +1,16 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import javax.inject.Inject;
-
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
+import javax.inject.Inject;
 
 @Slf4j
 public class EnrichmentService {
@@ -81,7 +74,7 @@ public class EnrichmentService {
         locationEnrichment.enrichChargeLocations(contract,enrichedAttributes,ownerNetworkParticipantId, resolveLocationAlias);
 
         // Enrich PackageTypeCode. As the Outbound Format is EDIFACT, PackageTypeCode is set to EDI.
-        packageEnrichment.enrichCargoLineOuterPackage(contract, enrichedAttributes, PackageTypeCodeType.EDI);
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI);
 
         // Equipment Enrichment
         equipmentEnrichment.enrichEquipments(contract, convertContainerCodes);
