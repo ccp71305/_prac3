@@ -199,7 +199,8 @@ public class ValidationService {
     }
 
     private Set<PackageType> collectPackageTypes(Contract contract) {
-       return contract.calcPackageDetails().stream().filter(Objects::nonNull)
+        reArrangePackagesInLineItemOrder(contract);
+        return contract.calcPackageDetails().stream().filter(Objects::nonNull)
                 .map(packageDetail -> referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue()))
                 .filter(pkDet -> pkDet.isPresent())
                 .map(pkDet -> pkDet.get())
@@ -207,7 +208,6 @@ public class ValidationService {
     }
 
     private Set<ContainerType> collectContainerTypes(Contract contract) {
-        reArrangePackagesInLineItemOrder(contract);
         return contract.calcEquipment().stream().filter(Objects::nonNull)
             .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
             .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
