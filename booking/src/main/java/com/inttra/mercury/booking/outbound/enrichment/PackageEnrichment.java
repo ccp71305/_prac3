@@ -18,46 +18,87 @@ public class PackageEnrichment {
     @Inject
     public PackageEnrichment(){}
 
-    public void enrichCargoLineOuterPackage(Contract contract,EnrichedAttributes enrichedAttributes,
-        PackageTypeCodeType packageTypeCodeType) {
+    public void enrichPackageLines(Contract contract, EnrichedAttributes enrichedAttributes,
+                                   PackageTypeCodeType packageTypeCodeType) {
 
         if(contract.calcPackageDetails().size() > 0) {
             contract.calcPackageDetails().forEach(packageDetail -> {
-                ResolvePackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
+                resolvePackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
+                resolveInnerPackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
+                resolveInnerInnerPackageDetails(packageDetail, enrichedAttributes.getPackageTypeList(), packageTypeCodeType);
             });
         }
     }
 
 
-    private void enrichCargoLineOuterPackage(CargoLine cargoLine,List<PackageType> packageTypeList,
-        PackageTypeCodeType packageTypeCodeType) {
+    private void enrichCargoLineOuterPackage(CargoLine cargoLine, List<PackageType> packageTypeList,
+                                    PackageTypeCodeType packageTypeCodeType) {
         if(cargoLine.getOuterPackage() != null &&
             cargoLine.getOuterPackage().getPackageDetails() != null) {
-            PackageDetails packageDetails = ResolvePackageDetails(cargoLine.getOuterPackage().getPackageDetails()
+            PackageDetails packageDetails = resolvePackageDetails(cargoLine.getOuterPackage().getPackageDetails()
                 ,packageTypeList,packageTypeCodeType);
             cargoLine.getOuterPackage().setPackageDetails(packageDetails);
         }
     }
 
-    private PackageDetails ResolvePackageDetails(PackageDetails packageDetails,
+    private PackageDetails resolvePackageDetails(PackageDetails packageDetails,
         List<PackageType> packageTypeList,PackageTypeCodeType packageTypeCodeType) {
         // resolve only if Both Typecode and TypeValue is present and Type code is not EDI.
         // Outbound is always assumed to be EDI
         if (!Strings.isNullOrEmpty(packageDetails.getTypeCode())
-            && !Strings.isNullOrEmpty(packageDetails.getTypeValue())) {
+                && !Strings.isNullOrEmpty(packageDetails.getTypeValue())) {
             Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
-                PackageTypeCodeType.valueOf(packageDetails.getTypeCode()),packageDetails.getTypeValue());
+                    PackageTypeCodeType.valueOf(packageDetails.getTypeCode()), packageDetails.getTypeValue());
             packageType.ifPresent(pckageType -> {
-                    packageDetails.setTypeCode(packageTypeCodeType.toString());
-                    packageDetails.setTypeValue(pckageType.getEdifactCode());
+                packageDetails.setTypeCode(packageTypeCodeType.toString());
+                packageDetails.setTypeValue(pckageType.getEdifactCode());
 
-                    // Package Literal Supplimentation. Only if description is missing.
-                    if(Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
-                        packageDetails.setTypeDescription(pckageType.getShortName());
-                    }
-                });
+                // Package Literal Supplementation. Only if description is missing.
+                if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                    packageDetails.setTypeDescription(pckageType.getShortName());
+                }
+            });
         }
         return packageDetails;
+    }
+
+
+    //Inner Package Enrichment
+    private void resolveInnerPackageDetails(PackageDetails packageDetails,
+                                                      List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
+        if (!Strings.isNullOrEmpty(packageDetails.getInTypeCode())
+                && !Strings.isNullOrEmpty(packageDetails.getInTypeValue())) {
+            Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
+                    PackageTypeCodeType.valueOf(packageDetails.getInTypeCode()), packageDetails.getInTypeValue());
+            packageType.ifPresent(pckageType -> {
+                packageDetails.setInTypeCode(packageTypeCodeType.toString());
+                packageDetails.setInTypeValue(pckageType.getEdifactCode());
+
+                // Package Literal Supplementation. Only if description is missing.
+                if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                    packageDetails.setInTypeDescription(pckageType.getShortName());
+                }
+            });
+        }
+    }
+
+    //Inner Inner Package Enrichment
+    private void resolveInnerInnerPackageDetails(PackageDetails packageDetails,
+                                                           List<PackageType> packageTypeList, PackageTypeCodeType packageTypeCodeType) {
+        if (!Strings.isNullOrEmpty(packageDetails.getInInTypeCode())
+                && !Strings.isNullOrEmpty(packageDetails.getInInTypeValue())) {
+            Optional<PackageType> packageType = getPackageType(packageTypeList.stream(),
+                    PackageTypeCodeType.valueOf(packageDetails.getInInTypeCode()), packageDetails.getInInTypeValue());
+            packageType.ifPresent(pckageType -> {
+                packageDetails.setInInTypeCode(packageTypeCodeType.toString());
+                packageDetails.setInInTypeValue(pckageType.getEdifactCode());
+
+                // Package Literal Supplementation. Only if description is missing.
+                if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                    packageDetails.setInInTypeDescription(pckageType.getShortName());
+                }
+            });
+        }
     }
 
     private Optional<PackageType> getPackageType(Stream<PackageType> packageTypeStream,

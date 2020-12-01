@@ -154,4 +154,6 @@ public interface Contract {
     default List<ValueAddedServiceOffer> getValueAddedServiceOffers(){ return null; }
 
     default void setValueAddedServiceOffers(List<ValueAddedServiceOffer> valueAddedServiceOffers) {}
+
+    default void setPackageDetails(List<PackageDetails> packageDetails) {}
 }

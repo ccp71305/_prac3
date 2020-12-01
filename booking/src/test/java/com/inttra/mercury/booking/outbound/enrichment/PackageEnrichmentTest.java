@@ -10,25 +10,45 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import org.junit.Assert;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class PackageEnrichmentTest {
 
   @Test
-  public void testEnrichCargoLineOuterPackage() throws Exception {
+  public void testEnrichPackageLines() throws Exception {
 
       BookingRequestContract contract = new BookingRequestContract();
       contract.setBookingState(BookingState.REQUEST);
 
       String packageCodeTypeValue = TestSupport.genRandomString("PKG_CODETYPE_VAL_");
       String packageCodeTypeValueEDI = "AE";
-      PackageDetails packageDetails = PackageDetails.builder()
+
+      List<PackageDetails> packageDetails = new ArrayList<>();
+
+      PackageDetails outerPackageDetails = PackageDetails.builder()
           .count(1)
           .typeCode(PackageTypeCodeType.StandardName.toString())
           .typeValue(packageCodeTypeValue)
           .build();
 
-      contract.setPackageDetails(Arrays.asList(packageDetails));
+      PackageDetails innerPackageDetails = PackageDetails.builder()
+              .count(1)
+              .inTypeCode(PackageTypeCodeType.StandardName.toString())
+              .inTypeValue(packageCodeTypeValue)
+              .build();
+
+      PackageDetails innerInnerPackageDetails = PackageDetails.builder()
+              .count(1)
+              .inInTypeCode(PackageTypeCodeType.StandardName.toString())
+              .inInTypeValue(packageCodeTypeValue)
+              .build();
+
+      packageDetails.add(outerPackageDetails);
+      packageDetails.add(innerPackageDetails);
+      packageDetails.add(innerInnerPackageDetails);
+      contract.setPackageDetails(packageDetails);
 
       PackageType packageType = PackageType.builder()
           .description(TestSupport.genRandomString("DESC_"))
@@ -42,7 +62,7 @@ public class PackageEnrichmentTest {
           .build();
 
       PackageEnrichment packageEnrichment = new PackageEnrichment();
-      packageEnrichment.enrichCargoLineOuterPackage(contract,enrichedAttributes,PackageTypeCodeType.EDI);
+      packageEnrichment.enrichPackageLines(contract,enrichedAttributes,PackageTypeCodeType.EDI);
 
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.calcPackageDetails());
@@ -54,5 +74,19 @@ public class PackageEnrichmentTest {
       Assert.assertNotNull(enrichedPackageDetails.getTypeDescription());
       Assert.assertEquals(enrichedPackageDetails.getTypeCode(),PackageTypeCodeType.EDI.toString());
       Assert.assertEquals(enrichedPackageDetails.getTypeValue(),packageCodeTypeValueEDI);
+
+      PackageDetails enrichedInnerPackageDetails = contract.calcPackageDetails().get(1);
+      Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeCode());
+      Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeValue());
+      Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeDescription());
+      Assert.assertEquals(enrichedInnerPackageDetails.getInTypeCode(),PackageTypeCodeType.EDI.toString());
+      Assert.assertEquals(enrichedInnerPackageDetails.getInTypeValue(),packageCodeTypeValueEDI);
+
+      PackageDetails enrichedInnerInnerPackageDetails = contract.calcPackageDetails().get(2);
+      Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeCode());
+      Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeValue());
+      Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeDescription());
+      Assert.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeCode(),PackageTypeCodeType.EDI.toString());
+      Assert.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeValue(),packageCodeTypeValueEDI);
   }
 }
