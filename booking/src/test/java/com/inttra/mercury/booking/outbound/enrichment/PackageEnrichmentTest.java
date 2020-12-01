@@ -42,7 +42,7 @@ public class PackageEnrichmentTest {
       PackageDetails innerInnerPackageDetails = PackageDetails.builder()
               .count(1)
               .inInTypeCode(PackageTypeCodeType.StandardName.toString())
-              .inInTypeValuepackageCodeTypeValue)
+              .inInTypeValue(packageCodeTypeValue)
               .build();
 
       packageDetails.add(outerPackageDetails);

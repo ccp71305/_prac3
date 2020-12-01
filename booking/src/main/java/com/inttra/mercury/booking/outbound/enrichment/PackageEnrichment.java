@@ -31,7 +31,7 @@ public class PackageEnrichment {
     }
 
 
-    private void enrichPackageLines(CargoLine cargoLine, List<PackageType> packageTypeList,
+    private void enrichCargoLineOuterPackage(CargoLine cargoLine, List<PackageType> packageTypeList,
                                     PackageTypeCodeType packageTypeCodeType) {
         if(cargoLine.getOuterPackage() != null &&
             cargoLine.getOuterPackage().getPackageDetails() != null) {
