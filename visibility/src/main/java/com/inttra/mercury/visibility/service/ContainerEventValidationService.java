@@ -100,22 +100,19 @@ public class ContainerEventValidationService {
     }
 
     private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails) {
-        if (transportationDetails == null
-                || transportationDetails.getTransportationLocations() == null
-                || transportationDetails.getTransportationLocations().isEmpty()) {
-            return null;
-        }
         List<Geography> validGeography = new ArrayList<>();
-        for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
-            if (transportationLocation == null) {
-                validGeography.add(null);
-            } else {
-                if (transportationLocation.getLocationType() == null) {
-                    throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
+        if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
+            for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
+                if (transportationLocation == null) {
+                    validGeography.add(null);
+                } else {
+                    if (transportationLocation.getLocationType() == null) {
+                        throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
+                    }
+                    String locationType = transportationLocation.getLocationType().name();
+                    validGeography.add(validateLocationIdentifier(locationType, transportationLocation.getIdentifier()));
+                    validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
                 }
-                String locationType = transportationLocation.getLocationType().name();
-                validGeography.add(validateLocationIdentifier(locationType, transportationLocation.getIdentifier()));
-                validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
             }
         }
         return validGeography;
