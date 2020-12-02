@@ -338,6 +338,7 @@ public class BookingServiceTest {
         BookingResult res = bookingService.create(
                         input,
                         null,
+                        null,
                         context,
                         expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM);
 
