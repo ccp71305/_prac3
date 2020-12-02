@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -36,12 +37,14 @@ import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -200,11 +203,27 @@ public class ValidationService {
 
     private Set<PackageType> collectPackageTypes(Contract contract) {
         reArrangePackagesInLineItemOrder(contract);
-        return contract.calcPackageDetails().stream().filter(Objects::nonNull)
-                .map(packageDetail -> referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue()))
-                .filter(pkDet -> pkDet.isPresent())
-                .map(pkDet -> pkDet.get())
-                .collect(Collectors.toSet());
+        Set<PackageType> packageTypes = new HashSet<>();
+        contract.calcPackageDetails().forEach(
+                packageDetail -> {
+                    //Outer
+                    collectPackageType(packageTypes, packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue());
+
+                    //Inner
+                    collectPackageType(packageTypes, packageDetail.calcPackageTypeCodeType(packageDetail.getInTypeCode()), packageDetail.getInTypeValue());
+
+                    //Inner Inner
+                    collectPackageType(packageTypes, packageDetail.calcPackageTypeCodeType(packageDetail.getInInTypeCode()), packageDetail.getInInTypeValue());
+                }
+        );
+        return packageTypes;
+    }
+
+    private void collectPackageType(Set<PackageType> packageTypes, PackageTypeCodeType code, String value){
+        if (code != null && StringUtils.isNotBlank(value)) {
+            Optional<PackageType> packageType = referenceDataService.getPackageType(code, value);
+            packageType.ifPresent(packageTypes::add);
+        }
     }
 
     private Set<ContainerType> collectContainerTypes(Contract contract) {
