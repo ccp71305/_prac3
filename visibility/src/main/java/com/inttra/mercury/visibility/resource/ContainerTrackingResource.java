@@ -1,7 +1,10 @@
 package com.inttra.mercury.visibility.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.external.Container;
+import com.inttra.mercury.visibility.service.ContainerEventValidationService;
 import com.inttra.mercury.visibility.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -13,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -31,10 +35,13 @@ import java.util.List;
 public class ContainerTrackingResource {
 
     private ExternalContainerTrackingService containerTrackingService;
+    private ContainerEventValidationService containerEventValidationService;
 
     @Inject
-    public ContainerTrackingResource(ExternalContainerTrackingService containerTrackingService) {
+    public ContainerTrackingResource(ExternalContainerTrackingService containerTrackingService,
+                                     ContainerEventValidationService containerEventValidationService) {
         this.containerTrackingService = containerTrackingService;
+        this.containerEventValidationService = containerEventValidationService;
     }
 
     @GET
@@ -87,5 +94,19 @@ public class ContainerTrackingResource {
             throw new WebApplicationException("No event found", Response.Status.NOT_FOUND);
         }
         return input.trim().toUpperCase();
+    }
+
+    @POST
+    @Timed
+    @ApiOperation(
+            value = "Submit container status event")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/event")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createContainerEvent(@Context SecurityContext sc,
+                                         ContainerEventSubmission containerEventSubmission) {
+        final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        containerEventValidationService.validate(containerEventSubmission);
+        return Response.ok().build();
     }
 }
