@@ -150,6 +150,14 @@ public class PackageDetails {
         }
     }
 
+    public PackageTypeCodeType calcPackageTypeCodeType(String code) {
+        try {
+            return PackageTypeCodeType.valueOf(code);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /**
      * Used by email template
      */
