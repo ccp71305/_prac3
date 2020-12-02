@@ -101,7 +101,7 @@ public class ContainerTrackingResource {
     @ApiOperation(
             value = "Submit container status event")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    @Path("/publish")
+    @Path("/event")
     @Produces(MediaType.APPLICATION_JSON)
     public Response createContainerEvent(@Context SecurityContext sc,
                                          ContainerEventSubmission containerEventSubmission) {
