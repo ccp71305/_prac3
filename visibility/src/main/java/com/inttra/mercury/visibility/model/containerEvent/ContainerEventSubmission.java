@@ -20,7 +20,7 @@ public class ContainerEventSubmission {
     private String eventTypeCode;
     private Date eventDateTime;
     private Location eventLocation;
-    private EquipmentDetail containerDetails;
+    private EquipmentDetail equipmentDetails;
     private Set<Reference> references;
     private Set<String> recipients;
     private TransportationDetail transportationDetails;

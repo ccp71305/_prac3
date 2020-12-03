@@ -52,11 +52,12 @@ public class ContainerEventValidationService {
                 ContainerEventEnrichedProperties.builder()
                 .carrierNetworkParticipant(validateCarrier(containerEventSubmission.getCarrierScac()))
                 .eventLocationGeography(validateEventLocation(containerEventSubmission.getEventLocation()))
-                .isoContainerType(validateContainerDetails(containerEventSubmission.getContainerDetails()))
+                .isoContainerType(validateContainerDetails(containerEventSubmission.getEquipmentDetails()))
                 .transportationLocationGeography(validateTransportationLocation(containerEventSubmission.getTransportationDetails()))
                 .build();
 
         validateEventDate(containerEventSubmission.getEventDateTime());
+        validateEventCode(containerEventSubmission.getEventTypeCode());
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
@@ -83,18 +84,13 @@ public class ContainerEventValidationService {
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
-        if (containerDetails == null ) {
-            throw new WebApplicationException("Container Details must be provided", HttpStatus.SC_BAD_REQUEST);
-        }
-        if (Strings.isNullOrEmpty(containerDetails.getEquipmentReference()) ) {
-            throw new WebApplicationException("Container Details reference number (container identifier) must be provided", HttpStatus.SC_BAD_REQUEST);
-        }
-        if (Strings.isNullOrEmpty(containerDetails.getEquipmentSizeTypeCode()) ) {
-            throw new WebApplicationException("Container Details ISO Container Size/Type must be provided", HttpStatus.SC_BAD_REQUEST);
+        if (containerDetails == null || Strings.isNullOrEmpty(containerDetails.getEquipmentReference()) ) {
+            throw new WebApplicationException("Equipment Reference (container number) must be provided", HttpStatus.SC_BAD_REQUEST);
         }
         Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
-            throw new WebApplicationException(String.format("Container Details ISO Container Size/Type %s cannot be found", containerDetails.getEquipmentSizeTypeCode()), HttpStatus.SC_NOT_FOUND);
+            log.warn(String.format("Container Details ISO Container Size/Type %s cannot be found", containerDetails.getEquipmentSizeTypeCode()));
+            return null;
         }
         return containerType.get();
     }
@@ -132,25 +128,18 @@ public class ContainerEventValidationService {
     }
 
     private Geography validateLocationIdentifier(String locationType, LocationIdentifier locationIdentifier) {
-        if (locationIdentifier == null ) {
+        if (locationIdentifier == null || locationIdentifier.getIdentifierType() == null ||
+                Strings.isNullOrEmpty(locationIdentifier.getIdentifierValue())) {
             throw new WebApplicationException(String.format("%s Identifier must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
         }
-
         LocationIdentifierType eventLocationIdentifierType = locationIdentifier.getIdentifierType();
         String eventLocationIdentifierValue = locationIdentifier.getIdentifierValue();
-        if (eventLocationIdentifierType == null || Strings.isNullOrEmpty(eventLocationIdentifierValue)) {
-            throw new WebApplicationException(String.format("%s Identifier Type and Value must be provided", locationType), HttpStatus.SC_BAD_REQUEST);
-        }
-
         Optional<Geography> geography;
         switch (eventLocationIdentifierType) {
             case UNLOC:
                 geography = geographyService.getByLocationCode(eventLocationIdentifierValue);
                 break;
             case Alias:
-                geography = Optional.empty();
-                break;
-            case CityName:
                 geography = Optional.empty();
                 break;
             default:
@@ -178,4 +167,9 @@ public class ContainerEventValidationService {
         }
     }
 
+    private void validateEventCode(String eventTypeCode) {
+        if (Strings.isNullOrEmpty(eventTypeCode)) {
+            throw new WebApplicationException("Event Type Code must be provided", HttpStatus.SC_BAD_REQUEST);
+        }
+    }
 }

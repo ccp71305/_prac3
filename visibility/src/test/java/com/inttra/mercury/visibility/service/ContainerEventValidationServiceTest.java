@@ -23,6 +23,7 @@ import mockit.Expectations;
 import mockit.Mocked;
 import org.apache.http.HttpStatus;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
 public class ContainerEventValidationServiceTest {
@@ -155,7 +157,7 @@ public class ContainerEventValidationServiceTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("Event Location Identifier Type and Value must be provided", e.getMessage());
+            assertEquals("Event Location Identifier must be provided", e.getMessage());
         }
     }
 
@@ -207,7 +209,7 @@ public class ContainerEventValidationServiceTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("Container Details must be provided", e.getMessage());
+            assertEquals("Equipment Reference (container number) must be provided", e.getMessage());
         }
     }
 
@@ -224,7 +226,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.setEventLocation(eventLocation);
 
         EquipmentDetail equipmentDetail = new EquipmentDetail();
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         new Expectations() {{
             networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
@@ -236,12 +238,14 @@ public class ContainerEventValidationServiceTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("Container Details reference number (container identifier) must be provided", e.getMessage());
+            assertEquals("Equipment Reference (container number) must be provided", e.getMessage());
         }
     }
 
+    // NO LONGER REQUIRED
     @Test
-    public void missingEquipmentDetailsZiseType() {
+    @Ignore
+    public void missingEquipmentDetailsSizeType() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
 
@@ -254,7 +258,7 @@ public class ContainerEventValidationServiceTest {
 
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         new Expectations() {{
             networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
@@ -271,7 +275,7 @@ public class ContainerEventValidationServiceTest {
     }
 
     @Test
-    public void invalidEquipmentDetailsZiseType() {
+    public void invalidEquipmentDetailsSizeType() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
 
@@ -285,8 +289,9 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
-
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
+        containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
+        containerEventSubmission.setEventTypeCode("AB");
 
         new Expectations() {{
             networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
@@ -294,13 +299,8 @@ public class ContainerEventValidationServiceTest {
             referenceDataService.getContainerGroupType(anyString); result = Optional.empty();
         }};
 
-        try {
-            containerEventValidationService.validate(containerEventSubmission);
-            fail("Exception should be thrown");
-        } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
-            assertEquals(String.format("Container Details ISO Container Size/Type %s cannot be found", ISO_CONTAINER_TYPE), e.getMessage());
-        }
+        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
     }
 
     @Test
@@ -318,7 +318,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
         TransportationLocation transportationLocation = new TransportationLocation();
@@ -355,7 +355,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
 
@@ -378,7 +378,7 @@ public class ContainerEventValidationServiceTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("PlaceOfDelivery Identifier Type and Value must be provided", e.getMessage());
+            assertEquals("PlaceOfDelivery Identifier must be provided", e.getMessage());
         }
     }
 
@@ -397,7 +397,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
 
@@ -443,7 +443,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
 
@@ -490,7 +490,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
 
@@ -527,7 +527,7 @@ public class ContainerEventValidationServiceTest {
     }
 
     @Test
-    public void validContainerEventRequest() {
+    public void missingEventCode() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
 
@@ -541,7 +541,7 @@ public class ContainerEventValidationServiceTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setContainerDetails(equipmentDetail);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();
 
@@ -562,6 +562,60 @@ public class ContainerEventValidationServiceTest {
         transportationDetail.setTransportationLocations(List.of(transportationLocation));
         containerEventSubmission.setTransportationDetails(transportationDetail);
         containerEventSubmission.setEventDateTime(transportationDatetime);
+        containerEventSubmission.setEventTypeCode("");
+
+        new Expectations() {{
+            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
+            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
+            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
+        }};
+
+        try {
+            containerEventValidationService.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Event Type Code must be provided", e.getMessage());
+        }
+    }
+
+    @Test
+    public void validContainerEventRequest() {
+        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
+
+        Location eventLocation = new Location();
+        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
+        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
+        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
+        eventLocation.setIdentifier(eventLocationIdentifier);
+        containerEventSubmission.setEventLocation(eventLocation);
+
+        EquipmentDetail equipmentDetail = new EquipmentDetail();
+        equipmentDetail.setEquipmentReference("ABCD123456");
+        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
+        containerEventSubmission.setEquipmentDetails(equipmentDetail);
+
+        TransportationDetail transportationDetail = new TransportationDetail();
+
+        TransportationLocation transportationLocation = new TransportationLocation();
+        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
+        LocationIdentifier locationIdentifier = new LocationIdentifier();
+        locationIdentifier.setIdentifierValue(UNLOC_CODE);
+        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
+        transportationLocation.setIdentifier(locationIdentifier);
+        TransportationDate transportationDate = new TransportationDate();
+        transportationDate.setTransportationDateType(TransportationDateType.ActualArrivalDate);
+        Date transportationDatetime = new Date();
+        transportationDatetime.setDateFormat(DateFormat.CCYYMMDD);
+        transportationDatetime.setDateValue("20200101");
+        transportationDate.setTransportationDateTime(transportationDatetime);
+        transportationLocation.setTransportationDates(List.of(transportationDate));
+
+        transportationDetail.setTransportationLocations(List.of(transportationLocation));
+        containerEventSubmission.setTransportationDetails(transportationDetail);
+        containerEventSubmission.setEventDateTime(transportationDatetime);
+        containerEventSubmission.setEventTypeCode("AB");
 
         new Expectations() {{
             networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
