@@ -190,12 +190,16 @@ public class CustomerBookingResource {
         // This exception should never happen.
         NetworkParticipant participant;
         if (party.getPartyINTTRACompanyId() != null || party.getPartyAlias() != null) {
-            TransactionParty tempParty = partyLocator.resolveParty(party, "1000");
-            participant = participantService.getByInttraCompanyId(tempParty.getPartyINTTRACompanyId())
-                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for Party" + party.getPartyINTTRACompanyId() + " with provided alias: " + party.getPartyAlias()));             
+            TransactionParty tempParty = partyLocator.resolveParty(party, PartyLocator.INTTRA_ID);
+            if (tempParty != null && tempParty.getPartyINTTRACompanyId() != null) {
+                participant = participantService.getByInttraCompanyId(tempParty.getPartyINTTRACompanyId())
+                        .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for Party" + party.getPartyINTTRACompanyId() + " with provided alias: " + party.getPartyAlias()));
+            } else {
+                throw new IllegalArgumentException("Network Participant not found for Party\" + party.getPartyINTTRACompanyId() + \" with provided alias: \" + party.getPartyAlias())");
+            }
         } else {
              participant = participantService.getByNetworkParticipantId(principal.getNetworkParticipantId())
-                    .orElseThrow(() -> new IllegalStateException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
+                    .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
         }
         
         party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
