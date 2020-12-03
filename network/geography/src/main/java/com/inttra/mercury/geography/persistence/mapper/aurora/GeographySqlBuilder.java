@@ -81,4 +81,22 @@ public class GeographySqlBuilder {
         }}.toString();
     }
 
+    public String buildLocationQueryByCountryAndSubdivision(Integer countryReferenceId, Integer subdivisionReferenceId) {
+        return new SQL() {{
+            SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, " +
+                    "l.standardName as locationName, l.statusCode as status  ")
+                    .FROM("Location l")
+                    .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
+                            "Subdivision s on s.Id = l.subdivisionReferenceId");
+
+            if (countryReferenceId != null && countryReferenceId > 0) {
+                WHERE("c.Id = #{countryReferenceId}");
+            }
+
+            if (subdivisionReferenceId != null && subdivisionReferenceId > 0) {
+                WHERE("s.Id = #{subdivisionReferenceId}");
+            }
+        }}.toString();
+    }
+
 }

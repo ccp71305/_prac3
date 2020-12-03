@@ -12,6 +12,7 @@ import com.inttra.mercury.geography.persistence.GeographyDao;
 import com.inttra.mercury.geography.services.CustomLocationSearchService;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import com.mysql.cj.util.StringUtils;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -127,6 +128,17 @@ public class GeographyResource {
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/cns")
+    public List<Geography> getByCountryAndSubdivision(@NonNull @QueryParam("countryReferenceId") Integer countryReferenceId,
+                                                      @QueryParam("subdivisionReferenceId") Integer subdivisionReferenceId) {
+        List<Geography> resulList = new ArrayList<>();
+        // Get Standard Locations
+        resulList.addAll(persistenceLayer.getByCountryAndSubdivision(countryReferenceId, subdivisionReferenceId));
+        return resulList;
     }
     
     private String getBookerIdFromContext(){

@@ -141,6 +141,16 @@ public class GeographyDao {
         return geographyList;
     }
 
+    public List<Geography> getByCountryAndSubdivision(Integer countryReferenceId, Integer subdivisionReferenceId) {
+        List<Geography> geoResult = mapper.selectByCountryAndSubDivision(countryReferenceId , subdivisionReferenceId);
+        if (geoResult.size() > 1) {
+            return geoResult.stream()
+                    .filter(geo -> geo.getUnLocode().equals(getUnlocOfMaxEffectiveDate(geo.getIdentifiers())))
+                    .collect(Collectors.toList());
+        }
+        return geoResult;
+    }
+
     private String getUnlocOfMaxEffectiveDate(List<GeographyIdentifier<LocationIdentifierType>> identifiers) {
         return identifiers.stream()
                 .filter(x -> x.getType() == LocationIdentifierType.UNLOCODE)
