@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
@@ -159,15 +160,25 @@ public class OptionalValidationsTest {
 		// outer package with package details and weight
 		Weight goodsGrossWeight = new Weight();
 		goodsGrossWeight.setWeightType(WeightType.KGM);
-		goodsGrossWeight.setWeightValue("0.0");
+		goodsGrossWeight.setWeightValue("10.0");
 
 		PackageDetails packageDetails0 = new PackageDetails();
+		packageDetails0.setPackageType(PackageType.OUTER);
 		packageDetails0.setGoodsGrossWeight(goodsGrossWeight);
 		
 		Assert.assertTrue(OptionalValidations.checkWeight(packageDetails0));
 		
+		// PackageType.SINGLELINE
+		packageDetails0.setPackageType(PackageType.SINGLELINE);
+		Assert.assertTrue(OptionalValidations.checkWeight(packageDetails0));
+		
+		// empty weight
+		goodsGrossWeight.setWeightValue("");
+		Assert.assertFalse(OptionalValidations.checkWeight(packageDetails0));
+		
 		// no weight
 		PackageDetails packageDetails1 = new PackageDetails();
+		packageDetails1.setPackageType(PackageType.OUTER);
 		
 		Assert.assertFalse(OptionalValidations.checkWeight(packageDetails1));
 		

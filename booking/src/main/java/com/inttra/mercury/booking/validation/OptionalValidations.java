@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -23,6 +24,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
@@ -186,9 +188,9 @@ public class OptionalValidations {
 	}
 
 	static boolean checkWeight(PackageDetails packageDetails) {
-		if (packageDetails != null) {
-			return checkWeight(packageDetails.getGoodsGrossWeight()) &&
-					checkWeight(packageDetails.calcSplitGoodsDetails());
+		if (packageDetails != null &&
+			(packageDetails.getPackageType() == PackageType.OUTER || packageDetails.getPackageType() == PackageType.SINGLELINE)){
+			return checkWeight(packageDetails.getGoodsGrossWeight());
 		} else {
 			return false;
 		}
@@ -221,7 +223,7 @@ public class OptionalValidations {
 	}
 
 	static boolean checkWeight(Weight weight) {
-		return weight != null && weight.getWeightValue() != null;
+		return weight != null && !Strings.isNullOrEmpty(weight.getWeightValue());
 	}
 
 	@ValidationRuleInfo(ruleName = "hsCodeRequired")
