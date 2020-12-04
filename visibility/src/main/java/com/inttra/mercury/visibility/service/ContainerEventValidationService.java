@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +30,6 @@ import java.util.Set;
 
 @Slf4j
 public class ContainerEventValidationService {
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd['T'HH:mm[:ss][XXX][X]]");
     private final GeographyServiceImpl geographyService;
     private final NetworkParticipantServiceImpl networkParticipantService;
     private final ReferenceDataServiceImpl referenceDataService;
