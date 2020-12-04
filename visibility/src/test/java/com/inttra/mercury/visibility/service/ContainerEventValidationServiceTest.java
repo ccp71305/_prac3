@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
-import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifier;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
@@ -27,8 +26,8 @@ import org.junit.Ignore;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
-import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -71,7 +70,6 @@ public class ContainerEventValidationServiceTest {
     @Test
     public void missingScac() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -83,13 +81,7 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void invalidSCAC() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.empty();
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(false, null, null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -101,13 +93,8 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingEventLocation() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, null, null);
+        containerEventSubmission.setEventLocation(null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -119,16 +106,8 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingEventLocationIdentifier() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, null, null);
+        containerEventSubmission.setEventLocation(new Location());
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -140,18 +119,8 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingEventLocationIdentifierTypeAndValue() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, null, null);
+        containerEventSubmission.getEventLocation().setIdentifierValue(null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -163,21 +132,7 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void invalidEventLocation() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.empty();
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, false, null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -189,50 +144,21 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingEquipmentDetails() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, null);
+        containerEventSubmission.setEquipmentDetails(null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Equipment Reference (container number) must be provided", e.getMessage());
         }
     }
 
     @Test
     public void missingEquipmentDetailsContainerNumber() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-        }};
-
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setEquipmentReference(null);
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -242,94 +168,40 @@ public class ContainerEventValidationServiceTest {
         }
     }
 
-    // NO LONGER REQUIRED
     @Test
     @Ignore
     public void missingEquipmentDetailsSizeType() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, false);
+        containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
+        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+    }
 
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
+    @Test
+    public void invalidEquipmentDetailsSizeType() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, false);
+        containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
+        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
+    }
 
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-        }};
+    @Test
+    public void missingTransportationLocation() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setLocationType(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("Container Details ISO Container Size/Type must be provided", e.getMessage());
+            assertEquals("Transportation Location - Location Type must be provided", e.getMessage());
         }
     }
 
     @Test
-    public void invalidEquipmentDetailsSizeType() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-        containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
-        containerEventSubmission.setEventTypeCode("AB");
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.empty();
-        }};
-
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
-        assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
-    }
-
-    @Test
     public void missingTransportationLocationType() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setLocationType(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
@@ -342,36 +214,8 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingTransportationLocationIdentifierValueAndType() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        transportationLocation.setIdentifier(locationIdentifier);
-
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setIdentifierType(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
@@ -384,40 +228,8 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingTransportationLocationDateType() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        locationIdentifier.setIdentifierValue(UNLOC_CODE);
-        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        transportationLocation.setIdentifier(locationIdentifier);
-        TransportationDate transportationDate = new TransportationDate();
-        transportationLocation.setTransportationDates(List.of(transportationDate));
-
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateType(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
@@ -430,145 +242,66 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void missingTransportationLocationDateFormatAndValue() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        locationIdentifier.setIdentifierValue(UNLOC_CODE);
-        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        transportationLocation.setIdentifier(locationIdentifier);
-        TransportationDate transportationDate = new TransportationDate();
-        transportationDate.setTransportationDateType(TransportationDateType.ActualArrivalDate);
-        transportationLocation.setTransportationDates(List.of(transportationDate));
-
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateTime(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals(String.format("%s must have a date value and date format", LocationType.PlaceOfDelivery + " - " + TransportationDateType.ActualArrivalDate), e.getMessage());
+            assertEquals(String.format("%s - %s, date value must be provided", LocationType.PlaceOfDelivery, TransportationDateType.ActualArrivalDate), e.getMessage());
+        }
+    }
+
+    @Test
+    public void invlaidTransportationLocationDateFormatAndValue() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        Date date = new Date("20021201", DateFormat.CCYYMMDDHHMM);
+        containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateTime(date);
+
+        try {
+            containerEventValidationService.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(String.format("%s - %s, date value %s is invalid for format %s", LocationType.PlaceOfDelivery, TransportationDateType.ActualArrivalDate, date.getDateValue(), date.getDateFormat()), e.getMessage());
         }
     }
 
     @Test
     public void missingEventDate() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        locationIdentifier.setIdentifierValue(UNLOC_CODE);
-        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        transportationLocation.setIdentifier(locationIdentifier);
-        TransportationDate transportationDate = new TransportationDate();
-        transportationDate.setTransportationDateType(TransportationDateType.ActualArrivalDate);
-        Date transportationDatetime = new Date();
-        transportationDatetime.setDateFormat(DateFormat.CCYYMMDD);
-        transportationDatetime.setDateValue("20200101");
-        transportationDate.setTransportationDateTime(transportationDatetime);
-        transportationLocation.setTransportationDates(List.of(transportationDate));
-
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.setEventDateTime(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals(String.format("%s must have a date value and date format", "Event Date"), e.getMessage());
+            assertEquals("Event Date must be provided", e.getMessage());
+        }
+    }
+
+    @Test
+    public void invalidEventDate() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        Date date = new Date("2020", DateFormat.CCYYMMDD);
+        containerEventSubmission.setEventDateTime(date);
+
+        try {
+            containerEventValidationService.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(String.format("Event Date %s is invalid for format %s", date.getDateValue(), date.getDateFormat()), e.getMessage());
         }
     }
 
     @Test
     public void missingEventCode() {
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEventSubmission.setCarrierScac(CARRIER_SCAC);
-
-        Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
-        containerEventSubmission.setEventLocation(eventLocation);
-
-        EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
-        equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
-        containerEventSubmission.setEquipmentDetails(equipmentDetail);
-
-        TransportationDetail transportationDetail = new TransportationDetail();
-
-        TransportationLocation transportationLocation = new TransportationLocation();
-        transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        locationIdentifier.setIdentifierValue(UNLOC_CODE);
-        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        transportationLocation.setIdentifier(locationIdentifier);
-        TransportationDate transportationDate = new TransportationDate();
-        transportationDate.setTransportationDateType(TransportationDateType.ActualArrivalDate);
-        Date transportationDatetime = new Date();
-        transportationDatetime.setDateFormat(DateFormat.CCYYMMDD);
-        transportationDatetime.setDateValue("20200101");
-        transportationDate.setTransportationDateTime(transportationDatetime);
-        transportationLocation.setTransportationDates(List.of(transportationDate));
-
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
-        containerEventSubmission.setTransportationDetails(transportationDetail);
-        containerEventSubmission.setEventDateTime(transportationDatetime);
-        containerEventSubmission.setEventTypeCode("");
-
-        new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
-        }};
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+        containerEventSubmission.setEventTypeCode(null);
 
         try {
             containerEventValidationService.validate(containerEventSubmission);
@@ -581,14 +314,20 @@ public class ContainerEventValidationServiceTest {
 
     @Test
     public void validContainerEventRequest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission(true, true, true);
+
+        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
+        assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
+    }
+
+    private ContainerEventSubmission createValidContainerEventSubmission(Boolean validScac, Boolean validLocation, Boolean validContainerType) {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
 
         Location eventLocation = new Location();
-        LocationIdentifier eventLocationIdentifier =  new LocationIdentifier();
-        eventLocationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        eventLocationIdentifier.setIdentifierValue(UNLOC_CODE);
-        eventLocation.setIdentifier(eventLocationIdentifier);
+        eventLocation.setIdentifierType(LocationIdentifierType.UNLOC);
+        eventLocation.setIdentifierValue(UNLOC_CODE);
         containerEventSubmission.setEventLocation(eventLocation);
 
         EquipmentDetail equipmentDetail = new EquipmentDetail();
@@ -600,31 +339,36 @@ public class ContainerEventValidationServiceTest {
 
         TransportationLocation transportationLocation = new TransportationLocation();
         transportationLocation.setLocationType(LocationType.PlaceOfDelivery);
-        LocationIdentifier locationIdentifier = new LocationIdentifier();
-        locationIdentifier.setIdentifierValue(UNLOC_CODE);
-        locationIdentifier.setIdentifierType(LocationIdentifierType.UNLOC);
-        transportationLocation.setIdentifier(locationIdentifier);
+        transportationLocation.setIdentifierValue(UNLOC_CODE);
+        transportationLocation.setIdentifierType(LocationIdentifierType.UNLOC);
         TransportationDate transportationDate = new TransportationDate();
-        transportationDate.setTransportationDateType(TransportationDateType.ActualArrivalDate);
-        Date transportationDatetime = new Date();
-        transportationDatetime.setDateFormat(DateFormat.CCYYMMDD);
-        transportationDatetime.setDateValue("20200101");
-        transportationDate.setTransportationDateTime(transportationDatetime);
-        transportationLocation.setTransportationDates(List.of(transportationDate));
+        transportationDate.setDateType(TransportationDateType.ActualArrivalDate);
+        transportationDate.setDateTime(new Date("202001011111", DateFormat.CCYYMMDDHHMM));
+        transportationLocation.setTransportationDates(Set.of(transportationDate));
 
-        transportationDetail.setTransportationLocations(List.of(transportationLocation));
+        transportationDetail.setTransportationLocations(Set.of(transportationLocation));
         containerEventSubmission.setTransportationDetails(transportationDetail);
-        containerEventSubmission.setEventDateTime(transportationDatetime);
+        containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
         containerEventSubmission.setEventTypeCode("AB");
 
         new Expectations() {{
-            networkParticipantService.getByScacCode(anyString); result = Optional.of(NETWORK_PARTICIPANT);
-            geographyService.getByLocationCode(anyString); result = Optional.of(GEOGRAPHY);
-            referenceDataService.getContainerGroupType(anyString); result = Optional.of(CONTAINER_TYPE);
+            if (validScac != null) {
+                networkParticipantService.getByScacCode(anyString);
+                result = (validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty();
+            }
+
+            if (validLocation != null) {
+                geographyService.getByLocationCode(anyString);
+                result = (validLocation) ? Optional.of(GEOGRAPHY) : Optional.empty();
+            }
+
+            if (validContainerType != null) {
+                referenceDataService.getContainerGroupType(anyString);
+                result = (validContainerType) ? Optional.of(CONTAINER_TYPE) : Optional.empty();
+            }
         }};
 
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
-        assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
-        assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
+
+        return containerEventSubmission;
     }
 }
