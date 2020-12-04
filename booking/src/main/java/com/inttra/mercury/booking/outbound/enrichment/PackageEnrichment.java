@@ -75,7 +75,7 @@ public class PackageEnrichment {
                 packageDetails.setInTypeValue(pckageType.getEdifactCode());
 
                 // Package Literal Supplementation. Only if description is missing.
-                if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                if (Strings.isNullOrEmpty(packageDetails.getInTypeDescription())) {
                     packageDetails.setInTypeDescription(pckageType.getShortName());
                 }
             });
@@ -94,7 +94,7 @@ public class PackageEnrichment {
                 packageDetails.setInInTypeValue(pckageType.getEdifactCode());
 
                 // Package Literal Supplementation. Only if description is missing.
-                if (Strings.isNullOrEmpty(packageDetails.getTypeDescription())) {
+                if (Strings.isNullOrEmpty(packageDetails.getInInTypeDescription())) {
                     packageDetails.setInInTypeDescription(pckageType.getShortName());
                 }
             });
