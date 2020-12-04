@@ -48,8 +48,28 @@
         {{~/if~}}
         <br/>
 
+        <strong>CONTACT</strong><br/>
+        {{~#if transactionContact }}
+            <span class="data_nopad">
+                {{~#if transactionContact.name}}
+                  Name:  {{transactionContact.name}}<br/>
+                {{~/if ~}}
+                {{~#isNotEmpty transactionContact.emails }}
+                  Email Address:  {{join transactionContact.emails ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                {{~#isNotEmpty transactionContact.phones }}
+                  Phone Number:  {{join transactionContact.phones ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                {{~#isNotEmpty transactionContact.faxes }}
+                  Fax Number:  {{join transactionContact.faxes ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                <br/>
+            </span>
+         {{~ else }}
+            Header Contact Not Provided <br/>
+        {{~/if~}}
         {{~#isNotEmpty input.informationContacts }}
-            <strong>CONTACT</strong><br/>
+            <strong>--------------------<br/> </strong>
             {{~#each input.informationContacts }}
                 <span class="data_nopad">
                     {{~#if name}}
