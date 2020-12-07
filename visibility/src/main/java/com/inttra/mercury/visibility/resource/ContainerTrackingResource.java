@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.external.Container;
 import com.inttra.mercury.visibility.service.ContainerEventValidationService;
@@ -106,7 +107,7 @@ public class ContainerTrackingResource {
     public Response createContainerEvent(@Context SecurityContext sc,
                                          ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        containerEventValidationService.validate(containerEventSubmission);
+        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
         return Response.ok().build();
     }
 }

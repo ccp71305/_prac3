@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
 import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,6 +13,12 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @ApiModel
 public class Location {
-    private LocationIdentifier identifier;
+    @ApiModelProperty(value = "Location identifier type", required = true)
+    private LocationIdentifierType identifierType;
+
+    @ApiModelProperty(value = "Unique identifier for this location", required = true)
+    private String identifierValue;
+
+    @ApiModelProperty(value = "Name of location")
     private String name;
 }
