@@ -344,29 +344,44 @@ public class ValidationService {
     /*
     1. Added re arranging logic to ansi processing. Couldn't map in required order in ANSI IB Map due to conitvo limitations.
     2. Re arranging only if Inner and Inner Packages are present
-    3. Punted the format field addition to contract story
+    Ex:
+     Package details Json from ANSI IB Map
+       [
+           { "pacckageType" : "OUTER", "lineNumber" : 1}
+           { "pacckageType" : "OUTER", "lineNumber" : 2}
+           { "pacckageType" : "INNER", "lineNumber" : 1}
+           { "pacckageType" : "INNERINNER", "lineNumber" : 1}
+           { "pacckageType" : "INNER", "lineNumber" : 2}
+       ]
+
+       after re arranging
+       [
+           { "pacckageType" : "OUTER", "lineNumber" : 1}
+           { "pacckageType" : "INNER", "lineNumber" : 1}
+           { "pacckageType" : "INNERINNER", "lineNumber" : 1}
+           { "pacckageType" : "OUTER", "lineNumber" : 2}
+           { "pacckageType" : "INNER", "lineNumber" : 2}
+       ]
     */
     private void reArrangePackagesInLineItemOrder(Contract contract){
-        if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().size() > 0) {
-
-            if (contract.calcPackageDetails().stream()
+        if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().stream()
                     .anyMatch(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER.equals(packageDetails.getPackageType())
                             || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER.equals(packageDetails.getPackageType()))) {
 
-                List<PackageDetails> outerPackages = contract.calcPackageDetails().stream()
-                        .filter(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType()))
-                        .collect(Collectors.toList());
 
-                List<PackageDetails> reArrangedPackageDetails = contract.calcPackageDetails()
-                        .stream()
-                        .filter(p -> p.getPackageType() == null || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE.equals(p.getPackageType()))
-                        .collect(Collectors.toList());
-                for (PackageDetails packageDetails : outerPackages) {
-                    reArrangedPackageDetails.add(packageDetails);
-                    reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
-                            .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
-                            .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
-                            .collect(Collectors.toList()));
+                List<PackageDetails> reArrangedPackageDetails = new ArrayList<>();
+                for (PackageDetails packageDetails : contract.calcPackageDetails()) {
+                    if (packageDetails.getPackageType() ==  null || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE.equals(packageDetails.getPackageType()) ) {
+                        reArrangedPackageDetails.add(packageDetails);
+                    }
+
+                    if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType()) ) {
+                        reArrangedPackageDetails.add(packageDetails);
+                        reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
+                                .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
+                                .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
+                                .collect(Collectors.toList()));reArrangedPackageDetails.add(packageDetails);
+                    }
                 }
                 contract.setPackageDetails(reArrangedPackageDetails);
             }
