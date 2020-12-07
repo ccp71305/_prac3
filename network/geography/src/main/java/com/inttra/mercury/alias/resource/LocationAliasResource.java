@@ -132,7 +132,7 @@ public class LocationAliasResource {
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, int ownerId) {
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(ownerId))) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getNetworkParticipantId().equals(ownerId))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
