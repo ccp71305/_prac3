@@ -102,16 +102,10 @@ public interface GeographyMapper {
     @Results(value = {
             @Result(column = "id", property = "locationId", id = true),
             @Result(column = "locationName", property = "locationName"),
+            @Result(column = "countryId", property = "countryId"),
             @Result(column = "subdivisionName", property = "subdivisionName"),
             @Result(column = "countryName", property = "countryName"),
-            @Result(column = "id", property = "identifiers", javaType = List.class,
-                    many = @Many(select = "getIdentifier")),
-            @Result(column = "id", property = "aka", javaType = List.class,
-                    many = @Many(select = "getAka")),
-            @Result(column = "id", property = "identifierAssociations", javaType = List.class,
-                    many = @Many(select = "getLocationIdentifierAssociation")),
-            @Result(column = "id", property = "functions", javaType = List.class,
-                    many = @Many(select = "getLocationFunctions"))
+            @Result(column = "unLocode", property = "unLocode")
     })
     List<Geography> selectByCountryAndSubDivision(@Param("countryReferenceId") Integer countryReferenceId, @Param("subdivisionReferenceId") Integer subdivisionReferenceId);
 

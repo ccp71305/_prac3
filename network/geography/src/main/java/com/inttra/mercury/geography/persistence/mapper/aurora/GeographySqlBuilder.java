@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
 import java.time.LocalDate;
@@ -81,10 +82,11 @@ public class GeographySqlBuilder {
         }}.toString();
     }
 
-    public String buildLocationQueryByCountryAndSubdivision(Integer countryReferenceId, Integer subdivisionReferenceId) {
+    public String buildLocationQueryByCountryAndSubdivision(@Param("countryReferenceId") Integer countryReferenceId, @Param("subdivisionReferenceId") Integer subdivisionReferenceId) {
         return new SQL() {{
-            SELECT("l.id, c.standardname as countryName, s.standardName as subdivisionName, " +
-                    "l.standardName as locationName, l.statusCode as status  ")
+            SELECT("l.id, c.Id as countryId, c.standardname as countryName, s.standardName as subdivisionName, " +
+                    "l.standardName as locationName, l.statusCode as status , " +
+                    " (select li.value from LocationIdentifier li where li.locationReferenceId = l.id and li.`type` = 'UNLOCODE' order by effectiveFrom desc limit 1) unLocode ")
                     .FROM("Location l")
                     .LEFT_OUTER_JOIN("Country c on  c.Id = l.countryReferenceId",
                             "Subdivision s on s.Id = l.subdivisionReferenceId");
