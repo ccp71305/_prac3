@@ -33,6 +33,8 @@ public class UserClient {
     private final String PARAMETER_INTTRACOMPANYID = "inttraCompanyId";
     private final String PATH_UNLOCK_USER = "%s/unlock";
     private final String PARAMETER_LOGIN = "login";
+    private final String PATH_REMOVE_USER = "%s/%s/remove";
+
 
     @Inject
     public UserClient(@Named(SERVICE_KEY) ServiceDefinition definition, final ServiceClient serviceClient) {
@@ -150,5 +152,14 @@ public class UserClient {
      */
     public void addRoles(String token, int userId, Set<UserRole> userRoles) {
         serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), userRoles);
+    }
+
+    /**
+     * Remove User (Hard Delete)
+     * @param token
+     * @param userId
+     */
+    public void removeUser(String token, int userId) {
+        serviceClient.delete(token, String.format(PATH_REMOVE_USER, definition.getUri(), userId));
     }
 }

@@ -72,7 +72,7 @@ dynamoDbConfig:
   environment: inttra2_qa_network_service
 
 logging:
-  level: ERROR
+  level: INFO
   loggers:
     "com.inttra.mercury":
       level: INFO
