@@ -171,6 +171,24 @@ BOOKER
 {{else }}
        Not Provided
 {{/each}}
+{{!-- Clean line break --}}
+        MESSAGE CONTACT(S)
+{{~#if transactionContact }}
+{{~#if transactionContact.name}}
+   Name:  {{transactionContact.name}}
+{{~/if ~}}
+{{~#isNotEmpty transactionContact.emails }}
+   Email Address:  {{join transactionContact.emails ", " }}
+{{~/isNotEmpty ~}}
+{{~#isNotEmpty transactionContact.phones }}
+   Phone Number:  {{join transactionContact.phones ", " }}
+{{~/isNotEmpty ~}}
+{{#isNotEmpty transactionContact.faxes }}
+   Fax Number:  {{join transactionContact.faxes ", " }}
+{{~/isNotEmpty ~}}
+{{~ else }}
+Not Provided
+{{~/if ~}}
 {{else }}
     Not Provided
 {{~/if }}
