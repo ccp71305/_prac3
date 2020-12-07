@@ -1,6 +1,7 @@
 package com.inttra.mercury.alias.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.Alias;
@@ -75,12 +76,17 @@ public class ParticipantAliasResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias addAlias(@Context SecurityContext context, @Valid Alias newAlias) {
+      if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
+        throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+      } else {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(actor, newAlias.getOwnerId());
 
         newAlias.setLastModifiedBy(actor.calcFullName());
         Optional<Alias> alias = aliasService.create(newAlias);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        return alias.orElseThrow(
+            () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+      }
     }
 
     @PUT
@@ -88,13 +94,18 @@ public class ParticipantAliasResource {
     @Path("/aliases/{id}")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias updateAlias(@Context SecurityContext context, @Valid Alias changedAlias, @PathParam("id") int aliasId) {
-        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(actor, changedAlias.getOwnerId());
+        if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
+            throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+        } else {
+            InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+            verifyUserCompany(actor, changedAlias.getOwnerId());
 
-        changedAlias.setLastModifiedBy(actor.calcFullName());
-        changedAlias.setId(aliasId);
-        Optional<Alias> alias = aliasService.update(changedAlias);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            changedAlias.setLastModifiedBy(actor.calcFullName());
+            changedAlias.setId(aliasId);
+            Optional<Alias> alias = aliasService.update(changedAlias);
+            return alias.orElseThrow(
+                () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        }
     }
 
     @DELETE
@@ -106,8 +117,8 @@ public class ParticipantAliasResource {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
 
         if (alias != null) {
-        verifyUserCompany(actor, alias.getOwnerId());
-        aliasService.delete(aliasId);
+            verifyUserCompany(actor, alias.getOwnerId());
+            aliasService.delete(aliasId);
         }
     }
 

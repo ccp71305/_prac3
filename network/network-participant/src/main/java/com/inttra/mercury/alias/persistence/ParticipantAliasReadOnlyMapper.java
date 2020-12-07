@@ -53,7 +53,8 @@ public interface ParticipantAliasReadOnlyMapper {
     Alias findByAliasId(int aliasId);
 
     @Select({"SELECT a.id as id, a.ownerType as ownerType, a.ownerId as ownerId, a.alias as alias, a.refId as refId, p.name as refName, a.prime as prime, " +
-            "a.active as active, a.lastModifiedDate as lastModifiedDate, a.lastModifiedBy as lastModifiedBy, IFNULL(a.defaultCompany, 0) as defaultCompany" +
+            "a.active as active, a.lastModifiedDate as lastModifiedDate, a.lastModifiedBy as lastModifiedBy, IFNULL(a.defaultCompany, 0) as defaultCompany, " +
+            "p.inttraCompanyId as refInttraCompanyId" +
             " FROM " + TABLE_NAME + " a" +
             " INNER JOIN NetworkParticipant p" +
             " ON p.Id = a.refId" +
