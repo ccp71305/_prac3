@@ -363,28 +363,28 @@ public class ValidationService {
            { "pacckageType" : "INNER", "lineNumber" : 2}
        ]
     */
-    private void reArrangePackagesInLineItemOrder(Contract contract){
-        if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().stream()
-                    .anyMatch(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER.equals(packageDetails.getPackageType())
-                            || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER.equals(packageDetails.getPackageType()))) {
+    private void reArrangePackagesInLineItemOrder(Contract contract) {
+        if (!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().stream()
+                .anyMatch(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER.equals(packageDetails.getPackageType())
+                        || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER.equals(packageDetails.getPackageType()))) {
 
 
-                List<PackageDetails> reArrangedPackageDetails = new ArrayList<>();
-                for (PackageDetails packageDetails : contract.calcPackageDetails()) {
-                    if (packageDetails.getPackageType() ==  null || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE.equals(packageDetails.getPackageType()) ) {
-                        reArrangedPackageDetails.add(packageDetails);
-                    }
-
-                    if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType()) ) {
-                        reArrangedPackageDetails.add(packageDetails);
-                        reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
-                                .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
-                                .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
-                                .collect(Collectors.toList()));reArrangedPackageDetails.add(packageDetails);
-                    }
+            List<PackageDetails> reArrangedPackageDetails = new ArrayList<>();
+            for (PackageDetails packageDetails : contract.calcPackageDetails()) {
+                if (packageDetails.getPackageType() == null || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE.equals(packageDetails.getPackageType())) {
+                    reArrangedPackageDetails.add(packageDetails);
                 }
-                contract.setPackageDetails(reArrangedPackageDetails);
+
+                if (com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType())) {
+                    reArrangedPackageDetails.add(packageDetails);
+                    reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
+                            .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
+                            .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
+                            .collect(Collectors.toList()));
+                    reArrangedPackageDetails.add(packageDetails);
+                }
             }
+            contract.setPackageDetails(reArrangedPackageDetails);
         }
     }
 
