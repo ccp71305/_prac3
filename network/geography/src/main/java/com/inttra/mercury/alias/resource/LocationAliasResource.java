@@ -1,6 +1,7 @@
 package com.inttra.mercury.alias.resource;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.LocationAlias;
@@ -48,7 +49,7 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@PathParam("locationId") Integer locationId,
-                           @NotNull @QueryParam("ownerId") Integer ownerId) {
+                                   @NotNull @QueryParam("ownerId") Integer ownerId) {
         Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, locationId);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
@@ -58,7 +59,7 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @Timed
     public LocationAlias findAlias(@NotNull @PathParam("alias") String alias,
-                           @QueryParam("participantId") Integer ownerId) {
+                                   @QueryParam("participantId") Integer ownerId) {
         Optional<LocationAlias> resolvedAlias = aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, alias);
         return resolvedAlias.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
     }
@@ -79,12 +80,17 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
     public LocationAlias addAlias(@Context SecurityContext context, @Valid LocationAlias newAlias) {
+      if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
+        throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+      } else {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, newAlias.getOwnerId());
 
         newAlias.setLastModifiedBy(loggedInUser.calcFullName());
         Optional<LocationAlias> alias = aliasService.create(newAlias);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        return alias.orElseThrow(
+            () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+      }
     }
 
     @PUT
@@ -92,13 +98,18 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
     public LocationAlias updateAlias(@Context SecurityContext context, @Valid LocationAlias changedAlias, @PathParam("id") int aliasId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
+        if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
+            throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+        } else {
+          InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+          verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
 
-        changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
-        changedAlias.setId(aliasId);
-        Optional<LocationAlias> alias = aliasService.update(changedAlias);
-        return alias.orElseThrow(() -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+          changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
+          changedAlias.setId(aliasId);
+          Optional<LocationAlias> alias = aliasService.update(changedAlias);
+          return alias.orElseThrow(
+              () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            }
     }
 
     @DELETE

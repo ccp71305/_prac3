@@ -80,4 +80,6 @@ public class Alias {
      * Flag for default company among other companies for the given alias
      */
     private boolean defaultCompany;
+
+    private Integer refInttraCompanyId;
 }
