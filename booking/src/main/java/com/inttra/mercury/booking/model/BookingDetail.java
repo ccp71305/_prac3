@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import io.swagger.annotations.ApiModel;
@@ -145,6 +146,9 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
 
     @DynamoDBAttribute
     private EnrichedAttributes enrichedAttributes;
+    
+    @DynamoDBAttribute
+    private MetaData metaData;
     
     @DynamoDBAttribute
     @DynamoDBIndexHashKey(globalSecondaryIndexName = CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX)
