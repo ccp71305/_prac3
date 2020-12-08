@@ -48,6 +48,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 
@@ -342,28 +346,46 @@ public class ValidationService {
     }
 
     /*
-    1.Added re arranging logic to ansi processing. Couldn't map in required order in ANSI IB Map due to conitvo limitations.
-    TODO : This logic is only for ANSI Format. Once Arijit adds the format field to the contracts (BookingRequestContract and CancelMessage), Will add Format check condition
-    */
-    private void reArrangePackagesInLineItemOrder(Contract contract){
-        if(!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().size() > 0) {
-            List<PackageDetails> outerPackages = contract.calcPackageDetails().stream()
-                    .filter(packageDetails -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(packageDetails.getPackageType()))
-                    .collect(Collectors.toList());
+    1. Added re arranging logic to ansi processing. Couldn't map in required order in ANSI IB Map due to conitvo limitations.
+    2. Re arranging only if Inner and Inner Packages are present
+    Ex:
+     Package details Json from ANSI IB Map
+       [
+           { "pacckageType" : "OUTER", "lineNumber" : 1}
+           { "pacckageType" : "OUTER", "lineNumber" : 2}
+           { "pacckageType" : "INNER", "lineNumber" : 1}
+           { "pacckageType" : "INNERINNER", "lineNumber" : 1}
+           { "pacckageType" : "INNER", "lineNumber" : 2}
+       ]
 
-            /*
-            TODO - needs to be removed after arijit commit. Added for Test case pass
-            */
-            List<PackageDetails> reArrangedPackageDetails = contract.calcPackageDetails()
-                    .stream()
-                    .filter(p -> p.getPackageType() == null || com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.SINGLELINE.equals(p.getPackageType()))
-                    .collect(Collectors.toList());
-            for (PackageDetails packageDetails : outerPackages) {
-                reArrangedPackageDetails.add(packageDetails);
-                reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
-                        .filter(p -> !com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER.equals(p.getPackageType()))
-                        .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
-                        .collect(Collectors.toList()));
+       after re arranging
+       [
+           { "pacckageType" : "OUTER", "lineNumber" : 1}
+           { "pacckageType" : "INNER", "lineNumber" : 1}
+           { "pacckageType" : "INNERINNER", "lineNumber" : 1}
+           { "pacckageType" : "OUTER", "lineNumber" : 2}
+           { "pacckageType" : "INNER", "lineNumber" : 2}
+       ]
+    */
+    private void reArrangePackagesInLineItemOrder(Contract contract) {
+        if (!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().stream()
+                .anyMatch(packageDetails -> INNER.equals(packageDetails.getPackageType())
+                        || INNERINNER.equals(packageDetails.getPackageType()))) {
+
+
+            List<PackageDetails> reArrangedPackageDetails = new ArrayList<>();
+            for (PackageDetails packageDetails : contract.calcPackageDetails()) {
+                if (packageDetails.getPackageType() == null || SINGLELINE.equals(packageDetails.getPackageType())) {
+                    reArrangedPackageDetails.add(packageDetails);
+                }
+
+                if (OUTER.equals(packageDetails.getPackageType())) {
+                    reArrangedPackageDetails.add(packageDetails);
+                    reArrangedPackageDetails.addAll(contract.calcPackageDetails().stream()
+                            .filter(p -> !OUTER.equals(p.getPackageType()))
+                            .filter(p -> packageDetails.getLineNumber().equals(p.getLineNumber()))
+                            .collect(Collectors.toList()));
+                }
             }
             contract.setPackageDetails(reArrangedPackageDetails);
         }
