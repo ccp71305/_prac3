@@ -1,5 +1,6 @@
 package com.inttra.mercury.ums.services.options;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
@@ -69,7 +70,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
         return userRoleList.stream()
                 .map(userRole -> Option.builder()
                         .id(userRole.getRole())
-                        .name(userRole.getName())
+                        .name(Strings.isNullOrEmpty(userRole.getName()) ? userRole.getRole() : userRole.getName())
                         .description(userRole.getDescription())
                         .build())
                 .collect(Collectors.toSet());
