@@ -25,7 +25,7 @@ SELECT '45GB', '45GP', '3', 'General purpose container Without ventilation: Pass
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Network.ContainerType WHERE typeCode = '45GB' AND groupCode = '45GP');
 
 
-UPDATE Network.ContainerType SET displayFlag = 1, lastModifiedDate  = CURRENT_TIMESTAMP, lastModifiedBy = 'Admin'  WHERE typeCode = 'L5U1' AND groupCode = 'L5UT';
+UPDATE Network.ContainerType SET displayFlag = 1, lastModifiedDate  = CURRENT_TIMESTAMP, lastModifiedBy = 'Admin'  WHERE typeCode = 'L5U1' AND groupCode = 'L5UT' AND displayFlag = 0;
 
 INSERT INTO Network.ContainerType
 (typeCode, groupCode, typeCategory, description, shortDescription, oogFlag, listHeight, height, listLength, `length`, listWidth, width, spareIndicator, nonStandardType, displayFlag, displayCategory, statusCode, lastModifiedDate, lastModifiedBy)
