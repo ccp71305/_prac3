@@ -13,7 +13,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @ApiModel
 public class Location {
-    @ApiModelProperty(value = "Location identifier type", required = true)
+    @ApiModelProperty(value = "Location identifier type", allowableValues = "UNLOC, Alias", required = true)
     private LocationIdentifierType identifierType;
 
     @ApiModelProperty(value = "Unique identifier for this location", required = true)

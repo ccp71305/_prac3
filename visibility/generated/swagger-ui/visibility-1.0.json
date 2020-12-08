@@ -332,7 +332,7 @@
         "emptyIndicatorCode" : {
           "type" : "string",
           "description" : "Code to denote whether the equipment is empty or laden.",
-          "enum" : [ "EMPTY", "LADEN" ]
+          "enum" : [ "Empty", "Laden" ]
         },
         "sealNumbers" : {
           "type" : "array",
@@ -387,7 +387,7 @@
         "referenceType" : {
           "type" : "string",
           "description" : "References type",
-          "enum" : [ "carrierBookingReference", "billOfLadingNumber" ]
+          "enum" : [ "CarrierBookingReference", "BillOfLadingNumber" ]
         },
         "referenceValue" : {
           "type" : "string",
@@ -397,13 +397,15 @@
     },
     "TransportationDate" : {
       "type" : "object",
+      "required" : [ "dateTime", "dateType" ],
       "properties" : {
-        "transportationDateType" : {
+        "dateType" : {
           "type" : "string",
-          "description" : "Transportation date type - EstimatedArrivalDate, ActualArrivalDate, EstimatedDepartureDate, ActualDepartureDate"
+          "description" : "Type of transportation date",
+          "enum" : [ "EstimatedArrivalDate", "ActualArrivalDate", "EstimatedDepartureDate", "ActualDepartureDate" ]
         },
-        "transportationDateTime" : {
-          "description" : "Transportation date time.",
+        "dateTime" : {
+          "description" : "Local date/time",
           "$ref" : "#/definitions/Date"
         }
       }
@@ -411,19 +413,20 @@
     "TransportationDetail" : {
       "type" : "object",
       "properties" : {
-        "transportationLocationType" : {
-          "type" : "string",
-          "description" : "key locations on the transportation plan - PlaceOfDelivery, PlaceOfReceipt, PortOfLoad, PortOfDischarge, TransshipmentLocation."
+        "vesselDetails" : {
+          "description" : "Vessel details.",
+          "$ref" : "#/definitions/VesselDetail"
         },
-        "transportationLocationCode" : {
+        "voyageNumber" : {
           "type" : "string",
-          "description" : "UN Location code"
+          "description" : "Voyage number for this transportation plan."
         },
-        "transportationDates" : {
+        "transportationLocations" : {
           "type" : "array",
-          "description" : "Transportation plan dates - EstimatedArrivalDate, ActualArrivalDate, EstimatedDeparturelDate, ActualDepartureDates",
+          "description" : "List of unique ports include with this transportation plan.",
+          "uniqueItems" : true,
           "items" : {
-            "$ref" : "#/definitions/TransportationDate"
+            "$ref" : "#/definitions/TransportationLocation"
           }
         }
       }
