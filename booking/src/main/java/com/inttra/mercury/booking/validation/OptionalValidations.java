@@ -188,12 +188,12 @@ public class OptionalValidations {
 	}
 
 	static boolean checkWeight(PackageDetails packageDetails) {
+		boolean ret = true;
 		if (packageDetails != null &&
 			(packageDetails.getPackageType() == PackageType.OUTER || packageDetails.getPackageType() == PackageType.SINGLELINE)){
-			return checkWeight(packageDetails.getGoodsGrossWeight());
-		} else {
-			return false;
+			ret = checkWeight(packageDetails.getGoodsGrossWeight());
 		}
+		return ret;
 	}
 
 	static boolean checkWeight(List<SplitGoodsDetails> splitGoodsDetailsList) {
