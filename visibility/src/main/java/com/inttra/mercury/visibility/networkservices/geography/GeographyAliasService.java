@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.networkservices.geography;
 
-import org.apache.ibatis.type.Alias;
+
+import com.inttra.mercury.visibility.networkservices.geography.model.Alias;
 
 import java.util.Optional;
 

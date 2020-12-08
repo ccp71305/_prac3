@@ -6,7 +6,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
-import org.apache.ibatis.type.Alias;
+import com.inttra.mercury.visibility.networkservices.geography.model.Alias;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;

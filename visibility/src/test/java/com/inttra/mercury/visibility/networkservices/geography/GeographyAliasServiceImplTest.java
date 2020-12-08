@@ -2,14 +2,17 @@ package com.inttra.mercury.visibility.networkservices.geography;
 
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.networkservices.geography.model.Alias;
 import mockit.Expectations;
 import mockit.Mocked;
-import org.apache.ibatis.type.Alias;
 import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.Optional;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class GeographyAliasServiceImplTest {
     @Mocked
@@ -32,7 +35,18 @@ public class GeographyAliasServiceImplTest {
             client.get(anyString, (MultivaluedMap<String, Integer>)any, Alias.class);
             result = Optional.empty();
         }};
-        Optiona
+        Optional<Alias> result = geographyAliasService.getByAliasAndOwnerId("alias", 1);
+        assertTrue(result.isEmpty());
+    }
 
+    @Test
+    public void found() {
+        Alias alias = new Alias();
+        new Expectations() {{
+            client.get(anyString, (MultivaluedMap<String, Integer>)any, Alias.class);
+            result = Optional.of(alias);
+        }};
+        Optional<Alias> result = geographyAliasService.getByAliasAndOwnerId("alias", 1);
+        assertEquals(alias, result.get());
     }
 }

@@ -20,6 +20,7 @@ public class GeographyServiceImpl implements GeographyService {
 
     private final NetworkServiceClient client;
     private final ServiceDefinition geoDefinition;
+    private final String searchByIdURL;
 
     @Inject
     public GeographyServiceImpl(
@@ -27,6 +28,7 @@ public class GeographyServiceImpl implements GeographyService {
         NetworkServiceClient client) {
         this.client = client;
         this.geoDefinition = geoDefinition;
+        this.searchByIdURL = geoDefinition.getUri() + "/search/";
     }
 
     @Override
@@ -36,4 +38,15 @@ public class GeographyServiceImpl implements GeographyService {
         return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
     }
 
+    @Override
+    @WithLocalCache(cacheName = "GEOGRAPHY_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public Optional<Geography> getById(Integer id) {
+        return client.get(searchByIdURL + id, null, new GenericType<Geography>(){});
+    }
+
+    @Override
+    public Optional<Geography> getByAliasAndOwnerId(String code, Integer ownerId) {
+        final Optional<List<Geography>> geography = client.get(geoDefinition.getUri() + "/" + code, null, new GenericType<List<Geography>>(){});
+        return geography.flatMap(l -> (l.isEmpty() || l.get(0) == null) ? Optional.empty() : Optional.of(l.get(0)));
+    }
 }
