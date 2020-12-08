@@ -485,7 +485,7 @@
                                         <include>com/inttra/mercury/booking/networkservices/Status.*</include>
                                         <include>com/inttra/mercury/booking/validation/ValidationHelper.*</include>
                                         <include>com/inttra/mercury/booking/validation/MessageGenerator.*</include>
-                                        <include>com/inttra/mercury/booking/common/event/WorkflowAware</include>
+                                        <include>com/inttra/mercury/booking/common/event/WorkflowAware.*</include>
                                     </includes>
                                 </configuration>
                             </execution>
