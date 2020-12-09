@@ -15,7 +15,11 @@ import java.util.Set;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
+@ApiModel(value = "TransportLocation")
+/*
+ * Swagger documentation has a conflict with other Transportation... class names
+ * To be consistent, renaming this Object name from TransportationLocation to TransportLocation
+ */
 public class TransportationLocation extends Location {
     @ApiModelProperty(value = "Type of port.", required = true)
     private LocationType locationType;

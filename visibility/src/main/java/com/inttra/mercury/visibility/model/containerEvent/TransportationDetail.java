@@ -13,7 +13,11 @@ import java.util.Set;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
+@ApiModel(value = "TransportDetail")
+/*
+ * Swagger documentation has a conflict with existing TransportationDetail
+ * Need to rename Object name is swagger only.
+ */
 public class TransportationDetail {
     @ApiModelProperty(value = "Vessel details.")
     private VesselDetail vesselDetails;

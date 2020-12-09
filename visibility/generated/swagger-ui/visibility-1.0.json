@@ -208,7 +208,7 @@
         },
         "transportationDetails" : {
           "description" : "Transportation details for equipment.",
-          "$ref" : "#/definitions/TransportationDetail"
+          "$ref" : "#/definitions/TransportDetail"
         },
         "comments" : {
           "type" : "array",
@@ -332,7 +332,7 @@
         "emptyIndicatorCode" : {
           "type" : "string",
           "description" : "Code to denote whether the equipment is empty or laden.",
-          "enum" : [ "EMPTY", "LADEN" ]
+          "enum" : [ "Empty", "Laden" ]
         },
         "sealNumbers" : {
           "type" : "array",
@@ -387,11 +387,79 @@
         "referenceType" : {
           "type" : "string",
           "description" : "References type",
-          "enum" : [ "carrierBookingReference", "billOfLadingNumber" ]
+          "enum" : [ "CarrierBookingReference", "BillOfLadingNumber" ]
         },
         "referenceValue" : {
           "type" : "string",
           "description" : "References value"
+        }
+      }
+    },
+    "TransportDetail" : {
+      "type" : "object",
+      "properties" : {
+        "vesselDetails" : {
+          "description" : "Vessel details.",
+          "$ref" : "#/definitions/VesselDetail"
+        },
+        "voyageNumber" : {
+          "type" : "string",
+          "description" : "Voyage number for this transportation plan."
+        },
+        "transportationLocations" : {
+          "type" : "array",
+          "description" : "List of unique ports include with this transportation plan.",
+          "uniqueItems" : true,
+          "items" : {
+            "$ref" : "#/definitions/TransportLocation"
+          }
+        }
+      }
+    },
+    "TransportLocation" : {
+      "type" : "object",
+      "required" : [ "identifierType", "identifierValue", "locationType" ],
+      "properties" : {
+        "identifierType" : {
+          "type" : "string",
+          "description" : "Location identifier type",
+          "enum" : [ "UNLOC", "Alias" ]
+        },
+        "identifierValue" : {
+          "type" : "string",
+          "description" : "Unique identifier for this location"
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "Name of location"
+        },
+        "locationType" : {
+          "type" : "string",
+          "description" : "Type of port.",
+          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
+        },
+        "transportationDates" : {
+          "type" : "array",
+          "description" : "List of transportation dates associated with this port of call.",
+          "uniqueItems" : true,
+          "items" : {
+            "$ref" : "#/definitions/TransportLocationDate"
+          }
+        }
+      }
+    },
+    "TransportLocationDate" : {
+      "type" : "object",
+      "required" : [ "dateTime", "dateType" ],
+      "properties" : {
+        "dateType" : {
+          "type" : "string",
+          "description" : "Type of transportation date",
+          "enum" : [ "EstimatedArrivalDate", "ActualArrivalDate", "EstimatedDepartureDate", "ActualDepartureDate" ]
+        },
+        "dateTime" : {
+          "description" : "Local date/time",
+          "$ref" : "#/definitions/Date"
         }
       }
     },
@@ -422,38 +490,6 @@
         "transportationDates" : {
           "type" : "array",
           "description" : "Transportation plan dates - EstimatedArrivalDate, ActualArrivalDate, EstimatedDeparturelDate, ActualDepartureDates",
-          "items" : {
-            "$ref" : "#/definitions/TransportationDate"
-          }
-        }
-      }
-    },
-    "TransportationLocation" : {
-      "type" : "object",
-      "required" : [ "identifierType", "identifierValue", "locationType" ],
-      "properties" : {
-        "identifierType" : {
-          "type" : "string",
-          "description" : "Location identifier type",
-          "enum" : [ "UNLOC", "Alias" ]
-        },
-        "identifierValue" : {
-          "type" : "string",
-          "description" : "Unique identifier for this location"
-        },
-        "name" : {
-          "type" : "string",
-          "description" : "Name of location"
-        },
-        "locationType" : {
-          "type" : "string",
-          "description" : "Type of port.",
-          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
-        },
-        "transportationDates" : {
-          "type" : "array",
-          "description" : "List of transportation dates associated with this port of call.",
-          "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/TransportationDate"
           }
