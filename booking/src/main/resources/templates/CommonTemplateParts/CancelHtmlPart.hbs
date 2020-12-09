@@ -72,6 +72,103 @@
         Not Provided<br/>
     {{~/if~}}
 {{~/inline~}}
+
+{{~#*inline "inline-booking-contact-party" input }}
+    {{~#if input }}
+        <span class="data_nopad">
+            {{~#if input.partyINTTRACompanyId }}
+               INTTRA ID: {{ input.partyINTTRACompanyId }}<br/>
+            {{~/if~}}
+            {{~#if input.passThroughCode }}
+               Company Pass Through Code:  {{ input.passThroughCode }}<br/>
+            {{~/if ~}}
+            {{~#if input.dunsNumber }}
+               Company DUNS Number:  {{ input.dunsNumber }}<br/>
+            {{~/if ~}}
+            {{~#if input.partyName }}
+               {{ input.partyName }}<br/>
+            {{~/if~}}
+        </span>
+
+        {{~#if input.address }}
+        <span class="data_nopad">
+           {{~#if input.address.unstructuredAddress01 }}
+             {{ input.address.unstructuredAddress01 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress02 }}
+             {{ input.address.unstructuredAddress02 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress03 }}
+             {{ input.address.unstructuredAddress03 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.unstructuredAddress04 }}
+             {{ input.address.unstructuredAddress04 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.street01 }}
+             {{ input.address.street01 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.street02 }}
+             {{ input.address.street02 }}<br/>
+           {{~/if ~}}
+           {{~#if input.address.postalCode}}
+             Postal Code:  {{input.address.postalCode}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryCodeValue}}
+             Country Code:  {{input.address.country.countryCodeValue}}<br/>
+           {{~/if ~}}
+           {{~#if input.address.country.countryName}}
+             Country Name:  {{input.address.country.countryName}}<br/>
+           {{~/if ~}}
+        </span>
+        {{~/if~}}
+        <br/>
+
+        <strong>CONTACT</strong><br/>
+        {{~#if transactionContact }}
+            <span class="data_nopad">
+                {{~#if transactionContact.name}}
+                  Name:  {{transactionContact.name}}<br/>
+                {{~/if ~}}
+                {{~#isNotEmpty transactionContact.emails }}
+                  Email Address:  {{join transactionContact.emails ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                {{~#isNotEmpty transactionContact.phones }}
+                  Phone Number:  {{join transactionContact.phones ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                {{~#isNotEmpty transactionContact.faxes }}
+                  Fax Number:  {{join transactionContact.faxes ", " }}<br/>
+                {{~/isNotEmpty ~}}
+                <br/>
+            </span>
+         {{~ else }}
+            Header Contact Not Provided <br/>
+        {{~/if~}}
+        {{~#isNotEmpty input.informationContacts }}
+            <strong>--------------------<br/> </strong>
+            {{~#each input.informationContacts }}
+                <span class="data_nopad">
+                    {{~#if name}}
+                      Name:  {{name}}<br/>
+                    {{~/if ~}}
+                    {{~#isNotEmpty emails }}
+                      Email Address:  {{join emails ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty phones }}
+                      Phone Number:  {{join phones ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                    {{~#isNotEmpty faxes }}
+                      Fax Number:  {{join faxes ", " }}<br/>
+                    {{~/isNotEmpty ~}}
+                </span>
+                {{~#if @last }}{{else}}
+                <strong>--------------------<br/> </strong>
+                {{~/if~}}
+            {{~/each~}}
+        {{~/isNotEmpty~}}
+    {{~else }}
+        Not Provided<br/>
+    {{~/if~}}
+{{~/inline~}}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -241,7 +338,7 @@
     <tr valign="top">
         <td width="208" rowspan="3">
             <strong>BOOKER</strong><br/>
-            {{> inline-party input=Booker }}
+            {{> inline-booking-contact-party input=Booker }}
         </td>
         <td width="177">
             <strong>
