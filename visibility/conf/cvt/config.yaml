@@ -117,6 +117,10 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/containertype
   - name: network-participants
     uri: https://api-test.inttra.com/network/reference/participants
+  - name: geography-partnerlocation
+    uri: https://api-test.inttra.com/network/reference/geography/partnerlocation
+  - name: geography-alias
+    uri: https://api-test.inttra.com/network/geography/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate

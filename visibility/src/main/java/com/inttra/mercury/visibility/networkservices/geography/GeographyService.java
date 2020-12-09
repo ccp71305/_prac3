@@ -6,4 +6,6 @@ import java.util.Optional;
 
 public interface GeographyService {
     Optional<Geography> getByLocationCode(String code);
+    Optional<Geography> getById(Integer id);
+    Optional<Geography> getByAliasAndOwnerId(String alias, Integer ownerId);
 }
