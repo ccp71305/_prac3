@@ -48,16 +48,21 @@ public class ContainerEventValidationService {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
 
-        ContainerEventEnrichedProperties containerEventEnrichedProperties =
-                ContainerEventEnrichedProperties.builder()
-                .carrierNetworkParticipant(validateCarrier(containerEventSubmission.getCarrierScac()))
-                .eventLocationGeography(validateEventLocation(containerEventSubmission.getEventLocation()))
-                .isoContainerType(validateContainerDetails(containerEventSubmission.getEquipmentDetails()))
-                .transportationLocationGeography(validateTransportationLocation(containerEventSubmission.getTransportationDetails()))
-                .build();
-
+        NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
+        Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
+        ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
+        List<Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
+
+        ContainerEventEnrichedProperties containerEventEnrichedProperties =
+                ContainerEventEnrichedProperties.builder()
+                .carrierNetworkParticipant(carrier)
+                .eventLocationGeography(eventLocation)
+                .isoContainerType(isoContainerType)
+                .transportationLocationGeography(transportationLocations)
+                .build();
+
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
@@ -76,8 +81,8 @@ public class ContainerEventValidationService {
         return networkParticipant.get();
     }
 
-    private Geography validateEventLocation(Location eventLocation) {
-        return validateLocation("Event Location", eventLocation);
+    private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
+        return validateLocation("Event Location", eventLocation, carrier);
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
@@ -92,7 +97,7 @@ public class ContainerEventValidationService {
         return containerType.get();
     }
 
-    private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails) {
+    private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
         List<Geography> validGeography = new ArrayList<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
@@ -103,7 +108,7 @@ public class ContainerEventValidationService {
                         throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
                     }
                     String locationType = transportationLocation.getLocationType().name();
-                    validGeography.add(validateLocation(locationType, transportationLocation));
+                    validGeography.add(validateLocation(locationType, transportationLocation, carrier));
                     validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
                 }
             }
@@ -124,7 +129,7 @@ public class ContainerEventValidationService {
         }
     }
 
-    private Geography validateLocation(String locationType, Location location) {
+    private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
         if (location == null ) {
             throw new WebApplicationException(String.format("%s must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
         } else if (location.getIdentifierType() == null ||
@@ -139,7 +144,13 @@ public class ContainerEventValidationService {
                 geography = geographyService.getByLocationCode(locationIdentifierValue);
                 break;
             case Alias:
-                geography = Optional.empty();
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                break;
+            case UnlocOrAlias:
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                if (geography.isEmpty()) {
+                    geography = geographyService.getByLocationCode(locationIdentifierValue);
+                }
                 break;
             default:
                 geography = Optional.empty();
