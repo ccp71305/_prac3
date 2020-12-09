@@ -12,7 +12,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
+@ApiModel(value = "TransportLocationDate")
+/*
+ * Swagger documentation has a conflict with existing TransportationDate
+ * Need to rename Object name is swagger only.
+ */
 public class TransportationDate  {
     @ApiModelProperty(value = "Type of transportation date", required = true)
     private TransportationDateType dateType;
