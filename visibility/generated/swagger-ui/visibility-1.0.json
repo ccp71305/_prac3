@@ -208,7 +208,7 @@
         },
         "transportationDetails" : {
           "description" : "Transportation details for equipment.",
-          "$ref" : "#/definitions/TransportationDetail"
+          "$ref" : "#/definitions/TransportDetail"
         },
         "comments" : {
           "type" : "array",
@@ -395,22 +395,7 @@
         }
       }
     },
-    "TransportationDate" : {
-      "type" : "object",
-      "required" : [ "dateTime", "dateType" ],
-      "properties" : {
-        "dateType" : {
-          "type" : "string",
-          "description" : "Type of transportation date",
-          "enum" : [ "EstimatedArrivalDate", "ActualArrivalDate", "EstimatedDepartureDate", "ActualDepartureDate" ]
-        },
-        "dateTime" : {
-          "description" : "Local date/time",
-          "$ref" : "#/definitions/Date"
-        }
-      }
-    },
-    "TransportationDetail" : {
+    "TransportDetail" : {
       "type" : "object",
       "properties" : {
         "vesselDetails" : {
@@ -425,12 +410,12 @@
           "type" : "array",
           "description" : "List of unique ports include with this transportation plan.",
           "items" : {
-            "$ref" : "#/definitions/TransportationLocation"
+            "$ref" : "#/definitions/TransportLocation"
           }
         }
       }
     },
-    "TransportationLocation" : {
+    "TransportLocation" : {
       "type" : "object",
       "required" : [ "identifierType", "identifierValue", "locationType" ],
       "properties" : {
@@ -456,6 +441,54 @@
           "type" : "array",
           "description" : "List of transportation dates associated with this port of call.",
           "uniqueItems" : true,
+          "items" : {
+            "$ref" : "#/definitions/TransportLocationDate"
+          }
+        }
+      }
+    },
+    "TransportLocationDate" : {
+      "type" : "object",
+      "required" : [ "dateTime", "dateType" ],
+      "properties" : {
+        "dateType" : {
+          "type" : "string",
+          "description" : "Type of transportation date",
+          "enum" : [ "EstimatedArrivalDate", "ActualArrivalDate", "EstimatedDepartureDate", "ActualDepartureDate" ]
+        },
+        "dateTime" : {
+          "description" : "Local date/time",
+          "$ref" : "#/definitions/Date"
+        }
+      }
+    },
+    "TransportationDate" : {
+      "type" : "object",
+      "properties" : {
+        "transportationDateType" : {
+          "type" : "string",
+          "description" : "Transportation date type - EstimatedArrivalDate, ActualArrivalDate, EstimatedDepartureDate, ActualDepartureDate"
+        },
+        "transportationDateTime" : {
+          "description" : "Transportation date time.",
+          "$ref" : "#/definitions/Date"
+        }
+      }
+    },
+    "TransportationDetail" : {
+      "type" : "object",
+      "properties" : {
+        "transportationLocationType" : {
+          "type" : "string",
+          "description" : "key locations on the transportation plan - PlaceOfDelivery, PlaceOfReceipt, PortOfLoad, PortOfDischarge, TransshipmentLocation."
+        },
+        "transportationLocationCode" : {
+          "type" : "string",
+          "description" : "UN Location code"
+        },
+        "transportationDates" : {
+          "type" : "array",
+          "description" : "Transportation plan dates - EstimatedArrivalDate, ActualArrivalDate, EstimatedDeparturelDate, ActualDepartureDates",
           "items" : {
             "$ref" : "#/definitions/TransportationDate"
           }
