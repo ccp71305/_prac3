@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmissi
 import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
+import com.inttra.mercury.visibility.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
@@ -23,10 +24,10 @@ import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class ContainerEventValidationService {
@@ -51,7 +52,7 @@ public class ContainerEventValidationService {
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
-        List<Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
+        Map<LocationType, Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
 
@@ -97,19 +98,17 @@ public class ContainerEventValidationService {
         return containerType.get();
     }
 
-    private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
-        List<Geography> validGeography = new ArrayList<>();
+    private Map<LocationType, Geography>  validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+        Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
-                if (transportationLocation == null) {
-                    validGeography.add(null);
-                } else {
+                if (transportationLocation != null) {
                     if (transportationLocation.getLocationType() == null) {
                         throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
                     }
-                    String locationType = transportationLocation.getLocationType().name();
-                    validGeography.add(validateLocation(locationType, transportationLocation, carrier));
-                    validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
+                    LocationType locationType = transportationLocation.getLocationType();
+                    validGeography.put(locationType, validateLocation(locationType.name(), transportationLocation, carrier));
+                    validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
                 }
             }
         }

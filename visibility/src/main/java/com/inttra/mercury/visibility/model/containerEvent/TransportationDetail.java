@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -26,5 +26,5 @@ public class TransportationDetail {
     private String voyageNumber;
 
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
-    List<TransportationLocation> transportationLocations;
+    Set<TransportationLocation> transportationLocations;
 }
