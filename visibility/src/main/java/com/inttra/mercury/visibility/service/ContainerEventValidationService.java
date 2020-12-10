@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmissi
 import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
+import com.inttra.mercury.visibility.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
@@ -23,10 +24,10 @@ import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class ContainerEventValidationService {
@@ -48,16 +49,21 @@ public class ContainerEventValidationService {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
 
-        ContainerEventEnrichedProperties containerEventEnrichedProperties =
-                ContainerEventEnrichedProperties.builder()
-                .carrierNetworkParticipant(validateCarrier(containerEventSubmission.getCarrierScac()))
-                .eventLocationGeography(validateEventLocation(containerEventSubmission.getEventLocation()))
-                .isoContainerType(validateContainerDetails(containerEventSubmission.getEquipmentDetails()))
-                .transportationLocationGeography(validateTransportationLocation(containerEventSubmission.getTransportationDetails()))
-                .build();
-
+        NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
+        Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
+        ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
+        Map<LocationType, Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
+
+        ContainerEventEnrichedProperties containerEventEnrichedProperties =
+                ContainerEventEnrichedProperties.builder()
+                .carrierNetworkParticipant(carrier)
+                .eventLocationGeography(eventLocation)
+                .isoContainerType(isoContainerType)
+                .transportationLocationGeography(transportationLocations)
+                .build();
+
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
@@ -76,8 +82,8 @@ public class ContainerEventValidationService {
         return networkParticipant.get();
     }
 
-    private Geography validateEventLocation(Location eventLocation) {
-        return validateLocation("Event Location", eventLocation);
+    private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
+        return validateLocation("Event Location", eventLocation, carrier);
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
@@ -92,19 +98,17 @@ public class ContainerEventValidationService {
         return containerType.get();
     }
 
-    private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails) {
-        List<Geography> validGeography = new ArrayList<>();
+    private Map<LocationType, Geography>  validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+        Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
-                if (transportationLocation == null) {
-                    validGeography.add(null);
-                } else {
+                if (transportationLocation != null) {
                     if (transportationLocation.getLocationType() == null) {
                         throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
                     }
-                    String locationType = transportationLocation.getLocationType().name();
-                    validGeography.add(validateLocation(locationType, transportationLocation));
-                    validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
+                    LocationType locationType = transportationLocation.getLocationType();
+                    validGeography.put(locationType, validateLocation(locationType.name(), transportationLocation, carrier));
+                    validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
                 }
             }
         }
@@ -124,7 +128,7 @@ public class ContainerEventValidationService {
         }
     }
 
-    private Geography validateLocation(String locationType, Location location) {
+    private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
         if (location == null ) {
             throw new WebApplicationException(String.format("%s must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
         } else if (location.getIdentifierType() == null ||
@@ -139,7 +143,13 @@ public class ContainerEventValidationService {
                 geography = geographyService.getByLocationCode(locationIdentifierValue);
                 break;
             case Alias:
-                geography = Optional.empty();
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                break;
+            case UnlocOrAlias:
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                if (geography.isEmpty()) {
+                    geography = geographyService.getByLocationCode(locationIdentifierValue);
+                }
                 break;
             default:
                 geography = Optional.empty();
