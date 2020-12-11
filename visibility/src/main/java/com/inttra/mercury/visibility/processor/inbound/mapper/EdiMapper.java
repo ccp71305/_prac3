@@ -94,7 +94,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         com.inttra.mercury.visibility.model.containerEvent.Location eventLocation = new com.inttra.mercury.visibility.model.containerEvent.Location();
         eventLocation.setName(inboundLocation.getLocationName());
         eventLocation.setIdentifierType(LocationIdentifierType.UnlocOrAlias);
-        eventLocation.setIdentifierValue(eventLocation.getIdentifierValue());
+        eventLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
         containerEventSubmission.setEventLocation(eventLocation);
     }
 
@@ -116,7 +116,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 .stream()
                                 .filter( reference -> {
                                     return reference != null &&
-                                            "SN".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                            "SealNumber".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                                 })
                                 .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                                 .collect(Collectors.toSet())
@@ -139,12 +139,12 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 if (inboundIdentifier != null &&
                                         inboundIdentifier.getIdentifierType() != null) {
                                     switch (inboundIdentifier.getIdentifierType()) {
-                                        case "BN":
+                                        case "CarrierBookingReference":
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.CarrierBookingReference);
                                             break;
-                                        case "BM":
+                                        case "BillOfLadingNumber":
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.BillOfLadingNumber);
@@ -153,6 +153,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 }
                                 return reference;
                             })
+                            .filter(Objects::nonNull)
                             .collect(Collectors.toSet())
             );
         }
@@ -167,7 +168,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             .stream()
                             .filter( reference -> {
                                 return reference != null &&
-                                        "4F".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                        "Customer".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                             })
                             .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                             .collect(Collectors.toSet())
