@@ -1,5 +1,6 @@
 package com.inttra.mercury.ums.services.options;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
@@ -9,7 +10,6 @@ import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.UserClient;
 
 import javax.inject.Inject;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -66,19 +66,11 @@ public class RoleOptionsBuilder extends OptionsBuilder {
      */
     @Override
     public Set<Option> getOptionForUser(String token, User user) {
-        List<UserRole> companyRoles = userClient.getUserRolesForCompany(token, user.getCompanyId().toString());
-        Set<String> roles = new HashSet<>();
-        if (user.getRoles() != null) {
-            roles.addAll(user.getRoles());
-        }
-        if (user.getLegacyRoles() != null) {
-            roles.addAll(user.getLegacyRoles());
-        }
-        Set<UserRole> userRoles = companyRoles.stream().filter(role -> roles.contains(role.getRole())).collect(Collectors.toSet());
-        return userRoles.stream()
+        List<UserRole> userRoleList = userClient.getRolesForUserId(token, user.getUserId());
+        return userRoleList.stream()
                 .map(userRole -> Option.builder()
                         .id(userRole.getRole())
-                        .name(userRole.getName())
+                        .name(Strings.isNullOrEmpty(userRole.getName()) ? userRole.getRole() : userRole.getName())
                         .description(userRole.getDescription())
                         .build())
                 .collect(Collectors.toSet());

@@ -115,7 +115,11 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/containertype
   - name: network-participants
     uri: https://api-beta.inttra.com/network/reference/participants
-  
+  - name: geography-partnerlocation
+    uri: https://api-beta.inttra.com/network/reference/geography/partnerlocation
+  - name: geography-alias
+    uri: https://api-beta.inttra.com/network/geography/aliases
+
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user

@@ -129,7 +129,7 @@ public class UserService {
                         boolean useOptionsName,
                         String userId,
                         UserProvisioningRequest userProvisioningRequest) {
-        log.debug(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.info(String.format("AddUser using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                 "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         try {
@@ -159,7 +159,7 @@ public class UserService {
                                   boolean useOptionsName,
                                   String userId,
                                   UserProvisioningRequest userProvisioningRequest) {
-        log.debug(String.format("Update userprofile using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.info(String.format("Update userprofile using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', userProvisionRequest: '%s',", currentUser,
                 adminSelectionEncoded, useOptionsName, userId, getJsonString(userProvisioningRequest)));
         User userFromDB = validateAndGetUser(token, userId);
@@ -184,7 +184,7 @@ public class UserService {
                                  boolean useOptionsName,
                                  ProvisioningRequest provisioningRequest) {
 
-        log.debug(String.format("Add new UserSelections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.info(String.format("Add new UserSelections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', provisioningRequest: '%s',", currentUser,
                 adminSelectionsEncoded, useOptionsName, userId, getJsonString(provisioningRequest)));
 
@@ -234,25 +234,18 @@ public class UserService {
                                  String userId,
                                  boolean useOptionsName,
                                  DeprovisioningRequest deprovisioningRequest) {
-        log.debug(String.format("Delete User Selections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+        log.info(String.format("Delete User Selections using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', deprovisioningRequest: '%s',", currentUser,
                 adminSelectionsEncoded, useOptionsName, userId, getJsonString(deprovisioningRequest)));
 
         User user = validateAndGetUser(token, userId);
-        List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
 
-        List<UserRole> existingRoles = userClient.getRolesForUserId(token, user.getUserId());
-        existingRoles.removeIf(role -> roleList.contains(role.getRole()));
-        userClient.addRoles(token, user.getUserId(), existingRoles.stream().collect(Collectors.toSet()));
-
-        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany(deprovisioningRequest.getSelections());
-        if (!primaryCompanies.isEmpty()) {
-            throw new RuntimeException("Primary company cannot be removed, instead try updating. : " + primaryCompanies.get(0));
-        }
-        List<String> secondaryCompanyList = getSelectionValuesForSecondaryCompany(deprovisioningRequest.getSelections());
-        List<UserCompany> existingCompanies = userClient.getLinkedCompaniesForUser(token, user);
-        existingCompanies.removeIf(usercompany -> secondaryCompanyList.contains(usercompany.getInttraCompanyId()));
-        userClient.linkCompanies(token, existingCompanies.stream().collect(Collectors.toSet()), user);
+        /*
+         INTTRA app in UMS does not support multiple selections,
+         hence removing selections is as good as removing user from the app.
+         If selections is added again (in future), user will be freshly created in App.
+         */
+        userClient.removeUser(token, user.getUserId());
     }
 
     /**
@@ -270,7 +263,7 @@ public class UserService {
                                             String adminSelections,
                                             String appRefId,
                                             String userId) throws NotFoundException {
-        log.debug(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
+        log.info(String.format("GetUserSelections using parameters - currentUser: '%s', adminSelections: '%s', " +
                 "appRefId: '%s', userId: '%s',", currentUser, adminSelections, appRefId, userId));
         User user = validateAndGetUser(token, userId);
         // check if the user was created by UMS

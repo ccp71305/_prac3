@@ -1,6 +1,7 @@
 package com.inttra.mercury.ums.services.options;
 
 import com.google.common.collect.ImmutableSet;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
@@ -20,7 +21,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class RoleOptionsBuilderTest {
@@ -47,6 +53,7 @@ public class RoleOptionsBuilderTest {
         userRoles.add(UserRole.builder().role(TESTROLE1).name(TESTROLE1).build());
         userRoles.add(UserRole.builder().role(TESTROLE2).name(TESTROLE2).build());
         when(userClient.getUserRolesForCompany(Mockito.anyString(), Mockito.eq(inttraCompanyId1))).thenReturn(userRoles);
+        when(userClient.getRolesForUserId(Mockito.anyString(), anyInt())).thenReturn(userRoles);
     }
 
     @Test
@@ -69,5 +76,16 @@ public class RoleOptionsBuilderTest {
         Assert.assertEquals(1, userOptionsAdmin.size());
         Assert.assertFalse(userOptionsAdmin.stream().anyMatch(ur -> ur.getId() == TESTROLE1));
         Assert.assertTrue(userOptionsAdmin.stream().anyMatch(ur -> ur.getId() == TESTROLE2));
+    }
+
+    @Test
+    public void getOptionForUser() {
+        String dummyToken = UUID.randomUUID().toString();
+        User user = User.builder().userId(1928).build();
+        Set<Option> roleOptions = builder.getOptionForUser(dummyToken, user);
+        Assert.assertNotNull(roleOptions);
+        Assert.assertEquals(2, roleOptions.size());
+        verify(userClient, times(1)).getRolesForUserId(eq(dummyToken), eq(user.getUserId()));
+        verifyNoMoreInteractions(userClient);
     }
 }

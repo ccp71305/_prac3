@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 public class UserServiceTest {
@@ -47,5 +50,14 @@ public class UserServiceTest {
         Assert.assertNotNull(users);
         Assert.assertEquals(2, users.getUsers().size());
         Assert.assertTrue(users.getUsers().contains("2@2.co"));
+    }
+
+    @Test
+    public void deleteSelections() {
+        String token = UUID.randomUUID().toString();
+        userService.deleteSelections(token, null, null, testUserLogin, false, null);
+        verify(userClient, times(1)).getInttraUser(token, testUserLogin);
+        verify(userClient, times(1)).removeUser(token, 1000);
+        verifyNoMoreInteractions(userClient);
     }
 }

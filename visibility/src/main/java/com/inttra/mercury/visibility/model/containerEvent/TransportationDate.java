@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.model.containerEvent;
 
 import com.inttra.mercury.visibility.model.Date;
 import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,8 +12,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
+@ApiModel(value = "TransportLocationDate")
+/*
+ * Swagger documentation has a conflict with existing TransportationDate
+ * Need to rename Object name is swagger only.
+ */
 public class TransportationDate  {
-    private TransportationDateType transportationDateType;
-    private Date transportationDateTime;
+    @ApiModelProperty(value = "Type of transportation date", required = true)
+    private TransportationDateType dateType;
+
+    @ApiModelProperty(value = "Local date/time", required = true)
+    private Date dateTime;
 }

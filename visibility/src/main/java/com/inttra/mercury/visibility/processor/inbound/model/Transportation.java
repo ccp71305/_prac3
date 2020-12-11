@@ -1,0 +1,23 @@
+package com.inttra.mercury.visibility.processor.inbound.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class Transportation {
+    private String transportStage;
+    private String voyageNumber;
+    private String transportMode;
+    private String vesselOperator;
+    private Identifier vesselIdentifier;
+    private String vesselName;
+    private List<Location> transportationLocations;
+    private String vesselCountryFlag;
+}

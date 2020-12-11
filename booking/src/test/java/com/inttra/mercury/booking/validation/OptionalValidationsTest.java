@@ -33,6 +33,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
@@ -53,6 +54,8 @@ import java.util.Optional;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class OptionalValidationsTest {
 
@@ -181,9 +184,6 @@ public class OptionalValidationsTest {
 		packageDetails1.setPackageType(PackageType.OUTER);
 		
 		Assert.assertFalse(OptionalValidations.checkWeight(packageDetails1));
-		
-		// null
-		Assert.assertFalse(OptionalValidations.checkWeight((PackageDetails) null));
 	}
 	
 	private SplitGoodsDetails newSplitGoodsDetails(Double weight) {
@@ -260,6 +260,7 @@ public class OptionalValidationsTest {
 			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
 
 			PackageDetails packageDetails = new PackageDetails();
+			packageDetails.setPackageType(PackageType.OUTER);
 			packageDetails.setLineNumber(12345);
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
 
@@ -294,6 +295,7 @@ public class OptionalValidationsTest {
 			Mockito.when(contract.getBookingStateValue()).thenCallRealMethod();
 
 			PackageDetails packageDetails = new PackageDetails();
+			packageDetails.setPackageType(PackageType.OUTER);
 			packageDetails.setLineNumber(12345);
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(packageDetails));
 
@@ -1447,5 +1449,73 @@ public class OptionalValidationsTest {
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);
+	}
+	
+	@Test
+	public void testInnerPackageEmptyWeightShouldNotFail(){
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
+		
+		for(BookingState state : states){
+			BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+			Mockito.when(contract.getBookingState()).thenReturn(state);
+			
+			Weight goodsGrossWeight = new Weight();
+			goodsGrossWeight.setWeightType(WeightType.KGM);
+			goodsGrossWeight.setWeightValue("10.0");
+			
+			// 1st outer package weight
+			PackageDetails outer1 = PackageDetails.builder()
+				.packageType(PackageType.OUTER)
+				.lineNumber(1)
+				.typeCode(PackageTypeCodeType.EDI.name())
+				.typeValue("CT")
+				.goodsGrossWeight(goodsGrossWeight).build();
+			
+			// 2nd outer pack. has inner package. outer pack has weight
+			PackageDetails outer2 = PackageDetails.builder()
+				.packageType(PackageType.OUTER)
+				.lineNumber(2)
+				.typeCode(PackageTypeCodeType.EDI.name())
+				.typeValue("CT")
+				.goodsGrossWeight(goodsGrossWeight).build();
+			
+			// inner package having same line number as 2nd outer package.
+			PackageDetails inner1 = PackageDetails.builder()
+				.packageType(PackageType.INNER)
+				.lineNumber(2)
+				.inTypeCode(PackageTypeCodeType.EDI.name())
+				.inTypeValue("BG")
+				.inCount(3402)
+				.goodsGrossWeight(goodsGrossWeight).build();
+			
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			
+			ValidationContext context = Mockito.mock(ValidationContext.class);
+			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+			
+			OptionalValidations ov = new OptionalValidations(referenceDataService, Clock.systemUTC());
+			
+			List<ValidationError<BookingRequestContract>> warnings = ov.cargoWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+			// no warnings, outer packs have weight assigned
+			assertThat(warnings).isEmpty();
+			
+			// removing weight from Inner Pack does not matter
+			inner1.setGoodsGrossWeight(null);
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			warnings = ov.cargoWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+			// no warnings, inner pack not having weight is permissible
+			assertThat(warnings.isEmpty());
+			
+			// problem if outer pack does not have weight
+			outer2.setGoodsGrossWeight(null);
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			warnings = ov.cargoWeightRequired(null, contract, context, ValidationType.WARNING.getValidationType());
+			// one warning for the outer pack not having assigned weight
+			assertThat(warnings.size()).isEqualTo(1);
+			assertThat(warnings.get(0).getCode()).isEqualTo(OptionalValidations.ERROR_201229);
+			assertThat(warnings.get(0).getCargoLineNumber()).isEqualTo(2);
+		}
+		
 	}
 }

@@ -222,7 +222,7 @@ public class UMSServiceResource {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
-            return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(false).build()).build();
+            return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(true).build()).build();
         } catch (Exception ex) {
             log.error("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)

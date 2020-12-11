@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Data
@@ -19,7 +19,7 @@ public class ContainerEventEnrichedProperties {
     private NetworkParticipant carrierNetworkParticipant;
     private Geography eventLocationGeography;
     private ContainerType isoContainerType;
-    private List<Geography> transportationLocationGeography;
+    private Map<LocationType, Geography> transportationLocationGeography;
     private Set<String> matchedBookings;
     private Set<String> matchedShippingInstructions;
     private Set<String> matchedBillOfLadings;

@@ -235,6 +235,6 @@ public class ComplianceService {
                 return Results.builder().failureReported(true).build();
             }
         }
-        return Results.builder().build();
+        return Results.builder().failureReported(true).build();
     }
 }

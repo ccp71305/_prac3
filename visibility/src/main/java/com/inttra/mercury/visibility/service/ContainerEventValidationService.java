@@ -8,8 +8,8 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnriched
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
-import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifier;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
+import com.inttra.mercury.visibility.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
@@ -24,9 +24,10 @@ import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 public class ContainerEventValidationService {
@@ -48,15 +49,21 @@ public class ContainerEventValidationService {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
 
+        NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
+        Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
+        ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
+        Map<LocationType, Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
+        validateEventDate(containerEventSubmission.getEventDateTime());
+        validateEventCode(containerEventSubmission.getEventTypeCode());
+
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
-                .carrierNetworkParticipant(validateCarrier(containerEventSubmission.getCarrierScac()))
-                .eventLocationGeography(validateEventLocation(containerEventSubmission.getEventLocation()))
-                .isoContainerType(validateContainerDetails(containerEventSubmission.getContainerDetails()))
-                .transportationLocationGeography(validateTransportationLocation(containerEventSubmission.getTransportationDetails()))
+                .carrierNetworkParticipant(carrier)
+                .eventLocationGeography(eventLocation)
+                .isoContainerType(isoContainerType)
+                .transportationLocationGeography(transportationLocations)
                 .build();
 
-        validateEventDate(containerEventSubmission.getEventDateTime());
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
@@ -75,90 +82,81 @@ public class ContainerEventValidationService {
         return networkParticipant.get();
     }
 
-    private Geography validateEventLocation(Location eventLocation) {
-        if (eventLocation == null ) {
-            throw new WebApplicationException("Event Location must be provided", HttpStatus.SC_BAD_REQUEST);
-        }
-        return validateLocationIdentifier("Event Location", eventLocation.getIdentifier());
+    private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
+        return validateLocation("Event Location", eventLocation, carrier);
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
-        if (containerDetails == null ) {
-            throw new WebApplicationException("Container Details must be provided", HttpStatus.SC_BAD_REQUEST);
-        }
-        if (Strings.isNullOrEmpty(containerDetails.getEquipmentReference()) ) {
-            throw new WebApplicationException("Container Details reference number (container identifier) must be provided", HttpStatus.SC_BAD_REQUEST);
-        }
-        if (Strings.isNullOrEmpty(containerDetails.getEquipmentSizeTypeCode()) ) {
-            throw new WebApplicationException("Container Details ISO Container Size/Type must be provided", HttpStatus.SC_BAD_REQUEST);
+        if (containerDetails == null || Strings.isNullOrEmpty(containerDetails.getEquipmentReference()) ) {
+            throw new WebApplicationException("Equipment Reference (container number) must be provided", HttpStatus.SC_BAD_REQUEST);
         }
         Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
-            throw new WebApplicationException(String.format("Container Details ISO Container Size/Type %s cannot be found", containerDetails.getEquipmentSizeTypeCode()), HttpStatus.SC_NOT_FOUND);
+            log.warn(String.format("Container Details ISO Container Size/Type %s cannot be found", containerDetails.getEquipmentSizeTypeCode()));
+            return null;
         }
         return containerType.get();
     }
 
-    private List<Geography> validateTransportationLocation(TransportationDetail transportationDetails) {
-        List<Geography> validGeography = new ArrayList<>();
+    private Map<LocationType, Geography>  validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+        Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
-                if (transportationLocation == null) {
-                    validGeography.add(null);
-                } else {
+                if (transportationLocation != null) {
                     if (transportationLocation.getLocationType() == null) {
                         throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
                     }
-                    String locationType = transportationLocation.getLocationType().name();
-                    validGeography.add(validateLocationIdentifier(locationType, transportationLocation.getIdentifier()));
-                    validateTransportationLocationDate(locationType, transportationLocation.getTransportationDates());
+                    LocationType locationType = transportationLocation.getLocationType();
+                    validGeography.put(locationType, validateLocation(locationType.name(), transportationLocation, carrier));
+                    validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
                 }
             }
         }
         return validGeography;
     }
 
-    private void validateTransportationLocationDate(String locationType, List<TransportationDate> transportationLocationDates) {
+    private void validateTransportationLocationDate(String locationType, Set<TransportationDate> transportationLocationDates) {
         if (transportationLocationDates == null || transportationLocationDates.isEmpty()) {
             return;
         }
         for (TransportationDate transportationLocationDate: transportationLocationDates) {
-            if (transportationLocationDate.getTransportationDateType() == null) {
+            if (transportationLocationDate.getDateType() == null) {
                 throw new WebApplicationException(String.format("Transportation Location %s, date type must be provided when a date is provided", locationType), HttpStatus.SC_BAD_REQUEST);
             }
-            String dateType = locationType + " - " + transportationLocationDate.getTransportationDateType().name();
-            validateDate(dateType, transportationLocationDate.getTransportationDateTime());
+            String dateType = locationType + " - " + transportationLocationDate.getDateType() + ", date value";
+            validateDate(dateType, transportationLocationDate.getDateTime());
         }
     }
 
-    private Geography validateLocationIdentifier(String locationType, LocationIdentifier locationIdentifier) {
-        if (locationIdentifier == null ) {
+    private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
+        if (location == null ) {
+            throw new WebApplicationException(String.format("%s must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
+        } else if (location.getIdentifierType() == null ||
+                Strings.isNullOrEmpty(location.getIdentifierValue())) {
             throw new WebApplicationException(String.format("%s Identifier must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
         }
-
-        LocationIdentifierType eventLocationIdentifierType = locationIdentifier.getIdentifierType();
-        String eventLocationIdentifierValue = locationIdentifier.getIdentifierValue();
-        if (eventLocationIdentifierType == null || Strings.isNullOrEmpty(eventLocationIdentifierValue)) {
-            throw new WebApplicationException(String.format("%s Identifier Type and Value must be provided", locationType), HttpStatus.SC_BAD_REQUEST);
-        }
-
+        LocationIdentifierType locationIdentifierType = location.getIdentifierType();
+        String locationIdentifierValue = location.getIdentifierValue();
         Optional<Geography> geography;
-        switch (eventLocationIdentifierType) {
+        switch (locationIdentifierType) {
             case UNLOC:
-                geography = geographyService.getByLocationCode(eventLocationIdentifierValue);
+                geography = geographyService.getByLocationCode(locationIdentifierValue);
                 break;
             case Alias:
-                geography = Optional.empty();
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
                 break;
-            case CityName:
-                geography = Optional.empty();
+            case UnlocOrAlias:
+                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                if (geography.isEmpty()) {
+                    geography = geographyService.getByLocationCode(locationIdentifierValue);
+                }
                 break;
             default:
                 geography = Optional.empty();
                 break;
         }
         if (geography.isEmpty()) {
-            throw new WebApplicationException(String.format("%s - identifier %s with identifier type %s cannot be found", locationType, eventLocationIdentifierValue, eventLocationIdentifierType), HttpStatus.SC_NOT_FOUND);
+            throw new WebApplicationException(String.format("%s - identifier %s with identifier type %s cannot be found", locationType, locationIdentifierValue, locationIdentifierType), HttpStatus.SC_NOT_FOUND);
         }
         return geography.get();
     }
@@ -168,14 +166,19 @@ public class ContainerEventValidationService {
     }
 
     private void validateDate(String dateType, Date date) {
-        if (date == null || date.getDateValue() == null || date.getDateFormat() == null) {
-            throw new WebApplicationException(String.format("%s must have a date value and date format", dateType), HttpStatus.SC_BAD_REQUEST);
+        if (date == null ||  Strings.isNullOrEmpty(date.getDateValue()) || date.getDateFormat() == null) {
+            throw new WebApplicationException(String.format("%s must be provided", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
-            date.getDateFormat().toLocalDateTime(date.getDateValue());
+            date.getDateFormat() .toLocalDateTime(date.getDateValue());
         } catch (DateTimeParseException e) {
-            throw new WebApplicationException(String.format("%s date value %s does not match date format %s", dateType, date.getDateValue(), date.getDateFormat().name()), HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("%s %s is invalid for format %s", dateType, date.getDateValue(), date.getDateFormat()), HttpStatus.SC_BAD_REQUEST);
         }
     }
 
+    private void validateEventCode(String eventTypeCode) {
+        if (Strings.isNullOrEmpty(eventTypeCode)) {
+            throw new WebApplicationException("Event Type Code must be provided", HttpStatus.SC_BAD_REQUEST);
+        }
+    }
 }

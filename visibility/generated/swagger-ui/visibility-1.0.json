@@ -9,7 +9,7 @@
     "name" : "Visibility API"
   } ],
   "paths" : {
-    "/publish" : {
+    "/event" : {
       "post" : {
         "tags" : [ "Visibility API" ],
         "summary" : "Submit container status event",
@@ -168,24 +168,31 @@
     },
     "ContainerEventSubmission" : {
       "type" : "object",
+      "required" : [ "carrierScac", "equipmentDetails", "eventDateTime", "eventLocation", "eventTypeCode" ],
       "properties" : {
         "carrierScac" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "SCAC of the Carrier reporting the event, e.g. HLCU for Hapag Lloyd."
         },
         "eventTypeCode" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Unique identifier for Event Type Code."
         },
         "eventDateTime" : {
+          "description" : "Local date or datetime when event occurred",
           "$ref" : "#/definitions/Date"
         },
         "eventLocation" : {
+          "description" : "Location where event occurred.",
           "$ref" : "#/definitions/Location"
         },
-        "containerDetails" : {
+        "equipmentDetails" : {
+          "description" : "Equipment Details.",
           "$ref" : "#/definitions/EquipmentDetail"
         },
         "references" : {
           "type" : "array",
+          "description" : "References used for matching transaction and notifying associated parties.",
           "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/Reference"
@@ -193,16 +200,19 @@
         },
         "recipients" : {
           "type" : "array",
+          "description" : "Additional recipients to receive event notification. Value should be INTTRA Company ID or Company Alias.",
           "uniqueItems" : true,
           "items" : {
             "type" : "string"
           }
         },
         "transportationDetails" : {
-          "$ref" : "#/definitions/TransportationDetail"
+          "description" : "Transportation details for equipment.",
+          "$ref" : "#/definitions/TransportDetail"
         },
         "comments" : {
           "type" : "array",
+          "description" : "Comments.",
           "items" : {
             "type" : "string"
           }
@@ -309,19 +319,25 @@
     },
     "EquipmentDetail" : {
       "type" : "object",
+      "required" : [ "equipmentReference" ],
       "properties" : {
         "equipmentReference" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible."
         },
         "equipmentSizeTypeCode" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "ISO Size Type Code associated with the equipment."
         },
         "emptyIndicatorCode" : {
           "type" : "string",
-          "enum" : [ "L", "E", "UNKNOWN" ]
+          "description" : "Code to denote whether the equipment is empty or laden.",
+          "enum" : [ "Empty", "Laden" ]
         },
         "sealNumbers" : {
           "type" : "array",
+          "description" : "List of unique seal numbers.",
+          "uniqueItems" : true,
           "items" : {
             "type" : "string"
           }
@@ -347,36 +363,103 @@
     },
     "Location" : {
       "type" : "object",
-      "properties" : {
-        "identifier" : {
-          "$ref" : "#/definitions/LocationIdentifier"
-        },
-        "name" : {
-          "type" : "string"
-        }
-      }
-    },
-    "LocationIdentifier" : {
-      "type" : "object",
+      "required" : [ "identifierType", "identifierValue" ],
       "properties" : {
         "identifierType" : {
           "type" : "string",
-          "enum" : [ "UNLOC", "Alias", "CityName" ]
+          "description" : "Location identifier type",
+          "enum" : [ "UNLOC", "Alias" ]
         },
         "identifierValue" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Unique identifier for this location"
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "Name of location"
         }
       }
     },
     "Reference" : {
       "type" : "object",
+      "required" : [ "referenceType", "referenceValue" ],
       "properties" : {
         "referenceType" : {
           "type" : "string",
-          "enum" : [ "carrierBookingReference", "billOfLadingNumber" ]
+          "description" : "References type",
+          "enum" : [ "CarrierBookingReference", "BillOfLadingNumber" ]
         },
         "referenceValue" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "References value"
+        }
+      }
+    },
+    "TransportDetail" : {
+      "type" : "object",
+      "properties" : {
+        "vesselDetails" : {
+          "description" : "Vessel details.",
+          "$ref" : "#/definitions/VesselDetail"
+        },
+        "voyageNumber" : {
+          "type" : "string",
+          "description" : "Voyage number for this transportation plan."
+        },
+        "transportationLocations" : {
+          "type" : "array",
+          "description" : "List of unique ports include with this transportation plan.",
+          "uniqueItems" : true,
+          "items" : {
+            "$ref" : "#/definitions/TransportLocation"
+          }
+        }
+      }
+    },
+    "TransportLocation" : {
+      "type" : "object",
+      "required" : [ "identifierType", "identifierValue", "locationType" ],
+      "properties" : {
+        "identifierType" : {
+          "type" : "string",
+          "description" : "Location identifier type",
+          "enum" : [ "UNLOC", "Alias" ]
+        },
+        "identifierValue" : {
+          "type" : "string",
+          "description" : "Unique identifier for this location"
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "Name of location"
+        },
+        "locationType" : {
+          "type" : "string",
+          "description" : "Type of port.",
+          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
+        },
+        "transportationDates" : {
+          "type" : "array",
+          "description" : "List of transportation dates associated with this port of call.",
+          "uniqueItems" : true,
+          "items" : {
+            "$ref" : "#/definitions/TransportLocationDate"
+          }
+        }
+      }
+    },
+    "TransportLocationDate" : {
+      "type" : "object",
+      "required" : [ "dateTime", "dateType" ],
+      "properties" : {
+        "dateType" : {
+          "type" : "string",
+          "description" : "Type of transportation date",
+          "enum" : [ "EstimatedArrivalDate", "ActualArrivalDate", "EstimatedDepartureDate", "ActualDepartureDate" ]
+        },
+        "dateTime" : {
+          "description" : "Local date/time",
+          "$ref" : "#/definitions/Date"
         }
       }
     },
@@ -407,27 +490,6 @@
         "transportationDates" : {
           "type" : "array",
           "description" : "Transportation plan dates - EstimatedArrivalDate, ActualArrivalDate, EstimatedDeparturelDate, ActualDepartureDates",
-          "items" : {
-            "$ref" : "#/definitions/TransportationDate"
-          }
-        }
-      }
-    },
-    "TransportationLocation" : {
-      "type" : "object",
-      "properties" : {
-        "identifier" : {
-          "$ref" : "#/definitions/LocationIdentifier"
-        },
-        "name" : {
-          "type" : "string"
-        },
-        "locationType" : {
-          "type" : "string",
-          "enum" : [ "PortOfLoad", "PlaceOfReceipt", "PortOfDischarge", "PlaceOfDelivery", "TransshipmentLocation" ]
-        },
-        "transportationDates" : {
-          "type" : "array",
           "items" : {
             "$ref" : "#/definitions/TransportationDate"
           }
