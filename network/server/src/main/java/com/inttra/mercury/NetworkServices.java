@@ -49,6 +49,8 @@ import com.inttra.mercury.geography.services.LocalCacheModule;
 import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
+import com.inttra.mercury.globalcompany.persistence.GlobalCompanyMapper;
+import com.inttra.mercury.globalcompany.resource.GlobalCompanyResource;
 import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import com.inttra.mercury.hscode.resources.HSCodeResource;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
@@ -132,7 +134,8 @@ public class NetworkServices {
                 PartnershipMapper.class,
                 HSCodeMapper.class,
                 GLVParticipantMapper.class,
-                UserReadOnlyMapper.class));
+                UserReadOnlyMapper.class,
+                GlobalCompanyMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
@@ -178,7 +181,8 @@ public class NetworkServices {
                 UMSServiceResource.class,
                 XlogServiceResource.class,
                 RegistrationResource.class,
-                UserServiceResource.class));
+                UserServiceResource.class,
+                GlobalCompanyResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
