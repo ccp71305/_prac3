@@ -30,4 +30,10 @@ public class GlobalCompany {
 
     private int companyId;
 
+    private String address;
+
+    private String city;
+
+    private String country;
+
 }
