@@ -23,6 +23,7 @@ import com.inttra.mercury.visibility.processor.inbound.model.Transportation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
 
+import javax.ws.rs.HEAD;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -100,7 +101,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         com.inttra.mercury.visibility.model.containerEvent.Location eventLocation = new com.inttra.mercury.visibility.model.containerEvent.Location();
         eventLocation.setName(inboundLocation.getLocationName());
         eventLocation.setIdentifierType(LocationIdentifierType.UnlocOrAlias);
-        eventLocation.setIdentifierValue(eventLocation.getIdentifierValue());
+        eventLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
         containerEventSubmission.setEventLocation(eventLocation);
     }
 
@@ -159,6 +160,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 }
                                 return reference;
                             })
+                            .filter(Objects::nonNull)
                             .collect(Collectors.toSet())
             );
         }
