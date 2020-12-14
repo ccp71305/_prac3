@@ -23,6 +23,7 @@ import com.inttra.mercury.visibility.processor.inbound.model.Transportation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
 
+import javax.ws.rs.HEAD;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,6 +32,12 @@ import java.util.stream.Collectors;
 //Todo: Consider add warning statements while mapping
 @Slf4j
 public abstract class EdiMapper implements InboundToSubmissionMapper {
+    public static final String CARRIER_BOOKING_REFERENCE = "CarrierBookingReference";
+    public static final String BILL_OF_LADING_NUMBER = "BillOfLadingNumber";
+    public static final String SEAL_NUMBER = "SealNumber";
+    public static final String CUSTOMER = "Customer";
+    public static final String IMO_NUMBER = "ImoNumber";
+    public static final String MMSI_Number = "MmsiNumber";
 
     @Override
     public Optional<ContainerEventSubmission> map(EdiContainerEvent inboundContainerEvent) {
@@ -116,7 +123,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 .stream()
                                 .filter( reference -> {
                                     return reference != null &&
-                                            "SealNumber".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                            SEAL_NUMBER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                                 })
                                 .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                                 .collect(Collectors.toSet())
@@ -139,12 +146,12 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 if (inboundIdentifier != null &&
                                         inboundIdentifier.getIdentifierType() != null) {
                                     switch (inboundIdentifier.getIdentifierType()) {
-                                        case "CarrierBookingReference":
+                                        case CARRIER_BOOKING_REFERENCE:
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.CarrierBookingReference);
                                             break;
-                                        case "BillOfLadingNumber":
+                                        case BILL_OF_LADING_NUMBER:
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.BillOfLadingNumber);
@@ -168,7 +175,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             .stream()
                             .filter( reference -> {
                                 return reference != null &&
-                                        "Customer".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                        CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                             })
                             .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                             .collect(Collectors.toSet())
@@ -197,9 +204,9 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         vesselDetail.setVesselOperator(inboundTransportation.getVesselOperator());
         vesselDetail.setVesselCountryFlag(inboundTransportation.getVesselCountryFlag());
         if (inboundTransportation.getVesselIdentifier() != null) {
-            if ( "ImoNumber".equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
+            if ( IMO_NUMBER.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setImoNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
-            } else if ( "MmsiNumber".equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
+            } else if ( MMSI_Number.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setMmsiNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
             }
         }

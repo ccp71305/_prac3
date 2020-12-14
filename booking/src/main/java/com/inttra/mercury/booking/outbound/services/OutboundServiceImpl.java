@@ -115,8 +115,7 @@ public class OutboundServiceImpl implements OutboundService {
     private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
-    static final String PARTYID_ROLE_FRMT = "%s_%s";
-   
+
 
     @Inject
     public OutboundServiceImpl(
@@ -195,7 +194,7 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
 
         // get subscriptions
-        List<TransactionParty> allHeaderParties = getAllHeaderParties(booking);
+        List<TransactionParty> allHeaderParties = booking.calcAllHeaderParties();
         List<TransactionParty> transactionPartyList = allHeaderParties.stream()
                 // XXX provisional step to suppress duplicate output for non-INTTRA bookings
                 // that are also being processed by the legacy system
@@ -1063,45 +1062,6 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actions.stream().anyMatch(action -> action.getActionType() == ActionType.ERROR_EMAIL
                 || action.getActionType() == ActionType.APERAK_EDI);
-    }
-
-    private List<TransactionParty> getAllHeaderParties(Booking booking) {
-        Map<String, TransactionParty> transactionPartyMap = new HashMap<>();
-        for (int index = 0; index < booking.getDetails().size(); index++) {
-            Contract contract = booking.getDetails().get(index).getPayload();
-            EnrichedAttributes enrichedAttributes = booking.getDetails().get(index).getEnrichedAttributes();
-
-            for (TransactionParty party : contract.getTransactionParties()) {
-                TransactionParty transactionParty = enrichedAttributes.getResolvedParty(party.calcPartyRole());
-
-                // Incase party identifier is not provided.
-                if (transactionParty == null) {
-                    transactionParty = TransactionParty.builder().partyRole(party.getPartyRole())
-                            .build();
-                }
-
-                // set the contacts from source.
-                transactionParty.setContacts(party.getContacts());
-
-                String mapKey = String.format(PARTYID_ROLE_FRMT, Strings.nullToEmpty(transactionParty.getPartyId()),
-                        transactionParty.calcPartyRole().toString());
-
-                // For Carrier push notification, always get the latest TransactionParty from the carrier transaction
-                if (PartyRole.Carrier.equals(party.calcPartyRole()) && contract.getBookingStateValue().isCarrierStatus()) {
-                    transactionPartyMap.put(mapKey, transactionParty);
-                } else {
-                    if (!transactionPartyMap.containsKey(mapKey)) {
-                        transactionPartyMap.put(mapKey, transactionParty);
-                    } else {
-                        // override the party if the latest party has notification email address.
-                        if (!transactionParty.getPushNotificationEmailAddresses().isEmpty()) {
-                            transactionPartyMap.put(mapKey, transactionParty);
-                        }
-                    }
-                }
-            }
-        }
-        return transactionPartyMap.values().stream().collect(Collectors.toList());
     }
 
     private Action sendOutboundAperakEdi(Contract enrichedContract,
