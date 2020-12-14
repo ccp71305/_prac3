@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCHaulageDateType;
@@ -33,7 +34,9 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -43,6 +46,8 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @Slf4j
 public class Booking {
+
+	static final String PARTYID_ROLE_FRMT = "%s_%s";
 
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
 
@@ -731,7 +736,46 @@ public class Booking {
 		}
 		return null;
 	}
-	
+
+	public List<TransactionParty> calcAllHeaderParties() {
+		Map<String, TransactionParty> transactionPartyMap = new HashMap<>();
+		for (int index = 0; index < details.size(); index++) {
+			Contract contract = details.get(index).getPayload();
+			EnrichedAttributes enrichedAttributes = details.get(index).getEnrichedAttributes();
+
+			for (TransactionParty party : contract.getTransactionParties()) {
+				TransactionParty transactionParty = enrichedAttributes.getResolvedParty(party.calcPartyRole());
+
+				// Incase party identifier is not provided.
+				if (transactionParty == null) {
+					transactionParty = TransactionParty.builder().partyRole(party.getPartyRole())
+							.build();
+				}
+
+				// set the contacts from source.
+				transactionParty.setContacts(party.getContacts());
+
+				String mapKey = String.format(PARTYID_ROLE_FRMT, Strings.nullToEmpty(transactionParty.getPartyId()),
+						transactionParty.calcPartyRole().toString());
+
+				// For Carrier push notification, always get the latest TransactionParty from the carrier transaction
+				if (PartyRole.Carrier.equals(party.calcPartyRole()) && contract.getBookingStateValue().isCarrierStatus()) {
+					transactionPartyMap.put(mapKey, transactionParty);
+				} else {
+					if (!transactionPartyMap.containsKey(mapKey)) {
+						transactionPartyMap.put(mapKey, transactionParty);
+					} else {
+						// override the party if the latest party has notification email address.
+						if (!transactionParty.getPushNotificationEmailAddresses().isEmpty()) {
+							transactionPartyMap.put(mapKey, transactionParty);
+						}
+					}
+				}
+			}
+		}
+		return transactionPartyMap.values().stream().collect(Collectors.toList());
+	}
+
 	public Set<String> calcAllCompanyIdsWithAccess() {
 				
 		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND, BookingState.DECLINE);

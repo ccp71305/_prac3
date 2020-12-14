@@ -49,6 +49,7 @@ public class SubscriptionConditionEvaluatorTest {
         TransactionParty party3 = TransactionParty.builder().partyINTTRACompanyId("999999").build();
         EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder().transactionPartyList(Arrays.asList(party, party2, party3)).build();
         when(bookingDetail.getEnrichedAttributes()).thenReturn(enrichedAttributes);
+        when(booking.calcAllHeaderParties()).thenReturn(Arrays.asList(party, party2, party3));
         when(booking.getDetails()).thenReturn(Collections.singletonList(bookingDetail));
     }
 
