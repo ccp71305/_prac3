@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.services.CustomLocationSearchService;
 import com.inttra.mercury.geography.services.GeographySearchService;
 import com.inttra.mercury.geography.services.PartnerCustomLocationCacheImpl;
 import com.inttra.mercury.geography.utility.CustomLocationDataCreator;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -111,4 +112,22 @@ public class GeographyResourceTest {
         assertThat(searchResult.get(0).getSubdivisionName()).isEqualToIgnoringCase("Bali");
         verify(cache, times(1)).getCustomLocations(CARRIED_ID, BOOKER_ID);
     }
+
+   @Test
+   public void getByCountryAndSubdivision() {
+        when(persistenceLayer.getByCountryAndSubdivision(2075, null))
+                .thenReturn(Collections.singletonList(Geography.builder().locationId(1000).build()));
+        when(persistenceLayer.getByCountryAndSubdivision(2075, 1000))
+                .thenReturn(Collections.singletonList(Geography.builder().locationId(2000).build()));
+
+        List<Geography> result = instance.getByCountryAndSubdivision(2075, null);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals(1000, result.get(0).getLocationId());
+
+       result = instance.getByCountryAndSubdivision(2075, 1000);
+       Assert.assertNotNull(result);
+       Assert.assertEquals(1, result.size());
+       Assert.assertEquals(2000, result.get(0).getLocationId());
+   }
 }
