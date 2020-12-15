@@ -5,7 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.external.Container;
-import com.inttra.mercury.visibility.service.ContainerEventValidationService;
+import com.inttra.mercury.visibility.service.ContainerEventService;
 import com.inttra.mercury.visibility.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -36,13 +36,13 @@ import java.util.List;
 public class ContainerTrackingResource {
 
     private ExternalContainerTrackingService containerTrackingService;
-    private ContainerEventValidationService containerEventValidationService;
+    private ContainerEventService containerEventService;
 
     @Inject
     public ContainerTrackingResource(ExternalContainerTrackingService containerTrackingService,
-                                     ContainerEventValidationService containerEventValidationService) {
+                                     ContainerEventService containerEventService) {
         this.containerTrackingService = containerTrackingService;
-        this.containerEventValidationService = containerEventValidationService;
+        this.containerEventService = containerEventService;
     }
 
     @GET
@@ -107,7 +107,19 @@ public class ContainerTrackingResource {
     public Response createContainerEvent(@Context SecurityContext sc,
                                          ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
-        return Response.ok().build();
+        ContainerEvent containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
+        return Response.ok().entity(containerEvent).build();
+    }
+
+    @GET
+    @Timed
+    @ApiOperation(
+            value = "Get event by internal ID")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    @Path("/event/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
+                                                  @PathParam("id") String id) {
+        return containerEventService.getById(id);
     }
 }
