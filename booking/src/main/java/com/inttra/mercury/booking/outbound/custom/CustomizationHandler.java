@@ -207,26 +207,18 @@ public class CustomizationHandler {
             String srNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.ShipperReferenceNumber);
             String poNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.PurchaseOrderNumber);
             String contractPartyNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.ContractPartyReferenceNumber);
-            if (!Strings.isNullOrEmpty(ffNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber && !f.getReferenceValue().equals(ffNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber);
-            }
-            if (!Strings.isNullOrEmpty(srNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber && !f.getReferenceValue().equals(srNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber);
-            }
-            if (!Strings.isNullOrEmpty(poNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber && !f.getReferenceValue().equals(poNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
-            }
-            if (!Strings.isNullOrEmpty(contractPartyNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ContractPartyReferenceNumber && !f.getReferenceValue().equals(contractPartyNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ContractPartyReferenceNumber);
-            }
+            removeCarrierReference(allReferences, BCReferenceType.FreightForwarderRefNumber, ffNumber);
+            removeCarrierReference(allReferences, BCReferenceType.ShipperReferenceNumber, srNumber);
+            removeCarrierReference(allReferences, BCReferenceType.PurchaseOrderNumber, poNumber);
+            removeCarrierReference(allReferences, BCReferenceType.ContractPartyReferenceNumber, contractPartyNumber);
+        }
+    }
+
+    private void removeCarrierReference(List<BCReference> allReferences, BCReferenceType referenceType, String value) {
+        if (!Strings.isNullOrEmpty(value)) {
+            allReferences.removeIf(f -> f.getReferenceType() == referenceType && !f.getReferenceValue().equals(value));
+        } else {
+            allReferences.removeIf(f -> f.getReferenceType() == referenceType);
         }
     }
 
