@@ -114,7 +114,7 @@ public class ContainerTrackingResource {
     @GET
     @Timed
     @ApiOperation(
-            value = "Get event by internal ID")
+            value = "Get event by internal ID", hidden = true)
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event/{id}")
     @Produces(MediaType.APPLICATION_JSON)
