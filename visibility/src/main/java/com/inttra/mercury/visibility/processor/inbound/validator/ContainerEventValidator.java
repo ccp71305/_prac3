@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.service;
+package com.inttra.mercury.visibility.processor.inbound.validator;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
@@ -30,15 +30,15 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
-public class ContainerEventValidationService {
+public class ContainerEventValidator {
     private final GeographyServiceImpl geographyService;
     private final NetworkParticipantServiceImpl networkParticipantService;
     private final ReferenceDataServiceImpl referenceDataService;
 
     @Inject
-    public ContainerEventValidationService(GeographyServiceImpl geographyService,
-                                           NetworkParticipantServiceImpl networkParticipantService,
-                                           ReferenceDataServiceImpl referenceDataService) {
+    public ContainerEventValidator(GeographyServiceImpl geographyService,
+                                   NetworkParticipantServiceImpl networkParticipantService,
+                                   ReferenceDataServiceImpl referenceDataService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
         this.referenceDataService = referenceDataService;
@@ -63,7 +63,6 @@ public class ContainerEventValidationService {
                 .isoContainerType(isoContainerType)
                 .transportationLocationGeography(transportationLocations)
                 .build();
-
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
