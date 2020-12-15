@@ -1,14 +1,20 @@
 package com.inttra.mercury.booking.outbound.custom;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
@@ -23,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Catch all class for custom changes requested by customers (carriers & shippers). Simplistic to meet current needs
@@ -147,8 +154,7 @@ public class CustomizationHandler {
         }
     }
 
-
-    public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
+    public boolean applyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
 
         try {
             if (customizations != null && !customizations.isEmpty()) {
@@ -173,7 +179,79 @@ public class CustomizationHandler {
         return true;
     }
 
+    public void applyCommonEDICustomizations(Contract contract, List<BRReference> customerReferences) {
+        /*
+         *   Remove the following Carrier references (if they exist). Applicable for all customers/carriers.
+         *   1. Shipper's Reference number (SI)
+         *   2. Freight Forwarders Reference Number (FF)
+         *   3. Purchase Order Number (ON)
+         *   4. Contract Party Reference Number (AGB)
+         */
+        if (contract.getBookingStateValue().equals(BookingState.CONFIRM)) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            List<BCReference> references = confirmPendingMessage.getReferences();
+
+            if (references != null && !references.isEmpty()) {
+                removeCarrierReferencesIfPresent(references, customerReferences);
+            }
+        }
+    }
+
     private boolean processCustomization(Customization customization) {
         return customization.isEnabled();
+    }
+
+    private void removeCarrierReferencesIfPresent(List<BCReference> allReferences, List<BRReference> customerRefererences) {
+        if (customerRefererences != null && !customerRefererences.isEmpty()) {
+            String ffNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.FreightForwarderRefNumber);
+            String srNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.ShipperReferenceNumber);
+            String poNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.PurchaseOrderNumber);
+            String contractPartyNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.ContractPartyReferenceNumber);
+            if (!Strings.isNullOrEmpty(ffNumber)) {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber && !f.getReferenceValue().equals(ffNumber));
+            } else {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber);
+            }
+            if (!Strings.isNullOrEmpty(srNumber)) {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber && !f.getReferenceValue().equals(srNumber));
+            } else {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber);
+            }
+            if (!Strings.isNullOrEmpty(poNumber)) {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber && !f.getReferenceValue().equals(poNumber));
+            } else {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
+            }
+            if (!Strings.isNullOrEmpty(contractPartyNumber)) {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ContractPartyReferenceNumber && !f.getReferenceValue().equals(contractPartyNumber));
+            } else {
+                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ContractPartyReferenceNumber);
+            }
+        }
+    }
+
+    public static List<BCReference> getReferences(List<BCReference> references, BCReferenceType bcReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
+                .collect(Collectors.toList());
+
+    }
+
+    public static String getReferenceValue(List<BCReference> references, BCReferenceType bcReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
+                .map(BCReference::getReferenceValue)
+                .findFirst()
+                .orElse(null);
+
+    }
+
+    public static String getCustomerReferenceValue(List<BRReference> references, BRReferenceType bcReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
+                .map(BRReference::getReferenceValue)
+                .findFirst()
+                .orElse(null);
+
     }
 }

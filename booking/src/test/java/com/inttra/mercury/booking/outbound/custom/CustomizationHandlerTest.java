@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -219,6 +220,7 @@ public class CustomizationHandlerTest {
         when(booking.calcCarrier()).thenReturn(booker);
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(BookingState.CONFIRM);
         List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
                 new BCReference(BCReferenceType.ShipperReferenceNumber, "SICARRRFFSINOTEQTOBN1125_01"),
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCARRRFFSINOTEQTOBN1125_01"),
@@ -247,13 +249,13 @@ public class CustomizationHandlerTest {
         ediCustomizations = new EdiCustomizations();
         customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
 
-        customizationHandler.ApplyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
-        Assert.assertEquals(contract.getReferences().size(), 4);
+        customizationHandler.applyCommonEDICustomizations(contract, customerReferences);
+        customizationHandler.applyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
+        Assert.assertEquals(contract.getReferences().size(), 3);
         //Check if Carrier RFF+FF & RFF+SI are removed & Customer ones are still present
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01")));
         Assert.assertFalse(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCARRRFFSINOTEQTOBN1125_01")));
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.BookingNumber, "BN2007022004")));
-        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "ON001Carrier01")));
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")));
         Assert.assertFalse(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "SICARRRFFSINOTEQTOBN1125_01")));
     }
@@ -266,6 +268,7 @@ public class CustomizationHandlerTest {
         when(booking.calcCarrier()).thenReturn(booker);
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(BookingState.CONFIRM);
         List<BCReference> confirmReferences = new ArrayList<>(Arrays.asList(
                 new BCReference(BCReferenceType.BookingNumber, "CUBK001_SI1EQTOBN1125_01"),
                 new BCReference(BCReferenceType.ShipperReferenceNumber, "CUBK001_SI1EQTOBN1125_01"),
@@ -294,7 +297,8 @@ public class CustomizationHandlerTest {
         ediCustomizations = new EdiCustomizations();
         customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
 
-        boolean obFileTobeSent = customizationHandler.ApplyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
+        customizationHandler.applyCommonEDICustomizations(contract, customerReferences);
+        boolean obFileTobeSent = customizationHandler.applyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
         Assert.assertFalse(obFileTobeSent);
     }
 

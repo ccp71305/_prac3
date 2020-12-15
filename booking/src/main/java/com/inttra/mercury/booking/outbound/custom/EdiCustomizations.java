@@ -23,9 +23,6 @@ import java.util.stream.Collectors;
 *   2. if Carrier is NCLU remove PO number in OB file
 *      else Remove all existing SI's and Replace SI with PO
 *
-*   New Rule for All Carriers
-*   =========================
-*   After above rules are applied, remove all Carrier FF & SI (if any still exist)
 */
 public class EdiCustomizations {
 
@@ -39,13 +36,10 @@ public class EdiCustomizations {
         List<BCReference> references = confirmPendingMessage.getReferences();
 
         if (references != null && !references.isEmpty()) {
-            //KN does not need Carrier FF & SI to be sent to them
-            removeCarrierFFAndSIIfPresent(references, customerReferernces);
-
-            List<BCReference> purchaseOrderNumbers = getReferences(references, BCReferenceType.PurchaseOrderNumber);
-            List<BCReference> shipperReferenceNumbers = getReferences(references, BCReferenceType.ShipperReferenceNumber);
-            String bookingNumber = getReferenceValue(references, BCReferenceType.BookingNumber);
-            String shipmentID = getReferenceValue(references, BCReferenceType.ShipmentID);
+            List<BCReference> purchaseOrderNumbers = CustomizationHandler.getReferences(references, BCReferenceType.PurchaseOrderNumber);
+            List<BCReference> shipperReferenceNumbers = CustomizationHandler.getReferences(references, BCReferenceType.ShipperReferenceNumber);
+            String bookingNumber = CustomizationHandler.getReferenceValue(references, BCReferenceType.BookingNumber);
+            String shipmentID = CustomizationHandler.getReferenceValue(references, BCReferenceType.ShipmentID);
             if (customizedCarrierScacs.contains(carrierSCAC)) {
                 if (suppressFileForKN(purchaseOrderNumbers, shipperReferenceNumbers, bookingNumber, carrierSCAC)) {
                     log.info("Matched Condition. Suppressing File for KN");
@@ -76,31 +70,6 @@ public class EdiCustomizations {
                 && shipperReferenceNumbers.stream().noneMatch(ref -> bookingNumber.equalsIgnoreCase(ref.getReferenceValue()));
     }
 
-    private List<BCReference> getReferences(List<BCReference> references, BCReferenceType bcReferenceType) {
-        return references.stream()
-                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
-                .collect(Collectors.toList());
-
-    }
-
-    private String getReferenceValue(List<BCReference> references, BCReferenceType bcReferenceType) {
-        return references.stream()
-                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
-                .map(BCReference::getReferenceValue)
-                .findFirst()
-                .orElse(null);
-
-    }
-
-    private String getCustomerReferenceValue(List<BRReference> references, BRReferenceType bcReferenceType) {
-        return references.stream()
-                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
-                .map(BRReference::getReferenceValue)
-                .findFirst()
-                .orElse(null);
-
-    }
-
     /*
           To remove the original value in RFF+SI
           To map the value of RFF+ON to RFF+SI ( RFF+ON will be multiple occurrences)
@@ -112,7 +81,7 @@ public class EdiCustomizations {
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
         } else {
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber);
-            List<BCReference> purchaseOrderNumbers = getReferences(references, BCReferenceType.PurchaseOrderNumber);
+            List<BCReference> purchaseOrderNumbers = CustomizationHandler.getReferences(references, BCReferenceType.PurchaseOrderNumber);
             references.removeIf(f -> f.getReferenceType() == BCReferenceType.PurchaseOrderNumber);
 
             if (purchaseOrderNumbers != null && !purchaseOrderNumbers.isEmpty()) {
@@ -120,23 +89,6 @@ public class EdiCustomizations {
                     ref.setReferenceType(BCReferenceType.ShipperReferenceNumber);
                 });
                 references.addAll(purchaseOrderNumbers);
-            }
-        }
-    }
-    private void removeCarrierFFAndSIIfPresent(List<BCReference> allReferences, List<BRReference> customerRefererences) {
-        if (customerRefererences != null & !customerRefererences.isEmpty()) {
-            String ffNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.FreightForwarderRefNumber);
-            String srNumber = getCustomerReferenceValue(customerRefererences, BRReferenceType.ShipperReferenceNumber);
-            if (!Strings.isNullOrEmpty(ffNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber && !f.getReferenceValue().equals(ffNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.FreightForwarderRefNumber);
-            }
-
-            if (!Strings.isNullOrEmpty(srNumber)) {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber && !f.getReferenceValue().equals(srNumber));
-            } else {
-                allReferences.removeIf(f -> f.getReferenceType() == BCReferenceType.ShipperReferenceNumber);
             }
         }
     }
