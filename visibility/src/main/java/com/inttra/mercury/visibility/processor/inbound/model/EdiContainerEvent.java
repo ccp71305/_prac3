@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.processor.inbound.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

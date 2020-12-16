@@ -18,6 +18,7 @@ import com.inttra.mercury.visibility.networkservices.participant.NetworkParticip
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.processor.inbound.validator.ContainerEventValidator;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.apache.http.HttpStatus;
@@ -33,7 +34,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
 
-public class ContainerEventValidationServiceTest {
+public class ContainerEventValidatorTest {
     private static final NetworkParticipant NETWORK_PARTICIPANT = new NetworkParticipant();
     private static final Geography GEOGRAPHY = new Geography();
     private static final ContainerType CONTAINER_TYPE = new ContainerType();
@@ -48,18 +49,17 @@ public class ContainerEventValidationServiceTest {
     @Mocked
     private ReferenceDataServiceImpl referenceDataService;
 
-
-    private ContainerEventValidationService containerEventValidationService;
+    private ContainerEventValidator containerEventValidator;
 
     @Before
     public void setup() {
-        containerEventValidationService = new ContainerEventValidationService(geographyService, networkParticipantService, referenceDataService);
+        containerEventValidator = new ContainerEventValidator(geographyService, networkParticipantService, referenceDataService);
     }
 
     @Test
     public void nullRequest() {
         try {
-            containerEventValidationService.validate(null);
+            containerEventValidator.validate(null);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -71,7 +71,7 @@ public class ContainerEventValidationServiceTest {
     public void missingScac() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -84,7 +84,7 @@ public class ContainerEventValidationServiceTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(false, null, null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
@@ -98,7 +98,7 @@ public class ContainerEventValidationServiceTest {
         createExpectations(true, null, null);
         containerEventSubmission.setEventLocation(null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -112,7 +112,7 @@ public class ContainerEventValidationServiceTest {
         createExpectations(true, null, null);
         containerEventSubmission.setEventLocation(new Location());
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -126,7 +126,7 @@ public class ContainerEventValidationServiceTest {
         createExpectations(true, null, null);
         containerEventSubmission.getEventLocation().setIdentifierValue(null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -139,7 +139,7 @@ public class ContainerEventValidationServiceTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, false, null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
@@ -153,7 +153,7 @@ public class ContainerEventValidationServiceTest {
         createExpectations(true, true, null);
         containerEventSubmission.setEquipmentDetails(null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
@@ -167,7 +167,7 @@ public class ContainerEventValidationServiceTest {
         createExpectations(true, true, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentReference(null);
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -181,7 +181,7 @@ public class ContainerEventValidationServiceTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, false);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
     }
 
     @Test
@@ -189,7 +189,7 @@ public class ContainerEventValidationServiceTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, false);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
     }
 
@@ -200,7 +200,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setLocationType(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -215,7 +215,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setLocationType(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -230,7 +230,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setIdentifierType(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -245,7 +245,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateType(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -260,7 +260,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateTime(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -276,7 +276,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().getTransportationDates().iterator().next().setDateTime(date);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -291,7 +291,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.setEventDateTime(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -307,7 +307,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.setEventDateTime(date);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -322,7 +322,7 @@ public class ContainerEventValidationServiceTest {
         containerEventSubmission.setEventTypeCode(null);
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
@@ -335,7 +335,7 @@ public class ContainerEventValidationServiceTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, true);
 
-        ContainerEvent containerEvent = containerEventValidationService.validate(containerEventSubmission);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
         assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
     }
@@ -356,7 +356,7 @@ public class ContainerEventValidationServiceTest {
         }};
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
@@ -383,7 +383,7 @@ public class ContainerEventValidationServiceTest {
         }};
 
         try {
-            containerEventValidationService.validate(containerEventSubmission);
+            containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);

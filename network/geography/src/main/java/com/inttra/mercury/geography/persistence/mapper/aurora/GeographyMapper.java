@@ -98,6 +98,17 @@ public interface GeographyMapper {
     })
     List<Geography> selectByLocationCodes(@Param("locationCodes") List<String> locationCodes);
 
+    @SelectProvider(type = GeographySqlBuilder.class, method = "buildLocationQueryByCountryAndSubdivision")
+    @Results(value = {
+            @Result(column = "id", property = "locationId", id = true),
+            @Result(column = "locationName", property = "locationName"),
+            @Result(column = "countryId", property = "countryId"),
+            @Result(column = "subdivisionName", property = "subdivisionName"),
+            @Result(column = "countryName", property = "countryName"),
+            @Result(column = "unLocode", property = "unLocode")
+    })
+    List<Geography> selectByCountryAndSubDivision(@Param("countryReferenceId") Integer countryReferenceId, @Param("subdivisionReferenceId") Integer subdivisionReferenceId);
+
     @Select(GEOGRAPHY_PROJECTION +
             " Left Join LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
     @ResultMap("GeographyResults")
