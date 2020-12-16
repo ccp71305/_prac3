@@ -228,13 +228,21 @@ public class CustomizationHandlerTest {
                 new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001Carrier01"),
 
                 new BCReference(BCReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_02"),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_03"),
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_02"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_03"),
                 new BCReference(BCReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
 
         List<BRReference> customerReferences = new ArrayList<>(Arrays.asList(
                 new BRReference(BRReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_01"),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_02"),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, "SICUSRFFSINOTEQTOBN1125_03"),
                 new BRReference(BRReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_02"),
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_03"),
                 new BRReference(BRReferenceType.PurchaseOrderNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")
         ));
         contract.setReferences(confirmReferences);
@@ -251,9 +259,11 @@ public class CustomizationHandlerTest {
 
         customizationHandler.applyCommonEDICustomizations(contract, customerReferences);
         customizationHandler.applyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
-        Assert.assertEquals(contract.getReferences().size(), 3);
+        Assert.assertEquals(contract.getReferences().size(), 5);
         //Check if Carrier RFF+FF & RFF+SI are removed & Customer ones are still present
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_01")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_02")));
+        Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCUSRFFSINOTEQTOBN1125_03")));
         Assert.assertFalse(contract.getReferences().contains(new BCReference(BCReferenceType.FreightForwarderRefNumber, "FFCARRRFFSINOTEQTOBN1125_01")));
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.BookingNumber, "BN2007022004")));
         Assert.assertTrue(contract.getReferences().contains(new BCReference(BCReferenceType.ShipperReferenceNumber, "ON001qqqqqqqqqqqqqqqqqqqqqqqqqqqq01")));
