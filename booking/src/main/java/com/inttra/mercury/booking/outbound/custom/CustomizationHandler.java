@@ -1,14 +1,19 @@
 package com.inttra.mercury.booking.outbound.custom;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
@@ -23,6 +28,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Catch all class for custom changes requested by customers (carriers & shippers). Simplistic to meet current needs
@@ -147,8 +153,7 @@ public class CustomizationHandler {
         }
     }
 
-
-    public boolean ApplyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
+    public boolean applyCompanySpecificEDICustomizations(Contract contract, EnrichedAttributes enrichedAttributes, List<Customization> customizations, List<BRReference> customerReferences) {
 
         try {
             if (customizations != null && !customizations.isEmpty()) {
@@ -173,7 +178,68 @@ public class CustomizationHandler {
         return true;
     }
 
+    public void applyCommonEDICustomizations(Contract contract, List<BRReference> customerReferences) {
+        /*
+         *   Remove the following Carrier references (if they exist). Applicable for all customers/carriers.
+         *   1. Shipper's Reference number (SI)
+         *   2. Freight Forwarders Reference Number (FF)
+         *   3. Purchase Order Number (ON)
+         *   4. Contract Party Reference Number (AGB)
+         */
+        if (contract.getBookingStateValue().equals(BookingState.CONFIRM)) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            List<BCReference> references = confirmPendingMessage.getReferences();
+
+            if (references != null && !references.isEmpty()) {
+                removeCarrierReferencesIfPresent(references, customerReferences);
+            }
+        }
+    }
+
     private boolean processCustomization(Customization customization) {
         return customization.isEnabled();
+    }
+
+    private void removeCarrierReferencesIfPresent(List<BCReference> allReferences, List<BRReference> customerRefererences) {
+        if (customerRefererences != null && !customerRefererences.isEmpty()) {
+            List<String> ffNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.FreightForwarderRefNumber);
+            List<String> srNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.ShipperReferenceNumber);
+            List<String> poNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.PurchaseOrderNumber);
+            List<String> contractPartyNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.ContractPartyReferenceNumber);
+            removeCarrierReference(allReferences, BCReferenceType.FreightForwarderRefNumber, ffNumberList);
+            removeCarrierReference(allReferences, BCReferenceType.ShipperReferenceNumber, srNumberList);
+            removeCarrierReference(allReferences, BCReferenceType.PurchaseOrderNumber, poNumberList);
+            removeCarrierReference(allReferences, BCReferenceType.ContractPartyReferenceNumber, contractPartyNumberList);
+        }
+    }
+
+    private void removeCarrierReference(List<BCReference> allReferences, BCReferenceType referenceType, List<String> customerValuesList) {
+        if (customerValuesList != null && !customerValuesList.isEmpty()) {
+            // Remove Carrier values of same type which don't exist in the customer list
+            allReferences.removeIf(f -> f.getReferenceType() == referenceType && !customerValuesList.contains(f.getReferenceValue()));
+        } else {
+            allReferences.removeIf(f -> f.getReferenceType() == referenceType);
+        }
+    }
+
+    public static List<BCReference> getReferences(List<BCReference> references, BCReferenceType bcReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
+                .collect(Collectors.toList());
+    }
+
+    public static String getReferenceValue(List<BCReference> references, BCReferenceType bcReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(bcReferenceType))
+                .map(BCReference::getReferenceValue)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public static List<String> getCustomerReferenceValues(List<BRReference> references, BRReferenceType brReferenceType) {
+        return references.stream()
+                .filter(ref -> ref.getReferenceType()!= null && ref.getReferenceType().equals(brReferenceType))
+                .map(BRReference::getReferenceValue)
+                .collect(Collectors.toList());
     }
 }
