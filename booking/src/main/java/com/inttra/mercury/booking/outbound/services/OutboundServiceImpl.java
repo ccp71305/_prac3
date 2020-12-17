@@ -385,6 +385,7 @@ public class OutboundServiceImpl implements OutboundService {
                 StringUtils.isBlank(rootWorkflowId) ? workflowId : rootWorkflowId,
                 StringUtils.isBlank(parentWorkflowId) ? workflowId : parentWorkflowId,
                 workflowId);
+        metaData.getProjections().put(MetaData.Projection.REPROCESS, "true");
         return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
         {
             if (subscriptionHashKey != null) {
