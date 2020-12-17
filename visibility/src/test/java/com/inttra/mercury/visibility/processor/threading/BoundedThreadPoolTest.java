@@ -34,7 +34,7 @@ public class BoundedThreadPoolTest {
             if (boundedThreadPool.getRemainingTasks() == 0) {
                 break;
             }
-            boundedThreadPool.run(task);
+            boundedThreadPool.execute(task);
             // wait to add next task
             try {
                 Thread.sleep(10);
@@ -70,7 +70,7 @@ public class BoundedThreadPoolTest {
             if (boundedThreadPool.getRemainingTasks() == 0) {
                 break;
             }
-            boundedThreadPool.run(task);
+            boundedThreadPool.execute(task);
             // wait to add next task
             // this is longer than the time to complete the previous task
             // so task limit is never reached
@@ -105,7 +105,7 @@ public class BoundedThreadPoolTest {
         long totalTime = 0;
         while (++cnt < 6) {
             long startTime = System.currentTimeMillis();
-            boundedThreadPool.run(task);
+            boundedThreadPool.execute(task);
             long endTime = System.currentTimeMillis();
             totalTime += (endTime - startTime);
             // wait to add next task

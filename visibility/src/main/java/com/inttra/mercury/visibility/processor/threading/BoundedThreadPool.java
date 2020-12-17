@@ -33,13 +33,14 @@ public class BoundedThreadPool extends ThreadPoolExecutor {
      * @param runnable - Task (@see Runnable) to be executed
      * @throws IllegalArgumentException If runnable is null
      */
-    public void run(Runnable runnable) throws IllegalArgumentException{
+    @Override
+    public void execute(Runnable runnable) throws IllegalArgumentException{
         try {
             if (runnable == null) {
                 throw new IllegalArgumentException("Must provide a task to execute");
             }
             taskDepth.acquire();
-            execute(runnable);
+            super.execute(runnable);
         } catch (InterruptedException e) {
             log.debug("Task was interrupted");
             taskDepth.release();
