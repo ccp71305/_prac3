@@ -23,7 +23,6 @@ import com.inttra.mercury.visibility.processor.inbound.model.Transportation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.EnumUtils;
 
-import javax.ws.rs.HEAD;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
