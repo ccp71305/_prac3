@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-@Path("/globalCompany")
+@Path("/globalcompany")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class GlobalCompanyResource {
@@ -35,8 +35,8 @@ public class GlobalCompanyResource {
     @GET
     @Timed
     @Path("/search")
-    public List<GlobalCompany> getGlobalCompanies(@QueryParam("id") int id, @QueryParam("name") String name) {
-        return globalCompanyService.getGlobalCompanies(id, name);
+    public List<GlobalCompany> getGlobalCompanies(@QueryParam("name") String name) {
+        return globalCompanyService.getGlobalCompanies(name);
     }
 
 
@@ -45,7 +45,8 @@ public class GlobalCompanyResource {
     @Path("/{id}")
     public GlobalCompany get(@PathParam("id") int id) {
        Optional<GlobalCompany> globalCompany = globalCompanyService.getById(id);
-       return globalCompany.orElseThrow(() -> new WebApplicationException("Global Company Id not found", Response.Status.NOT_FOUND));
+       return globalCompany.orElseThrow(
+               () -> new WebApplicationException("Global Company Id not found", Response.Status.NOT_FOUND));
     }
 
 
@@ -60,7 +61,7 @@ public class GlobalCompanyResource {
 
             Optional<GlobalCompany> globalCompany = globalCompanyService.create(newGlobalCompany);
             return globalCompany.orElseThrow(
-                () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+                    () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
     }
 
@@ -74,7 +75,6 @@ public class GlobalCompanyResource {
             throw new WebApplicationException("Global Company Name value cannot be empty", Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
-
             changedGlobalCompany.setLastModifiedBy(actor.calcFullName());
             changedGlobalCompany.setId(globalCompanyId);
 
@@ -94,7 +94,7 @@ public class GlobalCompanyResource {
         if (globalCompany.isPresent()) {
             globalCompanyService.delete(globalCompanyId);
         } else {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
+            throw new WebApplicationException("Global Company Id not found", Response.Status.NOT_FOUND);
         }
     }
 

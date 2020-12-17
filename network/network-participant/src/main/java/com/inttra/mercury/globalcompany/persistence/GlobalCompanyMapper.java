@@ -16,16 +16,11 @@ public interface GlobalCompanyMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
 
-    @Select({"SELECT g.id as id, g.globalCompanyName as globalCompanyName, g.lastModifiedDate as lastModifiedDate," +
-            " g.lastModifiedBy as lastModifiedBy, n.name as companyName, n.Id as companyId," +
-            " CONCAT( a.street1, a.street2, a.street3 ) as address, a.city as city, a.country as country" +
-            " FROM " + TABLE_NAME + " g" +
-            " LEFT JOIN NetworkParticipant n ON n.globalId = g.id" +
-            " INNER JOIN Address a ON a.NetworkParticipantId = n.id" +
+    @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
+            " FROM " + TABLE_NAME +
             " WHERE " +
-            "g.globalCompanyName LIKE #{name} OR " +
-            "g.id = #{id}" })
-    List<GlobalCompany> find(@Param("id") int id, @Param("name") String name);
+            "globalCompanyName LIKE #{name} " })
+    List<GlobalCompany> search(@Param("name") String name);
 
 
     @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
