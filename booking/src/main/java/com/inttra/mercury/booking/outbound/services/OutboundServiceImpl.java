@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -568,12 +569,17 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract.setValueAddedServiceOffers(null);
                 }
                 // send to transformer if EDI Actions Exists
-                if (ediActions.size() > 0
-                        && customizationHandler.ApplyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes, subscription.getCustomizations(),
-                        (booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null))) {
-                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
-                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
-                    actionsPerformed.addAll(ediActions);
+                if (ediActions.size() > 0) {
+                    List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
+                    if (!detail.isNonInttraBooking()) {
+                        customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
+                    }
+                    if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
+                         subscription.getCustomizations(), customerReferences)) {
+                         subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
+                                    metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
+                         actionsPerformed.addAll(ediActions);
+                    }
                 }
 
                 // send to web hook if web hook action exists
