@@ -186,6 +186,7 @@
         <module>report/reportbridge</module>
         <module>libs/rps</module>
         <module>network/user-service</module>
+        <module>libs/messaging-helper</module>
     </modules>
     <build>
         <plugins>
