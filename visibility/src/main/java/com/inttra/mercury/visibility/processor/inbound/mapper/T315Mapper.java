@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.processor.inbound.mapper;
 
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.processor.inbound.model.DataSourceType;
 import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.processor.inbound.model.Reference;
 import lombok.extern.slf4j.Slf4j;
@@ -21,5 +22,10 @@ public class T315Mapper extends EdiMapper {
                             .map(Reference::getComments)
                             .collect(Collectors.toList()));
         }
+    }
+
+    @Override
+    public DataSourceType getSourceType() {
+        return DataSourceType.T315;
     }
 }

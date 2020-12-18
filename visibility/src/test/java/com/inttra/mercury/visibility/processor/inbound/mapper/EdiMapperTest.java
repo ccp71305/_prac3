@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.processor.inbound.mapper;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.processor.inbound.model.DataSourceType;
 import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
 import org.junit.Test;
 
@@ -21,6 +22,10 @@ public class EdiMapperTest {
         public void mapComments(EdiContainerEvent inboundContainerEvent, ContainerEventSubmission containerEventSubmission) {
             // do nothing
         }
+        @Override
+        public DataSourceType getSourceType() {
+            return null;
+         }
     };
 
     @Test
