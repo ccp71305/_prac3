@@ -368,4 +368,64 @@ public class RequestLegValidationsTest {
         errors2 = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215050)).collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 0);
     }
+    
+    @Test
+    public void testExecuteRequestLegRulesWithInValidDateFormat_CCYYMMDD() {
+        LocationDate locationDate = new LocationDate();
+        locationDate.setType(LocationDateType.EstimatedArrivalDate);
+        locationDate.setDateFormat(DateFormat.CCYYMMDD);
+        locationDate.setDateValue("202020-12-17T00:00:00");
+        TransportLocation transportLocation = new TransportLocation();
+        transportLocation.setLocationDates(Collections.singletonList(locationDate));
+        Leg brLeg = new Leg();
+        brLeg.setStartLocation(transportLocation);
+        List<Leg> brLegs = new ArrayList<>();
+        brLegs.add(brLeg);
+        bookingRequestContract.setTransportLegs(brLegs);
+        List<ValidationError> errors =
+            validations.executeRequestLegRules(bookingRequestContract,validationContext);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215051)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), RequestLegValidations.ERROR_215051);
+    }
+    
+    @Test
+    public void testCheckLocationDateTypeCountWithInvalidDateFormat_CCYYMMDD() {
+        LocationDate locationDate1 = new LocationDate();
+        locationDate1.setType(LocationDateType.EstimatedDepartureDate);
+        locationDate1.setDateValue("202020-12-17T00:00:00");
+        locationDate1.setDateFormat(DateFormat.CCYYMMDD);
+        
+        TransportLocation transportLocation1 = new TransportLocation();
+        transportLocation1.setLocationDates(Collections.singletonList(locationDate1));
+        transportLocation1.setLocationType(LocationType.PlaceOfDischarge);
+       
+        LocationDate locationDate2 = new LocationDate();
+        locationDate2.setType(LocationDateType.EstimatedArrivalDate);
+        locationDate2.setDateValue("202021-01-16T00:00:00");
+        locationDate2.setDateFormat(DateFormat.CCYYMMDD);
+        
+        TransportLocation transportLocation2 = new TransportLocation();
+        transportLocation2.setLocationDates(Collections.singletonList(locationDate2));
+        transportLocation2.setLocationType(LocationType.PlaceOfDischarge);
+        
+        Leg brLeg = new Leg();
+        brLeg.setStartLocation(transportLocation1);
+        brLeg.setEndLocation(transportLocation2);
+        List<Leg> brLegs = new ArrayList<>();
+        brLegs.add(brLeg);
+        
+        bookingRequestContract.setTransportLegs(brLegs);
+        List<ValidationError> errors =
+            validations.executeRequestLegRules(bookingRequestContract, validationContext);
+        
+        Assert.assertNotNull(errors);
+        errors = errors.stream()
+            .filter(p -> p.getCode().equals(RequestLegValidations.ERROR_215051))
+            .collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 2);
+    
+    
+    }
 }
