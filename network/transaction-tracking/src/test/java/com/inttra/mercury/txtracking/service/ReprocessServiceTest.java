@@ -39,11 +39,24 @@ public class ReprocessServiceTest {
         service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver);
     }
 
+    private final String CONTENT = "{\n"+
+            "      \"workflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
+            "      \"rootWorkflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
+            "      \"parentWorkflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
+            "      \"bucket\": \"inttra2-qa-workspace\",\n"+
+            "      \"fileName\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34/2313c7cb-3f44-4a7d-91e8-112d752c6f74\",\n"+
+            "      \"component\": \"booking\",\n"+
+            "      \"timestamp\": \"2020-12-18 21:08:07.16\",\n"+
+            "      \"projections\": {\n"+
+            "        \"fileNameToken.carrierId\": \"800103\",\n"+
+            "      }\n"+
+            "}";
+
     @Test
     public void shouldUpdateStatusAndPutMessageInQueue() throws Exception {
         //given
         when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
-        ReprocessData reprocessData = ReprocessData.builder().content("content").queueName("queueName").build();
+        ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).queueName("queueName").build();
 
         when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
@@ -62,7 +75,7 @@ public class ReprocessServiceTest {
     public void shouldThrowErrorWhenQueueNotFound() throws Exception {
         //given
         when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
-        ReprocessData reprocessData = ReprocessData.builder().content("content").build();
+        ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).build();
 
         //when
         when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
