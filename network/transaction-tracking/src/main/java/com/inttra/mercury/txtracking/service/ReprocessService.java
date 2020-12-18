@@ -6,6 +6,7 @@ import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.model.ReprocessData;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.support.Json;
@@ -85,10 +86,10 @@ public class ReprocessService {
                 reprocessData.getQueueName() != null;
     }
 
-    private void sendToPickupQueue(ReprocessData reprocessRequest) {
-        sqsClient.sendMessage(reprocessRequest.getQueueName(), reprocessRequest.getContent());
-        log.info("Message Reprocessed -> Tracking :{} , Details : {}", reprocessRequest.getTrackingId(),
-                reprocessRequest);
+    private void sendToPickupQueue(String trackingId, String queueName, String content) {
+        sqsClient.sendMessage(queueName, content);
+        log.info("Message Reprocessed -> Tracking :{} , QueueName : {}", trackingId,
+                queueName);
     }
 
     private String getTrackingId() {
@@ -115,11 +116,11 @@ public class ReprocessService {
 
     private ReprocessData buildReprocessRequest(String queue, Message msg, String trackingId) {
         return  ReprocessData.builder()
-                    .trackingId(trackingId)
-                    .workflowId(getWorkflowId(msg))
-                    .queueName(queue)
-                    .content(msg.getBody())
-                    .build();
+                .trackingId(trackingId)
+                .workflowId(getWorkflowId(msg))
+                .queueName(queue)
+                .content(msg.getBody())
+                .build();
     }
 
     public ReprocessResponse reprocessWorkflow(String workflowId, String runId) {
@@ -142,7 +143,9 @@ public class ReprocessService {
 
     private void reprocess(ReprocessData reprocessRequest) {
         updateWorkflowAggregate(reprocessRequest.getWorkflowId(), reprocessRequest.getTrackingId());
-        sendToPickupQueue(reprocessRequest);
+        final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
+        metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS , "true");
+        sendToPickupQueue(reprocessRequest.getTrackingId(), reprocessRequest.getQueueName(), metaData.toJsonString());
     }
 
     public ReprocessResponse reprocessAllDLQ() {
