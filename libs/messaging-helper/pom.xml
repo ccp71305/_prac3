@@ -13,6 +13,9 @@
         <version>1.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
+    <properties>
+        <slf4j-api.version>1.7.25</slf4j-api.version>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -41,6 +44,16 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-sqs</artifactId>
+            <version>${aws.java.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j-api.version}</version>
         </dependency>
     </dependencies>
 
