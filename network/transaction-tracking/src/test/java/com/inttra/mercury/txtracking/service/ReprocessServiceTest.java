@@ -34,11 +34,6 @@ public class ReprocessServiceTest {
     private ReprocessResolver reprocessResolver;
     private ReprocessService service;
 
-    @Before
-    public void setUp() {
-        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver);
-    }
-
     private final String CONTENT = "{\n"+
             "      \"workflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
             "      \"rootWorkflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
@@ -48,9 +43,28 @@ public class ReprocessServiceTest {
             "      \"component\": \"booking\",\n"+
             "      \"timestamp\": \"2020-12-18 21:08:07.16\",\n"+
             "      \"projections\": {\n"+
-            "        \"fileNameToken.carrierId\": \"800103\",\n"+
+            "        \"fileNameToken.carrierId\": \"800103\" \n"+
             "      }\n"+
             "}";
+
+    @Before
+    public void setUp() throws  Exception{
+        ReprocessData reprocessData = ReprocessData.builder().workflowId("workflowId")
+                .trackingId("trackingId").content(CONTENT).queueName("queueName").build();
+        when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
+        when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
+        when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
+
+        Message msg = new Message();
+        msg.setBody(CONTENT);
+        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
+                new ReceiveMessageResult().withMessages(msg),
+                new ReceiveMessageResult());
+
+        when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
+
+        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver);
+    }
 
     @Test
     public void shouldUpdateStatusAndPutMessageInQueue() throws Exception {
@@ -75,7 +89,7 @@ public class ReprocessServiceTest {
     public void shouldThrowErrorWhenQueueNotFound() throws Exception {
         //given
         when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
-        ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).build();
+        ReprocessData reprocessData = ReprocessData.builder().content("content").build();
 
         //when
         when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
@@ -99,23 +113,21 @@ public class ReprocessServiceTest {
 
     @Test
     public void shouldUpdateStatusAndPutDLQMessageInQueue() throws Exception {
-        //given
-        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
-                new ReceiveMessageResult().withMessages(new Message()),
-                new ReceiveMessageResult());
         //when
         service.reprocessDLQ("queueName");
         //then
         verify(sqsClient).sendMessage(any(), any());
         verify(sqsClient).deleteMessage(any(), any());
-        verify(client, times(0)).execute(any());
+        verify(client, times(3)).execute(any());
     }
 
     @Test
     public void shouldStopAfterProcessingMaxTries() throws Exception {
         //given
+        Message msg = new Message();
+        msg.setBody(CONTENT);
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
-                new ReceiveMessageResult().withMessages(new Message()));
+                new ReceiveMessageResult().withMessages(msg));
         //when
         service.reprocessDLQ("queueName");
 

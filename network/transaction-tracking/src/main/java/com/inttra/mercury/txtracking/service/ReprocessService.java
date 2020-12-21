@@ -86,10 +86,10 @@ public class ReprocessService {
                 reprocessData.getQueueName() != null;
     }
 
-    private void sendToPickupQueue(String trackingId, String queueName, String content) {
-        sqsClient.sendMessage(queueName, content);
-        log.info("Message Reprocessed -> Tracking :{} , QueueName : {}", trackingId,
-                queueName);
+    private void sendToPickupQueue(ReprocessData reprocessRequest) {
+        sqsClient.sendMessage(reprocessRequest.getQueueName(), reprocessRequest.getContent());
+        log.info("Message Reprocessed -> Tracking :{} , Details : {}", reprocessRequest.getTrackingId(),
+                reprocessRequest);
     }
 
     private String getTrackingId() {
@@ -145,7 +145,8 @@ public class ReprocessService {
         updateWorkflowAggregate(reprocessRequest.getWorkflowId(), reprocessRequest.getTrackingId());
         final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
         metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS , "true");
-        sendToPickupQueue(reprocessRequest.getTrackingId(), reprocessRequest.getQueueName(), metaData.toJsonString());
+        reprocessRequest.setContent(metaData.toJsonString());
+        sendToPickupQueue(reprocessRequest);
     }
 
     public ReprocessResponse reprocessAllDLQ() {
