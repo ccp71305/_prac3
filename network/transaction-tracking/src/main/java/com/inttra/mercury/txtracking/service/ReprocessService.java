@@ -143,9 +143,13 @@ public class ReprocessService {
 
     private void reprocess(ReprocessData reprocessRequest) {
         updateWorkflowAggregate(reprocessRequest.getWorkflowId(), reprocessRequest.getTrackingId());
-        final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
-        metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS , "true");
-        reprocessRequest.setContent(metaData.toJsonString());
+        try {
+            final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
+            metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS, "true");
+            reprocessRequest.setContent(metaData.toJsonString());
+        } catch(Exception ignoreException){
+            //Possible that the message is not of type metaData.
+        }
         sendToPickupQueue(reprocessRequest);
     }
 
