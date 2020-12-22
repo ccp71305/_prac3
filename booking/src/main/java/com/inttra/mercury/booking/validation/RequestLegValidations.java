@@ -209,7 +209,8 @@ public class RequestLegValidations {
                         if (locationDateValue != null) {
                             LocalDate today = LocalDate.now();
                             DateFormat dateFormat = DateFormat.CCYYMMDD;
-                            LocalDate localDate = dateFormat.toLocalDateTime(locationDateValue.length() > 8 ? locationDateValue.substring(0, 8) : locationDateValue).toLocalDate();
+                            locationDateValue = locationDateValue.length() > 8 ? locationDateValue.substring(0, 8) : locationDateValue;
+                            LocalDate localDate = isValidDateTimeFormat(dateFormat.toString(), locationDateValue) ? dateFormat.toLocalDateTime(locationDateValue).toLocalDate() : null;
 
                             if (localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate, today)) > 400) {
                                 if (locationDateType.equals(LocationDateType.EstimatedArrivalDate)) {
@@ -292,8 +293,10 @@ public class RequestLegValidations {
                         arrivalDateString = arrivalLocation.getLocationDate().getDateValue();
                         departureDateString = departureLocation.getLocationDate().getDateValue();
                         if (arrivalDateString != null && departureDateString != null) {
-                            arrivalDate = DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString).toLocalDate();
-                            departureDate = DateFormat.CCYYMMDD.toLocalDateTime(departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString).toLocalDate();
+                            arrivalDateString = arrivalDateString.length() > 8 ? arrivalDateString.substring(0, 8) : arrivalDateString;
+                            arrivalDate = isValidDateTimeFormat(DateFormat.CCYYMMDD.toString(), arrivalDateString) ? DateFormat.CCYYMMDD.toLocalDateTime(arrivalDateString).toLocalDate() : null;
+                            departureDateString = departureDateString.length() > 8 ? departureDateString.substring(0, 8) : departureDateString;
+                            departureDate = isValidDateTimeFormat(DateFormat.CCYYMMDD.toString(), departureDateString) ? DateFormat.CCYYMMDD.toLocalDateTime(departureDateString).toLocalDate() : null;
                             if ( arrivalDate != null && departureDate != null && ChronoUnit.DAYS.between(departureDate,arrivalDate) < 0) {
                                 errors.add(ValidationError.builder(messages,ERROR_200108)
                                         .datevalue1(arrivalDateString)

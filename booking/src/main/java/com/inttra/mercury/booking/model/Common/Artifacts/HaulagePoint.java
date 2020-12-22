@@ -91,7 +91,8 @@ public class HaulagePoint {
                         // Haulage Date is within 400 days
                         LocalDate today = LocalDate.now();
                         DateFormat dateFormat = DateFormat.CCYYMMDD;
-                        LocalDate localDate = dateFormat.toLocalDateTime(haulageDateValue.length() > 8 ? haulageDateValue.substring(0, 8) : haulageDateValue).toLocalDate();
+                        haulageDateValue = haulageDateValue.length() > 8 ? haulageDateValue.substring(0, 8) : haulageDateValue;
+                        LocalDate localDate = validationHelper.getDateValidations().isValidDateValue(haulageDate) ? dateFormat.toLocalDateTime(haulageDateValue).toLocalDate() : null;
 
                         if (localDate != null && Math.abs(ChronoUnit.DAYS.between(localDate, today)) > 400) {
                             errors.add(ValidationError.builder(messages, ERROR_200669)
