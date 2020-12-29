@@ -44,7 +44,7 @@ public class NetworkParticipantService {
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
 
-        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null, null, null, null, true);
+        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null, null, null, null, true, false);
         if (CollectionUtils.isNullOrEmpty(results)) {
             return Optional.empty();
         }
@@ -93,6 +93,14 @@ public class NetworkParticipantService {
                                                              String inttraCompanyId, String carrierId, String scacCode,
                                                              String networkFunctionCode, Integer globalParentId,
                                                              boolean includeInactive) {
+        return searchNetworkParticipant(globalId, name, inttraCompanyId, carrierId,  scacCode, networkFunctionCode, globalParentId, includeInactive, false);
+    }
+
+
+    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name,
+                                                             String inttraCompanyId, String carrierId, String scacCode,
+                                                             String networkFunctionCode, Integer globalParentId,
+                                                             boolean includeInactive, boolean matchExactName) {
 
         List<NetworkFunction> networkFunctions = new ArrayList<>();
 
@@ -124,7 +132,7 @@ public class NetworkParticipantService {
         }
 
         return networkParticipantDao.getNetworkParticipant(inttraCompany, carrierId, scacCode, globalId, name, status,
-                networkFunctions, globalParentId, includeInactive);
+                networkFunctions, globalParentId, includeInactive, matchExactName);
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {

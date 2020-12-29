@@ -50,14 +50,14 @@ public class NetworkParticipantDao {
 
     public List<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId, String carrierId, String scacCode, String globalId, String name, String status,
                                                           List<NetworkFunction> functions, Integer globalParentId,
-                                                          boolean includeInactive) {
+                                                          boolean includeInactive, boolean matchExactName) {
         final String WILDCARD = "%";
         if (!StringUtils.isNullOrEmpty(name)) {
-            name = WILDCARD + name + WILDCARD;
+            name = matchExactName ? name :  WILDCARD + name + WILDCARD;
         }
 
         return mapper.search(inttraCompanyId, carrierId, scacCode, globalId, name, status, functions,
-                 globalParentId, includeInactive);
+                 globalParentId, includeInactive, matchExactName);
     }
 
     /**

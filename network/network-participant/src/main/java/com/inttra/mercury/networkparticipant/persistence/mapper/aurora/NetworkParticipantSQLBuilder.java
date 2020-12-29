@@ -1,9 +1,7 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.extern.java.Log;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
@@ -23,7 +21,7 @@ public class NetworkParticipantSQLBuilder {
                                                @Param("status") final String status,
                                                @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                                @Param("globalParentId") final Integer globalParentId,
-                                               final boolean includeInactive) {
+                                               final boolean includeInactive, @Param("matchExactName") final boolean matchExactName) {
 
         return new SQL() {
             {
@@ -56,7 +54,13 @@ public class NetworkParticipantSQLBuilder {
                 }
 
                 if (!Strings.isNullOrEmpty(name)) {
-                    WHERE("n.name like #{name}");
+                    if(matchExactName) {
+                        WHERE("n.name = #{name}");
+                    }
+                    else {
+                        WHERE("n.name like #{name}");
+                    }
+
                 }
 
                 if (!Strings.isNullOrEmpty(status)) {
