@@ -21,6 +21,7 @@
         <jackson.dataformat.xml.version>2.9.9</jackson.dataformat.xml.version>
         <unitofmeasure.version>1.0.8</unitofmeasure.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
+        <maven.compiler.version>3.8.1</maven.compiler.version>
     </properties>
 
     <dependencies>
@@ -261,7 +262,7 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.booking.BookingApplication</mainClass>
+                                    <mainClass>com.inttra.mercury.registration.RegistrationApplication</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -271,7 +272,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>${maven.compiler.version}</version>
                 <configuration>
                     <source>11</source>
                     <target>11</target>
