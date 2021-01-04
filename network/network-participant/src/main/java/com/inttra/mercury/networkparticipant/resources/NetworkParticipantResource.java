@@ -74,14 +74,15 @@ public class NetworkParticipantResource {
                                                           @QueryParam("scacCode") String scacCode,
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
                                                           @QueryParam("globalParentId") Integer globalParentId,
-                                                          @QueryParam("includeInactive") boolean includeInactive) {
+                                                          @QueryParam("includeInactive") boolean includeInactive,
+                                                          @QueryParam("matchExactName") Boolean matchExactName) {
         boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
             return networkParticipantService.searchNetworkParticipant(globalId, name, inttraCompanyId, carrierId,
-                    scacCode, networkFunctionCode, globalParentId, includeInactive);
+                    scacCode, networkFunctionCode, globalParentId, includeInactive, matchExactName == null ? false : matchExactName.booleanValue());
         }
     }
 
@@ -160,7 +161,7 @@ public class NetworkParticipantResource {
             namePattern = name + WILDCARD;
         }
         return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null,
-                globalParentId, false);
+                globalParentId, false, false);
     }
 
     /**
@@ -190,7 +191,7 @@ public class NetworkParticipantResource {
         final int globalParentId = NetworkParticipantService.getGlobalParentId(networkParticipant);
 
         List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null,
-                globalParentId, false);
+                globalParentId, false, false);
 
         if (globalParentId != 0) {
             Optional<NetworkParticipant> globalParent = networkParticipantService.getNetworkParticipantById(globalParentId);
