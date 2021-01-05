@@ -2,6 +2,7 @@ package com.inttra.mercury.messaging.sqs;
 
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.DeleteMessageRequest;
+import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.MessageAttributeValue;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
@@ -11,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Collections;
+import java.util.List;
 
 @Slf4j
 @Singleton
@@ -28,9 +31,20 @@ public class SQSClient implements SQSReader, SQSWriter {
     }
 
     @Override
-    public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveRequest) {
+    public List<Message> receiveMessage(String target, int maxMessages, int waitInSeconds) {
+        return receiveMessage(new ReceiveMessageRequest()
+                .withQueueUrl(target)
+                .withMaxNumberOfMessages(maxMessages)
+                .withWaitTimeSeconds(waitInSeconds));
+    }
+
+    @Override
+    public List<Message> receiveMessage(ReceiveMessageRequest receiveRequest) {
         ReceiveMessageRequest request = receiveRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
-        return readerClient.receiveMessage(request);
+        ReceiveMessageResult receiveMessageResult = readerClient.receiveMessage(request);
+        return (receiveMessageResult == null || receiveMessageResult.getMessages() == null)
+                ? Collections.emptyList()
+                : receiveMessageResult.getMessages();
     }
 
     @Override
