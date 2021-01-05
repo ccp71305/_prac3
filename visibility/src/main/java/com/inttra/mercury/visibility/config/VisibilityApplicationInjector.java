@@ -37,6 +37,7 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(GeographyService.class).to(GeographyServiceImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
+        bind(SQSConfig.class).toInstance(applicationConfig.getSqsConfig());
     }
 
 }
