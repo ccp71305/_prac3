@@ -13,15 +13,14 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.core.SecurityContext;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -129,5 +128,25 @@ public class GeographyResourceTest {
        Assert.assertNotNull(result);
        Assert.assertEquals(1, result.size());
        Assert.assertEquals(2000, result.get(0).getLocationId());
+   }
+
+   @Test
+   public void getByCountryAndSubdivision_Ex() {
+        handle_GetByCountryAndSubdivisionException(null, null);
+        handle_GetByCountryAndSubdivisionException(0, null);
+        handle_GetByCountryAndSubdivisionException(-1, null);
+        handle_GetByCountryAndSubdivisionException(2075, 0);
+        handle_GetByCountryAndSubdivisionException(2075, -1);
+   }
+
+
+   private void handle_GetByCountryAndSubdivisionException(Integer countryReferencId, Integer subdivisionReferenceId) {
+        try {
+            instance.getByCountryAndSubdivision(countryReferencId, subdivisionReferenceId);
+            Assert.fail();
+        }
+        catch (BadRequestException bre) {
+
+        }
    }
 }

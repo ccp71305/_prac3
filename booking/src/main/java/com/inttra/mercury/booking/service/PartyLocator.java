@@ -201,6 +201,9 @@ public class PartyLocator {
   }
 
   public TransactionParty resolveCarrier(Party party, String ownerId){
+    if ( party == null ) {
+      return  null;
+    }
     TransactionParty resolvedParty = resolveParty(party, ownerId);
     if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
       resolvedParty = resolveCarrier(party);

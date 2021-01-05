@@ -5,23 +5,35 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
 import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
 import com.amazonaws.services.dynamodbv2.model.KeyType;
 import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
+import com.amazonaws.services.dynamodbv2.model.ScalarAttributeType;
+import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
 import com.amazonaws.services.dynamodbv2.model.TableDescription;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
+import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
+import com.google.common.util.concurrent.Uninterruptibles;
+import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 import io.dropwizard.Configuration;
@@ -30,9 +42,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.annotation.Annotation;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
@@ -42,7 +60,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractDynamoCommand.class);
     public AbstractDynamoCommand() {
-        super("dynamo-create", "Create dynamo network-services tables.");
+        super("dynamo-create", "Create dynamo tables.");
     }
 
     protected void execute(Command command, DynamoDbConfig dynamoDbConfig) throws InterruptedException {
@@ -301,6 +319,214 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz);
         return createTableRequest.getTableName();
     }
+
+
+    protected void enableTimeToLive(AmazonDynamoDB client,
+                                  DynamoDBMapper dynamoDBMapper,
+                                  Class clazz,
+                                  Predicate checkForTTL,
+                                  String ttlAttributeName) {
+        try {
+            if(Strings.isNullOrEmpty(ttlAttributeName) || Strings.isNullOrEmpty(ttlAttributeName.trim())) {
+                throw new RuntimeException("TTL Attribute cannot be empty");
+            }
+
+            if (checkForTTL.test(clazz)) {
+                DynamoDBTableMapper<?, ?, ?> tableMapper = dynamoDBMapper.newTableMapper(clazz);
+                String tableName = tableMapper.describeTable().getTableName();
+
+                DescribeTimeToLiveResult describeTimeToLiveResult = client.describeTimeToLive(new DescribeTimeToLiveRequest()
+                        .withTableName(tableName));
+
+                if(describeTimeToLiveResult != null
+                        && describeTimeToLiveResult.getTimeToLiveDescription() != null
+                        && "ENABLED".equalsIgnoreCase(describeTimeToLiveResult.getTimeToLiveDescription().getTimeToLiveStatus())) {
+                    log.info("TTL is already enabled on table : " + tableName);
+                    return;
+                }
+
+                UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest()
+                        .withTableName(tableName)
+                        .withTimeToLiveSpecification(new TimeToLiveSpecification()
+                                .withEnabled(true)
+                                .withAttributeName(ttlAttributeName));
+
+                client.updateTimeToLive(updateTimeToLiveRequest);
+                TableUtils.waitUntilActive(client, tableName);
+                log.info(String.format("Set TTL on table %s", tableName));
+            }
+        } catch (Throwable e) {
+            log.error(String.format("Unable to set TTL on class %s", clazz), e);
+        }
+    }
+
+
+    protected void enableTableStreaming(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, Class clazz) {
+        Annotation dynamoDBStreamAnnotation =  clazz.getAnnotation(DynamoDBStream.class);
+        if(dynamoDBStreamAnnotation != null && dynamoDBStreamAnnotation instanceof DynamoDBStream) {
+            DynamoDBTableMapper<?, ?, ?> tableMapper = dynamoDBMapper.newTableMapper(clazz);
+            String tableName = tableMapper.describeTable().getTableName();
+
+            try {
+
+                DescribeTableResult describeTableResult = client.describeTable(tableName);
+                if(describeTableResult != null
+                        && describeTableResult.getTable() != null
+                        && describeTableResult.getTable().getStreamSpecification() != null
+                        && describeTableResult.getTable().getStreamSpecification().isStreamEnabled()) {
+                    log.info("Streams already enabled on table: " + tableName);
+                    return;
+                }
+
+                UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                        .withTableName(tableName)
+                        .withStreamSpecification(new StreamSpecification()
+                                .withStreamEnabled(true)
+                                .withStreamViewType(((DynamoDBStream)dynamoDBStreamAnnotation).value()));
+
+                client.updateTable(updateTableRequest);
+                TableUtils.waitUntilActive(client, tableName);
+                log.info("Streams enabled on table: " + tableName);
+
+            } catch (Throwable e) {
+                log.error(String.format("Unable to enable Streaming on table %s", tableName));
+            }
+        }
+    }
+
+
+    private static Optional<GlobalSecondaryIndexDescription> getGsiIndex(String gsiName, AmazonDynamoDB client, String tableName) {
+        DescribeTableResult describeTableResult = client.describeTable(tableName);
+
+        if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+            return describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsiName.equals(index.getIndexName())).findFirst();
+        }
+        return Optional.empty();
+    }
+
+    protected <T> void addGolbalSecondaryIndex(Class<T> entityClass,
+                                                DynamoDBMapper mapper,
+                                                DynamoDBMapperConfig dynamoDBMapperConfig,
+                                                AmazonDynamoDB client,
+                                               Long gsiReadCapacity,
+                                               Long gsiWriteCapacity) {
+
+        DynamoDBMapperTableModel<T> tableModel = mapper.getTableModel(entityClass);
+        Collection<GlobalSecondaryIndex> gsis = tableModel.globalSecondaryIndexes();
+
+        final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
+
+        if (gsis == null || gsis.isEmpty()) {
+            return; //no gsis
+        }
+        Projection projection = new Projection().withProjectionType(ProjectionType.KEYS_ONLY);
+
+        try {
+
+            if(gsiReadCapacity == null || gsiReadCapacity <=0 || gsiWriteCapacity == null || gsiWriteCapacity < 0) {
+                throw new RuntimeException("GSI Read & Write Capacity must be a non zero number");
+            }
+
+            ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(gsiReadCapacity, gsiWriteCapacity);
+
+            gsis.forEach(
+                    gsi -> {
+                        if (getGsiIndex(gsi.getIndexName(), client, tableName).isPresent()) {
+                            log.info(tableName + "." + gsi.getIndexName() + " already exists.");
+                        } else {
+                            DescribeTableResult describeTableResult = client.describeTable(tableName);
+
+                            if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+                                Optional<?> actualGsi = describeTableResult.getTable().getGlobalSecondaryIndexes().stream().filter(index -> gsi.getIndexName().equals(index.getIndexName())).findFirst();
+                                if (actualGsi.isPresent()) {
+                                    return; //gsi exists already
+                                }
+                            }
+
+
+
+                            CreateGlobalSecondaryIndexAction createRequest = new CreateGlobalSecondaryIndexAction()
+                                    .withIndexName(gsi.getIndexName())
+                                    .withProjection(projection)
+                                    .withKeySchema(gsi.getKeySchema())
+                                    .withProvisionedThroughput(provisionedThroughput);
+
+                            List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
+                                    .map(key -> new AttributeDefinition()
+                                            .withAttributeName(key.getAttributeName())
+                                            .withAttributeType(describeTableResult.getTable()
+                                                    .getAttributeDefinitions().stream()
+                                                    .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
+                                                    .map(a -> a.getAttributeType())
+                                                    .findFirst()
+                                                    .orElse(ScalarAttributeType.S.toString())
+                                            ))
+                                    .collect(Collectors.toList());
+
+                            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                                    .withTableName(tableName)
+                                    .withAttributeDefinitions(attributes)
+                                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(createRequest));
+
+                            boolean indexActive = updateTable(client, updateTableRequest);
+                            log.info("Index is active: " + indexActive);
+                        }
+                    }
+            );
+        }
+        catch (Throwable e) {
+            log.error(String.format("Error while creating GSI for table %s", tableName), e);
+        }
+
+    }
+
+    private static <T> boolean updateTable(AmazonDynamoDB client, UpdateTableRequest updateTableRequest) {
+        try {
+            UpdateTableResult updateTableResult = client.updateTable(updateTableRequest);
+
+            TableDescription tableDescription = updateTableResult.getTableDescription();
+            log.info("Index request sent: " + tableDescription.getGlobalSecondaryIndexes());
+
+            return awaitIndexActive(client, updateTableResult);
+        } catch (Exception e) {
+            log.error("Error updating table: ", e);
+        }
+        return false;
+    }
+
+    private static boolean awaitIndexActive(AmazonDynamoDB client, UpdateTableResult result) {
+
+        Set<String> gsiNames = result.getTableDescription().getGlobalSecondaryIndexes()
+                .stream().map(gsi -> gsi.getIndexName()).collect(Collectors.toSet());
+
+        for (int i = 0; i < 40; i++) { //try for 40*30sec = 20min max
+            DescribeTableResult describeTableResult = client.describeTable(result.getTableDescription().getTableName());
+            if (gsiNames.isEmpty()) {
+                return true;
+            }
+            if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+                describeTableResult.getTable().getGlobalSecondaryIndexes().forEach(
+                        gsiDesc -> {
+                            if (Boolean.TRUE.equals(gsiDesc.isBackfilling()) || !"ACTIVE".equals(gsiDesc.getIndexStatus())) {
+                                log.info("Index status: " + gsiDesc.getIndexStatus() + ". Waiting 30 sec to refresh status.");
+                                Uninterruptibles.sleepUninterruptibly(30, TimeUnit.SECONDS);
+                            } else {
+                                log.info("Index is active: " + gsiDesc.getIndexName());
+                                gsiNames.remove(gsiDesc.getIndexName());
+                                if (gsiNames.isEmpty()) {
+                                    return;
+                                }
+                            }
+                        }
+                );
+            } else {
+                log.info("Waiting 30 sec to see index creating.");
+                Uninterruptibles.sleepUninterruptibly(30, TimeUnit.SECONDS);
+            }
+        }
+        return false;
+    }
+
 
     @FunctionalInterface
     protected interface Command {

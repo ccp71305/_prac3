@@ -187,6 +187,8 @@
         <module>libs/rps</module>
         <module>network/user-service</module>
         <module>libs/messaging-helper</module>
+        <module>network/user</module>
+        <module>registration</module>
     </modules>
     <build>
         <plugins>

@@ -256,6 +256,33 @@ public class EquipmentValidationsTest {
         Assert.assertEquals(0, errors.size());
 
     }
+    
+    @Test
+    public void testCheckContainerHaulageDatesWithInvalidDateValues_CCYYMMDD() {
+        TransactionParty party;
+        HaulagePoint haulagePoint;
+        Equipment equipment;
+        EquipmentSizeCode equipmentSizeCode;
+    
+        equipmentSizeCode = EquipmentSizeCode.builder().sizeCodeValue("220BA")
+            .sizeCodeType(EquipmentSizeCodeType.ISO.toString()).build();
+        party = TestSupport.getTestTransactionParty();
+        party.setRole(PartyRole.ShipFrom);
+        haulagePoint = HaulagePoint.builder().haulageParty(party)
+            .dates(Arrays.asList(new HaulageDate("202012181630", DateFormat.CCYYMMDDHHMM, HaulageDateType.StopOffPositioningDate),
+                new HaulageDate("202020-12", DateFormat.CCYYMMDD, HaulageDateType.EarliestDropOffDate))).build();
+    
+        equipment = Equipment.builder()
+            .equipmentSizeCode(equipmentSizeCode)
+            .haulage(EquipmentHaulage.builder().points(Arrays.asList(haulagePoint)).build())
+            .build();
+    
+        bookingRequestContract.setEquipments(Arrays.asList(equipment));
+    
+        List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(e -> e.getCode().equals("215294")).collect(Collectors.toList());
+        Assert.assertEquals(1, errors.size());
+    }
 
 
 }

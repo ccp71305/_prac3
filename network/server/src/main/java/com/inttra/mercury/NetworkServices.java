@@ -82,6 +82,7 @@ import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
+import com.inttra.mercury.user.resources.UserResource;
 import com.inttra.mercury.users.persistence.UserReadOnlyMapper;
 import com.inttra.mercury.users.resources.UserServiceResource;
 import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
@@ -135,7 +136,8 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class,
                 UserReadOnlyMapper.class,
-                GlobalCompanyMapper.class));
+                GlobalCompanyMapper.class,
+                com.inttra.mercury.user.persistence.UserReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
@@ -182,7 +184,8 @@ public class NetworkServices {
                 XlogServiceResource.class,
                 RegistrationResource.class,
                 UserServiceResource.class,
-                GlobalCompanyResource.class));
+                GlobalCompanyResource.class,
+                UserResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
