@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
@@ -186,13 +187,19 @@ public class CustomizationHandler {
          *   3. Purchase Order Number (ON)
          *   4. Contract Party Reference Number (AGB)
          */
-        if (contract.getBookingStateValue().equals(BookingState.CONFIRM)) {
+        List<BCReference> references = null;
+        if (contract.getBookingStateValue().equals(BookingState.CONFIRM) ||
+            contract.getBookingStateValue().equals(BookingState.PENDING)) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-            List<BCReference> references = confirmPendingMessage.getReferences();
+            references = confirmPendingMessage.getReferences();
+        } else if (contract.getBookingStateValue().equals(BookingState.DECLINE) ||
+                contract.getBookingStateValue().equals(BookingState.REPLACE)) {
+            DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
+            references = declineReplaceMessage.getReferences();
+        }
 
-            if (references != null && !references.isEmpty()) {
+        if (references != null && !references.isEmpty()) {
                 removeCarrierReferencesIfPresent(references, customerReferences);
-            }
         }
     }
 
