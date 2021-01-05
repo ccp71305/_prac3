@@ -138,6 +138,11 @@
             <artifactId>aws-java-sdk-sqs</artifactId>
             <version>${aws.java.sdk.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>messaging-helper</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
 
     <build>

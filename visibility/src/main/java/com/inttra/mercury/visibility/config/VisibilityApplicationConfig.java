@@ -9,6 +9,8 @@ import java.util.List;
 public class VisibilityApplicationConfig extends ApplicationConfiguration {
 
     private DynamoDbConfig dynamoDbConfig;
+    private SQSConfig sqsConfig;
+    private ThreadPoolConfig threadPoolConfig;
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableCreationCommandConfig;
 
@@ -26,5 +28,21 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
                 .filter((DynamoDbTableCreationCommandConfig dynamoDbTableCreationCommandConfig) -> tableName.equals(dynamoDbTableCreationCommandConfig.getTableName()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    public SQSConfig getSqsConfig() {
+        return sqsConfig;
+    }
+
+    public void setSqsConfig(SQSConfig sqsConfig) {
+        this.sqsConfig = sqsConfig;
+    }
+
+    public ThreadPoolConfig getThreadPoolConfig() {
+        return threadPoolConfig;
+    }
+
+    public void setThreadPoolConfig(ThreadPoolConfig threadPoolConfig) {
+        this.threadPoolConfig = threadPoolConfig;
     }
 }

@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
@@ -30,6 +31,7 @@ public class VisibilityApplication {
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
+                .moduleGenerator((c, e) -> new SQSModule(e))
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .command(new DynamoContainerEventsTableCommand())
                 .build();
