@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -32,8 +34,18 @@ public class EdiCustomizations {
 
     //KN Customization for IFTMBC OUT
     public boolean kuehneNagelCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
-        ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-        List<BCReference> references = confirmPendingMessage.getReferences();
+        List<BCReference> references = null;
+        ConfirmPendingMessage confirmPendingMessage = null;
+        DeclineReplaceMessage declineReplaceMessage = null;
+        if (contract.getBookingStateValue().equals(BookingState.CONFIRM) ||
+            contract.getBookingStateValue().equals(BookingState.PENDING)) {
+            confirmPendingMessage = (ConfirmPendingMessage) contract;
+            references = confirmPendingMessage.getReferences();
+        } else if (contract.getBookingStateValue().equals(BookingState.DECLINE) ||
+                contract.getBookingStateValue().equals(BookingState.REPLACE)) {
+            declineReplaceMessage = (DeclineReplaceMessage) contract;
+            references = declineReplaceMessage.getReferences();
+        }
 
         if (references != null && !references.isEmpty()) {
             List<BCReference> purchaseOrderNumbers = CustomizationHandler.getReferences(references, BCReferenceType.PurchaseOrderNumber);
@@ -54,7 +66,13 @@ public class EdiCustomizations {
                 }
                 removePurchaseOrderNumbers(references, carrierSCAC);
             }
-            confirmPendingMessage.setReferences(references);
+            if (contract.getBookingStateValue().equals(BookingState.CONFIRM) ||
+                    contract.getBookingStateValue().equals(BookingState.PENDING)) {
+                confirmPendingMessage.setReferences(references);
+            } else if (contract.getBookingStateValue().equals(BookingState.DECLINE) ||
+                contract.getBookingStateValue().equals(BookingState.REPLACE)) {
+                declineReplaceMessage.setReferences(references);
+            }
         }
         return  true;
     }
