@@ -13,7 +13,7 @@ public class SQSConfig {
 
     private int waitInSeconds;
     private String inputUrl;
-    private String inputUrlDLQ;
+    private String inputUrlDlq;
     private String outputUrl;
 
 }

@@ -122,3 +122,10 @@ securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+sqsConfig:
+  messagesPerRead: 10
+  waitInSeconds: 10
+  inputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
+  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
+  outputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_TO_BE_DETERMINED
