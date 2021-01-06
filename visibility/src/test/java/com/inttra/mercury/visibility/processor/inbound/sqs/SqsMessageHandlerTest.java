@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class SqsMessageHandlerTest {
 
@@ -184,8 +185,7 @@ public class SqsMessageHandlerTest {
             t.interrupt();
         }
 
-        // Only 1 messages was processed
-        assertEquals(1, counter.get());
+        assertTrue(counter.get()<=2);
         assertEquals(1, sqsCounter.get());
 
         new Verifications() {{
