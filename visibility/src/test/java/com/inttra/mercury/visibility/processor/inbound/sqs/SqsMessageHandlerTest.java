@@ -1,0 +1,218 @@
+package com.inttra.mercury.visibility.processor.inbound.sqs;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.visibility.config.SQSConfig;
+import com.inttra.mercury.visibility.config.ThreadPoolConfig;
+import mockit.Expectations;
+import mockit.Mocked;
+import mockit.Verifications;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.Assert.assertEquals;
+
+public class SqsMessageHandlerTest {
+
+    @Mocked
+    private  SQSClient sqsClient;
+
+    private SQSConfig sqsConfig;
+    private ThreadPoolConfig threadPoolConfig;
+
+
+    List<Message> messages = Arrays.asList(
+            newSqsMessage("test-1"),
+            newSqsMessage("test-2"),
+            newSqsMessage("test-3"),
+            newSqsMessage("test-4"),
+            newSqsMessage("test-5"),
+            newSqsMessage("test-6"),
+            newSqsMessage("test-7"),
+            newSqsMessage("test-8"),
+            newSqsMessage("test-9"),
+            newSqsMessage("test-10"));
+
+    @Before
+    public void setup() {
+        sqsConfig = new SQSConfig();
+        sqsConfig.setInputUrl("in");
+        sqsConfig.setInputUrlDlq("dlq");
+        sqsConfig.setMessagesPerRead(1);
+        sqsConfig.setOutputUrl("out");
+        sqsConfig.setWaitInSeconds(0);
+
+        threadPoolConfig = new ThreadPoolConfig();
+        threadPoolConfig.setThreads(1);
+        threadPoolConfig.setMaximumTasks(3);
+
+    }
+
+    @Test
+    public void testValidRead() throws Exception {
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = messages;
+
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
+
+        AtomicInteger counter = new AtomicInteger(0);
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, threadPoolConfig) {
+            @Override
+            public void process(Message sqsMessage) {
+                counter.incrementAndGet();
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    //do nothing
+                }
+            }
+        };
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        while(counter.get() < 3);
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+
+        // Only 3 messages were processed
+        assertEquals(3, counter.get());
+
+        new Verifications() {{
+            // Only one call was made to SQS
+            sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
+
+            // 3 messages were deleted
+            sqsClient.deleteMessage(anyString, anyString); times=3;
+        }};
+    }
+
+    @Test
+    public void testBlocking() throws Exception {
+        // Only process one message at a time
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(1);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
+
+        AtomicInteger counter = new AtomicInteger(0);
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, localThreadPoolConfig) {
+            @Override
+            public void process(Message sqsMessage) {
+                counter.incrementAndGet();
+                try {
+                    Thread.sleep(10);
+                } catch (InterruptedException e) {
+                    //do nothing
+                }
+            }
+        };
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        while(counter.get() < 1);
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+
+        // Only 1 messages was processed
+        assertEquals(1, counter.get());
+        assertEquals(1, sqsCounter.get());
+
+        new Verifications() {{
+            // One read
+            sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
+
+            // 1 message was deleted
+            sqsClient.deleteMessage(anyString, anyString); times=1;
+        }};
+    }
+
+
+    @Test
+    public void testFailure() throws Exception {
+        // Read one message, second in queue
+        ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
+        localThreadPoolConfig.setThreads(1);
+        localThreadPoolConfig.setMaximumTasks(2);
+
+        AtomicInteger sqsCounter = new AtomicInteger(0);
+        new Expectations() {{
+            sqsClient.receiveMessage(anyString, anyInt, anyInt);
+            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
+
+            sqsClient.sendMessage(anyString, anyString);
+
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
+
+        AtomicInteger counter = new AtomicInteger(0);
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, localThreadPoolConfig) {
+            @Override
+            public void process(Message sqsMessage) {
+                counter.incrementAndGet();
+                throw new RuntimeException("Mocked Error");
+            }
+        };
+
+        Thread t = createHandlerThread(sqsMessageHandler);
+        t.start();
+        while(counter.get() < 1);
+        sqsMessageHandler.stop();
+        if (t.isAlive()) {
+            t.interrupt();
+        }
+
+        // Only 1 messages was processed
+        assertEquals(1, counter.get());
+        assertEquals(1, sqsCounter.get());
+
+        new Verifications() {{
+            // Read two messages
+            sqsClient.receiveMessage(anyString, anyInt, anyInt); times=2;
+
+            // 1 message was sent to DLQ
+            sqsClient.sendMessage(anyString, anyString); times=1;
+
+            // 1 message was deleted
+            sqsClient.deleteMessage(anyString, anyString); times=1;
+        }};
+    }
+
+    private Message newSqsMessage(String body) {
+        String id = UUID.randomUUID().toString();
+        return new Message()
+                .withMessageId(id)
+                .withBody(body)
+                .withReceiptHandle(id);
+    }
+
+    private Thread createHandlerThread(SqsMessageHandler sqsMessageHandler) {
+        return new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    sqsMessageHandler.start();
+                } catch (Exception e) {
+                    // do nothing
+                }
+            }
+        });
+    }
+}
