@@ -167,6 +167,11 @@ public class SqsMessageHandlerTest {
             @Override
             public void process(Message sqsMessage) {
                 counter.incrementAndGet();
+                try {
+                    Thread.sleep(10);
+                } catch (InterruptedException e) {
+                    //do nothing
+                }
                 throw new RuntimeException("Mocked Error");
             }
         };
