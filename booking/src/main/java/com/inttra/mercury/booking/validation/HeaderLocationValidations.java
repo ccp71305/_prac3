@@ -2,23 +2,22 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 
 
 @NoArgsConstructor
@@ -97,6 +96,7 @@ public class HeaderLocationValidations {
         if(locationList != null && !locationList.isEmpty()) {
             return locationList.stream()
                 .filter(p -> locationType.equals(p.getLocationType()))
+                .filter(l -> StringUtils.isNotBlank(l.getIdentifierValue()))
                 .collect(Collectors.toList());
         }
         return Collections.emptyList();

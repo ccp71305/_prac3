@@ -1,22 +1,21 @@
 package com.inttra.mercury.booking.validation;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.service.BookingServiceTest;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.service.BookingServiceTest;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class HeaderLocationValidationsTest {
 
@@ -98,7 +97,7 @@ public class HeaderLocationValidationsTest {
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,null,null,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
@@ -114,12 +113,12 @@ public class HeaderLocationValidationsTest {
     @Test
     public void checkEmptyPlaceOfDelivery() throws Exception {
         Location brTransactionLocation = new Location();
-        brTransactionLocation.setLocationType(LocationType.PlaceOfReceipt);
+        brTransactionLocation.setLocationType(LocationType.PlaceOfDelivery);
         List<Location> brTransactionLocations = new ArrayList<>();
         brTransactionLocations.add(brTransactionLocation);
         bookingRequestContract.setTransactionLocations(brTransactionLocations);
         bookingRequestContract.setBookingState(BookingState.REQUEST);
-        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,802441,"9999",null,null);
+        validationContext = bookingServiceTest.getContext(BookingState.REQUEST,LocationType.PlaceOfDelivery,null,null,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(bookingRequestContract,validationContext);
         Assert.assertNotNull(errors);
