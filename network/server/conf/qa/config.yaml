@@ -103,7 +103,7 @@ jerseyClient:
   gzipEnabled: false
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
+  timeout: 15s
 
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
