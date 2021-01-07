@@ -945,6 +945,8 @@ public class OutboundServiceTest {
         String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
         EventLogger eventLogger = mock(EventLogger.class);
+        MetaData metaData = mock(MetaData.class);
+        when(eventLogger.buildInitialMetaData(any(), any(), any())).thenReturn(metaData);
 
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
@@ -973,6 +975,8 @@ public class OutboundServiceTest {
         String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
         EventLogger eventLogger = mock(EventLogger.class);
+        MetaData metaData = mock(MetaData.class);
+        when(eventLogger.buildInitialMetaData(any(), any(), any())).thenReturn(metaData);
 
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
