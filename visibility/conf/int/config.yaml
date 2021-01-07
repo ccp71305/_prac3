@@ -126,6 +126,6 @@ securityResources:
 sqsConfig:
   messagesPerRead: 10
   waitInSeconds: 10
-  inputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
-  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_inbound
+  inputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
+  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate_dlq
   outputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_TO_BE_DETERMINED
