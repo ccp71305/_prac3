@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.processor.inbound.mapper;
 
 import com.inttra.mercury.visibility.processor.inbound.model.DataSourceType;
-import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -23,10 +22,10 @@ public class InboundMapperFactory {
                 .collect(Collectors.toMap(InboundToSubmissionMapper::getSourceType, mapper -> mapper));
     }
 
-    public InboundToSubmissionMapper getMapper(EdiContainerEvent ediContainerEvent) throws IllegalArgumentException {
-        if (ediContainerEvent == null || ediContainerEvent.getDataSourceType() == null) {
-            throw new IllegalArgumentException("Missing data source type");
+    public InboundToSubmissionMapper getMapper(DataSourceType ediDataSourceType) throws IllegalArgumentException {
+        if (ediDataSourceType == null) {
+            throw new IllegalArgumentException("EDI Data Source Type is required");
         }
-        return activeMappers.get(ediContainerEvent.getDataSourceType());
+        return activeMappers.get(ediDataSourceType);
     }
 }
