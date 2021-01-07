@@ -6,13 +6,20 @@ import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Delete;
 import io.searchbox.core.Index;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.io.RuntimeIOException;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 public class Indexer {
@@ -44,13 +51,46 @@ public class Indexer {
 
     public void delete(String id) {
         try {
-            jestClient.execute(new Delete.Builder(id)
-                    .index(ElasticsearchSupport.INDEX_NAME)
-                    .type(ElasticsearchSupport.TYPE_NAME)
+            if (id != null) {
+                jestClient.execute(new Delete.Builder(id)
+                        .index(ElasticsearchSupport.INDEX_NAME)
+                        .type(ElasticsearchSupport.TYPE_NAME)
+                        .build());
+                logger.info(String.format("Deleted si %s", id));
+            }
+        } catch (IOException e) {
+            throw new RuntimeIOException(e);
+        }
+
+    }
+
+    public String findInttraRefBySiId(String siId) {
+        SearchSourceBuilder searchSourceBuilder = buildSearchSourceBuilder(siId);
+        SearchResult results = null;
+        try {
+            results = jestClient.execute(new Search.Builder(searchSourceBuilder.toString())
+                    .addIndex(ElasticsearchSupport.INDEX_NAME)
+                    .addType(ElasticsearchSupport.TYPE_NAME)
                     .build());
         } catch (IOException e) {
             throw new RuntimeIOException(e);
         }
-        logger.info(String.format("Deleted si %s", id));
+        return getInttraReference(results);
+    }
+
+    private SearchSourceBuilder buildSearchSourceBuilder(String siId){
+        BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery()
+                .must(QueryBuilders.termQuery("siId", siId));
+        return SearchSourceBuilder.searchSource().query(queryBuilder);
+    }
+
+    private String getInttraReference(SearchResult results){
+        List<SearchResult.Hit<Map, Void>> hits = results.getHits(Map.class);
+        String type = null;
+        for (SearchResult.Hit<Map, Void> hit : hits) {
+            type = (String) hit.source.get("inttraReferenceNumber");
+            return type;
+        }
+        return type;
     }
 }
