@@ -1,8 +1,14 @@
 package com.inttra.mercury.visibility.config;
 
+import com.amazonaws.ClientConfiguration;
+import com.amazonaws.retry.PredefinedBackoffStrategies;
+import com.amazonaws.retry.RetryPolicy;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.messaging.config.AwsRetryCondition;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
@@ -38,6 +44,25 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         bind(SQSConfig.class).toInstance(applicationConfig.getSqsConfig());
+        bindS3();
     }
 
+    private void bindS3() {
+        RetryPolicy retryPolicy = new RetryPolicy(
+                new AwsRetryCondition(),
+                new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
+                3,
+                false);
+
+        ClientConfiguration s3ClientConfig = new ClientConfiguration()
+                .withMaxErrorRetry(3)
+                .withRetryPolicy(retryPolicy)
+                .withConnectionTimeout(1000)
+                .withClientExecutionTimeout(10000)
+                .withSocketTimeout(5000) //read timeout
+                .withMaxConnections(50);
+
+        bind(AmazonS3.class)
+                .toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(s3ClientConfig).build());
+    }
 }
