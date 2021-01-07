@@ -17,7 +17,7 @@ public abstract class SqsMessageHandler implements Managed {
     private final SQSClient sqsClient;
     private final SQSConfig sqsConfig;
     private final BoundedThreadPool threadPool;
-    private boolean notStopped = true;
+    private volatile boolean notStopped = true;
 
     @Inject
     public SqsMessageHandler(SQSClient sqsClient,
