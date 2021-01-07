@@ -155,11 +155,6 @@
         </dependency>
         <dependency>
             <groupId>org.mybatis</groupId>
-            <artifactId>mybatis</artifactId>
-            <version>3.4.2</version>
-        </dependency>
-        <dependency>
-            <groupId>org.mybatis</groupId>
             <artifactId>mybatis-guice</artifactId>
             <version>3.9</version>
         </dependency>
