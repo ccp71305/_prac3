@@ -17,7 +17,8 @@ public enum ModuleType {
     Uploads("uploads"),
     AIS("ais"),
     IOT("iot"),
-    VAS("vas");
+    VAS("vas"),
+    Registration("registration");
 
     @Getter
     private String code;
