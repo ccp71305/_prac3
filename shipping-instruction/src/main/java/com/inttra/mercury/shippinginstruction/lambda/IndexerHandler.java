@@ -74,11 +74,11 @@ public class IndexerHandler {
             try {
                 log.info("Id -> " + keys.get("id").getS());
                 log.info("SequenceNumber -> " + keys.get("sequenceNumber").getS());
-                SIVersion siVersion = siDao.load(keys.get("id").getS(), keys.get("sequenceNumber").getS());
-                final SIContract siContract = objectMapper.readValue(siVersion.getContract(), SIContract.class);
                 switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     case INSERT:
                     case MODIFY:
+                        SIVersion siVersion = siDao.load(keys.get("id").getS(), keys.get("sequenceNumber").getS());
+                        final SIContract siContract = objectMapper.readValue(siVersion.getContract(), SIContract.class);
                         new Retry<SIContract, IndexedSI>(maxRetries, new Function<SIContract, IndexedSI>() {
                             public IndexedSI apply(SIContract si) {
                                 return indexer.index(siContract, siVersion.getId());
@@ -86,12 +86,14 @@ public class IndexerHandler {
                         }).apply(siContract);
                         break;
                     case REMOVE:
+                        String inttraReference = indexer.findInttraRefBySiId(keys.get("id").getS());
+                        log.info("Delete inttraReference -> " + inttraReference);
                         new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
                             public Boolean apply(String inttraReferenceNumber) {
                                 indexer.delete(inttraReferenceNumber);
                                 return true;
                             }
-                        }).apply(siContract.getInttraReference());
+                        }).apply(inttraReference);
                         break;
                 }
             } catch (Exception ex) {
