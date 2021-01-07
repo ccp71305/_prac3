@@ -117,7 +117,7 @@ public class SqsMessageHandlerTest {
             public void process(Message sqsMessage) {
                 counter.incrementAndGet();
                 try {
-                    Thread.sleep(10);
+                    Thread.sleep(100);
                 } catch (InterruptedException e) {
                     //do nothing
                 }
@@ -133,7 +133,9 @@ public class SqsMessageHandlerTest {
         }
 
         // Only 1 messages was processed
-        assertEquals(1, counter.get());
+        // due to processor speeds, it is possible to have more messages processed
+        // before the stop command is taken into affect. This could be a brittle test
+        assertTrue(counter.get()<=2);
         assertEquals(1, sqsCounter.get());
 
         new Verifications() {{
