@@ -45,7 +45,6 @@ public class VisibilityApplication {
 	private static void startEdiListener(VisibilityApplicationConfig config, Environment env, Injector injector)
             throws Exception {
         InboundSqsMessageHandlerManager listener = injector.getInstance(InboundSqsMessageHandlerManager.class);
-        System.out.println(listener);
         env.lifecycle().manage(listener);
         listener.start();
     }
