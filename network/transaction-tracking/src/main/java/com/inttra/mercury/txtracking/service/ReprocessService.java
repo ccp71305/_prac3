@@ -6,6 +6,7 @@ import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.model.ReprocessData;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.support.Json;
@@ -115,11 +116,11 @@ public class ReprocessService {
 
     private ReprocessData buildReprocessRequest(String queue, Message msg, String trackingId) {
         return  ReprocessData.builder()
-                    .trackingId(trackingId)
-                    .workflowId(getWorkflowId(msg))
-                    .queueName(queue)
-                    .content(msg.getBody())
-                    .build();
+                .trackingId(trackingId)
+                .workflowId(getWorkflowId(msg))
+                .queueName(queue)
+                .content(msg.getBody())
+                .build();
     }
 
     public ReprocessResponse reprocessWorkflow(String workflowId, String runId) {
@@ -142,6 +143,13 @@ public class ReprocessService {
 
     private void reprocess(ReprocessData reprocessRequest) {
         updateWorkflowAggregate(reprocessRequest.getWorkflowId(), reprocessRequest.getTrackingId());
+        try {
+            final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
+            metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS, "true");
+            reprocessRequest.setContent(metaData.toJsonString());
+        } catch(Exception ignoreException){
+            //Possible that the message is not of type metaData.
+        }
         sendToPickupQueue(reprocessRequest);
     }
 

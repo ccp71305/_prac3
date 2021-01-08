@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.globalcompany.service.GlobalCompanyService;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
@@ -43,6 +44,7 @@ public class GlobalCompanyResource {
     @GET
     @Timed
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany get(@PathParam("id") int id) {
        Optional<GlobalCompany> globalCompany = globalCompanyService.getById(id);
        return globalCompany.orElseThrow(
@@ -52,6 +54,7 @@ public class GlobalCompanyResource {
 
     @POST
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany addGlobalCompany(@Context SecurityContext context, @Valid GlobalCompany newGlobalCompany) {
         if (Strings.isNullOrEmpty(newGlobalCompany.getGlobalCompanyName().trim())) {
             throw new WebApplicationException("Global Company Name value cannot be empty", Response.Status.BAD_REQUEST);
@@ -69,6 +72,7 @@ public class GlobalCompanyResource {
     @PUT
     @Timed
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany updateGlobalCompany(@Context SecurityContext context, @Valid GlobalCompany changedGlobalCompany,
                                      @PathParam("id") int globalCompanyId) {
         if (Strings.isNullOrEmpty(changedGlobalCompany.getGlobalCompanyName().trim())) {
@@ -88,6 +92,7 @@ public class GlobalCompanyResource {
     @DELETE
     @Timed
     @Path("/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteGlobalCompany(@Context SecurityContext context, @PathParam("id") int globalCompanyId) {
         Optional<GlobalCompany> globalCompany = globalCompanyService.getById(globalCompanyId);
 

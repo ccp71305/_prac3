@@ -193,6 +193,9 @@ public class PartyLocator {
   }
 
   public TransactionParty resolveCarrier(Party party){
+    if (checkIfPartyNull(party) ) {
+      return  null;
+    }
     TransactionParty resolvedParty = resolveParty(party, INTTRA_ID);
     if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
       resolvedParty = resolveCarrierScac(party.getPartyAlias());
@@ -201,7 +204,7 @@ public class PartyLocator {
   }
 
   public TransactionParty resolveCarrier(Party party, String ownerId){
-    if ( party == null ) {
+    if (checkIfPartyNull(party) ) {
       return  null;
     }
     TransactionParty resolvedParty = resolveParty(party, ownerId);
@@ -210,4 +213,10 @@ public class PartyLocator {
     }
     return  resolvedParty;
   }
+
+  private boolean checkIfPartyNull(Party party) {
+    return party == null || (StringUtils.isBlank(party.getPartyId()) && StringUtils.isBlank(party.getPartyAlias()));
+  }
+
+
 }
