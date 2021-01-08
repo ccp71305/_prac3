@@ -5,6 +5,7 @@ import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.services.RegistrationService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import javax.validation.Valid;
@@ -33,8 +34,8 @@ public class RegistrationResource {
 
     @POST
     @Timed
-    @Path("/")
-    //@RolesAllowed({"REG_ADMIN", "REG_USER"})
+    @Path("/register")
+    @RolesAllowed({"REGISTRATION_EXTERNAL_USER", "REGISTRATION_EXTERNAL_USER"})
     public RegistrationDetail register(@Context SecurityContext secContxt, @Valid RegistrationDetail registrationDetail) {
 
         //TODO: implementation pending.
