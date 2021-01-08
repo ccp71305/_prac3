@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility;
 
+import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
@@ -7,9 +8,11 @@ import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.processor.inbound.InboundSqsMessageHandlerManager;
 import com.inttra.mercury.visibility.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
+import io.dropwizard.setup.Environment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +37,15 @@ public class VisibilityApplication {
                 .moduleGenerator((c, e) -> new SQSModule(e))
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .command(new DynamoContainerEventsTableCommand())
+                .postSetupHook(VisibilityApplication::startEdiListener)
                 .build();
         server.run(args);
 	}
+
+	private static void startEdiListener(VisibilityApplicationConfig config, Environment env, Injector injector)
+            throws Exception {
+        InboundSqsMessageHandlerManager listener = injector.getInstance(InboundSqsMessageHandlerManager.class);
+        env.lifecycle().manage(listener);
+        listener.start();
+    }
 }

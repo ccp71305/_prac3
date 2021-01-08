@@ -19,7 +19,7 @@ public class InboundMapperFactory {
     public InboundMapperFactory(Set<InboundToSubmissionMapper> mappers) {
         activeMappers = mappers
                 .stream()
-                .collect(Collectors.toMap(InboundToSubmissionMapper::getSourceType, mapper -> mapper));
+                .collect(Collectors.toConcurrentMap(InboundToSubmissionMapper::getSourceType, mapper -> mapper));
     }
 
     public InboundToSubmissionMapper getMapper(DataSourceType ediDataSourceType) throws IllegalArgumentException {

@@ -56,6 +56,9 @@ logging:
       level: INFO
     "org.coursera.metrics.datadog.transport":
       level: INFO
+    "com.inttra.mercury.visibility":
+      level: DEBUG
+
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -128,4 +131,8 @@ sqsConfig:
   waitInSeconds: 10
   inputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
   inputUrlDlq: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate_dlq
-  outputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_TO_BE_DETERMINED
+  outputUrl:
+
+threadPoolConfig:
+  threads: 4
+  maximumTasks: 10
