@@ -119,6 +119,6 @@ public abstract class SqsMessageHandler implements Managed {
     }
 
     // actual work goes here
-    public abstract void process(Message sqsMessage);
+    public abstract void process(Message sqsMessage) throws Exception;
 }
 

@@ -186,7 +186,6 @@ public class SqsMessageHandlerTest {
         if (t.isAlive()) {
             t.interrupt();
         }
-
         System.out.println("result = " + counter.get());
         assertEquals(1, sqsCounter.get());
 
