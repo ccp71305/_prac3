@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundMapperFactory;
+import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
@@ -40,27 +41,22 @@ public class InboundEdiProcessor extends SqsMessageHandler {
     }
 
     @Override
-    public void process(Message message) {
+    public void process(Message message) throws Exception {
         String workflowId = null;
-        try {
-            final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-            workflowId = metaData.getWorkflowId();
-            log.info("Processing workflowId : {}", workflowId);
+        final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+        workflowId = metaData.getWorkflowId();
+        log.info("Processing workflowId : {}", workflowId);
 
-            // Get Content
-            EdiContainerEvent ediContainerEvent = getEdiContainerEvent(metaData);
+        // Get Content (from s3)
+        EdiContainerEvent ediContainerEvent = getEdiContainerEvent(metaData);
 
-            // Convert to Canonical version
-            ContainerEventSubmission containerEventSubmission = getContainerEventSubmission( ediContainerEvent );
+        // Convert EDI message to Canonical version
+        ContainerEventSubmission containerEventSubmission = getContainerEventSubmission( ediContainerEvent );
 
-            // Validate and save
-            ContainerEvent containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
+        // Validate and save
+        ContainerEvent containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
-            log.info("Persisted container event id {}", containerEvent.getHashKey());
-
-        } catch (IOException e) {
-            log.error("Could not process SQS message with id {}, workflow id {}, due to {}", message.getMessageId(), workflowId, e.getMessage());
-        }
+        log.info("Persisted container event id {}", containerEvent.getHashKey());
     }
 
     private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {
@@ -68,11 +64,12 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
     }
 
-    private ContainerEventSubmission getContainerEventSubmission(EdiContainerEvent ediContainerEvent)  throws IOException {
-        if (ediContainerEvent == null) {
-            throw new IllegalArgumentException("EDI Container Event is required");
+    private ContainerEventSubmission getContainerEventSubmission(EdiContainerEvent ediContainerEvent)  throws IOException , ProcessingException{
+        InboundToSubmissionMapper mapper = ediMapperFactory.getMapper(ediContainerEvent.getDataSourceType());
+        if (mapper == null) {
+            throw new ProcessingException(String.format("Could not find an appropriate mapper for EDI Data Source %s", ediContainerEvent.getDataSourceType()));
         }
-        Optional<ContainerEventSubmission>  containerEventSubmission = ediMapperFactory.getMapper(ediContainerEvent.getDataSourceType()).map(ediContainerEvent);
+        Optional<ContainerEventSubmission>  containerEventSubmission = mapper.map(ediContainerEvent);
         return containerEventSubmission.orElseThrow(() -> new ProcessingException(String.format("Could not convert inbound EDI to Canonical Container Event: %s", ediContainerEvent)));
     }
 

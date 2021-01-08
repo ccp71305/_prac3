@@ -8,8 +8,9 @@ import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.processor.inbound.mapper.EdiMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.EdiMapperUtil;
-import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundMapperFactory;
 import com.inttra.mercury.visibility.processor.inbound.model.DataSourceType;
 import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
@@ -39,10 +40,10 @@ public class InboundEdiProcessorTest {
     private S3WorkspaceService s3WorkspaceService;
 
     @Mocked
-    private InboundMapperFactory ediMapperFactory;
+    private InboundMapperFactory factory;
 
     @Mocked
-    private IFTSTAMapper edifactMapper;
+    private EdiMapper edifactMapper;
 
     @Mocked
     private ContainerEventService containerEventService;
@@ -54,7 +55,7 @@ public class InboundEdiProcessorTest {
         threadPoolConfig = new ThreadPoolConfig();
         threadPoolConfig.setThreads(1);
         threadPoolConfig.setMaximumTasks(1);
-        inboundEdiProcessor = new InboundEdiProcessor(sqsClient, sqsConfig, threadPoolConfig, s3WorkspaceService, ediMapperFactory, containerEventService);
+        inboundEdiProcessor = new InboundEdiProcessor(sqsClient, sqsConfig, threadPoolConfig, s3WorkspaceService, factory, containerEventService);
     }
 
     @Test
@@ -71,11 +72,11 @@ public class InboundEdiProcessorTest {
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
             result = ediContainerEventJson;
 
-            ediMapperFactory.getMapper((DataSourceType) any);
+            factory.getMapper((DataSourceType) any);
             result = edifactMapper;
 
             edifactMapper.map((EdiContainerEvent) any);
-            result = Optional.of(containerEventSubmission);
+            result = containerEventSubmission;
 
             containerEventService.validateAndPersist((ContainerEventSubmission) any);
             result = containerEvent;
@@ -85,61 +86,60 @@ public class InboundEdiProcessorTest {
 
         new Verifications() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
-            ediMapperFactory.getMapper((DataSourceType) any); times = 1;
+            factory.getMapper((DataSourceType) any); times = 1;
             edifactMapper.map((EdiContainerEvent) any); times = 1;
             containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 1;
         }};
     }
 
-
-    @Test
+    @Test(expected = IOException.class)
     public void failedS3Read() throws Exception {
         MetaData metaData = getDefaultMetaData();
         Message sqsMessage = getSqsMessage(metaData);
-        EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        ContainerEvent containerEvent = new ContainerEvent();
-        containerEvent.setHashKey("hash-key-id");
-
         new Expectations() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
             result = new IOException("Mocked error");
         }};
-
         inboundEdiProcessor.process(sqsMessage);
-
-        new Verifications() {{
-            s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
-            ediMapperFactory.getMapper((DataSourceType) any); times = 0;
-            edifactMapper.map((EdiContainerEvent) any); times = 0;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 0;
-        }};
     }
 
-    @Test
-    public void failedS3Read() throws Exception {
+    @Test(expected = ProcessingException.class)
+    public void invalidMapper() throws Exception {
         MetaData metaData = getDefaultMetaData();
         Message sqsMessage = getSqsMessage(metaData);
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
         String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
-        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        ContainerEvent containerEvent = new ContainerEvent();
-        containerEvent.setHashKey("hash-key-id");
 
         new Expectations() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
-            result = new IOException("Mocked error");
+            result = ediContainerEventJson;
+
+            factory.getMapper((DataSourceType) any);
+            result = null;
         }};
 
         inboundEdiProcessor.process(sqsMessage);
+    }
 
-        new Verifications() {{
-            s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
-            ediMapperFactory.getMapper((DataSourceType) any); times = 1;
-            edifactMapper.map((EdiContainerEvent) any); times = 0;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 0;
+    @Test(expected = ProcessingException.class)
+    public void failedConversionToCanonical() throws Exception {
+        MetaData metaData = getDefaultMetaData();
+        Message sqsMessage = getSqsMessage(metaData);
+        EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
+        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+
+        new Expectations() {{
+            s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
+            result = ediContainerEventJson;
+
+            factory.getMapper((DataSourceType) any);
+            result = edifactMapper;
+
+            edifactMapper.map((EdiContainerEvent) any);
+            result = Optional.empty();
         }};
+
+        inboundEdiProcessor.process(sqsMessage);
     }
 
     private Message getSqsMessage(MetaData metaData) {
