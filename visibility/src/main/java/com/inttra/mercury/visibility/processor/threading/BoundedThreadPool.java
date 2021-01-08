@@ -107,7 +107,7 @@ public class BoundedThreadPool extends ThreadPoolExecutor {
             long taskTime = endTime - startTime.get();
             numTasks.incrementAndGet();
             totalTime.addAndGet(taskTime);
-            log.debug(String.format("afterExecute - Ending command: %s, time = %d ms", r, (taskTime / 1000000) ));
+            log.debug(String.format("afterExecute - Ending command: %s, time = %.4fs", r, (taskTime / 1000000000.0) ));
         } finally {
             super.afterExecute(r, t);
         }

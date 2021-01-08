@@ -6,6 +6,7 @@ import com.amazonaws.retry.RetryPolicy;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.messaging.config.AwsRetryCondition;
@@ -15,6 +16,11 @@ import com.inttra.mercury.visibility.networkservices.participant.NetworkParticip
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
+import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
+import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
+import com.inttra.mercury.visibility.processor.inbound.mapper.T315Mapper;
+import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
 import io.dropwizard.setup.Environment;
 
 public class VisibilityApplicationInjector extends AbstractModule {
@@ -44,8 +50,15 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         bind(SQSConfig.class).toInstance(applicationConfig.getSqsConfig());
+        bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
         bindS3();
+
+        Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
+        actionBinder.addBinding().to(IFTSTAMapper.class);
+        actionBinder.addBinding().to(T315Mapper.class);
+        bind(SqsMessageHandler.class).to(InboundEdiProcessor.class);
     }
+
 
     private void bindS3() {
         RetryPolicy retryPolicy = new RetryPolicy(

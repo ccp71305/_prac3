@@ -56,7 +56,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         // Validate and save
         ContainerEvent containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
-        log.info("Persisted container event id {}", containerEvent.getHashKey());
+        log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
     }
 
     private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {

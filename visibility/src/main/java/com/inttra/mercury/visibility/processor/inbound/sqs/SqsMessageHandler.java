@@ -7,13 +7,12 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.processor.threading.BoundedThreadPool;
-import io.dropwizard.lifecycle.Managed;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
 @Slf4j
-public abstract class SqsMessageHandler implements Managed {
+public abstract class SqsMessageHandler {
     private final SQSClient sqsClient;
     private final SQSConfig sqsConfig;
     private final BoundedThreadPool threadPool;
@@ -32,8 +31,7 @@ public abstract class SqsMessageHandler implements Managed {
      * Stop reading new messages from SQS
      * and cancel any queued messages
      */
-    @Override
-    public void stop() throws Exception {
+    public void stop() {
         this.notStopped = false;
         threadPool.shutdownAndAwaitTermination();
     }
@@ -54,8 +52,7 @@ public abstract class SqsMessageHandler implements Managed {
      * When threads are not available, messages will be queued, up to defined limit (@see ThreadPoolConfig)
      * If queue limit is reached before threads are available, processing will be blocked
      */
-    @Override
-    public void start() throws Exception {
+    public void start() {
         // loop until stopped
         while (notStopped) {
             try {
@@ -77,7 +74,7 @@ public abstract class SqsMessageHandler implements Managed {
                 stop();
                 Thread.currentThread().interrupt();
             } catch (Exception exception) {
-                log.error("Exception occurred in SQS Message Handler", exception);
+                log.error("Exception occurred in SQS Message Handler, continue to next message", exception);
             }
         }
     }
@@ -97,23 +94,20 @@ public abstract class SqsMessageHandler implements Managed {
             @Override
             public void run() {
                 long start = System.currentTimeMillis();
-
                 try {
                     // process SQS message
-                    log.debug("{} - Processing message", sqsMessage.getReceiptHandle());
+                    log.debug("Processing message: {}", sqsMessage.getMessageId());
                     process(sqsMessage);
-
+                    log.debug("Successfully processed message: {}", sqsMessage.getMessageId());
                 } catch (Exception e) {
-                    log.debug("{} - Message failed", sqsMessage.getReceiptHandle());
+                    log.error("Message failed: {}", sqsMessage.getMessageId(), e);
                     sqsClient.sendMessage(sqsConfig.getInputUrlDlq(), sqsMessage.getBody());
-
                 } finally {
                     // if successful (no exceptions thrown) delete message from SQS
-                    log.debug("{} - Deleting message", sqsMessage.getReceiptHandle());
+                    log.debug("Deleting message: {}", sqsMessage.getMessageId());
                     sqsClient.deleteMessage(sqsConfig.getInputUrl(), sqsMessage.getReceiptHandle());
                 }
-
-                log.debug("{} - Completed task in {} ms", sqsMessage.getReceiptHandle(), (System.currentTimeMillis() - start));
+                log.debug("Completed message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
         };
     }
