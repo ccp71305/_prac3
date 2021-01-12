@@ -58,7 +58,7 @@ public class Indexer {
                         .type(ElasticsearchSupport.TYPE_NAME)
                         .build());
                 if(!result.isSucceeded())
-                    logger.error("Error in es delete :" + result.getJsonString());
+                    logger.error("Error in SI ES Delete :" + result.getJsonString());
             }
         } catch (IOException e) {
             throw new RuntimeIOException(e);
