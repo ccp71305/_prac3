@@ -22,8 +22,6 @@ public enum Json {
     public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN);
     public static final String EMPTY_OBJ = "{}";
     private static final ObjectMapper objectMapper = new ObjectMapper();
-    private static final ObjectWriter writer = objectMapper.writer();
-    private static final ObjectWriter prettyWriter = objectMapper.writerWithDefaultPrettyPrinter();
 
     static {
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so registering the formatter is required here
@@ -31,6 +29,9 @@ public enum Json {
         javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN)));
         objectMapper.registerModule(javaTimeModule);
     }
+
+    private static final ObjectWriter writer = objectMapper.writer();
+    private static final ObjectWriter prettyWriter = objectMapper.writerWithDefaultPrettyPrinter();
 
     /**
      * Serialize a given object to JSON string
