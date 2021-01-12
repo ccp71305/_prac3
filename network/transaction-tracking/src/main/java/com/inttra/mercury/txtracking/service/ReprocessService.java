@@ -146,7 +146,7 @@ public class ReprocessService {
         try {
             final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
             metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS, "true");
-            log.info("Updated Message", metaData.toJsonString());
+            log.info("Updated Message :" + metaData.toJsonString());
             reprocessRequest.setContent(metaData.toJsonString());
         } catch(Exception ignoreException){
             log.info("Error in Reprocess", ignoreException);
