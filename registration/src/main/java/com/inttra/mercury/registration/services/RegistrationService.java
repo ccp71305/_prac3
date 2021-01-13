@@ -22,24 +22,34 @@ public class RegistrationService {
 
     @Inject
     public RegistrationService(RegistrationDao registrationDao,
-                               @Named("outbound") ExecutorService executorService) {
+                               @Named("processor") ExecutorService executorService) {
         this.registrationDao = registrationDao;
         this.executorService = executorService;
     }
 
     public RegistrationDetail register(InttraPrincipal principal, RegistrationDetail registrationDetail) {
+        log.info("Registration Started for company: " + registrationDetail.getCompanyName());
+        // Supplement registration message
         registrationDetail.setStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(principal));
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
 
-        RegistrationDetail savedRegistration = registrationDao.save(registrationDetail);
-        process(savedRegistration);
+        RegistrationDetail savedRegistration = null;
+        try {
+            // Initial save to DynamoDB
+            savedRegistration = registrationDao.save(registrationDetail);
+            process(savedRegistration);
+        }
+        catch (Exception ex) {
+            log.error("Error during registration for company:  " + registrationDetail.getCompanyName(), ex);
+            throw ex;
+        }
+
         return savedRegistration;
     }
 
     private void process(RegistrationDetail persistedRegistration) {
-
         executorService.submit(() -> {
             try {
                 log.info("Processor executor: {}", executorService);
@@ -54,6 +64,8 @@ public class RegistrationService {
 
         // 1. create inttra companyId:
         // 2. OFAC check
+
+        // TODO: to be implemented
 
     }
 
