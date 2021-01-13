@@ -1,0 +1,33 @@
+package com.inttra.mercury.compliance.model.Request;
+
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class NPComplianceRequest {
+
+    @Valid
+    @NotNull
+    private String inttraCompanyId;
+
+    @Valid
+    @NotNull
+    private String companyName;
+
+    private Address address;
+
+    private Contacts contacts;
+
+
+}
