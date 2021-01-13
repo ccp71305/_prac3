@@ -156,6 +156,9 @@ public class ExternalContainerTrackingService {
         return containerTrackingEventMessage;
     }
 
+    /**
+     * Only show the searched reference and hide all other confidential references that not in that search type
+     */
     private void hideConfidentialReferencesBySearchType(List<Container> containers, SearchType searchType) {
         for (Container container : containers) {
             if (searchType != SearchType.SearchByCarrierBookingReference) {
