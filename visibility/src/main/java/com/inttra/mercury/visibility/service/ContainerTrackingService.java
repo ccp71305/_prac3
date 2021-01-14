@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -44,7 +45,9 @@ public class ContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
+        List<ContainerTrackingEvent> events = new ArrayList<>();
+        events.addAll(containerTrackingEventDao.findByBkInttraReference(id));
+        events.addAll(containerTrackingEventDao.findBySiInttraReference(id));
         List<Container> containers = enrichAndGroupingEvents(events);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
         return containers;
@@ -72,20 +75,17 @@ public class ContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findBySiInttraReference(id);
+        List<Container> containers = searchContainerEventsByBkInttraReference(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByBookingNumber(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByBookingNumber(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByBillOfLading(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByBillOfLading(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByEquipmentId(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByEquipmentId(id);
-        }
-        return enrichAndGroupingEvents(events);
+        return containers;
     }
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
