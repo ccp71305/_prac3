@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -44,40 +45,47 @@ public class ContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
-        return enrichAndGroupingEvents(events);
+        List<ContainerTrackingEvent> events = new ArrayList<>();
+        events.addAll(containerTrackingEventDao.findByBkInttraReference(id));
+        events.addAll(containerTrackingEventDao.findBySiInttraReference(id));
+        List<Container> containers = enrichAndGroupingEvents(events);
+        hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
+        return containers;
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
-        return enrichAndGroupingEvents(events);
+        List<Container> containers = enrichAndGroupingEvents(events);
+        hideConfidentialReferencesBySearchType(containers, SearchType.SearchByEquipmentId);
+        return containers;
     }
 
     public List<Container> searchContainerEventsByBookingNumber(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumber(id);
-        return enrichAndGroupingEvents(events);
+        List<Container> containers = enrichAndGroupingEvents(events);
+        hideConfidentialReferencesBySearchType(containers, SearchType.SearchByCarrierBookingReference);
+        return containers;
     }
 
     public List<Container> searchContainerEventsByBillOfLading(String id) {
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBillOfLading(id);
-        return enrichAndGroupingEvents(events);
+        List<Container> containers = enrichAndGroupingEvents(events);
+        hideConfidentialReferencesBySearchType(containers, SearchType.SearchByBillOfLading);
+        return containers;
     }
 
     public List<Container> searchContainerEventsThroughAllKeys(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBkInttraReference(id);
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findBySiInttraReference(id);
+        List<Container> containers = searchContainerEventsByBkInttraReference(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByBookingNumber(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByBookingNumber(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByBillOfLading(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByBillOfLading(id);
+        if (containers.isEmpty()) {
+            containers = searchContainerEventsByEquipmentId(id);
         }
-        if (events.isEmpty()) {
-            events = containerTrackingEventDao.findByEquipmentId(id);
-        }
-        return enrichAndGroupingEvents(events);
+        return containers;
     }
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
@@ -155,5 +163,32 @@ public class ContainerTrackingService {
             containerTrackingEventMessage.setStatusDescription(description);
         }
         return containerTrackingEventMessage;
+    }
+
+    private void hideConfidentialReferencesBySearchType(List<Container> containers, SearchType searchType) {
+        for (Container container : containers) {
+            if (searchType != SearchType.SearchByCarrierBookingReference) {
+                container.setBookingNumber(null);
+                container.setCarrierReferenceNumber(null);
+            }
+            if (searchType != SearchType.SearchByBillOfLading) {
+                container.setBillOfLading(null);
+            }
+            if (searchType != SearchType.SearchByInttraBookingReference) {
+                container.setInttraReferenceNumber(null);
+            }
+            for (ContainerTrackingEventMessage event : container.getEvents()) {
+                if (searchType != SearchType.SearchByCarrierBookingReference) {
+                    event.setBookingNumber(null);
+                    event.setCarrierReferenceNumber(null);
+                }
+                if (searchType != SearchType.SearchByBillOfLading) {
+                    event.setBillOfLading(null);
+                }
+                if (searchType != SearchType.SearchByInttraBookingReference) {
+                    event.setInttraReferenceNumber(null);
+                }
+            }
+        }
     }
 }
