@@ -10,6 +10,7 @@ import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.concurrent.ExecutorService;
@@ -34,6 +35,7 @@ public class RegistrationService {
         registrationDetail.setAudit(new Audit(principal));
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
+        registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
 
         RegistrationDetail savedRegistration = null;
         try {

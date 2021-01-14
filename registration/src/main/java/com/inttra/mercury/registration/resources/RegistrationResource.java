@@ -37,7 +37,7 @@ public class RegistrationResource {
     @POST
     @Timed
     @Path("/")
-    @RolesAllowed({"REGISTRATION_EXTERNAL_USER", "REGISTRATION_EXTERNAL_USER"})
+    @RolesAllowed({"REGISTRATION_EXTERNAL_USER", "REGISTRATION_ADMIN"})
     public RegistrationDetail register(@Context SecurityContext secContxt, @NotNull @Valid RegistrationDetail registrationDetail) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) secContxt.getUserPrincipal();
         return registrationService.register(inttraPrincipal, registrationDetail);

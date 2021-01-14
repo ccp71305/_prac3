@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.TimeToLive;
@@ -21,6 +22,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -122,6 +124,10 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     @DynamoDBTypeConverted(converter = RegistrationStatusConverter.class)
     @DynamoDBIndexHashKey(globalSecondaryIndexName = REG_STATUS_INDEX_NAME)
     private RegistrationStatus status;
+
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonSerialize(using = OffsetDateTimeTypeConverter.class)
+    private OffsetDateTime submittedOn;
 
     @DynamoDBAttribute
     private Audit audit;
