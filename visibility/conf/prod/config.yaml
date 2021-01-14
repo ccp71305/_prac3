@@ -124,3 +124,14 @@ securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
+
+sqsConfig:
+  messagesPerRead: 10
+  waitInSeconds: 10
+  inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate
+  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate_dlq
+  outputUrl:
+
+threadPoolConfig:
+  threads: 4
+  maximumTasks: 10
