@@ -2,6 +2,7 @@ package com.inttra.mercury.registration.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.services.RegistrationService;
 import lombok.extern.slf4j.Slf4j;
@@ -41,5 +42,13 @@ public class RegistrationResource {
     public RegistrationDetail register(@Context SecurityContext secContxt, @NotNull @Valid RegistrationDetail registrationDetail) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) secContxt.getUserPrincipal();
         return registrationService.register(inttraPrincipal, registrationDetail);
+    }
+
+    @POST
+    @Timed
+    @Path("/assignuser")
+    public RegistrationDetail assignUser(@Context SecurityContext context, @NotNull @Valid AssignUserRequest assignUserRequest) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.assignUser(inttraPrincipal, assignUserRequest);
     }
 }

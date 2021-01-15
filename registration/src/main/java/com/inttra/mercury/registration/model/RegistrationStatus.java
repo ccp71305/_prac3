@@ -1,11 +1,22 @@
 package com.inttra.mercury.registration.model;
 
 public enum RegistrationStatus {
-    SUBMITTED,
-    OFAC_PASSED,
-    OFAC_FAILED,
-    COMPANY_CREATED,
-    USER_CREATED,
-    COMPLETED,
-    FAILED
+    SUBMITTED(false),
+    OFAC_PASSED(false),
+    OFAC_FAILED(false),
+    COMPANY_CREATED(false),
+    USER_CREATED(false),
+    COMPLETED(true),
+    FAILED(false),
+    TERMINATE(true);
+
+    private boolean terminal;
+
+    private RegistrationStatus(boolean terminal) {
+        this.terminal = terminal;
+    }
+
+    public boolean isTerminal() {
+        return this.terminal;
+    }
 }

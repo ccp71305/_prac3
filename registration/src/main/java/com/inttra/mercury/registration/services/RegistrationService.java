@@ -1,19 +1,28 @@
 package com.inttra.mercury.registration.services;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.registration.Utils.Constants;
+import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
+import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
+import com.inttra.mercury.registration.model.VersionMismatchException;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import javax.ws.rs.NotFoundException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class RegistrationService {
@@ -50,6 +59,81 @@ public class RegistrationService {
 
         return savedRegistration;
     }
+
+
+    public List<RegistrationDetail> getAllOpenRegistration() {
+        return Arrays.stream(RegistrationStatus.values())
+                .filter(status -> !status.isTerminal())
+                .map(status -> registrationDao.getRegistrationDetailsForStatus(status))
+                .flatMap(List::stream)
+                .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+                .collect(Collectors.toList());
+    }
+
+    public List<RegistrationDetail> getAllClosedRegistration() {
+        return Arrays.stream(RegistrationStatus.values())
+                .filter(status -> status.isTerminal())
+                .map(status -> registrationDao.getRegistrationDetailsForStatus(status))
+                .flatMap(List::stream)
+                .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+                .collect(Collectors.toList());
+    }
+
+    public RegistrationDetail getRegistrationDetailForId(String registrationId) {
+        return registrationDao.getRegistrationDetailByID(registrationId);
+    }
+
+    public RegistrationDetail assignUser(InttraPrincipal actor, AssignUserRequest assignUserRequest) {
+        try {
+            RegistrationDetail registrationDetailFromDB = canUpdateTransaction(assignUserRequest.getRegistrationId(), assignUserRequest.getVersionNumber());
+            RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+                    .assignedToUserId(assignUserRequest.getAssignToUserId())
+                    .assignedToUser(assignUserRequest.getAssignToUserName())
+                    .build();
+
+            supplementRegistrationDetailForUpdate(registrationDetailToUpdate, registrationDetailFromDB, actor,
+                    String.format(Constants.LOG_MESSAGE_ASSIGNED_FORMAT, assignUserRequest.getAssignToUserName(), assignUserRequest.getAssignToUserId()));
+
+            return  registrationDao.update(registrationDetailToUpdate);
+        }
+        catch (ConditionalCheckFailedException ccfe) {
+            String errorMessage = String.format("Version Number mismatch during user assignment for registrationId: %s", assignUserRequest.getRegistrationId());
+            log.error(errorMessage, ccfe);
+            throw new VersionMismatchException(errorMessage);
+        }
+        catch (Exception ex) {
+            log.error("Error during user assigned for ee");
+            throw ex;
+        }
+    }
+
+    private void supplementRegistrationDetailForUpdate(RegistrationDetail registrationDetailToUpdate,
+                                                       RegistrationDetail registrationDetailFromDB,
+                                                       InttraPrincipal actor,
+                                                       String logMessage) {
+        // Update Audit log
+        registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
+        registrationDetailToUpdate.getAudit().updateLastModified(actor);
+
+        // update activity message
+        registrationDetailToUpdate.setActivityMessageLogs(registrationDetailFromDB.getActivityMessageLogs());
+        if(!Strings.isNullOrEmpty(logMessage)) {
+            registrationDetailToUpdate.addToMessageLog(logMessage, registrationDetailToUpdate.getAudit());
+        }
+    }
+
+    private RegistrationDetail canUpdateTransaction(String registrationId, int versionNumber) {
+        RegistrationDetail registrationDetail = registrationDao.getRegistrationDetailByID(registrationId);
+        if(registrationDetail == null) {
+            throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
+        }
+
+        if(registrationDetail.getVersion() != versionNumber) {
+            throw new VersionMismatchException(String.format("Version Number mismatch: version number found in db %s", registrationDetail.getVersion()));
+        }
+        return registrationDetail;
+    }
+
 
     private void process(RegistrationDetail persistedRegistration) {
         executorService.submit(() -> {
