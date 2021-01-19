@@ -22,6 +22,7 @@ import io.searchbox.client.JestResult;
 import io.searchbox.client.config.HttpClientConfig;
 import io.searchbox.core.Delete;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpRequestInterceptor;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
 import vc.inreach.aws.request.AWSSigner;
@@ -128,11 +129,18 @@ public class IndexerHandler {
 
         final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
 
+        final HttpRequestInterceptor removeDeleteMethodContentLengthHeaderRequestInterceptor = (request, context) ->  {
+            if(request.getRequestLine().getMethod().equals("DELETE")) {
+                log.warn("intercepted aws es DELETE request, will remove 'Content-Length' header as it's presence invalidates the signature check on AWS' end");
+                request.removeHeaders("Content-Length");
+            }
+        };
 
         final JestClientFactory factory = new JestClientFactory() {
 
             @Override
             protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
+                builder.addInterceptorLast(removeDeleteMethodContentLengthHeaderRequestInterceptor);
                 builder.addInterceptorLast(requestInterceptor);
                 return builder;
             }
