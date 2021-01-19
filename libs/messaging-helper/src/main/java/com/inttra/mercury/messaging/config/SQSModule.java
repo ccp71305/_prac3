@@ -19,9 +19,9 @@ public class SQSModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(AmazonSQS.class).annotatedWith(Names.named(SQSReader.READER_NAME))
-                .toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(SQSClientConfiguration.sqs_reader).build());
+                .toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_reader).build());
         bind(AmazonSQS.class).annotatedWith(Names.named(SQSWriter.WRITER_NAME))
-                .toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(SQSClientConfiguration.sqs_writer).build());
+                .toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_writer).build());
 
     }
 }
