@@ -21,8 +21,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN;
 
 @Slf4j
 public class RegistrationService {
@@ -60,20 +63,46 @@ public class RegistrationService {
         return savedRegistration;
     }
 
+    public List<RegistrationDetail> getAllRegistrationRecords() {
+        return registrationDao.getRegistrationDetails(null, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null)
+                .stream().sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+                .collect(Collectors.toList());
+    }
 
-    public List<RegistrationDetail> getAllOpenRegistration() {
+    public List<RegistrationDetail> getAllOpenedRegistrationRecords() {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> !status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetailsForStatus(status))
+                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
                 .flatMap(List::stream)
                 .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
     }
 
-    public List<RegistrationDetail> getAllClosedRegistration() {
+    public List<RegistrationDetail> getAllAssignedToUserRegistrationRecords(String userId) {
+        return Arrays.stream(RegistrationStatus.values())
+                .filter(status -> !status.isTerminal())
+                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, userId))
+                .flatMap(List::stream)
+                .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+                .collect(Collectors.toList());
+    }
+
+    public List<RegistrationDetail> getAllUnassignedRegistrationRecords() {
+        return Arrays.stream(RegistrationStatus.values())
+                .filter(status -> !status.isTerminal())
+                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .filter(reg -> Strings.isNullOrEmpty(reg.getAssignedToUserId()))
+                .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+                .collect(Collectors.toList());
+    }
+
+
+    public List<RegistrationDetail> getAllRegistrationStatusWithTerminalStatus() {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetailsForStatus(status))
+                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
                 .flatMap(List::stream)
                 .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
@@ -89,12 +118,14 @@ public class RegistrationService {
             RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                     .assignedToUserId(assignUserRequest.getAssignToUserId())
                     .assignedToUser(assignUserRequest.getAssignToUserName())
+                    .version(assignUserRequest.getVersionNumber())
                     .build();
 
             supplementRegistrationDetailForUpdate(registrationDetailToUpdate, registrationDetailFromDB, actor,
                     String.format(Constants.LOG_MESSAGE_ASSIGNED_FORMAT, assignUserRequest.getAssignToUserName(), assignUserRequest.getAssignToUserId()));
 
-            return  registrationDao.update(registrationDetailToUpdate);
+            registrationDao.update(registrationDetailToUpdate);
+            return registrationDao.getRegistrationDetailByID(assignUserRequest.getRegistrationId());
         }
         catch (ConditionalCheckFailedException ccfe) {
             String errorMessage = String.format("Version Number mismatch during user assignment for registrationId: %s", assignUserRequest.getRegistrationId());
@@ -102,7 +133,7 @@ public class RegistrationService {
             throw new VersionMismatchException(errorMessage);
         }
         catch (Exception ex) {
-            log.error("Error during user assigned for ee");
+            log.error("Error during user assigned for registration: " + assignUserRequest.getRegistrationId(), ex);
             throw ex;
         }
     }
@@ -111,6 +142,9 @@ public class RegistrationService {
                                                        RegistrationDetail registrationDetailFromDB,
                                                        InttraPrincipal actor,
                                                        String logMessage) {
+        // registrationId
+        registrationDetailToUpdate.setRegistrationId(registrationDetailFromDB.getRegistrationId());
+
         // Update Audit log
         registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
         registrationDetailToUpdate.getAudit().updateLastModified(actor);
@@ -128,9 +162,12 @@ public class RegistrationService {
             throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
         }
 
+        /*
         if(registrationDetail.getVersion() != versionNumber) {
             throw new VersionMismatchException(String.format("Version Number mismatch: version number found in db %s", registrationDetail.getVersion()));
         }
+
+        */
         return registrationDetail;
     }
 
