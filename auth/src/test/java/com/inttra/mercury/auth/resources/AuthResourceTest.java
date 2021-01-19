@@ -46,6 +46,7 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
@@ -62,7 +63,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -113,6 +117,10 @@ public class AuthResourceTest {
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
+    protected static SecurityContext securityContext;
+
+    protected static Client newClientCreated;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -126,6 +134,14 @@ public class AuthResourceTest {
 
     @BeforeClass
     public static void before() {
+
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
+                .firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                .build());
+
         ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
         UserDao userDao = databaseRule.getInstance(UserDao.class);
         AuthServiceConfig applicationConfiguration = new AuthServiceConfig();
@@ -182,6 +198,16 @@ public class AuthResourceTest {
 
         user.setRoles(roles);
         userService.createInttraUser(user);*/
+
+
+        // register client
+        Client newClient = Client.builder()
+                .clientName("TestClient")
+                .companyId(1000)
+                .emailAddress("test@inttra.com")
+                .roles(Arrays.asList("NETWORK_USER").stream().collect(Collectors.toSet()))
+                .build();
+        newClientCreated = clientResource.registerClient(securityContext, newClient);
     }
 
     @Test
@@ -288,6 +314,19 @@ public class AuthResourceTest {
         assertEquals("INTTRA", user.getCompanyName());
         assertEquals(Integer.valueOf(1000), user.getCompanyId());
 
+    }
+
+    @Test
+    public void getAuthTokenPost_ForClient() {
+        AuthRequest clientAuthRequest = AuthRequest.builder().clientId(newClientCreated.getClientId())
+                .clientSecret(newClientCreated.getClientSecret()).grantType("client_credentials").build();
+        Token token = authenticationResource.authenticate(clientAuthRequest, "en");
+        assertNotNull(token);
+        assertTrue(token.isValid());
+        Client tokenClient = JsonSupport.fromJson(token.getPrincipalDetails(), Client.class);
+        assertEquals(newClientCreated.getClientName(), tokenClient.getClientName());
+        assertEquals(newClientCreated.getClientId(), tokenClient.getClientId());
+        assertEquals(newClientCreated.getEmailAddress(), tokenClient.getEmailAddress());
     }
 
     @AfterClass
