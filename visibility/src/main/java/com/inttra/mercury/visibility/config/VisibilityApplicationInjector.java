@@ -15,6 +15,7 @@ import com.inttra.mercury.messaging.config.AwsRetryCondition;
 import com.inttra.mercury.messaging.logging.EventPublisher;
 import com.inttra.mercury.messaging.logging.SNSEventPublisher;
 import com.inttra.mercury.messaging.sns.SNSClient;
+import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.logging.EmptyEventPublisher;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
@@ -28,6 +29,8 @@ import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissio
 import com.inttra.mercury.visibility.processor.inbound.mapper.T315Mapper;
 import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
 import io.dropwizard.setup.Environment;
+
+import java.time.Clock;
 
 public class VisibilityApplicationInjector extends AbstractModule {
 
@@ -62,6 +65,9 @@ public class VisibilityApplicationInjector extends AbstractModule {
         actionBinder.addBinding().to(IFTSTAMapper.class);
         actionBinder.addBinding().to(T315Mapper.class);
         bind(SqsMessageHandler.class).to(InboundEdiProcessor.class);
+
+        bind(RandomGenerator.class).toInstance(new RandomGenerator());
+        bind(Clock.class).toInstance(Clock.systemUTC());
 
     }
 
