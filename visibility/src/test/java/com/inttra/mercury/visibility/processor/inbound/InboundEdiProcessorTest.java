@@ -1,9 +1,11 @@
 package com.inttra.mercury.visibility.processor.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
@@ -23,6 +25,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -48,6 +51,13 @@ public class InboundEdiProcessorTest {
     @Mocked
     private ContainerEventService containerEventService;
 
+    @Mocked
+    private EventLogger eventLogger;
+
+    private RandomGenerator randomGenerator = new RandomGenerator();
+    private Clock clock = Clock.systemUTC();
+
+
     InboundEdiProcessor inboundEdiProcessor;
 
     @Before
@@ -55,7 +65,16 @@ public class InboundEdiProcessorTest {
         threadPoolConfig = new ThreadPoolConfig();
         threadPoolConfig.setThreads(1);
         threadPoolConfig.setMaximumTasks(1);
-        inboundEdiProcessor = new InboundEdiProcessor(sqsClient, sqsConfig, threadPoolConfig, s3WorkspaceService, factory, containerEventService);
+        inboundEdiProcessor = new InboundEdiProcessor(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                s3WorkspaceService,
+                factory,
+                containerEventService,
+                eventLogger,
+                randomGenerator,
+                clock);
     }
 
     @Test
