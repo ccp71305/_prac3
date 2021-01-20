@@ -11,6 +11,7 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
     private DynamoDbConfig dynamoDbConfig;
     private SQSConfig sqsConfig;
     private ThreadPoolConfig threadPoolConfig;
+    private EventLoggingConfig eventLoggingConfig;
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableCreationCommandConfig;
 
@@ -44,5 +45,13 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
 
     public void setThreadPoolConfig(ThreadPoolConfig threadPoolConfig) {
         this.threadPoolConfig = threadPoolConfig;
+    }
+
+    public EventLoggingConfig getEventLoggingConfig() {
+        return eventLoggingConfig;
+    }
+
+    public void setEventLoggingConfig(EventLoggingConfig eventLoggingConfig) {
+        this.eventLoggingConfig = eventLoggingConfig;
     }
 }
