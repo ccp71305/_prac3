@@ -1,7 +1,5 @@
 package com.inttra.mercury.shippinginstruction.lambda;
 
-import com.amazonaws.auth.AWSCredentialsProviderChain;
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
@@ -11,25 +9,13 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.shippinginstruction.dao.SIDao;
-import com.inttra.mercury.shippinginstruction.elasticsearch.ElasticsearchSupport;
 import com.inttra.mercury.shippinginstruction.elasticsearch.IndexedSI;
 import com.inttra.mercury.shippinginstruction.elasticsearch.Indexer;
 import com.inttra.mercury.shippinginstruction.model.SIContract;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import io.searchbox.client.JestClient;
-import io.searchbox.client.JestClientFactory;
-import io.searchbox.client.JestResult;
-import io.searchbox.client.config.HttpClientConfig;
-import io.searchbox.core.Delete;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpRequestInterceptor;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
-import vc.inreach.aws.request.AWSSigner;
-import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -100,18 +86,14 @@ public class IndexerHandler {
                         }).apply(siContract);
                         break;
                     case REMOVE:
-                        log.info("New Code");
                         String inttraReference = indexer.findInttraRefBySiId(keys.get("id").getS());
-                        JestClient jestClient =jestClient();
-                        JestResult result = jestClient.execute(new Delete.Builder(inttraReference)
-                                .index(ElasticsearchSupport.INDEX_NAME)
-                                .type(ElasticsearchSupport.TYPE_NAME)
-                                .build());
-                        if(!result.isSucceeded())
-                            log.error("Error in SI ES Delete :" + result.getJsonString());
-                        else
-                            log.info("Success in SI ES Delete :" + result.getJsonString());
-
+                        log.info("Delete inttraReference -> " + inttraReference);
+                        new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
+                            public Boolean apply(String inttraReferenceNumber) {
+                                indexer.delete(inttraReferenceNumber);
+                                return true;
+                            }
+                        }).apply(inttraReference);
                         break;
                 }
             } catch (Exception ex) {
@@ -121,45 +103,4 @@ public class IndexerHandler {
         }
         return true;
     }
-
-    public static JestClient jestClient() {
-
-        AWSCredentialsProviderChain awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
-        final AWSSigner awsSigner = new AWSSigner(awsCredentialsProvider, "us-east-1", "es", () -> LocalDateTime.now(ZoneOffset.UTC));
-
-        final AWSSigningRequestInterceptor requestInterceptor = new AWSSigningRequestInterceptor(awsSigner);
-
-        final HttpRequestInterceptor removeDeleteMethodContentLengthHeaderRequestInterceptor = (request, context) ->  {
-            if(request.getRequestLine().getMethod().equals("DELETE")) {
-                log.warn("intercepted aws es DELETE request, will remove 'Content-Length' header as it's presence invalidates the signature check on AWS' end");
-                request.removeHeaders("Content-Length");
-            }
-        };
-
-        final JestClientFactory factory = new JestClientFactory() {
-
-            @Override
-            protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
-                builder.addInterceptorLast(removeDeleteMethodContentLengthHeaderRequestInterceptor);
-                builder.addInterceptorLast(requestInterceptor);
-                return builder;
-            }
-
-            @Override
-            protected HttpAsyncClientBuilder configureHttpClient(HttpAsyncClientBuilder builder) {
-                builder.addInterceptorLast(requestInterceptor);
-                return builder;
-            }
-        };
-
-        factory.setHttpClientConfig(
-                new HttpClientConfig.Builder("https://search-inttra2-qa-es-bk-search-pp2qouzowny5ofoszywwqmmkkm.us-east-1.es.amazonaws.com")
-                        .multiThreaded(true)
-
-                        .defaultMaxTotalConnectionPerRoute(2)
-                        .maxTotalConnection(10)
-                        .build());
-        return factory.getObject();
-    }
-
 }
