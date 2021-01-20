@@ -59,6 +59,8 @@ public class Indexer {
                         .build());
                 if(!result.isSucceeded())
                     logger.error("Error in SI ES Delete :" + result.getJsonString());
+                else
+                    logger.info("Success in SI ES Delete :" + result.getJsonString());
             }
         } catch (IOException e) {
             throw new RuntimeIOException(e);
