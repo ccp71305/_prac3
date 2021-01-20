@@ -135,3 +135,7 @@ sqsConfig:
 threadPoolConfig:
   threads: 4
   maximumTasks: 10
+
+eventLoggingConfig:
+  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
+  enabled: true

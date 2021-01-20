@@ -6,10 +6,16 @@ import com.amazonaws.retry.RetryPolicy;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.messaging.config.AwsRetryCondition;
+import com.inttra.mercury.messaging.logging.EventPublisher;
+import com.inttra.mercury.messaging.logging.SNSEventPublisher;
+import com.inttra.mercury.messaging.sns.SNSClient;
+import com.inttra.mercury.visibility.logging.EmptyEventPublisher;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
@@ -51,16 +57,16 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         bind(SQSConfig.class).toInstance(applicationConfig.getSqsConfig());
         bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
-        bindS3();
 
         Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
         actionBinder.addBinding().to(IFTSTAMapper.class);
         actionBinder.addBinding().to(T315Mapper.class);
         bind(SqsMessageHandler.class).to(InboundEdiProcessor.class);
+
     }
 
-
-    private void bindS3() {
+    @Provides
+    AmazonS3 bindS3() {
         RetryPolicy retryPolicy = new RetryPolicy(
                 new AwsRetryCondition(),
                 new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
@@ -75,7 +81,15 @@ public class VisibilityApplicationInjector extends AbstractModule {
                 .withSocketTimeout(5000) //read timeout
                 .withMaxConnections(50);
 
-        bind(AmazonS3.class)
-                .toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(s3ClientConfig).build());
+        return AmazonS3ClientBuilder.standard().withClientConfiguration(s3ClientConfig).build();
     }
+
+    @Provides
+    @Singleton
+    EventPublisher createPublisher(final SNSClient snsClient) {
+        return (applicationConfig.getEventLoggingConfig().isEnabled())
+                ? new SNSEventPublisher(applicationConfig.getEventLoggingConfig().getSnsEventTopicArn(), snsClient)
+                : new EmptyEventPublisher();
+    }
+
 }
