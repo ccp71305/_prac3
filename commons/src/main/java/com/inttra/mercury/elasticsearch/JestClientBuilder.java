@@ -31,8 +31,7 @@ public class JestClientBuilder {
             @Override
             protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
                 final HttpRequestInterceptor removeDeleteMethodContentLengthHeaderRequestInterceptor = (request, context) ->  {
-                    if(request.getRequestLine().getMethod().equals("DELETE")) {
-                        //log.warn("intercepted aws es DELETE request, will remove 'Content-Length' header as it's presence invalidates the signature check on AWS' end");
+                    if((request.getRequestLine() != null) && ("DELETE".equals(request.getRequestLine().getMethod()))) {
                         request.removeHeaders("Content-Length");
                     }
                 };
