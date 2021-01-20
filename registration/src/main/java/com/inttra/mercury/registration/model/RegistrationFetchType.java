@@ -11,7 +11,7 @@ public enum RegistrationFetchType {
 
     public static RegistrationFetchType fromString(String registrationFetchType) {
         RegistrationFetchType tempRegFetchType = RegistrationFetchType
-                .valueOf(Strings.isNullOrEmpty(registrationFetchType) ? registrationFetchType.toUpperCase() : null);
+                .valueOf(!Strings.isNullOrEmpty(registrationFetchType) ? registrationFetchType.toUpperCase() : null);
 
         if(tempRegFetchType == null) {
             throw new IllegalArgumentException("Invalid Registration FetchType: " + registrationFetchType);

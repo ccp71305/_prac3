@@ -18,6 +18,7 @@ import javax.ws.rs.NotFoundException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -43,7 +44,7 @@ public class RegistrationService {
     public RegistrationDetail register(InttraPrincipal principal, RegistrationDetail registrationDetail) {
         log.info("Registration Started for company: " + registrationDetail.getCompanyName());
         // Supplement registration message
-        registrationDetail.setStatus(RegistrationStatus.SUBMITTED);
+        registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(principal));
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
@@ -64,15 +65,17 @@ public class RegistrationService {
     }
 
     public List<RegistrationDetail> getAllRegistrationRecords() {
-        return registrationDao.getRegistrationDetails(null, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null)
-                .stream().sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
+        return Arrays.stream(RegistrationStatus.values())
+                .map(status -> getRegistrationDetailsForStatus(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN))
+                .flatMap(List::stream)
+                .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
     }
 
     public List<RegistrationDetail> getAllOpenedRegistrationRecords() {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> !status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
+                .map(status -> getRegistrationDetailsForStatus(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN))
                 .flatMap(List::stream)
                 .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
@@ -81,7 +84,7 @@ public class RegistrationService {
     public List<RegistrationDetail> getAllAssignedToUserRegistrationRecords(String userId) {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> !status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, userId))
+                .map(status -> getAssignedRegistrationDetailsForStatus(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, userId))
                 .flatMap(List::stream)
                 .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
@@ -90,7 +93,7 @@ public class RegistrationService {
     public List<RegistrationDetail> getAllUnassignedRegistrationRecords() {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> !status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
+                .map(status -> getUnAssignedRegistrationDetailsForStatus(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN))
                 .flatMap(List::stream)
                 .filter(Objects::nonNull)
                 .filter(reg -> Strings.isNullOrEmpty(reg.getAssignedToUserId()))
@@ -102,7 +105,7 @@ public class RegistrationService {
     public List<RegistrationDetail> getAllRegistrationStatusWithTerminalStatus() {
         return Arrays.stream(RegistrationStatus.values())
                 .filter(status -> status.isTerminal())
-                .map(status -> registrationDao.getRegistrationDetails(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN, null))
+                .map(status -> getRegistrationDetailsForStatus(status, DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN))
                 .flatMap(List::stream)
                 .sorted(Comparator.comparing(RegistrationDetail::getSubmittedOn).reversed())
                 .collect(Collectors.toList());
@@ -114,7 +117,11 @@ public class RegistrationService {
 
     public RegistrationDetail assignUser(InttraPrincipal actor, AssignUserRequest assignUserRequest) {
         try {
-            RegistrationDetail registrationDetailFromDB = canUpdateTransaction(assignUserRequest.getRegistrationId(), assignUserRequest.getVersionNumber());
+            RegistrationDetail registrationDetailFromDB = registrationDao.getRegistrationDetailByID(assignUserRequest.getRegistrationId());
+
+            if(registrationDetailFromDB == null) {
+                throw new NotFoundException("No registration detail found for registrationId : " + assignUserRequest.getRegistrationId());
+            }
             RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                     .assignedToUserId(assignUserRequest.getAssignToUserId())
                     .assignedToUser(assignUserRequest.getAssignToUserName())
@@ -156,21 +163,6 @@ public class RegistrationService {
         }
     }
 
-    private RegistrationDetail canUpdateTransaction(String registrationId, int versionNumber) {
-        RegistrationDetail registrationDetail = registrationDao.getRegistrationDetailByID(registrationId);
-        if(registrationDetail == null) {
-            throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
-        }
-
-        /*
-        if(registrationDetail.getVersion() != versionNumber) {
-            throw new VersionMismatchException(String.format("Version Number mismatch: version number found in db %s", registrationDetail.getVersion()));
-        }
-
-        */
-        return registrationDetail;
-    }
-
 
     private void process(RegistrationDetail persistedRegistration) {
         executorService.submit(() -> {
@@ -202,5 +194,40 @@ public class RegistrationService {
         // drop millisec precision
         expiresOnDate.setTime((expiresOnDate.getTime() / 1000) * 1000);
         return expiresOnDate;
+    }
+
+    private List<RegistrationDetail> getAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld, String assignedUserId) {
+        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        if(resultList != null && !resultList.isEmpty()) {
+            return resultList.stream().filter(Objects::nonNull)
+                    .filter(regDetail -> assignedUserId.trim().equalsIgnoreCase(regDetail.getAssignedToUserId()))
+                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    private List<RegistrationDetail> getUnAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
+        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        if(resultList != null && !resultList.isEmpty()) {
+            return resultList.stream().filter(Objects::nonNull)
+                    .filter(regDetail -> Strings.isNullOrEmpty(regDetail.getAssignedToUserId()))
+                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    public List<RegistrationDetail> getRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
+        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        if(resultList != null && !resultList.isEmpty()) {
+            return resultList.stream().filter(Objects::nonNull)
+                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }

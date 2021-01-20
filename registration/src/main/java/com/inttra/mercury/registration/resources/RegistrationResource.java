@@ -52,6 +52,7 @@ public class RegistrationResource {
     @POST
     @Timed
     @Path("assign")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
     public RegistrationDetail assignUser(@Context SecurityContext context, @NotNull @Valid AssignUserRequest assignUserRequest) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return registrationService.assignUser(inttraPrincipal, assignUserRequest);
@@ -61,6 +62,7 @@ public class RegistrationResource {
     @GET
     @Timed
     @Path("{registrationId}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
     public RegistrationDetail getRegistration(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
         return registrationService.getRegistrationDetailForId(registrationId);
     }
@@ -68,6 +70,7 @@ public class RegistrationResource {
     @GET
     @Timed
     @Path("/fetch/{registrationfetchtype}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
     public List<RegistrationDetail> fetchRegistrations(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationfetchtype") String registrationfetchtype) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         RegistrationFetchType fetchType = RegistrationFetchType.fromString(registrationfetchtype);

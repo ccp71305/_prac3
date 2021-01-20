@@ -9,7 +9,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.amazonaws.services.dynamodbv2.model.Projection;
+import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -26,10 +29,13 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import static com.inttra.mercury.registration.model.Constants.REG_MAIN_INDEX_NAME;
+import static com.inttra.mercury.registration.model.Constants.REG_STATUS_SUBMITTED_ON_INDEX_NAME;
 
 @DynamoDBTable(tableName = "RegistrationDetail")
 @Data
@@ -122,11 +128,11 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private String inttraCompanyId;
 
     @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = RegistrationStatusConverter.class)
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = REG_MAIN_INDEX_NAME)
-    private RegistrationStatus status;
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = REG_STATUS_SUBMITTED_ON_INDEX_NAME)
+    private RegistrationStatus registrationStatus;
 
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = REG_MAIN_INDEX_NAME)
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = REG_STATUS_SUBMITTED_ON_INDEX_NAME)
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @JsonSerialize(using = OffsetDateTimeTypeConverter.class)
     private OffsetDateTime submittedOn;
@@ -135,7 +141,6 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private Audit audit;
 
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = REG_MAIN_INDEX_NAME)
     private String assignedToUserId;
 
     @DynamoDBAttribute
@@ -185,4 +190,15 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
                     .loggedByName(logVersion == 1 ? audit.getCreatedBy() : audit.getLastModifiedBy())
                     .build());
             }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public static Map<String, Projection> getGSIProjections() {
+          Map<String, Projection> gsiProjections = new HashMap<>();
+          Projection projection = new Projection()
+                  .withProjectionType(ProjectionType.INCLUDE)
+                  .withNonKeyAttributes(Arrays.asList("assignedToUserId"));
+          gsiProjections.put(REG_STATUS_SUBMITTED_ON_INDEX_NAME, projection);
+          return gsiProjections;
+    }
 }
