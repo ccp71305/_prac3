@@ -47,6 +47,7 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -130,6 +131,17 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         log.info("Processed resources: {}", createTableRequest);
     }
 
+
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz,
+            Long readThroughput,
+            Long writeThroughput) throws InterruptedException {
+        createTableAndWaitUntilActive(client, dynamoDBMapper,  clazz, readThroughput, writeThroughput, new HashMap<>());
+    }
+
+
     protected void createTableAndWaitUntilActive(
             AmazonDynamoDB client,
             DynamoDBMapper dynamoDBMapper,
@@ -144,7 +156,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
 
         if (createTableRequest.getGlobalSecondaryIndexes() != null) {
             for (GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
-                Projection projection = gsiProjections.getOrDefault(gsi.getIndexName(), gsi.getProjection());
+                Projection projection = gsiProjections ==  null ? gsi.getProjection() :  gsiProjections.getOrDefault(gsi.getIndexName(), gsi.getProjection());
                 gsi.setProvisionedThroughput(throughput);
                 gsi.setProjection(projection);
             }
