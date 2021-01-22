@@ -21,4 +21,7 @@ public class OutOfGaugeDetails {
 	
 	@Valid
     private Dimension height;
+	
+	@Valid
+    private int numberOfTransportableUnits;
 }
