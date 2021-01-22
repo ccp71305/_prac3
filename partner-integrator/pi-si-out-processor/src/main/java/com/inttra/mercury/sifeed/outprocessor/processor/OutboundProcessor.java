@@ -1,6 +1,7 @@
 package com.inttra.mercury.sifeed.outprocessor.processor;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
@@ -42,15 +43,27 @@ public class OutboundProcessor extends AbstractTask {
     @Override
     public void process(final Message message,
                         final String pickupQueueUrl) {
-        List<String> keys = getKeys(message);
-        processMessage(keys);
+        ObjectMapper objectMapper = Utils.newObjectMapper();
+        SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
+        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(),
+                DynamodbEvent.DynamodbStreamRecord.class);
+        switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+            case INSERT:
+            case MODIFY:
+                Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+                if (!keys.keySet().contains("id")) {
+                    throw new RuntimeException("id key not found.");
+                }
+                processMessage(keys.get("id").getS(), keys.get("sequenceNumber").getS());
+                break;
+            case REMOVE:
+                break;
+        }
     }
 
-    public void processMessage(List<String> keys) {
-        log.info("Processing SI message with id :" + keys);
+    public void processMessage(String keyId, String sequence ) {
+        log.info("Processing SI message with id : {}, sequence : {}" , keyId, sequence);
         try {
-            String keyId = keys.get(0);
-            String sequence = keys.get(1);
             SIVersion siVersion = getContainerEvent(keyId, sequence);
             List<String> ipfIds = subscriptionService.getSubscribedIPFList(siVersion);
             if (ipfIds != null && !ipfIds.isEmpty()) {
@@ -59,21 +72,9 @@ public class OutboundProcessor extends AbstractTask {
             }
             log.info("Successfully Processed SI message with id :" + keyId);
         } catch (Exception ex) {
-            log.error("Error processing SI message with id :" + keys, ex);
+            log.error("Error processing SI message with id :" + keyId + ", sequence : " + sequence, ex);
             throw new RuntimeException(ex);
         }
-    }
-
-    private List<String> getKeys(final Message message) {
-        ObjectMapper objectMapper = Utils.newObjectMapper();
-        SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
-        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(),
-                DynamodbEvent.DynamodbStreamRecord.class);
-        Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-        if (!keys.keySet().contains("id")) {
-            throw new RuntimeException("id key not found.");
-        }
-        return Arrays.asList(keys.get("id").getS(), keys.get("sequenceNumber").getS());
     }
 
     private SIVersion getContainerEvent(String keyId, String rangeKey) throws Exception {

@@ -1,5 +1,6 @@
 package com.inttra.mercury.pi;
 
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
@@ -10,6 +11,8 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.Map;
 
 
 public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, DynamodbEvent> {
@@ -34,12 +37,15 @@ public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, Dynam
 
         try {
             for (DynamodbEvent.DynamodbStreamRecord record : dynamodbEvent.getRecords()) {
-                if (OperationType.INSERT.equals(OperationType.fromValue(record.getEventName()))) {
-                    String message = JsonHelper.toJson(jsonMapper, record);
-                    logger.log("Record to publish: " + message);
-                    PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(message);
-                    snsClient.publish(publishReq);
-                    logger.log("Record Published: ");
+                switch (OperationType.fromValue(record.getEventName())) {
+                    case INSERT:
+                    case REMOVE:
+                        String message = JsonHelper.toJson(jsonMapper, record);
+                        logger.log("Record to publish: " + message);
+                        PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(message);
+                        snsClient.publish(publishReq);
+                        logger.log("Record Published: ");
+                        break;
                 }
             }
         } catch (Exception e) {
