@@ -52,3 +52,5 @@ serviceDefinitions:
 
 dynamoDbConfig:
   environment: inttra_int_registration
+  readCapacityUnits: 10
+  writeCapacityUnits: 10

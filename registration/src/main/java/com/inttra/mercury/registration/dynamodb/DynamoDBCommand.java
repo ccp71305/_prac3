@@ -19,9 +19,19 @@ public class DynamoDBCommand extends AbstractDynamoCommand<RegistrationConfig> {
     protected void run(Bootstrap<RegistrationConfig> bootstrap, Namespace namespace, RegistrationConfig registrationConfig) throws Exception {
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
 
-            createTableAndWaitUntilActive(client, dynamoDBMapper, RegistrationDetail.class,
-                    registrationConfig.getDynamoDbConfig().getReadCapacityUnits(), registrationConfig.getDynamoDbConfig().getWriteCapacityUnits());
-            addGolbalSecondaryIndex(RegistrationDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client, 10L, 5L);
+            createTableAndWaitUntilActive(client,
+                    dynamoDBMapper,
+                    RegistrationDetail.class,
+                    registrationConfig.getDynamoDbConfig().getReadCapacityUnits(),
+                    registrationConfig.getDynamoDbConfig().getWriteCapacityUnits(),
+                    RegistrationDetail.getGSIProjections());
+            addGolbalSecondaryIndex(RegistrationDetail.class,
+                    dynamoDBMapper,
+                    dynamoDBMapperConfig,
+                    client,
+                    10L,
+                    10L,
+                    RegistrationDetail.getGSIProjections());
             Predicate<Class<TimeToLive>> checkForTTL = ttlClazz -> ttlClazz.isAssignableFrom(RegistrationDetail.class);
             enableTimeToLive(client, dynamoDBMapper, RegistrationDetail.class, checkForTTL, TimeToLive.EXPIRES_ON_ATTRIBUTE_NAME);
             enableTableStreaming(client, dynamoDBMapper, RegistrationDetail.class);

@@ -2,12 +2,23 @@ package com.inttra.mercury.registration.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
+import com.inttra.mercury.registration.model.RegistrationStatus;
 import lombok.extern.slf4j.Slf4j;
+
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, DynamoHashKey<String>> {
@@ -19,4 +30,41 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
                 .domainType(RegistrationDetail.class)
                 .build());
     }
+
+    public List<RegistrationDetail> getIndexedRegistrationDetails(RegistrationStatus registrationStatus, int numberOfDaysOld) {
+        if(registrationStatus == null) {
+            throw new IllegalArgumentException("Registration Status cannot be null.");
+        }
+
+        if(numberOfDaysOld <=0) {
+            throw new IllegalArgumentException("Date Range cannot be 0 or below.");
+        }
+
+        String queryExpression = "registrationStatus = :statusValue and submittedOn >= :submittedOn";
+        String filterExpression = null;
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        expressionAttributeValues.put(":statusValue", new AttributeValue().withS(registrationStatus.name()));
+        expressionAttributeValues.put(":submittedOn", new AttributeValue().withS(getDateOlderThan(numberOfDaysOld).toString()));
+
+
+        List<RegistrationDetail> resultList = query(Constants.REG_STATUS_SUBMITTED_ON_INDEX_NAME, expressionAttributeValues, queryExpression, filterExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        return resultList != null ? resultList: Collections.emptyList();
+    }
+
+    public RegistrationDetail getRegistrationDetailByID(String registrationId) {
+         List<RegistrationDetail> resultList = query(
+                 registrationId, "registrationId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+         if(resultList != null && !resultList.isEmpty()) {
+             return resultList.get(0);
+         }
+         return null;
+    }
+
+    private OffsetDateTime getDateOlderThan(int numberOfDays) {
+       return  OffsetDateTime.now(Clock.systemUTC()).minusDays(numberOfDays)
+                .withHour(00)
+                .withMinute(00)
+                .withSecond(00);
+    }
+
 }

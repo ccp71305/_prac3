@@ -42,11 +42,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.validation.constraints.NotNull;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -128,19 +131,37 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         log.info("Processed resources: {}", createTableRequest);
     }
 
+
     protected void createTableAndWaitUntilActive(
             AmazonDynamoDB client,
             DynamoDBMapper dynamoDBMapper,
             Class clazz,
             Long readThroughput,
             Long writeThroughput) throws InterruptedException {
+        createTableAndWaitUntilActive(client, dynamoDBMapper,  clazz, readThroughput, writeThroughput, new HashMap<>());
+    }
+
+
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz,
+            Long readThroughput,
+            Long writeThroughput,
+            Map<String, Projection> gsiProjections) throws InterruptedException {
 
         final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
         final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
                 .withProvisionedThroughput(throughput);
 
         if (createTableRequest.getGlobalSecondaryIndexes() != null) {
-            createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
+            for (GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
+                if(gsiProjections != null && gsiProjections.containsKey(gsi.getIndexName())) {
+                    Projection projection = gsiProjections.getOrDefault(gsi.getIndexName(), gsi.getProjection());
+                    gsi.setProjection(projection);
+                }
+                gsi.setProvisionedThroughput(throughput);
+            }
         }
 
         final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
@@ -409,7 +430,8 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
                                                 DynamoDBMapperConfig dynamoDBMapperConfig,
                                                 AmazonDynamoDB client,
                                                Long gsiReadCapacity,
-                                               Long gsiWriteCapacity) {
+                                               Long gsiWriteCapacity,
+                                               @NotNull final Map<String, Projection> gsiProjections) {
 
         DynamoDBMapperTableModel<T> tableModel = mapper.getTableModel(entityClass);
         Collection<GlobalSecondaryIndex> gsis = tableModel.globalSecondaryIndexes();
@@ -419,7 +441,7 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
         if (gsis == null || gsis.isEmpty()) {
             return; //no gsis
         }
-        Projection projection = new Projection().withProjectionType(ProjectionType.KEYS_ONLY);
+        Projection defaultProjection = new Projection().withProjectionType(ProjectionType.KEYS_ONLY);
 
         try {
 
@@ -444,10 +466,9 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
                             }
 
 
-
                             CreateGlobalSecondaryIndexAction createRequest = new CreateGlobalSecondaryIndexAction()
                                     .withIndexName(gsi.getIndexName())
-                                    .withProjection(projection)
+                                    .withProjection(gsiProjections.getOrDefault(gsi.getIndexName(), defaultProjection))
                                     .withKeySchema(gsi.getKeySchema())
                                     .withProvisionedThroughput(provisionedThroughput);
 
