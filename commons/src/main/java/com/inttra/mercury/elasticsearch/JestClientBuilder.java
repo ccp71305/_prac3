@@ -1,5 +1,6 @@
 package com.inttra.mercury.elasticsearch;
 
+import org.apache.http.HttpRequestInterceptor;
 import org.apache.http.client.HttpRequestRetryHandler;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
@@ -29,6 +30,12 @@ public class JestClientBuilder {
         final io.searchbox.client.JestClientFactory factory = new io.searchbox.client.JestClientFactory() {
             @Override
             protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
+                final HttpRequestInterceptor removeDeleteMethodContentLengthHeaderRequestInterceptor = (request, context) ->  {
+                    if((request.getRequestLine() != null) && ("DELETE".equals(request.getRequestLine().getMethod()))) {
+                        request.removeHeaders("Content-Length");
+                    }
+                };
+                builder.addInterceptorLast(removeDeleteMethodContentLengthHeaderRequestInterceptor);
                 builder.addInterceptorLast(requestInterceptor);
                 if (retryHandler != null) {
                 	builder.setRetryHandler(retryHandler);
