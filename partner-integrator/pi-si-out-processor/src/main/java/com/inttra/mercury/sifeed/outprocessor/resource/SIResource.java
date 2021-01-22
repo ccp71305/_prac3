@@ -35,7 +35,7 @@ public class SIResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public Response processFeedMessage(@QueryParam("keyId") String keyId, @QueryParam("sequence") String sequence) {
         try {
-            siTask.processMessage(Arrays.asList(keyId, sequence));
+            siTask.processMessage(keyId, sequence);
             return Response.ok().build();
         } catch (Exception ex) {
             return Response.status(Response.Status.BAD_REQUEST).entity(ex).build();
