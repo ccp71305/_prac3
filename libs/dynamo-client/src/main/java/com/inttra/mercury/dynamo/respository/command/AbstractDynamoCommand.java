@@ -156,9 +156,11 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
 
         if (createTableRequest.getGlobalSecondaryIndexes() != null) {
             for (GlobalSecondaryIndex gsi : createTableRequest.getGlobalSecondaryIndexes()) {
-                Projection projection = gsiProjections ==  null ? gsi.getProjection() :  gsiProjections.getOrDefault(gsi.getIndexName(), gsi.getProjection());
+                if(gsiProjections != null && gsiProjections.containsKey(gsi.getIndexName())) {
+                    Projection projection = gsiProjections.getOrDefault(gsi.getIndexName(), gsi.getProjection());
+                    gsi.setProjection(projection);
+                }
                 gsi.setProvisionedThroughput(throughput);
-                gsi.setProjection(projection);
             }
         }
 
