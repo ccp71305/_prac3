@@ -8,7 +8,8 @@ public enum MigratedStatus {
     UI_EDIFACT_XML_ANSI (3,true,true,true,false,false),
     UI_EDIFACT_XML_DESKTOP (4,true,true,false,true,false),
     UI_EDIFACT_XML_ANSI_DESKTOP (5,true,true,true,true,false),
-    UI_EDIFACT_XML_ANSI_DESKTOP_SO (6,true,true,true,true,true);
+    UI_EDIFACT_XML_ANSI_DESKTOP_SO (6,true,true,true,true,true),
+    SI_SUBSCRIPTION_MIGRATED (7,true,true,true,true,true);
 
 
     public int migrationValue;
