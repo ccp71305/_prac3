@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-cv-sisummary/655c94148bbb7263",
+    "containerName": "SI-cvt-Container",
+    "containerPort": 8080
+  }
+]

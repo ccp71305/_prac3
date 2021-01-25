@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-qa-registration/2bf7f40b4bc8f4ce",
+    "containerName": "Registration-qa-Container",
+    "containerPort": 8080
+  }
+]

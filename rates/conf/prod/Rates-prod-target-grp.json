@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-pr-rates/9cfab3871ae7b081",
+    "containerName": "Rates-prod-Container",
+    "containerPort": 8080
+  }
+]

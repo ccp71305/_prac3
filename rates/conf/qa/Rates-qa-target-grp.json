@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-qa-rates/36b9f91400f6dfd6",
+    "containerName": "Rates-qa-Container",
+    "containerPort": 8080
+  }
+]
