@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-cv-rates/e89c1f2587bf74ae",
+    "containerName": "Rates-cvt-Container",
+    "containerPort": 8080
+  }
+]

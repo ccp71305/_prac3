@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:081020446316:targetgroup/tg-int-sisummary/67a0dc5a66a61bf5",
+    "containerName": "SI-dev-Container",
+    "containerPort": 8080
+  }
+]

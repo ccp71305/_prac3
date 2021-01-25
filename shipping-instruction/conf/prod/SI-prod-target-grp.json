@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/tg-pr-sisummary/6dbcc9cfb44f680a",
+    "containerName": "SI-prod-Container",
+    "containerPort": 8080
+  }
+]
