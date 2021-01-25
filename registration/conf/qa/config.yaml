@@ -51,6 +51,6 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/reference/participants
 
 dynamoDbConfig:
-  environment: inttra_qa_registration
+  environment: inttra2_qa_registration
   readCapacityUnits: 10
   writeCapacityUnits: 10
