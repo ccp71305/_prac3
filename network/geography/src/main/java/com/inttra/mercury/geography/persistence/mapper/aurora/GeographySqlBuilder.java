@@ -29,7 +29,6 @@ public class GeographySqlBuilder {
                 WHERE(" date(li.effectiveFrom) <= date('" + effectiveDate + "') and  IFNULL(li.effectiveUntil, now()) > date('" + effectiveDate + "')");
             }
         }}.toString();
-        System.out.println(sql);
         return sql;
     }
 
@@ -49,7 +48,6 @@ public class GeographySqlBuilder {
                     .WHERE(" li.value in " + locationCodesAsString + "")
                     .WHERE( " li.type = '" + LocationIdentifierType.UNLOCODE + "'");
         }}.toString();
-        System.out.println(sql);
         return sql;
     }
 
