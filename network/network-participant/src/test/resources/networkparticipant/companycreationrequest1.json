@@ -1,0 +1,19 @@
+{
+  "registrationId": "b7cde252-2a88-4d6f-8f29-e7a8d679327d",
+  "companyName": "TestCompany Name",
+  "companyRole": "Shipper",
+  "inttraCompanyId": "8888888",
+  "address1": "1 Upper ",
+  "address2": "Pond Road",
+  "city": "Parsippany",
+  "stateOrProvince": "New Jersey",
+  "country": "United States Of America",
+  "postalCode": "07054",
+  "emailAddress": "testuser@inttra.com",
+  "firstName": "Test",
+  "lastName": "User",
+  "telephoneNumber": "99887766554",
+  "mobileNumber": "998877665544",
+  "position": "Manager",
+  "preferredLanguage": "en"
+}

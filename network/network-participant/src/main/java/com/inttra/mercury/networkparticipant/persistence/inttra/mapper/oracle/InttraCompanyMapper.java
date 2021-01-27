@@ -1,14 +1,9 @@
 package com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle;
 
-import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESAddress;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveProcess;
-import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESCompany;
-import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESContact;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessAddress;
-import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessCarriers;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessContact;
-import com.inttra.mercury.networkparticipant.persistence.inttra.model.InttraCarrier;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -16,13 +11,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.mapping.StatementType;
 
-import java.util.List;
-import java.util.Set;
-
 public interface InttraCompanyMapper {
-
-    @Select("select count(1) from inttra.es_request_for_access where external_reference_id = #{externalId}")
-    int getRequestAccessCountByExternalId(String externalId);
 
   @Insert("INSERT INTO INTTRA.ES_REQUEST_FOR_ACCESS " +
           " (REQUEST_FOR_ACCESS_ID, COMPANY_NAME, COMPANY_ABBREVIATION, COMPANY_SUBCORP, STATUS, COMMENTS, STATUS_DATE, " +
@@ -40,8 +29,6 @@ public interface InttraCompanyMapper {
           " #{otherProvider, jdbcType=VARCHAR}, #{externalReferenceId, jdbcType=VARCHAR}, #{globalCompanyId, jdbcType=NUMERIC})")
   void insertESRequestForAccess(ESRequestForAccess esRequestForAccess);
 
-  @Select("SELECT INDUSTRY_ID FROM INTTRA.INDUSTRY WHERE UPPER(INDUSTRY_NAME) = #{industryNameUpperCase} ")
-  int getIndustryIdByName(String industryNameUpperCase);
 
   @Insert(" INSERT INTO INTTRA.ES_REQUEST_FOR_ACCESS_ADDRESSE" +
           " (REQUEST_FOR_ACCESS_ID, ADDRESS_ID, DESCRIPTION, ADDRESS_LINE1, ADDRESS_LINE2, ADDRESS_LINE3, CITY_NAME, STATE_NAME, " +
@@ -63,18 +50,6 @@ public interface InttraCompanyMapper {
           " #{department, jdbcType=VARCHAR}, #{position, jdbcType=VARCHAR}, #{mobile, jdbcType=VARCHAR}, #{requestForAccessId, jdbcType=NUMERIC})")
   void insertESRequestForAccessContactInfo(ESRequestForAccessContact esRequestForAccessContact);
 
-  @Select("SELECT STATIC_ATTRIBUTE_VALUE as carrierId, UPPER(DESCRIPTION) carrierName FROM INTTRA.STATIC_ATTRIBUTE_OPTION " +
-          " WHERE STATIC_ATTRIBUTE_ID = 21")
-  Set<InttraCarrier> getInttraCarriers();
-
-  @Insert( "INSERT INTO INTTRA.ES_REQUEST_FOR_ACCESS_CARRIERS " +
-          " (REQUEST_FOR_ACCESS_ID, CARRIER_ID, CARRIER_NAME, MEMBER_FLAG, CREATOR_USER_NAME, CREATED_BY_COMPANY_ID, CREATED_DATE, CREATOR_USER_ID) " +
-          " VALUES(#{requestAccessId, jdbcType=NUMERIC}, #{carrierId, jdbcType=NUMERIC}, #{carrierName, jdbcType=VARCHAR}, " +
-          " #{memberFlag, jdbcType=NUMERIC}, #{creatorUserName, jdbcType=VARCHAR}, #{createdByCompanyId, jdbcType=NUMERIC}, " +
-          " #{createdDate, jdbcType=DATE}, #{creatorUserId, jdbcType=NUMERIC})")
-  void insertESRequestForAccessCarriers(ESRequestForAccessCarriers esRequestForAccessCarriers);
-
-
   @Select("CALL INTTRA.PKG_REGISTRATIONV2.PRC_WS_APPROVE(#{requestAccessId, mode=IN, jdbcType=NUMERIC}, " +
           " #{sessionUserId, mode=IN, jdbcType=NUMERIC}, #{updateStatus, mode=IN, jdbcType=VARCHAR}, " +
           " #{globalCompanyId, mode=IN, jdbcType=NUMERIC}, #{activityType, mode=IN, jdbcType=VARCHAR}, " +
@@ -83,56 +58,10 @@ public interface InttraCompanyMapper {
   @Options(statementType = StatementType.CALLABLE)
   ESApproveProcess approveCompany(ESApproveProcess approveProcess);
 
-  @Select("SELECT COMPANY_ID AS inttraCompanyId," +
-          " decode(ACTIVITY_ID,'ExportForwarder', 'Forwarder', 'Carrier', 'Carrier_VO', 'Customshouse Broker','CustomsBroker', ACTIVITY_ID) companyFunction," +
-          " COMPANY_NAME companyName," +
-          " (SELECT COMPANY_ID from INTTRA.ES_COMPANY_PREDECESSOR ECP1 WHERE ECP1.PREDECESSOR_COMPANY_ID = EC.COMPANY_ID AND ECP1.COMPANY_LEVEL = (SELECT MAX(COMPANY_LEVEL) FROM INTTRA.ES_COMPANY_PREDECESSOR ECP2 where ECP2.PREDECESSOR_COMPANY_ID = EC.COMPANY_ID)) parentId," +
-          " (SELECT A.ALIAS FROM INTTRA.ALIAS A, INTTRA.ALIAS_ENTITY AE WHERE A.ALIAS_ENTITY_ID = AE.ALIAS_ENTITY_ID AND AE.OWNER_ENTITY_ID = 1000 AND AE.ENTITY_ID = EC.COMPANY_ID AND EC.ACTIVITY_ID = 'Carrier' AND AE.DELETED = 0 AND A.DELETED = 0 AND A.ALIAS_ID = AE.PREFERRED_ALIAS_ID) scac," +
-          " (SELECT max(CARRIER_ID) FROM INTTRA.CARRIER CA where CA.COMPANY_ID = EC.COMPANY_ID and EC.ACTIVITY_ID = 'Carrier') carrierId," +
-          " EC.CREATION_DATE creationDate," +
-          " EC.STATUS_DATE statusDate," +
-          " EC.DELETE_DATE deleteDate," +
-          " decode(EC.STATUS,'APR', 'Active', 'DEN', 'Inactive', activity_id) legacyStatus," +
-          " EC.TENDER_ADMIN_USER_ID tenderAdminUserId," +
-          " EC.DUNS duns," +
-          " EC.GLOBAL_COMPANY_ID globalId," +
-          " EC.CUIT cuit," +
-          " EC.CNPJ cnpj," +
-          " EC.GOVERNMENT_ID governmentId" +
-          " FROM INTTRA.ES_COMPANY EC WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  ESCompany getESCompanyByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
-
-  @Select("SELECT replace(EA.address_1,chr(10),' ') street1," +
-          " nvl(replace(EA.address_2,chr(10),' '), 'NULL') street2," +
-          " nvl(replace(EA.address_3,chr(10),' '), 'NULL') street3," +
-          " substr(EA.postal_code_id,0,17) postalCode," +
-          " ega.CITY_UN_CODE unlocCode," +
-          " ega.CITY_NAME cityName," +
-          " nvl(EGA.state_name, EGA.state_code) subDivision," +
-          " EGA.COUNTRY_NAME countryName " +
-          " FROM INTTRA.ES_COMPANY EC " +
-          " INNER JOIN INTTRA.ES_SHIPPING_ADDRESS ESA ON EC.COMPANY_ID = ESA.COMPANY_ID " +
-          " INNER JOIN INTTRA.ES_ADDRESS EA ON ESA.ADDRESS_ID = EA.ADDRESS_ID " +
-          " LEFT OUTER JOIN INTTRA.ES_GEOGRAPHY_AREA EGA ON EA.GEOGRAPHY_AREA_ID = EGA.GEOGRAPHY_AREA_ID " +
-          " WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  List<ESAddress> getESCompanyAddressesByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
-
-  @Select("SELECT ECON.first_name firstName," +
-          " ECON.surname surName," +
-          " ECON.primary_phone primaryPhone," +
-          " nvl(ECON.mobile_phone,ECON.alternate_phone) mobilePhone," +
-          " ECON.fax fax," +
-          " ECON.email_address emailAddress," +
-          " ECON.position position," +
-          " ECON.department department," +
-          " LAN.name prefLanguage" +
-          " FROM INTTRA.ES_COMPANY EC INNER JOIN INTTRA.ES_COMPANY_CONTACTS ECCON ON EC.COMPANY_ID = ECCON.COMPANY_ID" +
-          " INNER JOIN INTTRA.ES_CONTACT ECON ON ECCON.CONTACT_ID = ECON.CONTACT_ID" +
-          " LEFT OUTER JOIN INTTRA.\"LANGUAGE\" LAN ON ECON.preferred_language_id = LAN.LANGUAGE_ID " +
-          " WHERE EC.COMPANY_ID = ${inttraCompanyId}")
-  List<ESContact> getESCompanyContactsByInttraCompanyId(@Param("inttraCompanyId") Long inttraCompanyId);
-
   @Select("SELECT INTTRA.ES_COMPANY_SEQ.NEXTVAL as InttraCompanyId FROM dual")
   long getNextInttraCompanyId();
+
+  @Select("SELECT Language_Id FROM INTTRA.\"LANGUAGE\" WHERE ISO_LANG_CODE_2CHAR = #{languagecode, jdbcType=VARCHAR}")
+  Integer getLanguageId(@Param("languagecode") String languagecode);
 
 }

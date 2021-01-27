@@ -249,4 +249,8 @@ public class NetworkParticipantService {
     public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId){
         return networkParticipantDao.getAllChildren(inttraCompanyId);
     }
+
+    public String getLanguageName(String languageCode) {
+        return networkParticipantDao.getLanguageName(languageCode);
+    }
 }

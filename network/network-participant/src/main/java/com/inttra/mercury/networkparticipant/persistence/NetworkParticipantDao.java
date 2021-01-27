@@ -219,4 +219,8 @@ public class NetworkParticipantDao {
     public List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId) {
         return mapper.getAllChildren(inttraCompanyId);
     }
+
+    public String getLanguageName(String languageCode) {
+        return mapper.getLanguageName(languageCode.toLowerCase());
+    }
 }
