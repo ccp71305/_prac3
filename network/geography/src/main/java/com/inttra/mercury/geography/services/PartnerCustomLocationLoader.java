@@ -8,11 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Singleton
@@ -29,7 +26,7 @@ public class PartnerCustomLocationLoader {
     // Called by Cache
     public Optional<List<CustomLocation>> getCustomLocations(String cacheKey){
         // This log can give us metrics on how often database is called to get Custom Locations
-        log.info("Cache Miss : Custom Locations not present in cache for cache key ="+cacheKey);
+        log.debug("Cache Miss : Custom Locations not present in cache for cache key ="+cacheKey);
         
         // cacheKey would be in the form 1000 or bookerId or carrierId_bookerId
         String [] companies = cacheKey.split(CACHE_KEY_SEPERATOR);

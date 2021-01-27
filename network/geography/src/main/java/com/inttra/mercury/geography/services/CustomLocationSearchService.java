@@ -46,10 +46,10 @@ public class CustomLocationSearchService {
   }
   
   public List<CustomLocation> search(String input, String carrierId, String bookerId) {
-    log.info("Search String ="+input);
+    log.debug("Search String ="+input);
     final String searchBy = "|" + input.toUpperCase();
     
-    log.info("Getting Custom Locations for Carrier Company ="+ carrierId + " and Booker Company ="+bookerId);
+    log.debug("Getting Custom Locations for Carrier Company ="+ carrierId + " and Booker Company ="+bookerId);
     // check if the custom locations owned by the given carrier and booker already exist in cache
     // if not present, the cache provider will load the custom locations for the carrier and booker, store in cache and return
     List<CustomLocation> customLocations = partnerCustomLocationCache.getCustomLocations(carrierId, bookerId);
