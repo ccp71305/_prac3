@@ -497,7 +497,7 @@ public class OutboundServiceImpl implements OutboundService {
         log.info("Subscriptions count after condition evaluation (Non-Grouped ){} ", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size());
         resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
 
-        // fetch Grouped Subscriptions.
+        // fetch Grouped Subscriptions. 
         Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
                 .collect(groupingBy(Subscription::getGroupName));
 
@@ -584,7 +584,9 @@ public class OutboundServiceImpl implements OutboundService {
                 }
 
                 // send to web hook if web hook action exists
+                log.info("Checking for Webhookds");
                 if (webHookActions.size() > 0) {
+                    log.info("Webhooks found " + webHookActions.size());
                     processWebHooks(copyOfContract, webHookActions);
                     actionsPerformed.addAll(webHookActions);
                 }
@@ -1060,6 +1062,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
         return actions.stream().anyMatch(action -> action.getActionType() == ActionType.EDI
                 || action.getActionType() == ActionType.EMAIL
+                || action.getActionType() == ActionType.WEBHOOK
                 || action.getActionType() == ActionType.APERAK_EDI);
     }
 
