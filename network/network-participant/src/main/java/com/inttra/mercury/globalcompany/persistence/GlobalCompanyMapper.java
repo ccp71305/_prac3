@@ -16,12 +16,6 @@ public interface GlobalCompanyMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
 
-    @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
-            " FROM " + TABLE_NAME +
-            " WHERE " +
-            "globalCompanyName RLIKE #{name} " })
-    List<GlobalCompany> search(@Param("name") String name);
-
 
     @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
             " FROM " + TABLE_NAME +
