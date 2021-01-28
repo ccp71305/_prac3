@@ -68,16 +68,16 @@ mqPickupConfig:
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: SI.TXN.I.PKP
-  backoutQueue: SI.TXN.ERR.PKP
+  queueName: BL.TXN.I.PKP
+  backoutQueue: BL.TXN.ERR.PKP
   backoutThreshold: 3
 
 listenerThreads: 3
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ikvf
-  password: ikvf
+  user: si2
+  password: si2
   url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5

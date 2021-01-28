@@ -76,9 +76,9 @@ public class BLDao {
         this.jdbi = jdbi;
     }
 
-    public BLContract loadBL(String siID) {
+    public BLContract loadBL(String blId) {
         BLContract blContract = new BLContract();
-        blContract.setVersionId(siID);
+        blContract.setVersionId(blId);
         setHeaderValues(blContract);
         setReferences(blContract);
         setParties(blContract);
@@ -94,6 +94,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.SI);
             preparedStatement.setString(1, blContract.getVersionId());
@@ -258,6 +259,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             List<Contact> contacts = new ArrayList<>();
             preparedStatement = conn.prepareStatement(SQL.BL_COMPANY_CONTACT);
@@ -284,6 +286,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.BL_COMPANY_COMMUNICATION);
             preparedStatement.setString(1, companyContactId);
@@ -315,6 +318,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.SI_LINE_ITEM);
             preparedStatement.setString(1, blContract.getVersionId());
@@ -373,6 +377,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.SI_CONTAINER_MEA);
             preparedStatement.setString(1, containerId);
@@ -561,6 +566,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.SI_TRANS_LOCATION);
             preparedStatement.setInt(1, transportationId);
@@ -746,7 +752,6 @@ public class BLDao {
         }
     }
 
-
     private void setContainerReferences(Equipment equipment, String containerId) {
         Handle handle = jdbi.open();
         Connection conn = handle.getConnection();
@@ -771,7 +776,6 @@ public class BLDao {
             close(handle, conn, preparedStatement, resultSet);
         }
     }
-
 
     private void setContainerSeals(Equipment equipment, String lineItemId) {
         Handle handle = jdbi.open();
@@ -871,6 +875,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement(SQL.BL_CONT_HAZMAT_COMMUNICATION);
             preparedStatement.setString(1, hazmatContactId);
@@ -921,6 +926,7 @@ public class BLDao {
         Connection conn = handle.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+
         try {
             preparedStatement = conn.prepareStatement
                     (SQL.SI_IMO_CLASS);
@@ -968,13 +974,15 @@ public class BLDao {
             log.info("Error in Close -" + ex.getMessage(), ex);
         }
         try {
-            callStmt.close();
+            if (callStmt != null)
+                callStmt.close();
         } catch (SQLException e) {
             log.error("Error while closing callable", e);
         }
         if (handle != null)
             try {
-                conn.close();
+                if(conn != null)
+                    conn.close();
                 handle.close();
             } catch (Exception e) {
                 log.error("Error while closing connection", e);

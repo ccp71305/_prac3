@@ -21,8 +21,8 @@ public class BLFeedService {
         this.blDynamoDao = blDynamoDao;
     }
 
-    public BLContract getBLDetails(String siId) {
-        return blDao.loadBL(siId);
+    public BLContract getBLDetails(String blId) {
+        return blDao.loadBL(blId);
     }
 
     public List<BLVersion> findByInttraReferenceNumber(String inttraRef) {

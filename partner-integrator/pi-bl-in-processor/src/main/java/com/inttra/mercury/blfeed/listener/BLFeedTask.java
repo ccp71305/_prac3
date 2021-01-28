@@ -34,15 +34,17 @@ public class BLFeedTask {
     public final void processMessage(String message, HashMap<String, Object> jmsParamMap) throws EException {
         try {
             BLContract blContract = blFeedService.getBLDetails(message);
-            log.info("bl contract ->" + Json.toJsonStringPretty(blContract));
             String id = getId(blContract.getState(), blContract.getInttraReference());
             BLVersion blVersion = new BLVersion(id,
                     blContract.getState().toString(),
-                    calcExpiresOn());
+                    calcExpiresOn(),
+                    blContract.getInttraReference());
             blVersion.setBlInttraReferenceNumber(blContract.getInttraReference());
             setParties(blVersion, blContract);
             setReferences(blVersion, blContract);
             blVersion.setMessage(Json.toJsonString(blContract));
+            log.info("bl blVersion ->" + Json.toJsonStringPretty(blVersion));
+            log.info("bl id -> {}, sequence -> {} ", id, blVersion.getSequenceNumber());
             blDynamoDao.save(blVersion);
         } catch (Exception ex) {
             handleException(message, ex);
