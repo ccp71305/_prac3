@@ -9,6 +9,12 @@ import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.model.VersionMismatchException;
+import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
+import com.inttra.mercury.registration.networkservices.company.CompanyService;
+import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
+import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
+import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
@@ -19,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Arrays;
@@ -42,13 +49,17 @@ public class RegistrationServiceTest {
   private ExecutorService executorService;
   private RegistrationService registrationService;
   private SecurityContext securityContext;
+  private CompanyService companyService;
+  private CompanyComplianceService companyComplianceService;
 
   @Before
   public void setUp() throws Exception {
     registrationDao = mock(RegistrationDao.class);
     executorService = mock(ExecutorService.class);
+    companyService = mock(CompanyService.class);
+    companyComplianceService = mock(CompanyComplianceService.class);
 
-    registrationService = new RegistrationService(registrationDao, executorService);
+    registrationService = new RegistrationService(registrationDao, executorService, companyService, companyComplianceService);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -59,6 +70,11 @@ public class RegistrationServiceTest {
     RegistrationDetail assignedRegistration = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/assigned.json"), RegistrationDetail.class);
     RegistrationDetail completedRegistration = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/completed.json"), RegistrationDetail.class);
     RegistrationDetail submittedRegistration = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/submitted.json"), RegistrationDetail.class);
+    RegistrationDetail registrationWithInttraCompanyId = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/assigned_inttracompanyid.json"), RegistrationDetail.class);
+    RegistrationDetail ofac_passed = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/ofac_passed.json"), RegistrationDetail.class);
+    RegistrationDetail ofac_failed = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/ofac_failed.json"), RegistrationDetail.class);
+
+
 
     when(registrationDao.getIndexedRegistrationDetails(RegistrationStatus.SUBMITTED, 60)).thenReturn(Arrays.asList(RegistrationDetail.builder()
             .registrationId(submittedRegistration.getRegistrationId()).build(), RegistrationDetail.builder().registrationId(assignedRegistration.getRegistrationId())
@@ -69,6 +85,9 @@ public class RegistrationServiceTest {
     when(registrationDao.getRegistrationDetailByID(assignedRegistration.getRegistrationId())).thenReturn(assignedRegistration);
     when(registrationDao.getRegistrationDetailByID(completedRegistration.getRegistrationId())).thenReturn(completedRegistration);
     when(registrationDao.getRegistrationDetailByID(submittedRegistration.getRegistrationId())).thenReturn(submittedRegistration);
+    when(registrationDao.getRegistrationDetailByID(registrationWithInttraCompanyId.getRegistrationId())).thenReturn(registrationWithInttraCompanyId);
+    when(registrationDao.getRegistrationDetailByID(ofac_passed.getRegistrationId())).thenReturn(ofac_passed);
+    when(registrationDao.getRegistrationDetailByID(ofac_failed.getRegistrationId())).thenReturn(ofac_failed);
 
   }
 
@@ -127,7 +146,6 @@ public class RegistrationServiceTest {
   public void registerException() {
 
     RegistrationDetail request = RegistrationDetail.builder().build();
-
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     when(registrationDao.save(any(RegistrationDetail.class))).thenThrow(new AmazonDynamoDBException("AmazonDB Exception"));
     RegistrationDetail response =  registrationService.register(inttraPrincipal, request);
@@ -260,4 +278,190 @@ public class RegistrationServiceTest {
 
   }
 
+  @Test
+  public void assignInttraCompanyIdToRegistration() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Long inttraCompanyId = 888888L;
+    when(companyService.generateInttraCompanyId()).thenReturn(inttraCompanyId);
+    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals(inttraCompanyId.toString(), argument.getInttraCompanyId());
+        return argument;
+      }
+    });
+
+    RegistrationDetail updatedRegistrationDetail = registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831");
+    Assert.assertNotNull(updatedRegistrationDetail);
+
+    verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
+    verify(companyService, times(1)).generateInttraCompanyId();
+
+    verifyNoMoreInteractions(registrationDao, companyService);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void assignInttraCompanyIdToRegistration_Exception1() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "NOTFOUND");
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void assignInttraCompanyIdToRegistration_Exception2() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831");
+  }
+
+  @Test
+  public void doComplianceCheck_Pass() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(companyComplianceService.doCompanyCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals(RegistrationStatus.OFAC_PASSED, argument.getRegistrationStatus());
+        return argument;
+      }
+    });
+
+    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+    verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
+    verify(companyComplianceService, times(1)).doCompanyCompliance(any(NPComplianceRequest.class));
+
+    verifyNoMoreInteractions(registrationDao, companyComplianceService);
+  }
+
+  @Test
+  public void doComplianceCheck_Failed() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(companyComplianceService.doCompanyCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.HOLD).build());
+    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals(RegistrationStatus.OFAC_FAILED, argument.getRegistrationStatus());
+        return argument;
+      }
+    });
+
+    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+    verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
+    verify(companyComplianceService, times(1)).doCompanyCompliance(any(NPComplianceRequest.class));
+
+    verifyNoMoreInteractions(registrationDao, companyComplianceService);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void doCompliance_Exception1() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.doComplianceCheck(inttraPrincipal, "NOTFOUND");
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void doCompanyCompliance_Exception2() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+  }
+
+  @Test
+  public void createCompany() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals(RegistrationStatus.COMPANY_CREATED, argument.getRegistrationStatus());
+        return argument;
+      }
+    });
+    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832");
+    verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
+    verify(companyService, times(1)).createCompany(any(CompanyCreationRequest.class));
+    verifyNoMoreInteractions(registrationDao, companyService);
+  }
+
+  @Test(expected = IllegalStateException.class)
+  public void createCompany_Exception1() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63834");
+  }
+
+  @Test
+  public void updateRegistration() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String logMessage = "Registration Status Override";
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("ba8e635a-0e94-4d55-8b39-bc4f6eb63834")
+            .registrationStatus(RegistrationStatus.OFAC_PASSED)
+            .logMessage(logMessage)
+            .version(1)
+            .build();
+
+    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals(RegistrationStatus.OFAC_PASSED, argument.getRegistrationStatus());
+        Assert.assertEquals(2, registrationDetailToBeUpdated.getActivityMessageLogs().size());
+        Assert.assertNotNull(registrationDetailToBeUpdated.getAudit().getLastModifiedById());
+        Assert.assertNotNull(registrationDetailToBeUpdated.getAudit().getLastModifiedDateUtc());
+        return argument;
+      }
+    });
+
+    registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, false);
+    verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
+    verifyNoMoreInteractions(registrationDao);
+
+  }
+
+  @Test
+  public void updateRegistrationWithOfaccheck() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String logMessage = "Registration Status Override";
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("ba8e635a-0e94-4d55-8b39-bc4f6eb63834")
+            .registrationStatus(RegistrationStatus.OFAC_PASSED)
+            .logMessage(logMessage)
+            .version(1)
+            .build();
+    when(companyComplianceService.doCompanyCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+    registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, true);
+    verify(registrationDao, times(3)).getRegistrationDetailByID(anyString());
+    verify(registrationDao, times(2)).update(any(RegistrationDetail.class));
+    verify(companyComplianceService, times(1)).doCompanyCompliance(any(NPComplianceRequest.class));
+    verifyNoMoreInteractions(registrationDao, companyComplianceService);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void updateRegistration_Exception1() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String logMessage = "Registration Status Override";
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationStatus(RegistrationStatus.OFAC_PASSED)
+            .logMessage(logMessage)
+            .version(1)
+            .build();
+    registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void updateRegistration_Exception2() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String logMessage = "Registration Status Override";
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("Not Found")
+            .registrationStatus(RegistrationStatus.OFAC_PASSED)
+            .logMessage(logMessage)
+            .version(1)
+            .build();
+    registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
 }

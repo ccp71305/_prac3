@@ -8,6 +8,7 @@ public enum RegistrationStatus {
     USER_CREATED(false),
     COMPLETED(true),
     FAILED(false),
+    UPDATED(false),
     DECLINED(true);
 
     private boolean terminal;
