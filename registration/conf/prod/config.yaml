@@ -45,10 +45,14 @@ serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    #clientId: ${awsps:/inttra/int/mercuryservices/registration/authclientid}
-    #clientSecret: ${awsps:/inttra/int/mercuryservices/registration/authclientsecret}
+    clientId: ${awsps:/inttra2/prod/mercuryservices/registration-api/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/registration-api/authclientsecret}
   - name: network-participants
     uri: https://api.inttra.com/network/reference/participants
+  - name: company
+    uri: https://api.inttra.com/network/company
+  - name: np-compliance-screening
+    uri: https://api.intttra.com/network/participant/compliance
 
 dynamoDbConfig:
   environment: inttra2_prod_registration
