@@ -36,6 +36,9 @@ import java.util.Optional;
 public class LocationAliasResource {
 
     public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String SHARED_ALIAS_DELETE_MSG = "Location Alias selected for deletion is a shared alias, which can not be deleted";
+    public static final String SHARED_ALIAS_UPDATE_MSG = "Location Alias selected for update is a shared alias, whose default flag cannot be set to false";
+    public static final String ALIAS_EMPTY_MSG = "Location Alias value cannot be empty";
 
     private LocationAliasService aliasService;
 
@@ -69,7 +72,7 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
     public List<LocationAlias> findLocationsAlias(@Context SecurityContext context,
-                                         @NotNull @QueryParam("ownerId") Integer ownerId) {
+                                                  @NotNull @QueryParam("ownerId") Integer ownerId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         verifyUserCompany(loggedInUser, ownerId);
 
@@ -80,17 +83,17 @@ public class LocationAliasResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     @Timed
     public LocationAlias addAlias(@Context SecurityContext context, @Valid LocationAlias newAlias) {
-      if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
-        throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
-      } else {
-        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(loggedInUser, newAlias.getOwnerId());
+        if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
+            throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
+        } else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+            verifyUserCompany(loggedInUser, newAlias.getOwnerId());
 
-        newAlias.setLastModifiedBy(loggedInUser.calcFullName());
-        Optional<LocationAlias> alias = aliasService.create(newAlias);
-        return alias.orElseThrow(
-            () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
-      }
+            newAlias.setLastModifiedBy(loggedInUser.calcFullName());
+            Optional<LocationAlias> alias = aliasService.create(newAlias);
+            return alias.orElseThrow(
+                    () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        }
     }
 
     @PUT
@@ -99,17 +102,23 @@ public class LocationAliasResource {
     @Timed
     public LocationAlias updateAlias(@Context SecurityContext context, @Valid LocationAlias changedAlias, @PathParam("id") int aliasId) {
         if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
-            throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
-          InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-          verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
+            LocationAlias existingAlias = findAliasById(aliasId);
 
-          changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
-          changedAlias.setId(aliasId);
-          Optional<LocationAlias> alias = aliasService.update(changedAlias);
-          return alias.orElseThrow(
-              () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            if (existingAlias.isDefaultLocation() && !(changedAlias.isDefaultLocation())) {
+                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            } else {
+                InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+                verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
+
+                changedAlias.setLastModifiedBy(loggedInUser.calcFullName());
+                changedAlias.setId(aliasId);
+                Optional<LocationAlias> alias = aliasService.update(changedAlias);
+                return alias.orElseThrow(
+                        () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
             }
+        }
     }
 
     @DELETE
@@ -121,8 +130,12 @@ public class LocationAliasResource {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
 
         if (locationAlias != null) {
-            verifyUserCompany(actor, locationAlias.getOwnerId());
-            aliasService.delete(aliasId);
+            if(locationAlias.isDefaultLocation()) {
+                throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
+            } else {
+                verifyUserCompany(actor, locationAlias.getOwnerId());
+                aliasService.delete(aliasId);
+            }
         }
     }
 

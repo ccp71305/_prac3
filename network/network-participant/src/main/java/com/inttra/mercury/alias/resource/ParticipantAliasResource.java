@@ -36,6 +36,9 @@ import java.util.Optional;
 public class ParticipantAliasResource {
 
     public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String SHARED_ALIAS_DELETE_MSG = "Participant Alias selected for deletion is a shared alias, which can not be deleted";
+    public static final String SHARED_ALIAS_UPDATE_MSG = "Participant Alias selected for update is a shared alias, whose default flag cannot be set to false";
+    public static final String ALIAS_EMPTY_MSG = "Participant Alias value cannot be empty";
 
     private ParticipantAliasService aliasService;
 
@@ -76,17 +79,17 @@ public class ParticipantAliasResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias addAlias(@Context SecurityContext context, @Valid Alias newAlias) {
-      if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
-        throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
-      } else {
-        InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
-        verifyUserCompany(actor, newAlias.getOwnerId());
+        if (Strings.isNullOrEmpty(newAlias.getAlias().trim())) {
+            throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
+        } else {
+            InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+            verifyUserCompany(actor, newAlias.getOwnerId());
 
-        newAlias.setLastModifiedBy(actor.calcFullName());
-        Optional<Alias> alias = aliasService.create(newAlias);
-        return alias.orElseThrow(
-            () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
-      }
+            newAlias.setLastModifiedBy(actor.calcFullName());
+            Optional<Alias> alias = aliasService.create(newAlias);
+            return alias.orElseThrow(
+                    () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+        }
     }
 
     @PUT
@@ -95,16 +98,22 @@ public class ParticipantAliasResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public Alias updateAlias(@Context SecurityContext context, @Valid Alias changedAlias, @PathParam("id") int aliasId) {
         if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
-            throw new WebApplicationException("Alias value cannot be empty", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
-            InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
-            verifyUserCompany(actor, changedAlias.getOwnerId());
+            Alias existingAlias = findAliasById(aliasId);
 
-            changedAlias.setLastModifiedBy(actor.calcFullName());
-            changedAlias.setId(aliasId);
-            Optional<Alias> alias = aliasService.update(changedAlias);
-            return alias.orElseThrow(
-                () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            if (existingAlias.isDefaultCompany() && !(changedAlias.isDefaultCompany())) {
+                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            } else {
+                InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+                verifyUserCompany(actor, changedAlias.getOwnerId());
+
+                changedAlias.setLastModifiedBy(actor.calcFullName());
+                changedAlias.setId(aliasId);
+                Optional<Alias> alias = aliasService.update(changedAlias);
+                return alias.orElseThrow(
+                        () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+            }
         }
     }
 
@@ -117,8 +126,12 @@ public class ParticipantAliasResource {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
 
         if (alias != null) {
-            verifyUserCompany(actor, alias.getOwnerId());
-            aliasService.delete(aliasId);
+            if(alias.isDefaultCompany()) {
+                throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
+            } else {
+                verifyUserCompany(actor, alias.getOwnerId());
+                aliasService.delete(aliasId);
+            }
         }
     }
 

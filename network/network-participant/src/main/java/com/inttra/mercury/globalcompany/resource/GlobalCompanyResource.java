@@ -32,12 +32,19 @@ public class GlobalCompanyResource {
         this.globalCompanyService = service;
     }
 
+    private static final String GLOBAL_COMPANY_EMPTY_NAME_MSG = "Global Company Name value cannot be empty";
+    private static final String GLOBAL_COMPANY_ID_NOT_FOUND_MSG = "Global Company Id not found";
+
 
     @GET
     @Timed
     @Path("/search")
     public List<GlobalCompany> getGlobalCompanies(@QueryParam("name") String name) {
-        return globalCompanyService.getGlobalCompanies(name);
+        if (Strings.isNullOrEmpty(name.trim())) {
+            throw new WebApplicationException(GLOBAL_COMPANY_EMPTY_NAME_MSG, Response.Status.BAD_REQUEST);
+        } else {
+            return globalCompanyService.getGlobalCompanies(name);
+        }
     }
 
 
@@ -46,9 +53,9 @@ public class GlobalCompanyResource {
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany get(@PathParam("id") int id) {
-       Optional<GlobalCompany> globalCompany = globalCompanyService.getById(id);
-       return globalCompany.orElseThrow(
-               () -> new WebApplicationException("Global Company Id not found", Response.Status.NOT_FOUND));
+        Optional<GlobalCompany> globalCompany = globalCompanyService.getById(id);
+        return globalCompany.orElseThrow(
+                () -> new WebApplicationException(GLOBAL_COMPANY_ID_NOT_FOUND_MSG, Response.Status.NOT_FOUND));
     }
 
 
@@ -57,7 +64,7 @@ public class GlobalCompanyResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany addGlobalCompany(@Context SecurityContext context, @Valid GlobalCompany newGlobalCompany) {
         if (Strings.isNullOrEmpty(newGlobalCompany.getGlobalCompanyName().trim())) {
-            throw new WebApplicationException("Global Company Name value cannot be empty", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(GLOBAL_COMPANY_EMPTY_NAME_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             newGlobalCompany.setLastModifiedBy(actor.calcFullName());
@@ -74,9 +81,9 @@ public class GlobalCompanyResource {
     @Path("/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public GlobalCompany updateGlobalCompany(@Context SecurityContext context, @Valid GlobalCompany changedGlobalCompany,
-                                     @PathParam("id") int globalCompanyId) {
+                                             @PathParam("id") int globalCompanyId) {
         if (Strings.isNullOrEmpty(changedGlobalCompany.getGlobalCompanyName().trim())) {
-            throw new WebApplicationException("Global Company Name value cannot be empty", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(GLOBAL_COMPANY_EMPTY_NAME_MSG, Response.Status.BAD_REQUEST);
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             changedGlobalCompany.setLastModifiedBy(actor.calcFullName());
@@ -99,7 +106,7 @@ public class GlobalCompanyResource {
         if (globalCompany.isPresent()) {
             globalCompanyService.delete(globalCompanyId);
         } else {
-            throw new WebApplicationException("Global Company Id not found", Response.Status.NOT_FOUND);
+            throw new WebApplicationException(GLOBAL_COMPANY_ID_NOT_FOUND_MSG, Response.Status.NOT_FOUND);
         }
     }
 
