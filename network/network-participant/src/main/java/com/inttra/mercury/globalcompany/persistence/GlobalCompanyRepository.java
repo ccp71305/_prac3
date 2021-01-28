@@ -11,14 +11,16 @@ import java.util.Optional;
 public class GlobalCompanyRepository {
 
     private final GlobalCompanyMapper mapper;
+    private final GlobalCompanyReadOnlyMapper readOnlyMapper;
 
     @Inject
-    public GlobalCompanyRepository(GlobalCompanyMapper globalCompanyMapper) {
+    public GlobalCompanyRepository(GlobalCompanyMapper globalCompanyMapper, GlobalCompanyReadOnlyMapper readOnlyMapper) {
         this.mapper = globalCompanyMapper;
+        this.readOnlyMapper = readOnlyMapper;
     }
 
     public List<GlobalCompany> search(String name) {
-        List<GlobalCompany> globalCompanies = mapper.search(name);
+        List<GlobalCompany> globalCompanies = readOnlyMapper.search(name);
         return globalCompanies == null ? Collections.emptyList() : globalCompanies;
     }
 

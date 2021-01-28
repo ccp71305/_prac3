@@ -51,6 +51,7 @@ import com.inttra.mercury.geography.utility.CountryMasterDataUpload;
 import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyMapper;
+import com.inttra.mercury.globalcompany.persistence.GlobalCompanyReadOnlyMapper;
 import com.inttra.mercury.globalcompany.resource.GlobalCompanyResource;
 import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import com.inttra.mercury.hscode.resources.HSCodeResource;
@@ -137,14 +138,15 @@ public class NetworkServices {
                 HSCodeMapper.class,
                 GLVParticipantMapper.class,
                 UserReadOnlyMapper.class,
-                GlobalCompanyMapper.class,
+                GlobalCompanyReadOnlyMapper.class,
                 com.inttra.mercury.user.persistence.UserReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
                 PartnerCustomLocationMapper.class,
                 LocationAliasMapper.class,
-                RegistrationMapper.class);
+                RegistrationMapper.class,
+                GlobalCompanyMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
