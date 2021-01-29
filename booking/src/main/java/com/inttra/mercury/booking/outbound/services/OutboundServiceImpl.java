@@ -243,7 +243,7 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
-            log.debug(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
+            log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
             processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors);
             log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s" , inputContract.getInttraReference(), inttraCompanyId));
