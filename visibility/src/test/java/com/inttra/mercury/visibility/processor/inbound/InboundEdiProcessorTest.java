@@ -55,6 +55,8 @@ public class InboundEdiProcessorTest {
     private EventLogger eventLogger;
 
     private RandomGenerator randomGenerator = new RandomGenerator();
+
+    @Mocked
     private Clock clock = Clock.systemUTC();
 
 
@@ -73,8 +75,7 @@ public class InboundEdiProcessorTest {
                 factory,
                 containerEventService,
                 eventLogger,
-                randomGenerator,
-                clock);
+                randomGenerator);
     }
 
     @Test

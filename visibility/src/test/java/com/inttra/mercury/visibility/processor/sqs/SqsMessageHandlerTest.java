@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.processor.inbound.sqs;
+package com.inttra.mercury.visibility.processor.sqs;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -42,10 +42,9 @@ public class SqsMessageHandlerTest {
     @Before
     public void setup() {
         sqsConfig = new SQSConfig();
-        sqsConfig.setInputUrl("in");
-        sqsConfig.setInputUrlDlq("dlq");
+        sqsConfig.setValidationUrl("in");
+        sqsConfig.setValidationDlqUrl("dlq");
         sqsConfig.setMessagesPerRead(1);
-        sqsConfig.setOutputUrl("out");
         sqsConfig.setWaitInSeconds(0);
 
         threadPoolConfig = new ThreadPoolConfig();
@@ -59,8 +58,6 @@ public class SqsMessageHandlerTest {
         new Expectations() {{
             sqsClient.receiveMessage(anyString, anyInt, anyInt);
             result = messages;
-
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -74,6 +71,10 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -90,9 +91,6 @@ public class SqsMessageHandlerTest {
         new Verifications() {{
             // Only one call was made to SQS
             sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
-
-            // 3 messages were deleted
-            sqsClient.deleteMessage(anyString, anyString); times=3;
         }};
     }
 
@@ -107,8 +105,6 @@ public class SqsMessageHandlerTest {
         new Expectations() {{
             sqsClient.receiveMessage(anyString, anyInt, anyInt);
             result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -122,6 +118,10 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -142,8 +142,6 @@ public class SqsMessageHandlerTest {
             // One read
             sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
 
-            // 1 message was deleted
-            sqsClient.deleteMessage(anyString, anyString); times=1;
         }};
     }
 
@@ -162,7 +160,6 @@ public class SqsMessageHandlerTest {
 
             sqsClient.sendMessage(anyString, anyString);
 
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -177,6 +174,10 @@ public class SqsMessageHandlerTest {
                 }
                 throw new RuntimeException("Mocked Error");
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);

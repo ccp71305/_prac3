@@ -27,7 +27,7 @@ import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.T315Mapper;
-import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
+import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;

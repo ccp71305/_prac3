@@ -10,10 +10,11 @@ public class SQSConfig {
     @Min(1)
     @Max(10)
     private int messagesPerRead;
-
     private int waitInSeconds;
-    private String inputUrl;
-    private String inputUrlDlq;
-    private String outputUrl;
+
+    private String validationUrl;
+    private String validationDlqUrl;
+    private String matchingUrl;
+    private String matchingDlqUrl;
 
 }

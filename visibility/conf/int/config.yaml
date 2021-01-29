@@ -129,9 +129,10 @@ securityResources:
 sqsConfig:
   messagesPerRead: 10
   waitInSeconds: 10
-  inputUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
-  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate_dlq
-  outputUrl:
+  validationUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate
+  validationDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate_dlq
+  matchingUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_match
+  matchingDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_match_dlq
 
 threadPoolConfig:
   threads: 4
