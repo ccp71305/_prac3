@@ -133,7 +133,7 @@ public class ConditionEvaluator {
 
         // if Context Code is missing. move to next condition set.
         boolean contextStatus = contextCodeCondition.isPresent() ? evaluateCondition(contextCodeCondition.get(), sourceValueMap) : true;
-        log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
+        log.debug(String.format("CONTEXT_CODE Status --> %s", contextStatus));
 
 
         if(contextStatus) {
@@ -149,7 +149,7 @@ public class ConditionEvaluator {
                     subscriptionStatus =  results.reduce((statusX, statusY) -> statusX || statusY).orElse(false);
                 }
 
-                log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", conditionOperator, subscriptionStatus));
+                log.debug(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", conditionOperator, subscriptionStatus));
             }
             else{
                 // no conditions left.
@@ -177,7 +177,7 @@ public class ConditionEvaluator {
             }
         }
 
-        log.info(String.format("Condition %s evaulation ; Source value %s ; TargetType %s ; Operator %s ; ValueType %s ; ConfiguredValues %s ; Result %s",
+        log.debug(String.format("Condition %s evaulation ; Source value %s ; TargetType %s ; Operator %s ; ValueType %s ; ConfiguredValues %s ; Result %s",
                 ruleName, sourceValue, condition.getTargetType(), condition.getOperator(), condition.getValueType(), String.join(",", condition.getValues()), result));
 
         return result;

@@ -43,7 +43,6 @@ public class TransformerService {
                                                  Map<String, String> tokenAccumulator,
                                                  BookingState state,
                                                  boolean isSOBooking) {
-        log.info("send to transformer started.");
         final String s3BucketName = appianWayConfig.getS3WorkSpaceLocation();
         final String workspaceFileName = metaData.getRootWorkflowId() + "/" + UUID.randomUUID().toString();
         String sqsUrl = appianWayConfig.getTransformerSQSUrl();
@@ -54,7 +53,7 @@ public class TransformerService {
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
         // Send to S3
         sendToS3(s3BucketName, workspaceFileName, payload, isSOBooking);
-        log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
+        log.info("transformer Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
 
         // Send to Sqs - should never really be greater than 1.
         for (Action action : tranformerEDIActions) {
@@ -80,8 +79,8 @@ public class TransformerService {
                           Action subscriptionAction) {
         try {
             String metadataStr = Json.toJsonString(metaData);
-            log.info("Send metadata to SQS.");
-            log.info("metadata:" + metadataStr);
+            log.debug("Send metadata to SQS.");
+            log.debug("metadata:" + metadataStr);
             sqsClient.sendMessage(sqsUrl, metadataStr);
         } catch (Exception ex) {
             throw ex;
