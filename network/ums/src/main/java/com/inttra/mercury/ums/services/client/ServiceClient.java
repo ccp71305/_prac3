@@ -3,7 +3,6 @@ package com.inttra.mercury.ums.services.client;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.client.ClientProperties;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
@@ -21,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 /**
@@ -30,12 +30,10 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 public class ServiceClient {
     private static final String AUTHORIZATION_STR = "Authorization";
     private final Client client;
-    private static final int READ_TIMEOUT_MILLISECONDS = 5000;
 
     @Inject
     public ServiceClient(Client client) {
         this.client = client;
-        this.client.property(ClientProperties.READ_TIMEOUT, READ_TIMEOUT_MILLISECONDS); // Set the timeout property to 5sec
     }
 
     /**
