@@ -58,8 +58,6 @@ public class SqsMessageHandlerTest {
         new Expectations() {{
             sqsClient.receiveMessage(anyString, anyInt, anyInt);
             result = messages;
-
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -93,9 +91,6 @@ public class SqsMessageHandlerTest {
         new Verifications() {{
             // Only one call was made to SQS
             sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
-
-            // 3 messages were deleted
-            sqsClient.deleteMessage(anyString, anyString); times=3;
         }};
     }
 
@@ -110,8 +105,6 @@ public class SqsMessageHandlerTest {
         new Expectations() {{
             sqsClient.receiveMessage(anyString, anyInt, anyInt);
             result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
@@ -149,8 +142,6 @@ public class SqsMessageHandlerTest {
             // One read
             sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
 
-            // 1 message was deleted
-            sqsClient.deleteMessage(anyString, anyString); times=1;
         }};
     }
 
@@ -169,7 +160,6 @@ public class SqsMessageHandlerTest {
 
             sqsClient.sendMessage(anyString, anyString);
 
-            sqsClient.deleteMessage(anyString, anyString);
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
