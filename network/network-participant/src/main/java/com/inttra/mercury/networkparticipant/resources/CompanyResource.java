@@ -8,6 +8,7 @@ import com.inttra.mercury.networkparticipant.model.company.CompanyCreationReques
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -35,6 +36,7 @@ public class CompanyResource {
 
     @GET
     @Path("/generateinttracompanyId")
+    @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
     public Long generateInttraCompanyId() {
         return companyService.getNextInttraCompanyId();
     }
@@ -42,6 +44,7 @@ public class CompanyResource {
     @POST
     @Path("/create")
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
     public void createCompany(@Context SecurityContext securityContext, @Valid @NotNull CompanyCreationRequest companyCreationRequest) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createInttraCompany(inttraPrincipal, companyCreationRequest);
