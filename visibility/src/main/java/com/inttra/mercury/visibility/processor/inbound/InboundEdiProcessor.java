@@ -16,7 +16,7 @@ import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundMapperFactory;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.processor.inbound.model.EdiContainerEvent;
-import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
+import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
 import com.inttra.mercury.visibility.service.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
@@ -91,6 +91,12 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         }
 
     }
+
+    @Override
+    public String getSqsUrl() {return getSqsConfig().getValidationUrl();}
+
+    @Override
+    public String getSqsDqlUrl() {return getSqsConfig().getValidationDlqUrl();}
 
     private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {
         String ediAsJson = s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());

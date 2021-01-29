@@ -1,18 +1,15 @@
-package com.inttra.mercury.visibility.processor.inbound;
+package com.inttra.mercury.visibility.processor.sqs;
 
-import com.google.inject.Inject;
-import com.inttra.mercury.visibility.processor.inbound.sqs.SqsMessageHandler;
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class InboundSqsMessageHandlerManager implements Managed {
+public class SqsMessageHandlerManager implements Managed {
     private final SqsMessageHandler sqsMessageHandler;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    @Inject
-    public InboundSqsMessageHandlerManager(SqsMessageHandler sqsMessageHandler) {
+    public SqsMessageHandlerManager(SqsMessageHandler sqsMessageHandler) {
         this.sqsMessageHandler = sqsMessageHandler;
     }
 

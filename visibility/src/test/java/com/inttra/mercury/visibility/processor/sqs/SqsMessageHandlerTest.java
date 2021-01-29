@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.processor.inbound.sqs;
+package com.inttra.mercury.visibility.processor.sqs;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -42,10 +42,9 @@ public class SqsMessageHandlerTest {
     @Before
     public void setup() {
         sqsConfig = new SQSConfig();
-        sqsConfig.setInputUrl("in");
-        sqsConfig.setInputUrlDlq("dlq");
+        sqsConfig.setValidationUrl("in");
+        sqsConfig.setValidationDlqUrl("dlq");
         sqsConfig.setMessagesPerRead(1);
-        sqsConfig.setOutputUrl("out");
         sqsConfig.setWaitInSeconds(0);
 
         threadPoolConfig = new ThreadPoolConfig();
@@ -74,6 +73,10 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -122,6 +125,10 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -177,6 +184,10 @@ public class SqsMessageHandlerTest {
                 }
                 throw new RuntimeException("Mocked Error");
             }
+            @Override
+            public String getSqsUrl() {return " url";}
+            @Override
+            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);

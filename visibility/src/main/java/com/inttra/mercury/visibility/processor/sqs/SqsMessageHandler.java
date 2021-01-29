@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.processor.inbound.sqs;
+package com.inttra.mercury.visibility.processor.sqs;
 
 import com.amazonaws.AbortedException;
 import com.amazonaws.services.sqs.model.Message;
@@ -82,7 +82,7 @@ public abstract class SqsMessageHandler {
     // Get messages from SQS
     private List<Message> getMessages() {
         return sqsClient.receiveMessage(
-                sqsConfig.getInputUrl(),
+                getSqsUrl(),
                 sqsConfig.getMessagesPerRead(),
                 sqsConfig.getWaitInSeconds()
         );
@@ -101,11 +101,11 @@ public abstract class SqsMessageHandler {
                     log.debug("Successfully processed message: {}", sqsMessage.getMessageId());
                 } catch (Exception e) {
                     log.error("Message failed: {}", sqsMessage.getMessageId(), e);
-                    sqsClient.sendMessage(sqsConfig.getInputUrlDlq(), sqsMessage.getBody());
+                    sqsClient.sendMessage(getSqsDqlUrl(), sqsMessage.getBody());
                 } finally {
                     // if successful (no exceptions thrown) delete message from SQS
                     log.debug("Deleting message: {}", sqsMessage.getMessageId());
-                    sqsClient.deleteMessage(sqsConfig.getInputUrl(), sqsMessage.getReceiptHandle());
+                    sqsClient.deleteMessage(getSqsUrl(), sqsMessage.getReceiptHandle());
                 }
                 log.debug("Completed message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
@@ -114,5 +114,26 @@ public abstract class SqsMessageHandler {
 
     // actual work goes here
     public abstract void process(Message sqsMessage) throws Exception;
+
+    // Get Input SQS URL
+    public abstract String getSqsUrl();
+
+    // Get Input DLQ SQS URL
+    public abstract String getSqsDqlUrl();
+
+    protected SQSConfig getSqsConfig() {
+        return sqsConfig;
+    }
+
+    protected void deleteMessage(Message sqsMessage) {
+        try {
+            // if successful (no exceptions thrown) delete message from SQS
+            log.debug("Deleting message: {}", sqsMessage.getMessageId());
+            sqsClient.deleteMessage(getSqsUrl(), sqsMessage.getReceiptHandle());
+        } catch (Exception e) {
+            log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), getSqsUrl(), e);
+        }
+    }
+
 }
 
