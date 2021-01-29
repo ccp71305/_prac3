@@ -46,7 +46,7 @@ public class EnrichmentService {
         this.contractEnrichment(copyOfContract, enrichedAttributes, networkParticipantId,
             convertContainerCodes, resolvePartyAlias, resolveLocationAlias);
 
-        log.info("enrichment completed for participantId : {} ", networkParticipantId);
+        log.debug("enrichment completed for participantId : {} ", networkParticipantId);
         return copyOfContract;
     }
 

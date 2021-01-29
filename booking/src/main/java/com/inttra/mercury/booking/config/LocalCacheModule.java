@@ -64,7 +64,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<GeographyCacheKey, Optional<Geography>> geographyCacheLoader = new CacheLoader<GeographyCacheKey, Optional<Geography>>() {
             @Override
             public Optional<Geography> load(final GeographyCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", GEOGRAPHY_CACHE, key);
+                log.debug("Loading {} with key {}", GEOGRAPHY_CACHE, key);
                 if (LocationIdentifierType.UNLOC == key.getIdentifierType()) {
                     return geographyService.getByLocationCode(key.getIdentifierValue());
                 } else if (LocationIdentifierType.PartnerAlias == key.getIdentifierType()) {
@@ -96,7 +96,7 @@ public class LocalCacheModule extends AbstractModule {
             @Override
             public Optional<Country> load(final CountryCacheKey key) throws Exception {
                 // By Code or By Id
-                log.info("Loading {} with key {}", COUNTRY_CACHE, key);
+                log.debug("Loading {} with key {}", COUNTRY_CACHE, key);
                 if (key.getCountryCodeType() != null) {
                     return geographyService.getCountryByISOCode(key.getCountryCodeValue());
                 } else if (key.getCountryName() != null) {
@@ -127,7 +127,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<String, Optional<NetworkParticipant>> cacheLoader = new CacheLoader<String, Optional<NetworkParticipant>>() {
             @Override
             public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
-                log.info("Loading {} with key {}", PARTICIPANT_CACHE, inttraCompanyId);
+                log.debug("Loading {} with key {}", PARTICIPANT_CACHE, inttraCompanyId);
                 return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
             }
         };
@@ -151,7 +151,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<PackageTypeCacheKey, Optional<PackageType>> cacheLoader = new CacheLoader<PackageTypeCacheKey, Optional<PackageType>>() {
             @Override
             public Optional<PackageType> load(final PackageTypeCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", PACKAGE_TYPE_CACHE, key);
+                log.debug("Loading {} with key {}", PACKAGE_TYPE_CACHE, key);
                 return referenceDataService.getPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
             }
         };
@@ -175,7 +175,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<String, Optional<ContainerType>> cacheLoader = new CacheLoader<String, Optional<ContainerType>>() {
             @Override
             public Optional<ContainerType> load(final String key) throws Exception {
-                log.info("Loading {} with key {}", CONTAINER_TYPE_CACHE, key);
+                log.debug("Loading {} with key {}", CONTAINER_TYPE_CACHE, key);
                 return referenceDataService.getContainerGroupType(key);
             }
         };
@@ -199,7 +199,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>> cacheLoader = new CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>>() {
             @Override
             public Optional<List<ContainerType>> load(final ContainerTypeCategoryCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", CONTAINER_TYPE_BY_CATEGORY_CACHE, key);
+                log.debug("Loading {} with key {}", CONTAINER_TYPE_BY_CATEGORY_CACHE, key);
                 List<ContainerType> value = referenceDataService.getContainersByTypeCategory(key.getTypeCategories());
                 return value == null || value.isEmpty() ? Optional.empty() : Optional.of(value);
             }
@@ -224,7 +224,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<ParticipantAliasCacheKey, Optional<Alias>> cacheLoader = new CacheLoader<ParticipantAliasCacheKey, Optional<Alias>>() {
             @Override
             public Optional<Alias> load(final ParticipantAliasCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", ALIAS_CACHE, key);
+                log.debug("Loading {} with key {}", ALIAS_CACHE, key);
                 if (key.getParticipantId() != null && key.getOwnerId() != null) {
                     return participantsAliasService.getByParticipantId(key.getParticipantId(), key.getOwnerId());
                 }
@@ -252,7 +252,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<ParticipantAliasCacheKey, Optional<List<Alias>>> cacheLoader = new CacheLoader<ParticipantAliasCacheKey, Optional<List<Alias>>>() {
             @Override
             public Optional<List<Alias>> load(final ParticipantAliasCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", MULTIPLE_ALIAS_CACHE, key);
+                log.debug("Loading {} with key {}", MULTIPLE_ALIAS_CACHE, key);
                 if (key.getAliasName() != null && key.getOwnerId() != null){
                     return participantsAliasService.getByAliasName(key.getAliasName(), key.getOwnerId());
                 }
@@ -280,7 +280,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<String, Optional<List<ParticipantHierarchy>>> cacheLoader = new CacheLoader<String, Optional<List<ParticipantHierarchy>>>() {
             @Override
             public Optional<List<ParticipantHierarchy>> load(final String inttraCompanyId) throws Exception {
-                log.info("Loading {} with key {}", PARTICIPANT_CHILDREN_CACHE, inttraCompanyId);
+                log.debug("Loading {} with key {}", PARTICIPANT_CHILDREN_CACHE, inttraCompanyId);
                 return networkParticipantService.getAllChildren(inttraCompanyId);
             }
         };
@@ -304,7 +304,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<PartnerCustomLocationCacheKey, Optional<Geography>> geographyCacheLoader = new CacheLoader<PartnerCustomLocationCacheKey, Optional<Geography>>() {
             @Override
             public Optional<Geography> load(final PartnerCustomLocationCacheKey key) throws Exception {
-                log.info("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
+                log.debug("Loading {} with key {}", PARTNER_CUSTOM_LOCATION_CACHE, key);
                 return geographyService.getPartnerCustomGeography(key.getInttraCompanyId(), key.getUnlocCode());
             }
         };
@@ -329,7 +329,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<String, Optional<List<Subscription>>> cacheLoader = new CacheLoader<String, Optional<List<Subscription>>>() {
             @Override
             public Optional<List<Subscription>> load(final String inttraCompanyId) {
-                log.info("Loading {} with key {}", SUBSCRIPTION_CACHE, inttraCompanyId);
+                log.debug("Loading {} with key {}", SUBSCRIPTION_CACHE, inttraCompanyId);
                 return Optional.of(subscriptionService.getSubscriptions(Integer.parseInt(inttraCompanyId)));
             }
         };
