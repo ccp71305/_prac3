@@ -7,6 +7,7 @@ import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
+import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
@@ -56,6 +57,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private ServiceDefinition rpsServiceDefinition;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private CompanyCreationConfig companyCreationConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {

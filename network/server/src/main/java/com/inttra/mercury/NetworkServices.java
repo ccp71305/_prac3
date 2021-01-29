@@ -68,7 +68,9 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
+import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
+import com.inttra.mercury.networkparticipant.service.CompanyService;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
@@ -152,7 +154,9 @@ public class NetworkServices {
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
         // Add mapper classes to inttraDB
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class, InttraUserMapper.class);
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class,
+                InttraUserMapper.class,
+                com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -189,7 +193,8 @@ public class NetworkServices {
                 UserServiceResource.class,
                 GlobalCompanyResource.class,
                 UserResource.class,
-                ComplianceScreeningResource.class));
+                ComplianceScreeningResource.class,
+                CompanyResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -242,7 +247,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
-                        .transactionalServiceClasses(Collections.singletonList(InttraCompanyService.class))
+                        .transactionalServiceClasses(Arrays.asList(InttraCompanyService.class, CompanyService.class))
                         .build())
 
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))

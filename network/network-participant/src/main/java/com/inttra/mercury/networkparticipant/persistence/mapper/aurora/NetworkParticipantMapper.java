@@ -230,4 +230,7 @@ public interface NetworkParticipantMapper {
             "WHERE Id = #{id}")
     int deleteParticipantModuleById(int id);
 
+    @Select("select name from Network.`Language` where ISO6391Code = #{languagecode} ")
+    String getLanguageName(@Param("languagecode") String languagecode);
+
 }

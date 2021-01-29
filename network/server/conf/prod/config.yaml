@@ -163,3 +163,6 @@ rpsServiceDefinition:
   clientId: ${awsps:/inttra2/prod/mercuryservices/rpsservice/clientid}
   clientSecret: ${awsps:/inttra2/prod/mercuryservices/rpsservice/clientsecret}
 
+companyCreationConfig:
+  approverUserId: 1182835
+

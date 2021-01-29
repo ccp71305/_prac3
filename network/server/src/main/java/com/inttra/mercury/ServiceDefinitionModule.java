@@ -3,6 +3,7 @@ package com.inttra.mercury;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 
 public class ServiceDefinitionModule extends AbstractModule {
@@ -24,6 +25,10 @@ public class ServiceDefinitionModule extends AbstractModule {
 
         if(networkServicesConfig.getRpsServiceDefinition() != null) {
             bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(networkServicesConfig.getRpsServiceDefinition()));
+        }
+
+        if(networkServicesConfig.getCompanyCreationConfig() != null) {
+            bind(CompanyCreationConfig.class).toInstance(networkServicesConfig.getCompanyCreationConfig());
         }
     }
 }
