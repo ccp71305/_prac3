@@ -24,7 +24,7 @@ public abstract class SqsMessageHandler {
                              ThreadPoolConfig threadPoolConfig) {
         this.sqsClient = sqsClient;
         this.sqsConfig = sqsConfig;
-        threadPool = new BoundedThreadPool(threadPoolConfig.getThreads(), threadPoolConfig.getMaximumTasks());
+        this.threadPool = new BoundedThreadPool(threadPoolConfig.getThreads(), threadPoolConfig.getMaximumTasks());
     }
 
     /**
@@ -102,10 +102,6 @@ public abstract class SqsMessageHandler {
                 } catch (Exception e) {
                     log.error("Message failed: {}", sqsMessage.getMessageId(), e);
                     sqsClient.sendMessage(getSqsDqlUrl(), sqsMessage.getBody());
-                } finally {
-                    // if successful (no exceptions thrown) delete message from SQS
-                    log.debug("Deleting message: {}", sqsMessage.getMessageId());
-                    sqsClient.deleteMessage(getSqsUrl(), sqsMessage.getReceiptHandle());
                 }
                 log.debug("Completed message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
