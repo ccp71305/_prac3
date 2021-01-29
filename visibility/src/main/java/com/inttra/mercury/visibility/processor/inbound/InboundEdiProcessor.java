@@ -22,7 +22,6 @@ import com.inttra.mercury.visibility.service.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,7 +36,6 @@ public class InboundEdiProcessor extends SqsMessageHandler {
     private final ContainerEventService containerEventService;
     private final EventLogger eventLogger;
     private RandomGenerator randomGenerator;
-    private Clock clock;
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
@@ -47,24 +45,20 @@ public class InboundEdiProcessor extends SqsMessageHandler {
                                InboundMapperFactory ediMapperFactory,
                                ContainerEventService containerEventService,
                                EventLogger eventLogger,
-                               RandomGenerator randomGenerator,
-                               Clock clock) {
+                               RandomGenerator randomGenerator) {
         super(sqsClient, sqsConfig, threadPoolConfig);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;
         this.eventLogger = eventLogger;
         this.randomGenerator = randomGenerator;
-        this.clock = clock;
     }
 
     @Override
-    public void process(Message message) throws Exception {
-        final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-        final String workflowId = metaData.getWorkflowId();
-        final String runId = randomGenerator.randomUUID();
-        log.info("Processing workflowId : {}", workflowId);
-        final Event startRunEvent = startRunEvent(metaData, message, runId);
+    public void process(Message sqsMessage) throws Exception {
+        final MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+        log.info("Processing workflowId : {}", metaData.getWorkflowId());
+        final Event startRunEvent = startRunEvent(metaData, sqsMessage);
         boolean passed = false;
         ContainerEvent containerEvent = null;
         try {
@@ -81,15 +75,13 @@ public class InboundEdiProcessor extends SqsMessageHandler {
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             passed = true;
         } finally {
-            MetaData newMetaData = updateMetaData(metaData, passed);
-            publishCloseRunEvent(
-                    newMetaData,
-                    startRunEvent,
-                    runId,
-                    containerEvent,
-                    passed);
+            Map<String, String> newProperties =  (containerEvent != null)
+                    ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
+                    : null;
+            MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
+            publishCloseRunEvent(newMetaData, startRunEvent, passed, new HashMap<>());
+            deleteMessage(sqsMessage);
         }
-
     }
 
     @Override
@@ -112,19 +104,23 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         return containerEventSubmission.orElseThrow(() -> new ProcessingException(String.format("Could not convert inbound EDI to Canonical Container Event: %s", ediContainerEvent)));
     }
 
-    private Event startRunEvent(MetaData metaData, Message message, String runId) {
-        return eventLogger.logStartRunEvent(metaData, runId, message.getBody(), COMPONENT);
+    private Event startRunEvent(MetaData metaData, Message sqsMessage) {
+        String runId = randomGenerator.randomUUID();
+        return eventLogger.logStartRunEvent(metaData, runId, sqsMessage.getBody(), COMPONENT);
     }
 
-    private MetaData updateMetaData(MetaData mData, boolean status) {
+    private MetaData updateMetaData(MetaData metaData, boolean status, Map<String, String> additionalProperties) {
         String exitStatus = (status) ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE;
-        Map<String, String> projections = new HashMap<>(mData.getProjections());
+        Map<String, String> projections = new HashMap<>(metaData.getProjections());
+        if (additionalProperties != null && additionalProperties.size() > 0) {
+            projections.putAll(additionalProperties);
+        }
         return new MetaData.Builder(
-                mData.getWorkflowId(),
-                mData.getParentWorkflowId(),
-                mData.getRootWorkflowId(),
-                mData.getBucket(),
-                mData.getFileName(),
+                metaData.getWorkflowId(),
+                metaData.getParentWorkflowId(),
+                metaData.getRootWorkflowId(),
+                metaData.getBucket(),
+                metaData.getFileName(),
                 COMPONENT,
                 LocalDateTime.now())
                 .setProjections(projections)
@@ -132,24 +128,16 @@ public class InboundEdiProcessor extends SqsMessageHandler {
                 .build();
     }
 
-    private void publishCloseRunEvent(
-            final MetaData metaData,
-            final Event startRunEvent,
-            final String runId,
-            ContainerEvent containerEvent,
-            boolean success) {
-        final Map<String, String> tokenMap = new HashMap<>();
-        if (containerEvent != null) {
-            tokenMap.put(DYNAMO_ID, containerEvent.getHashKey());
-        }
+    private void publishCloseRunEvent(final MetaData metaData, final Event startRunEvent,
+                                      boolean success, final Map<String, String> tokens) {
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
-                runId,
+                startRunEvent.getRunId(),
                 metaData.toJsonString(),
                 COMPONENT,
                 success,
-                tokenMap);
+                tokens);
     }
 }
 
