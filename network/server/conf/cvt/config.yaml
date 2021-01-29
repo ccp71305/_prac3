@@ -165,5 +165,5 @@ rpsServiceDefinition:
   clientSecret: ${awsps:/inttra2/cvt/mercuryservices/rpsservice/clientsecret}
 
 companyCreationConfig:
-  approverUserId: 956321
+  approverUserId: 811287
 
