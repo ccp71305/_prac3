@@ -82,22 +82,18 @@ public class RestrictedPartyScreeningService {
     }
 
     private PartnerOutboundResponse parseResponse(Response response) {
-        if(response != null) {
-            try {
-                if(Response.Status.OK.getStatusCode() == response.getStatus()) {
-                    return response.readEntity(PartnerOutboundResponse.class);
-                }
-                else {
-                    String error = String.format("Error: During RPS API Call.. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
-                    throw new ProcessingException(error);
-                }
+        try {
+            if(Response.Status.OK.getStatusCode() == response.getStatus()) {
+                return response.readEntity(PartnerOutboundResponse.class);
             }
-            catch (Exception ex) {
-                log.error("RPS response parsing error: response received:  " + response.readEntity(String.class), ex);
-                throw new ProcessingException(ex);
+            else {
+                String error = String.format("Error: During RPS API Call.. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                throw new ProcessingException(error);
             }
         }
-
-        return null;
+        catch (Exception ex) {
+            log.error("RPS response parsing error: response received:  " + response.readEntity(String.class), ex);
+            throw new ProcessingException(ex);
+        }
     }
 }
