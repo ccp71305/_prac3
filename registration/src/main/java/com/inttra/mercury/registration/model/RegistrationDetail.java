@@ -16,6 +16,7 @@ import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
@@ -27,6 +28,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.constraints.Size;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -63,7 +65,12 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotEmpty()
+    @Size(max = 40)
     private String streetAddress;
+
+    @DynamoDBAttribute
+    @Size(max = 40)
+    private String streetAddress2;
 
     @DynamoDBAttribute
     @NotEmpty()
@@ -152,6 +159,10 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     private List<MessageLog> activityMessageLogs;
+
+    @DynamoDBIgnore
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String logMessage;
 
     @Override
     public Date getExpiresOn() {

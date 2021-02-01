@@ -20,6 +20,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
@@ -69,7 +70,7 @@ public class RegistrationResource {
 
     @GET
     @Timed
-    @Path("/fetch/{registrationfetchtype}")
+    @Path("fetch/{registrationfetchtype}")
     @RolesAllowed({"REGISTRATION_ADMIN"})
     public List<RegistrationDetail> fetchRegistrations(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationfetchtype") String registrationfetchtype) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
@@ -95,4 +96,45 @@ public class RegistrationResource {
                     throw new IllegalArgumentException("Unknown fetch type");
         }
     }
+
+    @POST
+    @Timed
+    @Path("process/assigninttracompanyId/{registrationId}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail assignInttraCompanyId(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, registrationId);
+    }
+
+    @POST
+    @Timed
+    @Path("process/docompliance/{registrationId}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail doCompliance(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.doComplianceCheck(inttraPrincipal, registrationId);
+    }
+
+    @POST
+    @Timed
+    @Path("process/createcompany/{registrationId}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail createCompany(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.createCompany(inttraPrincipal, registrationId);
+    }
+
+
+    @POST
+    @Timed
+    @Path("process/update")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail updateRegistration(@Context SecurityContext context,
+                                                 @Valid @NotNull RegistrationDetail registrationDetailToUpdate,
+                                                 @QueryParam("triggerofac") Boolean triggerOfacCheck) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.updateRegistration(inttraPrincipal, registrationDetailToUpdate,
+                triggerOfacCheck != null ? triggerOfacCheck.booleanValue() : false);
+    }
+
 }

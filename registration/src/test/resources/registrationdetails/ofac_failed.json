@@ -1,0 +1,37 @@
+{
+  "registrationId": "ba8e635a-0e94-4d55-8b39-bc4f6eb63834",
+  "version": 1,
+  "companyName": "TestCompany Name",
+  "companyRole": "Booker",
+  "streetAddress": "1 Upper pond road",
+  "countryCode": "US",
+  "countryName": "United States",
+  "subdivisionName": "New Jersey",
+  "cityCode": "USPAR",
+  "cityName": "Parsippany",
+  "postalCode": "07054",
+  "firstName": "fUser",
+  "lastName": "lUser",
+  "businessEmail": "fuser.luser@test.com",
+  "phoneNumber": "09099989890",
+  "preferredLanguage": "en",
+  "jobLevel": "jlevel",
+  "jobFunction": "jFunction",
+  "termsOfServiceChecked": true,
+  "communicationConsentChecked": true,
+  "registrationStatus": "OFAC_FAILED",
+  "submittedOn": "2021-01-20T06:31:53.842097Z",
+  "inttraCompanyId":"888888",
+  "audit": {
+    "createdById": "123",
+    "createdDateUtc": "2021-01-20T06:31:53.840495Z"
+  },
+  "expiresOn": "2022-02-24T06:31:53.000+0000",
+  "activityMessageLogs": [
+    {
+      "version": 1,
+      "message": "Registration Submitted",
+      "loggedById": "123"
+    }
+  ]
+}
