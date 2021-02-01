@@ -12,9 +12,9 @@ public class SQSConfig {
     private int messagesPerRead;
     private int waitInSeconds;
 
-    private String validationUrl;
-    private String validationDlqUrl;
-    private String matchingUrl;
-    private String matchingDlqUrl;
-
+    private String inboundUrl;
+    private String inboundDlqUrl;
+    private String outboundUrl;
+    private String outboundDlqUrl;
+    private String name;
 }

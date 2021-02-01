@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.processor.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -29,6 +30,7 @@ import java.util.Optional;
 
 @Slf4j
 public class InboundEdiProcessor extends SqsMessageHandler {
+    public static final String SQS_NAME = "inboundProcessor";
     public static final String COMPONENT = "visibility";
     public static final String DYNAMO_ID = "dynamoDdId";
     private final S3WorkspaceService s3WorkspaceService;
@@ -39,7 +41,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
-                               SQSConfig sqsConfig,
+                               @Named(SQS_NAME) SQSConfig sqsConfig,
                                ThreadPoolConfig threadPoolConfig,
                                S3WorkspaceService s3WorkspaceService,
                                InboundMapperFactory ediMapperFactory,
@@ -83,12 +85,6 @@ public class InboundEdiProcessor extends SqsMessageHandler {
             deleteMessage(sqsMessage);
         }
     }
-
-    @Override
-    public String getSqsUrl() {return getSqsConfig().getValidationUrl();}
-
-    @Override
-    public String getSqsDqlUrl() {return getSqsConfig().getValidationDlqUrl();}
 
     private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {
         String ediAsJson = s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());

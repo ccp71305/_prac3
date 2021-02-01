@@ -5,6 +5,9 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.visibility.model.DateToEpochSecond;
 import com.inttra.mercury.visibility.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
@@ -14,8 +17,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.OffsetDateTime;
 import java.util.Date;
 
+@JsonIgnoreProperties(ignoreUnknown=true)
 @Data
 @Builder
 @NoArgsConstructor
@@ -36,5 +41,9 @@ public class ContainerEvent implements DynamoHashKey<String> {
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
+
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    private OffsetDateTime lastModifiedDateUtc;
 
 }

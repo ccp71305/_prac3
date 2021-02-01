@@ -22,6 +22,7 @@
         <swagger.version>1.5.15</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <jmockit.version>1.49</jmockit.version>
+        <es.version>6.8.13</es.version>
     </properties>
 
     <dependencies>
@@ -45,14 +46,6 @@
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>jcl-over-slf4j</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>vc.inreach.aws</groupId>
-                    <artifactId>aws-signing-request-interceptor</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>io.searchbox</groupId>
-                    <artifactId>jest</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>com.amazonaws</groupId>
@@ -141,6 +134,26 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>messaging-helper</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-sns</artifactId>
+            <version>${aws.java.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-lambda-java-events</artifactId>
+            <version>2.2.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.elasticsearch.client</groupId>
+            <artifactId>elasticsearch-rest-high-level-client</artifactId>
+            <version>${es.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>subscriptionhelper</artifactId>
             <version>1.0</version>
         </dependency>
     </dependencies>

@@ -5,11 +5,12 @@ import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationComman
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 
 import java.util.List;
+import java.util.Set;
 
 public class VisibilityApplicationConfig extends ApplicationConfiguration {
 
     private DynamoDbConfig dynamoDbConfig;
-    private SQSConfig sqsConfig;
+    private Set<SQSConfig> sqsConfigs;
     private ThreadPoolConfig threadPoolConfig;
     private EventLoggingConfig eventLoggingConfig;
     private ESConfiguration esConfiguration;
@@ -32,12 +33,10 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
                 .orElse(null);
     }
 
-    public SQSConfig getSqsConfig() {
-        return sqsConfig;
-    }
+    public Set<SQSConfig> getSqsConfigs() {return sqsConfigs;}
 
-    public void setSqsConfig(SQSConfig sqsConfig) {
-        this.sqsConfig = sqsConfig;
+    public void setSqsConfigs(Set<SQSConfig> sqsConfigs) {
+        this.sqsConfigs = sqsConfigs;
     }
 
     public ThreadPoolConfig getThreadPoolConfig() {

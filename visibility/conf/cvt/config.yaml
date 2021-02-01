@@ -127,12 +127,13 @@ securityResources:
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
-sqsConfig:
-  messagesPerRead: 10
-  waitInSeconds: 10
-  inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
-  inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
-  outputUrl:
+sqsConfigs:
+  - name: inboundProcessor
+    messagesPerRead: 10
+    waitInSeconds: 10
+    inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
+    inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
+    outputUrl:
 
 threadPoolConfig:
   threads: 4
@@ -141,3 +142,8 @@ threadPoolConfig:
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
   enabled: false
+
+esConfiguration:
+  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com/
+  region: us-east-1
+  service: es
