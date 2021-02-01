@@ -1,5 +1,7 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
+import com.amazonaws.services.sns.model.Subscription;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;
@@ -11,6 +13,7 @@ import lombok.NoArgsConstructor;
 import java.util.Map;
 import java.util.Set;
 
+@JsonIgnoreProperties(ignoreUnknown=true)
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,7 +26,7 @@ public class ContainerEventEnrichedProperties {
     private Set<String> matchedBookings;
     private Set<String> matchedShippingInstructions;
     private Set<String> matchedBillOfLadings;
-    private Set<NetworkParticipant> recipientNetworkParticipants;
-    private Set<Reference> requestedAndMatchedReferences;
-
+    private Set<String> recipientCompanyIds;
+    private Set<Reference> matchedReferences;
+    private Set<Subscription> subscriptions;
 }

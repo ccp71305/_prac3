@@ -16,6 +16,7 @@ import com.inttra.mercury.messaging.logging.EventPublisher;
 import com.inttra.mercury.messaging.logging.SNSEventPublisher;
 import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.visibility.logging.EmptyEventPublisher;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
@@ -58,16 +59,24 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(GeographyService.class).to(GeographyServiceImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
-        bind(SQSConfig.class).toInstance(applicationConfig.getSqsConfig());
+
+        if (applicationConfig.getSqsConfigs() != null) {
+            applicationConfig.getSqsConfigs()
+                    .forEach(sqsConfig -> bind(SQSConfig.class)
+                            .annotatedWith(Names.named(sqsConfig.getName()))
+                            .toInstance(sqsConfig));
+        }
         bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
 
         Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
         actionBinder.addBinding().to(IFTSTAMapper.class);
         actionBinder.addBinding().to(T315Mapper.class);
-        bind(SqsMessageHandler.class).to(InboundEdiProcessor.class);
 
         bind(RandomGenerator.class).toInstance(new RandomGenerator());
         bind(Clock.class).toInstance(Clock.systemUTC());
+        install(new JestModule(applicationConfig.getEsConfiguration()));
+        Multibinder<SqsMessageHandler> handlerBinder = Multibinder.newSetBinder(binder(), SqsMessageHandler.class);
+        handlerBinder.addBinding().to(InboundEdiProcessor.class);
 
     }
 

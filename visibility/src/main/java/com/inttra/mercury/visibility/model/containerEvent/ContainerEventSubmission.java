@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.model.Date;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Set;
 
+@JsonIgnoreProperties(ignoreUnknown=true)
 @Data
 @Builder
 @AllArgsConstructor

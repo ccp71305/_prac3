@@ -13,8 +13,8 @@ import java.util.List;
 
 @Slf4j
 public abstract class SqsMessageHandler {
-    private final SQSClient sqsClient;
-    private final SQSConfig sqsConfig;
+    protected final SQSClient sqsClient;
+    protected final SQSConfig sqsConfig;
     private final BoundedThreadPool threadPool;
     private volatile boolean notStopped = true;
 
@@ -82,7 +82,7 @@ public abstract class SqsMessageHandler {
     // Get messages from SQS
     private List<Message> getMessages() {
         return sqsClient.receiveMessage(
-                getSqsUrl(),
+                sqsConfig.getInboundUrl(),
                 sqsConfig.getMessagesPerRead(),
                 sqsConfig.getWaitInSeconds()
         );
@@ -96,14 +96,14 @@ public abstract class SqsMessageHandler {
                 long start = System.currentTimeMillis();
                 try {
                     // process SQS message
-                    log.debug("Processing message: {}", sqsMessage.getMessageId());
+                    log.debug("Processing SQS Message: {}", sqsMessage.getMessageId());
                     process(sqsMessage);
-                    log.debug("Successfully processed message: {}", sqsMessage.getMessageId());
+                    log.debug("Successfully processed SQS Message: {}", sqsMessage.getMessageId());
                 } catch (Exception e) {
-                    log.error("Message failed: {}", sqsMessage.getMessageId(), e);
-                    sqsClient.sendMessage(getSqsDqlUrl(), sqsMessage.getBody());
+                    log.error("SQS Message failed: {}", sqsMessage.getMessageId(), e);
+                    sqsClient.sendMessage(sqsConfig.getInboundDlqUrl(), sqsMessage.getBody());
                 }
-                log.debug("Completed message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
+                log.debug("Completed SQS message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
         };
     }
@@ -111,23 +111,13 @@ public abstract class SqsMessageHandler {
     // actual work goes here
     public abstract void process(Message sqsMessage) throws Exception;
 
-    // Get Input SQS URL
-    public abstract String getSqsUrl();
-
-    // Get Input DLQ SQS URL
-    public abstract String getSqsDqlUrl();
-
-    protected SQSConfig getSqsConfig() {
-        return sqsConfig;
-    }
-
     protected void deleteMessage(Message sqsMessage) {
         try {
             // if successful (no exceptions thrown) delete message from SQS
-            log.debug("Deleting message: {}", sqsMessage.getMessageId());
-            sqsClient.deleteMessage(getSqsUrl(), sqsMessage.getReceiptHandle());
+            log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
+            sqsClient.deleteMessage(sqsConfig.getInboundUrl(), sqsMessage.getReceiptHandle());
         } catch (Exception e) {
-            log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), getSqsUrl(), e);
+            log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getInboundDlqUrl(), e);
         }
     }
 

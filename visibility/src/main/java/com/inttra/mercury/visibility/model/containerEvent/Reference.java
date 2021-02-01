@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @ApiModel
 public class Reference {
-    @ApiModelProperty(value = "References type", required = true)
+    @ApiModelProperty(value = "References type", allowableValues = "CarrierBookingReference, BillOfLadingNumber", required = true)
     private ReferenceType referenceType;
 
     @ApiModelProperty(value = "References value", required = true)

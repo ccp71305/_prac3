@@ -42,8 +42,8 @@ public class SqsMessageHandlerTest {
     @Before
     public void setup() {
         sqsConfig = new SQSConfig();
-        sqsConfig.setValidationUrl("in");
-        sqsConfig.setValidationDlqUrl("dlq");
+        sqsConfig.setInboundUrl("url");
+        sqsConfig.setInboundDlqUrl("dlq");
         sqsConfig.setMessagesPerRead(1);
         sqsConfig.setWaitInSeconds(0);
 
@@ -71,10 +71,6 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
-            @Override
-            public String getSqsUrl() {return " url";}
-            @Override
-            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -118,10 +114,6 @@ public class SqsMessageHandlerTest {
                     //do nothing
                 }
             }
-            @Override
-            public String getSqsUrl() {return " url";}
-            @Override
-            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);
@@ -174,10 +166,6 @@ public class SqsMessageHandlerTest {
                 }
                 throw new RuntimeException("Mocked Error");
             }
-            @Override
-            public String getSqsUrl() {return " url";}
-            @Override
-            public String getSqsDqlUrl() {return " url";}
         };
 
         Thread t = createHandlerThread(sqsMessageHandler);

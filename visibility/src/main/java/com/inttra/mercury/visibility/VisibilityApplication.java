@@ -1,6 +1,8 @@
 package com.inttra.mercury.visibility;
 
 import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
@@ -9,6 +11,7 @@ import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandlerManager;
 import com.inttra.mercury.visibility.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.resource.VisibilityResource;
@@ -19,6 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class VisibilityApplication {
 
@@ -46,8 +50,12 @@ public class VisibilityApplication {
 
 	private static void startEdiListener(VisibilityApplicationConfig config, Environment env, Injector injector)
             throws Exception {
-        SqsMessageHandlerManager listener = injector.getInstance(SqsMessageHandlerManager.class);
-        env.lifecycle().manage(listener);
-        listener.start();
+        // Start multiple SQS listeners at startup
+        Set<SqsMessageHandler> handlers = injector.getInstance(Key.get(new TypeLiteral<Set<SqsMessageHandler>>() {}));
+        for(SqsMessageHandler handler : handlers) {
+            SqsMessageHandlerManager listener = new SqsMessageHandlerManager(handler);
+            env.lifecycle().manage(listener);
+            listener.start();
+        }
     }
 }

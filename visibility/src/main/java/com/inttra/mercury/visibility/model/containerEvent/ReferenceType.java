@@ -2,5 +2,12 @@ package com.inttra.mercury.visibility.model.containerEvent;
 
 public enum ReferenceType {
     CarrierBookingReference,
-    BillOfLadingNumber
+    BillOfLadingNumber,
+    PurchaseOrderNumber,
+    ContractPartyReferenceNumber,
+    ConsigneeReferenceNumber,
+    ShipperReferenceNumber,
+    FreightForwarderRefNumber,
+    INTTRAReferenceNumber,
+    ShipmentID
 }
