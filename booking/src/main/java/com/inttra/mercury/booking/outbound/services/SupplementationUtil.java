@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -62,6 +63,11 @@ public class SupplementationUtil {
             CancelMessage message = (CancelMessage) copyOfContract;
             message.setShipmentId(requestAmend.getShipmentId());
         }
+
+        if(copyOfContract.getBookingStateValue().equals(BookingState.AMEND) && StringUtils.isNotBlank(booking.calcCarrierReferenceNumber())) {
+            BookingRequestContract amendContract = (BookingRequestContract) copyOfContract;
+            amendContract.setCarrierReferenceNumber(booking.calcCarrierReferenceNumber());
+        }
     }
 
     /**
@@ -109,6 +115,7 @@ public class SupplementationUtil {
                     || BCReferenceType.FreightForwarderRefNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.PurchaseOrderNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.ShipperReferenceNumber.name().equals(r.calcReferenceType())
+                    || BCReferenceType.OutboundBookingAgentRefNumber.name().equals(r.calcReferenceType())
                         //added InternalTransactionNumber for ANSI Supplementation. Only getting used in ANSI Confirm Out
                     || BCReferenceType.InternalTransactionNumber.name().equals(r.calcReferenceType()))
                 .map(r -> BCReference.builder()
