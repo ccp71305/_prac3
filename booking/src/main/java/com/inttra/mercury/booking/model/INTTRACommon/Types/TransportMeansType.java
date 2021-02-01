@@ -12,7 +12,7 @@ public enum TransportMeansType {
     Road("Road"),
     RailOrRoad("Rail or Road"),
     Barge("Barge"),
-    Truck("Truck"),
+    Truck("Truck"), // Deprecated. TODO: Not removed as there could be existing records. Remove in 6 months
     Other("Other"),
     NotSpecified("Not Specified");
 
