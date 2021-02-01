@@ -42,7 +42,7 @@ public class RestrictedPartyScreeningService {
 
         this.client = new JerseyClientBuilder(environment)
                 .using(jerseyClientConfiguration)
-                .build(environment.getName());
+                .build(String.format("%s-RPS", environment.getName()));
         this.client.register(feature);
     }
 
