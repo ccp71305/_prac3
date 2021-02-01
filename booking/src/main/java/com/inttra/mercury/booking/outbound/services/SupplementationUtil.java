@@ -115,6 +115,7 @@ public class SupplementationUtil {
                     || BCReferenceType.FreightForwarderRefNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.PurchaseOrderNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.ShipperReferenceNumber.name().equals(r.calcReferenceType())
+                    || BCReferenceType.OutboundBookingAgentRefNumber.name().equals(r.calcReferenceType())
                         //added InternalTransactionNumber for ANSI Supplementation. Only getting used in ANSI Confirm Out
                     || BCReferenceType.InternalTransactionNumber.name().equals(r.calcReferenceType()))
                 .map(r -> BCReference.builder()
