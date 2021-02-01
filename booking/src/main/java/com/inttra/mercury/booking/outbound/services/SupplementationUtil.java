@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -61,6 +62,11 @@ public class SupplementationUtil {
         if (requestAmend != null && requestAmend.getShipmentId() != null && copyOfContract.getBookingStateValue() == BookingState.CANCEL) {
             CancelMessage message = (CancelMessage) copyOfContract;
             message.setShipmentId(requestAmend.getShipmentId());
+        }
+
+        if(copyOfContract.getBookingStateValue().equals(BookingState.AMEND) && StringUtils.isNotBlank(booking.calcCarrierReferenceNumber())) {
+            BookingRequestContract amendContract = (BookingRequestContract) copyOfContract;
+            amendContract.setCarrierReferenceNumber(booking.calcCarrierReferenceNumber());
         }
     }
 
