@@ -1,5 +1,6 @@
 package com.inttra.mercury.compliance.services;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.compliance.model.Request.Contacts;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
@@ -15,6 +16,7 @@ import com.inttra.mercury.rps.model.PartnerOutboundResponse;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.BadRequestException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +31,10 @@ public class ComplianceScreeningService {
     }
 
     public NPComplianceResponse doCompliance(NPComplianceRequest npComplianceRequest) {
+
+        validateFieldForEmpty(npComplianceRequest.getInttraCompanyId(), "InttraCompanyId cannot be empty");
+        validateFieldForEmpty(npComplianceRequest.getCompanyName(), "Company name cannot be empty");
+
         log.info(String.format("Compliance Screening Service started for inttraCompanyId: %s",
                 npComplianceRequest.getInttraCompanyId()));
 
@@ -115,5 +121,11 @@ public class ComplianceScreeningService {
         }
 
         return contactList;
+    }
+
+    private void validateFieldForEmpty(String value, String errorMessage) {
+        if(Strings.isNullOrEmpty(value) || Strings.isNullOrEmpty(value.trim())) {
+            throw new BadRequestException(errorMessage);
+        }
     }
 }

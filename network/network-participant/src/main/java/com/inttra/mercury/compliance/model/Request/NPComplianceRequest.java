@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import javax.validation.constraints.NotEmpty;
 
 @Data
 @AllArgsConstructor
@@ -18,11 +18,11 @@ import javax.validation.constraints.NotNull;
 public class NPComplianceRequest {
 
     @Valid
-    @NotNull
+    @NotEmpty
     private String inttraCompanyId;
 
     @Valid
-    @NotNull
+    @NotEmpty
     private String companyName;
 
     private Address address;
