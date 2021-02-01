@@ -5,13 +5,16 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
+import io.dropwizard.setup.Environment;
 
 public class ServiceDefinitionModule extends AbstractModule {
 
     private final NetworkServicesConfig networkServicesConfig;
+    private final Environment environment;
 
-    public ServiceDefinitionModule(NetworkServicesConfig networkServicesConfig) {
+    public ServiceDefinitionModule(NetworkServicesConfig networkServicesConfig, Environment environment) {
         this.networkServicesConfig = networkServicesConfig;
+        this.environment = environment;
     }
 
     @Override
@@ -24,7 +27,7 @@ public class ServiceDefinitionModule extends AbstractModule {
         }
 
         if(networkServicesConfig.getRpsServiceDefinition() != null) {
-            bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(networkServicesConfig.getRpsServiceDefinition()));
+            bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(networkServicesConfig.getRpsServiceDefinition(), environment, networkServicesConfig.getJerseyClientConfiguration()));
         }
 
         if(networkServicesConfig.getCompanyCreationConfig() != null) {

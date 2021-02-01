@@ -27,7 +27,8 @@ public class RPSModule extends AbstractModule {
         }
 
         if(authServiceConfig.getRpsServiceDefinition() != null) {
-            bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(authServiceConfig.getRpsServiceDefinition()));
+            bind(RestrictedPartyScreeningService.class).toInstance(new RestrictedPartyScreeningService(authServiceConfig.getRpsServiceDefinition()
+                    , environment, authServiceConfig.getJerseyClientConfiguration()));
         }
     }
 }
