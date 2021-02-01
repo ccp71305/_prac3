@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -9,11 +10,9 @@ import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
-import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -33,8 +32,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -43,9 +40,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Carrier Booking API")
 public class CarrierBookingResource {
-
-    private static final MessageSupport messages = new MessageSupport("BookingResource");
-
+    
     private BookingService bookingService;
 
     private ValidationService validationService;
@@ -94,30 +89,30 @@ public class CarrierBookingResource {
     @ApiOperation(value = "Decline a submitted booking", notes = "Carrier operation", response = BookingResult.class)
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(@Context SecurityContext sc,
-                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
+                            @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                             DeclineRequest contract) {
         DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
         declineReplaceMessage.setInttraReference(inttraReference);
         declineReplaceMessage.setBookingState(BookingState.DECLINE);
         declineReplaceMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        try {
-            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            declineReplaceMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    simpleDateFormat.parse(declineReplaceMessage.getCreationDate().getDateValue()).toString() ,
-                    DateFormat.CCYYMMDDHHMM));
-        } catch (Exception e) {
-            declineReplaceMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
-                    DateFormat.CCYYMMDDHHMM));
-        }
-        declineReplaceMessage.setTransactionContact(new Contact(actor.calcFullName(),
+        BookingResourceUtil.setCreationDate(declineReplaceMessage);
+
+        if (actor instanceof User ) {
+            declineReplaceMessage.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.ConfirmedWith,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
+        } else {
+            declineReplaceMessage.setTransactionContact(new Contact(actor.calcFullName(),
+                    ContactType.ConfirmedWith,
+                    Collections.emptyList(),
+                    Collections.emptyList(),
+                    ((Client) actor).getEmailAddress() != null ? Collections.singletonList(((Client) actor).getEmailAddress()) : Collections.emptyList()));
+        }
 
-        declineReplaceMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+            declineReplaceMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return BookingResourceUtil.calcResponse(bookingService.decline(actor, declineReplaceMessage, null));
     }
 
