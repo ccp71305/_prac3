@@ -5,13 +5,15 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rps.model.PartnerInboundRequest;
 import com.inttra.mercury.rps.model.PartnerOutboundResponse;
+import io.dropwizard.client.JerseyClientBuilder;
+import io.dropwizard.client.JerseyClientConfiguration;
+import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.client.ClientConfig;
 import org.glassfish.jersey.client.authentication.HttpAuthenticationFeature;
 
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -28,7 +30,9 @@ public class RestrictedPartyScreeningService {
 
 
     @Inject
-    public RestrictedPartyScreeningService(final ServiceDefinition rpsServiceDefinition) {
+    public RestrictedPartyScreeningService(final ServiceDefinition rpsServiceDefinition,
+                                           Environment environment,
+                                           final JerseyClientConfiguration jerseyClientConfiguration) {
         this.rpsServiceDefinition = rpsServiceDefinition;
 
         HttpAuthenticationFeature feature = HttpAuthenticationFeature.basicBuilder()
@@ -36,28 +40,29 @@ public class RestrictedPartyScreeningService {
                 .credentials(rpsServiceDefinition.getClientId(), rpsServiceDefinition.getClientSecret())
                 .build();
 
-        ClientConfig clientConfig = new ClientConfig();
-        clientConfig.register(feature) ;
-
-        this.client = ClientBuilder.newClient(clientConfig);
+        this.client = new JerseyClientBuilder(environment)
+                .using(jerseyClientConfiguration)
+                .build(String.format("%s-RPS", environment.getName()));
+        this.client.register(feature);
     }
 
     public PartnerOutboundResponse screenParty(PartnerInboundRequest inbound) {
         String inbound_Xml = buildInboundXml(inbound);
-        long startTime = System.currentTimeMillis();
-        Response response = this.client
-                                .target(rpsServiceDefinition.getUri())
-                                .request()
-                                .post(Entity.entity(inbound_Xml, MediaType.APPLICATION_XML_TYPE));
-        log.info(String.format("Time taken to screen partnerId %s is %s ms", inbound.getPartner_Id(), System.currentTimeMillis() - startTime));
-        if(Response.Status.OK.getStatusCode() == response.getStatus()) {
-            return response.readEntity(PartnerOutboundResponse.class);
+        try {
+            long startTime = System.currentTimeMillis();
+            Response response = this.client
+                    .target(rpsServiceDefinition.getUri())
+                    .request()
+                    .post(Entity.entity(inbound_Xml, MediaType.APPLICATION_XML_TYPE));
+
+            log.info(String.format("Time taken to screen partnerId %s is %s ms", inbound.getPartner_Id(), System.currentTimeMillis() - startTime));
+            return parseResponse(response);
         }
-        else {
-            String error = String.format("Error: During RPS API Call.. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
-            log.error(error);
-            throw new RuntimeException(error);
+        catch(Exception ex) {
+            log.error("Error during RPS call: ", ex);
+            throw new RuntimeException(ex);
         }
+
     }
 
     public String buildInboundXml(PartnerInboundRequest inbound) {
@@ -73,6 +78,22 @@ public class RestrictedPartyScreeningService {
         } catch (Exception e) {
             log.error("Error while generating Xml request: ", e);
             throw new BadRequestException(e);
+        }
+    }
+
+    private PartnerOutboundResponse parseResponse(Response response) {
+        try {
+            if(Response.Status.OK.getStatusCode() == response.getStatus()) {
+                return response.readEntity(PartnerOutboundResponse.class);
+            }
+            else {
+                String error = String.format("Error: During RPS API Call.. ResponseCode %s , Message : %s", response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                throw new ProcessingException(error);
+            }
+        }
+        catch (Exception ex) {
+            log.error("RPS response parsing error: response received:  " + response.readEntity(String.class), ex);
+            throw new ProcessingException(ex);
         }
     }
 }
