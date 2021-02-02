@@ -17,6 +17,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import javax.ws.rs.BadRequestException;
 import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -112,6 +113,25 @@ public class ComplianceScreeningResourceTest {
 
     verify(rpsService, times(1)).screenParty(any(PartnerInboundRequest.class));
     verifyNoMoreInteractions(rpsService);
+  }
+
+  @Test
+  public void doComplianceBadRequest() {
+    testForBadRequestException(NPComplianceRequest.builder().build());
+    testForBadRequestException(NPComplianceRequest.builder().inttraCompanyId("999").companyName("").build());
+    testForBadRequestException(NPComplianceRequest.builder().companyName("999").build());
+    testForBadRequestException(NPComplianceRequest.builder().inttraCompanyId("").companyName("").build());
+  }
+
+
+  private void testForBadRequestException(NPComplianceRequest npComplianceRequest) {
+    try {
+      complianceScreeningService.doCompliance(npComplianceRequest);
+      Assert.fail();
+    }
+    catch (BadRequestException bde) {
+    }
+
   }
 
 }
