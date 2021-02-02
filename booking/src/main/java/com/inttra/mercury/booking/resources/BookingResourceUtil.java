@@ -3,9 +3,13 @@ package com.inttra.mercury.booking.resources;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.service.BookingResult;
 
 import javax.ws.rs.core.Response;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 
 public class BookingResourceUtil {
 
@@ -35,6 +39,20 @@ public class BookingResourceUtil {
                         .build();
             default:
                 throw new IllegalArgumentException(String.format("Unknown BookingDisposition %s", bookingResult.getDisposition()));
+        }
+    }
+
+    //Validate Date, override to Current Date if no valid date provided. 
+    public static void setCreationDate(Contract message) {
+        try {
+            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
+            message.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    simpleDateFormat.parse(message.getCreationDate().getDateValue()).toString() ,
+                    DateFormat.CCYYMMDDHHMM));
+        } catch (Exception e) {
+            message.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                    DateFormat.CCYYMMDDHHMM));
         }
     }
 }

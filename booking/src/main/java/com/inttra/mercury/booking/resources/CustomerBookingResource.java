@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Booking;
@@ -150,22 +151,23 @@ public class CustomerBookingResource {
         if (contract != null) {
             cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         }
-        try {
-            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            cancelMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    simpleDateFormat.parse(cancelMessage.getCreationDate().getDateValue()).toString() ,
-                    DateFormat.CCYYMMDDHHMM));
-        } catch (Exception e) {
-            cancelMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
-                    DateFormat.CCYYMMDDHHMM));
-        }
-        cancelMessage.setTransactionContact(new Contact(actor.calcFullName(),
-                ContactType.InformationContact,
-                ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
-                ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
-                ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
 
+        BookingResourceUtil.setCreationDate(cancelMessage);
+
+        if (actor instanceof User ) {
+            cancelMessage.setTransactionContact(new Contact(actor.calcFullName(),
+                    ContactType.InformationContact,
+                    ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
+                    ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
+                    ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
+        } else {
+            cancelMessage.setTransactionContact(new Contact(actor.calcFullName(),
+                    ContactType.InformationContact,
+                    Collections.emptyList(),
+                    Collections.emptyList(),
+                    ((Client) actor).getEmailAddress() != null ? Collections.singletonList(((Client) actor).getEmailAddress()) : Collections.emptyList()));
+        }
+        
         cancelMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return BookingResourceUtil.calcResponse(bookingService.cancel(actor, cancelMessage, null));
     }
