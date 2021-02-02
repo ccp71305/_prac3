@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -9,7 +10,9 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 
 import javax.inject.Inject;
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
@@ -35,8 +38,18 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 
 	@Override
 	public  ContainerEvent save(ContainerEvent containerEvent) {
-		containerEvent.setHashKey(UUID.randomUUID().toString());
+		if (Strings.isNullOrEmpty(containerEvent.getHashKey())) {
+			containerEvent.setHashKey(UUID.randomUUID().toString());
+		}
 		containerEvent.setExpiresOn(java.util.Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)));
+		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.save(containerEvent);
+	}
+
+	@Override
+	public  ContainerEvent update(ContainerEvent containerEvent) {
+		containerEvent.setExpiresOn(java.util.Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)));
+		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+		return super.update(containerEvent);
 	}
 }
