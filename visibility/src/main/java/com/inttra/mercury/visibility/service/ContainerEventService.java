@@ -34,4 +34,12 @@ public class ContainerEventService {
         }
         return containerEventDao.findById(id);
     }
+
+    public ContainerEvent update(ContainerEvent containerEvent) {
+        return containerEventDao.update(containerEvent);
+    }
+
+    public ContainerEvent add(ContainerEvent containerEvent) {
+        return containerEventDao.save(containerEvent);
+    }
 }
