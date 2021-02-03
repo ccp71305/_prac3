@@ -213,10 +213,12 @@ public class CustomizationHandler {
             List<String> srNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.ShipperReferenceNumber);
             List<String> poNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.PurchaseOrderNumber);
             List<String> contractPartyNumberList = getCustomerReferenceValues(customerRefererences, BRReferenceType.ContractPartyReferenceNumber);
+            List<String> outboundBookingAgentRefNum = getCustomerReferenceValues(customerRefererences, BRReferenceType.OutboundBookingAgentRefNumber);
             removeCarrierReference(allReferences, BCReferenceType.FreightForwarderRefNumber, ffNumberList);
             removeCarrierReference(allReferences, BCReferenceType.ShipperReferenceNumber, srNumberList);
             removeCarrierReference(allReferences, BCReferenceType.PurchaseOrderNumber, poNumberList);
             removeCarrierReference(allReferences, BCReferenceType.ContractPartyReferenceNumber, contractPartyNumberList);
+            removeCarrierReference(allReferences, BCReferenceType.OutboundBookingAgentRefNumber, outboundBookingAgentRefNum);
         }
     }
 
