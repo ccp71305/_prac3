@@ -86,7 +86,7 @@ public class RegistrationService {
         if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
         }
-        RegistrationDetail registrationFromDB = getRegistrationDetailForId(registrationDetailToBeUpdated.getRegistrationId());
+        RegistrationDetail registrationFromDB = getRegistrationDetailForId(registrationDetailToBeUpdated.getRegistrationId(), registrationDetailToBeUpdated.getVersion());
         supplementRegistrationDetailForUpdate(registrationDetailToBeUpdated, registrationFromDB, loggedInUser, registrationDetailToBeUpdated.getLogMessage());
         RegistrationDetail updatedRegistration = updateRegistrationDetail(registrationDetailToBeUpdated);
 
@@ -144,11 +144,7 @@ public class RegistrationService {
     }
 
     public RegistrationDetail getRegistrationDetailForId(String registrationId) {
-        RegistrationDetail registrationDetail = registrationDao.getRegistrationDetailByID(registrationId);
-        if(registrationDetail == null) {
-            throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
-        }
-        return registrationDetail;
+        return getRegistrationDetailForId(registrationId, null);
     }
 
     public RegistrationDetail assignUser(InttraPrincipal actor, AssignUserRequest assignUserRequest) {
@@ -165,8 +161,8 @@ public class RegistrationService {
         return updateRegistrationDetail(registrationDetailToUpdate);
     }
 
-    public RegistrationDetail createCompany(InttraPrincipal loggedInUser, String registrationId) {
-        RegistrationDetail persistedRegistrationDetail = getRegistrationDetailForId(registrationId);
+    public RegistrationDetail createCompany(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        RegistrationDetail persistedRegistrationDetail = getRegistrationDetailForId(registrationId, versionNumber);
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
             throw new IllegalStateException("Company can only be created when compliance check status is passed for registrationId: " + registrationId);
         }
@@ -190,12 +186,31 @@ public class RegistrationService {
         return updateRegistrationDetail(registrationDetailToUpdate);
     }
 
-    public RegistrationDetail assignInttraCompanyIdToRegistration(InttraPrincipal loggedInUser, String registrationId) {
-        return assignInttraCompanyIdToRegistration(loggedInUser, getRegistrationDetailForId(registrationId));
+    public RegistrationDetail assignInttraCompanyIdToRegistration(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        return assignInttraCompanyIdToRegistration(loggedInUser, getRegistrationDetailForId(registrationId, versionNumber));
     }
 
-    public RegistrationDetail doComplianceCheck(InttraPrincipal loggedInUser, String registrationId) {
-        return doComplianceCheck(loggedInUser, getRegistrationDetailForId(registrationId));
+    public RegistrationDetail doComplianceCheck(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        return doComplianceCheck(loggedInUser, getRegistrationDetailForId(registrationId, versionNumber));
+    }
+
+    public RegistrationDetail sendHoldEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        // TODO: to be implemented
+        return getRegistrationDetailForId(registrationId, versionNumber);
+    }
+
+
+    private RegistrationDetail getRegistrationDetailForId(String registrationId, Integer versionNumber) {
+        RegistrationDetail registrationDetail = registrationDao.getRegistrationDetailByID(registrationId);
+        if(registrationDetail == null) {
+            throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
+        }
+
+        if(versionNumber != null && !versionNumber.equals(registrationDetail.getVersion())) {
+            throw new VersionMismatchException("Version number provided did not database version. please refresh and try again");
+        }
+
+        return registrationDetail;
     }
 
     private void supplementRegistrationDetailForUpdate(RegistrationDetail registrationDetailToUpdate,
@@ -397,6 +412,5 @@ public class RegistrationService {
         }
         return Collections.emptyList();
     }
-
 
 }

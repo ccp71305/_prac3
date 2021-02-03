@@ -99,29 +99,32 @@ public class RegistrationResource {
 
     @POST
     @Timed
-    @Path("process/assigninttracompanyId/{registrationId}")
+    @Path("process/assigninttracompanyId")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail assignInttraCompanyId(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+    public RegistrationDetail assignInttraCompanyId(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                                    @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, registrationId);
+        return registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, registrationId, versionNumber);
     }
 
     @POST
     @Timed
-    @Path("process/docompliance/{registrationId}")
+    @Path("process/docompliance")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail doCompliance(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+    public RegistrationDetail doCompliance(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                           @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.doComplianceCheck(inttraPrincipal, registrationId);
+        return registrationService.doComplianceCheck(inttraPrincipal, registrationId, versionNumber);
     }
 
     @POST
     @Timed
-    @Path("process/createcompany/{registrationId}")
+    @Path("process/createcompany")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail createCompany(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+    public RegistrationDetail createCompany(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                            @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.createCompany(inttraPrincipal, registrationId);
+        return registrationService.createCompany(inttraPrincipal, registrationId, versionNumber);
     }
 
 
@@ -135,6 +138,16 @@ public class RegistrationResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return registrationService.updateRegistration(inttraPrincipal, registrationDetailToUpdate,
                 triggerOfacCheck != null ? triggerOfacCheck.booleanValue() : false);
+    }
+
+    @POST
+    @Timed
+    @Path("process/sendholdemail")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail sendHoldEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                            @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.sendHoldEmail(inttraPrincipal, registrationId, versionNumber);
     }
 
 }
