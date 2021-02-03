@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 public class ReferenceQueryBuilder {
     private Set<ReferenceQuery> referenceQueries;
+    private boolean addedReference = false;
 
     public ReferenceQueryBuilder() {
         referenceQueries = Arrays.stream(ElasticsearchIndex.values())
@@ -19,12 +20,14 @@ public class ReferenceQueryBuilder {
     }
 
     public void addCarrierRef(String value) {
+        addedReference = true;
         referenceQueries.forEach(referenceQuery -> {
             referenceQuery.addCarrierRef(value);
         });
     }
 
     public void addBillOfLadingRef(String value) {
+        addedReference = true;
         referenceQueries.forEach(referenceQuery -> {
             referenceQuery.addBillOfLadingRef(value);
         });
@@ -38,5 +41,8 @@ public class ReferenceQueryBuilder {
         return searchQuery;
     }
 
+    public boolean hasReferences() {
+        return addedReference;
+    }
 }
 
