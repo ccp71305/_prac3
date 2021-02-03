@@ -3,7 +3,6 @@ package com.inttra.mercury.visibility.processor.match.model;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import lombok.Getter;
 
-import javax.ws.rs.HEAD;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
