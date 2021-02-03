@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.networkservices.subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.networkservices.participant.model.ModuleType;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -20,6 +21,7 @@ public class SubscriptionServiceImplTest {
     @Mocked
     private NetworkServiceClient client;
 
+    private String module = ModuleType.ContainerEvent.name();
     private ServiceDefinition serviceDefinition;
     private SubscriptionServiceImpl subscriptionService;
 
@@ -34,7 +36,7 @@ public class SubscriptionServiceImplTest {
     @Test
     public void nullInttraCompanyId() {
         String inttraCompanyId = null;
-        String url = serviceDefinition.getUri() + "/containerEvent";
+        String url = serviceDefinition.getUri() + "/" + module;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
         new Expectations() {{
@@ -47,7 +49,7 @@ public class SubscriptionServiceImplTest {
     @Test
     public void noResultsForInttraCompanyId() {
         String inttraCompanyId = "10";
-        String url = serviceDefinition.getUri() + "/containerEvent/" + inttraCompanyId;
+        String url = serviceDefinition.getUri() + "/" + module + "/" + inttraCompanyId;
         Optional<List<Subscription>> optSubscriptions = Optional.empty();
         new Expectations() {{
             client.get(url, null, (GenericType<List<Subscription>>)any);
@@ -59,7 +61,7 @@ public class SubscriptionServiceImplTest {
     @Test
     public void validResultsForInttraCompanyId() {
         String inttraCompanyId = "10";
-        String url = serviceDefinition.getUri() + "/containerEvent/" + inttraCompanyId;
+        String url = serviceDefinition.getUri() + "/" + module + "/" + inttraCompanyId;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
         new Expectations() {{
@@ -72,7 +74,7 @@ public class SubscriptionServiceImplTest {
     @Test
     public void getAll() {
         String inttraCompanyId = null;
-        String url = serviceDefinition.getUri() + "/containerEvent";
+        String url = serviceDefinition.getUri() + "/" + module;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
         new Expectations() {{

@@ -8,6 +8,7 @@ import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.networkservices.participant.model.ModuleType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -20,7 +21,7 @@ import java.util.Optional;
 public class SubscriptionServiceImpl implements SubscriptionService {
 
     private final String SUBSCRIPTION_SERVICE_KEY = "subscription";
-    private final String MODULE_TYPE = "containerEvent";
+    private final String MODULE_TYPE = ModuleType.ContainerEvent.name();
 
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
