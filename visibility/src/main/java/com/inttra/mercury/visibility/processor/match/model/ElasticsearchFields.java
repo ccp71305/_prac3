@@ -42,7 +42,6 @@ public class ElasticsearchFields {
             elasticsearchFields.references.put(ReferenceType.FreightForwarderRefNumber, "forwarderReferenceNumbers");
             elasticsearchFields.references.put(ReferenceType.INTTRAReferenceNumber, "inttraReferenceNumber");
             elasticsearchFields.references.put(ReferenceType.ShipmentID, "ShipmentID");
-
         } else if (ElasticsearchIndex.si == elasticsearchIndex) {
             elasticsearchFields = new ElasticsearchFields(
                     "lastModifiedDateUtc",

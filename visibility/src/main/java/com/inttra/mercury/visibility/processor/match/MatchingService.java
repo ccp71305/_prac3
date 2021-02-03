@@ -1,0 +1,209 @@
+package com.inttra.mercury.visibility.processor.match;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.inject.Inject;
+import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.model.containerEvent.Reference;
+import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.processor.match.model.ElasticsearchFields;
+import com.inttra.mercury.visibility.processor.match.model.ElasticsearchIndex;
+import io.searchbox.client.JestClient;
+import io.searchbox.client.JestResult;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchScroll;
+import io.searchbox.params.Parameters;
+import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
+
+import java.io.IOException;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class MatchingService {
+    private final JestClient jestClient;
+    private final Map<ElasticsearchIndex, ElasticsearchFields> fieldsMap = Map.of(
+            ElasticsearchIndex.booking, ElasticsearchFields.getFields(ElasticsearchIndex.booking),
+            ElasticsearchIndex.si, ElasticsearchFields.getFields(ElasticsearchIndex.si),
+            ElasticsearchIndex.bl, ElasticsearchFields.getFields(ElasticsearchIndex.bl)
+    );
+
+    @Inject
+    public MatchingService(JestClient jestClient) {
+        this.jestClient = jestClient;
+    }
+
+    public boolean findMatchingTransactions(ContainerEvent containerEvent) throws IOException {
+        if (containerEvent == null
+                || containerEvent.getContainerEventSubmission() == null
+                || containerEvent.getContainerEventSubmission().getReferences() == null
+                || containerEvent.getContainerEventSubmission().getReferences().isEmpty()) {
+            log.warn("Missing references");
+            return false;
+        } else if (containerEvent.getEnrichedProperties() == null) {
+            log.warn("Missing enrichment properties");
+            return false;
+        }
+        initializeEnrichmentFields(containerEvent.getEnrichedProperties());
+
+        getMatchedTransactions(containerEvent);
+
+        return !((containerEvent.getEnrichedProperties().getMatchedBillOfLadings() == null
+                || containerEvent.getEnrichedProperties().getMatchedBillOfLadings().isEmpty())
+                && (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() == null
+                || containerEvent.getEnrichedProperties().getMatchedShippingInstructions().isEmpty())
+                && (containerEvent.getEnrichedProperties().getMatchedBookings() == null
+                || containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()));
+    }
+
+    private void initializeEnrichmentFields(ContainerEventEnrichedProperties enrichedProperties) {
+        if (enrichedProperties.getRecipientCompanyIds() == null) {
+            enrichedProperties.setRecipientCompanyIds(new HashSet<>());
+        }
+
+        if (enrichedProperties.getMatchedBookings() == null) {
+            enrichedProperties.setMatchedBookings(new HashSet<>());
+        }
+
+        if (enrichedProperties.getMatchedShippingInstructions() == null) {
+            enrichedProperties.setMatchedShippingInstructions(new HashSet<>());
+        }
+
+        if (enrichedProperties.getMatchedBillOfLadings() == null) {
+            enrichedProperties.setMatchedBillOfLadings(new HashSet<>());
+        }
+
+        if (enrichedProperties.getMatchedReferences() == null) {
+            enrichedProperties.setMatchedReferences(new HashSet<>());
+        }
+    }
+
+    private void getMatchedTransactions(ContainerEvent containerEvent) throws IOException {
+        Search referenceSearch;
+        if ((referenceSearch = buildReferenceQuery(containerEvent)) == null) {
+            return;
+        }
+
+        log.debug("Search = {}", referenceSearch);
+        JestResult result = jestClient.execute(referenceSearch);
+        while (result.getSourceAsStringList().size() != 0) {
+            enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
+            String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
+            SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").build();
+            result = jestClient.execute(scroll);
+        }
+    }
+
+    private Search buildReferenceQuery(ContainerEvent containerEvent) {
+        ReferenceQueryBuilder query = new ReferenceQueryBuilder();
+        containerEvent.getContainerEventSubmission().getReferences().forEach(reference -> {
+            ReferenceType referenceType = reference.getReferenceType();
+            if (ReferenceType.CarrierBookingReference == referenceType) {
+                query.addCarrierRef(reference.getReferenceValue());
+            } else if (ReferenceType.BillOfLadingNumber == referenceType) {
+                query.addBillOfLadingRef(reference.getReferenceValue());
+            } else {
+                log.warn("Unknown reference type {}", referenceType);
+            }
+        });
+        if (!query.hasReferences()) {
+            log.warn("Did not add any references. Did not perform a search");
+            return null;
+        }
+        String carrierId = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId();
+        BoolQueryBuilder combinedQuery = query.buildSearchQuery(carrierId);
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        String queryString = searchSourceBuilder
+                .query(combinedQuery)
+                .toString();
+        log.debug("queryString = {}", queryString);
+        Search.Builder search = new Search.Builder(queryString)
+                .addIndex("*")
+                .setParameter(Parameters.SCROLL, "1m")
+                .setParameter(Parameters.FROM, 0)
+                .setParameter(Parameters.SIZE, 10000);
+        return search.build();
+    }
+
+    private void enrichContainerEvent(ContainerEventEnrichedProperties enrichedProperties, JestResult result) throws IOException {
+        Map<String, Object> results = Json.fromJsonArrayString(result.getJsonString(), new TypeReference<Map<String, Object>>() {});
+        Map<String, Object> hitResults = (Map<String, Object>)results.getOrDefault("hits", Collections.emptyMap());
+        List<Map<String, Object>> hits = (List<Map<String, Object>>)hitResults.getOrDefault("hits", Collections.emptyList());
+        Set<String> companyIds = new HashSet<>();
+        Set<Reference> references = new HashSet<>();
+
+        hits.forEach(hit -> {
+            ElasticsearchIndex index = ElasticsearchIndex.valueOf((String) hit.get("_index"));
+            Map<String, Object> source = (Map<String, Object>) hit.get("_source");
+            if (source != null) {
+                addReference(index, source, ReferenceType.CarrierBookingReference, references);
+                addReference(index, source, ReferenceType.BillOfLadingNumber, references);
+                addReference(index, source, ReferenceType.PurchaseOrderNumber, references);
+                addReference(index, source, ReferenceType.ContractPartyReferenceNumber, references);
+                addReference(index, source, ReferenceType.ConsigneeReferenceNumber, references);
+                addReference(index, source, ReferenceType.ShipperReferenceNumber, references);
+                addReference(index, source, ReferenceType.FreightForwarderRefNumber, references);
+                addReference(index, source, ReferenceType.ShipmentID, references);
+                addInttraReference(index, source, enrichedProperties);
+                addCompanyId(index, source, companyIds);
+            }
+        });
+
+        enrichedProperties.getRecipientCompanyIds().addAll(companyIds);
+        enrichedProperties.getMatchedReferences().addAll(references);
+    }
+
+    private void addReference(ElasticsearchIndex index, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
+        String key = fieldsMap.get(index).getReference(referenceType);
+        Object value;
+        if ( key != null && ( (value = source.get(key)) != null)) {
+            if (value instanceof String) {
+                references.add(new Reference(referenceType, (String) value));
+            } else if (value instanceof List) {
+                references.addAll(((List<String>)value)
+                        .stream()
+                        .map(_value -> {return new Reference(referenceType, _value);} )
+                        .collect(Collectors.toSet())
+                );
+            } else {
+                log.warn("Unknown value type {}. Did not add references", value.getClass().getName());
+            }
+        }
+    }
+
+    private void addInttraReference(ElasticsearchIndex index, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
+        String key = fieldsMap.get(index).getReference(ReferenceType.INTTRAReferenceNumber);
+        Object value;
+        if ( key != null && ( (value = source.get(key)) != null)) {
+            if (index == ElasticsearchIndex.booking) {
+                enrichedProperties.getMatchedBookings().add((String) value);
+            } else if (index == ElasticsearchIndex.si) {
+                enrichedProperties.getMatchedShippingInstructions().add((String) value);
+            } else if (index == ElasticsearchIndex.bl) {
+                enrichedProperties.getMatchedBillOfLadings().add((String) value);
+            }
+        }
+    }
+
+    private void addCompanyId(ElasticsearchIndex index, Map<String, Object> source, Set<String> companyIds) {
+        String key = null;
+        if (index == ElasticsearchIndex.booking) {
+            key = "companyIds";
+        } else if (index == ElasticsearchIndex.si) {
+            key = "companyIds";
+        } else if (index == ElasticsearchIndex.bl) {
+            key = "companyIds";
+        }
+
+        if (key != null && source.get(key) != null) {
+            companyIds.addAll( (List<String>)source.get(key)  );
+        }
+    }
+}

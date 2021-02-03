@@ -24,6 +24,8 @@ import com.inttra.mercury.visibility.networkservices.participant.NetworkParticip
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
@@ -59,6 +61,7 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(GeographyService.class).to(GeographyServiceImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
+        bind(SubscriptionService.class).to(SubscriptionServiceImpl.class);
 
         if (applicationConfig.getSqsConfigs() != null) {
             applicationConfig.getSqsConfigs()
