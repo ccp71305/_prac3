@@ -130,14 +130,14 @@ public interface GeographyMapper {
     })
     List<GeographyIdentifier<LocationIdentifierType>> getIdentifier(int id);
 
-    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
-            "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom, i.effectiveUntil, " +
+            "i.createdDate , i.createdBy, i.lastModifiedDate, " +
             "i.lastModifiedBy from LocationIdentifier i where i.id = #{id} ")
     @ResultMap("LocationIdentifierResult")
     GeographyIdentifier<LocationIdentifierType> getIdentifierByValueDate(int id);
 
-    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
-          "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom , i.effectiveUntil, " +
+          "i.createdDate, i.createdBy, i.lastModifiedDate, " +
           "i.lastModifiedBy from LocationIdentifier i where i.type = 'UNLOCODE' ")
     @ResultMap("LocationIdentifierResult")
     List<GeographyIdentifier<LocationIdentifierType>> getAllIdentifiers();
