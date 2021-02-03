@@ -115,7 +115,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private class ObjectPopulator {
 
         public void populateFieldsFrom(ContainerTrackingEvent containerTrackingEvent) {
-            inttraBookingReference = containerTrackingEvent.getBkInttraReferenceNumber();
+            inttraBookingReference = containerTrackingEvent.getBkInttraReferenceNumber() != null ? containerTrackingEvent.getBkInttraReferenceNumber() : containerTrackingEvent.getSiInttraReferenceNumber();
             carrierBookingReference = containerTrackingEvent.getBookingNumber();
             billOfLadingNumber = containerTrackingEvent.getBillOfLading();
 
