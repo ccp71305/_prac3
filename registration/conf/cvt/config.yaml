@@ -39,7 +39,7 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   retries: 2
-  timeout: 10s
+  timeout: 15s
 
 serviceDefinitions:
   - name: auth
@@ -52,7 +52,7 @@ serviceDefinitions:
   - name: company
     uri: https://api-test.inttra.com/network/company
   - name: np-compliance-screening
-    uri: https://api-test.intttra.com/network/participant/compliance
+    uri: https://api-test.inttra.com/network/participant/compliance
 
 dynamoDbConfig:
   environment: inttra2_test_registration
