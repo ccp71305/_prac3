@@ -114,8 +114,8 @@ public interface GeographyMapper {
     @ResultMap("GeographyResults")
     List<Geography> selectAllByFunction(String function);
 
-    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, " +
-            "i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.locationReferenceId, i.type, i.value, i.effectiveFrom, i.effectiveUntil, " +
+            "i.createdDate , i.createdBy, i.lastModifiedDate, " +
           "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id} ")
     @Results(id="LocationIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),
