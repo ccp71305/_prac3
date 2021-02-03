@@ -114,7 +114,13 @@ public class ContainerTrackingService {
         if (!eventList.isEmpty()) {
             String lastInttraReference = CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getInttraReferenceNumber);
             return eventList.stream()
-                .filter(e -> e.getInttraReferenceNumber() == null || e.getInttraReferenceNumber().equals(lastInttraReference))
+                .filter(e -> {
+                    boolean show = e.getInttraReferenceNumber() == null || e.getInttraReferenceNumber().equals(lastInttraReference);
+                    if (!show) {
+                        logger.info("event on {} with inttra reference {} is filtered out", e.getStatusDate().getDateValue(), e.getInttraReferenceNumber());
+                    }
+                    return show;
+                })
                 .collect(Collectors.toList());
         }
         return eventList;
