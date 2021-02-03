@@ -158,7 +158,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(3, registrationDetailList.size());
 
-    verify(registrationDao, times(8)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
+    verify(registrationDao, times(9)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
     verify(registrationDao, times(3)).getRegistrationDetailByID(anyString());
     verifyNoMoreInteractions(registrationDao);
 
@@ -170,7 +170,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(2, registrationDetailList.size());
 
-    verify(registrationDao, times(6)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
+    verify(registrationDao, times(7)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
     verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
     verifyNoMoreInteractions(registrationDao);
   }
@@ -183,7 +183,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertEquals("100320", registrationDetailList.get(0).getAssignedToUserId());
 
-    verify(registrationDao, times(6)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
+    verify(registrationDao, times(7)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
     verify(registrationDao, times(1)).getRegistrationDetailByID(anyString());
     verifyNoMoreInteractions(registrationDao);
   }
@@ -196,7 +196,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertTrue(Strings.isNullOrEmpty(registrationDetailList.get(0).getAssignedToUserId()));
 
-    verify(registrationDao, times(6)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
+    verify(registrationDao, times(7)).getIndexedRegistrationDetails(any(RegistrationStatus.class), eq(60));
     verify(registrationDao, times(1)).getRegistrationDetailByID(anyString());
     verifyNoMoreInteractions(registrationDao);
   }
@@ -292,7 +292,7 @@ public class RegistrationServiceTest {
       }
     });
 
-    RegistrationDetail updatedRegistrationDetail = registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831");
+    RegistrationDetail updatedRegistrationDetail = registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831", 1);
     Assert.assertNotNull(updatedRegistrationDetail);
 
     verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
@@ -305,13 +305,19 @@ public class RegistrationServiceTest {
   @Test(expected = NotFoundException.class)
   public void assignInttraCompanyIdToRegistration_Exception1() throws IOException {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "NOTFOUND");
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "NOTFOUND", 1);
   }
 
   @Test(expected = RuntimeException.class)
   public void assignInttraCompanyIdToRegistration_Exception2() throws IOException {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831");
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831", 1);
+  }
+
+  @Test(expected = VersionMismatchException.class)
+  public void assignInttraCompanyIdToRegistration_Exception3() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "bb8e695a-0e94-4d55-8b39-bc4f6eb63831", 2);
   }
 
   @Test
@@ -327,7 +333,7 @@ public class RegistrationServiceTest {
       }
     });
 
-    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831", 1);
     verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
     verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
     verify(companyComplianceService, times(1)).doCompanyCompliance(any(NPComplianceRequest.class));
@@ -348,7 +354,7 @@ public class RegistrationServiceTest {
       }
     });
 
-    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+    registrationService.doComplianceCheck(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831", 1);
     verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
     verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
     verify(companyComplianceService, times(1)).doCompanyCompliance(any(NPComplianceRequest.class));
@@ -359,13 +365,19 @@ public class RegistrationServiceTest {
   @Test(expected = NotFoundException.class)
   public void doCompliance_Exception1() throws IOException {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.doComplianceCheck(inttraPrincipal, "NOTFOUND");
+    registrationService.doComplianceCheck(inttraPrincipal, "NOTFOUND", 1);
   }
 
   @Test(expected = RuntimeException.class)
   public void doCompanyCompliance_Exception2() throws IOException {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831");
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831", 1);
+  }
+
+  @Test(expected = VersionMismatchException.class)
+  public void doCompanyCompliance_Exception3() throws IOException {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.assignInttraCompanyIdToRegistration(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63831", 2);
   }
 
   @Test
@@ -379,7 +391,7 @@ public class RegistrationServiceTest {
         return argument;
       }
     });
-    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832");
+    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 1);
     verify(registrationDao, times(2)).getRegistrationDetailByID(anyString());
     verify(registrationDao, times(1)).update(any(RegistrationDetail.class));
     verify(companyService, times(1)).createCompany(any(CompanyCreationRequest.class));
@@ -389,7 +401,13 @@ public class RegistrationServiceTest {
   @Test(expected = IllegalStateException.class)
   public void createCompany_Exception1() {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63834");
+    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63834", 1);
+  }
+
+  @Test(expected = VersionMismatchException.class)
+  public void createCompany_Exception2() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 2);
   }
 
   @Test
@@ -461,6 +479,19 @@ public class RegistrationServiceTest {
             .registrationStatus(RegistrationStatus.OFAC_PASSED)
             .logMessage(logMessage)
             .version(1)
+            .build();
+    registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test(expected = VersionMismatchException.class)
+  public void updateRegistration_Exception3() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String logMessage = "Registration Status Override";
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("ba8e635a-0e94-4d55-8b39-bc4f6eb63834")
+            .registrationStatus(RegistrationStatus.OFAC_PASSED)
+            .logMessage(logMessage)
+            .version(4)
             .build();
     registrationService.updateRegistration(inttraPrincipal, registrationDetailToBeUpdated, false);
   }
