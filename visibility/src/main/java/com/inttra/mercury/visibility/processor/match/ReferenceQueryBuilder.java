@@ -1,0 +1,42 @@
+package com.inttra.mercury.visibility.processor.match;
+
+import com.inttra.mercury.visibility.processor.match.model.ElasticsearchIndex;
+import com.inttra.mercury.visibility.processor.match.model.ReferenceQuery;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public class ReferenceQueryBuilder {
+    private Set<ReferenceQuery> referenceQueries;
+
+    public ReferenceQueryBuilder() {
+        referenceQueries = Arrays.stream(ElasticsearchIndex.values())
+                .map(ReferenceQuery::new)
+                .collect(Collectors.toSet());
+    }
+
+    public void addCarrierRef(String value) {
+        referenceQueries.forEach(referenceQuery -> {
+            referenceQuery.addCarrierRef(value);
+        });
+    }
+
+    public void addBillOfLadingRef(String value) {
+        referenceQueries.forEach(referenceQuery -> {
+            referenceQuery.addBillOfLadingRef(value);
+        });
+    }
+
+    public BoolQueryBuilder buildSearchQuery(String carrierId) {
+        BoolQueryBuilder searchQuery = QueryBuilders.boolQuery();
+        referenceQueries.forEach(referenceQuery -> {
+            searchQuery.should(referenceQuery.getReferenceQuery(carrierId));
+        });
+        return searchQuery;
+    }
+
+}
+
