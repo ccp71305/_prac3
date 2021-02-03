@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.processor.match.model;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.Operator;
@@ -19,13 +20,13 @@ public class ReferenceQuery {
 
     public void addCarrierRef(String value) {
         if (!Strings.isNullOrEmpty(value)) {
-            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getCarrierReference(), value, Operator.OR));
+            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getReference(ReferenceType.CarrierBookingReference), value, Operator.OR));
         }
     }
 
     public void addBillOfLadingRef(String value) {
         if (!Strings.isNullOrEmpty(value)) {
-            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getBillOfLadingReference(), value, Operator.OR));
+            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getReference(ReferenceType.BillOfLadingNumber), value, Operator.OR));
         }
     }
 
