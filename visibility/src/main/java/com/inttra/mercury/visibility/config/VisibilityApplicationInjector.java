@@ -64,25 +64,30 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         bind(SubscriptionService.class).to(SubscriptionServiceImpl.class);
 
-        if (applicationConfig.getSqsConfigs() != null) {
-            applicationConfig.getSqsConfigs()
-                    .forEach(sqsConfig -> bind(SQSConfig.class)
-                            .annotatedWith(Names.named(sqsConfig.getName()))
-                            .toInstance(sqsConfig));
+        if (applicationConfig.getFeatures() != null &&
+                applicationConfig.getFeatures().isEnableInbound()) {
+                if (applicationConfig.getSqsConfigs() != null) {
+                    applicationConfig.getSqsConfigs()
+                            .forEach(sqsConfig -> bind(SQSConfig.class)
+                                    .annotatedWith(Names.named(sqsConfig.getName()))
+                                    .toInstance(sqsConfig));
+                }
+            bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
+            bind(RandomGenerator.class).toInstance(new RandomGenerator());
+            bind(Clock.class).toInstance(Clock.systemUTC());
+
+            Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
+            actionBinder.addBinding().to(IFTSTAMapper.class);
+            actionBinder.addBinding().to(T315Mapper.class);
+
+            Multibinder<SqsMessageHandler> handlerBinder = Multibinder.newSetBinder(binder(), SqsMessageHandler.class);
+            handlerBinder.addBinding().to(InboundEdiProcessor.class);
+
+            if (applicationConfig.getFeatures().isEnableMatching()) {
+                install(new JestModule(applicationConfig.getEsConfiguration()));
+                handlerBinder.addBinding().to(MatchingProcessor.class);
+            }
         }
-        bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
-
-        Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
-        actionBinder.addBinding().to(IFTSTAMapper.class);
-        actionBinder.addBinding().to(T315Mapper.class);
-
-        bind(RandomGenerator.class).toInstance(new RandomGenerator());
-        bind(Clock.class).toInstance(Clock.systemUTC());
-        install(new JestModule(applicationConfig.getEsConfiguration()));
-        Multibinder<SqsMessageHandler> handlerBinder = Multibinder.newSetBinder(binder(), SqsMessageHandler.class);
-        handlerBinder.addBinding().to(InboundEdiProcessor.class);
-        handlerBinder.addBinding().to(MatchingProcessor.class);
-
     }
 
     @Provides

@@ -14,6 +14,7 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
     private ThreadPoolConfig threadPoolConfig;
     private EventLoggingConfig eventLoggingConfig;
     private ESConfiguration esConfiguration;
+    private Features features;
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableCreationCommandConfig;
 
@@ -60,5 +61,12 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
     }
     public void setEsConfiguration(ESConfiguration esConfiguration) {
         this.esConfiguration = esConfiguration;
+    }
+
+    public Features getFeatures() {
+        return this.features;
+    }
+    public void setFeatures(Features features) {
+        this.features = features;
     }
 }
