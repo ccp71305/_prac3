@@ -58,6 +58,7 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -131,9 +132,8 @@ sqsConfigs:
   - name: inboundProcessor
     messagesPerRead: 10
     waitInSeconds: 10
-    inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate
-    inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate_dlq
-    outputUrl:
+    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate
+    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_validate_dlq
   - name: matchingProcessor
     messagesPerRead: 10
     waitInSeconds: 10
