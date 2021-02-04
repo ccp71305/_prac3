@@ -121,6 +121,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/reference/geography/partnerlocation
   - name: geography-alias
     uri: https://api-test.inttra.com/network/geography/aliases
+  - name: subscription
+    uri: https://api-test.inttra.com/network/subscription
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
@@ -134,6 +136,13 @@ sqsConfigs:
     inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
     inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
     outputUrl:
+  - name: matchingProcessor
+    messagesPerRead: 10
+    waitInSeconds: 10
+    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match
+    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match_dlq
+    #outboundUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich
+    #outboundDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich_dlq
 
 threadPoolConfig:
   threads: 4

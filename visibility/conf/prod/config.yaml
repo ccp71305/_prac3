@@ -119,6 +119,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/geography/partnerlocation
   - name: geography-alias
     uri: https://api.inttra.com/network/geography/aliases
+  - name: subscription
+    uri: https://api.inttra.com/network/subscription
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
@@ -131,6 +133,12 @@ sqsConfigs:
     waitInSeconds: 10
     inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate
     inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate_dlq
+    outputUrl:
+  - name: matchingProcessor
+    messagesPerRead: 10
+    waitInSeconds: 10
+    inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match
+    inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match_dlq
     outputUrl:
 
 threadPoolConfig:

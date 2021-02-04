@@ -1,0 +1,222 @@
+package com.inttra.mercury.visibility.processor.match;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.config.SQSConfig;
+import com.inttra.mercury.visibility.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.service.ContainerEventService;
+import mockit.Capturing;
+import mockit.Expectations;
+import mockit.Mocked;
+import mockit.Verifications;
+import org.junit.Before;
+import org.junit.Test;
+import org.slf4j.Logger;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
+public class MatchingProcessorTest {
+    @Mocked
+    private SQSClient sqsClient;
+    @Mocked
+    private SQSConfig sqsConfig;
+    @Mocked
+    private ContainerEventService containerEventService;
+    @Mocked
+    private MatchingService matchingService;
+    @Mocked
+    private SubscriptionService subscriptionService;
+    @Mocked
+    private RandomGenerator randomGenerator;
+    private MatchingProcessor matchingProcessor;
+    private ThreadPoolConfig threadPoolConfig;
+    private String SQS_MESSAGE_BODY = "{\n" +
+            "  \"Type\": \"Notification\",\n" +
+            "  \"MessageId\": \"1e210eca-3ac7-5d88-acd4-56442c5efe8d\",\n" +
+            "  \"TopicArn\": \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents\",\n" +
+            "  \"Message\": \"{\\\"eventID\\\":\\\"0b7290b3e21c34d20fd7cd91dde28784\\\",\\\"eventName\\\":\\\"INSERT\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"us-east-1\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":1611928656000,\\\"keys\\\":{\\\"id\\\":{\\\"s\\\":\\\"a62ead6f-b8f4-4e7f-b4b1-93a173971bcd\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"null\\\":null,\\\"bool\\\":null,\\\"ss\\\":null,\\\"ns\\\":null,\\\"bs\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"2674449100000000005460356065\\\",\\\"sizeBytes\\\":38,\\\"streamViewType\\\":\\\"KEYS_ONLY\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_container_events/stream/2019-07-17T18:25:50.295\\\"}\",\n" +
+            "  \"Timestamp\": \"2021-01-29T13:57:45.666Z\",\n" +
+            "  \"SignatureVersion\": \"1\",\n" +
+            "  \"Signature\": \"b1NY071IC5grW83EvCXgvmbuhBzSI3qr1FWiHgQ8ls9FvqjTRt1PFnTV8EtFpSSBtZuzurwpPMyYoVwIpktpYEfXCZMyOOahJjZrWrAQzoqZU2qyfy5SQl61DSTFFzkvHkBTH333t6ZhGyqJqR8gPVHxPnoK+ex6zPKna36LxRdw6FZoe+VpZ4ffrwsZFBwOkIRUeYuKuDIBVkPktlvEsWK1CdZa22zEIVY9MBR0Gq64WAh5NvqG4OfWL23RWSXFbxEOqKkOU7bj/wqIr3vX9+NevUWMjxsz3SqpAqvxa1s4eHxKOksBdjCZz4e1FtPLHiYNFRRbNwbcCfO56Mnubw==\",\n" +
+            "  \"SigningCertURL\": \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-010a507c1833636cd94bdb98bd93083a.pem\",\n" +
+            "  \"UnsubscribeURL\": \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:af8ce1f1-e848-4272-a4b6-ce03538b5d13\"\n" +
+            "}";
+    @Before
+    public void setup() {
+        threadPoolConfig = new ThreadPoolConfig();
+        threadPoolConfig.setThreads(1);
+        threadPoolConfig.setMaximumTasks(1);
+        matchingProcessor = new MatchingProcessor(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                containerEventService,
+                matchingService,
+                subscriptionService,
+                randomGenerator);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void invalidId() throws Exception {
+        Message message = createMessage();
+        message.setBody(SQS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
+
+    }
+
+    @Test
+    public void notInsert() throws Exception {
+        Message message = createMessage();
+        message.setBody(SQS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.deleteMessage(anyString, anyString);
+            containerEventService.getById(anyString); times=0;
+        }};
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void noDDBRecord() throws Exception {
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = Collections.emptyList();
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.deleteMessage(anyString, anyString);
+        }};
+    }
+
+    @Test
+    public void tooManyRecords() throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"), createContainerEvent("2"));
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = false;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            matchingService.findMatchingTransactions(containerEvents.get(0));
+        }};
+    }
+
+    @Test
+    public void sendToPending(@Capturing Logger logger) throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = false;
+            randomGenerator.randomUUID();
+            result = "1";
+            sqsConfig.getOutboundUrl();
+            result = "outSqsUrl";
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            randomGenerator.randomUUID();
+            logger.debug("Sending new workflow {} to pending SQS {}", "1",  "outSqsUrl"); times = 1;
+        }};
+    }
+
+    @Test
+    public void sendToOutboundNoSubscriptions(@Capturing Logger logger) throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            logger.warn("No Subscriptions provided for Container Event Id: {}", anyString); times = 1;
+        }};
+    }
+
+    @Test
+    public void sendToOutboundWithInactiveSubscriptions(@Capturing Logger logger) throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        List<Subscription> subscriptions = List.of(
+                Subscription.builder()
+                        .activeFlag(false)
+                        .hashKey("sub-1")
+                        .build());
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            subscriptionService.getSubscriptions(anyString);
+            result = subscriptions;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            logger.debug("Skipping subscription {} for Container Event Id: {}", anyString, anyString);
+        }};
+    }
+
+    @Test
+    public void sendToOutboundWithActiveSubscriptions(@Capturing Logger logger) throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        List<Subscription> subscriptions = List.of(
+                Subscription.builder()
+                        .activeFlag(true)
+                        .hashKey("sub-1")
+                        .build());
+        Message message = createMessage();
+        new Expectations() {{
+            containerEventService.getById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            subscriptionService.getSubscriptions(anyString);
+            result = subscriptions;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            logger.debug("Send message DDB ID {} with subscription id {} to S3 or DDB", anyString, anyString);
+        }};
+    }
+
+    private Message createMessage() {
+        Message message = new Message();
+        message.setBody(SQS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
+        message.setReceiptHandle("handle");
+        message.setMessageId("sqsMsgId");
+        return message;
+    }
+
+    private ContainerEvent createContainerEvent(String id) {
+        ContainerEvent containerEvent = new ContainerEvent();
+
+        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        containerEvent.setContainerEventSubmission(containerEventSubmission);
+
+        ContainerEventEnrichedProperties containerEventEnrichedProperties = new ContainerEventEnrichedProperties();
+        containerEventEnrichedProperties.setRecipientCompanyIds(Set.of("100"));
+        containerEvent.setEnrichedProperties(containerEventEnrichedProperties);
+
+        containerEvent.setHashKey(id);
+        return containerEvent;
+    }
+}
