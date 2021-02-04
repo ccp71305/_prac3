@@ -1,0 +1,210 @@
+package com.inttra.mercury.visibility.processor.match;
+
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
+import com.amazonaws.services.lambda.runtime.events.SNSEvent;
+import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonTokenId;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.joda.JodaModule;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.visibility.config.SQSConfig;
+import com.inttra.mercury.visibility.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
+import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
+import com.inttra.mercury.visibility.service.ContainerEventService;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class MatchingProcessor extends SqsMessageHandler {
+    public static final String SQS_NAME = "matchingProcessor";
+    public static final String COMPONENT = "visibilityMatcher";
+    public static final String PENDING = "pendingStartTime";
+    public static final String ATTEMPTS = "attempts";
+
+    private final ObjectMapper objectMapper;
+    private final ContainerEventService containerEventService;
+    private final MatchingService matchingService;
+    private final SubscriptionService subscriptionService;
+    private final RandomGenerator randomGenerator;
+
+    @Inject
+    public MatchingProcessor(SQSClient sqsClient,
+                             @Named(SQS_NAME) SQSConfig sqsConfig,
+                             ThreadPoolConfig threadPoolConfig,
+                             ContainerEventService containerEventService,
+                             MatchingService matchingService,
+                             SubscriptionService subscriptionService,
+                             RandomGenerator randomGenerator) {
+        super(sqsClient, sqsConfig, threadPoolConfig);
+        this.containerEventService = containerEventService;
+        this.matchingService = matchingService;
+        this.subscriptionService = subscriptionService;
+        this.randomGenerator = randomGenerator;
+        this.objectMapper = getObjectMapper();
+    }
+
+    private ObjectMapper getObjectMapper() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
+        SimpleModule module = new SimpleModule();
+        module.addDeserializer(Date.class, new LongDateDeserializer());
+        objectMapper.registerModule(module);
+        JodaModule jodaModule = new JodaModule();
+        objectMapper.registerModule(jodaModule);
+        return objectMapper;
+    }
+
+    @Override
+    public void process(Message sqsMessage) throws Exception {
+        try {
+            SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
+            log.debug("SNS = {}", sns);
+            DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+            if (!keys.containsKey("id")) {
+                throw new IllegalArgumentException("Dynamo DB Id key not provided.");
+            }
+            if (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT) {
+                String ddbId = keys.get("id").getS();
+                log.info("Processing DDB Container Event ID : {}", ddbId);
+                ContainerEvent containerEvent = getContainerEvent(ddbId);
+                boolean matched = matchingService.findMatchingTransactions(containerEvent);
+
+                // Match transactions
+                if (matched) {
+                    String matchedTransactions = String.join("",
+                            (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                            .replaceAll("..$", "");
+                    log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+                    getSubscriptions(containerEvent);
+                    containerEventService.update(containerEvent);
+                    generateOutbound(containerEvent);
+                } else {
+                    log.info("Did not match container event Id: {}", containerEvent.getHashKey());
+                    sendToPending(containerEvent);
+                    containerEventService.update(containerEvent);
+                }
+            }
+        } finally {
+            deleteMessage(sqsMessage);
+        }
+    }
+
+    private ContainerEvent getContainerEvent(String dynamoDbId)  throws IllegalArgumentException {
+        List<ContainerEvent> containerEvents = containerEventService.getById(dynamoDbId);
+        if (containerEvents == null || containerEvents.isEmpty() || containerEvents.get(0) == null) {
+            throw new IllegalArgumentException(String.format("Dynamo DB Id %s could not be found.", dynamoDbId));
+        } else if (containerEvents.size() > 1) {
+            log.warn("More than one DynamoDB transaction was found for ID {}. Selecting first entry", dynamoDbId);
+        }
+        return containerEvents.get(0);
+    }
+
+    private void getSubscriptions(ContainerEvent containerEvent) {
+        Set<String> companyIds = new HashSet<>();
+        companyIds.addAll(
+                (containerEvent.getContainerEventSubmission().getRecipients() != null)
+                        ? containerEvent.getContainerEventSubmission().getRecipients()
+                        : Collections.emptySet()
+        );
+        companyIds.addAll(
+                (containerEvent.getEnrichedProperties().getRecipientCompanyIds() != null)
+                        ? containerEvent.getEnrichedProperties().getRecipientCompanyIds()
+                        : Collections.emptySet()
+        );
+        containerEvent.getEnrichedProperties().setSubscriptions(
+                companyIds.stream()
+                        .flatMap(companyId -> {return subscriptionService.getSubscriptions(companyId).stream();})
+                        .collect(Collectors.toSet())
+        );
+    }
+
+    //TODO: add subscription preferences
+    //TODO: add outbound processing
+    private void generateOutbound(ContainerEvent containerEvent) {
+        if (!containerEvent.getEnrichedProperties().getSubscriptions().isEmpty()) {
+            containerEvent.getEnrichedProperties().getSubscriptions().forEach(subscription -> {
+                if (subscription.getActiveFlag()) {
+                    // if batch size == 1 then outbound to s3
+                    // if batch size > 1 then add to dynamo db table
+                    log.debug("Send message DDB ID {} with subscription id {} to S3 or DDB", containerEvent.getHashKey(), subscription.getHashKey());
+                } else {
+                    log.debug("Skipping subscription {} for Container Event Id: {}", subscription.getHashKey(), containerEvent.getHashKey());
+                }
+            });
+        } else {
+            log.warn("No Subscriptions provided for Container Event Id: {}", containerEvent.getHashKey());
+        }
+    }
+
+    //TODO: update sqsConfig.getOutboundUrl()
+    private void sendToPending(ContainerEvent containerEvent) {
+        String rootWorkflowId = randomGenerator.randomUUID();
+        Map<String, String> projections = new HashMap<>();
+        projections.put(InboundEdiProcessor.DYNAMO_ID, containerEvent.getHashKey());
+        projections.put(PENDING, LocalDateTime.now(Clock.systemUTC()).toString());
+        projections.put(ATTEMPTS, String.valueOf(1));
+        MetaData metaData =  new MetaData.Builder(
+                rootWorkflowId, rootWorkflowId, rootWorkflowId, null, null, COMPONENT, LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
+
+        //this.sqsClient.sendMessage(this.sqsConfig.getOutboundUrl(), Json.toJsonString(metaData));
+        log.debug("Sending new workflow {} to pending SQS {}", rootWorkflowId,  this.sqsConfig.getOutboundUrl());
+    }
+
+    private static class LongDateDeserializer extends StdDeserializer<Date> {
+        public LongDateDeserializer() {
+            this(null);
+        }
+        public LongDateDeserializer(Class<Date> clazz) {
+            super(clazz);
+        }
+
+        @Override
+        public Date deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+            int currentTokenId = p.getCurrentTokenId();
+            switch (currentTokenId) {
+                case JsonTokenId.ID_NUMBER_INT:
+                    return new Date(Long.parseLong(p.getText()));
+                case JsonTokenId.ID_NUMBER_FLOAT:
+                    return new Date(new Double(p.getText()).longValue());
+                default:
+                    return null;
+            }
+        }
+    }
+
+}

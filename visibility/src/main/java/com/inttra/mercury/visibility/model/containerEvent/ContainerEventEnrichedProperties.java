@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
-import com.amazonaws.services.sns.model.Subscription;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.referencedata.model.ContainerType;

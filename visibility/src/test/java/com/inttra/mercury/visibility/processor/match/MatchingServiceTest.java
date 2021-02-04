@@ -12,7 +12,6 @@ import com.inttra.mercury.visibility.networkservices.participant.model.NetworkPa
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
-import io.searchbox.core.SearchScroll;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -149,19 +148,19 @@ public class MatchingServiceTest {
         JsonElement jsonElement = new JsonObject();
         new Expectations() {{
             jestClient.execute((Search) any);
-            result = jestResult;
+            returns(jestResult, null);
 
             jestResult.getSourceAsStringList();
-            returns(List.of("has data"), Collections.emptyList());
+            result = List.of("has data");
+
+            jestResult.getSourceAsStringList().size();
+            result = 1;
 
             jestResult.getJsonString();
             result = jsonPayload;
 
             jestResult.getJsonObject();
             result = jsonObject;
-
-            jestClient.execute((SearchScroll) any);
-            result = jestResult;
         }};
         assertTrue(matchingService.findMatchingTransactions(containerEvent));
         assertEquals(9, containerEvent.getEnrichedProperties().getMatchedReferences().size());

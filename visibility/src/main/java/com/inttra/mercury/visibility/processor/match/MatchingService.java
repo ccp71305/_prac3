@@ -93,7 +93,9 @@ public class MatchingService {
 
         log.debug("Search = {}", referenceSearch);
         JestResult result = jestClient.execute(referenceSearch);
-        while (result.getSourceAsStringList().size() != 0) {
+        while (result != null &&
+                result.getSourceAsStringList() != null &&
+                result.getSourceAsStringList().size() != 0) {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
             String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
             SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").build();

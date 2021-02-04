@@ -30,6 +30,7 @@ import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.T315Mapper;
+import com.inttra.mercury.visibility.processor.match.MatchingProcessor;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import io.dropwizard.setup.Environment;
 
@@ -80,6 +81,7 @@ public class VisibilityApplicationInjector extends AbstractModule {
         install(new JestModule(applicationConfig.getEsConfiguration()));
         Multibinder<SqsMessageHandler> handlerBinder = Multibinder.newSetBinder(binder(), SqsMessageHandler.class);
         handlerBinder.addBinding().to(InboundEdiProcessor.class);
+        handlerBinder.addBinding().to(MatchingProcessor.class);
 
     }
 
