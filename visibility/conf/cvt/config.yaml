@@ -133,9 +133,8 @@ sqsConfigs:
   - name: inboundProcessor
     messagesPerRead: 10
     waitInSeconds: 10
-    inputUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
-    inputUrlDlq: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
-    outputUrl:
+    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
+    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
   - name: matchingProcessor
     messagesPerRead: 10
     waitInSeconds: 10
