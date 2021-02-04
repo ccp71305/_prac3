@@ -99,9 +99,12 @@ public class MatchingProcessor extends SqsMessageHandler {
                 // Match transactions
                 if (matched) {
                     String matchedTransactions = String.join("",
-                            (containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
-                            (containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
-                            (containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                            (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
                             .replaceAll("..$", "");
                     log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
                     getSubscriptions(containerEvent);
