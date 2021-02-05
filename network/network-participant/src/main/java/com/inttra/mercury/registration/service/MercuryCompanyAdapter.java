@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.registration.persistence.inttra.InttraCompanyDao;
 import com.inttra.mercury.registration.persistence.inttra.model.ESAddress;
@@ -64,7 +65,19 @@ public class MercuryCompanyAdapter {
         buildCompanyInfo(networkParticipant);
         buildCompanyAddress(networkParticipant);
         buildCompanyContact(networkParticipant);
+        buildParticipantModules(networkParticipant);
         return networkParticipant;
+    }
+
+
+    private void buildParticipantModules(NetworkParticipant networkParticipant) {
+        if(networkParticipant.getModuleStatus() == null) {
+            networkParticipant.setModuleStatus(new ArrayList<>());
+        }
+        networkParticipant.getModuleStatus().add(ParticipantModule.builder()
+                .module(ModuleType.Booking.name())
+                .migrated(3) // default to 3 - Superset.(ANSI, EDIFACT & WEB).
+                .build());
     }
 
     private void buildCompanyInfo(NetworkParticipant networkParticipant) {
