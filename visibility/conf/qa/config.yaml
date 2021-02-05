@@ -154,3 +154,7 @@ esConfiguration:
   endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
+
+features:
+  enableInbound: true
+  enableMatching: true
