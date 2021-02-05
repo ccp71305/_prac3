@@ -71,6 +71,7 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.networkparticipant.resources.CompanyResource;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
@@ -119,8 +120,6 @@ public class NetworkServices {
                 DatabaseHealthCheckMapper.class,
                 IntegrationProfileMapper.class,
                 IntegrationProfileFormatMapper.class,
-                NetworkParticipantMapper.class,
-                NetworkParticipantEntitlementsMapper.class,
                 CountryMapper.class,
                 SubdivisionMapper.class,
                 LocationMapper.class,
@@ -148,7 +147,9 @@ public class NetworkServices {
                 PartnerCustomLocationMapper.class,
                 LocationAliasMapper.class,
                 RegistrationMapper.class,
-                GlobalCompanyMapper.class);
+                GlobalCompanyMapper.class,
+                NetworkParticipantMapper.class,
+                NetworkParticipantEntitlementsMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -230,7 +231,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
-                        .transactionalServiceClasses(Collections.singletonList(MercuryCompanyAdapter.class))
+                        .transactionalServiceClasses(Arrays.asList(MercuryCompanyAdapter.class, CompanyService.class, MercuryCompanyService.class))
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-xlog")
@@ -247,7 +248,8 @@ public class NetworkServices {
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
-                        .transactionalServiceClasses(Arrays.asList(InttraCompanyService.class, CompanyService.class))
+                        .transactionalServiceClasses(Arrays.asList(InttraCompanyService.class,
+                                com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class))
                         .build())
 
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
