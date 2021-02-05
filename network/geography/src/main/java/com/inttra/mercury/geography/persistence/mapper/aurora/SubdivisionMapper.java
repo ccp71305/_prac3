@@ -53,7 +53,7 @@ public interface SubdivisionMapper {
     @ResultMap("SubdivisionResult")
     List<Subdivision> select(Subdivision subdivision);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.type, i.value, i.effectiveFrom, i.effectiveUntil, i.createdDate, i.createdBy, i.lastModifiedDate, " +
           "i.lastModifiedBy from SubdivisionIdentifier i where i.subdivisionReferenceId = #{id}")
     @Results(id="SubdivisionIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),

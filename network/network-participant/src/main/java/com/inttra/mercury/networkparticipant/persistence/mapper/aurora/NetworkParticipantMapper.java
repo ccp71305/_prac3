@@ -84,7 +84,7 @@ public interface NetworkParticipantMapper {
             "from COMPANY_PREDECESSOR  where COMPANY_ID = #{inttraCompanyId}")
     List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
 
-    @Select("select i.type, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.value, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.type, i.effectiveFrom , i.effectiveUntil , i.value, i.lastModifiedDate , " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {
           @Result(column = "type", property = "type", javaType = NetworkParticipantIdentifierType.class),
@@ -95,7 +95,7 @@ public interface NetworkParticipantMapper {
     })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
-    @Select("select a.functionCode, a.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select a.functionCode, a.lastModifiedDate, " +
           "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantFunctionCodeResult", value = {
           @Result(column = "functionCode", property = "functionCode", javaType = NetworkFunctionCodeType.class),
