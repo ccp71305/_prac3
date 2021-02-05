@@ -116,9 +116,9 @@ public class BLDao {
                     String[] comments = resultSet.getString("comments").split("\r");
                     blContract.setGeneralComments(new ArrayList<>(Arrays.asList(comments)));
                 }
+                setBLDates(blContract);
+                setSummary(blContract, resultSet.getInt("summary_id"));
             }
-            setBLDates(blContract);
-            setSummary(blContract, resultSet.getInt("summary_id"));
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         } finally {
