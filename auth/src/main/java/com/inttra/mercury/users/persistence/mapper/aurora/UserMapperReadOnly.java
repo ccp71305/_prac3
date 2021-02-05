@@ -43,7 +43,7 @@ public interface UserMapperReadOnly {
             "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
 
-    @Select("SELECT ur.userId, ur.inttraCompanyId, ur.role, r.description, r.category, 'new' as type, ur.effectiveStartDt as effectiveStartDateUtc, ur.effectiveEndDt as effectiveEndDateUtc, ur.lastModifiedBy, ur.lastModifiedDt as lastModifiedDateUtc " +
+    @Select("SELECT ur.userId, ur.inttraCompanyId, ur.role, r.description, r.category, 'new' as type, ur.effectiveStartDt, ur.effectiveEndDt , ur.lastModifiedBy, ur.lastModifiedDt " +
             "FROM UserRole ur JOIN Role r on r.role = ur.role where userId = #{userId}")
     @Results(id="UserRoleResult", value = {
             @Result(column = "userId", property = "userId"),
