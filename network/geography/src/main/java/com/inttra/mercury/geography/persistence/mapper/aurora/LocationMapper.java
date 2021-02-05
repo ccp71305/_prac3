@@ -1,13 +1,20 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
-import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import org.apache.ibatis.annotations.*;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -50,7 +57,7 @@ public interface LocationMapper {
     @ResultMap("LocationResult")
     List<Location> select(Location location);
 
-    @Select("select i.id, i.type, i.value, i.effectiveFrom as effectiveFromUtc, i.effectiveUntil as effectiveUntilUtc, i.createdDate as createdDateUtc, i.createdBy, i.lastModifiedDate as lastModifiedDateUtc, " +
+    @Select("select i.id, i.type, i.value, i.effectiveFrom , i.effectiveUntil, i.createdDate, i.createdBy, i.lastModifiedDate, " +
           "i.lastModifiedBy from LocationIdentifier i where i.locationReferenceId = #{id}")
     @Results(id="LocationIdentifierResult", value = {
           @Result(column = "Id", property = "id", id = true),
