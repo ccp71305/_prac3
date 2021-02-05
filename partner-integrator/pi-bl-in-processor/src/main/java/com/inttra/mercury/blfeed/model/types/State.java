@@ -1,6 +1,7 @@
 package com.inttra.mercury.blfeed.model.types;
 
 public enum State {
+    AdvanceNotificationDraft_1(1),
     Cancellation(6),
     Replace(7),
     FinalTransmission(8),

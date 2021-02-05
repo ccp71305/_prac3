@@ -4,8 +4,11 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.blfeed.command.CreateTables;
+import com.inttra.mercury.blfeed.command.DeleteTables;
 import com.inttra.mercury.blfeed.config.BLApplicationConfig;
 import com.inttra.mercury.blfeed.config.BLApplicationInjector;
+import com.inttra.mercury.blfeed.elasticsearch.CreateIndex;
 import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.ListenerManager;
 import com.inttra.mercury.common.networkservices.LocalCacheModule;
@@ -22,6 +25,9 @@ public class BLPIApplication {
     public static InttraServer<BLApplicationConfig> newServer() {
         return InttraServer.<BLApplicationConfig>builder()
                 .configurationClass(BLApplicationConfig.class)
+                .command(new CreateTables())
+                .command(new DeleteTables())
+                .command(new CreateIndex())
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator(BLApplicationInjector::generator)
                 .postSetupHook(BLPIApplication::startListener)

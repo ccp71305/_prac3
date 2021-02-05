@@ -18,6 +18,10 @@ public class BLApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private MQConfig mqPickupConfig;
 
+    @JsonProperty
+    @NotNull
+    private ESConfiguration blElasticSearch;
+
     @Valid
     @NotNull
     @JsonProperty

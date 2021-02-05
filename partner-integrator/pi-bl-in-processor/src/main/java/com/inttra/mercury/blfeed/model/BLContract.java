@@ -27,6 +27,8 @@ public class BLContract {
 
     private Date messageDate;
 
+    private Date messageDatetime;
+
     private Date creationDate;
 
     private Date receivedForShipmentDate;
