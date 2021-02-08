@@ -1,0 +1,172 @@
+package com.inttra.mercury.networkparticipant.service.provider.mercury;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
+import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+@Slf4j
+public class MercuryCompanyService {
+
+    private final NetworkParticipantDao networkParticipantDao;
+    private final EntitlementsDao entitlementsDao;
+
+    @Inject
+    public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
+                                 EntitlementsDao entitlementsDao) {
+        this.networkParticipantDao = networkParticipantDao;
+        this.entitlementsDao = entitlementsDao;
+    }
+
+    public void createNetworkParticipant(InttraPrincipal inttraPrincipal, CompanyCreationRequest companyCreationRequest) {
+        log.info(String.format("Network Participant creation started. CompanyId: %s", companyCreationRequest.getInttraCompanyId()));
+
+        try {
+            long startTime = System.currentTimeMillis();
+            NetworkParticipant newNetworkParticipant = networkParticipantDao.addNetworkParticipant(buildNetworkParticipant(inttraPrincipal, companyCreationRequest));
+            getBaseEntitlements(newNetworkParticipant.getId()).forEach(entitlement -> entitlementsDao.addEntitlement(entitlement));
+            log.info(String.format("Time taken to create NetworkParticipant %s is %s ms", companyCreationRequest.getInttraCompanyId(), System.currentTimeMillis() - startTime));
+        }
+        catch (Exception ex) {
+            log.error(String.format("Error during NetworkParticipant creation. CompanyName: %s, CompanyId: %s", companyCreationRequest.getCompanyName(), companyCreationRequest.getInttraCompanyId()), ex);
+            throw new RuntimeException(ex);
+        }
+
+    }
+
+    private NetworkParticipant buildNetworkParticipant(InttraPrincipal loggedInUser, CompanyCreationRequest companyCreationRequest) {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .inttraCompanyId(Integer.valueOf(companyCreationRequest.getInttraCompanyId()))
+                .createdDateUtc(new Date())
+                .createdBy(loggedInUser.calcFullName())
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(loggedInUser.calcFullName())
+                .status("Active")
+                .build();
+
+        buildCompanyInfo(networkParticipant, companyCreationRequest);
+        buildCompanyAddress(networkParticipant, companyCreationRequest);
+        buildCompanyContact(networkParticipant, companyCreationRequest);
+        buildParticipantModules(networkParticipant);
+        return networkParticipant;
+    }
+
+    private void buildParticipantModules(NetworkParticipant networkParticipant) {
+        if(networkParticipant.getModuleStatus() == null) {
+            networkParticipant.setModuleStatus(new ArrayList<>());
+        }
+        networkParticipant.getModuleStatus().add(ParticipantModule.builder()
+                .module(ModuleType.Booking.name())
+                .migrated(3) // default to 3 - Superset.(ANSI, EDIFACT & WEB).
+                .build());
+    }
+
+    private void buildCompanyContact(NetworkParticipant networkParticipant, CompanyCreationRequest companyCreationRequest) {
+        networkParticipant.setContact(Contact.builder()
+                .firstName(companyCreationRequest.getFirstName())
+                .surname(companyCreationRequest.getLastName())
+                .emailAddress(companyCreationRequest.getEmailAddress())
+                .primaryPhone(companyCreationRequest.getTelephoneNumber())
+                .mobilePhone(companyCreationRequest.getMobileNumber())
+                .fax(companyCreationRequest.getFaxNumber())
+                .position(companyCreationRequest.getPosition())
+                .preferredLanguage(networkParticipantDao.getLanguageName(companyCreationRequest.getPreferredLanguage()))
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build());
+    }
+
+    private void buildCompanyAddress(NetworkParticipant networkParticipant, CompanyCreationRequest companyCreationRequest) {
+        networkParticipant.setAddress(Collections.singletonList(Address.builder()
+                .street1(companyCreationRequest.getAddress1())
+                .street2(companyCreationRequest.getAddress2())
+                .street3(companyCreationRequest.getAddress3())
+                .postalCode(companyCreationRequest.getPostalCode())
+                .city(companyCreationRequest.getCity())
+                .subdivision(companyCreationRequest.getStateOrProvince())
+                .country(companyCreationRequest.getCountry())
+                .type(Address.AddressType.Primary)
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build()));
+    }
+
+    private void buildCompanyInfo(NetworkParticipant networkParticipant, CompanyCreationRequest companyCreationRequest) {
+        networkParticipant.setNetworkFunction(Collections.singletonList(NetworkFunction.builder()
+                .functionCode(getFunctionCode(companyCreationRequest.getCompanyRole()))
+                .active(true)
+                .lastModifiedDateUtc(new Date())
+                .lastModifiedBy(networkParticipant.getLastModifiedBy())
+                .build()));
+        networkParticipant.setName(companyCreationRequest.getCompanyName());
+        networkParticipant.setRegistered(true);
+        networkParticipant.setHeadquarter(true); // Todo: Assumption
+        networkParticipant.setGlobalId(null);
+
+        //NetworkParticipantIdentifiers
+        networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+                .type(NetworkParticipantIdentifierType.inttraCompanyId)
+                .value(companyCreationRequest.getInttraCompanyId())
+                .effectiveFromUtc(new Date())
+                .build()));
+    }
+
+    private NetworkFunctionCodeType getFunctionCode(String companyFunction) {
+        switch (companyFunction) {
+            case "ExportForwarder" :
+            case "Freight Forwarder":
+                return NetworkFunctionCodeType.Forwarder;
+
+            case "Carrier":
+                return NetworkFunctionCodeType.Carrier_VO;
+
+            case "Customs House Broker":
+                return NetworkFunctionCodeType.CustomsBroker;
+
+            default:
+                return NetworkFunctionCodeType.valueOf(companyFunction);
+        }
+    }
+
+    private List<Entitlement> getBaseEntitlements(int networkParticipantId) {
+        List<Entitlement> baseEntitlements = new ArrayList<>();
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.Booking)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.Network)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.OceanSchedule)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
+        return baseEntitlements;
+    }
+}

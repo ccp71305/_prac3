@@ -47,8 +47,7 @@ public class CompanyResource {
     @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
     public void createCompany(@Context SecurityContext securityContext, @Valid @NotNull CompanyCreationRequest companyCreationRequest) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.createInttraCompany(inttraPrincipal, companyCreationRequest);
-        companyService.createNetworkParticipant(inttraPrincipal, companyCreationRequest);
+        companyService.createCompany(inttraPrincipal, companyCreationRequest);
     }
 
 
