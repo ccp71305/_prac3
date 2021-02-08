@@ -43,11 +43,13 @@ public @interface DoubleLengthValidator {
             NumberFormat format = new DecimalFormat("0", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
             // set maximum digits of fraction part - takes minimum of provided value and 15
             format.setMaximumFractionDigits(15);
-            String doubleString = format.format(value);
+            if(value != null) {
+                String doubleString = format.format(value);
                 if (doubleString.length() > max) {
                     ((ConstraintValidatorContextImpl) ctx).addExpressionVariable("invalidValue", doubleString);
                     return false;
                 }
+            }
             return true;
         }
     }

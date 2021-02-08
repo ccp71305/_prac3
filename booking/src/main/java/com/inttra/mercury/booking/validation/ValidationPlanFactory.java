@@ -81,6 +81,8 @@ public class ValidationPlanFactory {
 	private com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations;
 
 	private LocationValidations requestAmendLocationValidations;
+	
+	private DimensionValidations dimensionValidations;
 
 	@Inject
 	public ValidationPlanFactory(
@@ -103,7 +105,8 @@ public class ValidationPlanFactory {
 			com.inttra.mercury.booking.inbound.decline.validation.HeaderValidations declineHeaderValidations,
 			com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations,
 			com.inttra.mercury.booking.model.request.validation.CargoValidations requestAmendCargoValidations,
-			LocationValidations requestAmendLocationValidations) {
+			LocationValidations requestAmendLocationValidations,
+			DimensionValidations dimensionValidations) {
 
 		this.carrierValidations = carrierValidations;
 		this.bookerValidations = bookerValidations;
@@ -125,6 +128,7 @@ public class ValidationPlanFactory {
 		this.requestAmendEquipmentValidations = requestAmendEquipmentValidations;
 		this.requestAmendCargoValidations = requestAmendCargoValidations;
 		this.requestAmendLocationValidations = requestAmendLocationValidations;
+		this.dimensionValidations = dimensionValidations;
 	}
 
 	public ValidationPlan newValidationPlan(Contract contract, ValidationContext context) {
@@ -152,6 +156,7 @@ public class ValidationPlanFactory {
 		// XXX the party and header location rules all attempt to cast
 		// the Contract to BookingRequestContract and will fail if
 		// a different object type is supplied
+		rules.add(dimensionValidations::validateDimensions);
 		rules.add(partyValidations::checkParties);
 		rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
 		rules.add(partyValidations::checkForContactMaxOccurance);

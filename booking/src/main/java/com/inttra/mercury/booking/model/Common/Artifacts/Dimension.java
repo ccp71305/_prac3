@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.util.DoubleLengthValidator;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -17,6 +18,7 @@ import javax.validation.constraints.Size;
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
+@Builder
 public class Dimension {
     public static final String ERROR_999990 = "999990";
 
