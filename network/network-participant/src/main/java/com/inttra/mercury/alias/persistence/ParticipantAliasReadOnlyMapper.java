@@ -62,4 +62,17 @@ public interface ParticipantAliasReadOnlyMapper {
             "ownerId = #{ownerId} AND " +
             "active = true"})
     List<Alias> findByOwnerId(@Param("ownerId") int ownerId);
+
+    @ResultMap("AliasResult")
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, IFNULL(defaultCompany, 0) defaultCompany " +
+            "FROM " + TABLE_NAME +
+            " WHERE " +
+            "ownerType = #{ownerType} AND " +
+            "ownerId  = #{ownerId} AND " +
+            "active = true AND " +
+            "refId = #{refId} AND " +
+            "alias = #{alias}"})
+    List<Alias> findIfAliasExists(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
+                            @Param("refId") int refId, @Param("alias") String alias);
+
 }

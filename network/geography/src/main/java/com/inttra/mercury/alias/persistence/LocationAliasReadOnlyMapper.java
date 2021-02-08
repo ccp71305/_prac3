@@ -67,4 +67,16 @@ public interface LocationAliasReadOnlyMapper {
             "active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName ",
             "FROM " + TABLE_NAME + " WHERE id = #{id}"})
     LocationAlias getAliasById(@Param("id") int id);
+
+    @ResultMap("AliasResult")
+    @Select({"SELECT id, ownerType, ownerId, alias, refId, prime, active, lastModifiedDate, lastModifiedBy, defaultLocation, locationName " +
+            "FROM " + TABLE_NAME +
+            " WHERE " +
+            "ownerType = #{ownerType} AND " +
+            "ownerId  = #{ownerId} AND " +
+            "refId = #{refId} AND ",
+            "alias = #{alias} AND active = true"})
+    List<LocationAlias> findIfAliasExists(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId,
+                                    @Param("refId") int refId, @Param("alias") String alias);
+
 }
