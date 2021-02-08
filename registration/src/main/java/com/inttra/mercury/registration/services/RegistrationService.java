@@ -23,6 +23,7 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -83,6 +84,9 @@ public class RegistrationService {
     }
 
     public RegistrationDetail updateRegistration(InttraPrincipal loggedInUser, RegistrationDetail registrationDetailToBeUpdated, boolean triggerOfacCheck) {
+        if(registrationDetailToBeUpdated == null) {
+            throw new BadRequestException("Registration cannot be empty");
+        }
         if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
         }

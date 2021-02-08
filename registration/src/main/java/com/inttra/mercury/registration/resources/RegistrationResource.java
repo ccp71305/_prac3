@@ -133,11 +133,10 @@ public class RegistrationResource {
     @Path("process/update")
     @RolesAllowed({"REGISTRATION_ADMIN"})
     public RegistrationDetail updateRegistration(@Context SecurityContext context,
-                                                 @Valid @NotNull RegistrationDetail registrationDetailToUpdate,
-                                                 @QueryParam("triggerofac") Boolean triggerOfacCheck) {
+                                                 RegistrationDetail registrationDetailToUpdate,
+                                                 @QueryParam("triggerofac") boolean triggerOfacCheck) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.updateRegistration(inttraPrincipal, registrationDetailToUpdate,
-                triggerOfacCheck != null ? triggerOfacCheck.booleanValue() : false);
+        return registrationService.updateRegistration(inttraPrincipal, registrationDetailToUpdate, triggerOfacCheck);
     }
 
     @POST
