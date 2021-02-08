@@ -60,7 +60,7 @@ public interface BookingFeedNonInttraMapper {
           "<script>",
             "INSERT INTO "
              + DBConstants.TABLE_NAME_NON_INTTRA_BOOKING_PARTIES
-             + " (PARTY_ID, VERSION_ID, PARTITION_DATE, PARTY_TYPE, INTTRA_COMPANY_ID, NAME, SCAC, CITYNAME, SUBDIVISION, COUNTRY_NAME, COUNTRY_CODE) "
+             + " (PARTY_ID, VERSION_ID, PARTITION_DATE, PARTY_TYPE, INTTRA_COMPANY_ID, NAME, SCAC, CITYNAME, SUBDIVISION, COUNTRY_NAME, COUNTRY_CODE, BOOKING_ID) "
              + " WITH PARTIES AS (",
                "<foreach item='BookingParty' collection='partyList' separator=' UNION ALL'>",
                 "SELECT " +
@@ -73,10 +73,11 @@ public interface BookingFeedNonInttraMapper {
                         " #{BookingParty.cityName , jdbcType=VARCHAR} CITYNAME, " +
                         " #{BookingParty.subDivision , jdbcType=VARCHAR} SUBDIVISION, " +
                         " #{BookingParty.countryName , jdbcType=VARCHAR} COUNTRY_NAME, " +
-                        " #{BookingParty.countryCode , jdbcType=VARCHAR} COUNTRY_CODE  FROM DUAL ",
+                        " #{BookingParty.countryCode , jdbcType=VARCHAR} COUNTRY_CODE, " +
+                        " #{BookingParty.bookingId , jdbcType=VARCHAR} BOOKING_ID  FROM DUAL ",
                "</foreach> ) " +
                        "SELECT " + DBConstants.SEQUENCE_NON_INTTRA_BOOKING_PARTIES + ".NEXTVAL PARTY_ID, VERSION_ID, PARTITION_DATE, PARTY_TYPE, " +
-                       "INTTRA_COMPANY_ID, NAME, SCAC, CITYNAME, SUBDIVISION, COUNTRY_NAME, COUNTRY_CODE FROM PARTIES " +
+                       "INTTRA_COMPANY_ID, NAME, SCAC, CITYNAME, SUBDIVISION, COUNTRY_NAME, COUNTRY_CODE, BOOKING_ID FROM PARTIES " +
                        "</script>"
            })
     void insertBookingParties(@Param("partyList") List<BookingParty> partyList);

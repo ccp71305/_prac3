@@ -23,4 +23,5 @@ public class BookingParty {
     private String subDivision;
     private String countryName;
     private String countryCode;
+    private String bookingId;
 }

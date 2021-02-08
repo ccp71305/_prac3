@@ -157,6 +157,7 @@ public class BookingFeedDetail {
                 .map(this::getBookingFeedParty)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+        this.bookingPartyList.forEach(party -> party.setBookingId(this.bookingDetail.getBookingId()));
 
         log.debug(String.format("Booking Parties populated for versionId: %s", versionId));
     }
