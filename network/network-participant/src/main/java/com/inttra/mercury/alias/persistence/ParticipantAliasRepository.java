@@ -30,6 +30,11 @@ public class ParticipantAliasRepository {
         return Optional.ofNullable(result);
     }
 
+    public List<Alias> findIfAliasExists(OwnerEntityType ownerType, int ownerId, int refId, String alias) {
+        List<Alias> resultList = readOnlyMapper.findIfAliasExists(ownerType, ownerId, refId, alias);
+        return resultList == null ? Collections.emptyList() : resultList;
+    }
+
     public List<Alias> findByOwnerId(int ownerId) {
         List<Alias> aliasList =  readOnlyMapper.findByOwnerId(ownerId);
         return aliasList == null ? Collections.emptyList() : aliasList;

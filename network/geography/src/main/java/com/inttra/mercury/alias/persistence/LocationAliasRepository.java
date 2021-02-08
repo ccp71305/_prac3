@@ -45,6 +45,11 @@ public class LocationAliasRepository {
         return Optional.ofNullable(result);
     }
 
+    public List<LocationAlias> findIfAliasExists(OwnerEntityType ownerType, int ownerId, int refId, String alias) {
+        List<LocationAlias> result = readOnlyMapper.findIfAliasExists(ownerType, ownerId, refId, alias);
+        return result == null ? Collections.emptyList() : result;
+    }
+
     public List<LocationAlias> findByOwnerId(int ownerId) {
         List<LocationAlias> locationsList = readOnlyMapper.findByOwnerId(ownerId);
         return locationsList == null ? Collections.emptyList() : locationsList;

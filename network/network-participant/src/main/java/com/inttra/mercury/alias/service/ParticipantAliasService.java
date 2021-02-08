@@ -7,12 +7,17 @@ import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
 public class ParticipantAliasService {
+
+    public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
+
     private final ParticipantAliasRepository aliasRepository;
 
     @Inject
@@ -42,9 +47,15 @@ public class ParticipantAliasService {
 
     @Transactional
     public Optional<Alias> create(Alias alias) {
-        ensureSinglePrime(alias);
-        ensureSingleDefaultCompany(alias);
-        return aliasRepository.create(alias);
+        List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+
+        if (existingAlias.size() > 0) {
+            throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+        } else {
+          ensureSinglePrime(alias);
+          ensureSingleDefaultCompany(alias);
+          return aliasRepository.create(alias);
+        }
     }
 
     @Transactional
