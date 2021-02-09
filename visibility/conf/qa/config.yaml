@@ -143,7 +143,7 @@ sqsConfigs:
     #outboundDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich_dlq
 
 threadPoolConfig:
-  threads: 2
+  threads: 4
   maximumTasks: 10
 
 eventLoggingConfig:
