@@ -52,6 +52,7 @@ import com.inttra.mercury.geography.utility.LocationMasterDataUpload;
 import com.inttra.mercury.geography.utility.SubdivisionMasterDataUpload;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyMapper;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyReadOnlyMapper;
+import com.inttra.mercury.globalcompany.persistence.InttraGlobalCompanyMapper;
 import com.inttra.mercury.globalcompany.resource.GlobalCompanyResource;
 import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import com.inttra.mercury.hscode.resources.HSCodeResource;
@@ -156,6 +157,7 @@ public class NetworkServices {
         // Add mapper classes to inttraDB
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class,
                 InttraUserMapper.class,
+                InttraGlobalCompanyMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
@@ -223,7 +225,7 @@ public class NetworkServices {
                         .mybatisMapperClasses(myBatisMapperClasses)
                         .interceptors(myBatisInterceptorCollection)
                         .build())
-                 // Without loadbalancing
+                // Without loadbalancing
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-network-wo-lb")
                         .jdbcHelper(JdbcHelper.MySQL)

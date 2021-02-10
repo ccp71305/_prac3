@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface GlobalCompanyReadOnlyMapper {
 
@@ -25,4 +26,9 @@ public interface GlobalCompanyReadOnlyMapper {
             "globalCompanyName RLIKE #{name} " })
     List<GlobalCompany> search(@Param("name") String name);
 
+    @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
+            " FROM " + TABLE_NAME +
+            " WHERE " +
+            "globalCompanyName = #{name} " })
+    GlobalCompany findByName(@Param("name") String name);
 }

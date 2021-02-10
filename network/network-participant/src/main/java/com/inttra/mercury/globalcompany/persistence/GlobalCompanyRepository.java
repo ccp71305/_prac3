@@ -43,4 +43,7 @@ public class GlobalCompanyRepository {
         mapper.delete(globalCompanyId);
     }
 
+    public Optional<GlobalCompany> findByName(String globalCompanyName) {
+        return Optional.ofNullable(readOnlyMapper.findByName(globalCompanyName));
+    }
 }
