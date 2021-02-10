@@ -32,14 +32,6 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
     }
 
     public List<RegistrationDetail> getIndexedRegistrationDetails(RegistrationStatus registrationStatus, int numberOfDaysOld) {
-        if(registrationStatus == null) {
-            throw new IllegalArgumentException("Registration Status cannot be null.");
-        }
-
-        if(numberOfDaysOld <=0) {
-            throw new IllegalArgumentException("Date Range cannot be 0 or below.");
-        }
-
         String queryExpression = "registrationStatus = :statusValue and submittedOn >= :submittedOn";
         String filterExpression = null;
         final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
