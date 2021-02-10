@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.outbound.custom;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -8,13 +7,11 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @NoArgsConstructor
@@ -109,5 +106,17 @@ public class EdiCustomizations {
                 references.addAll(purchaseOrderNumbers);
             }
         }
+    }
+
+    //Diageo Customization for IFTMBC OUT
+    public boolean diageoCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        if (contract.getBookingStateValue().isCarrierStatus()
+                && StringUtils.isNotBlank(contract.getShipmentId())
+                && contract.getShipmentId().startsWith("000")){
+            log.info("Matched Condition. Suppressing File for Diageo");
+            return false;
+        }
+
+        return true;
     }
 }
