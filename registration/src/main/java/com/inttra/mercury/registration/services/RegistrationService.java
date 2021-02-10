@@ -3,6 +3,7 @@ package com.inttra.mercury.registration.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
 import com.inttra.mercury.registration.model.Constants;
@@ -36,6 +37,7 @@ import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBE
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
+import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_WELCOME_EMAIL_SENT;
 
 @Slf4j
 public class RegistrationService {
@@ -44,16 +46,19 @@ public class RegistrationService {
     private CompanyService companyService;
     private CompanyComplianceService companyComplianceService;
     private RegistrationDetailService registrationDetailService;
+    private EmailSender emailSender;
 
     @Inject
     public RegistrationService(@Named("processor") ExecutorService executorService,
                                CompanyService companyService,
                                CompanyComplianceService companyComplianceService,
-                               RegistrationDetailService registrationDetailService) {
+                               RegistrationDetailService registrationDetailService,
+                               EmailSender emailSender) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
         this.registrationDetailService = registrationDetailService;
+        this.emailSender = emailSender;
     }
 
 
@@ -197,6 +202,10 @@ public class RegistrationService {
         return doComplianceCheck(loggedInUser, registrationDetail);
     }
 
+    public RegistrationDetail sendWelcomeEmail(InttraPrincipal loggedInUser, String registrationId) {
+        return sendWelcomeEmail(loggedInUser, registrationDetailService.get(registrationId));
+    }
+
     public RegistrationDetail sendHoldEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         // TODO: to be implemented
         return registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
@@ -215,11 +224,18 @@ public class RegistrationService {
 
     private void processRegistration(InttraPrincipal principal, RegistrationDetail persistedRegistration) {
 
+        /**
+         * version number is updated on every flow.
+         */
+
+        //1. Send Welcome email
+        persistedRegistration = sendWelcomeEmail(principal, persistedRegistration);
+
         // 1. create inttra companyId:
-        RegistrationDetail updatedRegistrationDetail = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
+        persistedRegistration = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
 
         // 2. OFAC check (send previously update registration detail
-        updatedRegistrationDetail = doComplianceCheck(principal, updatedRegistrationDetail);
+        persistedRegistration = doComplianceCheck(principal, persistedRegistration);
 
     }
 
@@ -362,6 +378,28 @@ public class RegistrationService {
         }
         return Collections.emptyList();
     }
+
+    private RegistrationDetail sendWelcomeEmail(InttraPrincipal loggedInUser, RegistrationDetail persistedRegistrationDetail) {
+
+        RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+                .registrationId(persistedRegistrationDetail.getRegistrationId())
+                .version(persistedRegistrationDetail.getVersion())
+                .build();
+
+        try{
+            emailSender.sendWelcomeEmail(persistedRegistrationDetail);
+            registrationDetailToUpdate.setLogMessage(String.format(LOG_MESSAGE_WELCOME_EMAIL_SENT, persistedRegistrationDetail.getBusinessEmail()));
+
+
+        }catch (SendEmailException se) {
+            registrationDetailToUpdate.setLogMessage(se.getMessage());
+        }
+
+        // Version number is updated here.
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
+    }
+
+
 
 
 

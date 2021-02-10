@@ -7,7 +7,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
-import com.inttra.mercury.registration.model.VersionMismatchException;
+import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
@@ -50,6 +50,7 @@ public class RegistrationServiceTest {
   private CompanyService companyService;
   private CompanyComplianceService companyComplianceService;
   private RegistrationDetailService registrationDetailService;
+  private EmailSender emailSender;
 
   @Before
   public void setUp() throws Exception {
@@ -58,8 +59,10 @@ public class RegistrationServiceTest {
     companyService = mock(CompanyService.class);
     companyComplianceService = mock(CompanyComplianceService.class);
     registrationDetailService = mock(RegistrationDetailService.class);
+    emailSender = mock(EmailSender.class);
 
-    registrationService = new RegistrationService(executorService, companyService, companyComplianceService, registrationDetailService);
+    registrationService = new RegistrationService(executorService, companyService,
+            companyComplianceService, registrationDetailService, emailSender);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")

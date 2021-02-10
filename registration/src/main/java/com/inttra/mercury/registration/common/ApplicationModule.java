@@ -2,21 +2,30 @@ package com.inttra.mercury.registration.common;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.registration.config.RegistrationConfig;
 import io.dropwizard.setup.Environment;
 import io.dropwizard.util.Duration;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
-public class ProcessorModule extends AbstractModule {
+public class ApplicationModule extends AbstractModule {
 
     public static final String NAME = "processor";
 
     private Environment environment;
+    private RegistrationConfig registrationConfig;
 
-    public ProcessorModule(Environment environment) {
+    private final List<String> emailTemplateList = Arrays.asList("WelcomeEmailTemplate.json");
+
+    public ApplicationModule(RegistrationConfig registrationConfig, Environment environment) {
+        this.registrationConfig = registrationConfig;
         this.environment = environment;
     }
 
@@ -38,5 +47,8 @@ public class ProcessorModule extends AbstractModule {
                 .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named(NAME)).toInstance(processExecutor);
+
+        bind(EmailSenderConfig.class).toInstance(registrationConfig.getEmailSenderConfig());
+        bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
     }
 }

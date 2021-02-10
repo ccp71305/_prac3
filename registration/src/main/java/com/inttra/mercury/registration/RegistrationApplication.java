@@ -2,7 +2,8 @@ package com.inttra.mercury.registration;
 
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.registration.common.ProcessorModule;
+import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.registration.common.ApplicationModule;
 import com.inttra.mercury.registration.common.ServiceDefinitionModule;
 import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.dynamodb.DynamoDBCommand;
@@ -32,7 +33,8 @@ public class RegistrationApplication {
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
-                .moduleGenerator((c, e) -> new ProcessorModule(e))
+                .moduleGenerator((c, e) -> new ApplicationModule(c, e))
+                .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
                 .build();
         server.run(args);
     }

@@ -149,4 +149,13 @@ public class RegistrationResource {
         return registrationService.sendHoldEmail(inttraPrincipal, registrationId, versionNumber);
     }
 
+    @POST
+    @Timed
+    @Path("process/sendwelcomeemail")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail sendWelcomeEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.sendWelcomeEmail(inttraPrincipal, registrationId);
+    }
+
 }
