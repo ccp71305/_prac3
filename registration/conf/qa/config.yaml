@@ -58,3 +58,6 @@ dynamoDbConfig:
   environment: inttra2_qa_registration
   readCapacityUnits: 10
   writeCapacityUnits: 10
+
+emailSenderConfig:
+  sourceEmail: no-reply@booking-beta.inttra.com

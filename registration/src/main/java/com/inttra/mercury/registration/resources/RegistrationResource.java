@@ -65,7 +65,7 @@ public class RegistrationResource {
     @Path("{registrationId}")
     @RolesAllowed({"REGISTRATION_ADMIN"})
     public RegistrationDetail getRegistration(@Context SecurityContext context, @Valid @NotEmpty @PathParam("registrationId") String registrationId) {
-        return registrationService.getRegistrationDetailForId(registrationId);
+        return registrationService.get(registrationId);
     }
 
     @GET
@@ -136,7 +136,7 @@ public class RegistrationResource {
                                                  RegistrationDetail registrationDetailToUpdate,
                                                  @QueryParam("triggerofac") boolean triggerOfacCheck) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.updateRegistration(inttraPrincipal, registrationDetailToUpdate, triggerOfacCheck);
+        return registrationService.update(inttraPrincipal, registrationDetailToUpdate, triggerOfacCheck);
     }
 
     @POST
@@ -147,6 +147,15 @@ public class RegistrationResource {
                                             @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return registrationService.sendHoldEmail(inttraPrincipal, registrationId, versionNumber);
+    }
+
+    @POST
+    @Timed
+    @Path("process/sendwelcomeemail")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail sendWelcomeEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.sendWelcomeEmail(inttraPrincipal, registrationId);
     }
 
 }

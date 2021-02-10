@@ -1,15 +1,14 @@
 package com.inttra.mercury.registration.services;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
-import com.inttra.mercury.registration.model.VersionMismatchException;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
@@ -18,13 +17,11 @@ import com.inttra.mercury.registration.networkservices.company.model.Contacts;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
-import com.inttra.mercury.registration.persistence.RegistrationDao;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
 import javax.ws.rs.BadRequestException;
-import javax.ws.rs.NotFoundException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -40,65 +37,30 @@ import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBE
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
+import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_WELCOME_EMAIL_SENT;
 
 @Slf4j
 public class RegistrationService {
 
-    private RegistrationDao registrationDao;
     private final ExecutorService executorService;
     private CompanyService companyService;
     private CompanyComplianceService companyComplianceService;
+    private RegistrationDetailService registrationDetailService;
+    private EmailSender emailSender;
 
     @Inject
-    public RegistrationService(RegistrationDao registrationDao,
-                               @Named("processor") ExecutorService executorService,
+    public RegistrationService(@Named("processor") ExecutorService executorService,
                                CompanyService companyService,
-                               CompanyComplianceService companyComplianceService) {
-        this.registrationDao = registrationDao;
+                               CompanyComplianceService companyComplianceService,
+                               RegistrationDetailService registrationDetailService,
+                               EmailSender emailSender) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
+        this.registrationDetailService = registrationDetailService;
+        this.emailSender = emailSender;
     }
 
-    public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
-        log.info("Registration Started for company: " + registrationDetail.getCompanyName());
-        // Supplement registration message
-        registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
-        registrationDetail.setAudit(new Audit(loggedInUser));
-        registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
-        registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
-        registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
-
-        RegistrationDetail savedRegistration = null;
-        try {
-            // Initial save to DynamoDB
-            savedRegistration = registrationDao.save(registrationDetail);
-            process(loggedInUser, savedRegistration);
-        }
-        catch (Exception ex) {
-            log.error("Error during registration for company:  " + registrationDetail.getCompanyName(), ex);
-            throw ex;
-        }
-
-        return savedRegistration;
-    }
-
-    public RegistrationDetail updateRegistration(InttraPrincipal loggedInUser, RegistrationDetail registrationDetailToBeUpdated, boolean triggerOfacCheck) {
-        if(registrationDetailToBeUpdated == null) {
-            throw new BadRequestException("Registration cannot be empty");
-        }
-        if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
-            throw new IllegalArgumentException("RegistrationId cannot be empty");
-        }
-        RegistrationDetail registrationFromDB = getRegistrationDetailForId(registrationDetailToBeUpdated.getRegistrationId(), registrationDetailToBeUpdated.getVersion());
-        supplementRegistrationDetailForUpdate(registrationDetailToBeUpdated, registrationFromDB, loggedInUser, registrationDetailToBeUpdated.getLogMessage());
-        RegistrationDetail updatedRegistration = updateRegistrationDetail(registrationDetailToBeUpdated);
-
-        if(triggerOfacCheck) {
-            return doComplianceCheck(loggedInUser, updatedRegistration);
-        }
-        return updatedRegistration;
-    }
 
     public List<RegistrationDetail> getAllRegistrationRecords() {
         return Arrays.stream(RegistrationStatus.values())
@@ -147,26 +109,66 @@ public class RegistrationService {
                 .collect(Collectors.toList());
     }
 
-    public RegistrationDetail getRegistrationDetailForId(String registrationId) {
-        return getRegistrationDetailForId(registrationId, null);
+    public RegistrationDetail get(String registrationId) {
+        return registrationDetailService.get(registrationId);
     }
 
-    public RegistrationDetail assignUser(InttraPrincipal actor, AssignUserRequest assignUserRequest) {
-        RegistrationDetail registrationDetailFromDB = getRegistrationDetailForId(assignUserRequest.getRegistrationId());
+    public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
+        log.info("Registration Started for company: " + registrationDetail.getCompanyName());
+        // Supplement registration message
+        registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
+        registrationDetail.setAudit(new Audit(loggedInUser));
+        registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
+        registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
+        registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
+
+        RegistrationDetail savedRegistration = null;
+        try {
+            // Initial save to DynamoDB
+            savedRegistration = registrationDetailService.save(registrationDetail);
+            process(loggedInUser, savedRegistration);
+        }
+        catch (Exception ex) {
+            log.error("Error during registration for company:  " + registrationDetail.getCompanyName(), ex);
+            throw ex;
+        }
+
+        return savedRegistration;
+    }
+
+    public RegistrationDetail update(InttraPrincipal loggedInUser, RegistrationDetail registrationDetailToBeUpdated, boolean triggerOfacCheck) {
+        if(registrationDetailToBeUpdated == null) {
+            throw new BadRequestException("Registration cannot be empty");
+        }
+        if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
+            throw new IllegalArgumentException("RegistrationId cannot be empty");
+        }
+
+        RegistrationDetail updatedRegistration = registrationDetailService.validateAndUpdate(registrationDetailToBeUpdated, loggedInUser);
+
+        if(triggerOfacCheck) {
+            return doComplianceCheck(loggedInUser, updatedRegistration);
+        }
+        return updatedRegistration;
+    }
+
+
+
+    public RegistrationDetail assignUser(InttraPrincipal loggedInUser, AssignUserRequest assignUserRequest) {
+
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .assignedToUserId(assignUserRequest.getAssignToUserId())
                 .assignedToUser(assignUserRequest.getAssignToUserName())
                 .version(assignUserRequest.getVersionNumber())
+                .registrationId(assignUserRequest.getRegistrationId())
+                .logMessage(String.format(Constants.LOG_MESSAGE_ASSIGNED_FORMAT, assignUserRequest.getAssignToUserName(), assignUserRequest.getAssignToUserId()))
                 .build();
-
-        supplementRegistrationDetailForUpdate(registrationDetailToUpdate, registrationDetailFromDB, actor,
-                String.format(Constants.LOG_MESSAGE_ASSIGNED_FORMAT, assignUserRequest.getAssignToUserName(), assignUserRequest.getAssignToUserId()));
-
-        return updateRegistrationDetail(registrationDetailToUpdate);
+        RegistrationDetail savedRegistrationDetail = registrationDetailService.validateAndGet(assignUserRequest.getRegistrationId(), assignUserRequest.getVersionNumber());
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, savedRegistrationDetail, loggedInUser);
     }
 
     public RegistrationDetail createCompany(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
-        RegistrationDetail persistedRegistrationDetail = getRegistrationDetailForId(registrationId, versionNumber);
+        RegistrationDetail persistedRegistrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
             throw new IllegalStateException("Company can only be created when compliance check status is passed for registrationId: " + registrationId);
         }
@@ -174,84 +176,40 @@ public class RegistrationService {
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .version(persistedRegistrationDetail.getVersion())
                 .build();
-        String logMessage = LOG_MESSAGE_COMPANY_CREATED;
+
         try {
             companyService.createCompany(buildCompanyCreationRequest(persistedRegistrationDetail));
             log.info("Company created for registration: " + registrationId);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
+            registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_COMPANY_CREATED);
         }
         catch (Exception ex) {
             log.error("Company creation failed for registration: " + registrationId, ex);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
-            logMessage = "Company creation failed error: " + ex.getMessage();
+            registrationDetailToUpdate.setLogMessage("Company creation failed error: " + ex.getMessage());
         }
 
-        supplementRegistrationDetailForUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser, logMessage);
-        return updateRegistrationDetail(registrationDetailToUpdate);
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
     }
 
     public RegistrationDetail assignInttraCompanyIdToRegistration(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
-        return assignInttraCompanyIdToRegistration(loggedInUser, getRegistrationDetailForId(registrationId, versionNumber));
+        RegistrationDetail registrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber);
+        return assignInttraCompanyIdToRegistration(loggedInUser, registrationDetail);
     }
 
     public RegistrationDetail doComplianceCheck(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
-        return doComplianceCheck(loggedInUser, getRegistrationDetailForId(registrationId, versionNumber));
+        RegistrationDetail registrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
+        return doComplianceCheck(loggedInUser, registrationDetail);
+    }
+
+    public RegistrationDetail sendWelcomeEmail(InttraPrincipal loggedInUser, String registrationId) {
+        return sendWelcomeEmail(loggedInUser, registrationDetailService.get(registrationId));
     }
 
     public RegistrationDetail sendHoldEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         // TODO: to be implemented
-        return getRegistrationDetailForId(registrationId, versionNumber);
+        return registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
     }
-
-
-    private RegistrationDetail getRegistrationDetailForId(String registrationId, Integer versionNumber) {
-        RegistrationDetail registrationDetail = registrationDao.getRegistrationDetailByID(registrationId);
-        if(registrationDetail == null) {
-            throw new NotFoundException("No registration detail found for registrationId : " + registrationId);
-        }
-
-        if(versionNumber != null && !versionNumber.equals(registrationDetail.getVersion())) {
-            throw new VersionMismatchException("Version number provided did not database version. please refresh and try again");
-        }
-
-        return registrationDetail;
-    }
-
-    private void supplementRegistrationDetailForUpdate(RegistrationDetail registrationDetailToUpdate,
-                                                       RegistrationDetail registrationDetailFromDB,
-                                                       InttraPrincipal actor,
-                                                       String logMessage) {
-        // registrationId
-        registrationDetailToUpdate.setRegistrationId(registrationDetailFromDB.getRegistrationId());
-
-        // Update Audit log
-        registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
-        registrationDetailToUpdate.getAudit().updateLastModified(actor);
-
-        // update activity message
-        registrationDetailToUpdate.setActivityMessageLogs(registrationDetailFromDB.getActivityMessageLogs());
-        if(!Strings.isNullOrEmpty(logMessage)) {
-            registrationDetailToUpdate.addToMessageLog(logMessage, registrationDetailToUpdate.getAudit());
-        }
-    }
-
-    private RegistrationDetail updateRegistrationDetail(RegistrationDetail registrationDetailToUpdate) {
-         try {
-             registrationDao.update(registrationDetailToUpdate);
-             return registrationDao.getRegistrationDetailByID(registrationDetailToUpdate.getRegistrationId());
-         }
-         catch (ConditionalCheckFailedException ccfe) {
-             String errorMessage = String.format("Version Number mismatch during registration update for registrationId: %s", registrationDetailToUpdate.getRegistrationId());
-             log.error(errorMessage, ccfe);
-             throw new VersionMismatchException(errorMessage);
-         }
-         catch (Exception ex) {
-             log.error("Error during registration update: " + registrationDetailToUpdate.getRegistrationId(), ex);
-             throw ex;
-         }
-
-    }
-
 
     private void process(InttraPrincipal loggedInUser, RegistrationDetail persistedRegistration) {
         executorService.submit(() -> {
@@ -266,11 +224,18 @@ public class RegistrationService {
 
     private void processRegistration(InttraPrincipal principal, RegistrationDetail persistedRegistration) {
 
+        /**
+         * version number is updated on every flow.
+         */
+
+        //1. Send Welcome email
+        persistedRegistration = sendWelcomeEmail(principal, persistedRegistration);
+
         // 1. create inttra companyId:
-        RegistrationDetail updatedRegistrationDetail = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
+        persistedRegistration = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
 
         // 2. OFAC check (send previously update registration detail
-        updatedRegistrationDetail = doComplianceCheck(principal, updatedRegistrationDetail);
+        persistedRegistration = doComplianceCheck(principal, persistedRegistration);
 
     }
 
@@ -323,11 +288,10 @@ public class RegistrationService {
          RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                  .registrationStatus(RpsStatus.PASS.equals(response.getRpsStatus()) ? RegistrationStatus.OFAC_PASSED : RegistrationStatus.OFAC_FAILED)
                  .version(persistedRegistration.getVersion())
+                 .logMessage(String.format(LOG_MESSAGE_COMPLIANCE_CHECK, response.getRpsStatus()))
                  .build();
 
-         String logMessage = String.format(LOG_MESSAGE_COMPLIANCE_CHECK, response.getRpsStatus());
-         supplementRegistrationDetailForUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser, logMessage);
-         return updateRegistrationDetail(registrationDetailToUpdate);
+         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser);
     }
 
     private NPComplianceRequest buildNpComplianceRequest(RegistrationDetail registrationDetail) {
@@ -363,11 +327,9 @@ public class RegistrationService {
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .inttraCompanyId(inttraCompanyId.toString())
                 .version(persistedRegistration.getVersion())
+                .logMessage(String.format(LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED, inttraCompanyId.toString()))
                 .build();
-
-        String logMessage = String.format(LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED, inttraCompanyId.toString());
-        supplementRegistrationDetailForUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser, logMessage);
-        return updateRegistrationDetail(registrationDetailToUpdate);
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser);
     }
 
 
@@ -383,11 +345,11 @@ public class RegistrationService {
     }
 
     private List<RegistrationDetail> getAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld, String assignedUserId) {
-        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
             return resultList.stream().filter(Objects::nonNull)
                     .filter(regDetail -> assignedUserId.trim().equalsIgnoreCase(regDetail.getAssignedToUserId()))
-                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         }
@@ -395,11 +357,11 @@ public class RegistrationService {
     }
 
     private List<RegistrationDetail> getUnAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
-        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
             return resultList.stream().filter(Objects::nonNull)
                     .filter(regDetail -> Strings.isNullOrEmpty(regDetail.getAssignedToUserId()))
-                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         }
@@ -407,14 +369,43 @@ public class RegistrationService {
     }
 
     private List<RegistrationDetail> getRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
-        List<RegistrationDetail> resultList = registrationDao.getIndexedRegistrationDetails(registrationStatus, numberOfDaysOld);
+        List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
             return resultList.stream().filter(Objects::nonNull)
-                    .map(regDetail -> registrationDao.getRegistrationDetailByID(regDetail.getRegistrationId()))
+                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         }
         return Collections.emptyList();
     }
+
+    private RegistrationDetail sendWelcomeEmail(InttraPrincipal loggedInUser, RegistrationDetail persistedRegistrationDetail) {
+
+        RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+                .registrationId(persistedRegistrationDetail.getRegistrationId())
+                .version(persistedRegistrationDetail.getVersion())
+                .build();
+
+        try{
+            emailSender.sendWelcomeEmail(persistedRegistrationDetail);
+            registrationDetailToUpdate.setLogMessage(String.format(LOG_MESSAGE_WELCOME_EMAIL_SENT, persistedRegistrationDetail.getBusinessEmail()));
+
+
+        }catch (SendEmailException se) {
+            registrationDetailToUpdate.setLogMessage(se.getMessage());
+        }
+
+        // Version number is updated here.
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
+    }
+
+
+
+
+
+
+
+
+
 
 }

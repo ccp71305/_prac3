@@ -1,0 +1,21 @@
+{
+  "companyName": "TestCompany Name",
+  "companyRole": "Booker",
+  "streetAddress": "1 Upper pond road",
+  "streetAddress2": "2 street address",
+  "countryCode": "US",
+  "countryName": "United States",
+  "subdivisionName": "New Jersey",
+  "cityCode": "USPAR",
+  "cityName": "Parsippany",
+  "postalCode": "07054",
+  "firstName": "fUser",
+  "lastName": "lUser",
+  "businessEmail": "fuser.luser@test.com",
+  "phoneNumber": "09099989890",
+  "preferredLanguage": "en",
+  "jobLevel": "jlevel",
+  "jobFunction": "jFunction",
+  "termsOfServiceChecked": true,
+  "communicationConsentChecked": true
+}

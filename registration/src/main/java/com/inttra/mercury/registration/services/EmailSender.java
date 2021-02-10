@@ -1,0 +1,47 @@
+package com.inttra.mercury.registration.services;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.email.model.EmailSendResult;
+import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.email.service.EmailResultCollector;
+import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.registration.exceptions.SendEmailException;
+import com.inttra.mercury.registration.model.RegistrationDetail;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+@Slf4j
+public class EmailSender {
+
+    private TemplateEmailSender templateEmailSender;
+    private EmailSenderConfig emailSenderConfig;
+
+    @Inject
+    public EmailSender(TemplateEmailSender templateEmailSender, EmailSenderConfig emailSenderConfig) {
+        this.templateEmailSender = templateEmailSender;
+        this.emailSenderConfig = emailSenderConfig;
+    }
+
+
+    public void sendWelcomeEmail(RegistrationDetail registrationDetail) {
+        EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail("WelcomeEmailTemplate",
+                Collections.singletonList(registrationDetail.getBusinessEmail()), buildEmailVariables(registrationDetail));
+        if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
+            throw new SendEmailException(String.format("Error while welcome sending email to %s : %s", registrationDetail.getBusinessEmail(),
+                    resultCollector.getFailedEmailList().get(0).getException().getMessage()));
+        }
+    }
+
+    private Map<String, Object> buildEmailVariables(RegistrationDetail registrationDetail) {
+        Map<String, Object> emailVariables = new HashMap<>();
+
+        emailVariables.put(EmailContants.COMPANY_NAME, registrationDetail.getCompanyName());
+        emailVariables.put(EmailContants.PREFFERED_LANGUAGE, registrationDetail.getPreferredLanguage());
+        emailVariables.put(EmailContants.SOURCE_EMAIL, emailSenderConfig.getSourceEmail());
+
+        return emailVariables;
+    }
+}

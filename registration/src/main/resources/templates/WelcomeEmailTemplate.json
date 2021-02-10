@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "WelcomeEmailTemplate",
+    "SubjectPart": "{{> templates/WelcomeEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/WelcomeEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

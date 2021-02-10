@@ -6,10 +6,7 @@ import com.inttra.mercury.email.model.AwsJsonEmailTemplate;
 import com.inttra.mercury.email.model.HandlebarsEmailTemplate;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.File;
 import java.io.InputStream;
-import java.net.URL;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +30,13 @@ public class EmailTemplatesLoader {
         loadEmailTemplates("MigrationConfirmationEmailTemplate.json");
         loadEmailTemplates("ValidationErrorTemplate.json");
         loadEmailTemplates("InternalErrorTemplate.json");
+    }
+
+
+    public EmailTemplatesLoader(final List<String> templates) {
+        if(templates != null && !templates.isEmpty()) {
+            templates.forEach(template -> loadEmailTemplates(template));
+        }
     }
 
     public HandlebarsEmailTemplate getTemplate(String templateName) {

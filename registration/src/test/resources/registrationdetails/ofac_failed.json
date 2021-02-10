@@ -1,37 +1,57 @@
 {
   "registrationId": "ba8e635a-0e94-4d55-8b39-bc4f6eb63834",
-  "version": 1,
-  "companyName": "TestCompany Name",
+  "version": 3,
+  "companyName": "Gotham Industries5",
   "companyRole": "Booker",
-  "streetAddress": "1 Upper pond road",
+  "streetAddress": "1 Upper pond rooad ",
   "countryCode": "US",
   "countryName": "United States",
   "subdivisionName": "New Jersey",
   "cityCode": "USPAR",
   "cityName": "Parsippany",
   "postalCode": "07054",
-  "firstName": "fUser",
-  "lastName": "lUser",
-  "businessEmail": "fuser.luser@test.com",
+  "taxId": null,
+  "firstName": "Bruce4",
+  "lastName": "wayne",
+  "businessEmail": "bruce4.wayne@test.com",
   "phoneNumber": "09099989890",
   "preferredLanguage": "en",
   "jobLevel": "jlevel",
   "jobFunction": "jFunction",
-  "termsOfServiceChecked": true,
-  "communicationConsentChecked": true,
+  "termsOfServiceChecked": false,
+  "communicationConsentChecked": false,
+  "inttraCompanyId": null,
   "registrationStatus": "OFAC_FAILED",
-  "submittedOn": "2021-01-20T06:31:53.842097Z",
-  "inttraCompanyId":"888888",
+  "submittedOn": "2021-01-20T03:52:19.214609Z",
   "audit": {
-    "createdById": "123",
-    "createdDateUtc": "2021-01-20T06:31:53.840495Z"
+    "createdById": "100320",
+    "createdBy": "sandeep.gonthkar@inttra.com",
+    "createdDateUtc": "2021-01-20T03:52:19.214556Z",
+    "lastModifiedById": "100320",
+    "lastModifiedBy": "sandeep.gonthkar@inttra.com",
+    "lastModifiedDateUtc": "2021-01-20T03:57:17.085668Z"
   },
-  "expiresOn": "2022-02-24T06:31:53.000+0000",
+  "assignedToUserId": "100320",
+  "assignedToUser": "Sandeep Gonthkar2",
+  "expiresOn": 1645674739000,
   "activityMessageLogs": [
     {
       "version": 1,
       "message": "Registration Submitted",
-      "loggedById": "123"
+      "loggedById": "100320",
+      "loggedByName": "sandeep.gonthkar@inttra.com"
+    },
+    {
+      "version": 2,
+      "message": "Registration assigned to Sandeep Gonthkar (userId-100320).",
+      "loggedById": "100320",
+      "loggedByName": "sandeep.gonthkar@inttra.com"
+    },
+    {
+      "version": 3,
+      "message": "Registration assigned to Sandeep Gonthkar2 (userId-100320).",
+      "loggedById": "100320",
+      "loggedByName": "sandeep.gonthkar@inttra.com"
     }
   ]
 }

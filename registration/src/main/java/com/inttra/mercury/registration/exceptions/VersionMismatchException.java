@@ -1,4 +1,4 @@
-package com.inttra.mercury.registration.model;
+package com.inttra.mercury.registration.exceptions;
 
 import lombok.extern.slf4j.Slf4j;
 
