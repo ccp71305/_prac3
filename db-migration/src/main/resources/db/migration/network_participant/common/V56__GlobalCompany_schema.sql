@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS `GlobalCompany`;
 
 CREATE TABLE `GlobalCompany` (
     `id` int(11) NOT NULL AUTO_INCREMENT,
-    `globalCompanyName` varchar(35) NOT NULL UNIQUE,
+    `globalCompanyName` varchar(80) NOT NULL UNIQUE,
     `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
     `lastModifiedBy` varchar(35) DEFAULT NULL,
     PRIMARY KEY (`id`)

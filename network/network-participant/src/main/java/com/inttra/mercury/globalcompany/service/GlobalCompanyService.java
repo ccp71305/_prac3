@@ -2,8 +2,11 @@ package com.inttra.mercury.globalcompany.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.compliance.model.ExceptionType;
 import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyRepository;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -14,10 +17,14 @@ import java.util.Optional;
 public class GlobalCompanyService {
 
     private final GlobalCompanyRepository globalCompanyRepository;
+    private GlobalCompanyInttraService globalCompanyInttraService;
+    private NetworkParticipantDao networkparticipantDao;
 
     @Inject
-    public GlobalCompanyService(GlobalCompanyRepository repository) {
+    public GlobalCompanyService(GlobalCompanyRepository repository, GlobalCompanyInttraService inttraService, NetworkParticipantDao networkparticipantDao) {
         this.globalCompanyRepository = repository;
+        this.globalCompanyInttraService = inttraService;
+        this.networkparticipantDao = networkparticipantDao;
     }
 
     public List<GlobalCompany> getGlobalCompanies(String name) {
@@ -29,10 +36,19 @@ public class GlobalCompanyService {
     }
 
     public Optional<GlobalCompany> create(GlobalCompany globalCompany) {
-        List<GlobalCompany> companies = globalCompanyRepository.search(globalCompany.getGlobalCompanyName());
+        Optional<GlobalCompany> companies = globalCompanyRepository.findByName(globalCompany.getGlobalCompanyName());
 
-        if (companies.isEmpty()) {
-            return globalCompanyRepository.create(globalCompany);
+        if (companies == null || companies.isEmpty()) {
+            Optional<GlobalCompany> createResult = globalCompanyRepository.create(globalCompany);
+            try{
+                //Pass the ID from mySQL to Oracle
+                globalCompany.setId(createResult.get().getId());
+                globalCompanyInttraService.insertGlobalCompany(globalCompany);
+            }catch (Exception e){
+                this.delete(createResult.get().getId());
+                throw new WebApplicationException("Found issue during Global Company Sync with Legacy");
+            }
+            return createResult;
         } else {
             throw new WebApplicationException("Global Company Name already exists", Response.Status.BAD_REQUEST);
         }
@@ -40,17 +56,46 @@ public class GlobalCompanyService {
     }
 
     public Optional<GlobalCompany> update(GlobalCompany changedGlobalCompany) {
-        List<GlobalCompany> companies = globalCompanyRepository.search(changedGlobalCompany.getGlobalCompanyName());
+        Optional<GlobalCompany> companies = globalCompanyRepository.findById(changedGlobalCompany.getId());
 
-        if (companies.isEmpty()) {
-             return globalCompanyRepository.update(changedGlobalCompany);
+        if (!companies.isEmpty()) {
+            Optional<GlobalCompany> updateResult = globalCompanyRepository.update(changedGlobalCompany);
+            try {
+                globalCompanyInttraService.update(changedGlobalCompany);
+            }catch (Exception e){
+                companies.ifPresent(globalCompanyRepository::update);
+            }
+            return updateResult;
         }  else {
-            throw new WebApplicationException("Global Company Name already exists", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Global Company Name doesnt exists", Response.Status.BAD_REQUEST);
+        }
+    }
+
+    public void mapGlobalCompany(NetworkParticipant networkParticipant) {
+        NetworkParticipant networkParticipantRecord = networkparticipantDao.getNetworkParticipantById(networkParticipant.getId());
+        if (networkParticipantRecord != null) {
+            networkParticipant.setInttraCompanyId(networkParticipantRecord.getInttraCompanyId());
+            networkparticipantDao.upsertNetworkParticipant(networkParticipant);
+            try {
+                globalCompanyInttraService.mapGlobalCompany(networkParticipant);
+            }catch (Exception e){
+                networkParticipant.setGlobalId(networkParticipantRecord.getGlobalId());
+                networkparticipantDao.upsertNetworkParticipant(networkParticipant);
+            }
+        }  else {
+            throw new WebApplicationException("Inttra company doesnt exists", Response.Status.BAD_REQUEST);
         }
     }
 
     public void delete(int globalCompanyId) {
-        globalCompanyRepository.delete(globalCompanyId);
+        Optional<GlobalCompany> companies = globalCompanyRepository.findById(globalCompanyId);
+        try {
+            globalCompanyInttraService.delete(Long.valueOf(globalCompanyId));
+            globalCompanyRepository.delete(globalCompanyId);
+        }catch (Exception e){
+            companies.ifPresent(globalCompanyRepository::create);
+            globalCompanyInttraService.insertGlobalCompany(companies.get());
+        }
     }
 
 }

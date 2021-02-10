@@ -253,4 +253,13 @@ public class NetworkParticipantService {
     public String getLanguageName(String languageCode) {
         return networkParticipantDao.getLanguageName(languageCode);
     }
+
+    public void mapInttraGlobalCompany(String inttraCompanyId) {
+        Optional<GLVParticipantModule> glvParticipantModule =  glvParticipantDao.getGLVParticipant(inttraCompanyId);
+        if (!glvParticipantModule.isPresent()) {
+            throw new WebApplicationException(String.format("Error while deleting GLVParticipant for company %s, Error: GLVParticipant not found.", inttraCompanyId),
+                    Response.Status.BAD_REQUEST);
+        }
+        glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
+    }
 }

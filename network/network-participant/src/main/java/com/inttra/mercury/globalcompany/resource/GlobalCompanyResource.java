@@ -6,8 +6,11 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.globalcompany.service.GlobalCompanyService;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
@@ -16,6 +19,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,10 +30,11 @@ import java.util.Optional;
 public class GlobalCompanyResource {
 
     private GlobalCompanyService globalCompanyService;
-
+    private NetworkParticipantService networkParticipantService;
     @Inject
-    public GlobalCompanyResource(GlobalCompanyService service) {
+    public GlobalCompanyResource(GlobalCompanyService service, NetworkParticipantService networkParticipantService) {
         this.globalCompanyService = service;
+        this.networkParticipantService = networkParticipantService;
     }
 
     private static final String GLOBAL_COMPANY_EMPTY_NAME_MSG = "Global Company Name value cannot be empty";
@@ -68,7 +73,8 @@ public class GlobalCompanyResource {
         } else {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             newGlobalCompany.setLastModifiedBy(actor.calcFullName());
-
+            User user = (User)context.getUserPrincipal();
+            newGlobalCompany.setLegacyUserId(user.getLegacyUserId());
             Optional<GlobalCompany> globalCompany = globalCompanyService.create(newGlobalCompany);
             return globalCompany.orElseThrow(
                     () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
@@ -88,13 +94,33 @@ public class GlobalCompanyResource {
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             changedGlobalCompany.setLastModifiedBy(actor.calcFullName());
             changedGlobalCompany.setId(globalCompanyId);
-
+            User user = (User)context.getUserPrincipal();
+            changedGlobalCompany.setLegacyUserId(user.getLegacyUserId());
             Optional<GlobalCompany> globalCompany = globalCompanyService.update(changedGlobalCompany);
             return globalCompany.orElseThrow(
                     () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
         }
     }
 
+    @PUT
+    @Timed
+    @Path("mapping/{participantid}/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void mapGlobalCompany(@Context SecurityContext context,
+                                             @PathParam("id") int globalCompanyId, @PathParam("participantid") int participantId) {
+            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantById(participantId);
+            if(!networkParticipant.isEmpty()){
+                NetworkParticipant participant = networkParticipant.get();
+                participant.setGlobalId(String.valueOf(globalCompanyId));
+                InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+                User user = (User)context.getUserPrincipal();
+                participant.setLastModifiedBy(String.valueOf(user.getLegacyUserId()));
+                participant.setLastModifiedDateUtc(new Date());
+                globalCompanyService.mapGlobalCompany(participant);
+            }else{
+                throw new WebApplicationException("Company not found", Response.Status.NOT_FOUND);
+            }
+    }
 
     @DELETE
     @Timed
