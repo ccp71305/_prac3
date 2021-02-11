@@ -16,6 +16,7 @@ import java.util.Optional;
 public class LocationAliasService {
 
     public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given company id, owner id and the alias name";
+    public static final String UPDATE_ALIAS_EXISTS_MSG = "Location Alias cannot be updated as another alias already exists for the given alias name";
 
     private final LocationAliasRepository aliasRepository;
 
@@ -55,9 +56,15 @@ public class LocationAliasService {
 
     @Transactional
     public Optional<LocationAlias> update(LocationAlias alias) {
-        ensureSinglePrime(alias);
-        ensureSingleDefault(alias);
-        return aliasRepository.update(alias);
+        List<LocationAlias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+
+        if (existingAlias.size() > 0 && (!existingAlias.contains(alias))) {
+            throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+        } else {
+            ensureSinglePrime(alias);
+            ensureSingleDefault(alias);
+            return aliasRepository.update(alias);
+        }
     }
 
 

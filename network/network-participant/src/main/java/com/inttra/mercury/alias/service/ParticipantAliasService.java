@@ -17,6 +17,7 @@ import java.util.Optional;
 public class ParticipantAliasService {
 
     public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
+    public static final String UPDATE_ALIAS_EXISTS_MSG = "Participant Alias cannot be updated as another alias already exists for the given alias name";
 
     private final ParticipantAliasRepository aliasRepository;
 
@@ -52,17 +53,23 @@ public class ParticipantAliasService {
         if (existingAlias.size() > 0) {
             throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         } else {
-          ensureSinglePrime(alias);
-          ensureSingleDefaultCompany(alias);
-          return aliasRepository.create(alias);
+            ensureSinglePrime(alias);
+            ensureSingleDefaultCompany(alias);
+            return aliasRepository.create(alias);
         }
     }
 
     @Transactional
     public Optional<Alias> update(Alias alias) {
-        ensureSinglePrime(alias);
-        ensureSingleDefaultCompany(alias);
-        return aliasRepository.update(alias);
+        List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+
+        if (existingAlias.size() > 0 && (!existingAlias.contains(alias))) {
+            throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+        } else {
+            ensureSinglePrime(alias);
+            ensureSingleDefaultCompany(alias);
+            return aliasRepository.update(alias);
+        }
     }
 
 
