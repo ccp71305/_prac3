@@ -104,7 +104,7 @@ public class GlobalCompanyResource {
 
     @PUT
     @Timed
-    @Path("mapping/{participantid}/{id}")
+    @Path("assign/{participantid}/{id}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void mapGlobalCompany(@Context SecurityContext context,
                                              @PathParam("id") int globalCompanyId, @PathParam("participantid") int participantId) {
@@ -120,6 +120,26 @@ public class GlobalCompanyResource {
             }else{
                 throw new WebApplicationException("Company not found", Response.Status.NOT_FOUND);
             }
+    }
+
+    @PUT
+    @Timed
+    @Path("unassign/{participantid}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public void unMapGlobalCompany(@Context SecurityContext context,
+                                 @PathParam("participantid") int participantId) {
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantById(participantId);
+        if(!networkParticipant.isEmpty()){
+            NetworkParticipant participant = networkParticipant.get();
+            participant.setGlobalId(null);
+            InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
+            User user = (User)context.getUserPrincipal();
+            participant.setLastModifiedBy(String.valueOf(user.getLegacyUserId()));
+            participant.setLastModifiedDateUtc(new Date());
+            globalCompanyService.mapGlobalCompany(participant);
+        }else{
+            throw new WebApplicationException("Company not found", Response.Status.NOT_FOUND);
+        }
     }
 
     @DELETE
