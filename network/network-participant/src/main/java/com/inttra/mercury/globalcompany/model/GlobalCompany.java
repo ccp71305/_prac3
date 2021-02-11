@@ -25,6 +25,7 @@ public class GlobalCompany {
     @Size(max = 80)
     private String globalCompanyName;
 
+    @JsonIgnore
     private int inttraCompanyId;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")

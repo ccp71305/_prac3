@@ -16,6 +16,8 @@ import java.util.Optional;
 @Singleton
 public class GlobalCompanyService {
 
+    public static final String GLOBAL_COMPANY_NAME_ALREADY_EXISTS = "Global Company Name already exists";
+    public static final String GLOBAL_COMPANY_NAME_DOESNT_EXISTS = "Global Company Name doesnt exists";
     private final GlobalCompanyRepository globalCompanyRepository;
     private GlobalCompanyInttraService globalCompanyInttraService;
     private NetworkParticipantDao networkparticipantDao;
@@ -57,7 +59,12 @@ public class GlobalCompanyService {
 
     public Optional<GlobalCompany> update(GlobalCompany changedGlobalCompany) {
         Optional<GlobalCompany> companies = globalCompanyRepository.findById(changedGlobalCompany.getId());
-
+        if(!companies.get().getGlobalCompanyName().equals(changedGlobalCompany.getGlobalCompanyName())){
+            Optional<GlobalCompany> companiesWithName = globalCompanyRepository.findByName(changedGlobalCompany.getGlobalCompanyName());
+            if(companiesWithName.isPresent()){
+                throw new WebApplicationException(GLOBAL_COMPANY_NAME_ALREADY_EXISTS, Response.Status.BAD_REQUEST);
+            }
+        }
         if (!companies.isEmpty()) {
             Optional<GlobalCompany> updateResult = globalCompanyRepository.update(changedGlobalCompany);
             try {
@@ -67,7 +74,7 @@ public class GlobalCompanyService {
             }
             return updateResult;
         }  else {
-            throw new WebApplicationException("Global Company Name doesnt exists", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(GLOBAL_COMPANY_NAME_DOESNT_EXISTS, Response.Status.BAD_REQUEST);
         }
     }
 
