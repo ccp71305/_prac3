@@ -138,7 +138,6 @@ sqsConfigs:
     waitInSeconds: 10
     inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match
     inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match_dlq
-    outputUrl:
 
 threadPoolConfig:
   threads: 4
