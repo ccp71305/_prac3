@@ -22,7 +22,12 @@ public class ApplicationModule extends AbstractModule {
     private Environment environment;
     private RegistrationConfig registrationConfig;
 
-    private final List<String> emailTemplateList = Arrays.asList("WelcomeEmailTemplate.json");
+    private final List<String> emailTemplateList = Arrays.asList("WelcomeEmailTemplate.json",
+                                                    "OnHoldEmailTemplate.json",
+                                                    "ApprovedEmailTemplate.json",
+                                                    "Declined_Duplicate_AccountEmailTemplate.json",
+                                                    "Declined_No_ResponseEmailTemplate.json",
+                                                    "Declined_UserAddedEmailTemplate.json");
 
     public ApplicationModule(RegistrationConfig registrationConfig, Environment environment) {
         this.registrationConfig = registrationConfig;

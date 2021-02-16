@@ -3,6 +3,7 @@ package com.inttra.mercury.registration.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.registration.model.AssignUserRequest;
+import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationFetchType;
 import com.inttra.mercury.registration.services.RegistrationService;
@@ -141,21 +142,48 @@ public class RegistrationResource {
 
     @POST
     @Timed
-    @Path("process/sendholdemail")
+    @Path("process/decline/{emailType}")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail sendHoldEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
-                                            @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
+    public RegistrationDetail declineRegistration(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                            @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber,
+                                            @Valid @NotNull @PathParam("emailType") String emailType) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.sendHoldEmail(inttraPrincipal, registrationId, versionNumber);
+        EmailType emailTypeValue =  EmailType.fromString(emailType);
+        return registrationService.declineRegistration(inttraPrincipal, registrationId, versionNumber, emailTypeValue);
     }
+
 
     @POST
     @Timed
-    @Path("process/sendwelcomeemail")
+    @Path("process/sendemail/{emailType}")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail sendWelcomeEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId) {
+    public RegistrationDetail sendEmail(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                        @Valid @NotNull @QueryParam("versionNumber") Integer versionNumbr,
+                                        @Valid @NotNull @PathParam("emailType") String emailType) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.sendWelcomeEmail(inttraPrincipal, registrationId);
+        EmailType emailTypeValue =  EmailType.fromString(emailType);
+
+        switch (emailTypeValue) {
+            case WLC:
+                return registrationService.sendWelcomeEmail(inttraPrincipal, registrationId, versionNumbr);
+
+            case ONH:
+                return registrationService.sendHoldEmail(inttraPrincipal, registrationId, versionNumbr);
+
+            case DDA:
+            case DNR:
+            case DUA:
+                return registrationService.declineRegistration(inttraPrincipal, registrationId, versionNumbr, emailTypeValue);
+
+            case APR:
+                return null; //To be implemented
+
+            default:
+                throw new IllegalArgumentException("Invalid email type");
+        }
     }
+
+
+
 
 }

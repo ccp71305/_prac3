@@ -212,4 +212,10 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
           gsiProjections.put(REG_STATUS_SUBMITTED_ON_INDEX_NAME, projection);
           return gsiProjections;
     }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getUserFullName() {
+          return String.join(" ", Arrays.asList(firstName, lastName));
+    }
 }
