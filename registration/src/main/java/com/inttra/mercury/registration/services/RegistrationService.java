@@ -35,6 +35,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN;
+import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_APPROVED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_SENT;
@@ -173,35 +174,55 @@ public class RegistrationService {
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, savedRegistrationDetail, loggedInUser);
     }
 
-    public RegistrationDetail createCompany(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+    public RegistrationDetail approve(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         RegistrationDetail persistedRegistrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
-            throw new IllegalStateException("Company can only be created when compliance check status is passed for registrationId: " + registrationId);
+            throw new IllegalStateException("Company can only be approved when compliance check status is passed for registrationId: " + registrationId);
         }
 
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+                .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .version(persistedRegistrationDetail.getVersion())
                 .build();
 
-        boolean approved = false;
-
         try {
+
+            /**
+             * Company Creation
+            */
+
             companyService.createCompany(buildCompanyCreationRequest(persistedRegistrationDetail));
             log.info("Company created for registration: " + registrationId);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
             registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_COMPANY_CREATED);
-            approved = true;
+            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
+
+
+            /**
+             *  User Creation
+             */
+            //TODO: to be implemented.
+
+
+            /**
+             * Send Approval Email.
+             */
+            registrationDetailToUpdate = sendEmail(loggedInUser, registrationDetailToUpdate, EmailType.APR);
+
+
+            /**
+             * Update registration to COMPLETED
+             */
+            registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.COMPLETED);
+            registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_COMPANY_APPROVED);
+            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, registrationDetailToUpdate, loggedInUser);
+
         }
         catch (Exception ex) {
-            log.error("Company creation failed for registration: " + registrationId, ex);
+            log.error("Company approval failed for registration: " + registrationId, ex);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
-            registrationDetailToUpdate.setLogMessage("Company creation failed error: " + ex.getMessage());
-        }
-
-        registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
-
-        if(approved) {
-            registrationDetailToUpdate = sendEmail(loggedInUser, registrationDetailToUpdate, EmailType.WLC);
+            registrationDetailToUpdate.setLogMessage("Company approval failed error: " + ex.getMessage());
+            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, loggedInUser);
         }
 
         return registrationDetailToUpdate;
@@ -223,7 +244,18 @@ public class RegistrationService {
         return sendEmail(loggedInUser, registrationDetail, EmailType.WLC);
     }
 
+
+    public RegistrationDetail sendApprovedEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        RegistrationDetail registrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber);
+        return sendEmail(loggedInUser, registrationDetail, EmailType.APR);
+    }
+
     public RegistrationDetail sendHoldEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
+        RegistrationDetail updatedRegistration = registrationDetailService.validateAndGet(registrationId, versionNumber);
+        return sendEmail(loggedInUser, updatedRegistration, EmailType.ONH);
+    }
+
+    public RegistrationDetail holdRegistration(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .registrationId(registrationId)
                 .version(versionNumber)
@@ -232,6 +264,14 @@ public class RegistrationService {
                 .build();
         RegistrationDetail updatedRegistration = registrationDetailService.validateAndUpdate(registrationDetailToUpdate, loggedInUser);
         return sendEmail(loggedInUser, updatedRegistration, EmailType.ONH);
+    }
+
+    public RegistrationDetail sendDeclinedEmail(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber, EmailType emailType) {
+        if(!declinedEmailTypeList.contains(emailType)) {
+            throw new IllegalArgumentException("Invalid email type for decline action: " + emailType.name());
+        }
+        RegistrationDetail registrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber);
+        return sendEmail(loggedInUser, registrationDetail, emailType);
     }
 
     public RegistrationDetail declineRegistration(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber, EmailType declinedEmailType) {

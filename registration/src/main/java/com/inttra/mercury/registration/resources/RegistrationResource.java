@@ -120,12 +120,12 @@ public class RegistrationResource {
 
     @POST
     @Timed
-    @Path("process/createcompany")
+    @Path("process/approve")
     @RolesAllowed({"REGISTRATION_ADMIN"})
-    public RegistrationDetail createCompany(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+    public RegistrationDetail approve(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
                                             @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        return registrationService.createCompany(inttraPrincipal, registrationId, versionNumber);
+        return registrationService.approve(inttraPrincipal, registrationId, versionNumber);
     }
 
 
@@ -152,6 +152,16 @@ public class RegistrationResource {
         return registrationService.declineRegistration(inttraPrincipal, registrationId, versionNumber, emailTypeValue);
     }
 
+    @POST
+    @Timed
+    @Path("process/onhold")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public RegistrationDetail holdRegistration(@Context SecurityContext context, @Valid @NotEmpty @QueryParam("registrationId") String registrationId,
+                                                  @Valid @NotNull @QueryParam("versionNumber") Integer versionNumber) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return registrationService.holdRegistration(inttraPrincipal, registrationId, versionNumber);
+    }
+
 
     @POST
     @Timed
@@ -173,10 +183,10 @@ public class RegistrationResource {
             case DDA:
             case DNR:
             case DUA:
-                return registrationService.declineRegistration(inttraPrincipal, registrationId, versionNumbr, emailTypeValue);
+                return registrationService.sendDeclinedEmail(inttraPrincipal, registrationId, versionNumbr, emailTypeValue);
 
             case APR:
-                return null; //To be implemented
+                return registrationService.sendApprovedEmail(inttraPrincipal, registrationId, versionNumbr);
 
             default:
                 throw new IllegalArgumentException("Invalid email type");

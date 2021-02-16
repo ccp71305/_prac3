@@ -29,6 +29,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -199,6 +200,7 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
                     .message(messageLog)
                     .loggedById(logVersion == 1 ? audit.getCreatedById() : audit.getLastModifiedById())
                     .loggedByName(logVersion == 1 ? audit.getCreatedBy() : audit.getLastModifiedBy())
+                    .loggedOn(OffsetDateTime.now(Clock.systemUTC()))
                     .build());
             }
 

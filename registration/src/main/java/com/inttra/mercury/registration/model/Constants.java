@@ -11,6 +11,7 @@ public class Constants {
     public static final String LOG_MESSAGE_EMAIL_SENT_ERROR = "Error occurred while sending %s to email address %s: %s";
     public static final String LOG_MESSAGE_REGISTRATION_ON_HOLD = "Registration On Hold";
     public static final String LOG_MESSAGE_REGISTRATION_DECLINED = "Registration Declined with %s";
+    public static final String LOG_MESSAGE_COMPANY_APPROVED = "Company Approval Completed";
 
     public static final String REG_STATUS_SUBMITTED_ON_INDEX_NAME = "REGISTRATION_STATUS_SUBMITTED_ON_INDEX";
 

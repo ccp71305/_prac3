@@ -364,7 +364,7 @@ public class RegistrationServiceTest {
         return argument;
       }
     });
-    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 3);
+    registrationService.approve(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 3);
     verify(registrationDetailService, times(1)).get(anyString());
     verify(registrationDetailService, times(1)).update(any(RegistrationDetail.class));
     verify(companyService, times(1)).createCompany(any(CompanyCreationRequest.class));
@@ -376,13 +376,13 @@ public class RegistrationServiceTest {
   @Test(expected = IllegalStateException.class)
   public void createCompany_Exception1() {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63834", 3);
+    registrationService.approve(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63834", 3);
   }
 
   @Test(expected = VersionMismatchException.class)
   public void createCompany_Exception2() {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    registrationService.createCompany(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 2);
+    registrationService.approve(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 2);
   }
 
   @Test
