@@ -1,17 +1,35 @@
 package com.inttra.mercury.booking.outbound.custom;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.outbound.custom.model.HeinekenCustomization;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
 
 @Slf4j
 @NoArgsConstructor
@@ -118,5 +136,75 @@ public class EdiCustomizations {
         }
 
         return true;
+    }
+
+
+    public boolean heinekenCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        HashMap<String, List<HeinekenCustomization>> heinekenCustomizationData = loadHeinekenData();
+        if (heinekenCustomizationData != null) {
+            Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
+            if (carrier.isPresent()) {
+                List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrier.get().getPartyResolvedAlias());
+                if (carrierData != null && !carrierData.isEmpty()) {
+                    Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
+                            .map(Equipment::getHaulage)
+                            .map(EquipmentHaulage::getPoints)
+                            .flatMap(Collection::stream)
+                            .map(HaulagePoint::getHaulageParty)
+                            .filter(p -> p.calcPartyRole().equals(PartyRole.FullDropOFF))
+                            .findFirst();
+
+                    if (fullDropOffParty.isPresent()) {
+                        HeinekenCustomization heinekenCustomization = null;
+                        String inttraCode, inttraAddress;
+                        TransactionParty fullDropOff = fullDropOffParty.get();
+
+                        if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
+                            heinekenCustomization = carrierData.stream()
+                                    .filter(c -> c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
+                                    .findFirst()
+                                    .orElse(null);
+                        }
+
+                        if (heinekenCustomization != null) {
+                            inttraCode = heinekenCustomization.getInttraCodeToHeineken();
+                            inttraAddress = heinekenCustomization.getInttraAddressToHeineken();
+
+                            contract.calcTrasnportLegs().stream()
+                                    .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
+                                    .map(TransportLeg::getStartLocation)
+                                    .findFirst().ifPresent(
+                                    s -> {
+                                        s.setCountry(Country.builder()
+                                                .countryCodeValue(inttraCode)
+                                                .countryName(inttraAddress)
+                                                .build());
+                                    });
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+
+    private HashMap<String, List<HeinekenCustomization>> loadHeinekenData() {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
+            return objectMapper.readValue(getResourceAsString("customization/heineken.yaml"), new TypeReference<HashMap<String, List<HeinekenCustomization>>>() {
+            });
+        } catch (IOException ioException) {
+            log.error("Error in loading Heineken Customization Data", ioException);
+        }
+        return null;
+    }
+
+    private String getResourceAsString(String resource) throws IOException {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource);
+             Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
+            return scanner.hasNext() ? scanner.next() : "";
+        }
     }
 }

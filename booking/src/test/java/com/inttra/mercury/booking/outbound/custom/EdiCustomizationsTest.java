@@ -4,9 +4,22 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 
@@ -31,5 +44,67 @@ public class EdiCustomizationsTest {
         confirmPendingMessage1.setReferences(Collections.singletonList(shipmentID2));
 
         Assert.assertTrue(ediCustomizations.diageoCustomization(confirmPendingMessage1,null, Collections.emptyList(), Collections.emptyList()));
+    }
+
+    @Test
+    public void testHeinekenCustomization() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("HLCU")
+                .build();
+
+        confirmPendingMessage.setParties(Collections.singletonList(carrier));
+
+        Leg mainCarriage = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("USA")
+                                .countryCodeValue("USA")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+        Leg mainCarriage2 = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfLoad)
+                        .country(Country.builder()
+                                .countryName("CAN")
+                                .countryCodeValue("CAN")
+                                .countryCodeType(CountryCodeType.ISO)
+                                .build())
+                        .build())
+                .build();
+        confirmPendingMessage.setTransportLegs(Arrays.asList(mainCarriage, mainCarriage2));
+
+        Equipment equipment = Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .arrangement("CarrierCarrier")
+                        .points(Collections.singletonList(HaulagePoint.builder()
+                                .haulageParty(TransactionParty.builder()
+                                        .partyRole(PartyRole.FullDropOFF.toString())
+                                        .passThroughCode("325400")
+                                        .build())
+                                .build()))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setEquipments(Collections.singletonList(equipment));
+        ediCustomizations.heinekenCustomization(confirmPendingMessage, null, Collections.emptyList(),Collections.emptyList());
+
+        Country firstStartLocationCountry = confirmPendingMessage.calcTrasnportLegs().stream()
+                .filter(f -> f.getStage().equals(TransportStageType.MainCarriage))
+                .findFirst()
+                .map(TransportLeg::getStartLocation)
+                .map(Location::getCountry)
+                .orElse(null);
+
+        Assert.assertNotNull(firstStartLocationCountry);
+        Assert.assertEquals(firstStartLocationCountry.getCountryCodeValue(), "00HAN");
     }
 }
