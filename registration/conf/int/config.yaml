@@ -60,4 +60,4 @@ dynamoDbConfig:
   writeCapacityUnits: 10
 
 emailSenderConfig:
-  sourceEmail: no-reply@booking-alpha.inttra.com
+  sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
