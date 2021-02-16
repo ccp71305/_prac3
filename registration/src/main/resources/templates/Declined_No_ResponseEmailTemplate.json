@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "DeclinedNoReponseEmail",
+    "SubjectPart": "{{> templates/DeclineEmailTemplate/NoResponse/SubjectPart}}",
+    "HtmlPart": "{{> templates/DeclineEmailTemplate/NoResponse/HtmlPart}}",
+    "TextPart": null
+  }
+}

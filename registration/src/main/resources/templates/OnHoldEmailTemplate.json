@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "OnHoldEmail",
+    "SubjectPart": "{{> templates/OnHoldEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/OnHoldEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

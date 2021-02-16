@@ -2,8 +2,10 @@ package com.inttra.mercury.registration.model;
 
 public enum RegistrationStatus {
     SUBMITTED(false),
+    PENDING_OFAC(false),
     OFAC_PASSED(false),
     OFAC_FAILED(false),
+    ON_HOLD(false),
     COMPANY_CREATED(false),
     USER_CREATED(false),
     COMPLETED(true),

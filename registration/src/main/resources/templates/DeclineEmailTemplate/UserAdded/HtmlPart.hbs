@@ -1,0 +1,33 @@
+<img alt="INTTRA Logo" height="35" src="https://www.ship.inttra.com/portal/images/inttra_logo_lg.png" width="143">
+
+{{~#equals preferredLanguage 'es' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Dear {{userFullName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Based on the information you provided you have been added to an existing company already registered with INTTRA. You will receive an email with instructions on how to activate your user ID to have access to <a href="https://ship.inttra.com">www.ship.inttra.com</a>.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions, please send an email to <a href="mailto:inttra-registration@inttra.com">inttra-registration@inttra.com</a> or contact us via chat <a href="http://inttra.force.com/liveagent">INTTRA Live Chat</a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Registration Submitted For:</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Company Name: {{companyName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Company Address: {{streetAddress}}, {{cityName}}, {{countryName}} </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Phone Number: {{phoneNumber}}</p>
+        <br/>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Best Regards, </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">INTTRA Customer Service Team</p>
+    </div>
+{{~else ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Dear {{userFullName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Based on the information you provided you have been added to an existing company already registered with INTTRA. You will receive an email with instructions on how to activate your user ID to have access to <a href="https://ship.inttra.com">www.ship.inttra.com</a>.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions, please send an email to <a href="mailto:inttra-registration@inttra.com">inttra-registration@inttra.com</a> or contact us via chat <a href="http://inttra.force.com/liveagent">INTTRA Live Chat</a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Registration Submitted For:</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Company Name: {{companyName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Company Address: {{streetAddress}}, {{cityName}}, {{countryName}} </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">&nbsp;&nbsp;&nbsp;&nbsp; Phone Number: {{phoneNumber}}</p>
+        <br/>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Best Regards, </p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">INTTRA Customer Service Team</p>
+    </div>
+{{~/equals ~}}
+
+
+{{> templates/CommonTemplateParts/FooterPart ~}}
+

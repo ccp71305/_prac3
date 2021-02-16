@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "DeclinedUserAddedToExistingAccountEmail",
+    "SubjectPart": "{{> templates/DeclineEmailTemplate/UserAdded/SubjectPart}}",
+    "HtmlPart": "{{> templates/DeclineEmailTemplate/UserAdded/HtmlPart}}",
+    "TextPart": null
+  }
+}

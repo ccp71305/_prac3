@@ -6,12 +6,16 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
+import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class EmailSender {
@@ -24,10 +28,9 @@ public class EmailSender {
         this.templateEmailSender = templateEmailSender;
         this.emailSenderConfig = emailSenderConfig;
     }
-
-
-    public void sendWelcomeEmail(RegistrationDetail registrationDetail) {
-        EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail("WelcomeEmailTemplate",
+    
+    public void sendEmail(RegistrationDetail registrationDetail, EmailType emailType) {
+        EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(emailType.getTemplateName(),
                 Collections.singletonList(registrationDetail.getBusinessEmail()), buildEmailVariables(registrationDetail));
         if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
             throw new SendEmailException(String.format("Error while welcome sending email to %s : %s", registrationDetail.getBusinessEmail(),
@@ -41,6 +44,15 @@ public class EmailSender {
         emailVariables.put(EmailContants.COMPANY_NAME, registrationDetail.getCompanyName());
         emailVariables.put(EmailContants.PREFFERED_LANGUAGE, registrationDetail.getPreferredLanguage());
         emailVariables.put(EmailContants.SOURCE_EMAIL, emailSenderConfig.getSourceEmail());
+
+        emailVariables.put(EmailContants.USER_FULL_NAME, registrationDetail.getUserFullName());
+        emailVariables.put(EmailContants.STREET_ADDRESS, String.join(", ",
+            Arrays.asList(registrationDetail.getStreetAddress(), registrationDetail.getStreetAddress2())
+                    .stream().filter(Objects::nonNull).collect(Collectors.toList())));
+        emailVariables.put(EmailContants.CITY_NAME, registrationDetail.getCityName());
+        emailVariables.put(EmailContants.COUNTRY_NAME, registrationDetail.getCountryName());
+        emailVariables.put(EmailContants.PHONE_NUMBER, registrationDetail.getPhoneNumber());
+        emailVariables.put(EmailContants.INTTRA_COMPANY_ID, registrationDetail.getInttraCompanyId());
 
         return emailVariables;
     }
