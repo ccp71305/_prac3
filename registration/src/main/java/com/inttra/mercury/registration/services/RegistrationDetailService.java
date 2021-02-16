@@ -119,6 +119,11 @@ public class RegistrationDetailService {
         return update(registrationDetailToUpdate);
     }
 
+    public RegistrationDetail supplementAndUpdate(RegistrationDetail registrationDetailToUpdate, InttraPrincipal loggedInUser) {
+        RegistrationDetail registrationDetailFromDB = validateAndGet(registrationDetailToUpdate.getRegistrationId(), registrationDetailToUpdate.getVersion(), loggedInUser.getId());
+        return supplementAndUpdate(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
+    }
+
     public RegistrationDetail validateAndUpdate(RegistrationDetail registrationDetailToUpdate, InttraPrincipal loggedInUser) {
         RegistrationDetail registrationDetailFromDB = validateAndGet(registrationDetailToUpdate.getRegistrationId(), registrationDetailToUpdate.getVersion(), loggedInUser.getId());
         supplementForUpdate(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
