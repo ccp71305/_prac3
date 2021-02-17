@@ -58,3 +58,6 @@ dynamoDbConfig:
   environment: inttra2_test_registration
   readCapacityUnits: 10
   writeCapacityUnits: 10
+
+emailSenderConfig:
+  sourceEmail: INTTRA Registration <no-reply@registration-test.inttra.com>
