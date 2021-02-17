@@ -10,6 +10,8 @@ import com.inttra.mercury.visibility.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.model.containerEvent.Location;
 import com.inttra.mercury.visibility.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.model.containerEvent.Reference;
+import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
@@ -55,6 +57,7 @@ public class ContainerEventValidator {
         Map<LocationType, Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
+        validateReferences(containerEventSubmission.getReferences());
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
@@ -72,11 +75,11 @@ public class ContainerEventValidator {
 
     private NetworkParticipant validateCarrier(String carrierScac) {
         if (Strings.isNullOrEmpty(carrierScac)) {
-            throw new WebApplicationException("Carrier SCAC Code must be provided", HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(carrierScac);
         if (networkParticipant.isEmpty()) {
-            throw new WebApplicationException(String.format("Carrier SCAC Code %s is invalid", carrierScac), HttpStatus.SC_NOT_FOUND);
+            throw new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND);
         }
         return networkParticipant.get();
     }
@@ -86,13 +89,14 @@ public class ContainerEventValidator {
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
-        if (containerDetails == null || Strings.isNullOrEmpty(containerDetails.getEquipmentReference()) ) {
-            throw new WebApplicationException("Equipment Reference (container number) must be provided", HttpStatus.SC_BAD_REQUEST);
+        if (containerDetails == null || Strings.isNullOrEmpty(containerDetails.getEquipmentReference())) {
+            throw new WebApplicationException("Container Number must be provided.", HttpStatus.SC_BAD_REQUEST);
+        } else if (Strings.isNullOrEmpty(containerDetails.getEquipmentSizeTypeCode())) {
+            throw new WebApplicationException("Container Size/Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
-            log.warn(String.format("Container Details ISO Container Size/Type %s cannot be found", containerDetails.getEquipmentSizeTypeCode()));
-            return null;
+            throw new WebApplicationException(String.format("Container Size/Type Code %s is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode()), HttpStatus.SC_BAD_REQUEST);
         }
         return containerType.get();
     }
@@ -128,11 +132,14 @@ public class ContainerEventValidator {
     }
 
     private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
-        if (location == null ) {
-            throw new WebApplicationException(String.format("%s must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
-        } else if (location.getIdentifierType() == null ||
+        if (location == null ||
+                location.getIdentifierType() == null ||
                 Strings.isNullOrEmpty(location.getIdentifierValue())) {
-            throw new WebApplicationException(String.format("%s Identifier must be provided",locationType), HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("%s must be provided.",locationType), HttpStatus.SC_BAD_REQUEST);
+        } else if (LocationIdentifierType.CI == location.getIdentifierType() ||
+                LocationIdentifierType.D == location.getIdentifierType() ||
+                LocationIdentifierType.K == location.getIdentifierType()) {
+            throw new WebApplicationException("INTTRA no longer supports Schedule D and K or CI codes. Only valid UN location codes or valid aliases registered in INTTRA must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         LocationIdentifierType locationIdentifierType = location.getIdentifierType();
         String locationIdentifierValue = location.getIdentifierValue();
@@ -166,18 +173,36 @@ public class ContainerEventValidator {
 
     private void validateDate(String dateType, Date date) {
         if (date == null ||  Strings.isNullOrEmpty(date.getDateValue()) || date.getDateFormat() == null) {
-            throw new WebApplicationException(String.format("%s must be provided", dateType), HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("%s must be provided.", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
-            date.getDateFormat() .toLocalDateTime(date.getDateValue());
+             date.getDateFormat().validateLocalDateTime(date.getDateValue());
         } catch (DateTimeParseException e) {
-            throw new WebApplicationException(String.format("%s %s is invalid for format %s", dateType, date.getDateValue(), date.getDateFormat()), HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("Invalid %s %s found. Provide a valid date.", dateType, date.getDateValue()), HttpStatus.SC_BAD_REQUEST);
         }
     }
 
     private void validateEventCode(String eventTypeCode) {
         if (Strings.isNullOrEmpty(eventTypeCode)) {
-            throw new WebApplicationException("Event Type Code must be provided", HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException("Event Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
+        }
+        //TODO: Service for validating Event Type Codes
+    }
+
+    private void validateReferences(Set<Reference> references) {
+        if (references == null || references.isEmpty()) {
+            throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
+        }
+        Reference validReference = references
+                .stream()
+                .filter(reference -> {
+                    return ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
+                            ReferenceType.BillOfLadingNumber == reference.getReferenceType();
+                })
+                .findFirst()
+                .orElse(null);
+        if (validReference == null) {
+            throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
         }
     }
 }

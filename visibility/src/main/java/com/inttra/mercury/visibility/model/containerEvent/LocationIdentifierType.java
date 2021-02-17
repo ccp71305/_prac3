@@ -14,5 +14,8 @@ package com.inttra.mercury.visibility.model.containerEvent;
 public enum LocationIdentifierType {
     UNLOC,
     Alias,
-    UnlocOrAlias
+    UnlocOrAlias,
+    D,
+    K,
+    CI
 }
