@@ -62,6 +62,8 @@ public class RegistrationDetailServiceTest {
             .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
             .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
             .build());
+
+    when(registrationDao.findAll()).thenReturn(Arrays.asList(submittedRegistration, assignedRegistration));
   }
 
   @Test
@@ -265,5 +267,12 @@ public class RegistrationDetailServiceTest {
             .version(1)
             .build();
     registrationDetailService.validateAndUpdate(registrationDetailToBeUpdated, inttraPrincipal);
+  }
+
+  @Test
+  public void getAll() {
+    List<RegistrationDetail> registrationDetailList = registrationDetailService.getAll();
+    Assert.assertNotNull(registrationDetailList);
+    Assert.assertEquals(2, registrationDetailList.size());
   }
 }
