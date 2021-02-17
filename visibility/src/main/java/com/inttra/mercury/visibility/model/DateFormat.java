@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.function.BiFunction;
 
 public enum DateFormat {
@@ -13,6 +14,7 @@ public enum DateFormat {
     CCYYMMDD(DateTimeFormatter.ofPattern("uuuuMMdd"), (formatter, dateValue) -> LocalDate.parse(dateValue, formatter).atTime(0, 0), false);
 
     private DateTimeFormatter formatter;
+    private DateTimeFormatter validator;
 
     private BiFunction<DateTimeFormatter, String, LocalDateTime> parser;
 
@@ -20,6 +22,7 @@ public enum DateFormat {
 
     private DateFormat(DateTimeFormatter formatter, BiFunction<DateTimeFormatter, String, LocalDateTime> parser, boolean hasTimeComponent) {
         this.formatter = formatter;
+        this.validator = formatter.withResolverStyle(ResolverStyle.STRICT);
         this.parser = parser;
         this.hasTimeComponent = hasTimeComponent;
     }
@@ -34,6 +37,10 @@ public enum DateFormat {
 
     public boolean hasTimeComponent() {
         return hasTimeComponent;
+    }
+
+    public LocalDateTime validateLocalDateTime(String dateValue) {
+        return parser.apply(validator, dateValue);
     }
 
 }
