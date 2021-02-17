@@ -290,6 +290,16 @@ public class RegistrationService {
         return sendEmail(loggedInUser, updatedRegistration, declinedEmailType);
     }
 
+
+    public List<RegistrationDetail> getAllRegistrations() {
+        return registrationDetailService.getAll();
+    }
+
+
+
+
+    /**  Private Methods  **/
+
     private void process(InttraPrincipal loggedInUser, RegistrationDetail persistedRegistration) {
         executorService.submit(() -> {
             try {
@@ -450,10 +460,7 @@ public class RegistrationService {
     private List<RegistrationDetail> getRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
         List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
-            return resultList.stream().filter(Objects::nonNull)
-                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+            return registrationDetailService.findAll(resultList);
         }
         return Collections.emptyList();
     }

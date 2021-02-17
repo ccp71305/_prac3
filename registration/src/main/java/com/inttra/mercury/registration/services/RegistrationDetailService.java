@@ -5,9 +5,9 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
+import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
-import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
@@ -129,4 +129,14 @@ public class RegistrationDetailService {
         supplementForUpdate(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
         return update(registrationDetailToUpdate);
     }
+
+    public List<RegistrationDetail> getAll() {
+        return registrationDao.findAll();
+    }
+
+    public List<RegistrationDetail> findAll(List<RegistrationDetail> keys) {
+        return registrationDao.findAll(keys);
+    }
+
+
 }

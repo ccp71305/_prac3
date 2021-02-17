@@ -194,6 +194,13 @@ public class RegistrationResource {
     }
 
 
+    @GET
+    @Timed
+    @Path("export")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public List<RegistrationDetail> export() {
+        return registrationService.getAllRegistrations();
+    }
 
 
 }
