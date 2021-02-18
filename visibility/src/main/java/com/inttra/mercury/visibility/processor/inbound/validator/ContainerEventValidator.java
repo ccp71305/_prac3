@@ -136,9 +136,8 @@ public class ContainerEventValidator {
                 location.getIdentifierType() == null ||
                 Strings.isNullOrEmpty(location.getIdentifierValue())) {
             throw new WebApplicationException(String.format("%s must be provided.",locationType), HttpStatus.SC_BAD_REQUEST);
-        } else if (LocationIdentifierType.CI == location.getIdentifierType() ||
-                LocationIdentifierType.D == location.getIdentifierType() ||
-                LocationIdentifierType.K == location.getIdentifierType()) {
+        } else if (LocationIdentifierType.CityName == location.getIdentifierType() ||
+                LocationIdentifierType.SchedD == location.getIdentifierType()) {
             throw new WebApplicationException("INTTRA no longer supports Schedule D and K or CI codes. Only valid UN location codes or valid aliases registered in INTTRA must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         LocationIdentifierType locationIdentifierType = location.getIdentifierType();

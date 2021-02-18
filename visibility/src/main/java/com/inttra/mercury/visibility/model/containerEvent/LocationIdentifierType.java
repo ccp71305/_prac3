@@ -15,7 +15,6 @@ public enum LocationIdentifierType {
     UNLOC,
     Alias,
     UnlocOrAlias,
-    D,
-    K,
-    CI
+    SchedD,
+    CityName
 }

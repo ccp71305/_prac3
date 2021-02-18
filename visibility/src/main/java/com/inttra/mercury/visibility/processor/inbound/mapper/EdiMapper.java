@@ -85,7 +85,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                 Strings.isNullOrEmpty(eventDate.getDateValue()) ) {
             return;
         }
-        DateFormat dateFormat = EnumUtils.getEnum(DateFormat.class, eventDate.getDateFormat());
+        DateFormat dateFormat = getDateFormat("Event Date", eventDate.getDateFormat());
         containerEventSubmission.setEventDateTime(new com.inttra.mercury.visibility.model.Date(eventDate.getDateValue(), dateFormat));
     }
 
@@ -99,7 +99,8 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         }
         com.inttra.mercury.visibility.model.containerEvent.Location eventLocation = new com.inttra.mercury.visibility.model.containerEvent.Location();
         eventLocation.setName(inboundLocation.getLocationName());
-        eventLocation.setIdentifierType(LocationIdentifierType.UnlocOrAlias);
+        LocationIdentifierType eventLocationIdentifierType = getLocationIdentifierType("Event Location", inboundLocation.getLocationIdentifier().getIdentifierType());
+        eventLocation.setIdentifierType(eventLocationIdentifierType);
         eventLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
         containerEventSubmission.setEventLocation(eventLocation);
     }
@@ -155,6 +156,11 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.BillOfLadingNumber);
                                             break;
+                                        case SEAL_NUMBER:
+                                        case CUSTOMER:
+                                            break;
+                                        default:
+                                            log.warn("Unknown reference type {} was provided. Ignoring reference ", inboundIdentifier.getIdentifierType());
                                     }
                                 }
                                 return reference;
@@ -207,6 +213,8 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                 vesselDetail.setImoNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
             } else if ( MMSI_Number.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setMmsiNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
+            } else {
+                log.warn("Unknown Vessel Identifier Type {} was provided.", inboundTransportation.getVesselIdentifier().getIdentifierType());
             }
         }
         transportationDetail.setVesselDetails(vesselDetail);
@@ -227,11 +235,12 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
                             if (inboundLocation.getLocationIdentifier() != null) {
                                 transportationLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
-                                transportationLocation.setIdentifierType(LocationIdentifierType.UnlocOrAlias);
+                                LocationIdentifierType locationIdentifierType = getLocationIdentifierType(inboundLocation.getLocationType(), inboundLocation.getLocationIdentifier().getIdentifierType());
+                                transportationLocation.setIdentifierType(locationIdentifierType);
                             }
 
                             if (inboundLocation.getLocationType() != null) {
-                                transportationLocation.setLocationType(EnumUtils.getEnum(LocationType.class, inboundLocation.getLocationType()));
+                                transportationLocation.setLocationType(getLocationType(inboundLocation.getLocationType()));
                             }
 
                             mapTransportationLocationDates(inboundLocation, transportationLocation);
@@ -260,9 +269,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
                             com.inttra.mercury.visibility.model.Date date = new com.inttra.mercury.visibility.model.Date();
                             date.setDateValue(inboundDate.getDateValue());
-                            if (inboundDate.getDateFormat() != null) {
-                                date.setDateFormat(EnumUtils.getEnum(DateFormat.class, inboundDate.getDateFormat()));
-                            }
+                            date.setDateFormat(getDateFormat(inboundLocation.getLocationType() + "-" + inboundDate.getDateType(), inboundDate.getDateFormat()));
                             transportationDate.setDateTime(date);
                             return transportationDate;
                         })
@@ -270,4 +277,27 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         );
     }
 
+    protected DateFormat getDateFormat(String dateType, String dateFormatValue) {
+        DateFormat dateFormat = EnumUtils.getEnum(DateFormat.class, dateFormatValue);
+        if (dateFormat == null) {
+            log.warn("Could not find DateFormat matching {} for {}", dateFormatValue, dateType);
+        }
+        return dateFormat;
+    }
+
+    protected LocationIdentifierType getLocationIdentifierType(String locationType, String identifierType) {
+        LocationIdentifierType locationIdentifierType = EnumUtils.getEnum(LocationIdentifierType.class, identifierType);
+        if (locationIdentifierType == null) {
+            log.warn("Could not find Location Identifier Type matching {} for {}", identifierType, locationType);
+        }
+        return locationIdentifierType;
+    }
+
+    protected LocationType getLocationType(String locationType) {
+        LocationType validLocationType = EnumUtils.getEnum(LocationType.class, locationType);
+        if (validLocationType == null) {
+            log.warn("Could not find Location Type matching {}", locationType);
+        }
+        return validLocationType;
+    }
 }
