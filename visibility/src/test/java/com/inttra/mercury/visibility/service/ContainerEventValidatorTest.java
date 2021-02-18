@@ -152,7 +152,7 @@ public class ContainerEventValidatorTest {
     public void invalidEventLocationIdentifierType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, null, null);
-        containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.CI);
+        containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.CityName);
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
