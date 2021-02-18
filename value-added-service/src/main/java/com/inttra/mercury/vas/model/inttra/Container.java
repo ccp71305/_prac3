@@ -18,4 +18,5 @@ public class Container {
     private boolean overSized;
     private boolean refrigerated;
     private boolean shipperOwned;
+    private boolean nonActiveRefrigerated;
 }
