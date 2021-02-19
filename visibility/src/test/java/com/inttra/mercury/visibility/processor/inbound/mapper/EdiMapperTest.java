@@ -210,6 +210,16 @@ public class EdiMapperTest {
     }
 
     @Test
+    public void invalidReferences() {
+        EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
+        ediContainerEvent.setReferences(List.of(
+                createReference("Bad", "V1", null)
+        ));
+        Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
+        assertEquals(0, result.get().getReferences().size());
+    }
+
+    @Test
     public void validReferences() {
         EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
@@ -298,7 +308,7 @@ public class EdiMapperTest {
         ediContainerEvent.getTransportation().getTransportationLocations().get(0).setLocationType(null);
         ediContainerEvent.getTransportation().getTransportationLocations().get(1).setLocationType(null);
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
-        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getLocationType());
+        assertEquals(0, result.get().getTransportationDetails().getTransportationLocations().size());
     }
 
     @Test
@@ -307,7 +317,7 @@ public class EdiMapperTest {
         ediContainerEvent.getTransportation().getTransportationLocations().get(0).setLocationType("null");
         ediContainerEvent.getTransportation().getTransportationLocations().get(1).setLocationType("null");
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
-        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getLocationType());
+        assertEquals(0, result.get().getTransportationDetails().getTransportationLocations().size());
     }
 
     @Test
@@ -315,6 +325,33 @@ public class EdiMapperTest {
         EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
         ediContainerEvent.getTransportation().getTransportationLocations().get(0).setLocationIdentifier(null);
         ediContainerEvent.getTransportation().getTransportationLocations().get(1).setLocationIdentifier(null);
+        Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
+        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getIdentifierValue());
+    }
+
+    @Test
+    public void nullTransportationDetailsLocationIdentifierType() {
+        EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
+        ediContainerEvent.getTransportation().getTransportationLocations().get(0).getLocationIdentifier().setIdentifierType(null);
+        ediContainerEvent.getTransportation().getTransportationLocations().get(1).getLocationIdentifier().setIdentifierType(null);
+        Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
+        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getIdentifierType());
+    }
+
+    @Test
+    public void invalidTransportationDetailsLocationIdentifierType() {
+        EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
+        ediContainerEvent.getTransportation().getTransportationLocations().get(0).getLocationIdentifier().setIdentifierType("bad");
+        ediContainerEvent.getTransportation().getTransportationLocations().get(1).getLocationIdentifier().setIdentifierType("bad");
+        Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
+        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getIdentifierType());
+    }
+
+    @Test
+    public void missingTransportationDetailsLocationIdentifierValue() {
+        EdiContainerEvent ediContainerEvent = createInboundContainerEvent();
+        ediContainerEvent.getTransportation().getTransportationLocations().get(0).getLocationIdentifier().setIdentifierValue(null);
+        ediContainerEvent.getTransportation().getTransportationLocations().get(1).getLocationIdentifier().setIdentifierValue(null);
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
         assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getIdentifierValue());
     }

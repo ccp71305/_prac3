@@ -233,20 +233,23 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             TransportationLocation transportationLocation = new TransportationLocation();
                             transportationLocation.setName(inboundLocation.getLocationName());
 
+                            LocationType locationType = getLocationType(inboundLocation.getLocationType());
+                            if (locationType == null) {
+                                return null;
+                            }
+                            transportationLocation.setLocationType(locationType);
+
                             if (inboundLocation.getLocationIdentifier() != null) {
-                                transportationLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
                                 LocationIdentifierType locationIdentifierType = getLocationIdentifierType(inboundLocation.getLocationType(), inboundLocation.getLocationIdentifier().getIdentifierType());
                                 transportationLocation.setIdentifierType(locationIdentifierType);
-                            }
-
-                            if (inboundLocation.getLocationType() != null) {
-                                transportationLocation.setLocationType(getLocationType(inboundLocation.getLocationType()));
+                                transportationLocation.setIdentifierValue(inboundLocation.getLocationIdentifier().getIdentifierValue());
                             }
 
                             mapTransportationLocationDates(inboundLocation, transportationLocation);
 
                             return transportationLocation;
                         })
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet())
         );
     }
@@ -263,13 +266,16 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                         .map(inboundDate -> {
                             TransportationDate transportationDate = new TransportationDate();
 
-                            if (inboundDate.getDateType() != null) {
-                                transportationDate.setDateType(EnumUtils.getEnum(TransportationDateType.class, inboundDate.getDateType()));
-                            }
+                            TransportationDateType dateType = getTransportationDateType(inboundLocation.getLocationType(), inboundDate.getDateType());
+                            transportationDate.setDateType(dateType);
+
+                            String locationDescription = String.join("-", inboundLocation.getLocationType(), inboundDate.getDateType());
+                            DateFormat dateFormat = getDateFormat(locationDescription, inboundDate.getDateFormat());
 
                             com.inttra.mercury.visibility.model.Date date = new com.inttra.mercury.visibility.model.Date();
                             date.setDateValue(inboundDate.getDateValue());
-                            date.setDateFormat(getDateFormat(inboundLocation.getLocationType() + "-" + inboundDate.getDateType(), inboundDate.getDateFormat()));
+                            date.setDateFormat(dateFormat);
+
                             transportationDate.setDateTime(date);
                             return transportationDate;
                         })
@@ -299,5 +305,13 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
             log.warn("Could not find Location Type matching {}", locationType);
         }
         return validLocationType;
+    }
+
+    protected TransportationDateType getTransportationDateType(String locationType, String dateType) {
+        TransportationDateType validDateType = EnumUtils.getEnum(TransportationDateType.class, dateType);
+        if (validDateType == null) {
+            log.warn("Could not find Transportation Location Date Type matching {} for {}", dateType, locationType);
+        }
+        return validDateType;
     }
 }
