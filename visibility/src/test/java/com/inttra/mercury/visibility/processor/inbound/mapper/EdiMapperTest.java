@@ -308,7 +308,7 @@ public class EdiMapperTest {
         ediContainerEvent.getTransportation().getTransportationLocations().get(0).setLocationType(null);
         ediContainerEvent.getTransportation().getTransportationLocations().get(1).setLocationType(null);
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
-        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getLocationType());
+        assertEquals(0, result.get().getTransportationDetails().getTransportationLocations().size());
     }
 
     @Test
@@ -317,7 +317,7 @@ public class EdiMapperTest {
         ediContainerEvent.getTransportation().getTransportationLocations().get(0).setLocationType("null");
         ediContainerEvent.getTransportation().getTransportationLocations().get(1).setLocationType("null");
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
-        assertNull(result.get().getTransportationDetails().getTransportationLocations().iterator().next().getLocationType());
+        assertEquals(0, result.get().getTransportationDetails().getTransportationLocations().size());
     }
 
     @Test

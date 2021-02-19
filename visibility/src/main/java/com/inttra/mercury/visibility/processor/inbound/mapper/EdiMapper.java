@@ -234,6 +234,9 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             transportationLocation.setName(inboundLocation.getLocationName());
 
                             LocationType locationType = getLocationType(inboundLocation.getLocationType());
+                            if (locationType == null) {
+                                return null;
+                            }
                             transportationLocation.setLocationType(locationType);
 
                             if (inboundLocation.getLocationIdentifier() != null) {
@@ -246,6 +249,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
 
                             return transportationLocation;
                         })
+                        .filter(Objects::nonNull)
                         .collect(Collectors.toSet())
         );
     }
