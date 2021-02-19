@@ -17,6 +17,9 @@ public class LocationAliasService {
 
     public static final String ALIAS_EXISTS_MSG = "Location Alias already exists for the given company id, owner id and the alias name";
     public static final String UPDATE_ALIAS_EXISTS_MSG = "Location Alias cannot be updated as another alias already exists for the given alias name";
+    public static final String SHARED_ALIAS_UPDATE_MSG = "Location Alias selected for update is a shared alias, whose default/prime flag cannot be set to false";
+    public static final String ALIAS_PRIME_UPDATE_MSG = "Location Alias cannot be updated as the prime flag cannot be set to false";
+    public static final String ALIAS_NOT_FOUND = "Location Alias not found for the given id";
 
     private final LocationAliasRepository aliasRepository;
 
@@ -45,7 +48,7 @@ public class LocationAliasService {
     public Optional<LocationAlias> create(LocationAlias alias) {
         List<LocationAlias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
 
-        if (existingAlias.size() > 0) {
+        if (!existingAlias.isEmpty()) {
             throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         } else {
             ensureSinglePrime(alias);
@@ -56,14 +59,31 @@ public class LocationAliasService {
 
     @Transactional
     public Optional<LocationAlias> update(LocationAlias alias) {
-        List<LocationAlias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+        Optional<LocationAlias> existingAlias = getAliasById(alias.getId());
 
-        if (existingAlias.size() > 0 && (!existingAlias.contains(alias))) {
-            throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-        } else {
+        if (existingAlias.isPresent()) {
+            if (existingAlias.get().isDefaultLocation() && !(alias.isDefaultLocation())) {
+                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            }
+
+            if (existingAlias.get().isPrime() && !(alias.isPrime())) {
+                throw new WebApplicationException(ALIAS_PRIME_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            }
+
+            if (!(alias.getAlias().equals(existingAlias.get().getAlias()))) {
+                List<LocationAlias> existingAliasForOwner = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(),
+                        alias.getRefId(), alias.getAlias());
+
+                if (!existingAliasForOwner.isEmpty() && (!existingAliasForOwner.contains(alias))) {
+                  throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+                }
+            }
+
             ensureSinglePrime(alias);
             ensureSingleDefault(alias);
             return aliasRepository.update(alias);
+        } else {
+            throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
         }
     }
 

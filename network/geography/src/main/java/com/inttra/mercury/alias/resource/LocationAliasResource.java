@@ -37,7 +37,6 @@ public class LocationAliasResource {
 
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String SHARED_ALIAS_DELETE_MSG = "Location Alias selected for deletion is a shared alias, which can not be deleted";
-    public static final String SHARED_ALIAS_UPDATE_MSG = "Location Alias selected for update is a shared alias, whose default flag cannot be set to false";
     public static final String ALIAS_EMPTY_MSG = "Location Alias value cannot be empty";
 
     private LocationAliasService aliasService;
@@ -104,11 +103,6 @@ public class LocationAliasResource {
         if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
-            LocationAlias existingAlias = findAliasById(aliasId);
-
-            if (existingAlias.isDefaultLocation() && !(changedAlias.isDefaultLocation())) {
-                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            } else {
                 InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
                 verifyUserCompany(loggedInUser, changedAlias.getOwnerId());
 
@@ -117,7 +111,6 @@ public class LocationAliasResource {
                 Optional<LocationAlias> alias = aliasService.update(changedAlias);
                 return alias.orElseThrow(
                         () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
-            }
         }
     }
 
