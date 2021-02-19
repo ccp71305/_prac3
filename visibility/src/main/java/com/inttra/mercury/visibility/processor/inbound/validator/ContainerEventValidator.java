@@ -54,7 +54,7 @@ public class ContainerEventValidator {
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
-        Map<LocationType, Geography> transportationLocations = validateTransportationLocation(containerEventSubmission.getTransportationDetails(), carrier);
+        Map<LocationType, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
@@ -101,7 +101,7 @@ public class ContainerEventValidator {
         return containerType.get();
     }
 
-    private Map<LocationType, Geography>  validateTransportationLocation(TransportationDetail transportationDetails, NetworkParticipant carrier) {
+    private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
         Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
             for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
