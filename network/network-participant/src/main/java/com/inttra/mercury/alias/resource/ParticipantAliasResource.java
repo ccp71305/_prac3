@@ -37,7 +37,6 @@ public class ParticipantAliasResource {
 
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String SHARED_ALIAS_DELETE_MSG = "Participant Alias selected for deletion is a shared alias, which can not be deleted";
-    public static final String SHARED_ALIAS_UPDATE_MSG = "Participant Alias selected for update is a shared alias, whose default flag cannot be set to false";
     public static final String ALIAS_EMPTY_MSG = "Participant Alias value cannot be empty";
 
     private ParticipantAliasService aliasService;
@@ -100,11 +99,6 @@ public class ParticipantAliasResource {
         if (Strings.isNullOrEmpty(changedAlias.getAlias().trim())) {
             throw new WebApplicationException(ALIAS_EMPTY_MSG, Response.Status.BAD_REQUEST);
         } else {
-            Alias existingAlias = findAliasById(aliasId);
-
-            if (existingAlias.isDefaultCompany() && !(changedAlias.isDefaultCompany())) {
-                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
-            } else {
                 InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
                 verifyUserCompany(actor, changedAlias.getOwnerId());
 
@@ -113,7 +107,6 @@ public class ParticipantAliasResource {
                 Optional<Alias> alias = aliasService.update(changedAlias);
                 return alias.orElseThrow(
                         () -> new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
-            }
         }
     }
 

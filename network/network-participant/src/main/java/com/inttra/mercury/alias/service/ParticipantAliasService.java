@@ -18,6 +18,9 @@ public class ParticipantAliasService {
 
     public static final String ALIAS_EXISTS_MSG = "Participant Alias already exists for the given company id, owner id and the alias name";
     public static final String UPDATE_ALIAS_EXISTS_MSG = "Participant Alias cannot be updated as another alias already exists for the given alias name";
+    public static final String SHARED_ALIAS_UPDATE_MSG = "Participant Alias selected for update is a shared alias, whose default flag cannot be set to false";
+    public static final String ALIAS_PRIME_UPDATE_MSG = "Participant Alias cannot be updated as the prime flag cannot be set to false";
+    public static final String ALIAS_NOT_FOUND = "Participant Alias not found for the given id";
 
     private final ParticipantAliasRepository aliasRepository;
 
@@ -50,7 +53,7 @@ public class ParticipantAliasService {
     public Optional<Alias> create(Alias alias) {
         List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
 
-        if (existingAlias.size() > 0) {
+        if (!existingAlias.isEmpty()) {
             throw new WebApplicationException(ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
         } else {
             ensureSinglePrime(alias);
@@ -61,14 +64,31 @@ public class ParticipantAliasService {
 
     @Transactional
     public Optional<Alias> update(Alias alias) {
-        List<Alias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());
+        Optional<Alias> existingAlias = getAliasById(alias.getId());
 
-        if (existingAlias.size() > 0 && (!existingAlias.contains(alias))) {
-            throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
-        } else {
+        if (existingAlias.isPresent()) {
+            if (existingAlias.get().isDefaultCompany() && !(alias.isDefaultCompany())) {
+                throw new WebApplicationException(SHARED_ALIAS_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            }
+
+            if (existingAlias.get().isPrime() && !(alias.isPrime())) {
+                throw new WebApplicationException(ALIAS_PRIME_UPDATE_MSG, Response.Status.BAD_REQUEST);
+            }
+
+            if (!(alias.getAlias().equals(existingAlias.get().getAlias()))) {
+                List<Alias> existingAliasForOwner = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(),
+                        alias.getRefId(), alias.getAlias());
+
+                    if (!existingAliasForOwner.isEmpty() && (!existingAliasForOwner.contains(alias))) {
+                    throw new WebApplicationException(UPDATE_ALIAS_EXISTS_MSG, Response.Status.BAD_REQUEST);
+                }
+            }
             ensureSinglePrime(alias);
             ensureSingleDefaultCompany(alias);
             return aliasRepository.update(alias);
+        }
+        else {
+            throw new WebApplicationException(ALIAS_NOT_FOUND, Response.Status.NOT_FOUND);
         }
     }
 
