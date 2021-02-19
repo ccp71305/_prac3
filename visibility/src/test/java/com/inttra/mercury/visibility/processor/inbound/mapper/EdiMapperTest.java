@@ -216,8 +216,7 @@ public class EdiMapperTest {
                 createReference("Bad", "V1", null)
         ));
         Optional<ContainerEventSubmission> result = mapper.map(ediContainerEvent);
-        assertEquals(1, result.get().getReferences().size());
-        assertNull(result.get().getReferences().iterator().next().getReferenceType());
+        assertEquals(0, result.get().getReferences().size());
     }
 
     @Test
