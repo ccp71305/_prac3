@@ -5,5 +5,9 @@ public enum ActionType {
     EDI,
     ERROR_EMAIL,
     APERAK_EDI,
-    WEBHOOK;
+    WEBHOOK,
+
+    // shipping instruction
+    ANSI,
+    XML;
 }
