@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.processor.inbound.validator;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.model.Date;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
@@ -30,6 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ContainerEventValidator {
@@ -75,7 +75,7 @@ public class ContainerEventValidator {
     }
 
     private NetworkParticipant validateCarrier(String carrierScac) {
-        if (Strings.isNullOrEmpty(carrierScac)) {
+        if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(carrierScac);
@@ -90,11 +90,25 @@ public class ContainerEventValidator {
     }
 
     private ContainerType validateContainerDetails(EquipmentDetail containerDetails) {
-        if (containerDetails == null || Strings.isNullOrEmpty(containerDetails.getEquipmentReference())) {
+        if (containerDetails == null || isEmpty(containerDetails.getEquipmentReference())) {
             throw new WebApplicationException("Container Number must be provided.", HttpStatus.SC_BAD_REQUEST);
-        } else if (Strings.isNullOrEmpty(containerDetails.getEquipmentSizeTypeCode())) {
+        } else if (isEmpty(containerDetails.getEquipmentSizeTypeCode())) {
             throw new WebApplicationException("Container Size/Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
+        if (containerDetails.getSealNumbers() != null) {
+            String sealError = containerDetails.getSealNumbers()
+                    .stream()
+                    .filter(this::isEmpty)
+                    .map(sealNumber -> {
+                        return String.format("Seal Number has an invalid value '%s'.", sealNumber);
+                    })
+                    .collect(Collectors.joining("\n"));
+
+            if (!sealError.isEmpty()) {
+                throw new WebApplicationException(sealError, HttpStatus.SC_BAD_REQUEST);
+            }
+        }
+
         Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
             throw new WebApplicationException(String.format("Container Size/Type Code %s is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode()), HttpStatus.SC_BAD_REQUEST);
@@ -135,7 +149,7 @@ public class ContainerEventValidator {
     private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
         if (location == null ||
                 location.getIdentifierType() == null ||
-                Strings.isNullOrEmpty(location.getIdentifierValue())) {
+                isEmpty(location.getIdentifierValue())) {
             throw new WebApplicationException(String.format("%s must be provided.",locationType), HttpStatus.SC_BAD_REQUEST);
         } else if (LocationIdentifierType.CityName == location.getIdentifierType() ||
                 LocationIdentifierType.SchedD == location.getIdentifierType()) {
@@ -172,7 +186,7 @@ public class ContainerEventValidator {
     }
 
     private void validateDate(String dateType, Date date) {
-        if (date == null ||  Strings.isNullOrEmpty(date.getDateValue()) || date.getDateFormat() == null) {
+        if (date == null ||  isEmpty(date.getDateValue()) || date.getDateFormat() == null) {
             throw new WebApplicationException(String.format("%s must be provided.", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
@@ -183,7 +197,7 @@ public class ContainerEventValidator {
     }
 
     private void validateEventCode(String eventTypeCode) {
-        if (Strings.isNullOrEmpty(eventTypeCode)) {
+        if (isEmpty(eventTypeCode)) {
             throw new WebApplicationException("Event Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         //TODO: Service for validating Event Type Codes
@@ -204,6 +218,17 @@ public class ContainerEventValidator {
         if (validReference == null) {
             throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
         }
+        String referenceError = references
+                .stream()
+                .filter(reference -> isEmpty(reference.getReferenceValue()))
+                .map(reference -> {
+                    return String.format("Reference %s has an invalid value '%s'", reference.getReferenceType(), reference.getReferenceValue());
+                })
+                .collect(Collectors.joining("\n"));
+
+        if (!referenceError.isEmpty()) {
+            throw new WebApplicationException(referenceError, HttpStatus.SC_BAD_REQUEST);
+        }
     }
 
     private void validateReferenceCount(ContainerEventSubmission containerEventSubmission) {
@@ -216,5 +241,9 @@ public class ContainerEventValidator {
         if (totalReferences > 9) {
             throw new WebApplicationException(String.format("A total of 9 References, Seal Numbers, and Recipients can be provided. Found %s.", totalReferences), HttpStatus.SC_BAD_REQUEST);
         }
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || "".equalsIgnoreCase(value.trim());
     }
 }

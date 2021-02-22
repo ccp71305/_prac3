@@ -489,6 +489,92 @@ public class ContainerEventValidatorTest {
         }
     }
 
+    @Test
+    public void emptyScac() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(null, null, null);
+        containerEventSubmission.setCarrierScac("  ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Carrier must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEventLocationIdentifierValue() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, null, null);
+        containerEventSubmission.getEventLocation().setIdentifierValue(" ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Event Location must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEquipmentDetailsContainerNumber() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setEquipmentReference("   ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Number must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEquipmentDetailsSizeType() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(" ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Size/Type Code must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptySealNumber() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setSealNumbers(Set.of(" "));
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Seal Number has an invalid value ' '.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyReferences() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true);
+        containerEventSubmission.setReferences(Set.of(
+                new Reference(ReferenceType.CarrierBookingReference, " ")
+        ));
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Reference CarrierBookingReference has an invalid value ' '", e.getMessage());
+        }
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
