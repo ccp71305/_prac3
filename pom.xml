@@ -196,6 +196,7 @@
         <module>libs/messaging-helper</module>
         <module>network/user</module>
         <module>registration</module>
+        <module>lambda/registration-archive</module>
     </modules>
     <build>
         <plugins>
