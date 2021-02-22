@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.model.containerEvent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.model.Date;
+import com.inttra.mercury.visibility.model.constraints.StringListPattern;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Set;
 
@@ -28,21 +30,27 @@ public class ContainerEventSubmission {
     @ApiModelProperty(value = "Local date or datetime when event occurred", required = true)
     private Date eventDateTime;
 
+    @Valid
     @ApiModelProperty(value = "Location where event occurred.", required = true)
     private Location eventLocation;
 
+    @Valid
     @ApiModelProperty(value = "Equipment Details.", required = true)
     private EquipmentDetail equipmentDetails;
 
-    @ApiModelProperty(value = "References used for matching transaction and notifying associated parties.")
+    @Valid
+    @ApiModelProperty(value = "References used for matching transaction and notifying associated parties.", required = true)
     private Set<Reference> references;
 
+    @StringListPattern(max = 35)
     @ApiModelProperty(value = "Additional recipients to receive event notification. Value should be INTTRA Company ID or Company Alias.")
     private Set<String> recipients;
 
+    @Valid
     @ApiModelProperty(value = "Transportation details for equipment.")
     private TransportationDetail transportationDetails;
 
+    @StringListPattern(max = 70)
     @ApiModelProperty(value = "Comments.")
     private List<String> comments;
 }

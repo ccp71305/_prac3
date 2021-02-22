@@ -460,6 +460,35 @@ public class ContainerEventValidatorTest {
         }
     }
 
+    @Test
+    public void tooManyReferences() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true);
+        containerEventSubmission.setReferences(Set.of(
+                new Reference(ReferenceType.CarrierBookingReference, "other1"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other2"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other3"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other4"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other5")
+        ));
+        int refCnt = containerEventSubmission.getReferences().size();
+        containerEventSubmission.getEquipmentDetails().setSealNumbers(Set.of(
+                "seal1",
+                "seal2",
+                "seal3",
+                "seal4",
+                "seal5"
+        ));
+        int sealCnt = containerEventSubmission.getEquipmentDetails().getSealNumbers().size();
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(String.format("A total of 9 References, Seal Numbers, and Recipients can be provided. Found %s.", (refCnt + sealCnt)), e.getMessage());
+        }
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);

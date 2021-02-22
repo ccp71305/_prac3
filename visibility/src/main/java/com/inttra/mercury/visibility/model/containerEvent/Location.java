@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import javax.validation.constraints.Size;
+
 @Data
 @SuperBuilder
 @AllArgsConstructor
@@ -19,6 +21,7 @@ public class Location {
     @ApiModelProperty(value = "Unique identifier for this location", required = true)
     private String identifierValue;
 
+    @Size(max = 256)
     @ApiModelProperty(value = "Name of location")
     private String name;
 }

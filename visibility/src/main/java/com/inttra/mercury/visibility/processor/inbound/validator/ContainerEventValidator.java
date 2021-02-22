@@ -58,6 +58,7 @@ public class ContainerEventValidator {
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
+        validateReferenceCount(containerEventSubmission);
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
@@ -202,6 +203,18 @@ public class ContainerEventValidator {
                 .orElse(null);
         if (validReference == null) {
             throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
+        }
+    }
+
+    private void validateReferenceCount(ContainerEventSubmission containerEventSubmission) {
+        int recipientCount = (containerEventSubmission.getRecipients() != null)
+                ? containerEventSubmission.getRecipients().size() : 0;
+        int sealCount = (containerEventSubmission.getEquipmentDetails() != null &&
+                containerEventSubmission.getEquipmentDetails().getSealNumbers() != null)
+                ? containerEventSubmission.getEquipmentDetails().getSealNumbers().size() : 0;
+        int totalReferences = containerEventSubmission.getReferences().size() + recipientCount + sealCount;
+        if (totalReferences > 9) {
+            throw new WebApplicationException(String.format("A total of 9 References, Seal Numbers, and Recipients can be provided. Found %s.", totalReferences), HttpStatus.SC_BAD_REQUEST);
         }
     }
 }
