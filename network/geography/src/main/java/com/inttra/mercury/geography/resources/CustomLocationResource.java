@@ -17,6 +17,7 @@ import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
@@ -84,6 +85,17 @@ public class CustomLocationResource {
     public List<CustomLocation> getAllCustomLocations() {
         try {
             return customLocationService.getAllCustomLocations();
+        }catch (IllegalArgumentException iex) {
+            throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/search")
+    public List<CustomLocation> getCustomLocationByName(@QueryParam("standardName") String standardName){
+        try {
+            return customLocationService.getCustomLocationsByName(standardName);
         }catch (IllegalArgumentException iex) {
             throw new WebApplicationException(iex.getMessage(), Response.Status.BAD_REQUEST);
         }

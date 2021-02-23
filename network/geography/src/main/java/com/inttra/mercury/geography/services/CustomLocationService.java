@@ -59,6 +59,10 @@ public class CustomLocationService {
         return persistenceLayer.selectAllCustomLocations();
     }
 
+    public List<CustomLocation> getCustomLocationsByName(String standardName) {
+        return persistenceLayer.selectCustomLocationsByName(standardName);
+    }
+
     private boolean validateCustomLocation(CustomLocation customLocation) throws WebApplicationException {
 
         if (persistenceLayer.getLocIdentifierCount(customLocation.getUnlocCode()) > 0) {
