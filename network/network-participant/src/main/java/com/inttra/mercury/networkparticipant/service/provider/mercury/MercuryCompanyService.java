@@ -13,6 +13,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
+import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import lombok.extern.slf4j.Slf4j;
@@ -128,21 +129,11 @@ public class MercuryCompanyService {
                 .build()));
     }
 
-    private NetworkFunctionCodeType getFunctionCode(String companyFunction) {
-        switch (companyFunction) {
-            case "ExportForwarder" :
-            case "Freight Forwarder":
-                return NetworkFunctionCodeType.Forwarder;
-
-            case "Carrier":
-                return NetworkFunctionCodeType.Carrier_VO;
-
-            case "Customs House Broker":
-                return NetworkFunctionCodeType.CustomsBroker;
-
-            default:
-                return NetworkFunctionCodeType.valueOf(companyFunction);
-        }
+    private NetworkFunctionCodeType getFunctionCode(CompanyRole companyRole) {
+         if(companyRole == null || companyRole.getNetworkFunctionCodeType() == null) {
+             throw new IllegalArgumentException("Invalid company role :" +companyRole);
+         }
+         return companyRole.getNetworkFunctionCodeType();
     }
 
     private List<Entitlement> getBaseEntitlements(int networkParticipantId) {
@@ -169,4 +160,5 @@ public class MercuryCompanyService {
 
         return baseEntitlements;
     }
+
 }

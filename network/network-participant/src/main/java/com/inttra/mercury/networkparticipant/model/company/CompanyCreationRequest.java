@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 @Data
@@ -24,8 +25,8 @@ public class CompanyCreationRequest {
     @NotEmpty(message = "Inttra company Id is required.")
     private String inttraCompanyId;
 
-    @NotEmpty(message = "Company role is required.")
-    private String companyRole;
+    @NotNull(message = "Company role is required.")
+    private CompanyRole companyRole;
 
     private String governmentId;
 
