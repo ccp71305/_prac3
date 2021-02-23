@@ -28,6 +28,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -61,8 +62,9 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private String companyName;
 
     @DynamoDBAttribute
-    @NotEmpty()
-    private String companyRole;
+    @DynamoDBTypeConvertedEnum
+    @NotNull
+    private CompanyRole companyRole;
 
     @DynamoDBAttribute
     @NotEmpty()
@@ -85,7 +87,6 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private String subdivisionName;
 
     @DynamoDBAttribute
-    @NotEmpty()
     private String cityCode;
 
     @DynamoDBAttribute
