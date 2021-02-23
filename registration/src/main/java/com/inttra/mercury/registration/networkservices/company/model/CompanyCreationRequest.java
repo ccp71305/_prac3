@@ -1,6 +1,7 @@
 package com.inttra.mercury.registration.networkservices.company.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.registration.model.CompanyRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,7 +20,7 @@ public class CompanyCreationRequest {
 
     private String inttraCompanyId;
 
-    private String companyRole;
+    private CompanyRole companyRole;
 
     private String governmentId;
 
