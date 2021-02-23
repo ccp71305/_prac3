@@ -51,6 +51,10 @@ public class CustomLocationDao {
         return readOnlyMapper.selectAll();
     }
 
+    public List<CustomLocation> selectCustomLocationsByName(String standardName) {
+        return readOnlyMapper.selectCustomLocationsByName(standardName);
+    }
+
     public int getLocIdentifierCount(String unLocCode) {
         return mapper.getLocIdentifierCount(unLocCode);
     }
