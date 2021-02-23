@@ -80,7 +80,7 @@
                                     <url>${maven-s3-repo-url}/release</url>
                                     <groupId>com.inttra.mercury</groupId>
                                     <artifactId>subscriptionhelper</artifactId>
-                                    <version>${project.version}.M</version>
+                                    <version>${project.version}.M1</version>
                                     <generatePom>true</generatePom>
                                 </configuration>
                             </execution>
