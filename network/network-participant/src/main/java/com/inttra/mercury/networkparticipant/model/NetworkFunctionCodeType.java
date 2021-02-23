@@ -19,5 +19,6 @@ public enum NetworkFunctionCodeType {
     CustomsBroker,
     ContractParty,
     NotifyParty2,
-    AlliancePartner
+    AlliancePartner,
+    PreferredPartner
 }

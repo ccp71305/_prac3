@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
+import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
 import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveProcess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
@@ -14,8 +15,6 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -30,17 +29,12 @@ public class InttraCompanyService {
     private static final String STATUS_PENDING = "PENDING";
     private static final String STATUS_APR = "APR";
     private static final String COMPANY_APPROVED_RESPONSE = "APPROVED";
-    private static Map<String, String> ROLESMAP = new HashMap<>();
-
 
     @Inject
     public InttraCompanyService(CompanyCreationConfig companyCreationConfig, InttraCompanyDao inttraCompanyDao) {
         this.inttraCompanyDao = inttraCompanyDao;
         this.companyCreationConfig = companyCreationConfig;
 
-        ROLESMAP.put("Customs House Broker", "Customshouse Broker");
-        ROLESMAP.put("Freight Forwarder", "ExportForwarder");
-        ROLESMAP.put("Notify Party", "NotifyParty");
     }
 
 
@@ -107,7 +101,7 @@ public class InttraCompanyService {
                 .status(STATUS_PENDING)
                 .loginName(companyCreationRequest.getEmailAddress())
                 .password(companyPassword)
-                .role(companyCreationRequest.getCompanyRole())
+                .role(resolveActivityRoleType(companyCreationRequest.getCompanyRole()))
                 .dsiFlag(0)
                 .legalAgreementId(2L)
                 .clientHost(MY_ADMIN_HOST)
@@ -145,7 +139,7 @@ public class InttraCompanyService {
                 .build();
     }
 
-    private ESApproveProcess approveCompanyRequest(Long requestForAccessId, Long sessionUserId, Long inttraCompanyId, String companyRole) {
+    private ESApproveProcess approveCompanyRequest(Long requestForAccessId, Long sessionUserId, Long inttraCompanyId, CompanyRole companyRole) {
         ESApproveProcess approvalResponse =  inttraCompanyDao.approveCompany(ESApproveProcess.builder()
                 .requestAccessId(requestForAccessId)
                 .sessionUserId(sessionUserId)
@@ -157,7 +151,11 @@ public class InttraCompanyService {
         return approvalResponse;
     }
 
-    private String resolveActivityRoleType(String role) {
-        return ROLESMAP.getOrDefault(role, role);
+    private String resolveActivityRoleType(CompanyRole companyRole) {
+        if(companyRole == null || companyRole.getNetworkFunctionCodeType() == null) {
+            throw new IllegalArgumentException("Invalid company role :" +companyRole);
+        }
+        return companyRole.getLegacyCompanyRole();
     }
+
 }
