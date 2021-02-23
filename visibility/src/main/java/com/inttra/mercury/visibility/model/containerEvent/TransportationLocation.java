@@ -8,6 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
+import javax.validation.constraints.Size;
 import java.util.Set;
 
 @EqualsAndHashCode(callSuper = true)
@@ -24,6 +25,7 @@ public class TransportationLocation extends Location {
     @ApiModelProperty(value = "Type of port.", required = true)
     private LocationType locationType;
 
+    @Size(max = 2)
     @ApiModelProperty(value = "List of transportation dates associated with this port of call.")
     private Set<TransportationDate> transportationDates;
 }

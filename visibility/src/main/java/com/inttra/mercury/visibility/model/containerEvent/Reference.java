@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -16,6 +18,7 @@ public class Reference {
     @ApiModelProperty(value = "References type", allowableValues = "CarrierBookingReference, BillOfLadingNumber", required = true)
     private ReferenceType referenceType;
 
+    @Size(max = 35)
     @ApiModelProperty(value = "References value", required = true)
     private String referenceValue;
 }

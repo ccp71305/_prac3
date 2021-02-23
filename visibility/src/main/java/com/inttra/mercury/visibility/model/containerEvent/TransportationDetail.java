@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 import java.util.Set;
 
 @Data
@@ -19,12 +21,16 @@ import java.util.Set;
  * Need to rename Object name is swagger only.
  */
 public class TransportationDetail {
+    @Valid
     @ApiModelProperty(value = "Vessel details.")
     private VesselDetail vesselDetails;
 
+    @Size(max = 17)
     @ApiModelProperty(value = "Voyage number for this transportation plan.")
     private String voyageNumber;
 
+    @Valid
+    @Size(max = 4)
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
     Set<TransportationLocation> transportationLocations;
 }

@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
+import com.inttra.mercury.visibility.model.constraints.StringListPattern;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -7,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Size;
 import java.util.Set;
 
 @Data
@@ -15,6 +17,7 @@ import java.util.Set;
 @NoArgsConstructor
 @ApiModel
 public class EquipmentDetail {
+    @Size(max = 17)
     @ApiModelProperty(value = "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible.", required = true)
     private String equipmentReference;
 
@@ -24,6 +27,7 @@ public class EquipmentDetail {
     @ApiModelProperty(value = "Code to denote whether the equipment is empty or laden.")
     private EmptyIndicatorCode emptyIndicatorCode;
 
+    @StringListPattern(max = 35)
     @ApiModelProperty(value = "List of unique seal numbers.")
     private Set<String> sealNumbers;
 

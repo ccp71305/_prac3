@@ -460,6 +460,121 @@ public class ContainerEventValidatorTest {
         }
     }
 
+    @Test
+    public void tooManyReferences() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true);
+        containerEventSubmission.setReferences(Set.of(
+                new Reference(ReferenceType.CarrierBookingReference, "other1"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other2"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other3"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other4"),
+                new Reference(ReferenceType.BillOfLadingNumber, "other5")
+        ));
+        int refCnt = containerEventSubmission.getReferences().size();
+        containerEventSubmission.getEquipmentDetails().setSealNumbers(Set.of(
+                "seal1",
+                "seal2",
+                "seal3",
+                "seal4",
+                "seal5"
+        ));
+        int sealCnt = containerEventSubmission.getEquipmentDetails().getSealNumbers().size();
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(String.format("A total of 9 References, Seal Numbers, and Recipients can be provided. Found %s.", (refCnt + sealCnt)), e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyScac() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(null, null, null);
+        containerEventSubmission.setCarrierScac("  ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Carrier must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEventLocationIdentifierValue() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, null, null);
+        containerEventSubmission.getEventLocation().setIdentifierValue(" ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Event Location must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEquipmentDetailsContainerNumber() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setEquipmentReference("   ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Number must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyEquipmentDetailsSizeType() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(" ");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Size/Type Code must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptySealNumber() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null);
+        containerEventSubmission.getEquipmentDetails().setSealNumbers(Set.of(" "));
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Seal Number has an invalid value ' '.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void emptyReferences() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true);
+        containerEventSubmission.setReferences(Set.of(
+                new Reference(ReferenceType.CarrierBookingReference, " ")
+        ));
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Reference CarrierBookingReference has an invalid value ' '", e.getMessage());
+        }
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
