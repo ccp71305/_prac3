@@ -16,6 +16,7 @@ import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -200,6 +201,14 @@ public class RegistrationResource {
     @RolesAllowed({"REGISTRATION_ADMIN"})
     public List<RegistrationDetail> export() {
         return registrationService.getAllRegistrations();
+    }
+
+    @DELETE
+    @Timed
+    @Path("delete/{registrationId}")
+    @RolesAllowed({"REGISTRATION_ADMIN"})
+    public void deleteRegistration(@Valid @NotEmpty @PathParam("registrationId") String registrationId) {
+        registrationService.deleteRegistration(registrationId);
     }
 
 
