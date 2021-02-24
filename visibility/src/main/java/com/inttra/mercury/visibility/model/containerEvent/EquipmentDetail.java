@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.model.containerEvent;
 
-import com.inttra.mercury.visibility.model.constraints.StringListPattern;
+import com.inttra.mercury.visibility.model.constraints.StringCollectionPattern;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -27,7 +27,7 @@ public class EquipmentDetail {
     @ApiModelProperty(value = "Code to denote whether the equipment is empty or laden.")
     private EmptyIndicatorCode emptyIndicatorCode;
 
-    @StringListPattern(max = 35)
+    @StringCollectionPattern(max = 35, message="One or more Seal Numbers exceed max size")
     @ApiModelProperty(value = "List of unique seal numbers.")
     private Set<String> sealNumbers;
 

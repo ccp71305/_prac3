@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.model.containerEvent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.model.Date;
-import com.inttra.mercury.visibility.model.constraints.StringListPattern;
+import com.inttra.mercury.visibility.model.constraints.StringCollectionPattern;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -42,7 +42,7 @@ public class ContainerEventSubmission {
     @ApiModelProperty(value = "References used for matching transaction and notifying associated parties.", required = true)
     private Set<Reference> references;
 
-    @StringListPattern(max = 35)
+    @StringCollectionPattern(max = 35, message = "One or more recipients exceed max size")
     @ApiModelProperty(value = "Additional recipients to receive event notification. Value should be INTTRA Company ID or Company Alias.")
     private Set<String> recipients;
 
@@ -50,7 +50,7 @@ public class ContainerEventSubmission {
     @ApiModelProperty(value = "Transportation details for equipment.")
     private TransportationDetail transportationDetails;
 
-    @StringListPattern(max = 70)
+    @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
     @ApiModelProperty(value = "Comments.")
     private List<String> comments;
 }

@@ -168,7 +168,7 @@
     },
     "ContainerEventSubmission" : {
       "type" : "object",
-      "required" : [ "carrierScac", "equipmentDetails", "eventDateTime", "eventLocation", "eventTypeCode" ],
+      "required" : [ "carrierScac", "equipmentDetails", "eventDateTime", "eventLocation", "eventTypeCode", "references" ],
       "properties" : {
         "carrierScac" : {
           "type" : "string",
@@ -323,7 +323,9 @@
       "properties" : {
         "equipmentReference" : {
           "type" : "string",
-          "description" : "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible."
+          "description" : "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible.",
+          "minLength" : 0,
+          "maxLength" : 17
         },
         "equipmentSizeTypeCode" : {
           "type" : "string",
@@ -376,7 +378,9 @@
         },
         "name" : {
           "type" : "string",
-          "description" : "Name of location"
+          "description" : "Name of location",
+          "minLength" : 0,
+          "maxLength" : 256
         }
       }
     },
@@ -391,7 +395,9 @@
         },
         "referenceValue" : {
           "type" : "string",
-          "description" : "References value"
+          "description" : "References value",
+          "minLength" : 0,
+          "maxLength" : 35
         }
       }
     },
@@ -404,7 +410,9 @@
         },
         "voyageNumber" : {
           "type" : "string",
-          "description" : "Voyage number for this transportation plan."
+          "description" : "Voyage number for this transportation plan.",
+          "minLength" : 0,
+          "maxLength" : 17
         },
         "transportationLocations" : {
           "type" : "array",
@@ -412,7 +420,9 @@
           "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/TransportLocation"
-          }
+          },
+          "maxItems" : 4,
+          "minItems" : 0
         }
       }
     },
@@ -431,7 +441,9 @@
         },
         "name" : {
           "type" : "string",
-          "description" : "Name of location"
+          "description" : "Name of location",
+          "minLength" : 0,
+          "maxLength" : 256
         },
         "locationType" : {
           "type" : "string",
@@ -444,7 +456,9 @@
           "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/TransportLocationDate"
-          }
+          },
+          "maxItems" : 2,
+          "minItems" : 0
         }
       }
     },
@@ -500,19 +514,29 @@
       "type" : "object",
       "properties" : {
         "vesselName" : {
-          "type" : "string"
+          "type" : "string",
+          "minLength" : 0,
+          "maxLength" : 35
         },
         "imoNumber" : {
-          "type" : "string"
+          "type" : "string",
+          "minLength" : 0,
+          "maxLength" : 9
         },
         "mmsiNumber" : {
-          "type" : "string"
+          "type" : "string",
+          "minLength" : 0,
+          "maxLength" : 9
         },
         "vesselOperator" : {
-          "type" : "string"
+          "type" : "string",
+          "minLength" : 0,
+          "maxLength" : 17
         },
         "vesselCountryFlag" : {
-          "type" : "string"
+          "type" : "string",
+          "minLength" : 0,
+          "maxLength" : 3
         }
       }
     }

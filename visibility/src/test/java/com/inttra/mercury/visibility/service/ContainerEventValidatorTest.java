@@ -575,6 +575,20 @@ public class ContainerEventValidatorTest {
         }
     }
 
+    @Test
+    public void constraintTest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(null, null, null);
+        containerEventSubmission.getTransportationDetails().setVoyageNumber("this is a very long voyage number");
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("transportationDetails.voyageNumber size must be between 0 and 17", e.getMessage());
+        }
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
