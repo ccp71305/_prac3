@@ -3,6 +3,7 @@ package com.inttra.mercury.registration.services;
 import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
@@ -29,6 +30,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -275,4 +277,22 @@ public class RegistrationDetailServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(2, registrationDetailList.size());
   }
+
+  @Test
+  public void deleteRegistration() throws DBRecordNotFoundException {
+    String registrationId = UUID.randomUUID().toString();
+    registrationDetailService.delete(registrationId);
+    RegistrationDetail registrationDetail = RegistrationDetail.builder().registrationId(registrationId).build();
+    verify(registrationDao, times(1)).deleteById(eq(registrationDetail));
+    verifyNoMoreInteractions(registrationDao);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void deleteRegistrationException() throws DBRecordNotFoundException {
+    String registrationId = UUID.randomUUID().toString();
+    doThrow(new DBRecordNotFoundException("No records found"))
+            .when(registrationDao).deleteById(any(RegistrationDetail.class));
+    registrationDetailService.delete(registrationId);
+  }
+
 }

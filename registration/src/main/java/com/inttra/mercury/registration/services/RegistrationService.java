@@ -296,6 +296,9 @@ public class RegistrationService {
     }
 
 
+    public void deleteRegistration(String registrationId) {
+        registrationDetailService.delete(registrationId);
+    }
 
 
     /**  Private Methods  **/
@@ -484,14 +487,5 @@ public class RegistrationService {
         // Version number is updated here.
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
     }
-
-
-
-
-
-
-
-
-
 
 }

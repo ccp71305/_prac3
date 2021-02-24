@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
@@ -125,6 +126,9 @@ public class RegistrationDetailService {
     }
 
     public RegistrationDetail validateAndUpdate(RegistrationDetail registrationDetailToUpdate, InttraPrincipal loggedInUser) {
+        if(Strings.isNullOrEmpty(registrationDetailToUpdate.getLogMessage())) {
+            throw new IllegalArgumentException("Log message cannot be empty");
+        }
         RegistrationDetail registrationDetailFromDB = validateAndGet(registrationDetailToUpdate.getRegistrationId(), registrationDetailToUpdate.getVersion(), loggedInUser.getId());
         supplementForUpdate(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
         return update(registrationDetailToUpdate);
@@ -138,5 +142,11 @@ public class RegistrationDetailService {
         return registrationDao.findAll(keys);
     }
 
-
+    public void delete(String registrationId) {
+        try {
+            registrationDao.deleteById(RegistrationDetail.builder().registrationId(registrationId).build());
+        } catch (DBRecordNotFoundException e) {
+            throw new NotFoundException("No registration found with id:" + registrationId);
+        }
+    }
 }
