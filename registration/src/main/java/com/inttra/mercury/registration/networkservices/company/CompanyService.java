@@ -7,6 +7,8 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.core.Response;
+
 @Slf4j
 public class CompanyService {
 
@@ -28,6 +30,9 @@ public class CompanyService {
     }
 
     public void createCompany(CompanyCreationRequest companyCreationRequest) {
-        client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest);
+        Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
+        if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode()) {
+            throw new RuntimeException("Error while creating company");
+        }
     }
 }
