@@ -33,6 +33,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
     public static final String SQS_NAME = "inboundProcessor";
     public static final String COMPONENT = "visibility";
     public static final String DYNAMO_ID = "dynamoDdId";
+    public static final String EXCEPTION = "exception";
     private final S3WorkspaceService s3WorkspaceService;
     private final InboundMapperFactory ediMapperFactory;
     private final ContainerEventService containerEventService;
@@ -63,6 +64,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         final Event startRunEvent = startRunEvent(metaData, sqsMessage);
         boolean passed = false;
         ContainerEvent containerEvent = null;
+        String error = null;
         try {
 
             // Get Content (from s3)
@@ -76,10 +78,17 @@ public class InboundEdiProcessor extends SqsMessageHandler {
 
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             passed = true;
+        } catch (Exception e) {
+            error = e.getMessage();
+            throw e;
         } finally {
-            Map<String, String> newProperties =  (containerEvent != null)
-                    ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
-                    : null;
+            //TODO may need to put errors into Annotations class (new class for logging)
+            Map<String, String> newProperties = new HashMap<> ();
+            if (containerEvent != null) {
+                newProperties.put(DYNAMO_ID, containerEvent.getHashKey());
+            } else if (error != null) {
+                newProperties.put(EXCEPTION, error);
+            }
             MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
             publishCloseRunEvent(newMetaData, startRunEvent, passed, new HashMap<>());
             deleteMessage(sqsMessage);

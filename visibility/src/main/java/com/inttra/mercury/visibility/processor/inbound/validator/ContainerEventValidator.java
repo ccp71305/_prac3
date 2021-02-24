@@ -23,9 +23,14 @@ import com.inttra.mercury.visibility.networkservices.referencedata.model.Contain
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +38,10 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class ContainerEventValidator {
+    private static final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+    private static final Comparator<ConstraintViolation<?>> nameComparator = Comparator.comparing(cv -> cv.getConstraintDescriptor().getAnnotation().annotationType().getName());
+    private static final Comparator<ConstraintViolation<?>> propertyPathComparator = Comparator.comparing(cv -> Objects.toString(cv.getPropertyPath(), ""));
+
     private final GeographyServiceImpl geographyService;
     private final NetworkParticipantServiceImpl networkParticipantService;
     private final ReferenceDataServiceImpl referenceDataService;
@@ -50,7 +59,7 @@ public class ContainerEventValidator {
         if (containerEventSubmission == null) {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
-
+        validateConstraints(containerEventSubmission);
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
@@ -246,4 +255,16 @@ public class ContainerEventValidator {
     private boolean isEmpty(String value) {
         return value == null || "".equalsIgnoreCase(value.trim());
     }
+
+    private void validateConstraints(ContainerEventSubmission containerEventSubmission) {
+        Set<ConstraintViolation<ContainerEventSubmission>> cvs = validator.validate(containerEventSubmission);
+        String errors = cvs.stream()
+                .sorted(nameComparator.thenComparing(propertyPathComparator))
+                .map(cv -> cv.getPropertyPath() + " " + cv.getMessage())
+                .collect(Collectors.joining("\n"));
+        if (!isEmpty(errors)) {
+            throw new WebApplicationException(errors, HttpStatus.SC_BAD_REQUEST);
+        }
+    }
+
 }
