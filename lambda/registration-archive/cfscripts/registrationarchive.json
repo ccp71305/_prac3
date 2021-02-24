@@ -52,13 +52,38 @@
     "S3BucketName" : {
       "Description": "S3 Bucket for archival",
       "Type": "String"
+    },
+    "S3ArchiveBucketExpirationInDays":{
+      "Description":"Days before S3 objects are deleted",
+      "Type":"Number",
+      "Default":2556
     }
   },
   "Resources": {
     "ArchiveBucket": {
       "Type": "AWS::S3::Bucket",
       "Properties": {
-        "BucketName": { "Fn::Sub": "${S3BucketName}"}
+        "BucketName": { "Fn::Sub": "${S3BucketName}"},
+        "AccessControl": "BucketOwnerFullControl",
+        "BucketEncryption":{
+          "ServerSideEncryptionConfiguration":[
+            {
+              "ServerSideEncryptionByDefault":{
+                "SSEAlgorithm":"AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration":{
+          "Rules":[
+            {
+              "ExpirationInDays":{
+                "Ref":"S3ArchiveBucketExpirationInDays"
+              },
+              "Status":"Enabled"
+            }
+          ]
+        }
       }
     },
     "RegistrationArchiveLambda": {

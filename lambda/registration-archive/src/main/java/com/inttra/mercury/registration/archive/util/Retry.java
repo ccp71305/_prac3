@@ -23,6 +23,7 @@ public class Retry<T, U> implements Function<T, U> {
 
     @Override
     public U apply(T t) {
+        Exception lastException = null;
         for (int i = 0; i < maxRetries; i++) {
             try {
                 return func.apply(t);
@@ -31,6 +32,7 @@ public class Retry<T, U> implements Function<T, U> {
                 long backoff = (long)Math.pow(2, i) * 1000L;
                 try {
                     log.error(String.format("Caught exception, retrying in %d ms: %s", backoff, e.getMessage()), e);
+                    lastException = e;
                     Thread.sleep(backoff);
                 }
                 catch (InterruptedException ie) {
@@ -38,6 +40,6 @@ public class Retry<T, U> implements Function<T, U> {
                 }
             }
         }
-        throw new IllegalStateException(String.format("Failed to execute after %d retries, giving up", maxRetries));
+        throw new IllegalStateException(String.format("Failed to execute after %d retries, giving up", maxRetries), lastException);
     }
 }

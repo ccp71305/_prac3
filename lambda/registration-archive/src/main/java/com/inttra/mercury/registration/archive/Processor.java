@@ -34,7 +34,7 @@ public class Processor implements RequestHandler<DynamodbEvent, Boolean> {
     private static final String HASHKEY_REGISTRATION_ID = "registrationId";
     private static final String ATTR_SUBMITTED_ON = "submittedOn";
 
-    private Processor() {
+    public Processor() {
         this(new DynamoDB(AmazonDynamoDBClientBuilder.standard()
                         .withClientConfiguration(new ClientConfiguration().withMaxErrorRetry(MAX_RETRY_PROP))
                         .withRegion(HandlerSupport.getAWSRegion())
@@ -80,8 +80,6 @@ public class Processor implements RequestHandler<DynamodbEvent, Boolean> {
 
 
     private Item getRegistration(String registrationId) {
-
-
         return new Retry<GetItemSpec, Item>(MAX_RETRY_PROP, dymoDBTable::getItem)
                 .apply(new GetItemSpec().withPrimaryKey(HASHKEY_REGISTRATION_ID, registrationId));
     }
