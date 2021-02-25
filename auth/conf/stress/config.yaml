@@ -118,10 +118,10 @@ accuityConfig:
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
 
 ptuiConfig:
-  createUserURL: https://gamma.inttra.com/portal/delphi/user/create
-  updateUserURL: https://gamma.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://gamma.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://gamma.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://gamma.inttra.com/portalservices/delphi/user/create
+  updateUserURL: https://gamma.inttra.com/portalservices/delphi/userRoles/{userId}
+  getRolesURL: https://gamma.inttra.com/portalservices/delphi/userRoles/{userId}
+  updateRolesURL: https://gamma.inttra.com/portalservices/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/stress/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-gamma.inttra.com/auth

@@ -111,10 +111,10 @@ environmentConfig:
   visibilityPortalUrl: https://visibility-alpha.inttra.com
 
 ptuiConfig:
-  createUserURL: https://alpha.inttra.com/portal/delphi/user/create
-  updateUserURL: https://alpha.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://alpha.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://alpha.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create
+  updateUserURL: https://alpha.inttra.com/portalservices/delphi/userRoles/{userId}
+  getRolesURL: https://alpha.inttra.com/portalservices/delphi/userRoles/{userId}
+  updateRolesURL: https://alpha.inttra.com/portalservices/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra/int/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-alpha.inttra.com/auth

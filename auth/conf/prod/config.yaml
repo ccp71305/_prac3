@@ -115,10 +115,10 @@ accuityConfig:
   accuityClientId: c5105a9e-046f-4aa7-b636-02dd12b68117
 
 ptuiConfig:
-  createUserURL: https://ship.inttra.com/portal/delphi/user/create
-  updateUserURL: https://ship.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://ship.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://ship.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://ship.inttra.com/portalservices/delphi/user/create
+  updateUserURL: https://ship.inttra.com/portalservices/delphi/userRoles/{userId}
+  getRolesURL: https://ship.inttra.com/portalservices/delphi/userRoles/{userId}
+  updateRolesURL: https://ship.inttra.com/portalservices/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api.inttra.com/auth
