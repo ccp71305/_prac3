@@ -45,7 +45,7 @@ public interface CustomLocationMapperReadOnly {
             " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
             " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where cl.standardName RLIKE #{standardName}")
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id where cl.standardName RLIKE #{standardName} AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     List<CustomLocation> selectCustomLocationsByName(String standardName);
 
