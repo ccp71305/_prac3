@@ -34,7 +34,8 @@
     "network/ums", 
     "shipping-instruction", 
     "value-added-service", 
-    "visibility"
+    "visibility",
+    "registration"
   ], 
   "db-migration": [
     "libs/integration-test-commons"
@@ -76,12 +77,14 @@
     "network/optionalvalidations", 
     "shipping-instruction", 
     "visibility", 
-    "cargo-screening/cs-booking"
+    "cargo-screening/cs-booking",
+    "registration"
   ], 
   "libs/email-sender": [
     "auth", 
     "network/server", 
-    "booking"
+    "booking",
+    "registration"
   ], 
   "libs/embedded-mysql": [
     "libs/integration-test-commons", 
