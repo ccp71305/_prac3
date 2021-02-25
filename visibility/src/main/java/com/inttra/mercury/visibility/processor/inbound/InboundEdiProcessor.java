@@ -3,7 +3,9 @@ package com.inttra.mercury.visibility.processor.inbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.messaging.logging.ErrorHelper;
 import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.messaging.model.Annotations;
 import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -64,7 +66,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         final Event startRunEvent = startRunEvent(metaData, sqsMessage);
         boolean passed = false;
         ContainerEvent containerEvent = null;
-        String error = null;
+        Exception failureCause = null;
         try {
 
             // Get Content (from s3)
@@ -79,18 +81,17 @@ public class InboundEdiProcessor extends SqsMessageHandler {
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             passed = true;
         } catch (Exception e) {
-            error = e.getMessage();
+            failureCause = e;
             throw e;
         } finally {
-            //TODO may need to put errors into Annotations class (new class for logging)
-            Map<String, String> newProperties = new HashMap<> ();
-            if (containerEvent != null) {
-                newProperties.put(DYNAMO_ID, containerEvent.getHashKey());
-            } else if (error != null) {
-                newProperties.put(EXCEPTION, error);
-            }
+            Map<String, String> newProperties = (containerEvent != null)
+                    ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
+                    : null ;
+            Annotations annotations = (failureCause != null)
+                    ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
+                    : null;
             MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
-            publishCloseRunEvent(newMetaData, startRunEvent, passed, new HashMap<>());
+            publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
             deleteMessage(sqsMessage);
         }
     }
@@ -114,7 +115,9 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         return eventLogger.logStartRunEvent(metaData, runId, sqsMessage.getBody(), COMPONENT);
     }
 
-    private MetaData updateMetaData(MetaData metaData, boolean status, Map<String, String> additionalProperties) {
+    private MetaData updateMetaData(MetaData metaData,
+                                    boolean status,
+                                    Map<String, String> additionalProperties) {
         String exitStatus = (status) ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE;
         Map<String, String> projections = new HashMap<>(metaData.getProjections());
         if (additionalProperties != null && additionalProperties.size() > 0) {
@@ -134,7 +137,8 @@ public class InboundEdiProcessor extends SqsMessageHandler {
     }
 
     private void publishCloseRunEvent(final MetaData metaData, final Event startRunEvent,
-                                      boolean success, final Map<String, String> tokens) {
+                                      boolean success, final Map<String, String> tokens,
+                                      Annotations annotations) {
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
@@ -142,7 +146,8 @@ public class InboundEdiProcessor extends SqsMessageHandler {
                 metaData.toJsonString(),
                 COMPONENT,
                 success,
-                tokens);
+                tokens,
+                annotations);
     }
 }
 
