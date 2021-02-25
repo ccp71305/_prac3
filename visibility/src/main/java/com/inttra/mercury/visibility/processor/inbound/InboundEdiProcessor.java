@@ -91,7 +91,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
                     ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
                     : null;
             MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
-            publishCloseRunEvent(newMetaData, startRunEvent, passed, new HashMap<>(), annotations);
+            publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
             deleteMessage(sqsMessage);
         }
     }
