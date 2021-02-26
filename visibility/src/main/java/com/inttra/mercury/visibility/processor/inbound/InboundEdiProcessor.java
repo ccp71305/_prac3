@@ -81,6 +81,7 @@ public class InboundEdiProcessor extends SqsMessageHandler {
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             passed = true;
         } catch (Exception e) {
+            log.error("Failed inbound EDI processing", e);
             failureCause = e;
             throw e;
         } finally {

@@ -28,6 +28,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.WebApplicationException;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -586,6 +587,37 @@ public class ContainerEventValidatorTest {
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
             assertEquals("transportationDetails.voyageNumber size must be between 0 and 17", e.getMessage());
+        }
+    }
+
+    @Test
+    public void constraintSetTest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(null, null, null);
+        containerEventSubmission.setRecipients(Set.of("longlinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetest"));
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("recipients One or more recipients exceed max size", e.getMessage());
+        }
+    }
+
+    @Test
+    public void constraintSetWithNullTest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(null, null, null);
+        Set<String> values = new HashSet<>();
+        values.add(null);
+        values.add("longlinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetest");
+        containerEventSubmission.setRecipients(values);
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("recipients One or more recipients exceed max size", e.getMessage());
         }
     }
 
