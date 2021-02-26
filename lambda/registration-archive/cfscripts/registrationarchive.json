@@ -1,0 +1,143 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Registration Archive - Lambda",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String",
+      "Default": "inttra"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, cv, qa",
+      "Type": "String",
+      "Default": "int"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. partner-integration",
+      "Type": "String",
+      "Default": "registration-archive"
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "081020446316"
+    },
+    "LambdaCodePath": {
+      "Description": "Lambda Code Path",
+      "Type": "String"
+    },
+    "LambdaRole" : {
+      "Description": "Lambda Role",
+      "Type": "String"
+    },
+    "AWSRegion" : {
+      "Description": "Aws region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    },
+    "DynamoDBTableName" : {
+      "Description": "DynamoDB Table name",
+      "Type": "String",
+      "Default": "inttra_int_registration_RegistrationDetail"
+    },
+    "DynamoDBStreamARN" : {
+      "Description": "DynamoDB Table name Stream ARN",
+      "Type": "String"
+    },
+    "S3BucketName" : {
+      "Description": "S3 Bucket for archival",
+      "Type": "String"
+    },
+    "S3ArchiveBucketExpirationInDays":{
+      "Description":"Days before S3 objects are deleted",
+      "Type":"Number",
+      "Default":2556
+    }
+  },
+  "Resources": {
+    "ArchiveBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": { "Fn::Sub": "${S3BucketName}"},
+        "AccessControl": "BucketOwnerFullControl",
+        "BucketEncryption":{
+          "ServerSideEncryptionConfiguration":[
+            {
+              "ServerSideEncryptionByDefault":{
+                "SSEAlgorithm":"AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration":{
+          "Rules":[
+            {
+              "ExpirationInDays":{
+                "Ref":"S3ArchiveBucketExpirationInDays"
+              },
+              "Status":"Enabled"
+            }
+          ]
+        }
+      }
+    },
+    "RegistrationArchiveLambda": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": "ArchiveBucket",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
+        },
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.registration.archive.Processor::handleRequest",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
+        },
+        "Timeout": 30,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "tableName": { "Ref": "DynamoDBTableName" },
+            "region": {"Ref": "AWSRegion"},
+            "s3BucketName": {"Ref": "S3BucketName"}
+          }
+        },
+        "Code": {
+          "S3Bucket": "inttra-deployment",
+          "S3Key": { "Ref": "LambdaCodePath" }
+        }
+      }
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${RegistrationArchiveLambda}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "TableStreamEventSourceMapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 1,
+        "Enabled": true,
+        "EventSourceArn": {"Fn::Sub": "${DynamoDBStreamARN}"},
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "RegistrationArchiveLambda",
+            "Arn"
+          ]
+        },
+        "StartingPosition": "LATEST"
+      }
+    }
+  }
+}

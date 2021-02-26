@@ -1,0 +1,27 @@
+{
+  "records": [
+    {
+      "eventID": "f07f8ca4b0b26cb9c4e5e77e69f274ee",
+      "eventName": "INSERT",
+      "eventVersion": "1.1",
+      "eventSource": "aws:dynamodb",
+      "awsRegion": "us-east-1",
+      "userIdentity": {
+        "type": "Service",
+        "principalId": "dynamodb.amazonaws.com"
+      },
+      "dynamodb": {
+        "approximateCreationDateTime": 1480642020,
+        "keys": {
+          "registrationId": {
+            "s": "3c9b4215-dc09-400a-bb11-eb4c6d51cc1a"
+          }
+        },
+        "sequenceNumber": "1405400000000002063282832",
+        "sizeBytes": 54,
+        "streamViewType": "KEYS"
+      },
+      "eventSourceARN": "arn:aws:dynamodb:us-east-1:123456789012:table/Example-Table/stream/2016-12-01T00:00:00.000"
+    }
+  ]
+}
