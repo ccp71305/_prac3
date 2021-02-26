@@ -28,6 +28,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
+    private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final List<String> exemptedUrlList = getExemptedPathList();
 
     private OAuthProvider oAuthProvider;
@@ -45,6 +46,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
         String rootPath = path.split("/")[1];
 
+        setTokenFromCookie(containerRequestContext);
+
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
         if (isExemptedPath(containerRequestContext, path)) {
@@ -53,17 +56,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
-
-        if(Strings.isNullOrEmpty(authToken)) {
-            // check if cookies has authtoken
-            if(containerRequestContext.getCookies() != null) {
-                Cookie tokenCookie = containerRequestContext.getCookies().getOrDefault(TOKEN_COOKIE_KEY_STR, null);
-                if(tokenCookie != null) {
-                    authToken = tokenCookie.getValue();
-                }
-            }
-        }
-
         if(!Strings.isNullOrEmpty(authToken)) {
             authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
         }
@@ -189,4 +181,14 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         );
     }
 
+    private void setTokenFromCookie(ContainerRequestContext containerRequestContext) {
+        if(Strings.isNullOrEmpty(containerRequestContext.getHeaderString(AUTHORIZATION_HEADER))) {
+            if(containerRequestContext.getCookies() != null) {
+                Cookie tokenCookie = containerRequestContext.getCookies().getOrDefault(TOKEN_COOKIE_KEY_STR, null);
+                if(tokenCookie != null && !Strings.isNullOrEmpty(tokenCookie.getValue())) {
+                    containerRequestContext.getHeaders().add(AUTHORIZATION_HEADER, tokenCookie.getValue());
+                }
+            }
+        }
+    }
 }
