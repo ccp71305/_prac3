@@ -28,10 +28,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
     public static final String TOKEN_TYPE_BEARER = "Bearer";
     private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
-
-    private static final String INVALIDATE_TOKEN_PATH = "/auth/invalidate";
     private static final String AUTHORIZATION_HEADER = "Authorization";
-
     private static final List<String> exemptedUrlList = getExemptedPathList();
 
     private OAuthProvider oAuthProvider;
@@ -49,9 +46,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         String path = containerRequestContext.getUriInfo().getRequestUri().getPath();
         String rootPath = path.split("/")[1];
 
-        if(path.toLowerCase().equalsIgnoreCase(INVALIDATE_TOKEN_PATH)) {
-            setTokenFromCookie(containerRequestContext);
-        }
+        setTokenFromCookie(containerRequestContext);
 
         // TODO : Change to DynamicFeature or equivalent (Annotation based)
         // TODO: make ui-configuration webservice auth protected
@@ -61,17 +56,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
-
-        if(Strings.isNullOrEmpty(authToken)) {
-            // check if cookies has authtoken
-            if(containerRequestContext.getCookies() != null) {
-                Cookie tokenCookie = containerRequestContext.getCookies().getOrDefault(TOKEN_COOKIE_KEY_STR, null);
-                if(tokenCookie != null) {
-                    authToken = tokenCookie.getValue();
-                }
-            }
-        }
-
         if(!Strings.isNullOrEmpty(authToken)) {
             authToken = authToken.contains(TOKEN_TYPE_BEARER) ? authToken.substring(6).trim() : authToken;
         }
