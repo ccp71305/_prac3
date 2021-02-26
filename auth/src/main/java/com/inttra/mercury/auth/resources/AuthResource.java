@@ -7,6 +7,7 @@ import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ContextSwitchRequest;
@@ -17,7 +18,6 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -93,9 +93,10 @@ public class AuthResource {
     private final UserProfilePreferencesService userProfilePreferencesService;
     private final IdpService idpService;
     private final SpService spService;
+    private final AuthServiceConfig authServiceConfig;
 
     @Inject
-    public AuthResource(ApplicationConfiguration applicationConfiguration,
+    public AuthResource(AuthServiceConfig authServiceConfig,
                         ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
                         UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService, I18nService i18nService,
                         UserProfilePreferencesService userProfilePreferencesService, IdpService idpService, SpService spService) {
@@ -103,13 +104,14 @@ public class AuthResource {
         this.tokenService = tokenService;
         this.entitlementsService = entitlementsService;
         this.userService = userService;
-        this.partnerDetails = applicationConfiguration.getPartnerDetails();
+        this.partnerDetails = authServiceConfig.getPartnerDetails();
         this.rolesDao = rolesDao;
         this.ptuiUserService = ptuiUserService;
         this.i18nService = i18nService;
         this.userProfilePreferencesService = userProfilePreferencesService;
         this.idpService = idpService;
         this.spService = spService;
+        this.authServiceConfig = authServiceConfig;
     }
 
     @GET
@@ -294,7 +296,8 @@ public class AuthResource {
     @GET
     @Timed
     @Path("/invalidate")
-    public void invalidateToken(@HeaderParam("Authorization") String authorization, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+    public void invalidateToken(@HeaderParam("Authorization") String authorization, @Context HttpServletRequest request, @Context HttpServletResponse response,
+                                @QueryParam("redirect") boolean redirect) throws IOException {
         // Saml Logout only for Grant-Type as password
         Token token = tokenService.getToken(authorization);
         if (PASSWORD.equalsIgnoreCase(token.getGrantType())) {
@@ -316,6 +319,10 @@ public class AuthResource {
         // Invalidate Inttra token.
         tokenService.invalidateToken(authorization);
 
+        // redirect to login page after token invalidation.
+        if(redirect) {
+            response.sendRedirect(authServiceConfig.getEnvironmentConfig().getLoginPortalUrl());
+        }
     }
 
     @POST

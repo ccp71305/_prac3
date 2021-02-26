@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.resources;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.AuthRequest;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -72,7 +73,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -174,6 +178,7 @@ public class AuthResourceTest {
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
+        when(applicationConfiguration.getEnvironmentConfig()).thenReturn(EnvironmentConfig.builder().loginPortalUrl("https://login.inttra.com").build());
 
 
         jerseyClient = ClientBuilder.newClient();
@@ -265,10 +270,11 @@ public class AuthResourceTest {
     }
 
     @Test
-    public void invalidateToken() throws Exception {Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
+    public void invalidateToken() throws Exception {
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
         Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
         try {
-            authenticationResource.invalidateToken(token1.getAccessToken(), mock(HttpServletRequest.class), mock(HttpServletResponse.class));
+            authenticationResource.invalidateToken(token1.getAccessToken(), mock(HttpServletRequest.class), mock(HttpServletResponse.class), false);
             assertTrue(true);
         } catch (WebApplicationException wae) {
             assertTrue(false);
@@ -282,6 +288,22 @@ public class AuthResourceTest {
             assertEquals(401, wae.getResponse().getStatus());
         }*/
 
+    }
+
+
+    @Test
+    public void invalidateTokenRedirect() throws Exception {
+        Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
+        Token token1 = authenticationResource.validateToken(token.getAccessToken(), "oceanschedules");
+        HttpServletResponse servletResponse = mock(HttpServletResponse.class);
+        try {
+            authenticationResource.invalidateToken(token1.getAccessToken(), mock(HttpServletRequest.class), servletResponse, true);
+            assertTrue(true);
+            verify(servletResponse, times(1)).sendRedirect(anyString());
+
+        } catch (WebApplicationException wae) {
+            assertTrue(false);
+        }
     }
 
     @Test

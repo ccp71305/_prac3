@@ -24,4 +24,6 @@ public class EnvironmentConfig {
     private String authApiURL;
 
     private String visibilityPortalUrl;
+
+    private String loginPortalUrl;
 }
