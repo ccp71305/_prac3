@@ -18,7 +18,6 @@ import com.inttra.mercury.registration.networkservices.company.model.Contacts;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
-import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
@@ -363,27 +362,29 @@ public class RegistrationService {
             persistedRegistration = assignInttraCompanyIdToRegistration(loggedInUser, persistedRegistration);
         }
 
-        NPComplianceResponse response;
+        RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+                .registrationId(persistedRegistration.getRegistrationId())
+                .version(persistedRegistration.getVersion())
+                .build();
+
         try {
-            response = companyComplianceService.doCompanyCompliance(buildNpComplianceRequest(persistedRegistration));
+            NPComplianceResponse response = companyComplianceService.doCompanyCompliance(buildNpComplianceRequest(persistedRegistration));
+            if(response == null || !Strings.isNullOrEmpty(response.getError())) {
+                throw new RuntimeException(response.getError());
+            }
+
+            registrationDetailToUpdate.setRegistrationStatus(RpsStatus.PASS.equals(response.getRpsStatus())
+                    ? RegistrationStatus.OFAC_PASSED : RegistrationStatus.OFAC_FAILED);
+            registrationDetailToUpdate.setLogMessage(String.format(LOG_MESSAGE_COMPLIANCE_CHECK, response.getRpsStatus()));
+
         }
         catch (Exception ex) {
             log.error("Error during compliance check: ", ex);
-            response = NPComplianceResponse.builder().error(ex.getMessage()).rpsStatus(RpsStatus.HOLD).build();
+            registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
+            registrationDetailToUpdate.setLogMessage(String.format("Error during compliance check: %s", ex.getMessage()));
         }
 
-         if(response == null || !Strings.isNullOrEmpty(response.getError())) {
-             log.error("Error during compliance check: " + JsonSupport.toJson(response));
-             throw new RuntimeException(String.format("Error during Compliance check for registrationId %s", persistedRegistration.getRegistrationId()));
-         }
-
-         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
-                 .registrationStatus(RpsStatus.PASS.equals(response.getRpsStatus()) ? RegistrationStatus.OFAC_PASSED : RegistrationStatus.OFAC_FAILED)
-                 .version(persistedRegistration.getVersion())
-                 .logMessage(String.format(LOG_MESSAGE_COMPLIANCE_CHECK, response.getRpsStatus()))
-                 .build();
-
-         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser);
+        return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistration, loggedInUser);
     }
 
     private NPComplianceRequest buildNpComplianceRequest(RegistrationDetail registrationDetail) {
