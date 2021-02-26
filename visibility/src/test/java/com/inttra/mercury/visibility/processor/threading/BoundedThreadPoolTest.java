@@ -83,7 +83,7 @@ public class BoundedThreadPoolTest {
             }
         }
         assertEquals(10, cnt);
-        assertEquals(4, boundedThreadPool.getRemainingTasks());
+        assertTrue(boundedThreadPool.getRemainingTasks() <= 4);
         assertEquals(9, boundedThreadPool.getTaskCount()); // # of tasks executed
         boundedThreadPool.shutdownAndAwaitTermination();
     }
