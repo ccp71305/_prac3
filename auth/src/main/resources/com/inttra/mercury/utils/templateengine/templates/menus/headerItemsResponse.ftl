@@ -83,4 +83,4 @@
       </#if>
       - itemName: logout
         itemLabel: ${langBundle['header.label.log.out']}
-        itemLinkUrl: ${environmentConfig.authApiURL}/invalidate
+        itemLinkUrl: ${environmentConfig.authApiURL}/invalidate?redirect=true
