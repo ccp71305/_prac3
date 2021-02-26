@@ -30,7 +30,6 @@ public class TransportationDetail {
     private String voyageNumber;
 
     @Valid
-    @Size(max = 4)
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
     Set<TransportationLocation> transportationLocations;
 }
