@@ -60,7 +60,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
 
         // get authtoken from Authorization Headers
-        String authToken = containerRequestContext.getHeaderString("c");
+        String authToken = containerRequestContext.getHeaderString("Authorization");
 
         if(Strings.isNullOrEmpty(authToken)) {
             // check if cookies has authtoken
