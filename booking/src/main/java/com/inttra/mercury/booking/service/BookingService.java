@@ -671,19 +671,22 @@ public class BookingService {
         BookingResult bookingResult = create(contract, attributes, metaData, context, BookingState.REQUEST);
         Booking booking = bookingResult.getBooking();
         String offerSelected = "";
+        Double vasAmount = 0.0;
         if(contract.getValueAddedServiceOffers() != null) {
             for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
                 offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
+                vasAmount += offer.getTotalAmount();
             }
         }
         offerSelected = offerSelected.replaceAll(",$","");
-        log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
+        log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"INTTRA Ref\" : \""+booking.getInttraReferenceNumber()+"\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
                 +"\", \"CarrierId\" : \""+booking.getCarrierId()+"\", \"CarrierName\" : \""+booking.getCarrierName()
                 +"\", \"PlaceOfReceiptLocationName\": \""+(booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity():"")
                 +"\", \"PlaceOfReceiptCountryName\" : \""+(booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName():""):"")
                 +"\", \"PlaceOfDeliveryLocationName\" : \""+(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
                 +"\", \"PlaceOfDeliveryCountryname\" : \""+(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):"")
-                +"\", \"VASSubmitted\" : ["+offerSelected+"]}");
+                +"\", \"VASSubmitted\" : ["+offerSelected+"]"
+                +"\", \"VAS Amount\" : "+vasAmount+"}");
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
