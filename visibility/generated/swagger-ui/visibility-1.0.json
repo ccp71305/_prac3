@@ -420,9 +420,7 @@
           "uniqueItems" : true,
           "items" : {
             "$ref" : "#/definitions/TransportLocation"
-          },
-          "maxItems" : 4,
-          "minItems" : 0
+          }
         }
       }
     },

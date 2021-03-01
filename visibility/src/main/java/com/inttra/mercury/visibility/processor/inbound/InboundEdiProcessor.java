@@ -81,17 +81,22 @@ public class InboundEdiProcessor extends SqsMessageHandler {
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             passed = true;
         } catch (Exception e) {
+            log.error("Failed inbound EDI processing", e);
             failureCause = e;
             throw e;
         } finally {
-            Map<String, String> newProperties = (containerEvent != null)
-                    ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
-                    : null ;
-            Annotations annotations = (failureCause != null)
-                    ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
-                    : null;
-            MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
-            publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
+            try {
+                Map<String, String> newProperties = (containerEvent != null)
+                        ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
+                        : null;
+                Annotations annotations = (failureCause != null)
+                        ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
+                        : null;
+                MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
+                publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
+            } catch (Exception e) {
+                log.error("Failed logging message to event tracker", e);
+            }
             deleteMessage(sqsMessage);
         }
     }

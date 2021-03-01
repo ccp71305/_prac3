@@ -115,11 +115,13 @@ public class EventGenerator {
                                   final Map<String, String> tokens) {
 
         ImmutableMap.Builder<String, String> mapBuilder = ImmutableMap.builder();
-        tokens.forEach((key, value) -> {
-            if (value != null && key != null) {
-                mapBuilder.put(key, value);
-            }
-        });
+        if (tokens != null) {
+            tokens.forEach((key, value) -> {
+                if (value != null && key != null) {
+                    mapBuilder.put(key, value);
+                }
+            });
+        }
 
         return eventFromWorkflowAware(workflowAware)
                 .setCategory(SYSTEM)
