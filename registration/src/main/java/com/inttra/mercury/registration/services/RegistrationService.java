@@ -440,11 +440,14 @@ public class RegistrationService {
     private List<RegistrationDetail> getAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld, String assignedUserId) {
         List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
-            return resultList.stream().filter(Objects::nonNull)
+            List<RegistrationDetail> filteredResultList = resultList.stream().filter(Objects::nonNull)
                     .filter(regDetail -> assignedUserId.trim().equalsIgnoreCase(regDetail.getAssignedToUserId()))
-                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
+
+            if(filteredResultList != null && !filteredResultList.isEmpty()) {
+                return registrationDetailService.findAll(filteredResultList);
+            }
         }
         return Collections.emptyList();
     }
@@ -452,11 +455,14 @@ public class RegistrationService {
     private List<RegistrationDetail> getUnAssignedRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
         List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
-            return resultList.stream().filter(Objects::nonNull)
+
+            List<RegistrationDetail> filteredResultList = resultList.stream().filter(Objects::nonNull)
                     .filter(regDetail -> Strings.isNullOrEmpty(regDetail.getAssignedToUserId()))
-                    .map(regDetail -> registrationDetailService.get(regDetail.getRegistrationId()))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
+            if(filteredResultList != null && !filteredResultList.isEmpty()) {
+                return registrationDetailService.findAll(filteredResultList);
+            }
         }
         return Collections.emptyList();
     }
