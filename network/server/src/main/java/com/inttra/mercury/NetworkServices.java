@@ -141,7 +141,7 @@ public class NetworkServices {
                 GLVParticipantMapper.class,
                 UserReadOnlyMapper.class,
                 GlobalCompanyReadOnlyMapper.class,
-                com.inttra.mercury.user.persistence.UserReadOnlyMapper.class));
+                com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,

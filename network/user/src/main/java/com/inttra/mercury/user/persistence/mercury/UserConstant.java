@@ -1,4 +1,4 @@
-package com.inttra.mercury.user.persistence;
+package com.inttra.mercury.user.persistence.mercury;
 
 public class UserConstant {
 

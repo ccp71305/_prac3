@@ -1,7 +1,7 @@
 package com.inttra.mercury.user.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.user.persistence.UserDao;
+import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.utils.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 

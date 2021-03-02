@@ -1,4 +1,4 @@
-package com.inttra.mercury.user.persistence;
+package com.inttra.mercury.user.persistence.mercury;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;

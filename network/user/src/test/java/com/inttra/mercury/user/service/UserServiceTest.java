@@ -1,7 +1,7 @@
 package com.inttra.mercury.user.service;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.user.persistence.UserDao;
+import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.utils.EmailValidator;
 import org.junit.Assert;
 import org.junit.Before;

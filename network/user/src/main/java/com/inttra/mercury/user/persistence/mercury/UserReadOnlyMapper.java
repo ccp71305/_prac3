@@ -1,10 +1,10 @@
-package com.inttra.mercury.user.persistence;
+package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.User;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import static com.inttra.mercury.user.persistence.UserConstant.SELECT_USER;
+import static com.inttra.mercury.user.persistence.mercury.UserConstant.SELECT_USER;
 
 public interface UserReadOnlyMapper {
 
