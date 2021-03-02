@@ -33,12 +33,7 @@ public enum Language {
     public String getValue() {
         return value;
     }
-
-    @Override
-    public String toString() {
-        return String.valueOf(value);
-    }
-
+    
     public static Language fromValue(String text) {
         for (Language b : Language.values()) {
             if (String.valueOf(b.value).equals(text)) {
