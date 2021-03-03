@@ -1,24 +1,87 @@
 package com.inttra.mercury.user.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.user.persistence.mercury.UserDao;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.utils.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Base64;
+import org.mybatis.guice.transactional.Transactional;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 
 @Slf4j
 public class UserService {
 
-    private UserDao userDao;
+    public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
+    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
+    public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
+    public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
+    public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
+    public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
+    private static final String NEW_LOGIN_NAME_ALREADY_EXISTS_ERROR_MESSAGE = "Update failed login already exists.";
+    public static final String IDP_PROVIDER_INTTRA = "INTTRA";
+    public static final String NEW_USER = "New";
     private EmailValidator emailValidator;
+    private MercuryUserService mercuryUserService;
+    private InttraUserService inttraUserService;
 
     @Inject
-    public UserService(UserDao userDao, EmailValidator emailValidator) {
-        this.userDao = userDao;
+    public UserService(MercuryUserService mercuryUserService,
+                       InttraUserService inttraUserService,
+                       EmailValidator emailValidator) {
+        this.mercuryUserService = mercuryUserService;
+        this.inttraUserService = inttraUserService;
         this.emailValidator = emailValidator;
     }
 
+    @Transactional
+    public User addUser(InttraPrincipal inttraPrincipal, User user) {
+        verifyUserCompany(inttraPrincipal, user);
+
+        //prep user
+        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
+            user.setIdpProvider(IDP_PROVIDER_INTTRA);
+        }
+        user.setUserType(NEW_USER);
+        user.setCreatedBy(inttraPrincipal.getId());
+
+
+        validateUserBeforeAdd(user);
+        User newUser = createUser(inttraPrincipal, user);
+
+        return newUser;
+
+    }
+
+    private void sendActivationEmail(User newUser, boolean resendFlag) {
+        if(!IDP_PROVIDER_INTTRA.equals(newUser.getIdpProvider())) {
+            return;
+        }
+        Token token = fetchOneTimeToken(newUser, resendFlag);
+
+        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
+                + "&preferredLanguage=" + newUser.getPreferredLanguage();
+
+        emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
+                userMgmtCommEmailAddress, newUser.getPreferredLanguage());
+    }
+
+    private User createUser(InttraPrincipal inttraPrincipal, User user) {
+        User newUser = inttraUserService.createUser(user);
+        newUser = mercuryUserService.createMercuryUser(inttraPrincipal, newUser);
+        return mercuryUserService.createLegacyUser(inttraPrincipal, newUser);
+    }
+
+
     public String getInttraCompanyIdForUserLogin(String loginName) {
-        return userDao.getInttraCompanyIdForUserLogin(loginName);
+        return mercuryUserService.getInttraCompanyIdForUserLogin(loginName);
     }
 
     public boolean validateUserEmailAddress(String emailAddress) {
@@ -26,6 +89,71 @@ public class UserService {
     }
 
     public boolean emailAddressExists(String emailAddress) {
-        return userDao.getUserByLoginName(emailAddress) != null;
+        return mercuryUserService.emailAddressExists(emailAddress);
     }
+
+
+
+
+    public void validateUserBeforeAdd(User user) {
+        if (Strings.isNullOrEmpty(Strings.nullToEmpty(user.getLoginName()).trim())) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (mercuryUserService.checkLoginExists(user.getLoginName())) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+
+        if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
+            throwUserCreationError(user, MISSING_USER_NAME);
+        }
+
+        if (user.getCompanyId() == null || user.getCompanyId() == 0) {
+            throwUserCreationError(user, MISSING_COMPANY_ID_ERROR_MESSAGE);
+        }
+
+        if (Strings.isNullOrEmpty(user.getEmailAddress()) || (!emailValidator.validate(user.getEmailAddress()))) {
+            throwUserCreationError(user, EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+        }
+
+        if (!(Strings.isNullOrEmpty(user.getSecondaryEmailAddress()))) {
+            if (!(validateEmailAddress(user.getSecondaryEmailAddress()))) {
+                throwUserCreationError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
+            }
+        }
+        // Check for legacy user
+        if (mercuryUserService.getUserDetailsByLogin(user.getLoginName()) != null) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    public boolean validateEmailAddress(String emailAddress) {
+        return emailValidator.validate(emailAddress);
+    }
+
+
+    /**
+     *
+     *   INTTRA User         Same Company           Outcome
+     *   False                False                 Forbidden
+     *   True                 False                 Success
+     *   True                 True                  Success
+     *   False                True                  Success
+     *
+     * @param loggedInUser
+     * @param user
+     */
+
+    private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void throwUserCreationError(User user, String errorMessage) {
+        WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
+        log.error("User Creation Failed : " + user, wae);
+        throw wae;
+    }
+
 }
