@@ -23,4 +23,7 @@ public class TransportationDate  {
 
     @ApiModelProperty(value = "Local date/time", required = true)
     private Date dateTime;
+
+    @ApiModelProperty(value = "True - Do not send in outbound. False - Send in outbound", hidden = true)
+    private boolean ignoreForOutbound;
 }

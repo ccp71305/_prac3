@@ -13,7 +13,6 @@ import com.inttra.mercury.visibility.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
-import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
@@ -67,7 +66,6 @@ public class ContainerEventValidator {
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
-        validateReferenceCount(containerEventSubmission);
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
@@ -102,25 +100,18 @@ public class ContainerEventValidator {
         if (containerDetails == null || isEmpty(containerDetails.getEquipmentReference())) {
             throw new WebApplicationException("Container Number must be provided.", HttpStatus.SC_BAD_REQUEST);
         } else if (isEmpty(containerDetails.getEquipmentSizeTypeCode())) {
-            throw new WebApplicationException("Container Size/Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
+            log.warn("Container Size/Type Code should be provided.");
         }
         if (containerDetails.getSealNumbers() != null) {
-            String sealError = containerDetails.getSealNumbers()
-                    .stream()
-                    .filter(this::isEmpty)
-                    .map(sealNumber -> {
-                        return String.format("Seal Number has an invalid value '%s'.", sealNumber);
-                    })
-                    .collect(Collectors.joining("\n"));
-
-            if (!sealError.isEmpty()) {
-                throw new WebApplicationException(sealError, HttpStatus.SC_BAD_REQUEST);
-            }
+            containerDetails.setSealNumbers(
+                containerDetails.getSealNumbers().stream().filter(seal -> !isEmpty(seal)).collect(Collectors.toSet())
+            );
         }
 
         Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
-            throw new WebApplicationException(String.format("Container Size/Type Code %s is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode()), HttpStatus.SC_BAD_REQUEST);
+            log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
+            return null;
         }
         return containerType.get();
     }
@@ -128,31 +119,50 @@ public class ContainerEventValidator {
     private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
         Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
-            for (TransportationLocation transportationLocation : transportationDetails.getTransportationLocations()) {
-                if (transportationLocation != null) {
-                    if (transportationLocation.getLocationType() == null) {
-                        throw new WebApplicationException("Transportation Location - Location Type must be provided", HttpStatus.SC_BAD_REQUEST);
-                    }
-                    LocationType locationType = transportationLocation.getLocationType();
-                    validGeography.put(locationType, validateLocation(locationType.name(), transportationLocation, carrier));
-                    validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
-                }
-            }
+            transportationDetails.getTransportationLocations().parallelStream()
+                    .filter(Objects::nonNull)
+                    .forEach(transportationLocation -> {
+                        LocationType locationType = transportationLocation.getLocationType();
+                        if (locationType == null) {
+                            transportationLocation.setIgnoreForOutbound(true);
+                        } else {
+                            Geography validGeo = null;
+                            try {
+                                validGeo = validateLocation(locationType.name(), transportationLocation, carrier);
+                            } catch (WebApplicationException e) {
+                                log.warn("Failed geography validation - {}", e.getMessage());
+                            }
+                            if (validGeo == null) {
+                                transportationLocation.setIgnoreForOutbound(true);
+                            } else {
+                                validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
+                            }
+                        }
+                    });
         }
         return validGeography;
     }
 
     private void validateTransportationLocationDate(String locationType, Set<TransportationDate> transportationLocationDates) {
-        if (transportationLocationDates == null || transportationLocationDates.isEmpty()) {
+        if (transportationLocationDates == null) {
             return;
         }
-        for (TransportationDate transportationLocationDate: transportationLocationDates) {
-            if (transportationLocationDate.getDateType() == null) {
-                throw new WebApplicationException(String.format("Transportation Location %s, date type must be provided when a date is provided", locationType), HttpStatus.SC_BAD_REQUEST);
-            }
-            String dateType = locationType + " - " + transportationLocationDate.getDateType() + ", date value";
-            validateDate(dateType, transportationLocationDate.getDateTime());
-        }
+        transportationLocationDates.parallelStream()
+                .forEach(transportationLocationDate -> {
+                    if (transportationLocationDate.getDateType() == null) {
+                        log.warn("Transportation Location {}}, date type must be provided when a date is provided", locationType);
+                        transportationLocationDate.setIgnoreForOutbound(true);
+                    } else {
+                        String dateType = locationType + " - " + transportationLocationDate.getDateType() + ", date value";
+                        try {
+                            validateDate(dateType, transportationLocationDate.getDateTime());
+                            transportationLocationDate.setIgnoreForOutbound(false);
+                        } catch (WebApplicationException e) {
+                            log.warn("Failed date validation for {} - ERROR: {}", dateType, e.getMessage());
+                            transportationLocationDate.setIgnoreForOutbound(true);
+                        }
+                    }
+                });
     }
 
     private Geography validateLocation(String locationType, Location location, NetworkParticipant carrier) {
@@ -213,33 +223,27 @@ public class ContainerEventValidator {
     }
 
     private void validateReferences(Set<Reference> references) {
-        if (references == null || references.isEmpty()) {
-            throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
+        Reference validReference = null;
+        if (references != null) {
+            validReference = references
+                    .stream()
+                    .filter(reference -> {
+                        return ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
+                                ReferenceType.BillOfLadingNumber == reference.getReferenceType();
+                    })
+                    .findFirst()
+                    .orElse(null);
         }
-        Reference validReference = references
-                .stream()
-                .filter(reference -> {
-                    return ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
-                            ReferenceType.BillOfLadingNumber == reference.getReferenceType();
-                })
-                .findFirst()
-                .orElse(null);
         if (validReference == null) {
             throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
         }
-        String referenceError = references
-                .stream()
-                .filter(reference -> isEmpty(reference.getReferenceValue()))
-                .map(reference -> {
-                    return String.format("Reference %s has an invalid value '%s'", reference.getReferenceType(), reference.getReferenceValue());
-                })
-                .collect(Collectors.joining("\n"));
-
-        if (!referenceError.isEmpty()) {
-            throw new WebApplicationException(referenceError, HttpStatus.SC_BAD_REQUEST);
-        }
+        // Remove empty or null references.
+        references.forEach(reference -> {
+            reference.setIgnoreForOutbound(isEmpty(reference.getReferenceValue()));
+        });
     }
 
+    @Deprecated
     private void validateReferenceCount(ContainerEventSubmission containerEventSubmission) {
         int recipientCount = (containerEventSubmission.getRecipients() != null)
                 ? containerEventSubmission.getRecipients().size() : 0;

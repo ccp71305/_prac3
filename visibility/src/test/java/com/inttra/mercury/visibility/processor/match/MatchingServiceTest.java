@@ -115,7 +115,7 @@ public class MatchingServiceTest {
         ContainerEvent containerEvent = new ContainerEvent();
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEvent.setContainerEventSubmission(containerEventSubmission);
-        containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.CarrierBookingReference, "bkNum")));
+        containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.CarrierBookingReference, "bkNum", false)));
         ContainerEventEnrichedProperties enrichedProperties = new ContainerEventEnrichedProperties();
         enrichedProperties.setCarrierNetworkParticipant(NetworkParticipant.builder().inttraCompanyId("1").build());
         containerEvent.setEnrichedProperties(enrichedProperties);
@@ -138,7 +138,7 @@ public class MatchingServiceTest {
         ContainerEvent containerEvent = new ContainerEvent();
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEvent.setContainerEventSubmission(containerEventSubmission);
-        containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.CarrierBookingReference, "bkNum")));
+        containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.CarrierBookingReference, "bkNum", false)));
         ContainerEventEnrichedProperties enrichedProperties = new ContainerEventEnrichedProperties();
         enrichedProperties.setCarrierNetworkParticipant(NetworkParticipant.builder().inttraCompanyId("1").build());
         containerEvent.setEnrichedProperties(enrichedProperties);
