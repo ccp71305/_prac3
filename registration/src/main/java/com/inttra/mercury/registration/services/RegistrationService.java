@@ -150,7 +150,7 @@ public class RegistrationService {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
         }
 
-        RegistrationDetail updatedRegistration = registrationDetailService.validateAndUpdate(registrationDetailToBeUpdated, loggedInUser);
+        RegistrationDetail updatedRegistration = registrationDetailService.validateAndOverride(registrationDetailToBeUpdated, loggedInUser);
 
         if(triggerOfacCheck) {
             return doComplianceCheck(loggedInUser, updatedRegistration);
@@ -380,7 +380,7 @@ public class RegistrationService {
         }
         catch (Exception ex) {
             log.error("Error during compliance check: ", ex);
-            registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
+            registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.PENDING_OFAC);
             registrationDetailToUpdate.setLogMessage(String.format("Error during compliance check: %s", ex.getMessage()));
         }
 

@@ -111,6 +111,33 @@ public class RegistrationDetailService {
         }
     }
 
+
+    private void supplementForOverride(RegistrationDetail registrationDetailToUpdate,
+                                     RegistrationDetail registrationDetailFromDB,
+                                     InttraPrincipal actor) {
+        // registrationId
+        registrationDetailToUpdate.setRegistrationId(registrationDetailFromDB.getRegistrationId());
+
+        // Update Audit log
+        registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
+        registrationDetailToUpdate.getAudit().updateLastModified(actor);
+
+        // update activity message
+        registrationDetailToUpdate.setActivityMessageLogs(registrationDetailFromDB.getActivityMessageLogs());
+        if(!Strings.isNullOrEmpty(registrationDetailToUpdate.getLogMessage())) {
+            registrationDetailToUpdate.addToMessageLog(registrationDetailToUpdate.getLogMessage(), registrationDetailToUpdate.getAudit());
+        }
+
+        registrationDetailToUpdate.setTermsOfServiceChecked(registrationDetailFromDB.isTermsOfServiceChecked());
+        registrationDetailToUpdate.setCommunicationConsentChecked(registrationDetailFromDB.isCommunicationConsentChecked());
+        registrationDetailToUpdate.setInttraCompanyId(registrationDetailFromDB.getInttraCompanyId());
+        registrationDetailToUpdate.setRegistrationStatus(registrationDetailFromDB.getRegistrationStatus());
+        registrationDetailToUpdate.setSubmittedOn(registrationDetailFromDB.getSubmittedOn());
+        registrationDetailToUpdate.setAssignedToUser(registrationDetailFromDB.getAssignedToUser());
+        registrationDetailToUpdate.setAssignedToUserId(registrationDetailFromDB.getAssignedToUserId());
+        registrationDetailToUpdate.setExpiresOn(registrationDetailFromDB.getExpiresOn());
+    }
+
     public RegistrationDetail save(RegistrationDetail registrationDetail) {
         return registrationDao.save(registrationDetail);
     }
@@ -132,6 +159,15 @@ public class RegistrationDetailService {
         RegistrationDetail registrationDetailFromDB = validateAndGet(registrationDetailToUpdate.getRegistrationId(), registrationDetailToUpdate.getVersion(), loggedInUser.getId());
         supplementForUpdate(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
         return update(registrationDetailToUpdate);
+    }
+
+    public RegistrationDetail validateAndOverride(RegistrationDetail registrationDetailToUpdate, InttraPrincipal loggedInUser) {
+        if(Strings.isNullOrEmpty(registrationDetailToUpdate.getLogMessage())) {
+            throw new IllegalArgumentException("Log message cannot be empty");
+        }
+        RegistrationDetail registrationDetailFromDB = validateAndGet(registrationDetailToUpdate.getRegistrationId(), registrationDetailToUpdate.getVersion(), loggedInUser.getId());
+        supplementForOverride(registrationDetailToUpdate, registrationDetailFromDB, loggedInUser);
+        return save(registrationDetailToUpdate);
     }
 
     public List<RegistrationDetail> getAll() {

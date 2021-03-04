@@ -94,6 +94,10 @@ public class RegistrationServiceTest {
     when(registrationDetailService.findAll(eq(Arrays.asList(RegistrationDetail.builder()
             .registrationId(submittedRegistration.getRegistrationId()).build()))))
             .thenReturn(Arrays.asList(submittedRegistration));
+    when(registrationDetailService.findAll(eq(Arrays.asList(RegistrationDetail.builder()
+            .registrationId(assignedRegistration.getRegistrationId()).assignedToUserId("100320").build()))))
+            .thenReturn(Arrays.asList(assignedRegistration));
+
 
     when(registrationDetailService.findAll(eq(indexedResultListForCompleted))).thenReturn(Arrays.asList(completedRegistration));
 
@@ -109,6 +113,7 @@ public class RegistrationServiceTest {
     when(registrationDetailService.validateAndGet(anyString(), any())).thenCallRealMethod();
     when(registrationDetailService.validateAndGet(anyString(), any(), anyString())).thenCallRealMethod();
     when(registrationDetailService.validateAndUpdate(any(RegistrationDetail.class), any(InttraPrincipal.class))).thenCallRealMethod();
+    when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class))).thenCallRealMethod();
   }
 
   @Test
@@ -408,16 +413,15 @@ public class RegistrationServiceTest {
     String logMessage = "Registration Status Override";
     RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
             .registrationId("ba8e635a-0e94-4d55-8b39-bc4f6eb63834")
-            .registrationStatus(RegistrationStatus.OFAC_PASSED)
             .logMessage(logMessage)
             .version(3)
             .build();
 
-    when(registrationDetailService.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+    when(registrationDetailService.save(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        Assert.assertEquals(RegistrationStatus.OFAC_PASSED, argument.getRegistrationStatus());
+        Assert.assertEquals(RegistrationStatus.OFAC_FAILED, argument.getRegistrationStatus());
         Assert.assertEquals(4, registrationDetailToBeUpdated.getActivityMessageLogs().size());
         Assert.assertNotNull(registrationDetailToBeUpdated.getAudit().getLastModifiedById());
         Assert.assertNotNull(registrationDetailToBeUpdated.getAudit().getLastModifiedDateUtc());
@@ -427,9 +431,9 @@ public class RegistrationServiceTest {
 
     registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
     verify(registrationDetailService, times(1)).get(anyString());
-    verify(registrationDetailService, times(1)).update(any(RegistrationDetail.class));
+    verify(registrationDetailService, times(1)).save(any(RegistrationDetail.class));
     verify(registrationDetailService, times(1)).validateAndGet(anyString(), any(Integer.class), anyString());
-    verify(registrationDetailService, times(1)).validateAndUpdate(any(RegistrationDetail.class), any(InttraPrincipal.class));
+    verify(registrationDetailService, times(1)).validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class));
     verifyNoMoreInteractions(registrationDetailService);
 
   }

@@ -11,6 +11,7 @@ import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
+import org.bitbucket.cowwoc.diffmatchpatch.DiffMatchPatch;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +20,7 @@ import org.mockito.ArgumentCaptor;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,6 +43,8 @@ public class EmailSenderTest {
           "Declined_No_ResponseEmailTemplate.json",
           "Declined_UserAddedEmailTemplate.json");
 
+  private DiffMatchPatch diffMatchPatch;
+
   @Before
   public void setUp() throws Exception {
     rawEmailSender = mock(RawEmailSender.class);
@@ -51,6 +55,7 @@ public class EmailSenderTest {
     EmailSenderConfig config = new EmailSenderConfig();
     config.setSourceEmail(fromEmailAddress);
     emailSender = new EmailSender(handlebarsTemplateEmailSender, config);
+    diffMatchPatch = new DiffMatchPatch();
 
   }
 
@@ -96,12 +101,6 @@ public class EmailSenderTest {
     validateEmail(submittedRegistration, EmailType.DUA, "declined_DUA.html");
   }
 
-
-
-
-
-
-
   private void validateEmail(RegistrationDetail registrationDetail, EmailType emailType, String expectedEmailResource) throws IOException {
 
     String expectedEmailHtmlString = ResourceHelper.getResourceAsString(String.format("emails/%s/%s", registrationDetail.getPreferredLanguage(), expectedEmailResource));
@@ -112,7 +111,14 @@ public class EmailSenderTest {
 
     Assert.assertNotNull(emailContent);
     Assert.assertEquals(fromEmailAddress, emailContent.getSource());
-    Assert.assertEquals(expectedEmailHtmlString, emailContent.getContentHtml());
+
+    expectedEmailHtmlString = expectedEmailHtmlString.replaceAll("\\r", "").replaceAll("\\n", "");
+    String actualString = emailContent.getContentHtml().replaceAll("\\r", "").replaceAll("\\n", "");
+
+    LinkedList<DiffMatchPatch.Diff> diff = diffMatchPatch.diffMain(expectedEmailHtmlString, actualString, false);
+    Assert.assertEquals(1, diff.size());
+
+    Assert.assertEquals(expectedEmailHtmlString, actualString);
     Assert.assertTrue(Strings.isNullOrEmpty(emailContent.getContentText()));
   }
 }
