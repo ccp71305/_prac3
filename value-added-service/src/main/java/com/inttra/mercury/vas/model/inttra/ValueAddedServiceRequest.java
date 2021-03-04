@@ -6,6 +6,7 @@ import com.inttra.mercury.vas.model.inttra.constants.Haulage;
 import com.inttra.mercury.vas.model.inttra.constants.Locale;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.constants.PartyRole;
+import com.inttra.mercury.vas.model.inttra.constants.ReferenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -30,6 +31,8 @@ public class ValueAddedServiceRequest {
 
     @JsonFormat(pattern="yyyy-MM-dd")
     private String latestDeliveryDate;
+
+    private HashMap<ReferenceType, String> references;
 
     private String voyageNumber;
 
