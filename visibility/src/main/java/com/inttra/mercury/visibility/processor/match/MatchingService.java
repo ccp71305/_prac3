@@ -167,11 +167,11 @@ public class MatchingService {
         Object value;
         if ( key != null && ( (value = source.get(key)) != null)) {
             if (value instanceof String) {
-                references.add(new Reference(referenceType, (String) value));
+                references.add(new Reference(referenceType, (String) value, false));
             } else if (value instanceof List) {
                 references.addAll(((List<String>)value)
                         .stream()
-                        .map(_value -> {return new Reference(referenceType, _value);} )
+                        .map(_value -> {return new Reference(referenceType, _value, false);} )
                         .collect(Collectors.toSet())
                 );
             } else {

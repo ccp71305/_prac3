@@ -28,4 +28,7 @@ public class TransportationLocation extends Location {
     @Size(max = 2)
     @ApiModelProperty(value = "List of transportation dates associated with this port of call.")
     private Set<TransportationDate> transportationDates;
+
+    @ApiModelProperty(value = "True - Do not send in outbound. False - Send in outbound", hidden = true)
+    private boolean ignoreForOutbound;
 }

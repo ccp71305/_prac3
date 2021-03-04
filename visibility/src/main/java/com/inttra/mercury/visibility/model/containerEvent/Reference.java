@@ -21,4 +21,7 @@ public class Reference {
     @Size(max = 35)
     @ApiModelProperty(value = "References value", required = true)
     private String referenceValue;
+
+    @ApiModelProperty(value = "True - Do not send in outbound. False - Send in outbound", hidden = true)
+    private boolean ignoreForOutbound;
 }
