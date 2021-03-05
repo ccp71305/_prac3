@@ -80,7 +80,7 @@ public class CBookingCarrierPropertiesBuilder {
      * The log.
      */
     final static String DELIMITER = " ";
-    final static int MAX_LENGTH = 1024;
+    final static int MAX_LENGTH = 3072; // Max length can be 3*1024 i.e. 3 lines of comments each of 1024
 
     /**
      * Function to populate Properties element in exportBCKewill.

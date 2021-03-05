@@ -1,5 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
+import com.amazonaws.services.dynamodbv2.xspec.S;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingLocator;
@@ -10,8 +11,10 @@ import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.confirmation.types.SplitReason;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -22,31 +25,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCCargoType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerInnerPackageType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerPackageType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPackageDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPendingDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCSplitDetailsType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -151,6 +131,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // setReason
                 setReason(confirmPendingMessage, properties.getBCPendingDetails());
 
+                // set split
+                setSplit(confirmPendingMessage, properties.getBCSplitDetails());
             }
         }
 
@@ -394,4 +376,33 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         }
     }
 
+    private void setSplit(ConfirmPendingMessage contract, PIBCSplitDetailsType pibcSplitDetailsType) {
+        if (pibcSplitDetailsType != null) {
+            Split split = new Split();
+            split.setComments(pibcSplitDetailsType.getSplitSpecifics());
+            split.setDescription(pibcSplitDetailsType.getSplitDescription());
+            List<PIBCSplitReasonTypeValues> pibcSplitReasonTypeValuesList = pibcSplitDetailsType.getSplitReason();
+            if (pibcSplitReasonTypeValuesList != null && !pibcSplitReasonTypeValuesList.isEmpty()) {
+                List<SplitReason> splitReasonList = new ArrayList<>();
+                for (PIBCSplitReasonTypeValues pibcSplitReasonTypeValues : pibcSplitReasonTypeValuesList ) {
+                    SplitReason splitReason = null;
+                    if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.DOCUMENTATION) {
+                        splitReason = SplitReason.Documentation;
+                    } else if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.CONTAINERS_ROLLED) {
+                        splitReason = SplitReason.ContainersRolled;
+                    } else if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.PER_CONTAINER_RELEASE) {
+                        splitReason = SplitReason.PerContainerRelease;
+                    }
+                    if (splitReason != null) {
+                        splitReasonList.add(splitReason);
+                    }
+                }
+                if (!splitReasonList.isEmpty()) {
+                    split.setSplitReason(splitReasonList);
+                }
+            }
+            contract.setSplitDetails(split);
+
+        }
+    }
 }
