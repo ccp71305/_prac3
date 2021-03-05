@@ -18,7 +18,11 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 /**
@@ -112,20 +116,29 @@ public class CountryResource {
                                     @QueryParam("ISOAlpha3") String ISOAlpha3,
                                     @QueryParam("ISONumeric") String ISONumericUNM49,
                                     @QueryParam("alternativeName") String alternativeName) {
+        List<Country> resultList;
 
         try {
             if (Strings.isNullOrEmpty(standardName) && Strings.isNullOrEmpty(latitude) && Strings.isNullOrEmpty(longitude)
                   && Strings.isNullOrEmpty(status) &&  Strings.isNullOrEmpty(ISOAlpha2) && Strings.isNullOrEmpty(ISOAlpha3)
                   && Strings.isNullOrEmpty(ISONumericUNM49) && Strings.isNullOrEmpty(alternativeName)) {
-                return persistenceLayer.getAllCountry();
+                resultList = persistenceLayer.getAllCountry();
             } else {
-                return persistenceLayer.getCountry(buildCountry(standardName, latitude, longitude, status, ISOAlpha2, ISOAlpha3, ISONumericUNM49, alternativeName));
+                resultList = persistenceLayer.getCountry(buildCountry(standardName, latitude, longitude, status, ISOAlpha2, ISOAlpha3, ISONumericUNM49, alternativeName));
             }
         } catch (IOException e) {
             e.printStackTrace();
             // TODO: Handle this.
             return null;
         }
+
+        if(resultList != null && !resultList.isEmpty()) {
+            return resultList.stream()
+                    .filter(Objects::nonNull)
+                    .sorted(Comparator.comparing(Country::getStandardName))
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     private Country buildCountry(String standardName, String latitude, String longitude, String status, String ISOAlpha2, String ISOAlpha3, String ISONumericUNM49, String alternativeName) {
