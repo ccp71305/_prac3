@@ -55,6 +55,7 @@ import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import com.inttra.mercury.xlog.service.XlogService;
 import org.assertj.core.util.Strings;
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -349,6 +350,19 @@ public class AuthResourceTest {
         assertEquals(newClientCreated.getClientName(), tokenClient.getClientName());
         assertEquals(newClientCreated.getClientId(), tokenClient.getClientId());
         assertEquals(newClientCreated.getEmailAddress(), tokenClient.getEmailAddress());
+    }
+
+    @Test
+    public void generateOneTimeToken() {
+        Token token = authenticationResource.generateOneTimeTokenForUser(securityContext, 100000);
+        Assert.assertNotNull(token);
+        Assert.assertTrue(token.isValid());
+        Assert.assertEquals(100000, token.getUserId());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void generateOneTimeTokenEx() {
+        Token token = authenticationResource.generateOneTimeTokenForUser(securityContext, 101);
     }
 
     @AfterClass

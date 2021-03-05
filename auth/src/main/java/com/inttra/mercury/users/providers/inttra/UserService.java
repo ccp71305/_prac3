@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.OfacCheckType;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -699,6 +700,28 @@ public class UserService {
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
                 userMgmtCommEmailAddress, newUser.getPreferredLanguage());
+    }
+
+    public int getResetTokenTTLSeconds() {
+        return this.resetTokenTTLSeconds;
+    }
+
+    /**
+     *
+     *   INTTRA User         Same Company           Outcome
+     *   False                False                 Forbidden
+     *   True                 False                 Success
+     *   True                 True                  Success
+     *   False                True                  Success
+     *
+     * @param loggedInUser
+     * @param user
+     */
+
+    public void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
     }
 
     public void sendChangePwdConfEmail(User user) {

@@ -33,8 +33,10 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.CookieParam;
@@ -43,6 +45,7 @@ import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
@@ -384,6 +387,17 @@ public class AuthResource {
         return restoredToken;
     }
 
+    @GET
+    @Timed
+    @Path("/ott/{userId}")
+    @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
+    public Token generateOneTimeTokenForUser(@Context SecurityContext securityContext, @Valid @NotNull @PathParam("userId") Integer userId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        User user = userService.getUserById(userId);
+        userService.verifyUserCompany(loggedInUser,user);
+        return tokenService.generateOneTimeToken(user, userService.getResetTokenTTLSeconds());
+    }
+
     private Token performUserCompanySwitch(@HeaderParam("Authorization") String authorization, ContextSwitchRequest contextSwitchRequest, User loggedInUser, Set<String> entitlements) {
         if (!(userService.validateCompanyForUser(loggedInUser.getUserId(), contextSwitchRequest.getSwitchCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
@@ -631,5 +645,4 @@ public class AuthResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
     }
-
 }
