@@ -264,6 +264,10 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             List<String> commentList = comments.getComment().stream().filter(cmt -> PIBRHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                     .filter(Objects::nonNull).map(PIBRHdrCommentType::getValue).collect(Collectors.toList());
             bookingRequestContract.setGeneralComments(commentList);
+
+            List<String> customerChangeSummaryList = comments.getComment().stream().filter(cmt -> PIBRHdrCommentTypeValues.CUSTOMER_CHANGE_SUMMARY.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBRHdrCommentType::getValue).collect(Collectors.toList());
+            bookingRequestContract.setCustomerChangeSummary(customerChangeSummaryList);
         }
 
     }

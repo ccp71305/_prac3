@@ -36,7 +36,9 @@ public enum PIBRHdrCommentTypeValues {
     @XmlEnumValue("GeneralComments")
     GENERAL_COMMENTS(CommentTypeValues.GENERAL_COMMENTS),
     @XmlEnumValue("RoutingInstructions")
-    ROUTING_INSTRUCTIONS(CommentTypeValues.ROUTING_INSTRUCTIONS);
+    ROUTING_INSTRUCTIONS(CommentTypeValues.ROUTING_INSTRUCTIONS),
+    @XmlEnumValue("CustomerChangeSummary")
+    CUSTOMER_CHANGE_SUMMARY(CommentTypeValues.CUSTOMER_CHANGE_SUMMARY);
     private final CommentTypeValues value;
 
     PIBRHdrCommentTypeValues(CommentTypeValues v) {

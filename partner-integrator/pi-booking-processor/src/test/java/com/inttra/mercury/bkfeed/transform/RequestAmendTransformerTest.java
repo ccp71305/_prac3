@@ -7,6 +7,7 @@ import com.inttra.mercury.bkfeed.dao.BookingLocator;
 import com.inttra.mercury.bkfeed.dao.BookingSupplementDao;
 import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -14,10 +15,15 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.util.XmlSupport;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -54,6 +60,13 @@ public class RequestAmendTransformerTest {
                 .shipmentId("TestShipmentId")
                 .build();
         when(bookingSupplementDao.getBookingSupplementDetails(any())).thenReturn(supplementDetails);
+        exportBRPartInt.getTransactions().getTransaction().getContent().getProperties().setComments(new PIBRPropertiesType.Comments());
+        PIBRPropertiesType.Comments comments = exportBRPartInt.getTransactions().getTransaction().getContent().getProperties().getComments();
+        List<PIBRHdrCommentType> pibrHdrCommentTypeList = comments.getComment();
+        PIBRHdrCommentType commentType = new PIBRHdrCommentType();
+        commentType.setType(PIBRHdrCommentTypeValues.CUSTOMER_CHANGE_SUMMARY);
+        commentType.setValue("Test Customer Change Summary");
+        pibrHdrCommentTypeList.add(commentType);
 
         RequestAmendContractTransformer transformer = new RequestAmendContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
@@ -65,6 +78,7 @@ public class RequestAmendTransformerTest {
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
         Assert.assertEquals(contract.getCarrierReferenceNumber(), "TestCarrierReferenceId");
         Assert.assertEquals(contract.getShipmentId(), "TestShipmentId");
+        Assert.assertEquals(((BookingRequestContract) contract).getCustomerChangeSummary().get(0), "Test Customer Change Summary");
         verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
         verify(enrichmentService, times(1)).getEnrichedAttributes(any());
         verifyNoMoreInteractions(bookingSupplementDao, bookingLocator, enrichmentService);
