@@ -93,7 +93,7 @@ public class ComplianceService {
         log.info(String.format("InttraCompanyId %s for registrationId: %s", inttraCompanyId.toString(), registrationId));
 
         IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
-                .action(Action.PARTIAL_UPDATE)
+                .action(Action.FULL_UPDATE)  // Updated to FULL update as recommended by Gardner Hutchins
                 .businessKey(BusinessKey.builder().partnerId(inttraCompanyId.toString()).build())
                 .build();
 

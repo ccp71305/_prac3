@@ -437,7 +437,7 @@ public class UserService {
         }
 
         IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
-                .action(Action.PARTIAL_UPDATE)
+                .action(Action.FULL_UPDATE)
                 .businessKey(BusinessKey.builder().partnerId(user.getUserId().toString()).build())
                 .build();
 
