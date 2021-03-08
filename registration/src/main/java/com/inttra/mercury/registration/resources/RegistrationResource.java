@@ -46,7 +46,6 @@ public class RegistrationResource {
     @POST
     @Timed
     @Path("register")
-    @RolesAllowed({"REGISTRATION_EXTERNAL_CLIENT", "REGISTRATION_ADMIN"})
     public RegistrationDetail register(@Context SecurityContext secContxt, @NotNull @Valid RegistrationDetail registrationDetail) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) secContxt.getUserPrincipal();
         return registrationService.register(inttraPrincipal, registrationDetail);
@@ -200,7 +199,7 @@ public class RegistrationResource {
     @Path("export")
     @RolesAllowed({"REGISTRATION_ADMIN"})
     public List<RegistrationDetail> export() {
-        return registrationService.getAllRegistrations();
+        return registrationService.exportRegistrations();
     }
 
     @DELETE

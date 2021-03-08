@@ -7,16 +7,21 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
+import com.inttra.mercury.registration.model.ProjectionType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.NotFoundException;
+import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 public class RegistrationDetailService {
+
     private RegistrationDao registrationDao;
 
     @Inject
@@ -136,6 +141,7 @@ public class RegistrationDetailService {
         registrationDetailToUpdate.setAssignedToUser(registrationDetailFromDB.getAssignedToUser());
         registrationDetailToUpdate.setAssignedToUserId(registrationDetailFromDB.getAssignedToUserId());
         registrationDetailToUpdate.setExpiresOn(registrationDetailFromDB.getExpiresOn());
+        registrationDetailToUpdate.setApprovedOn(registrationDetailFromDB.getApprovedOn());
     }
 
     public RegistrationDetail save(RegistrationDetail registrationDetail) {
@@ -170,8 +176,8 @@ public class RegistrationDetailService {
         return save(registrationDetailToUpdate);
     }
 
-    public List<RegistrationDetail> getAll() {
-        return registrationDao.findAll();
+    public List<RegistrationDetail> export() {
+        return registrationDao.export();
     }
 
     public List<RegistrationDetail> findAll(List<RegistrationDetail> keys) {
@@ -185,4 +191,15 @@ public class RegistrationDetailService {
             throw new NotFoundException("No registration found with id:" + registrationId);
         }
     }
+
+
+    private List<RegistrationDetail> filterDashboardProjections(List<RegistrationDetail> registrationDetailList) {
+        if(registrationDetailList != null && !registrationDetailList.isEmpty()) {
+            return registrationDetailList.forEach(registrationDetail -> {
+
+            });
+        }
+    }
+
+
 }

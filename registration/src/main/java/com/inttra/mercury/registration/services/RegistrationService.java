@@ -194,6 +194,7 @@ public class RegistrationService {
             log.info("Company created for registration: " + registrationId);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
             registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_COMPANY_CREATED);
+            registrationDetailToUpdate.setApprovedOn(OffsetDateTime.now(Clock.systemUTC()));
             registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
 
 
@@ -290,8 +291,8 @@ public class RegistrationService {
     }
 
 
-    public List<RegistrationDetail> getAllRegistrations() {
-        return registrationDetailService.getAll();
+    public List<RegistrationDetail> exportRegistrations() {
+        return registrationDetailService.export();
     }
 
 
@@ -494,5 +495,4 @@ public class RegistrationService {
         // Version number is updated here.
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
     }
-
 }
