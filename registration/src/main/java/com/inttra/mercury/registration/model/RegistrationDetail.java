@@ -197,6 +197,7 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private String logMessage;
 
     @JsonSerialize(using = OffsetDateTimeTypeConverter.class)
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
     @DynamoDBAttribute
     @Projections(type = {EXPORT})
     private OffsetDateTime approvedOn;
