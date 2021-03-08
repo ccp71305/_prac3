@@ -9,19 +9,20 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static com.inttra.mercury.geography.utility.CustomLocationDataCreator.BOOKER_COMPANY;
-import static com.inttra.mercury.geography.utility.CustomLocationDataCreator.CARRIER_AND_BOOKER_OWNED;
 import static com.inttra.mercury.geography.utility.CustomLocationDataCreator.CARRIER_COMPANY;
 import static com.inttra.mercury.geography.utility.CustomLocationDataCreator.INTTRA_OWNED;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class PartnerCustomLocationCacheImplTest {
     private Environment environment;
@@ -50,61 +51,45 @@ public class PartnerCustomLocationCacheImplTest {
         // test data setup returns 2 custom locations for the carrier owned company
         when(loader.getCustomLocations(eq(CARRIER_COMPANY)))
             .thenReturn(CustomLocationDataCreator.getOptionalWrappedCustomLocations(CARRIER_COMPANY)); //802030
-    
-        // test data setup returns 4 custom locations for carrier and booker owned company.
-        when(loader.getCustomLocations(eq(CARRIER_AND_BOOKER_OWNED)))
-            .thenReturn(CustomLocationDataCreator.getOptionalWrappedCustomLocations(CARRIER_AND_BOOKER_OWNED)); // 802030_804050
+
     }
     
     @Test
     public void getCustomLocations_booker(){
         // Cache implementation called with only booker company
-        List<CustomLocation> result = cacheImpl.getCustomLocations(null, BOOKER_COMPANY);
+        List<CustomLocation> result = cacheImpl.getCustomLocations(Collections.singletonList(BOOKER_COMPANY));
         assertThat(result).isNotNull();
-        assertThat(result.size()).isEqualTo(3); // 1 INTTRA_OWNED CL plus 2 Booker Owned CL
-        verify(loader, times(1)).getCustomLocations(eq(INTTRA_OWNED));
+        assertThat(result.size()).isEqualTo(2); // 1 INTTRA_OWNED CL plus 2 Booker Owned CL
         verify(loader, times(1)).getCustomLocations(eq(BOOKER_COMPANY));
         
         // call again with same company input, this time Custom Locations returned directly from cache and no loader interaction
-        result = cacheImpl.getCustomLocations(null, BOOKER_COMPANY);
+        result = cacheImpl.getCustomLocations(Collections.singletonList(BOOKER_COMPANY));
         assertThat(result).isNotNull();
-        assertThat(result.size()).isEqualTo(3);
+        assertThat(result.size()).isEqualTo(2);
         verifyNoMoreInteractions(loader);
     }
     
     @Test
     public void getCustomLocations_booker_and_carrier(){
         // Cache implementation called with both carrier and booker
-        List<CustomLocation> result = cacheImpl.getCustomLocations(CARRIER_COMPANY, BOOKER_COMPANY);
+        List<CustomLocation> result = cacheImpl.getCustomLocations(Arrays.asList(INTTRA_OWNED, CARRIER_COMPANY, BOOKER_COMPANY));
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(4);
         // 1 INTTRA_OWNED CL plus
         // 3 distinct CL owned by carrier and booker. 1 CL is common to both carrier and booker.
         // @See CustomLocationDataCreator#getCustomLocations(String companyId)
         verify(loader, times(1)).getCustomLocations(eq(INTTRA_OWNED));
-        verify(loader, times(1)).getCustomLocations(eq(CARRIER_AND_BOOKER_OWNED));
-        
+        verify(loader, times(1)).getCustomLocations(eq(BOOKER_COMPANY));
+        verify(loader, times(1)).getCustomLocations(eq(CARRIER_COMPANY));
+
+
         // call again with same company input, this time Custom Locations returned directly from cache and no loader interaction
-        result = cacheImpl.getCustomLocations(CARRIER_COMPANY, BOOKER_COMPANY);
+        result = cacheImpl.getCustomLocations(Arrays.asList(INTTRA_OWNED, CARRIER_COMPANY, BOOKER_COMPANY));
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(4);
         verifyNoMoreInteractions(loader);
     }
-    
-    @Test
-    public void getCustomLocations_booker_is_inttra(){
-        // Cache implementation called when booker is INTTRA
-        List<CustomLocation> result = cacheImpl.getCustomLocations(null, INTTRA_OWNED); // 1000
-        assertThat(result).isNotNull();
-        assertThat(result.size()).isEqualTo(1);
-        verify(loader, times(1)).getCustomLocations(eq(INTTRA_OWNED));
-    
-        // call again with same company input, this time Custom Locations returned directly from cache and no loader interaction
-        result = cacheImpl.getCustomLocations(null, INTTRA_OWNED); // 1000
-        assertThat(result).isNotNull();
-        assertThat(result.size()).isEqualTo(1);
-        verifyNoMoreInteractions(loader);
-    }
+
     
     @Test
     public void checkIfEntryExists(){
@@ -115,22 +100,22 @@ public class PartnerCustomLocationCacheImplTest {
         assertThat(cacheImpl.entryExists(key)).isFalse();
         
         // load cache by making a call
-        List<CustomLocation> result = cacheImpl.getCustomLocations(null, BOOKER_COMPANY);
+        List<CustomLocation> result = cacheImpl.getCustomLocations(Collections.singletonList(BOOKER_COMPANY));
         assertThat(cacheImpl.entryExists(key)).isTrue();
         assertThat(result).isNotNull();
-        assertThat(result.size()).isEqualTo(3); // 1 CL INTTRA_OWNED + 2 CL Booker Owned
+        assertThat(result.size()).isEqualTo(2); // 2 CL Booker Owned
     }
     
     @Test
     public void getExistingCustomLocationsInCache(){
         PartnerCustomLocationCacheKey key = PartnerCustomLocationCacheKey.builder()
-            .companyKey(CARRIER_AND_BOOKER_OWNED)
+            .companyKey(CARRIER_COMPANY)
             .build();
         // cache is not loaded and is empty
         assertThat(cacheImpl.getExistingCustomLocationsInCache(key).isEmpty()).isTrue();
         
         // Load cache by calling
-        cacheImpl.getCustomLocations(null, CARRIER_AND_BOOKER_OWNED);
+        cacheImpl.getCustomLocations(Collections.singletonList(CARRIER_COMPANY));
         assertThat(cacheImpl.getExistingCustomLocationsInCache(key).isEmpty()).isFalse();
     }
     
@@ -143,7 +128,7 @@ public class PartnerCustomLocationCacheImplTest {
         assertThat(cacheImpl.entryExists(key)).isFalse();
         
         // load cache
-        cacheImpl.getCustomLocations(null, BOOKER_COMPANY);
+        cacheImpl.getCustomLocations(Collections.singletonList(BOOKER_COMPANY));
         assertThat(cacheImpl.entryExists(key)).isTrue();
         
         // check size
@@ -166,7 +151,7 @@ public class PartnerCustomLocationCacheImplTest {
         assertThat(cacheImpl.cacheSize(key)).isEqualTo(0); // empty cache
         
         // load cache
-        cacheImpl.getCustomLocations(null, INTTRA_OWNED);
+        cacheImpl.getCustomLocations(Collections.singletonList(INTTRA_OWNED));
         assertThat(cacheImpl.cacheSize(key)).isEqualTo(1);
     }
 }

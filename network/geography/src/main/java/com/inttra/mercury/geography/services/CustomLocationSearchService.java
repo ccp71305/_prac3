@@ -1,5 +1,6 @@
 package com.inttra.mercury.geography.services;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
@@ -7,16 +8,19 @@ import com.inttra.mercury.search.SearchIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Singleton;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
 public class CustomLocationSearchService {
   
   private static final int MAX_RESULTS = 20;
+  private static final String INTTRA_COMPANY_ID = "1000";
   
   private final SearchIndex<CustomLocation> allCustomLocIndex;
   private final PartnerCustomLocationDao partnerCustomLocationDao;
@@ -45,14 +49,27 @@ public class CustomLocationSearchService {
     }
   }
   
-  public List<CustomLocation> search(String input, String carrierId, String bookerId) {
+  public List<CustomLocation> search(String input, List<String> inttraCompanyIdList) {
     log.debug("Search String ="+input);
     final String searchBy = "|" + input.toUpperCase();
     
-    log.debug("Getting Custom Locations for Carrier Company ="+ carrierId + " and Booker Company ="+bookerId);
-    // check if the custom locations owned by the given carrier and booker already exist in cache
+    // check if the custom locations owned by the given List of Companies already exist in cache
     // if not present, the cache provider will load the custom locations for the carrier and booker, store in cache and return
-    List<CustomLocation> customLocations = partnerCustomLocationCache.getCustomLocations(carrierId, bookerId);
+
+    if(inttraCompanyIdList == null || inttraCompanyIdList.isEmpty()) {
+        throw new IllegalArgumentException("At least one companyId must be provided.");
+    }
+
+    inttraCompanyIdList = inttraCompanyIdList.stream()
+            .filter(id -> !Strings.isNullOrEmpty(id))
+            .distinct().collect(Collectors.toList());
+
+    List<String> totalInttraCompanyIdList = new ArrayList<>();
+    totalInttraCompanyIdList.addAll(inttraCompanyIdList);
+    totalInttraCompanyIdList.addAll(partnerCustomLocationDao.getParentCompanyIds(inttraCompanyIdList));
+    totalInttraCompanyIdList.add(INTTRA_COMPANY_ID);
+
+    List<CustomLocation> customLocations = partnerCustomLocationCache.getCustomLocations(totalInttraCompanyIdList);
     
     log.debug("Number of Custom Locations found="+customLocations.size());
     

@@ -52,4 +52,8 @@ public class PartnerCustomLocationDao {
         return readOnlyMapper.getDistinctCompanyIds();
     }
 
+    public List<String> getParentCompanyIds(List<String> inttraCompanyIds) {
+        return readOnlyMapper.getParentCompanyIds(inttraCompanyIds);
+    }
+
 }

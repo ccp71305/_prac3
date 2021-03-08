@@ -1,15 +1,16 @@
 package com.inttra.mercury.geography.services;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.geography.model.CustomLocation;
-import com.mysql.cj.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,8 +18,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class PartnerCustomLocationCacheImpl {
-    private static final String INTTRA_COMPANY_ID = "1000";
-    private static final String CACHE_KEY_SEPERATOR = "_";
     private final ServiceCache<PartnerCustomLocationCacheKey, List<CustomLocation>> partnerCustomLocationCache;
     
     @Inject
@@ -27,40 +26,51 @@ public class PartnerCustomLocationCacheImpl {
         this.partnerCustomLocationCache = partnerCustomLocationCache;
     }
     
-    public List<CustomLocation> getCustomLocations(String carrierId, String bookerId) {
-        
-        // Always return custom locations for INTTRA COMPANY
-        Optional<List<CustomLocation>> inttraOwnedCustomLocations = partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey.builder()
-            .companyKey(INTTRA_COMPANY_ID).build());
-        
-        log.debug("Number of INTTRA owned Custom Locations ="+ (inttraOwnedCustomLocations.isPresent()? inttraOwnedCustomLocations.get().size(): 0));
-        
-        String cacheKey = getCacheKey(carrierId, bookerId);
-        log.debug("Computed CacheKey for Carried id="+carrierId +", Booker Id ="+bookerId +" = "+cacheKey);
-    
-        Optional<List<CustomLocation>> otherCustomLocations = Optional.of(Collections.emptyList());
-        if(cacheKey != null){
-            otherCustomLocations = partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey.builder()
-                .companyKey(cacheKey)
-                .build());
+    public List<CustomLocation> getCustomLocations(List<String> inttraCompanyIds) {
+        if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty()) {
+            inttraCompanyIds = inttraCompanyIds.stream().distinct().collect(Collectors.toList()); // get distinct
+
+            return inttraCompanyIds.stream()
+                    .filter(inttraCompanyId -> !Strings.isNullOrEmpty(inttraCompanyId))
+                    .map(inttraCompanyId -> partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey
+                                                                                    .builder()
+                                                                                    .companyKey(inttraCompanyId)
+                                                                                    .build()))
+                    .filter(result -> result.isPresent())
+                    .map(result -> result.get())
+                    .flatMap(List::stream)
+                    .distinct()
+                    .collect(Collectors.toList());
+
         }
-    
-        log.debug("Number of non-INTTRA owned Custom Locations ="+ (otherCustomLocations.isPresent()? otherCustomLocations.get().size(): 0));
-        
-        List<CustomLocation> resultSet = new ArrayList<>();
-        resultSet.addAll(inttraOwnedCustomLocations.isPresent() ? inttraOwnedCustomLocations.get() : Collections.emptyList());
-        resultSet.addAll(otherCustomLocations.isPresent() ? otherCustomLocations.get() : Collections.emptyList());
-        return resultSet.stream().distinct().collect(Collectors.toList());
+
+        return Collections.emptyList();
     }
-    
-    private String getCacheKey(String carrierId, String bookerId) {
-        String cacheKey = null;
-        if (StringUtils.isNullOrEmpty(carrierId) && !INTTRA_COMPANY_ID.equals(bookerId)) {
-            cacheKey = bookerId;
-        } else {
-          cacheKey = INTTRA_COMPANY_ID.equals(bookerId)? carrierId : carrierId.concat(CACHE_KEY_SEPERATOR).concat(bookerId);
+
+    public CustomLocation getCustomLocation(List<String> inttraCompanyIds, String unlocCode) {
+
+        CustomLocation resultCustomLocation = null;
+        if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty()) {
+            inttraCompanyIds = inttraCompanyIds.stream().distinct().collect(Collectors.toList()); // get distinct
+
+            for (String inttraCompanyId : inttraCompanyIds.stream().collect(Collectors.toSet())) {
+
+                Optional<List<CustomLocation>> customLocations = partnerCustomLocationCache.getValue(PartnerCustomLocationCacheKey.builder()
+                                                                                                    .companyKey(inttraCompanyId).build());
+                if(customLocations != null && customLocations.isPresent()) {
+                    resultCustomLocation = customLocations.get().stream().filter(Objects::nonNull)
+                            .filter(csLoc -> unlocCode.equalsIgnoreCase(csLoc.getUnlocCode()))
+                            .findFirst().orElse(null);
+
+                    if(resultCustomLocation != null) {
+                        break;
+                    }
+                }
+            }
         }
-        return cacheKey;
+
+        return resultCustomLocation;
+
     }
     
     public void insertNewRecordToCache(PartnerCustomLocationCacheKey key, List<CustomLocation> customLocationList) {

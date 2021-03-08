@@ -32,6 +32,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -123,7 +124,7 @@ public class GeographyResource {
                 bookerId = getBookerIdFromContext();
                 log.debug("BookerId from SecurityContext ="+bookerId);
             }
-            result.addAll(transform(customLocationSearchService.search(input, carrierId, bookerId)));
+        result.addAll(transform(customLocationSearchService.search(input, Arrays.asList(carrierId, bookerId))));
             return result;
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
