@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
@@ -16,9 +18,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
-import static org.junit.Assert.*;
+import static com.inttra.mercury.booking.util.Json.DEFAULT_DATE_TIME_PATTERN;
 
 public class ContractDeserializerTest {
 
@@ -26,6 +30,7 @@ public class ContractDeserializerTest {
 
   @Before
   public void setUp() throws Exception {
+
     om = new ObjectMapper();
     om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     om.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
@@ -33,6 +38,7 @@ public class ContractDeserializerTest {
     module.addDeserializer(BookingState.class, new BookingStateConverter());
     module.addDeserializer(OffsetDateTime.class,new OffSetDateTimeDeserializer());
     module.addDeserializer(Contract.class, new ContractDeserializer());
+    module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN)));
     om.registerModule(module);
   }
 
@@ -46,5 +52,10 @@ public class ContractDeserializerTest {
     String confirmJsonString = TestSupport.getResourceAsString("booking/confirm.json");
     ConfirmPendingMessage confirmPendingMessage = JsonSupport.fromJson(om, confirmJsonString, ConfirmPendingMessage.class);
     Assert.assertNotNull(confirmPendingMessage);
+
+    String bookingDetailString = TestSupport.getResourceAsString("booking/bookingdetail_request.json");
+    BookingDetail bookingDetail = JsonSupport.fromJson(om, bookingDetailString, BookingDetail.class);
+    Assert.assertNotNull(bookingDetail);
+
   }
 }
