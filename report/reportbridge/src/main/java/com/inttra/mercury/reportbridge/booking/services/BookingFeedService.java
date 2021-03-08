@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
@@ -26,8 +27,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.nio.charset.Charset;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
+
+import static com.inttra.mercury.booking.util.Json.DEFAULT_DATE_TIME_PATTERN;
 
 @Slf4j
 public class BookingFeedService {
@@ -99,6 +104,7 @@ public class BookingFeedService {
         module.addDeserializer(BookingState.class, new BookingStateConverter());
         module.addDeserializer(OffsetDateTime.class,new OffSetDateTimeDeserializer());
         module.addDeserializer(Contract.class, new ContractDeserializer());
+        module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN)));
         om.registerModule(module);
         return om;
     }

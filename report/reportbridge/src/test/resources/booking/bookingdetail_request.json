@@ -549,5 +549,35 @@
   "carrierScac": "CA10",
   "nonInttraBooking": false,
   "coreBooking": false,
-  "splitCopy": false
+  "splitCopy": false,
+  "metaData": {
+    "messageId": "aba7c0b0-b577-4826-931e-f4af8b1f26b4",
+    "workflowId": "8ac781ff-4a1a-43df-8175-218e1daddc24",
+    "rootWorkflowId": "4459ba80-aadb-4369-89f3-df47534b69c8",
+    "parentWorkflowId": "4459ba80-aadb-4369-89f3-df47534b69c8",
+    "bucket": "inttra2-qa-workspace",
+    "fileName": "4459ba80-aadb-4369-89f3-df47534b69c8/aebbe01b-5610-415e-aac1-55265ccbb734",
+    "component": "transformer",
+    "exitStatus": "success",
+    "timestamp": "2021-03-08 10:26:58.66",
+    "projections": {
+      "originalFileName": "BKCONF_BGMDecline.txt",
+      "inboundS3FileName": "301_IFTMBC/20210308/carriers/CA2000/BKCONF_BGMDecline.txt",
+      "interchangeControlReferenceNumber": "00000000000001",
+      "formatCode": "I_BK_IFTMBC_D99B_V_2_0",
+      "mftId": "CA2000",
+      "s3EventCreationTime": "2021-03-08 10:26:49.56",
+      "inftpfilepickuptime": "2021-03-08 10:26:51.00",
+      "contextCode": "confirmBooking",
+      "xlogId": "9000000000000000000233019765",
+      "integrationProfileId": "2",
+      "documentControlNumber": "00000000000001",
+      "pickupFileName": "301_IFTMBC/20210308/carriers/CA2000/BKCONF_BGMDecline.txt",
+      "formatId": "24",
+      "dispatcherStartRunTime": "2021-03-08 10:26:55.21",
+      "ediId": "CA2000",
+      "fileType": "301_IFTMBC",
+      "integrationProfileFormatId": "26"
+    }
+  }
 }
