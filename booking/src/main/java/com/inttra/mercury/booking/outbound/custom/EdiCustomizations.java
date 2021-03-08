@@ -141,6 +141,11 @@ public class EdiCustomizations {
 
     public boolean heinekenCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
 
+        if (BookingState.PENDING.equals(contract.getBookingStateValue())) {
+            log.info("Matched Condition. Suppressing File for Heineken");
+            return false;
+        }
+
         HashMap<String, List<HeinekenCustomization>> heinekenCustomizationData = loadHeinekenData();
         if (heinekenCustomizationData != null) {
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
