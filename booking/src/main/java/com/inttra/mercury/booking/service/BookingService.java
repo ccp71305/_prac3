@@ -672,11 +672,25 @@ public class BookingService {
         Booking booking = bookingResult.getBooking();
         String offerSelected = "";
         Double vasAmount = 0.0;
+        String vasCurrencyCode = "";
+        String containerType = "";
+        String earliestDepartureDate = "";
+        String latestArrivalDate = "";
+        Double quantity = 0.0;
         if(contract.getValueAddedServiceOffers() != null) {
             for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
                 offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
+                vasCurrencyCode = vasCurrencyCode + "\""+offer.getCurrencyCode() + "\",";
+                containerType = containerType + "\""+offer.getContainerIsoCode() + "\",";
                 vasAmount += offer.getTotalAmount();
+                quantity += offer.getQuantity();
             }
+        }
+        if (booking.calcPlaceOfReceiptEarliestDepartureDate() != null) {
+            earliestDepartureDate = booking.calcPlaceOfReceiptEarliestDepartureDate().getDateValue();
+        }
+        if (booking.calcPortOfDischargeEstimatedArrivalDate() != null) {
+            latestArrivalDate = booking.calcPortOfDischargeEstimatedArrivalDate().getDateValue();
         }
         offerSelected = offerSelected.replaceAll(",$","");
         log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"INTTRA Ref\" : \""+booking.getInttraReferenceNumber()+"\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
@@ -686,7 +700,14 @@ public class BookingService {
                 +"\", \"PlaceOfDeliveryLocationName\" : \""+(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
                 +"\", \"PlaceOfDeliveryCountryname\" : \""+(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):"")
                 +"\", \"VASSubmitted\" : ["+offerSelected+"]"
-                +"\", \"VAS Amount\" : "+vasAmount+"}");
+                +"\", \"VAS Currency\" : "+vasCurrencyCode+""
+                +"\", \"VAS Amount\" : "+vasAmount+""
+                +"\", \"Container Type\" : "+containerType+""
+                +"\", \"Container Quantity\" : "+quantity+""
+                +"\", \"Earliest Departure Date\" : "+earliestDepartureDate+""
+                +"\", \"Latest Arrival Date\" : "+latestArrivalDate+""
+                +"\", \"Vessel\" : "+booking.calcMainCarriageVesselName()+""
+                +"\", \"Voyage\" : "+booking.calcMainCarriageConveyanceNumber()+"}");
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
