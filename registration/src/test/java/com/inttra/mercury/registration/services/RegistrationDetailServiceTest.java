@@ -65,7 +65,7 @@ public class RegistrationDetailServiceTest {
             .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
             .build());
 
-    when(registrationDao.findAll()).thenReturn(Arrays.asList(submittedRegistration, assignedRegistration));
+    when(registrationDao.export()).thenReturn(Arrays.asList(submittedRegistration, assignedRegistration));
   }
 
   @Test
@@ -272,8 +272,8 @@ public class RegistrationDetailServiceTest {
   }
 
   @Test
-  public void getAll() {
-    List<RegistrationDetail> registrationDetailList = registrationDetailService.getAll();
+  public void export() {
+    List<RegistrationDetail> registrationDetailList = registrationDetailService.export();
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(2, registrationDetailList.size());
   }

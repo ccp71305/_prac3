@@ -19,7 +19,7 @@ public class Utils {
     }
 
     public static List<Field> getProjectionFieldList(ProjectionType projectionType) {
-        return Arrays.stream(RegistrationDetail.class.getFields())
+        return Arrays.stream(RegistrationDetail.class.getDeclaredFields())
                 .filter(Objects::nonNull)
                 .filter(field -> hasProjectionType(field, projectionType))
                 .filter(Objects::nonNull)
@@ -27,7 +27,7 @@ public class Utils {
     }
 
     public static List<Field> getExclusionFieldList(ProjectionType projectionType) {
-        return Arrays.stream(RegistrationDetail.class.getFields())
+        return Arrays.stream(RegistrationDetail.class.getDeclaredFields())
                 .filter(Objects::nonNull)
                 .filter(field -> !hasProjectionType(field, projectionType))
                 .filter(Objects::nonNull)

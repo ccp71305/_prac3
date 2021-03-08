@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, DynamoHashKey<String>> {
 
     private static final int SCAN_LIMT = 1000;
-    private String exportProjecttions;
+    private String exportProjections;
     private String dashboardProjections;
 
     @Inject
@@ -40,8 +40,9 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build());
 
-        this.exportProjecttions = Utils.getProjectionString(ProjectionType.EXPORT);
+        this.exportProjections = Utils.getProjectionString(ProjectionType.EXPORT);
         this.dashboardProjections = Utils.getProjectionString(ProjectionType.DASHBOARD);
+        log.info("Registrations Export projections: " + this.exportProjections);
     }
 
     public List<RegistrationDetail> getIndexedRegistrationDetails(RegistrationStatus registrationStatus, int numberOfDaysOld) {
@@ -92,7 +93,7 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
                 .withLimit(SCAN_LIMT)
                 .withConsistentRead(false)
-                .withProjectionExpression(exportProjecttions);
+                .withProjectionExpression(exportProjections);
         return dynamoDBMapper.scan(domainType, scanExpression);
     }
 }

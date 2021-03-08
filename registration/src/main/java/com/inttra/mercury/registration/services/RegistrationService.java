@@ -447,7 +447,7 @@ public class RegistrationService {
                     .collect(Collectors.toList());
 
             if(filteredResultList != null && !filteredResultList.isEmpty()) {
-                return registrationDetailService.findAll(filteredResultList);
+                return filterDashboardProjections(registrationDetailService.findAll(filteredResultList));
             }
         }
         return Collections.emptyList();
@@ -462,7 +462,7 @@ public class RegistrationService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
             if(filteredResultList != null && !filteredResultList.isEmpty()) {
-                return registrationDetailService.findAll(filteredResultList);
+                return filterDashboardProjections(registrationDetailService.findAll(filteredResultList));
             }
         }
         return Collections.emptyList();
@@ -471,7 +471,7 @@ public class RegistrationService {
     private List<RegistrationDetail> getRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
         List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
-            return registrationDetailService.findAll(resultList);
+            return filterDashboardProjections(registrationDetailService.findAll(resultList));
         }
         return Collections.emptyList();
     }
@@ -494,5 +494,19 @@ public class RegistrationService {
 
         // Version number is updated here.
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
+    }
+
+    /**
+     * Remove fields not used in dashboard.
+     * @param registrationDetailList
+     * @return
+     */
+    private List<RegistrationDetail> filterDashboardProjections(List<RegistrationDetail> registrationDetailList) {
+        if(registrationDetailList != null && !registrationDetailList.isEmpty()) {
+            registrationDetailList.forEach(registrationDetail -> {
+                registrationDetail.setActivityMessageLogs(null);
+            });
+        }
+        return registrationDetailList;
     }
 }
