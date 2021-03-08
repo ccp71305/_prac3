@@ -8,6 +8,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
+import com.inttra.mercury.booking.dynamodb.LocalDateTimeTypeConverter;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -26,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import java.nio.charset.Charset;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Date;
 
@@ -99,6 +101,7 @@ public class BookingFeedService {
         module.addDeserializer(BookingState.class, new BookingStateConverter());
         module.addDeserializer(OffsetDateTime.class,new OffSetDateTimeDeserializer());
         module.addDeserializer(Contract.class, new ContractDeserializer());
+        module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
         om.registerModule(module);
         return om;
     }
