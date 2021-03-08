@@ -61,7 +61,7 @@ public class ComplianceScreeningService {
 
     private PartnerInboundRequest buildPartnerInboundRequest(NPComplianceRequest npComplianceRequest) {
         IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
-                .action(Action.PARTIAL_UPDATE)
+                .action(Action.FULL_UPDATE) // Updated to FULL update as recommended by Gardner Hutchins
                 .businessKey(BusinessKey.builder().partnerId(npComplianceRequest.getInttraCompanyId()).build())
                 .build();
 
