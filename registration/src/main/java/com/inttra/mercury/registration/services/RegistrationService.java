@@ -194,6 +194,7 @@ public class RegistrationService {
             log.info("Company created for registration: " + registrationId);
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
             registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_COMPANY_CREATED);
+            registrationDetailToUpdate.setApprovedOn(OffsetDateTime.now(Clock.systemUTC()));
             registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
 
 
@@ -290,8 +291,8 @@ public class RegistrationService {
     }
 
 
-    public List<RegistrationDetail> getAllRegistrations() {
-        return registrationDetailService.getAll();
+    public List<RegistrationDetail> exportRegistrations() {
+        return registrationDetailService.export();
     }
 
 
@@ -446,7 +447,7 @@ public class RegistrationService {
                     .collect(Collectors.toList());
 
             if(filteredResultList != null && !filteredResultList.isEmpty()) {
-                return registrationDetailService.findAll(filteredResultList);
+                return filterDashboardProjections(registrationDetailService.findAll(filteredResultList));
             }
         }
         return Collections.emptyList();
@@ -461,7 +462,7 @@ public class RegistrationService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
             if(filteredResultList != null && !filteredResultList.isEmpty()) {
-                return registrationDetailService.findAll(filteredResultList);
+                return filterDashboardProjections(registrationDetailService.findAll(filteredResultList));
             }
         }
         return Collections.emptyList();
@@ -470,7 +471,7 @@ public class RegistrationService {
     private List<RegistrationDetail> getRegistrationDetailsForStatus(RegistrationStatus registrationStatus, int numberOfDaysOld) {
         List<RegistrationDetail> resultList = registrationDetailService.getIndexed(registrationStatus, numberOfDaysOld);
         if(resultList != null && !resultList.isEmpty()) {
-            return registrationDetailService.findAll(resultList);
+            return filterDashboardProjections(registrationDetailService.findAll(resultList));
         }
         return Collections.emptyList();
     }
@@ -495,4 +496,17 @@ public class RegistrationService {
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
     }
 
+    /**
+     * Remove fields not used in dashboard.
+     * @param registrationDetailList
+     * @return
+     */
+    private List<RegistrationDetail> filterDashboardProjections(List<RegistrationDetail> registrationDetailList) {
+        if(registrationDetailList != null && !registrationDetailList.isEmpty()) {
+            registrationDetailList.forEach(registrationDetail -> {
+                registrationDetail.setActivityMessageLogs(null);
+            });
+        }
+        return registrationDetailList;
+    }
 }

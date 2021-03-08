@@ -17,6 +17,7 @@ import java.util.List;
 
 @Slf4j
 public class RegistrationDetailService {
+
     private RegistrationDao registrationDao;
 
     @Inject
@@ -136,6 +137,7 @@ public class RegistrationDetailService {
         registrationDetailToUpdate.setAssignedToUser(registrationDetailFromDB.getAssignedToUser());
         registrationDetailToUpdate.setAssignedToUserId(registrationDetailFromDB.getAssignedToUserId());
         registrationDetailToUpdate.setExpiresOn(registrationDetailFromDB.getExpiresOn());
+        registrationDetailToUpdate.setApprovedOn(registrationDetailFromDB.getApprovedOn());
     }
 
     public RegistrationDetail save(RegistrationDetail registrationDetail) {
@@ -170,8 +172,8 @@ public class RegistrationDetailService {
         return save(registrationDetailToUpdate);
     }
 
-    public List<RegistrationDetail> getAll() {
-        return registrationDao.findAll();
+    public List<RegistrationDetail> export() {
+        return registrationDao.export();
     }
 
     public List<RegistrationDetail> findAll(List<RegistrationDetail> keys) {

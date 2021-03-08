@@ -2,6 +2,7 @@ package com.inttra.mercury.registration.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
@@ -9,8 +10,10 @@ import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.registration.model.Constants;
+import com.inttra.mercury.registration.model.ProjectionType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
+import com.inttra.mercury.registration.services.Utils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -25,6 +28,10 @@ import java.util.stream.Collectors;
 @Slf4j
 public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, DynamoHashKey<String>> {
 
+    private static final int SCAN_LIMT = 1000;
+    private String exportProjections;
+    private String dashboardProjections;
+
     @Inject
     public RegistrationDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig
@@ -32,6 +39,10 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
                 .domainType(RegistrationDetail.class)
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build());
+
+        this.exportProjections = Utils.getProjectionString(ProjectionType.EXPORT);
+        this.dashboardProjections = Utils.getProjectionString(ProjectionType.DASHBOARD);
+        log.info("Registrations Export projections: " + this.exportProjections);
     }
 
     public List<RegistrationDetail> getIndexedRegistrationDetails(RegistrationStatus registrationStatus, int numberOfDaysOld) {
@@ -76,5 +87,13 @@ public class RegistrationDao extends DynamoDBCrudRepository<RegistrationDetail, 
                 return hashKeyList.iterator();
             }
         };
+    }
+
+    public List<RegistrationDetail> export() {
+        DynamoDBScanExpression scanExpression = new DynamoDBScanExpression()
+                .withLimit(SCAN_LIMT)
+                .withConsistentRead(false)
+                .withProjectionExpression(exportProjections);
+        return dynamoDBMapper.scan(domainType, scanExpression);
     }
 }
