@@ -94,6 +94,9 @@ public class CustomLocationResource {
     @Timed
     @Path("/search")
     public List<CustomLocation> getCustomLocationByName(@QueryParam("standardName") String standardName){
+        if(standardName == null || standardName.length()==0){
+            throw new WebApplicationException("Standard Name required", Response.Status.BAD_REQUEST);
+        }
         try {
             return customLocationService.getCustomLocationsByName(standardName);
         }catch (IllegalArgumentException iex) {
