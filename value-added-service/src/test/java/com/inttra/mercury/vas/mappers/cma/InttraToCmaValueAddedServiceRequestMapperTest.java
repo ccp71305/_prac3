@@ -1,5 +1,7 @@
 package com.inttra.mercury.vas.mappers.cma;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.cma.constants.Channel;
@@ -41,7 +43,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         }};
 
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
-        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
+        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());
         assertEquals(ANNU_ID, cmaRequest.getShippingCompany());
         assertEquals(inttraValueAddedServiceRequest.getPlaceOfReceipt(), cmaRequest.getPlaceOfReceipt());
         assertEquals(inttraValueAddedServiceRequest.getPortOfLoad(), cmaRequest.getPortOfLoading());
@@ -74,7 +76,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Test(expected = WebApplicationException.class)
     public void mapNullRequest() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        mapper.mapRequest(null);
+        mapper.mapRequest(null, null);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -85,7 +87,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
             result = null;
         }};
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("BAD");
-        mapper.mapRequest(inttraValueAddedServiceRequest);
+        mapper.mapRequest(inttraValueAddedServiceRequest, new User());
     }
 
     @Test
@@ -98,7 +100,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         }};
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setMovementType(null);
-        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
+        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());
         assertNull(cmaRequest.getImportMovementType());
         assertNull(cmaRequest.getExportMovementType());
     }
@@ -113,7 +115,7 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         }};
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setLocale(null);
-        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest);
+        CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());
         assertEquals(Locale.en_US,cmaRequest.getLocale());
     }
 
