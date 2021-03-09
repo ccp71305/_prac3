@@ -20,13 +20,9 @@ public class ExternalValueAddedServiceDefinition {
     @Valid
     @NotNull
     private String method;
-
-    @Valid
-    @NotNull
+    
     private String userId;
 
-    @Valid
-    @NotNull
     private String password;
 
     @Valid
