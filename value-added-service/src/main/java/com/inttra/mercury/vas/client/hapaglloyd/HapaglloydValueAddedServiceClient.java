@@ -80,7 +80,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
-            HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceResponse hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse);
             //valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);

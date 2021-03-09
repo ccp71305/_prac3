@@ -34,13 +34,12 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
             throw new WebApplicationException("Request cannot be null", Response.Status.BAD_REQUEST);
         }
         HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = new HapagLloydValueAddedServiceRequest();
-        //setCustomer
         hapagLloydValueAddedServiceRequest.setCustomer(actor.getCompanyId());
         mapPartyFunctions(inttraValueAddedServiceRequest.getCodedParties(), hapagLloydValueAddedServiceRequest);
         hapagLloydValueAddedServiceRequest.setRateAgreementNumber(inttraValueAddedServiceRequest.getContractOrTariffNumber());
         hapagLloydValueAddedServiceRequest.setLanguage(Language.ENGLISH);
         mapRoutingOfShipment(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
-        //ContainerGroup
+        mapContainerGroup(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
 
         return hapagLloydValueAddedServiceRequest;
     }
