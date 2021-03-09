@@ -37,7 +37,6 @@ import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBE
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_APPROVED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
-import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_SENT;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_SENT_ERROR;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_REGISTRATION_DECLINED;
@@ -485,7 +484,7 @@ public class RegistrationService {
 
         try{
             emailSender.sendEmail(persistedRegistrationDetail, emailType);
-            registrationDetailToUpdate.setLogMessage(String.format(LOG_MESSAGE_EMAIL_SENT, emailType.getDescription(), persistedRegistrationDetail.getBusinessEmail()));
+            registrationDetailToUpdate.setLogMessage(String.format(emailType.getEmailLogFormat(), persistedRegistrationDetail.getBusinessEmail()));
 
 
         }catch (SendEmailException se) {
