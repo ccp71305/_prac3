@@ -65,9 +65,9 @@ public class CustomLocationSearchService {
             .distinct().collect(Collectors.toList());
 
     List<String> totalInttraCompanyIdList = new ArrayList<>();
+    totalInttraCompanyIdList.add(INTTRA_COMPANY_ID);
     totalInttraCompanyIdList.addAll(inttraCompanyIdList);
     totalInttraCompanyIdList.addAll(partnerCustomLocationDao.getParentCompanyIds(inttraCompanyIdList));
-    totalInttraCompanyIdList.add(INTTRA_COMPANY_ID);
 
     List<CustomLocation> customLocations = partnerCustomLocationCache.getCustomLocations(totalInttraCompanyIdList);
     

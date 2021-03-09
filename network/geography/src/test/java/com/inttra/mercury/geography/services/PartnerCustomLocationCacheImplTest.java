@@ -154,4 +154,21 @@ public class PartnerCustomLocationCacheImplTest {
         cacheImpl.getCustomLocations(Collections.singletonList(INTTRA_OWNED));
         assertThat(cacheImpl.cacheSize(key)).isEqualTo(1);
     }
+
+    @Test
+    public void getCustomLocationForUnlocCode(){
+        // Cache implementation where UNLOC belongs to booker.
+        CustomLocation result = cacheImpl.getCustomLocation(Arrays.asList(BOOKER_COMPANY, CARRIER_COMPANY), "ZAFSH");
+        assertThat(result).isNotNull();
+        verify(loader, times(1)).getCustomLocations(eq(BOOKER_COMPANY));
+        // loader will not be called again as CL is already found.
+        verifyNoMoreInteractions(loader);
+
+        //Cache implementation where UNLOC belongs to CARRIER.
+        result = cacheImpl.getCustomLocation(Arrays.asList(BOOKER_COMPANY, CARRIER_COMPANY), "INDG");
+        assertThat(result).isNotNull();
+        verify(loader, times(1)).getCustomLocations(eq(BOOKER_COMPANY));
+        verify(loader, times(1)).getCustomLocations(eq(CARRIER_COMPANY));
+        verifyNoMoreInteractions(loader);
+    }
 }

@@ -61,7 +61,7 @@ public class GeographyResourceTest {
         customLocations = CustomLocationDataCreator.getCustomLocations();
     
         when(geographySearchService.search(SEARCH_BY, false, null)).thenReturn(Collections.emptyList());
-        when(cache.getCustomLocations(eq(Arrays.asList(CARRIED_ID, BOOKER_ID)))).thenReturn(customLocations);
+        when(cache.getCustomLocations(eq(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID)))).thenReturn(customLocations);
     }
     
     @Test

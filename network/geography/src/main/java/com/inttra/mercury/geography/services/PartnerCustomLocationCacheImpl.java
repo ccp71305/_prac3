@@ -48,7 +48,6 @@ public class PartnerCustomLocationCacheImpl {
     }
 
     public CustomLocation getCustomLocation(List<String> inttraCompanyIds, String unlocCode) {
-
         CustomLocation resultCustomLocation = null;
         if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty()) {
             inttraCompanyIds = inttraCompanyIds.stream().distinct().collect(Collectors.toList()); // get distinct
