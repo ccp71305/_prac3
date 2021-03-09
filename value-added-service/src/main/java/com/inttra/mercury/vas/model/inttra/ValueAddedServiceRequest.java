@@ -6,18 +6,17 @@ import com.inttra.mercury.vas.model.inttra.constants.Haulage;
 import com.inttra.mercury.vas.model.inttra.constants.Locale;
 import com.inttra.mercury.vas.model.inttra.constants.MovementType;
 import com.inttra.mercury.vas.model.inttra.constants.PartyRole;
-import com.inttra.mercury.vas.model.inttra.constants.ReferenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
 public class ValueAddedServiceRequest {
     private String scacCode;
-    private HashMap<PartyRole, Integer> codedParties;
+    private Map<PartyRole, Integer> codedParties;
     private String placeOfReceipt;
     private String portOfLoad;
     private String portOfDischarge;
@@ -32,7 +31,7 @@ public class ValueAddedServiceRequest {
     @JsonFormat(pattern="yyyy-MM-dd")
     private String latestDeliveryDate;
 
-    private HashMap<ReferenceType, String> references;
+    private String contractOrTariffNumber;
 
     private String voyageNumber;
 

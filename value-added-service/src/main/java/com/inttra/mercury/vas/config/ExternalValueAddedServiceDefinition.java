@@ -23,6 +23,14 @@ public class ExternalValueAddedServiceDefinition {
 
     @Valid
     @NotNull
+    private String userId;
+
+    @Valid
+    @NotNull
+    private String password;
+
+    @Valid
+    @NotNull
     private int connectTimeout = 15000;
 
     @Valid

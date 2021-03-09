@@ -1,52 +1,59 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.vas.client.ExternalClient;
+import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
-import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthResponse;
+import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
-import java.time.LocalDateTime;
-import java.util.Map;
 
 @Slf4j
 @Singleton
 public class HapaglloydAuthClient {
-    // 5 minute duration for a token, per CMA
-    private static final int CMA_AUTH_TOKEN_TTL_IN_SECS = 300;
     private static final String SERVICE_KEY_NAME = "hapaglloydAuth";
+    private static final String EXT = "ext";
     private final ExternalClient client;
     private final ExternalValueAddedServiceDefinition serviceDefinition;
-    private final Map<String, Object> authRequestHeaders;
-    private AuthResponse authResponse;
+    private final MultivaluedMap<String, Object> authRequestHeaders;
+    private String userId ;
+    private String password;
     @Inject
     public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
                                 ExternalClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        if (serviceDefinition.getQueryParams() == null || serviceDefinition.getQueryParams().isEmpty()) {
-            throw new IllegalArgumentException("Missing authentication query parameters for HapagLloyd");
+        authRequestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
+        userId = serviceDefinition.getUserId();
+        password = serviceDefinition.getPassword();
+
+        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0 ) {
+            throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
         }
-        authRequestHeaders = serviceDefinition.getHeaders();
     }
 
-    private synchronized AuthResponse sendRequest() {
-        LocalDateTime timeBeforeRequest = LocalDateTime.now();
-        AuthResponse response = client.makeApiCall(serviceDefinition.getMethod(),
+    public synchronized String getToken() {
+        AuthRequest authRequest = AuthRequest.builder()
+                .userId(userId)
+                .password(password)
+                .orgUnit(EXT)
+                .build();
+        String token = client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 authRequestHeaders,
                 null,
-                (request) -> request.post(Entity.form(authRequestFormData), AuthResponse.class));
-        if (response == null || Strings.isNullOrEmpty(response.getToken())) {
-            throw new WebApplicationException("Could not retrieve CMA Auth token", Response.Status.FORBIDDEN);
+                (request) -> request.post(Entity.json(authRequest), String.class));
+        if (StringUtils.isBlank(token)) {
+            throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
         }
-        return response;
+        return token;
     }
 }
