@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Singleton
 public class PartnerCustomLocationService {
@@ -26,7 +27,7 @@ public class PartnerCustomLocationService {
                                         PartnerCustomLocationCacheImpl cacheImpl) {
         this.persistenceLayer = persistenceLayer;
         this.customLocationService = customLocationService;
-        this.cacheImpl = cacheImpl;
+        this.cacheImpl =cacheImpl;
     }
 
     public PartnerCustomLocation addPartnerCustomLocation(PartnerCustomLocationRequest request, String createdBy) {
@@ -69,13 +70,13 @@ public class PartnerCustomLocationService {
             throw new IllegalArgumentException("Atleast one inttracompanyid must be provided.");
         }
 
-        Optional<CustomLocation> customLocation = customLocationService.getCustomLocation(unlocCode);
-        if(customLocation.isPresent() && persistenceLayer.checkIfActivePartnerCustomLocationExist(inttraCompanyIdList, customLocation.get().getId())) {
-            return customLocation;
-        }
-        else {
-            return Optional.empty();
-        }
+        inttraCompanyIdList = inttraCompanyIdList.stream().filter(str -> !Strings.isNullOrEmpty(str)).collect(Collectors.toList());
+
+        List<String> totalInttraCompanyIdList = new ArrayList<>();
+        totalInttraCompanyIdList.addAll(inttraCompanyIdList);
+        totalInttraCompanyIdList.addAll(persistenceLayer.getParentCompanyIds(inttraCompanyIdList));
+
+        return Optional.ofNullable(cacheImpl.getCustomLocation(totalInttraCompanyIdList, unlocCode));
     }
 
     private PartnerCustomLocation getPartnerLocationById(int id) {

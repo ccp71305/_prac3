@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static com.inttra.mercury.geography.utility.CustomLocationDataCreator.BOOKER_COMPANY;
@@ -78,7 +79,7 @@ public class CustomLocationSearchServiceTest {
     public void search_by_unloc_code_booker_only(){
         search_data_setup();
         String searchString = "BERLN";
-        List<CustomLocation> searchResult = service.search(searchString,null, BOOKER_COMPANY);
+        List<CustomLocation> searchResult = service.search(searchString, Collections.singletonList(BOOKER_COMPANY));
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getUnlocCode()).isEqualToIgnoringCase("BERLN");
@@ -89,7 +90,7 @@ public class CustomLocationSearchServiceTest {
     public void search_by_country_name_booker_is_Inntra(){
         search_data_setup();
         String searchString = "USA";
-        List<CustomLocation> searchResult = service.search(searchString,null,INTTRA_OWNED);
+        List<CustomLocation> searchResult = service.search(searchString,Collections.singletonList(INTTRA_OWNED));
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getUnlocCode()).isEqualToIgnoringCase("USNYC");
@@ -100,7 +101,7 @@ public class CustomLocationSearchServiceTest {
     public void search_by_standard_name_carrier_and_booker(){
         search_data_setup();
         String searchString = "India Goa CL";
-        List<CustomLocation> searchResult = service.search(searchString, CARRIER_COMPANY, BOOKER_COMPANY);
+        List<CustomLocation> searchResult = service.search(searchString, Arrays.asList(CARRIER_COMPANY, BOOKER_COMPANY));
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getUnlocCode()).isEqualToIgnoringCase("INDG");

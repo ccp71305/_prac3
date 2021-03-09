@@ -8,13 +8,18 @@ import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.utility.CustomLocationDataCreator;
 import io.dropwizard.setup.Environment;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -86,5 +91,32 @@ public class PartnerCustomLocationServiceTest {
             .customLocation(CustomLocationDataCreator.getSingleCustomLocation())
             .inttraCompanyId(COMPANY_ID)
             .build();
+    }
+
+
+    @Test
+    public void getCustomLocationWithOutParent() {
+        List<String> companyIdList = Arrays.asList(CustomLocationDataCreator.CARRIER_COMPANY, CustomLocationDataCreator.BOOKER_COMPANY);
+        when(persistenceLayer.getParentCompanyIds(anyList())).thenReturn(Collections.emptyList());
+        String unlocCode = "INDG";
+        when(loader.getCustomLocations(CustomLocationDataCreator.CARRIER_COMPANY)).thenReturn(Optional.of(Collections.singletonList(CustomLocationDataCreator.getSingleCustomLocation())));
+        Optional<CustomLocation> result = service.getCustomLocation(companyIdList, unlocCode);
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isPresent());
+        Assert.assertNotNull(result.get());
+        Assert.assertEquals(unlocCode, result.get().getUnlocCode());
+    }
+
+    @Test
+    public void getCustomLocationWithParent() {
+        List<String> companyIdList = Arrays.asList("1000", "2000");
+        when(persistenceLayer.getParentCompanyIds(Arrays.asList("1000"))).thenReturn(Collections.singletonList("2000"));
+        String unlocCode = "INDG";
+        when(loader.getCustomLocations("2000")).thenReturn(Optional.of(Collections.singletonList(CustomLocationDataCreator.getSingleCustomLocation())));
+        Optional<CustomLocation> result = service.getCustomLocation(Arrays.asList("1000"), unlocCode);
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isPresent());
+        Assert.assertNotNull(result.get());
+        Assert.assertEquals(unlocCode, result.get().getUnlocCode());
     }
 }

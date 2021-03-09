@@ -21,13 +21,14 @@ import java.util.HashSet;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class GeographyResourceTest {
-    private GeographyDao persistenceLayer;
+    public GeographyDao persistenceLayer = mock(GeographyDao.class);
     private GeographySearchService geographySearchService;
     private CustomLocationSearchService customLocationSearchService;
     private GeographyResource instance;
@@ -38,10 +39,11 @@ public class GeographyResourceTest {
     private static String CARRIED_ID = "802030";
     private static String BOOKER_ID = "1000";
     private static String SEARCH_BY = "";
+    private static final String INTTRA_COMPANY_ID = "1000";
     
     @Before
     public void before(){
-        persistenceLayer = mock(GeographyDao.class);
+
         geographySearchService = mock(GeographySearchService.class);
         cache = mock(PartnerCustomLocationCacheImpl.class);
         dao = mock(PartnerCustomLocationDao.class);
@@ -59,7 +61,7 @@ public class GeographyResourceTest {
         customLocations = CustomLocationDataCreator.getCustomLocations();
     
         when(geographySearchService.search(SEARCH_BY, false, null)).thenReturn(Collections.emptyList());
-        when(cache.getCustomLocations(CARRIED_ID, BOOKER_ID)).thenReturn(customLocations);
+        when(cache.getCustomLocations(eq(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID)))).thenReturn(customLocations);
     }
     
     @Test
@@ -72,7 +74,7 @@ public class GeographyResourceTest {
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(2);
         assertThat(searchResult.get(0).getCountryName()).isEqualToIgnoringCase("SPAIN");
-        verify(cache, times(1)).getCustomLocations(CARRIED_ID, BOOKER_ID);
+        verify(cache, times(1)).getCustomLocations(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID));
     }
     
     @Test
@@ -84,7 +86,7 @@ public class GeographyResourceTest {
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(3);
         assertThat(searchResult.get(0).getCountryName()).isEqualToIgnoringCase("INDIA");
-        verify(cache, times(1)).getCustomLocations(CARRIED_ID, BOOKER_ID);
+        verify(cache, times(1)).getCustomLocations(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID));
     }
     
     @Test
@@ -97,7 +99,7 @@ public class GeographyResourceTest {
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getCountryName()).isEqualToIgnoringCase("INDONESIA");
         assertThat(searchResult.get(0).getUnLocode()).isEqualToIgnoringCase("INDBL");
-        verify(cache, times(1)).getCustomLocations(CARRIED_ID, BOOKER_ID);
+        verify(cache, times(1)).getCustomLocations(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID));
     }
     
     @Test
@@ -109,7 +111,7 @@ public class GeographyResourceTest {
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getCountryName()).isEqualToIgnoringCase("INDONESIA");
         assertThat(searchResult.get(0).getSubdivisionName()).isEqualToIgnoringCase("Bali");
-        verify(cache, times(1)).getCustomLocations(CARRIED_ID, BOOKER_ID);
+        verify(cache, times(1)).getCustomLocations(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID));
     }
 
    @Test

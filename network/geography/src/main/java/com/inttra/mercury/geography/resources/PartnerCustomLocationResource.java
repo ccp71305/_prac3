@@ -8,7 +8,6 @@ import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.services.PartnerCustomLocationService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Param;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;

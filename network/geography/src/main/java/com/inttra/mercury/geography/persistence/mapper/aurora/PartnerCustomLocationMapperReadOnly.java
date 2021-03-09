@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
@@ -38,4 +39,11 @@ public interface PartnerCustomLocationMapperReadOnly {
     @Select("SELECT DISTINCT pcl.inttraCompanyId FROM PartnerCustomLocation pcl where pcl.statusCode = 'Active'")
     List<String> getDistinctCompanyIds();
 
+      @Select({ "<script>",
+              "select np.inttraCompanyId from NetworkParticipant np where id in  " +
+                      " (select np2.globalParentId from NetworkParticipant np2 where np2.inttraCompanyId in  " +
+                      " <foreach item='item' index='index' collection='inttraCompanyIdList' open='(' separator=',' close=')'> #{item} </foreach> ",
+                "</script>"
+              })
+      List<String> getParentCompanyIds(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList);
 }
