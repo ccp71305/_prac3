@@ -37,7 +37,7 @@ public class GeographyResourceTest {
     private SecurityContext context;
     private List<CustomLocation> customLocations;
     private static String CARRIED_ID = "802030";
-    private static String BOOKER_ID = "1000";
+    private static String BOOKER_ID = "802031";
     private static String SEARCH_BY = "";
     private static final String INTTRA_COMPANY_ID = "1000";
     
@@ -61,7 +61,8 @@ public class GeographyResourceTest {
         customLocations = CustomLocationDataCreator.getCustomLocations();
     
         when(geographySearchService.search(SEARCH_BY, false, null)).thenReturn(Collections.emptyList());
-        when(cache.getCustomLocations(eq(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID)))).thenReturn(customLocations);
+        when(cache.getCustomLocations(eq(Arrays.asList(INTTRA_COMPANY_ID, CARRIED_ID, BOOKER_ID))))
+                .thenReturn(customLocations);
     }
     
     @Test
