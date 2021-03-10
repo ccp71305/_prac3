@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @ApiModel(description = "Structured request for value added services.")
-public class HLValueAddedServiceRequest {
+public class HapagLloydValueAddedServiceRequest {
   private Integer customer;
 
   private PartyFunctions partyFunctions;

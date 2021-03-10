@@ -80,7 +80,7 @@ public class CmaValueAddedServiceClient implements ExternalValueAddedServiceClie
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
-            CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            CmaValueAddedServiceRequest cmaValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             CmaValueAddedServiceResponse cmaValueAddedServiceResponse = sendRequest(cmaValueAddedServiceRequest);
             String locale = (cmaValueAddedServiceRequest.getLocale() == null) ? Locale.en_US.name() : cmaValueAddedServiceRequest.getLocale().name();
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), locale, cmaValueAddedServiceResponse);

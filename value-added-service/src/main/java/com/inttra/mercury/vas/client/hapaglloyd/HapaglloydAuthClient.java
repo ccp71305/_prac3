@@ -1,0 +1,59 @@
+package com.inttra.mercury.vas.client.hapaglloyd;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.vas.client.ExternalClient;
+import com.inttra.mercury.vas.common.SharedUtil;
+import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
+import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
+
+@Slf4j
+@Singleton
+public class HapaglloydAuthClient {
+    private static final String SERVICE_KEY_NAME = "hapaglloydAuth";
+    private static final String EXT = "ext";
+    private final ExternalClient client;
+    private final ExternalValueAddedServiceDefinition serviceDefinition;
+    private final MultivaluedMap<String, Object> authRequestHeaders;
+    private String userId ;
+    private String password;
+    @Inject
+    public HapaglloydAuthClient(@Named(SERVICE_KEY_NAME) ExternalValueAddedServiceDefinition serviceDefinition,
+                                ExternalClient client) {
+        this.client = client;
+        this.serviceDefinition = serviceDefinition;
+        authRequestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
+        userId = serviceDefinition.getUserId();
+        password = serviceDefinition.getPassword();
+
+        if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0 ) {
+            throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
+        }
+    }
+
+    public String getToken() {
+        AuthRequest authRequest = AuthRequest.builder()
+                .userId(userId)
+                .password(password)
+                .orgUnit(EXT)
+                .build();
+        String token = client.makeApiCall(serviceDefinition.getMethod(),
+                serviceDefinition.getUri(),
+                serviceDefinition.getRetries(),
+                authRequestHeaders,
+                null,
+                (request) -> request.post(Entity.json(authRequest), String.class));
+        if (StringUtils.isBlank(token)) {
+            throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
+        }
+        return token;
+    }
+}

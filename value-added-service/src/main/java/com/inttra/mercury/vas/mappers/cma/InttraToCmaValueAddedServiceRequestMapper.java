@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.mappers.cma;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.mappers.InttraToCarrierValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
@@ -44,7 +45,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
      * @return CMA VAS Request
      */
     @Override
-    public CmaValueAddedServiceRequest mapRequest(ValueAddedServiceRequest inttraValueAddedServiceRequest) {
+    public CmaValueAddedServiceRequest mapRequest(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) {
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             if (inttraValueAddedServiceRequest == null) {

@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "Is a dedicated item of the value added services set. Each value added service represents an instance of a dedicated value added service.")
-public class HLValueAddedServiceResponse {
+public class HapagLloydValueAddedServiceResponse {
     private String typeCode;
 
     private String typeName;

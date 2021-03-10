@@ -74,7 +74,7 @@ public class CmaValueAddedServiceClientTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             result = new WebApplicationException(ERROR_MESSAGE);
         }};
         try {
@@ -91,7 +91,7 @@ public class CmaValueAddedServiceClientTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             result = new CmaValueAddedServiceRequest();
             cmaAuthClient.getToken();
             result = new WebApplicationException(ERROR_MESSAGE);
@@ -110,7 +110,7 @@ public class CmaValueAddedServiceClientTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             result = new CmaValueAddedServiceRequest();
             cmaAuthClient.getToken();
             result = "token";
@@ -137,7 +137,7 @@ public class CmaValueAddedServiceClientTest {
         InttraPrincipal actor = new User();
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
         new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             result = new CmaValueAddedServiceRequest();
             cmaAuthClient.getToken();
             result = "token";
@@ -168,7 +168,7 @@ public class CmaValueAddedServiceClientTest {
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
         ValueAddedServiceResponse inttraValueAddedServiceResponse = new ValueAddedServiceResponse();
         new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest);
+            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             result = new CmaValueAddedServiceRequest();
             cmaAuthClient.getToken();
             result = "token";
