@@ -43,6 +43,7 @@ public interface PartnerCustomLocationMapperReadOnly {
               "select np.inttraCompanyId from NetworkParticipant np where id in  " +
                       " (select np2.globalParentId from NetworkParticipant np2 where np2.inttraCompanyId in  " +
                       " <foreach item='item' index='index' collection='inttraCompanyIdList' open='(' separator=',' close=')'> #{item} </foreach> ",
+                      " )",
                 "</script>"
               })
       List<String> getParentCompanyIds(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList);

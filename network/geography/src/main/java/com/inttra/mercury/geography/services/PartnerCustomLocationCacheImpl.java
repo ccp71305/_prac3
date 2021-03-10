@@ -28,7 +28,8 @@ public class PartnerCustomLocationCacheImpl {
     
     public List<CustomLocation> getCustomLocations(List<String> inttraCompanyIds) {
         if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty()) {
-            inttraCompanyIds = inttraCompanyIds.stream().distinct().collect(Collectors.toList()); // get distinct
+            inttraCompanyIds = inttraCompanyIds.stream().filter(id -> !Strings.isNullOrEmpty(id))
+                    .distinct().collect(Collectors.toList()); // get distinct
 
             return inttraCompanyIds.stream()
                     .filter(inttraCompanyId -> !Strings.isNullOrEmpty(inttraCompanyId))
@@ -50,7 +51,8 @@ public class PartnerCustomLocationCacheImpl {
     public CustomLocation getCustomLocation(List<String> inttraCompanyIds, String unlocCode) {
         CustomLocation resultCustomLocation = null;
         if(inttraCompanyIds != null && !inttraCompanyIds.isEmpty()) {
-            inttraCompanyIds = inttraCompanyIds.stream().distinct().collect(Collectors.toList()); // get distinct
+            inttraCompanyIds = inttraCompanyIds.stream().filter(id -> !Strings.isNullOrEmpty(id))
+                    .distinct().collect(Collectors.toList()); // get distinct
 
             for (String inttraCompanyId : inttraCompanyIds.stream().collect(Collectors.toSet())) {
 
