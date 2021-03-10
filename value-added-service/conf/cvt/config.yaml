@@ -101,8 +101,8 @@ externalVasServices:
   - name: hapaglloydAuth
     uri: https://api-test.hlag.com/test-qa/v1/basis/authentication/authenticate
     method: POST
-    userId: ${awsps:/inttra/int/vas/hapaglloyd/userId}
-    password: ${awsps:/inttra/int/vas/hapaglloyd/password}
+    userId: ${awsps:/inttra2/cvt/vas/hapaglloyd/userId}
+    password: ${awsps:/inttra2/cvt/vas/hapaglloyd/password}
     headers:
       x-ibm-client-id: ${awsps:/inttra2/cvt/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra2/cvt/vas/hapaglloyd/authclientsecret}

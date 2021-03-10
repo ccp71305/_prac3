@@ -39,7 +39,7 @@ public class HapaglloydAuthClient {
         }
     }
 
-    public synchronized String getToken() {
+    public String getToken() {
         AuthRequest authRequest = AuthRequest.builder()
                 .userId(userId)
                 .password(password)

@@ -47,36 +47,16 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
     private void mapPartyFunctions(Map<PartyRole, Integer> codedParties, HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
         if (codedParties != null && codedParties.size() > 0) {
             PartyFunctions partyFunctions = new PartyFunctions();
-            if (codedParties.get(PartyRole.Shipper) != null) {
-                partyFunctions.setShipper(codedParties.get(PartyRole.Shipper));
-            }
 
-            if (codedParties.get(PartyRole.Consignee) != null) {
-                partyFunctions.setConsignee(codedParties.get(PartyRole.Consignee));
-            }
-
-            if (codedParties.get(PartyRole.ContractParty) != null) {
-                partyFunctions.setContractParty(codedParties.get(PartyRole.ContractParty));
-            }
-
-            if (codedParties.get(PartyRole.Forwarder) != null) {
-                partyFunctions.setForwarder(codedParties.get(PartyRole.Forwarder));
-            }
-
-            if (codedParties.get(PartyRole.MainNotifyParty) != null) {
-                partyFunctions.setNotifyParty(codedParties.get(PartyRole.MainNotifyParty));
-            }
-
-            if (codedParties.get(PartyRole.FirstAdditionalNotifyParty) != null) {
-                partyFunctions.setAdditionalNotifyParty1(codedParties.get(PartyRole.FirstAdditionalNotifyParty));
-            }
-
-            if (codedParties.get(PartyRole.SecondAdditionalNotifyParty) != null) {
-                partyFunctions.setAdditionalNotifyParty2(codedParties.get(PartyRole.SecondAdditionalNotifyParty));
-            }
+            partyFunctions.setShipper(codedParties.get(PartyRole.Shipper));
+            partyFunctions.setConsignee(codedParties.get(PartyRole.Consignee));
+            partyFunctions.setContractParty(codedParties.get(PartyRole.ContractParty));
+            partyFunctions.setForwarder(codedParties.get(PartyRole.Forwarder));
+            partyFunctions.setNotifyParty(codedParties.get(PartyRole.MainNotifyParty));
+            partyFunctions.setAdditionalNotifyParty1(codedParties.get(PartyRole.FirstAdditionalNotifyParty));
+            partyFunctions.setAdditionalNotifyParty2(codedParties.get(PartyRole.SecondAdditionalNotifyParty));
 
             hapagLloydValueAddedServiceRequest.setPartyFunctions(partyFunctions);
-
         }
     }
 
