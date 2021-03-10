@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocat
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 public class PartnerCustomLocationDao {
@@ -53,6 +54,9 @@ public class PartnerCustomLocationDao {
     }
 
     public List<String> getParentCompanyIds(List<String> inttraCompanyIds) {
+        if(inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
+            return Collections.emptyList();
+        }
         return readOnlyMapper.getParentCompanyIds(inttraCompanyIds);
     }
 

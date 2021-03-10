@@ -20,6 +20,7 @@ public class PartnerCustomLocationService {
     private final PartnerCustomLocationDao persistenceLayer;
     private final CustomLocationService customLocationService;
     private final PartnerCustomLocationCacheImpl cacheImpl;
+    private static final String INTTRA_COMPANY_ID = "1000";
 
     @Inject
     public PartnerCustomLocationService(PartnerCustomLocationDao persistenceLayer,
@@ -73,8 +74,11 @@ public class PartnerCustomLocationService {
         inttraCompanyIdList = inttraCompanyIdList.stream().filter(str -> !Strings.isNullOrEmpty(str)).collect(Collectors.toList());
 
         List<String> totalInttraCompanyIdList = new ArrayList<>();
+        totalInttraCompanyIdList.add(INTTRA_COMPANY_ID);
         totalInttraCompanyIdList.addAll(inttraCompanyIdList);
         totalInttraCompanyIdList.addAll(persistenceLayer.getParentCompanyIds(inttraCompanyIdList));
+        totalInttraCompanyIdList = totalInttraCompanyIdList.stream().filter(id -> !Strings.isNullOrEmpty(id))
+                .distinct().collect(Collectors.toList()); // get distinct
 
         return Optional.ofNullable(cacheImpl.getCustomLocation(totalInttraCompanyIdList, unlocCode));
     }
