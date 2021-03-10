@@ -111,7 +111,6 @@ public class EmailSenderTest {
 
     Assert.assertNotNull(emailContent);
     Assert.assertEquals(fromEmailAddress, emailContent.getSource());
-    System.out.println(emailContent.getContentHtml());
     expectedEmailHtmlString = expectedEmailHtmlString.replaceAll("\\r", "").replaceAll("\\n", "");
     String actualString = emailContent.getContentHtml().replaceAll("\\r", "").replaceAll("\\n", "");
 
