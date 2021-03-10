@@ -282,7 +282,7 @@ public class RegistrationService {
                 .registrationId(registrationId)
                 .version(versionNumber)
                 .registrationStatus(RegistrationStatus.DECLINED)
-                .logMessage(String.format(LOG_MESSAGE_REGISTRATION_DECLINED, declinedEmailType.getDescription()))
+                .logMessage(LOG_MESSAGE_REGISTRATION_DECLINED)
                 .build();
 
         RegistrationDetail updatedRegistration = registrationDetailService.validateAndUpdate(registrationDetailToUpdate, loggedInUser);
