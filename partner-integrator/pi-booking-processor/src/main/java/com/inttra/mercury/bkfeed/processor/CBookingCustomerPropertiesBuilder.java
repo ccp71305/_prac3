@@ -198,6 +198,7 @@ public class CBookingCustomerPropertiesBuilder extends
         PIBRHdrCommentType piBRHdrCommentType = null;
         PIBRPropertiesType.Comments piBRComments = null;
         StringBuilder generalComments = null;
+        StringBuilder customerChangeSummary = null;
         final String DELIMITER = " ";
         if (null != bkHarmPropertiesType.getComments()) {
 
@@ -222,6 +223,15 @@ public class CBookingCustomerPropertiesBuilder extends
                             }
                             generalComments.append(bkHarmComment.getValue());
                         }
+                        if (IBookingFeedConstants.EXPORT_BC_BK_HARM_COMMENTS_CUSTOMER_CHANGE_SUMMARY
+                                .equals(bkHarmComment.getType())) {
+                            if (null == customerChangeSummary) {
+                                customerChangeSummary = new StringBuilder();
+                            } else {
+                                customerChangeSummary.append(DELIMITER);
+                            }
+                            customerChangeSummary.append(bkHarmComment.getValue());
+                        }
                     }
                 }
             }
@@ -232,6 +242,16 @@ public class CBookingCustomerPropertiesBuilder extends
             String generalCommentsString = CBKFeedUtil.subString(
                     generalComments.toString(), MAX_LENGTH);
             piBRHdrCommentType.setValue(generalCommentsString);
+            piBRComments.getComment().add(piBRHdrCommentType);
+            piBRPropertiesType.setComments(piBRComments);
+        }
+
+        if (null != customerChangeSummary) {
+            piBRHdrCommentType
+                    .setType(PIBRHdrCommentTypeValues.CUSTOMER_CHANGE_SUMMARY);
+            String customerChangeSummaryString = CBKFeedUtil.subString(
+                    customerChangeSummary.toString(), MAX_LENGTH);
+            piBRHdrCommentType.setValue(customerChangeSummaryString);
             piBRComments.getComment().add(piBRHdrCommentType);
             piBRPropertiesType.setComments(piBRComments);
         }

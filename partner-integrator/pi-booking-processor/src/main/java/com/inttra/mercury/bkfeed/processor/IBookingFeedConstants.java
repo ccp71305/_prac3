@@ -55,6 +55,8 @@ public interface IBookingFeedConstants {
 
     public static String EXPORT_BC_BK_HARM_COMMENTS_CARRIER_COMMODITY_SUMMARY = "CarrierCommoditySummary";
 
+    public static String EXPORT_BC_BK_HARM_COMMENTS_CUSTOMER_CHANGE_SUMMARY = "CustomerChangeSummary";
+
     public static String EXPORT_BC_BK_HARM_COMMENTS_CARRIER_REASON_FOR_CHANGE = "CarrierReasonForChange";
 
     public static String EXPORT_BC_BK_HARM_COMMENTS_CARRIER_TERMS_AND_CONDITIONS = "CarrierTermsAndConditions";

@@ -155,6 +155,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 bcPendingReasonTypeList.add(EnumMapper.getInstance().getEnumObject(piBCPendingReasonType));
             });
             confirmPendingMessage.setPendingReason(bcPendingReasonTypeList.stream().filter(Objects::nonNull).collect(Collectors.toList()));
+            confirmPendingMessage.setPendingDescription(bcPendingDetails.getPendingDescription());
         }
 
     }
@@ -388,9 +389,11 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                     SplitReason splitReason = null;
                     if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.DOCUMENTATION) {
                         splitReason = SplitReason.Documentation;
-                    } else if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.CONTAINERS_ROLLED) {
+                    }
+                    if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.CONTAINERS_ROLLED) {
                         splitReason = SplitReason.ContainersRolled;
-                    } else if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.PER_CONTAINER_RELEASE) {
+                    }
+                    if (pibcSplitReasonTypeValues == PIBCSplitReasonTypeValues.PER_CONTAINER_RELEASE) {
                         splitReason = SplitReason.PerContainerRelease;
                     }
                     if (splitReason != null) {
