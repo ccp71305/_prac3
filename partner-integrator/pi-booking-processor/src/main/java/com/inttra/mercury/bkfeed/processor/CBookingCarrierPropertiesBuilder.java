@@ -1235,14 +1235,17 @@ public class CBookingCarrierPropertiesBuilder {
                         if (IBookingFeedConstants.EXPORT_BC_BK_HARM_EQUIPMENT_AVAILABILITY_VERIFICATION
                                 .equals(pendingReason.getCode())) {
                             piBCPendingDetailsType.getPendingReason().add(PIBCPendingReasonTypeValues.EQUIPMENT_AVAILABILITY_VERIFICATION);
-                        } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_HAZARDOUS_COMMODITY_VERIFICATION
+                        }
+                        if (IBookingFeedConstants.EXPORT_BC_BK_HARM_HAZARDOUS_COMMODITY_VERIFICATION
                                 .equals(pendingReason.getCode())) {
                             piBCPendingDetailsType.getPendingReason().
                                     add(PIBCPendingReasonTypeValues.HAZARDOUS_COMMODITY_VERIFICATION);
-                        } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_CHARGE_VERIFICATION
+                        }
+                        if (IBookingFeedConstants.EXPORT_BC_BK_HARM_CHARGE_VERIFICATION
                                 .equals(pendingReason.getCode())) {
                             piBCPendingDetailsType.getPendingReason().add(PIBCPendingReasonTypeValues.CHARGE_VERIFICATION);
-                        } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_SLOTS_AVAILABILITY_VERIFICATION
+                        }
+                        if (IBookingFeedConstants.EXPORT_BC_BK_HARM_SLOTS_AVAILABILITY_VERIFICATION
                                 .equals(pendingReason.getCode())) {
                             piBCPendingDetailsType.getPendingReason().add(PIBCPendingReasonTypeValues.SLOTS_AVAILABILITY_VERIFICATION);
                         }
