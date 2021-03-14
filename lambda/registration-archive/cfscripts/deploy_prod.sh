@@ -1,4 +1,4 @@
-dynamodbtablename=inttra2_pr_registration_RegistrationDetail
+dynamodbtablename=inttra2_prod_registration_RegistrationDetail
 dynamotableStreamARN=$(aws dynamodbstreams list-streams --table-name ${dynamodbtablename} --output text | awk -F "\t" '{print $2}')
 echo ${dynamotableStreamARN}
 
