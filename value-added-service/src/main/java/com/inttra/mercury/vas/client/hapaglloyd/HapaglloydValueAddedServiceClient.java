@@ -18,6 +18,7 @@ import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidator
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Entity;
+import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -82,8 +83,8 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceResponse hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
-            ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse);
-            //valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
+            ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, "");
+            valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
             return inttraValueAddedServiceResponse;
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
@@ -97,7 +98,8 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 null,
-                (request) -> request.post(Entity.entity(hapagLloydValueAddedServiceRequest, APPLICATION_JSON), HapagLloydValueAddedServiceResponse.class));
+                (request) -> request.post(Entity.entity(hapagLloydValueAddedServiceRequest, APPLICATION_JSON),
+                        new GenericType<HapagLloydValueAddedServiceResponse>() {}));
     }
 
     private MultivaluedMap<String, Object> getHeaders() {

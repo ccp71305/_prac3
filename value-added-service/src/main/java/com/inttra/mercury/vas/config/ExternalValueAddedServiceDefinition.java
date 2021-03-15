@@ -21,10 +21,6 @@ public class ExternalValueAddedServiceDefinition {
     @NotNull
     private String method;
 
-    private String userId;
-
-    private String password;
-
     @Valid
     @NotNull
     private int connectTimeout = 15000;
@@ -40,5 +36,7 @@ public class ExternalValueAddedServiceDefinition {
     private Map<String, String> queryParams;
     private Map<String, Object> headers;
     private Set<String> scacs;
+    private String userId;
+    private String password;
 
 }
