@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.joda.time.DateTime;
 
 import java.math.BigDecimal;
 
@@ -19,7 +18,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @ApiModel(description = "Is a dedicated item of the value added services set. Each value added service represents an instance of a dedicated value added service.")
-public class HapagLloydValueAddedServiceResponse {
+public class HapagLloydValueAddedService {
     private String typeCode;
 
     private String typeName;
@@ -36,9 +35,9 @@ public class HapagLloydValueAddedServiceResponse {
 
     private String unitPriceCurrency;
 
-    private Integer referenceId;
+    private Long referenceId;
 
-    private DateTime validUntil;
+    private String validUntil;
 
     private String termsAndConditions;
 
@@ -46,7 +45,7 @@ public class HapagLloydValueAddedServiceResponse {
 
     private BigDecimal version;
 
-    private String image;
+    private String imageApiUrl;
 
     private Boolean alreadyBooked;
 }

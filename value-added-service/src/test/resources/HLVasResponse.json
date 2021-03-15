@@ -1,0 +1,19 @@
+[
+  {
+    "typeCode": "REVN",
+    "typeName": "NEW REVENUE PRODUCT TEST",
+    "teaser": "<p>teaser</p>\n",
+    "typeLongDescription": "<p>descr</p>\n",
+    "scope": "CONTAINER",
+    "unitOfPrice": "CONTAINER",
+    "unitPriceAmount": 622,
+    "unitPriceCurrency": "USD",
+    "referenceId": 62717717379033489,
+    "validUntil": "9999-12-31",
+    "termsAndConditions": "https://www.hapag-lloyd.com/en/meta/terms-conditions-transport.html\n",
+    "advertising": "https://www.hapag-lloyd.com/en/online-business.html",
+    "version": 1,
+    "imageApiUrl": "https://api-test.hlag.com/test-qa/v1/specialproducts/images",
+    "alreadyBooked": false
+  }
+]

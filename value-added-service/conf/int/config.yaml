@@ -103,12 +103,11 @@ externalVasServices:
   - name: hapaglloydAuth
     uri: https://api-test.hlag.com/test-qa/v1/basis/authentication/authenticate
     method: POST
-    userId: ${awsps:/inttra/int/vas/hapaglloyd/userId}
-    password: ${awsps:/inttra/int/vas/hapaglloyd/password}
     headers:
       x-ibm-client-id: ${awsps:/inttra/int/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra/int/vas/hapaglloyd/authclientsecret}
-
+    userId: ${awsps:/inttra/int/vas/hapaglloyd/userId}
+    password: ${awsps:/inttra/int/vas/hapaglloyd/password}
 dynamoDbConfig:
   environment: inttra_int
 
