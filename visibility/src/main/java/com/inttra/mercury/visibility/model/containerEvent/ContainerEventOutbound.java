@@ -6,19 +6,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.model.DateToEpochSecond;
-import com.inttra.mercury.visibility.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
-import com.inttra.mercury.visibility.model.containerEvent.converters.ContainerEventSubmissionConverter;
+import com.inttra.mercury.visibility.model.containerEvent.converters.SubscriptionConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.OffsetDateTime;
 import java.util.Date;
 
 @JsonIgnoreProperties(ignoreUnknown=true)
@@ -27,7 +24,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBTable(tableName = "container_events_outbound")
-public class ContainerEventOutbound implements DynamoDBRangeKey<String, Date> {
+public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date> {
     public static final String TABLE_NAME = "container_events_outbound";
 
     @DynamoDBHashKey(attributeName = "ediId")
@@ -42,8 +39,29 @@ public class ContainerEventOutbound implements DynamoDBRangeKey<String, Date> {
     private Date expiresOn;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = SubscriptionConverter.class)
+    private Subscription subscriptionDetails;
+
+    @DynamoDBAttribute
     private String inboundContainerEventId;
 
-    
+    @Override
+    public String getHashKey() {
+        return getEdiId();
+    }
 
+    @Override
+    public void setHashKey(String hashKey) {
+        setEdiId(hashKey);
+    }
+
+    @Override
+    public Date getSortKey() {
+        return getCreationTimestamp();
+    }
+
+    @Override
+    public void setSortKey(Date sortKey) {
+        setCreationTimestamp(sortKey);
+    }
 }
