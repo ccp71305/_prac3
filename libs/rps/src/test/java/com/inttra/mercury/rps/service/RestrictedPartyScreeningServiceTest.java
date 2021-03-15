@@ -28,7 +28,7 @@ public class RestrictedPartyScreeningServiceTest {
   @Before
   public void setUp() throws Exception {
 
-      Environment environment = new Environment("TestEnvironment", null, null, new MetricRegistry(), null);
+      Environment environment = new Environment("TestEnvironment");
       JerseyClientConfiguration jerseyClientConfiguration = new JerseyClientConfiguration();
 
       rpsSeriviceDefinition = new ServiceDefinition();

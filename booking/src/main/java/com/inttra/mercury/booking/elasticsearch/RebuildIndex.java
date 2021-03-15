@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.elasticsearch;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.dropwizard.Application;
+import io.dropwizard.cli.EnvironmentCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,24 +25,18 @@ import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 import net.sourceforge.argparse4j.inf.Namespace;
 
-public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
+public class RebuildIndex extends EnvironmentCommand<BookingConfig> {
 
 	private static final Logger logger = LoggerFactory.getLogger(CreateIndex.class);
 
-	public RebuildIndex() {
-		super("rebuild-index", "Rebuild the booking Elasticsearch index from DynamoDB");
+	public RebuildIndex(Application application) {
+		super(application, "rebuild-index", "Rebuild the booking Elasticsearch index from DynamoDB");
 	}
 	
     @Override
-    protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-                       BookingConfig bookingConfig) throws Exception {
-    	
-    	Environment environment = new Environment(getName(), 
-				bootstrap.getObjectMapper(), 
-				bootstrap.getValidatorFactory().getValidator(), 
-				bootstrap.getMetricRegistry(), 
-				bootstrap.getClassLoader());
-    	
+    protected void run(Environment environment, Namespace namespace,
+                       BookingConfig bookingConfig) {
+		    	
     	Injector injector = Guice.createInjector(new BookingApplicationInjector(bookingConfig, environment),
     			new JerseyClientModule(bookingConfig, environment),
         		new ApplicationConfigurationInjector<>(bookingConfig, BookingConfig.class));
@@ -87,5 +83,4 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
     	logger.info(String.format("Reindexed %d bookings from %d details; %d failed to reindex", count, results.size(), failed));
     	
     }
-    
 }
