@@ -128,7 +128,7 @@ sqsConfigs:
     #outboundDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich_dlq
 
 threadPoolConfig:
-  threads: 16
+  threads: 8
   maximumTasks: 10
 
 eventLoggingConfig:
@@ -142,4 +142,4 @@ esConfiguration:
 
 features:
   enableInbound: true
-  enableMatching: false
+  enableMatching: true
