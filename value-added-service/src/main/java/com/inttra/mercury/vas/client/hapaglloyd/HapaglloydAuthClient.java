@@ -31,8 +31,8 @@ public class HapaglloydAuthClient {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         authRequestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
-        userId = "inttapi"; //serviceDefinition.getUserId();
-        password = "ERG21VZH"; //serviceDefinition.getPassword();
+        userId = serviceDefinition.getUserId();
+        password = serviceDefinition.getPassword();
 
         if (StringUtils.isBlank(userId) || StringUtils.isBlank(password) || authRequestHeaders == null || authRequestHeaders.size() == 0 ) {
             throw new IllegalArgumentException("Missing authentication parameters for HapagLloyd");
