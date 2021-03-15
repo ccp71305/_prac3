@@ -10,8 +10,8 @@ import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.dynamodb.ValueAddedServiceDao;
 import com.inttra.mercury.vas.mappers.hapaglloyd.HapaglloydToInttraValuesAddedServiceResponseMapper;
 import com.inttra.mercury.vas.mappers.hapaglloyd.InttraToHapaglloydValueAddedServiceRequestMapper;
+import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedService;
 import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedServiceRequest;
-import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForHapaglloyd;
@@ -22,6 +22,7 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Set;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
@@ -82,7 +83,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
         try {
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            HapagLloydValueAddedServiceResponse hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
+            List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, "");
             valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
             return inttraValueAddedServiceResponse;
@@ -92,14 +93,14 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
         }
     }
 
-    private HapagLloydValueAddedServiceResponse sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
+    private List<HapagLloydValueAddedService> sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
         return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 null,
                 (request) -> request.post(Entity.entity(hapagLloydValueAddedServiceRequest, APPLICATION_JSON),
-                        new GenericType<HapagLloydValueAddedServiceResponse>() {}));
+                        new GenericType<List<HapagLloydValueAddedService>>() {}));
     }
 
     private MultivaluedMap<String, Object> getHeaders() {

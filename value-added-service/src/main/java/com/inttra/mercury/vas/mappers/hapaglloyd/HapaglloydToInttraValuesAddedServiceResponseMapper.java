@@ -1,7 +1,6 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
 import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedService;
-import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.Scope;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
@@ -21,7 +20,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class HapaglloydToInttraValuesAddedServiceResponseMapper {
 
-    public ValueAddedServiceResponse mapResponse(String scacCode, HapagLloydValueAddedServiceResponse hapagLloydValueAddedServiceResponse, String locale) {
+    public ValueAddedServiceResponse mapResponse(String scacCode, List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse, String locale) {
         return ValueAddedServiceResponse
                 .builder()
                 .id(UUID.randomUUID().toString())
@@ -29,14 +28,12 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    List<ValueAddedServiceProduct> mapValueAddedServiceProducts(String scacCode, HapagLloydValueAddedServiceResponse hapagLloydValueAddedServiceResponse, String locale){
+    List<ValueAddedServiceProduct> mapValueAddedServiceProducts(String scacCode, List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse, String locale){
 
         if (hapagLloydValueAddedServiceResponse != null
-                && hapagLloydValueAddedServiceResponse.getValueAddedServices() != null
-                && hapagLloydValueAddedServiceResponse.getValueAddedServices().size() > 0) {
+                && hapagLloydValueAddedServiceResponse.size() > 0) {
             List<ValueAddedServiceProduct> valueAddedServiceProducts = new ArrayList<>();
             hapagLloydValueAddedServiceResponse
-                    .getValueAddedServices()
                     .stream()
                     .filter(Objects::nonNull)
                     .forEach( vas -> valueAddedServiceProducts.add(mapValueAddedServiceProduct(scacCode, vas, locale)));

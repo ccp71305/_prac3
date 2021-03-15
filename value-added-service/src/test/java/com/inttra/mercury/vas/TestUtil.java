@@ -1,5 +1,7 @@
 package com.inttra.mercury.vas;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
@@ -14,6 +16,8 @@ import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -93,5 +97,17 @@ public class TestUtil {
         definition.setRetries(1);
         definition.setMethod("get");
         return definition;
+    }
+
+    public static final <E> E getJsonResource(String resource, TypeReference<E> typeReference) {
+        try {
+            return JsonSupport.OBJECT_MAPPER.readValue(getResource(resource), typeReference);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static final InputStream getResource(String resource) {
+        return TestUtil.class.getClassLoader().getResourceAsStream(resource);
     }
 }

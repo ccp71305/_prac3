@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.joda.time.DateTime;
 
 import java.math.BigDecimal;
 
@@ -36,9 +35,9 @@ public class HapagLloydValueAddedService {
 
     private String unitPriceCurrency;
 
-    private Integer referenceId;
+    private Long referenceId;
 
-    private DateTime validUntil;
+    private String validUntil;
 
     private String termsAndConditions;
 
