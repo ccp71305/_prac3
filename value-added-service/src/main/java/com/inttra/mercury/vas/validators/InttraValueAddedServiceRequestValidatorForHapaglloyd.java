@@ -6,6 +6,7 @@ import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
+import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -75,7 +76,8 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
 
     void validateLocation(String unlocCode, String fieldName, List<String> errorMessages) {
         if (StringUtils.isNotBlank(unlocCode)) {
-            if (geographyClient.getLocationByUncode(unlocCode) == null || geographyClient.getLocationByUncode(unlocCode).getLocationId() == 0) {
+            Geography location = geographyClient.getLocationByUncode(unlocCode);
+            if (location == null || location.getLocationId() == 0) {
                 errorMessages.add(String.format(INVALID_VALUE, fieldName, unlocCode));
             }
         } else {
