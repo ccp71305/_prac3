@@ -247,13 +247,17 @@ public class CBookingCustomerPropertiesBuilder extends
         }
 
         if (null != customerChangeSummary) {
-            piBRHdrCommentType
-                    .setType(PIBRHdrCommentTypeValues.CUSTOMER_CHANGE_SUMMARY);
+            PIBRHdrCommentType changeSummaryCommentType = new PIBRHdrCommentType();
+            changeSummaryCommentType.setType(PIBRHdrCommentTypeValues.CUSTOMER_CHANGE_SUMMARY);
             String customerChangeSummaryString = CBKFeedUtil.subString(
                     customerChangeSummary.toString(), MAX_LENGTH);
-            piBRHdrCommentType.setValue(customerChangeSummaryString);
-            piBRComments.getComment().add(piBRHdrCommentType);
-            piBRPropertiesType.setComments(piBRComments);
+            changeSummaryCommentType.setValue(customerChangeSummaryString);
+            if (piBRPropertiesType.getComments() != null) {
+                piBRPropertiesType.getComments().getComment().add(changeSummaryCommentType);
+            } else {
+                piBRComments.getComment().add(changeSummaryCommentType);
+                piBRPropertiesType.setComments(piBRComments);
+            }
         }
 
         log.debug("[Method Exit][CBookingCustomerPropertiesBuilder:populatePropertiesComments]");
