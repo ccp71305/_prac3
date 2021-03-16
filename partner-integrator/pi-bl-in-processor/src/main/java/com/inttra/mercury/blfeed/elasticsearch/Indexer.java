@@ -37,11 +37,13 @@ public class Indexer {
         IndexedBL indexedBL = new IndexedBL(si, siId);
         String json = JsonSupport.toJson(indexedBL);
         try {
-            jestClient.execute(new Index.Builder(json)
+            JestResult result = jestClient.execute(new Index.Builder(json)
                     .index(ElasticsearchSupport.INDEX_NAME)
                     .type(ElasticsearchSupport.TYPE_NAME)
                     .id(si.getInttraReference())
                     .build());
+            if(!result.isSucceeded())
+                logger.error("Error in BL ES Insert :" + result.getJsonString());
         } catch (IOException e) {
             throw new RuntimeIOException(e);
         }
