@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.joda.time.DateTime;
 
 /**
  * A Routing of shipment represents all parameters of a container based cargo transport in terms of locations (start, end) and time. Mandatory fields are placeOfCarrierReceipt, placeOfCarrierDelivery and one of earliestDepartureDate, latestDeliveryDate and voyageNumber.
@@ -18,11 +17,11 @@ import org.joda.time.DateTime;
 public class RoutingOfShipment {
   private String placeOfCarrierReceipt;
 
-  private DateTime earliestDepartureDate;
+  private String earliestDepartureDate;
 
   private String placeOfCarrierDelivery;
 
-  private DateTime latestDeliveryDate;
+  private String latestDeliveryDate;
 
   private String voyageNumber;
 

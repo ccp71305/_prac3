@@ -12,7 +12,6 @@ import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.PartyRole;
 import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTime;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -64,8 +63,8 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         RoutingOfShipment routingOfShipment = new RoutingOfShipment();
         routingOfShipment.setPlaceOfCarrierReceipt(inttraValueAddedServiceRequest.getPlaceOfReceipt());
         routingOfShipment.setPlaceOfCarrierDelivery(inttraValueAddedServiceRequest.getPlaceOfDelivery());
-        routingOfShipment.setEarliestDepartureDate(DateTime.parse(inttraValueAddedServiceRequest.getDepartureDate()));
-        routingOfShipment.setLatestDeliveryDate(DateTime.parse(inttraValueAddedServiceRequest.getLatestDeliveryDate()));
+        routingOfShipment.setEarliestDepartureDate(inttraValueAddedServiceRequest.getDepartureDate());
+        routingOfShipment.setLatestDeliveryDate(inttraValueAddedServiceRequest.getLatestDeliveryDate());
         routingOfShipment.setVesselName(inttraValueAddedServiceRequest.getVesselName());
         routingOfShipment.setVesselName(inttraValueAddedServiceRequest.getVesselName());
         hapagLloydValueAddedServiceRequest.setRoutingOfShipment(routingOfShipment);

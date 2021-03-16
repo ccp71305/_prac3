@@ -7,6 +7,7 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.common.SharedUtil;
 import com.inttra.mercury.vas.config.ExternalValueAddedServiceDefinition;
 import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthRequest;
+import com.inttra.mercury.vas.model.hapaglloyd.auth.AuthResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -45,15 +46,15 @@ public class HapaglloydAuthClient {
                 .password(password)
                 .orgUnit(EXT)
                 .build();
-        String token = client.makeApiCall(serviceDefinition.getMethod(),
+        AuthResponse authResponse = client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 authRequestHeaders,
                 null,
-                (request) -> request.post(Entity.json(authRequest), String.class));
-        if (StringUtils.isBlank(token)) {
+                (request) -> request.post(Entity.json(authRequest), AuthResponse.class));
+        if (authResponse == null || StringUtils.isBlank(authResponse.getToken())) {
             throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
         }
-        return token;
+        return authResponse.getToken();
     }
 }

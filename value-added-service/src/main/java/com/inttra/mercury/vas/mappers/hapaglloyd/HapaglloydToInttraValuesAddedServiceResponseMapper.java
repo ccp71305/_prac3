@@ -67,10 +67,11 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .amount(Double.parseDouble(hapagLloydValueAddedService.getUnitPriceAmount().toPlainString()))
                 .termsAndConditionsUrl(hapagLloydValueAddedService.getTermsAndConditions())
                 .termsAndConditionsValidationRequired(true)
+                .subscribable(true)
                 .build();
     }
 
-    RateLevel getRateLevel(Scope scope) {
+    private RateLevel getRateLevel(Scope scope) {
         if(Scope.SHIPMENT.equals(scope)) {
             return RateLevel.Shipment;
         }
