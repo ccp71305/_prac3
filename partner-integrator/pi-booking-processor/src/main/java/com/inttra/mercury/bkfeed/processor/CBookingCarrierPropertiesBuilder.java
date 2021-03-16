@@ -1229,9 +1229,11 @@ public class CBookingCarrierPropertiesBuilder {
                     .isEmpty()) {
                 List<StringAttributeCodeType> bkHarmpendingReasonList = bkHarmBookingPendingDetailsType
                         .getPendingReason();
+                if (bkHarmpendingReasonList != null && !bkHarmpendingReasonList.isEmpty() && piBCPendingDetailsType == null) {
+                    piBCPendingDetailsType = new PIBCPendingDetailsType();
+                }
                 for (StringAttributeCodeType pendingReason : bkHarmpendingReasonList) {
                     if (!CBKFeedUtil.isEmpty(pendingReason.getCode())) {
-                        piBCPendingDetailsType = new PIBCPendingDetailsType();
                         if (IBookingFeedConstants.EXPORT_BC_BK_HARM_EQUIPMENT_AVAILABILITY_VERIFICATION
                                 .equals(pendingReason.getCode())) {
                             piBCPendingDetailsType.getPendingReason().add(PIBCPendingReasonTypeValues.EQUIPMENT_AVAILABILITY_VERIFICATION);
