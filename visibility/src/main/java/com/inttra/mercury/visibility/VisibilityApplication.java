@@ -6,7 +6,7 @@ import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
-import com.inttra.mercury.visibility.config.DynamoContainerEventsTableCommand;
+import com.inttra.mercury.visibility.config.CreateTables;
 import com.inttra.mercury.visibility.config.VisibilityApplicationConfig;
 import com.inttra.mercury.visibility.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
@@ -41,7 +41,7 @@ public class VisibilityApplication {
                 .moduleGenerator((c, e) -> new SQSModule(e))
                 .moduleGenerator((c, e) -> new SNSModule(e))
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
-                .command(new DynamoContainerEventsTableCommand())
+                .command(new CreateTables())
                 .postSetupHook(VisibilityApplication::startEdiListener)
                 .build();
         server.run(args);
