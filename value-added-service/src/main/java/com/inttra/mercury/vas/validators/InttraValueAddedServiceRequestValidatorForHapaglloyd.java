@@ -6,6 +6,8 @@ import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
+import com.inttra.mercury.vas.networkservices.geography.model.Geography;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements InttraValueAddedServiceRequestValidation {
 
     private final static DateTimeFormatter DEPARTURE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -72,9 +75,11 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
     }
 
     void validateLocation(String unlocCode, String fieldName, List<String> errorMessages) {
-        if (StringUtils.isNotBlank(unlocCode) &&
-                (geographyClient.getLocationByUncode(unlocCode) == null || geographyClient.getLocationByUncode(unlocCode).getLocationId() == 0)) {
-            errorMessages.add(String.format(INVALID_VALUE, fieldName, unlocCode));
+        if (StringUtils.isNotBlank(unlocCode)) {
+            Geography location = geographyClient.getLocationByUncode(unlocCode);
+            if (location == null || location.getLocationId() == 0) {
+                errorMessages.add(String.format(INVALID_VALUE, fieldName, unlocCode));
+            }
         } else {
             errorMessages.add(String.format(IS_REQUIRED, fieldName));
         }

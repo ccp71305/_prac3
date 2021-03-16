@@ -12,9 +12,7 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -82,6 +80,7 @@ public class ValueAddedServiceClientService {
         try {
             return List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
         } catch (WebApplicationException webApplicationException) {
+            log.error(webApplicationException.getMessage());
             return Collections.emptyList();
         }
     }

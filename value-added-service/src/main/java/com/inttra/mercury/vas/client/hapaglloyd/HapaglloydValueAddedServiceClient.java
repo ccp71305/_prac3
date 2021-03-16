@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Set;
 
 import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
 public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServiceClient {
@@ -99,7 +98,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 null,
-                (request) -> request.post(Entity.entity(hapagLloydValueAddedServiceRequest, APPLICATION_JSON),
+                (request) -> request.post(Entity.json(hapagLloydValueAddedServiceRequest),
                         new GenericType<List<HapagLloydValueAddedService>>() {}));
     }
 

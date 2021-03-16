@@ -6,6 +6,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.vas.client.ExternalValueAddedServiceClient;
 import com.inttra.mercury.vas.client.cma.CmaValueAddedServiceClient;
+import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClient;
 import io.dropwizard.setup.Environment;
 
 public class ValueAddedServiceModule extends AbstractModule {
@@ -40,5 +41,6 @@ public class ValueAddedServiceModule extends AbstractModule {
 
         Multibinder<ExternalValueAddedServiceClient> multibinder = Multibinder.newSetBinder(binder(), ExternalValueAddedServiceClient.class);
         multibinder.addBinding().to(CmaValueAddedServiceClient.class);
+        multibinder.addBinding().to(HapaglloydValueAddedServiceClient.class);
     }
 }
