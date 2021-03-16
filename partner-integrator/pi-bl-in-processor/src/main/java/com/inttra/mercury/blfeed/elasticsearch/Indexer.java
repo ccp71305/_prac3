@@ -33,14 +33,14 @@ public class Indexer {
     }
 
     @Timed
-    public IndexedBL index(BLContract si, String siId) {
-        IndexedBL indexedBL = new IndexedBL(si, siId);
+    public IndexedBL index(BLContract bl, String blId) {
+        IndexedBL indexedBL = new IndexedBL(bl, blId);
         String json = JsonSupport.toJson(indexedBL);
         try {
             JestResult result = jestClient.execute(new Index.Builder(json)
                     .index(ElasticsearchSupport.INDEX_NAME)
                     .type(ElasticsearchSupport.TYPE_NAME)
-                    .id(si.getInttraReference())
+                    .id(bl.getInttraReference())
                     .build());
             if(!result.isSucceeded())
                 logger.error("Error in BL ES Insert :" + result.getJsonString());
@@ -48,7 +48,7 @@ public class Indexer {
             throw new RuntimeIOException(e);
         }
 
-        logger.info(String.format("Indexed si %s", indexedBL.getId()));
+        logger.info(String.format("Indexed bl %s", indexedBL.getId()));
         return indexedBL;
     }
 
@@ -60,7 +60,7 @@ public class Indexer {
                         .type(ElasticsearchSupport.TYPE_NAME)
                         .build());
                 if(!result.isSucceeded())
-                    logger.error("Error in SI ES Delete :" + result.getJsonString());
+                    logger.error("Error in BL ES Delete :" + result.getJsonString());
             }
         } catch (IOException e) {
             throw new RuntimeIOException(e);
