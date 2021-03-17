@@ -21,10 +21,14 @@ public class DynamoContainerEventsTableCommand extends AbstractDynamoCommand<Vis
             VisibilityApplicationConfig applicationConfig) throws InterruptedException {
 
         DynamoDbTableCreationCommandConfig containerEventsTableConfig = applicationConfig.getTableConfig(ContainerTrackingEvent.CONTAINER_EVENTS_TABLE_NAME);
-        execute((client, dynamoDBMapper) -> {
-            createTableAndWaitUntilActive(client, dynamoDBMapper, ContainerTrackingEvent.class, containerEventsTableConfig.getReadThroughput(), containerEventsTableConfig.getWriteThroughput(), containerEventsTableConfig.getGlobalSecondaryIndexes());
-            createGlobalSecondaryIndexesIfNotExist(containerEventsTableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerTrackingEvent.class);
-        }, applicationConfig.getDynamoDbConfig());
+        if (containerEventsTableConfig != null) {
+            execute((client, dynamoDBMapper) -> {
+                createTableAndWaitUntilActive(client, dynamoDBMapper, ContainerTrackingEvent.class, containerEventsTableConfig.getReadThroughput(), containerEventsTableConfig.getWriteThroughput(), containerEventsTableConfig.getGlobalSecondaryIndexes());
+                createGlobalSecondaryIndexesIfNotExist(containerEventsTableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerTrackingEvent.class);
+            }, applicationConfig.getDynamoDbConfig());
+        } else {
+            log.error("MISSING CONFIG FOR {}", ContainerTrackingEvent.CONTAINER_EVENTS_TABLE_NAME);
+        }
     }
 
 
