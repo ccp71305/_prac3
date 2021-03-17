@@ -25,7 +25,7 @@ import java.util.Date;
 @AllArgsConstructor
 @DynamoDBTable(tableName = "container_events_outbound")
 public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date> {
-    public static final String TABLE_NAME = "container_events_outbound";
+    public static final String CONTAINER_EVENTS_OUTBOUND_TABLE_NAME = "container_events_outbound";
 
     @DynamoDBHashKey(attributeName = "ediId")
     private String ediId;

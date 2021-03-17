@@ -19,13 +19,17 @@ public class DynamoContainerEventsOutboundTableCommand extends AbstractDynamoCom
                     Namespace namespace,
                     VisibilityApplicationConfig applicationConfig) throws InterruptedException {
 
-        DynamoDbTableCreationCommandConfig tableConfig = applicationConfig.getTableConfig(ContainerEventOutbound.TABLE_NAME);
-        execute((client, dynamoDBMapper) -> {
-            createTableAndWaitUntilActive(client, dynamoDBMapper, ContainerEventOutbound.class, tableConfig.getReadThroughput(), tableConfig.getWriteThroughput(), tableConfig.getGlobalSecondaryIndexes());
-            if (tableConfig.getGlobalSecondaryIndexes() != null) {
-                createGlobalSecondaryIndexesIfNotExist(tableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerEventOutbound.class);
-            }
-        }, applicationConfig.getDynamoDbConfig());
+        DynamoDbTableCreationCommandConfig tableConfig = applicationConfig.getTableConfig(ContainerEventOutbound.CONTAINER_EVENTS_OUTBOUND_TABLE_NAME);
+        if (tableConfig != null) {
+            execute((client, dynamoDBMapper) -> {
+                createTableAndWaitUntilActive(client, dynamoDBMapper, ContainerEventOutbound.class, tableConfig.getReadThroughput(), tableConfig.getWriteThroughput(), tableConfig.getGlobalSecondaryIndexes());
+                if (tableConfig.getGlobalSecondaryIndexes() != null) {
+                    createGlobalSecondaryIndexesIfNotExist(tableConfig.getGlobalSecondaryIndexes(), client, dynamoDBMapper, ContainerEventOutbound.class);
+                }
+            }, applicationConfig.getDynamoDbConfig());
+        } else {
+            log.error("MISSING CONFIG FOR {}", ContainerEventOutbound.CONTAINER_EVENTS_OUTBOUND_TABLE_NAME);
+        }
     }
 }
 
