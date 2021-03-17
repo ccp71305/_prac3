@@ -174,19 +174,13 @@ public class BookingApplication {
 	}
 
 	public static InttraServer<BookingConfig> newServer() {
-		return InttraServer.<BookingConfig>builder()
+		InttraServer server = InttraServer.<BookingConfig>builder()
 				.moduleGenerator(BookingApplicationInjector::generator)
 				.command(new CreateTables()) // Custom Commands
 				.command(new DeleteTables())
 				.command(new CreateIndex())
 				.command(new DeleteIndex())
-				.command(new RebuildIndex())
 				.command(new S3Archive())
-				// .tasks() // Custom Tasks.
-				// .bundle(Assets) // Include Asset Bundle
-				.bundle(new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/booking/swagger", "index.html"))
-				.bundle(new RedirectBundle(new PathRedirect("/booking/swagger", "/booking/swagger/index.html?url=/booking/swagger.json")))
-				.bundle(new MultiPartBundle()) // Include Asset Bundle
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
@@ -205,69 +199,10 @@ public class BookingApplication {
                         TemplateResource.class,
 						CarrierSpotRatesResource.class)) // Jersey Resources
 				.postSetupHook(BookingApplication::configureLifecycle)
-				.postSetupHook(BookingApplication::configureSwagger)
 				.postSetupHook(BookingApplication::startListener)
 				.build();
-	}
-
-	public static final void configureSwagger(BookingConfig bookingConfig, Environment environment, Injector injector) {
-
-		DefaultServerFactory serverFactory = (DefaultServerFactory) bookingConfig.getServerFactory();
-		Optional<String> rootPath = serverFactory.getJerseyRootPath();
-
-		if (bookingConfig.isEnableSwaggerUI()) {
-
-			// compensate for swagger's broken classpath scanning behavior by configuring it directly
-			// as described at: http://danielflower.github.io/2016/04/01/Swagger-with-embedded-jetty-without-magic.html
-
-			ResourceConfig rc = environment.jersey().getResourceConfig();
-
-			ModelConverters.getInstance().addConverter(new BookingModelConverter());
-
-			SwaggerContextService scs = new SwaggerContextService()
-					.withSwaggerConfig(new SwaggerConfig() {
-						public Swagger configure(Swagger swagger) {
-							Info info = new Info();
-							info.setTitle("Trireme API");
-							info.setVersion("1.0");
-							swagger.setInfo(info);
-							rootPath.ifPresent(x -> swagger.setBasePath(x));
-							return swagger;
-						}
-
-						public String getFilterClass() {
-							return null;
-						}
-					})
-					.withScanner(new Scanner() {
-						private boolean prettyPrint = true;
-
-						public Set<Class<?>> classes() {
-							return rc.getInstances().stream()
-									.map(Object::getClass)
-									//                                    .peek(x -> logger.info(String.valueOf(x)))
-									.collect(Collectors.toSet());
-						}
-
-						public boolean getPrettyPrint() {
-							return prettyPrint;
-						}
-
-						public void setPrettyPrint(boolean b) {
-							prettyPrint = b;
-						}
-					})
-					.initConfig()
-					.initScanner();
-
-			rc.register(io.swagger.jaxrs.listing.ApiListingResource.class);
-
-			logger.info(String.format("Enabled Swagger UI at %s", scs.getBasePath()));
-
-		} else {
-			logger.info("Not enabling Swagger UI");
-		}
-
+		
+		return server;
 	}
 
 	private static void startListener(BookingConfig config, Environment env, Injector injector)
