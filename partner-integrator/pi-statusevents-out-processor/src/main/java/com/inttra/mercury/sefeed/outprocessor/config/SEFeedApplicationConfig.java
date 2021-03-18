@@ -28,7 +28,13 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     @Valid
-    private SQSConfig sqsDestinationConfig;
+    private SQSConfig sqsDistributorConfig;
+
+
+    @JsonProperty
+    @NotNull
+    @Valid
+    private SQSConfig sqsRestDistributorConfig;
 
     @JsonProperty
     @NotNull

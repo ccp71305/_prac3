@@ -12,6 +12,7 @@ import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
 import com.inttra.mercury.sefeed.outprocessor.support.Utils;
+import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -44,10 +45,10 @@ public class OutboundProcessor extends AbstractTask {
         log.info("Processing SE message with id :" + keyId);
         try {
             ContainerEvent containerEvent = getContainerEvent(keyId);
-            List<String> ipfIds = subscriptionService.getSubscribedIPFList(containerEvent);
-            if (ipfIds != null && !ipfIds.isEmpty()) {
+            List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
+            if (subscriptionList != null && !subscriptionList.isEmpty()) {
                 String outContent = containerEvent.getMessage();
-                appianwayIntegrator.outbound(outContent, ipfIds, keyId);
+                appianwayIntegrator.outbound(outContent, subscriptionList, keyId);
             }
             log.info("Successfully Processed SE message with id :" + keyId);
         } catch (Exception ex) {

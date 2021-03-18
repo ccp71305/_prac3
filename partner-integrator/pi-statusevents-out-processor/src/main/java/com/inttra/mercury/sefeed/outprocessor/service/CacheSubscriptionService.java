@@ -45,11 +45,11 @@ public class CacheSubscriptionService {
                 });
     }
 
-    public List<String> getSubscribedIPFList(ContainerEvent containerEvent) {
+    public List<Subscription> getSubscriptions(ContainerEvent containerEvent) {
         try {
             List<Subscription> listSubscriptions = subscriptionCache.get(-100);
 
-            List<String> ipfs = new ArrayList<>();
+            List<Subscription> subscriptions = new ArrayList<>();
             Map<String, Object> valuesMap = new HashMap<>();
             List lst = getAllTransactionPartyId(containerEvent);
             if (lst != null && !lst.isEmpty()) {
@@ -60,10 +60,10 @@ public class CacheSubscriptionService {
                         ConditionOperator.AND,
                         valuesMap
                 )) {
-                    ipfs.addAll(subscription.getEDIActions().stream().filter(Objects::nonNull).map(Action::getRefId).collect(Collectors.toList()));
+                    subscriptions.add(subscription);
                 }
             }
-            return ipfs;
+            return subscriptions;
         } catch (ExecutionException | UncheckedExecutionException e) {
             if (e.getCause() instanceof RecoverableException)
                 throw new RecoverableException(e.getCause());
