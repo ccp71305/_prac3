@@ -36,6 +36,9 @@ public class Party {
     @ApiModelProperty(required = true, value = "Party Role.") //TODO: whu not enum?
     private String role;
 
+    @Size(max = 70, message = ERROR_999990)
+    private String name;
+
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
     @ApiModelProperty(value = "Must be INTTRA Partner ID if provided. Booker and Carrier - must include partyINTTRACompanyId or partyAlias.")

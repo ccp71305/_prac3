@@ -32,7 +32,7 @@ public class Contact {
 
     @NotNull(message = ERROR_666660)
     @ApiModelProperty(value = "Note: Information Contact and Notification Contact type is used for Transaction Party Contact.")
-    //private ContactType contactType;
+    private ContactType contactType;
 
     @StringListPattern(max = 512, message = ERROR_999990)
     private List<String> phones = new ArrayList<>();
