@@ -193,7 +193,7 @@ public class BoundedThreadPoolTest {
         }
         assertEquals(6, cnt);
         assertEquals(3, boundedThreadPool.getTaskCount());
-        assertEquals(2, work.get());
+        assertTrue(2 <= work.get());
     }
     
 }
