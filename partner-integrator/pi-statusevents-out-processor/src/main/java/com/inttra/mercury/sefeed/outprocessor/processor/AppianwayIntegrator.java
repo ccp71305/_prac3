@@ -44,9 +44,8 @@ public class AppianwayIntegrator {
                 fileName,
                 outContent);
         for (Subscription subscription : subscriptionList) {
-            for(Action action : subscription.getActions()){
-                if(action.getActionType().equals(ActionType.EDI) ||  action.getActionType().equals(ActionType.EDI_WEBHOOK))
-                    sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
+            for(Action action : subscription.getEDIAndEDIWebHookActions()){
+                sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
             }
         }
     }
