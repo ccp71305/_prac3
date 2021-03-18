@@ -31,5 +31,6 @@ public class TransportDetail {
     private Location placeOfCarrierDelivery;
     private String vessel;
     private  String imoNumber;
+    private  String voyageNumber;
     private  String carrierSCAC;
 }

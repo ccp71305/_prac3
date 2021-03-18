@@ -14,7 +14,7 @@ import java.util.Map;
 
 @Slf4j
 public class DynamoSIDraftTableCommand extends AbstractDynamoCommand<SIApplicationConfig> {
-    private static final Map<String, Class> DYNAMODB_TABLE_CLASS = Map.of(DynamoDBSIDraft.TABLE_NAME, DynamoDBSIDraft.class);
+    private static final Map<String, Class> DYNAMO_TABLE_CLASS = Map.of(DynamoDBSIDraft.TABLE_NAME, DynamoDBSIDraft.class);
 
     public DynamoSIDraftTableCommand() {
         super();
@@ -27,7 +27,7 @@ public class DynamoSIDraftTableCommand extends AbstractDynamoCommand<SIApplicati
         List<DynamoDbTableCreationCommandConfig> siDraftTableConfigs = applicationConfig.getDynamoDbTableConfig();
         if (siDraftTableConfigs != null) {
             for(DynamoDbTableCreationCommandConfig tableConfig : siDraftTableConfigs) {
-                Class<?> dynamoDbClass = DYNAMODB_TABLE_CLASS.get(tableConfig.getTableName());
+                Class<?> dynamoDbClass = DYNAMO_TABLE_CLASS.get(tableConfig.getTableName());
                 if (dynamoDbClass != null) {
                     List<DynamoDbGsiConfig> globalSecondaryIndexes =
                             (tableConfig.getGlobalSecondaryIndexes() == null)

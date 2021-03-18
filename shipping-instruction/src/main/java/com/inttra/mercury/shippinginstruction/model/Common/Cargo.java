@@ -55,6 +55,5 @@ public class Cargo {
     private List<String> mcin = new ArrayList<String>();
     private Party actualShipper;
     private Party actualConsignee;
-    private List<DangerousGoods> dangerousGoods = new ArrayList<DangerousGoods>();
     private List<SplitGoodsDetails> splitGoodsDetails = new ArrayList<SplitGoodsDetails>();
 }
