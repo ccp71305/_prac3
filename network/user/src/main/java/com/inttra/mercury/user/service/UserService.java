@@ -5,6 +5,11 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.client.AuthClient;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
+import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.utils.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
@@ -29,18 +34,30 @@ public class UserService {
     private EmailValidator emailValidator;
     private MercuryUserService mercuryUserService;
     private InttraUserService inttraUserService;
+    private AuthClient authClient;
+    private SecurityResources securityResources;
+    private EmailSender emailSender;
+    private RestrictedPartyScreeningService rpsService;
 
     @Inject
     public UserService(MercuryUserService mercuryUserService,
                        InttraUserService inttraUserService,
-                       EmailValidator emailValidator) {
+                       EmailValidator emailValidator,
+                       EmailSender emailSender,
+                       AuthClient authClient,
+                       ApplicationConfiguration applicationConfiguration,
+                       RestrictedPartyScreeningService restrictedPartyScreeningService) {
         this.mercuryUserService = mercuryUserService;
         this.inttraUserService = inttraUserService;
         this.emailValidator = emailValidator;
+        this.authClient = authClient;
+        this.securityResources = applicationConfiguration.getSecurityResources();
+        this.emailSender = emailSender;
+        this.rpsService = restrictedPartyScreeningService;
     }
 
     @Transactional
-    public User addUser(InttraPrincipal inttraPrincipal, User user) {
+    public User addUser(InttraPrincipal inttraPrincipal, User user, String token) {
         verifyUserCompany(inttraPrincipal, user);
 
         //prep user
@@ -53,24 +70,26 @@ public class UserService {
 
         validateUserBeforeAdd(user);
         User newUser = createUser(inttraPrincipal, user);
-
+        sendActivationEmail(user, token);
         return newUser;
 
     }
 
-    private void sendActivationEmail(User newUser, boolean resendFlag) {
+    private void sendActivationEmail(User newUser, String token) {
         if(!IDP_PROVIDER_INTTRA.equals(newUser.getIdpProvider())) {
             return;
         }
-        Token token = fetchOneTimeToken(newUser, resendFlag);
 
-        String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
+
+        Token oneTimeToken = authClient.getOneTimeToken(token, newUser.getUserId().toString());
+
+        String activationLink = securityResources.getResetPasswordUri() + "?token=" + oneTimeToken.getAccessToken()
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(securityResources.getLandingPage().getBytes())
                 + "&preferredLanguage=" + newUser.getPreferredLanguage();
 
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
-                newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
-                userMgmtCommEmailAddress, newUser.getPreferredLanguage());
+                newUser.getEmailAddress(), activationLink, securityResources.getResetPasswordLinkExpiryDays() + " days",
+                securityResources.getUserMgmtCommEmailAddress(), newUser.getPreferredLanguage());
     }
 
     private User createUser(InttraPrincipal inttraPrincipal, User user) {
