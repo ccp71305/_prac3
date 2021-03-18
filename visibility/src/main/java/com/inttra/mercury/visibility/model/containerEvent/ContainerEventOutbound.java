@@ -10,6 +10,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.model.DateToEpochSecond;
+import com.inttra.mercury.visibility.model.containerEvent.converters.DateToEpochMilliSecond;
 import com.inttra.mercury.visibility.model.containerEvent.converters.SubscriptionConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,7 +31,7 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
     @DynamoDBHashKey(attributeName = "ediId")
     private String ediId;
 
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    @DynamoDBTypeConverted(converter = DateToEpochMilliSecond.class)
     @DynamoDBRangeKey(attributeName = "creationTimestamp")
     private Date creationTimestamp;
 
@@ -44,6 +45,9 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
 
     @DynamoDBAttribute
     private String inboundContainerEventId;
+
+    @DynamoDBAttribute
+    private String id;
 
     @Override
     public String getHashKey() {
