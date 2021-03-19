@@ -46,6 +46,12 @@ public class Subscription {
                 .collect(Collectors.toList());
     }
 
+    public List<Action> getEDIAndEDIWebHookActions(){
+        return actions.stream()
+                .filter(action -> (action.getActionType().equals(ActionType.EDI) ||action.getActionType().equals(ActionType.EDI_WEBHOOK)))
+                .collect(Collectors.toList());
+    }
+
     public List<Action> getEmailActions(){
         return  actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.EMAIL))

@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -37,12 +38,13 @@ public class TransformerService {
     }
 
     public Map<String, String> sendToTransformer(Object payload,
-                                                 List<Action> tranformerEDIActions,
+                                                 List<Action> tranformerActions,
                                                  MetaData metaData,
                                                  Event startEvent,
                                                  Map<String, String> tokenAccumulator,
                                                  BookingState state,
-                                                 boolean isSOBooking) {
+                                                 boolean isSOBooking,
+                                                 String subscriptionId) {
         final String s3BucketName = appianWayConfig.getS3WorkSpaceLocation();
         final String workspaceFileName = metaData.getRootWorkflowId() + "/" + UUID.randomUUID().toString();
         String sqsUrl = appianWayConfig.getTransformerSQSUrl();
@@ -51,12 +53,13 @@ public class TransformerService {
         tokenAccumulator.put(EventGenerator.TOKEN_OUTBOUND_JSON_FILE, String.valueOf(workspaceFileName));
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
+        metaData.getProjections().put(MetaData.Projection.SUBSCRIPTION_ID, subscriptionId);
         // Send to S3
         sendToS3(s3BucketName, workspaceFileName, payload, isSOBooking);
         log.info("transformer Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
 
         // Send to Sqs - should never really be greater than 1.
-        for (Action action : tranformerEDIActions) {
+        for (Action action : tranformerActions) {
             metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(action.getRefId()));
             tokenAccumulator.put(EventGenerator.TOKEN_INTEGRATION_PROFILE_FORMAT_ID, String.valueOf(action.getRefId()));
 
@@ -67,6 +70,9 @@ public class TransformerService {
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_ID, String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
                 sendToSqs(metaData, appianWayConfig.getDistributorQueueUrl(), action);
             } else {
+                if(action.getActionType().equals(ActionType.EDI_WEBHOOK)){
+                    metaData.getProjections().put(MetaData.Projection.DISTRIBUTOR_REST, "true" );
+                }
                 sendToSqs(metaData, sqsUrl, action);
             }
         }

@@ -561,7 +561,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
 
-                List<Action> ediActions = subscription.getEDIActions();
+                List<Action> ediAndEdiWebHookActions = subscription.getEDIAndEDIWebHookActions();
                 List<Action> emailActions = subscription.getEmailActions();
                 List<Action> webHookActions = subscription.getWebHookActions();
 
@@ -569,17 +569,17 @@ public class OutboundServiceImpl implements OutboundService {
                 if(!subscription.isPreferred(SubscriptionPreferences.SENDVASDETAILS) && copyOfContract != null && copyOfContract.getValueAddedServiceOffers() != null){
                     copyOfContract.setValueAddedServiceOffers(null);
                 }
-                // send to transformer if EDI Actions Exists
-                if (ediActions.size() > 0) {
+                // send to transformer if EDI or EDI_WEBHOOK Actions Exists
+                if (ediAndEdiWebHookActions.size() > 0) {
                     List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
                     if (!detail.isNonInttraBooking()) {
                         customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
                     }
                     if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                          subscription.getCustomizations(), customerReferences)) {
-                         subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
-                                    metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
-                         actionsPerformed.addAll(ediActions);
+                         subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
+                                    metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
+                         actionsPerformed.addAll(ediAndEdiWebHookActions);
                     }
                 }
 
@@ -1105,7 +1105,7 @@ public class OutboundServiceImpl implements OutboundService {
             if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
-                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
+                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
                 return action;
             }
         }
