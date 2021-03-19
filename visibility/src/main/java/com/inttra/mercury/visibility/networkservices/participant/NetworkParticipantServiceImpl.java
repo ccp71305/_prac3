@@ -47,7 +47,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     /**
      * No cache annotation needed since already cached by calling getNetworkParticipants(NetworkParticipantQuery query)
      */
-     @Override
+    @Override
     public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .inttraCompanyId(inttraCompanyId)
@@ -74,5 +74,13 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         }
     }
 
+    @Override
+    public Optional<NetworkParticipant> getByGlobalId(String globalId) {
+        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .globalId(globalId)
+                .build();
+        final List<NetworkParticipant> networkParticipants = getNetworkParticipants(query);
+        return getSingleResult(networkParticipants);
+    }
 
 }
