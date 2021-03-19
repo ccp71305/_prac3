@@ -2,9 +2,11 @@ package com.inttra.mercury.shippinginstruction;
 
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.shippinginstruction.config.CloudFormationCommand;
+import com.inttra.mercury.shippinginstruction.config.DynamoSIDraftTableCommand;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationConfig;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationInjector;
 import com.inttra.mercury.shippinginstruction.elasticsearch.CreateIndex;
+import com.inttra.mercury.shippinginstruction.model.dynamodb.DynamoDBSIDraft;
 import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource;
 import com.inttra.mercury.shippinginstruction.resources.SIResource;
 import com.inttra.mercury.util.CollectionSupport;
@@ -20,6 +22,7 @@ public class SIApplication {
                 .configurationClass(SIApplicationConfig.class)
                 .command(new CreateIndex())
                 .command(new CloudFormationCommand())
+                .command(new DynamoSIDraftTableCommand())
                 .moduleGenerator(SIApplicationInjector::generator)
                 .resources(CollectionSupport.list(
                         SIResource.class, SIAcknowledgementResource.class))

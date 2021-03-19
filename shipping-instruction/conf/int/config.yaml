@@ -91,6 +91,11 @@ siElasticSearch:
   region: us-east-1
   service: es
 
+dynamoDbTableConfig:
+  - tableName: SIDraft
+    readThroughput: 5
+    writeThroughput: 5
+
 cloudFormationConfig:
   stackName: int-si-ddb-to-s3-lambda
   templateFileResource: cloudFormatiom/template.json
