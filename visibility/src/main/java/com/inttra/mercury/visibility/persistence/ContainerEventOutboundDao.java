@@ -35,11 +35,15 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         return query(ediId, "ediId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
-    public  ContainerEventOutbound save(String ediId, Subscription subscriptionDetails, String inboundContainerEventId) {
+    public  ContainerEventOutbound save(String integrationProfileId,
+                                        String integrationProfileFormatId,
+                                        Subscription subscription,
+                                        String inboundContainerEventId) {
         ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
-                .ediId(ediId)
+                .integrationProfileId(integrationProfileId)
+                .integrationProfileFormatId(integrationProfileFormatId)
                 .inboundContainerEventId(inboundContainerEventId)
-                .subscriptionDetails(subscriptionDetails)
+                .subscription(subscription)
                 .creationTimestamp(Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)))
                 .expiresOn(Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)))
                 .id(UUID.randomUUID().toString())
