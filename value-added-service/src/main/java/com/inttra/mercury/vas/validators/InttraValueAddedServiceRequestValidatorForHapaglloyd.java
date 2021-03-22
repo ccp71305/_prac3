@@ -63,6 +63,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         }
+        log.debug("Validate Complete");
     }
 
     void validateDate(String date, List<String> errorMessages) {
