@@ -12,6 +12,7 @@ import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.PartyRole;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -35,7 +36,7 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = new HapagLloydValueAddedServiceRequest();
         hapagLloydValueAddedServiceRequest.setCustomer(actor.getCompanyId());
         mapPartyFunctions(inttraValueAddedServiceRequest.getCodedParties(), hapagLloydValueAddedServiceRequest);
-        hapagLloydValueAddedServiceRequest.setRateAgreementNumber(inttraValueAddedServiceRequest.getContractOrTariffNumber());
+        mapRateAgreementNumber(inttraValueAddedServiceRequest.getContractOrTariffNumber(), hapagLloydValueAddedServiceRequest);
         hapagLloydValueAddedServiceRequest.setLanguage(Language.ENGLISH);
         mapRoutingOfShipment(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
         mapContainerGroup(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
@@ -57,6 +58,12 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
             partyFunctions.setAdditionalNotifyParty2(codedParties.get(PartyRole.SecondAdditionalNotifyParty));
 
             hapagLloydValueAddedServiceRequest.setPartyFunctions(partyFunctions);
+        }
+    }
+
+    private void mapRateAgreementNumber(String contractOrTariffNumber, HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
+        if (StringUtils.isNotBlank(contractOrTariffNumber)) {
+            hapagLloydValueAddedServiceRequest.setRateAgreementNumber(contractOrTariffNumber);
         }
     }
 
