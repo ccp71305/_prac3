@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.StringListPattern;
 import io.swagger.annotations.ApiModelProperty;
@@ -114,6 +115,10 @@ public class ConfirmPendingMessage implements Contract {
     @JsonProperty
     @Valid
     private MoveType moveType;
+
+    @JsonProperty
+    @Valid
+    private ServiceType serviceType;
 
     @JsonProperty
     @Valid
