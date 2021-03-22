@@ -22,7 +22,8 @@ import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
@@ -38,7 +39,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class MatchingProcessor extends SqsMessageHandler {
@@ -50,8 +50,9 @@ public class MatchingProcessor extends SqsMessageHandler {
     private final ObjectMapper objectMapper;
     private final ContainerEventService containerEventService;
     private final MatchingService matchingService;
-    private final SubscriptionService subscriptionService;
+    private final IntegrationSubscriptionService integrationSubscriptionService;
     private final RandomGenerator randomGenerator;
+    private final ContainerEventOutboundDao containerEventOutboundDao;
 
     @Inject
     public MatchingProcessor(SQSClient sqsClient,
@@ -59,14 +60,16 @@ public class MatchingProcessor extends SqsMessageHandler {
                              ThreadPoolConfig threadPoolConfig,
                              ContainerEventService containerEventService,
                              MatchingService matchingService,
-                             SubscriptionService subscriptionService,
-                             RandomGenerator randomGenerator) {
+                             IntegrationSubscriptionService integrationSubscriptionService,
+                             RandomGenerator randomGenerator,
+                             ContainerEventOutboundDao containerEventOutboundDao) {
         super(sqsClient, sqsConfig, threadPoolConfig);
         this.containerEventService = containerEventService;
         this.matchingService = matchingService;
-        this.subscriptionService = subscriptionService;
+        this.integrationSubscriptionService = integrationSubscriptionService;
         this.randomGenerator = randomGenerator;
         this.objectMapper = getObjectMapper();
+        this.containerEventOutboundDao = containerEventOutboundDao;
     }
 
     private ObjectMapper getObjectMapper() {
@@ -109,7 +112,7 @@ public class MatchingProcessor extends SqsMessageHandler {
                     log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
                     getSubscriptions(containerEvent);
                     containerEventService.update(containerEvent);
-                    generateOutbound(containerEvent);
+                    persistOutbound(containerEvent);
                 } else {
                     log.info("Did not match container event Id: {}", containerEvent.getHashKey());
                     sendToPending(containerEvent);
@@ -133,39 +136,36 @@ public class MatchingProcessor extends SqsMessageHandler {
 
     private void getSubscriptions(ContainerEvent containerEvent) {
         Set<String> companyIds = new HashSet<>();
+        // get 4F recipients from inbound message
         companyIds.addAll(
                 (containerEvent.getContainerEventSubmission().getRecipients() != null)
                         ? containerEvent.getContainerEventSubmission().getRecipients()
                         : Collections.emptySet()
         );
+        // get company ids from matched transactions
         companyIds.addAll(
                 (containerEvent.getEnrichedProperties().getRecipientCompanyIds() != null)
                         ? containerEvent.getEnrichedProperties().getRecipientCompanyIds()
                         : Collections.emptySet()
         );
-        containerEvent.getEnrichedProperties().setSubscriptions(
-                companyIds.stream()
-                        .flatMap(companyId -> {return subscriptionService.getSubscriptions(companyId).stream();})
-                        .collect(Collectors.toSet())
-        );
+
+        // get set of subscriptions for company ids subscribed to receive T&T outbound
+        containerEvent.getEnrichedProperties()
+                .setSubscriptions(integrationSubscriptionService.getSubscriptions(companyIds));
     }
 
-    //TODO: add subscription preferences
-    //TODO: add outbound processing
-    private void generateOutbound(ContainerEvent containerEvent) {
-        if (!containerEvent.getEnrichedProperties().getSubscriptions().isEmpty()) {
-            containerEvent.getEnrichedProperties().getSubscriptions().forEach(subscription -> {
-                if (subscription.getActiveFlag()) {
-                    // if batch size == 1 then outbound to s3
-                    // if batch size > 1 then add to dynamo db table
-                    log.debug("Send message DDB ID {} with subscription id {} to S3 or DDB", containerEvent.getHashKey(), subscription.getHashKey());
-                } else {
-                    log.debug("Skipping subscription {} for Container Event Id: {}", subscription.getHashKey(), containerEvent.getHashKey());
-                }
-            });
-        } else {
-            log.warn("No Subscriptions provided for Container Event Id: {}", containerEvent.getHashKey());
-        }
+    //TODO: Update transaction count in MySQL table per
+    private void persistOutbound(ContainerEvent containerEvent) {
+        integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(containerEvent.getEnrichedProperties().getSubscriptions())
+                .forEach( (integrationProfileId, integrationSubscription) -> {
+                    ContainerEventOutbound containerEventOutbound =
+                            containerEventOutboundDao.save(integrationProfileId
+                                    , integrationSubscription.getIntegrationProfileFormatId()
+                                    , integrationSubscription.getSubscription()
+                                    , containerEvent.getHashKey());
+                    log.debug("Created outbound message for Integration Profile Id {}, with DDB ID {}", integrationProfileId, containerEventOutbound.getId());
+
+                });
     }
 
     //TODO: update sqsConfig.getOutboundUrl()
