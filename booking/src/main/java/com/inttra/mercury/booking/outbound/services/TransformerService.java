@@ -76,7 +76,6 @@ public class TransformerService {
                 sendToSqs(metaData, sqsUrl, action);
             }
         }
-
         return tokenAccumulator;
     }
 
