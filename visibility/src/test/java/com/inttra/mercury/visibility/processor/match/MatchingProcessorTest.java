@@ -3,13 +3,16 @@ package com.inttra.mercury.visibility.processor.match;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.processor.match.model.IntegrationSubscription;
 import com.inttra.mercury.visibility.service.ContainerEventService;
 import mockit.Capturing;
 import mockit.Expectations;
@@ -21,6 +24,7 @@ import org.slf4j.Logger;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class MatchingProcessorTest {
@@ -33,9 +37,11 @@ public class MatchingProcessorTest {
     @Mocked
     private MatchingService matchingService;
     @Mocked
-    private SubscriptionService subscriptionService;
+    private IntegrationSubscriptionService integrationSubscriptionService;
     @Mocked
     private RandomGenerator randomGenerator;
+    @Mocked
+    private ContainerEventOutboundDao containerEventOutboundDao;
     private MatchingProcessor matchingProcessor;
     private ThreadPoolConfig threadPoolConfig;
     private String SQS_MESSAGE_BODY = "{\n" +
@@ -60,8 +66,9 @@ public class MatchingProcessorTest {
                 threadPoolConfig,
                 containerEventService,
                 matchingService,
-                subscriptionService,
-                randomGenerator);
+                integrationSubscriptionService,
+                randomGenerator,
+                containerEventOutboundDao);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -137,7 +144,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void sendToOutboundNoSubscriptions(@Capturing Logger logger) throws Exception {
+    public void sendToOutboundWithoutSubscriptions() throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
         Message message = createMessage();
         new Expectations() {{
@@ -145,56 +152,57 @@ public class MatchingProcessorTest {
             result = containerEvents;
             matchingService.findMatchingTransactions((ContainerEvent)any);
             result = true;
+            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            result = Collections.emptySet();
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.warn("No Subscriptions provided for Container Event Id: {}", anyString); times = 1;
-        }};
-    }
-
-    @Test
-    public void sendToOutboundWithInactiveSubscriptions(@Capturing Logger logger) throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        List<Subscription> subscriptions = List.of(
-                Subscription.builder()
-                        .activeFlag(false)
-                        .hashKey("sub-1")
-                        .build());
-        Message message = createMessage();
-        new Expectations() {{
-            containerEventService.getById(anyString);;
-            result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            subscriptionService.getSubscriptions(anyString);
-            result = subscriptions;
-        }};
-        matchingProcessor.process(message);
-        new Verifications() {{
-            logger.debug("Skipping subscription {} for Container Event Id: {}", anyString, anyString);
+            containerEventOutboundDao.save(anyString
+                    , anyString
+                    , (Subscription)any
+                    , anyString); times = 0;
         }};
     }
 
     @Test
     public void sendToOutboundWithActiveSubscriptions(@Capturing Logger logger) throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        List<Subscription> subscriptions = List.of(
-                Subscription.builder()
-                        .activeFlag(true)
-                        .hashKey("sub-1")
-                        .build());
+        Subscription subscription =                 Subscription.builder()
+                .activeFlag(true)
+                .actions(List.of(
+                        Action.builder()
+                                .actionType(ActionType.EDI)
+                                .refId("1")
+                                .build()
+                ))
+                .hashKey("sub-1")
+                .build();
+        Set<Subscription> subscriptions = Set.of(subscription);
+        Map<String, IntegrationSubscription> integrationSubscriptionMap = Map.of(
+                "1", IntegrationSubscription
+                        .builder()
+                        .integrationProfileId("1")
+                        .integrationProfileFormatId("1")
+                        .subscription(subscription)
+                        .build()
+        );
         Message message = createMessage();
         new Expectations() {{
             containerEventService.getById(anyString);;
             result = containerEvents;
             matchingService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            subscriptionService.getSubscriptions(anyString);
+            integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfile((Set<Subscription>)any);
+            result = integrationSubscriptionMap;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Send message DDB ID {} with subscription id {} to S3 or DDB", anyString, anyString);
+            containerEventOutboundDao.save(anyString
+                    , anyString
+                    , (Subscription)any
+                    , anyString); times = 1;
         }};
     }
 
