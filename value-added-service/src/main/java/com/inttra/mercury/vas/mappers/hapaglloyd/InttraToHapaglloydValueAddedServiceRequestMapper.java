@@ -40,6 +40,7 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         mapRoutingOfShipment(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
         mapContainerGroup(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
 
+        log.debug("hapagLloydValueAddedServiceRequest ==> " + hapagLloydValueAddedServiceRequest.toString());
         return hapagLloydValueAddedServiceRequest;
     }
 

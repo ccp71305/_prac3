@@ -78,13 +78,16 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
      */
     @Override
     public ValueAddedServiceResponse process(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) {
+        log.debug("HL process");
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
             List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
+            log.debug("hapagLloydValueAddedServiceResponse == > " + SharedUtil.toJsonString(hapagLloydValueAddedServiceResponse));
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, "");
             valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
+            log.debug("inttraValueAddedServiceResponse == > " + SharedUtil.toJsonString(inttraValueAddedServiceResponse));
             return inttraValueAddedServiceResponse;
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();

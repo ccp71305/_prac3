@@ -1,14 +1,22 @@
 package com.inttra.mercury.vas.common;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
+
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class SharedUtil {
     public static final String SLASH = "/";
     private static final Pattern PREFIX_REPLACE = Pattern.compile(SLASH + "+$");
     private static final Pattern SUFFIX_REPLACE = Pattern.compile("^" + SLASH + "+");
+    private static final String EMPTY_OBJ = "{}";
+    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final ObjectWriter writer = objectMapper.writer();
 
     /**
      * Join two strings together separated by a slash "/"
@@ -45,6 +53,19 @@ public class SharedUtil {
             return new MultivaluedHashMap<>(source);
         } else {
             return null;
+        }
+    }
+
+    public static String toJsonString(Object object) {
+
+        if (Objects.isNull(object)) {
+            return EMPTY_OBJ;
+        }
+
+        try {
+            return writer.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
     }
 
