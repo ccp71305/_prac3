@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.validators;
 
+import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
@@ -82,15 +83,18 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
 
     @Test
     public void validateContainerType() {
+        Container container = new Container();
+        container.setIsoCode(null);
         List<String> errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType(null, errorMessages);
+        inttraVasRequestValidatorForHL.validateContainerType(container, errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
         Assert.assertEquals(errorMessages.get(0), "Container Type 'null' is invalid or missing");
 
+        container = new Container();
+        container.setIsoCode("22G0");
         errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType("22G0", errorMessages);
+        inttraVasRequestValidatorForHL.validateContainerType(container, errorMessages);
         Assert.assertEquals(errorMessages.size() , 0);
-
     }
 
     @Test
