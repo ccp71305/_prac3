@@ -53,7 +53,6 @@ public class TransformerService {
         tokenAccumulator.put(EventGenerator.TOKEN_OUTBOUND_JSON_FILE, String.valueOf(workspaceFileName));
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
-        metaData.getProjections().put(MetaData.Projection.SUBSCRIPTION_ID, subscriptionId);
         // Send to S3
         sendToS3(s3BucketName, workspaceFileName, payload, isSOBooking);
         log.info("transformer Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
@@ -72,6 +71,7 @@ public class TransformerService {
             } else {
                 if(action.getActionType().equals(ActionType.EDI_WEBHOOK)){
                     metaData.getProjections().put(MetaData.Projection.DISTRIBUTOR_REST, "true" );
+                    metaData.getProjections().put(MetaData.Projection.SUBSCRIPTION_ID, subscriptionId);
                 }
                 sendToSqs(metaData, sqsUrl, action);
             }
