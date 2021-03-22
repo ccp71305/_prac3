@@ -52,7 +52,7 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapperTest {
         Assert.assertNotNull(valueAddedServiceOffer);
         Assert.assertEquals(valueAddedServiceOffer.getChargeCode(), "REVN1");
         Assert.assertEquals(valueAddedServiceOffer.getCurrencyCode(), "USD");
-        Assert.assertEquals(valueAddedServiceOffer.getAmount().toString(), "622.0");
+        Assert.assertEquals(valueAddedServiceOffer.getRate().toString(), "622.0");
         Assert.assertEquals(valueAddedServiceOffer.getRateLevel(), RateLevel.ContainerUnits);
         Assert.assertEquals(valueAddedServiceOffer.getRateType(), RateType.Amount);
     }
