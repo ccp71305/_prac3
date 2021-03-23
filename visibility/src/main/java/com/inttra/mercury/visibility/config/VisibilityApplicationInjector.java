@@ -20,6 +20,10 @@ import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.visibility.logging.EmptyEventPublisher;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
+import com.inttra.mercury.visibility.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.visibility.networkservices.integrationprofile.IntegrationProfileServiceImpl;
+import com.inttra.mercury.visibility.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.visibility.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataService;
@@ -63,6 +67,8 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
         bind(SubscriptionService.class).to(SubscriptionServiceImpl.class);
+        bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
+        bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
 
         if (applicationConfig.getFeatures() != null &&
                 applicationConfig.getFeatures().isEnableInbound()) {
