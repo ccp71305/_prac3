@@ -1,7 +1,5 @@
 package com.inttra.mercury.rps.service;
 
-import com.codahale.metrics.MetricRegistry;
-import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rps.model.Action;
 import com.inttra.mercury.rps.model.BusinessKey;
 import com.inttra.mercury.rps.model.Contact;
@@ -12,32 +10,14 @@ import com.inttra.mercury.rps.model.PartnerIn;
 import com.inttra.mercury.rps.model.PartnerInboundRequest;
 import com.inttra.mercury.rps.model.PartnerType;
 import com.inttra.mercury.rps.model.PartnerTypeType;
-import io.dropwizard.client.JerseyClientConfiguration;
-import io.dropwizard.setup.Environment;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
 import java.util.Collections;
 
 public class RestrictedPartyScreeningServiceTest {
-
-  private RestrictedPartyScreeningService restrictedPartyScreeningService;
-  private ServiceDefinition rpsSeriviceDefinition;
-  @Before
-  public void setUp() throws Exception {
-
-      Environment environment = new Environment("TestEnvironment", null, null, new MetricRegistry(), null);
-      JerseyClientConfiguration jerseyClientConfiguration = new JerseyClientConfiguration();
-
-      rpsSeriviceDefinition = new ServiceDefinition();
-      rpsSeriviceDefinition.setUri("https://TestRPSUrl");
-      rpsSeriviceDefinition.setClientId("CLIENT_ID");
-      rpsSeriviceDefinition.setClientSecret("CLIENT_SECRET");
-      restrictedPartyScreeningService = new RestrictedPartyScreeningService(rpsSeriviceDefinition, environment, jerseyClientConfiguration);
-  }
-
+  
   @Test
   public void buildInboundXml() throws IOException {
     IntegrationMessageControl integrationMessageControl = IntegrationMessageControl.builder()
@@ -63,7 +43,7 @@ public class RestrictedPartyScreeningServiceTest {
             .partnerIn(partnerIn)
             .build();
 
-    String xmlValue = restrictedPartyScreeningService.buildInboundXml(inbound);
+    String xmlValue = RestrictedPartyScreeningService.buildInboundXml(inbound);
     Assert.assertNotNull(xmlValue);
 
     String expectedXmlValue = ResourceHelper.getResourceAsString("testfiles/inbound.xml");

@@ -28,7 +28,6 @@ public class RestrictedPartyScreeningService {
     private final ServiceDefinition rpsServiceDefinition;
     private final Client client;
 
-
     @Inject
     public RestrictedPartyScreeningService(final ServiceDefinition rpsServiceDefinition,
                                            Environment environment,
@@ -65,7 +64,7 @@ public class RestrictedPartyScreeningService {
 
     }
 
-    public String buildInboundXml(PartnerInboundRequest inbound) {
+    public static String buildInboundXml(PartnerInboundRequest inbound) {
         try {
             JAXBContext jaxbContext = JAXBContext.newInstance(PartnerInboundRequest.class);
             Marshaller jaxbMarshaller = jaxbContext.createMarshaller();
