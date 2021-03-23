@@ -42,7 +42,9 @@ public enum PIBRHaulagePartyTypeValues {
     @XmlEnumValue("IntermediateStopOff")
     INTERMEDIATE_STOP_OFF(PartyTypeValues.INTERMEDIATE_STOP_OFF),
     @XmlEnumValue("EmptyPickUp")
-    EMPTY_PICK_UP(PartyTypeValues.EMPTY_PICK_UP);
+    EMPTY_PICK_UP(PartyTypeValues.EMPTY_PICK_UP),
+    @XmlEnumValue("FullDropOFF")
+    FULL_DROP_OFF(PartyTypeValues.FULL_DROP_OFF);
     private final PartyTypeValues value;
 
     PIBRHaulagePartyTypeValues(PartyTypeValues v) {

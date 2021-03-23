@@ -158,7 +158,7 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
         StringBuilder routingInstructions = null;
         PIBRHdrCommentType piBRHdrCommentType = null;
         final String DELIMITER = " ";
-        final int MAX_LENGTH = 1024;
+        final int MAX_LENGTH = 3072; // Max length can be 3*1024 i.e. 3 lines of comments each of 1024
         if (null != bkHarmPropertiesType.getComments()) {
 
             CommentsType bkHarmCommentsType = bkHarmPropertiesType
