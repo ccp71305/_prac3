@@ -112,6 +112,10 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/geography/aliases
   - name: subscription
     uri: https://api-test.inttra.com/network/subscription
+  - name: integrationProfile
+    uri: https://api-test.inttra.com/network/participant/integrationProfile
+  - name: integrationProfileFormat
+    uri: https://api-test.inttra.com/network/participant/integrationProfile/format
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate

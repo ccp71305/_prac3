@@ -110,6 +110,10 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/geography/aliases
   - name: subscription
     uri: https://api.inttra.com/network/subscription
+  - name: integrationProfile
+    uri: https://api.inttra.com/network/participant/integrationProfile
+  - name: integrationProfileFormat
+    uri: https://api.inttra.com/network/participant/integrationProfile/format
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate

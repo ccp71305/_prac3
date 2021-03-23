@@ -126,6 +126,10 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/geography/aliases
   - name: subscription
     uri: https://api-alpha.inttra.com/network/subscription
+  - name: integrationProfile
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+  - name: integrationProfileFormat
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
