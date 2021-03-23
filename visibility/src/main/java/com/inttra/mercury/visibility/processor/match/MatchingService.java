@@ -91,7 +91,10 @@ public class MatchingService {
             return;
         }
 
-        log.debug("Search = {}", referenceSearch);
+        log.debug("Search Build = {}", referenceSearch);
+        log.debug("Search Build Headers = {}", referenceSearch.getHeaders());
+        log.debug("Search Build URI = {}", referenceSearch.getURI());
+        log.debug("Search Build Path To Result = {}", referenceSearch.getPathToResult());
         JestResult result = jestClient.execute(referenceSearch);
         while (result != null &&
                 result.getSourceAsStringList() != null &&
@@ -127,10 +130,14 @@ public class MatchingService {
                 .toString();
         log.debug("queryString = {}", queryString);
         Search.Builder search = new Search.Builder(queryString)
-                .addIndex("*")
+                .addIndex("booking")
+                .addType("Booking")
+                .addIndex("si")
+                .addIndex("bl")
                 .setParameter(Parameters.SCROLL, "1m")
                 .setParameter(Parameters.FROM, 0)
                 .setParameter(Parameters.SIZE, 10000);
+        log.debug("Search = {}", search.toString());
         return search.build();
     }
 
