@@ -50,7 +50,7 @@ import java.util.List;
 @Slf4j
 public abstract class CBKCustomerPropertiesBuilder {
 
-    protected final int MAX_LENGTH = 1024;
+    protected final int MAX_LENGTH = 3072; // Max length can be 3*1024 i.e. 3 lines of comments each of 1024
 
     protected abstract void populateTransactionState(PIBRPropertiesType keBRPropertiesType,
                                                      PropertiesType bkHarmPropertiesType);

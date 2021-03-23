@@ -1331,6 +1331,9 @@ public class CBookingCustomerEquipmentBuilder extends
             } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_HAULAGE_EMPTY_PICK_UP
                     .equals(bkHarmHaulageAddress.getRole())) {
                 piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.EMPTY_PICK_UP;
+            } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_EQUIPMENT_HAULAGE_FULL_DROP_OFF
+                    .equals(bkHarmHaulageAddress.getRole())) {
+                piBRHaulagePartyTypeValues = PIBRHaulagePartyTypeValues.FULL_DROP_OFF;
             }
         }
         log.debug("[Method Exit][CBookingCustomerEquipmentBuilder:getHaulageAddressRole]");
