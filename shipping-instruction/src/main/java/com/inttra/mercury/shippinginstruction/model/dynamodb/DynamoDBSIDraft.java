@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class DynamoDBSIDraft implements DynamoHashKey<String> {
-    public static final String TABLE_NAME = "SIDraft";
+    public static final String TABLE_NAME = "siDraft";
     public static final String PRIMARY_KEY_ATTRIBUTE = "id";
 
     @DynamoDBHashKey(attributeName = PRIMARY_KEY_ATTRIBUTE)
