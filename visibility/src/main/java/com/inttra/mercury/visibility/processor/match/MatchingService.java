@@ -101,7 +101,7 @@ public class MatchingService {
                 result.getSourceAsStringList().size() != 0) {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
             String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
-            SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").build();
+            SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").addIndex("_all").build();
             log.debug("Scroll search for ID {} is {}", scrollId, scroll);
             result = getElasticsearchResults(scroll);
         }
