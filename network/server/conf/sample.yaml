@@ -12,7 +12,7 @@ server:
     - type: http
       port: 8096
 
-# Database settings.
+# Database settings.`
 database:
   # the name of the JDBC driver, mysql in our case
   driverClass: com.mysql.jdbc.Driver

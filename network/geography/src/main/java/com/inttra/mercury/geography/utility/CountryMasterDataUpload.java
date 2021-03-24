@@ -1,6 +1,5 @@
 package com.inttra.mercury.geography.utility;
 
-import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
@@ -9,7 +8,6 @@ import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.resources.CountryResource;
-import com.inttra.mercury.model.Identifier;
 import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
@@ -19,7 +17,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.text.ParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Class for uploading Country Master Data
@@ -47,7 +48,7 @@ public class CountryMasterDataUpload extends Task{
     }
 
     @Override
-    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+    public void execute(Map<String, List<String>> parameters, PrintWriter printWriter) throws Exception {
         try {
             locationDao.deleteAllLocation();
             subdivisionDao.deleteAllSubdivision();

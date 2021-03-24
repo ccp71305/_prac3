@@ -1,15 +1,16 @@
 package com.inttra.mercury.geography.utility;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
-import com.google.inject.Injector;
-import com.inttra.mercury.geography.model.*;
-import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
-import com.inttra.mercury.model.Identifier;
 import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
 import org.apache.ibatis.io.Resources;
@@ -18,10 +19,13 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.sql.*;
+import java.sql.SQLException;
 import java.text.ParseException;
-import java.util.*;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Utility to upload Location Master Data
@@ -60,7 +64,7 @@ public class LocationMasterDataUpload extends Task {
     }
 
     @Override
-    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+    public void execute(Map<String, List<String>> parameters, PrintWriter printWriter) throws Exception {
         readAndLoadFile();
     }
 

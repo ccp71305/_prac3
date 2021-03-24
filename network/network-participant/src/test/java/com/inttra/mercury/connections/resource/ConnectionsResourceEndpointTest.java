@@ -43,7 +43,7 @@ public class ConnectionsResourceEndpointTest {
 
         // then
         assertThat(response.getStatus()).isEqualTo(400);
-        assertThat(readResponseBody(response)).contains("query param type may not be null");
+        assertThat(readResponseBody(response)).contains("query param type must not be null");
     }
 
     private String readResponseBody(Response response) throws IOException {

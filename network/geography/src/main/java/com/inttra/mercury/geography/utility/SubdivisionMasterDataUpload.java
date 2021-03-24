@@ -1,32 +1,26 @@
 package com.inttra.mercury.geography.utility;
 
-import com.google.common.collect.ImmutableMultimap;
 import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
-import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
-import com.inttra.mercury.model.Identifier;
 import io.dropwizard.servlets.tasks.Task;
 import lombok.extern.java.Log;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.io.Resources;
 
-import javax.sound.midi.SysexMessage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.sql.*;
+import java.sql.SQLException;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
+import java.util.Map;
 
 /**
  * Class for uploading Country Master Data
@@ -48,7 +42,7 @@ public class SubdivisionMasterDataUpload extends Task {
     }
 
     @Override
-    public void execute(ImmutableMultimap<String, String> parameters, PrintWriter printWriter) throws Exception {
+    public void execute(Map<String, List<String>> parameters, PrintWriter printWriter) throws Exception {
         readAndLoadFile();
     }
 

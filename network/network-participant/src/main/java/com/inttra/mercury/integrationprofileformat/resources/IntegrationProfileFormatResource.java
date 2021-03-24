@@ -52,7 +52,7 @@ public class IntegrationProfileFormatResource {
         } catch (RuntimeException e) {
             e.printStackTrace();
             // TODO: Handle this.
-            throw new WebApplicationException(e, Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException(e, Response.Status.NOT_FOUND);
         }
     }
 
