@@ -13,7 +13,6 @@ import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
-import io.searchbox.core.SearchScroll;
 import io.searchbox.params.Parameters;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
@@ -29,6 +28,8 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class MatchingService {
+    private final static int RESULT_SIZE = 10000;
+    private final static String SCROLL_TIMEOUT = "1m";
     private final JestClient jestClient;
     private final Map<ElasticsearchIndex, ElasticsearchFields> fieldsMap = Map.of(
             ElasticsearchIndex.booking, ElasticsearchFields.getFields(ElasticsearchIndex.booking),
@@ -101,8 +102,9 @@ public class MatchingService {
                 result.getSourceAsStringList().size() != 0) {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
             String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
-            SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").addIndex("_all").build();
-            log.debug("Scroll search for ID {} is {}", scrollId, scroll);
+
+            MatchScrollSearch scroll = new MatchScrollSearch.Builder(scrollId, SCROLL_TIMEOUT).build();
+            log.debug("Scroll search for ID {} - {} is {}", scrollId.length(), scrollId, scroll);
             result = getElasticsearchResults(scroll);
         }
     }
@@ -111,8 +113,14 @@ public class MatchingService {
         JestResult result = null;
         try {
             result =  jestClient.execute(request);
-            if (result != null && result.getResponseCode() != 200) {
-                throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+            if (result != null) {
+                log.debug("Result = {}", result.getSourceAsString());
+                log.debug("Response code = {}, error message = {}", result.getResponseCode(), result.getErrorMessage());
+                if (result.getResponseCode() != 200) {
+                    throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+                }
+            } else {
+                log.debug("Result is null");
             }
         } catch (Exception e) {
             log.error("Failed to execute search", e);
@@ -146,9 +154,9 @@ public class MatchingService {
         log.debug("queryString = {}", queryString);
         Search.Builder search = new Search.Builder(queryString)
                 .addIndex("_all")
-                .setParameter(Parameters.SCROLL, "1m")
+                .setParameter(Parameters.SCROLL, SCROLL_TIMEOUT)
                 .setParameter(Parameters.FROM, 0)
-                .setParameter(Parameters.SIZE, 10000);
+                .setParameter(Parameters.SIZE, RESULT_SIZE);
         return search.build();
     }
 

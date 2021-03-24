@@ -16,7 +16,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /* Convenience class for collecting subscriptions (by company and global id) and
@@ -61,9 +63,9 @@ public class IntegrationSubscriptionService {
     private List<Subscription> getSubscriptionsByCompany(String inttraCompanyId) {
         List<Subscription> subscriptions = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptions.isEmpty()) {
-            NetworkParticipant participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId).orElse(null);
+            NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
             if (participant != null && Strings.isNotBlank(participant.getGlobalId())) {
-                NetworkParticipant globalParent = networkParticipantService.getByGlobalId(participant.getGlobalId()).orElse(null);
+                NetworkParticipant globalParent = getParticipant(inttraCompanyId, networkParticipantService::getByGlobalId);
                 if (globalParent != null) {
                     subscriptions = subscriptionService.getSubscriptions(globalParent.getInttraCompanyId());
                 }
@@ -72,6 +74,14 @@ public class IntegrationSubscriptionService {
         return subscriptions;
     }
 
+    private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>>request) {
+        try {
+            Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
+            return networkParticipant.orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
     /**
      * For a given set of subscriptions (which may reference the same integration profile - i.e. have duplicates)
      * select (randomly) one subscription per integration profile

@@ -145,7 +145,7 @@ eventLoggingConfig:
   enabled: false
 
 esConfiguration:
-  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com/
+  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
 
