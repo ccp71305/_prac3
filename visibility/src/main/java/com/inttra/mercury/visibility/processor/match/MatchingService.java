@@ -102,9 +102,11 @@ public class MatchingService {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
             String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
             SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").build();
+            log.debug("Scroll search for ID {} is {}", scrollId, scroll);
             result = getElasticsearchResults(scroll);
         }
     }
+
     private JestResult getElasticsearchResults(Action<?> request) {
         JestResult result = null;
         try {
