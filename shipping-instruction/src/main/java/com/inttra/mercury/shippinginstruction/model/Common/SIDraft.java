@@ -43,7 +43,7 @@ public class SIDraft {
     @Valid
     private List<Reference> references;
     @Valid
-    private List<TransportDetail> transportDetail;
+    private TransportDetail transportDetail;
     @Valid
     private List<Cargo> cargo;
     @Valid
