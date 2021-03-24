@@ -102,6 +102,10 @@ public class GetWorkflowDetailsResolver {
     private void updateCloseRun(List<Component> returnList, SearchResult.Hit<Map, Void> hit) {
         String runId = (String) hit.source.get(EventStoreConstants.RUN_ID);
         Component det = matchRun(returnList, runId);
+        if(hit.source.get(EventStoreConstants.START_TIMESTAMP) != null) {
+            det.setStartTimestamp((String) hit.source
+                    .get(EventStoreConstants.START_TIMESTAMP));
+        }
         det.setEndTimestamp((String) hit.source.get(EventStoreConstants.END_TIMESTAMP));
         det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
         det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));

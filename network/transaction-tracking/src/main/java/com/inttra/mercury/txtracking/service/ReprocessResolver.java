@@ -11,15 +11,16 @@ import java.util.Map;
 
 public class ReprocessResolver {
     private final String EVENT_CONTENT = "eventContent";
+    private final String MESSAGES = "messages";
     private final String TOKENS = "tokens";
     private final String PICKUP_QUEUE = "pickupQueue";
     private final String TOKENS_PICKUP_QUEUE = "tokens.pickupQueue";
     private final String RUN_ID = "runId";
     private final String TYPE = "type";
-    private final String TYPE_STARTRUN = "startRun";
+    private final String TYPE_CLOSERUN = "closeRun";
 
 
-    public SearchSourceBuilder buildStartRunRequest(String workflowId, String runId) {
+    public SearchSourceBuilder buildCloseRunRequest(String workflowId, String runId) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.fetchSource(new String[]{
                 EVENT_CONTENT,
@@ -29,7 +30,7 @@ public class ReprocessResolver {
         b.must(QueryBuilders.matchQuery(EventStoreConstants.WORKFLOW_ID,
                 workflowId));
         b.must(QueryBuilders.matchQuery(RUN_ID, runId));
-        b.must(QueryBuilders.matchQuery(TYPE, TYPE_STARTRUN));
+        b.must(QueryBuilders.matchQuery(TYPE, TYPE_CLOSERUN));
         return searchSourceBuilder.query(b);
     }
 
@@ -55,13 +56,14 @@ public class ReprocessResolver {
     public ReprocessData buildContentQueueResponse(SearchResult searchResult) {
         ReprocessData reprocessData = ReprocessData.builder().build();
         if (searchResult.getHits(Map.class).size() > 0 &&
-                searchResult.getHits(Map.class).get(0).source.get(EVENT_CONTENT) != null &&
+                searchResult.getHits(Map.class).get(0).source.get(MESSAGES) != null &&
                 searchResult.getHits(Map.class).get(0).source.get(TOKENS) != null) {
-            String eventContent = Json.toJsonStringPretty(searchResult.getHits(Map.class).get(0).source.get(EVENT_CONTENT));
+            Map messages = (Map) searchResult.getHits(Map.class).get(0).source.get(MESSAGES);
+            String eventContent = Json.toJsonStringPretty(messages.get("pickUpMessage"));
             reprocessData.setContent(eventContent);
-            Map map = (Map) searchResult.getHits(Map.class).get(0).source.get(TOKENS);
-            String sqs = (String) map.get(PICKUP_QUEUE);
-            if (map.get(PICKUP_QUEUE) != null) {
+            Map tokens = (Map) searchResult.getHits(Map.class).get(0).source.get(TOKENS);
+            String sqs = (String) tokens.get(PICKUP_QUEUE);
+            if (tokens.get(PICKUP_QUEUE) != null) {
                 reprocessData.setQueueName(sqs);
             }
         }
