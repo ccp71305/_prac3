@@ -75,7 +75,7 @@ public class ReprocessService {
     }
 
     private ReprocessData getContentAndQueueName(String workflowId, String runId) {
-        SearchSourceBuilder searchSourceBuilder = reprocessResolver.buildStartRunRequest(workflowId, runId);
+        SearchSourceBuilder searchSourceBuilder = reprocessResolver.buildCloseRunRequest(workflowId, runId);
         SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
         return reprocessResolver.buildContentQueueResponse(results);
     }

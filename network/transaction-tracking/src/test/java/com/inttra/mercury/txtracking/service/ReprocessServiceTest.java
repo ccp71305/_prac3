@@ -69,7 +69,7 @@ public class ReprocessServiceTest {
     @Test
     public void shouldUpdateStatusAndPutMessageInQueue() throws Exception {
         //given
-        when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
+        when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).queueName("queueName").build();
 
         when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
@@ -88,7 +88,7 @@ public class ReprocessServiceTest {
     @Test
     public void shouldThrowErrorWhenQueueNotFound() throws Exception {
         //given
-        when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
+        when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content("content").build();
 
         //when
@@ -101,7 +101,7 @@ public class ReprocessServiceTest {
     @Test
     public void shouldThrowErrorWhenWorkflowIdNotFound() throws Exception {
         //given
-        when(reprocessResolver.buildStartRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
+        when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().build();
 
         //when
