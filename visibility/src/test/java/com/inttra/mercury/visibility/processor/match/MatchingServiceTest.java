@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmissi
 import com.inttra.mercury.visibility.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
+import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
@@ -106,7 +107,7 @@ public class MatchingServiceTest {
         containerEvent.setEnrichedProperties(enrichedProperties);
         assertFalse(matchingService.findMatchingTransactions(containerEvent));
         new Verifications() {{
-            logger.warn("Did not add any references. Did not perform a search");
+            logger.warn("No references were found. Did not build search query");
         }};
     }
 
@@ -122,6 +123,9 @@ public class MatchingServiceTest {
         new Expectations() {{
             jestClient.execute((Search) any);
             result = jestResult;
+
+            jestResult.getResponseCode();
+            result = 200;
 
             jestResult.getSourceAsStringList();
             result = Collections.emptyList();
@@ -147,8 +151,11 @@ public class MatchingServiceTest {
         jsonObject.addProperty("_scroll_id", "101");
         JsonElement jsonElement = new JsonObject();
         new Expectations() {{
-            jestClient.execute((Search) any);
+            jestClient.execute((Action<?>)any);
             returns(jestResult, null);
+
+            jestResult.getResponseCode();
+            result = 200;
 
             jestResult.getSourceAsStringList();
             result = List.of("has data");

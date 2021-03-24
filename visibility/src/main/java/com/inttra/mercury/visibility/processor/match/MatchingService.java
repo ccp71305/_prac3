@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.processor.match.model.ElasticsearchFields;
 import com.inttra.mercury.visibility.processor.match.model.ElasticsearchIndex;
+import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
@@ -88,22 +89,34 @@ public class MatchingService {
     private void getMatchedTransactions(ContainerEvent containerEvent) throws IOException {
         Search referenceSearch;
         if ((referenceSearch = buildReferenceQuery(containerEvent)) == null) {
+            log.warn("Search query was not built. Did not perform a search");
             return;
         }
 
-        log.debug("Search Build = {}", referenceSearch);
         log.debug("Search Build Headers = {}", referenceSearch.getHeaders());
         log.debug("Search Build URI = {}", referenceSearch.getURI());
-        log.debug("Search Build Path To Result = {}", referenceSearch.getPathToResult());
-        JestResult result = jestClient.execute(referenceSearch);
+        JestResult result = getElasticsearchResults(referenceSearch);
         while (result != null &&
                 result.getSourceAsStringList() != null &&
                 result.getSourceAsStringList().size() != 0) {
             enrichContainerEvent(containerEvent.getEnrichedProperties(), result);
             String scrollId = result.getJsonObject().get("_scroll_id").getAsString();
             SearchScroll scroll = new SearchScroll.Builder(scrollId, "1m").build();
-            result = jestClient.execute(scroll);
+            result = getElasticsearchResults(scroll);
         }
+    }
+    private JestResult getElasticsearchResults(Action<?> request) {
+        JestResult result = null;
+        try {
+            result =  jestClient.execute(request);
+            if (result != null && result.getResponseCode() != 200) {
+                throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+            }
+        } catch (Exception e) {
+            log.error("Failed to execute search", e);
+            result = null;
+        }
+        return result;
     }
 
     private Search buildReferenceQuery(ContainerEvent containerEvent) {
@@ -119,7 +132,7 @@ public class MatchingService {
             }
         });
         if (!query.hasReferences()) {
-            log.warn("Did not add any references. Did not perform a search");
+            log.warn("No references were found. Did not build search query");
             return null;
         }
         String carrierId = containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getInttraCompanyId();
@@ -130,14 +143,10 @@ public class MatchingService {
                 .toString();
         log.debug("queryString = {}", queryString);
         Search.Builder search = new Search.Builder(queryString)
-                .addIndex("booking")
-                .addType("Booking")
-                .addIndex("si")
-                .addIndex("bl")
+                .addIndex("_all")
                 .setParameter(Parameters.SCROLL, "1m")
                 .setParameter(Parameters.FROM, 0)
                 .setParameter(Parameters.SIZE, 10000);
-        log.debug("Search = {}", search.toString());
         return search.build();
     }
 
