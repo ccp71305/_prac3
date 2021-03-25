@@ -677,8 +677,11 @@ public class BookingService {
         String earliestDepartureDate = "";
         String latestArrivalDate = "";
         Double quantity = 0.0;
-        if(contract.getValueAddedServiceOffers() != null) {
-            for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
+        String vasUniqueId = "";
+        List<ValueAddedServiceOffer> offers = contract.getValueAddedServiceOffers();
+        if(offers != null && offers.size() > 0) {
+            vasUniqueId = offers.get(0).getCarrierUniqueResponseId();
+            for (ValueAddedServiceOffer offer: offers) {
                 offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
                 vasCurrencyCode = vasCurrencyCode + "\""+offer.getCurrencyCode() + "\",";
                 containerType = containerType + "\""+offer.getContainerIsoCode() + "\",";
@@ -707,7 +710,9 @@ public class BookingService {
                 +"\", \"Earliest Departure Date\" : "+earliestDepartureDate+""
                 +"\", \"Latest Arrival Date\" : "+latestArrivalDate+""
                 +"\", \"Vessel\" : "+booking.calcMainCarriageVesselName()+""
-                +"\", \"Voyage\" : "+booking.calcMainCarriageConveyanceNumber()+"}");
+                +"\", \"Voyage\" : "+booking.calcMainCarriageConveyanceNumber()
+                +"\", \"carrierUniqueResponseId\" : \""+vasUniqueId+"\""
+                +"}");
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
