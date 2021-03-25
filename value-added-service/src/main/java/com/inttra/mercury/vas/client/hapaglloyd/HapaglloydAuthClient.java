@@ -55,7 +55,6 @@ public class HapaglloydAuthClient {
         if (authResponse == null || StringUtils.isBlank(authResponse.getToken())) {
             throw new WebApplicationException("Could not retrieve Hapaglloyd Auth token", Response.Status.FORBIDDEN);
         }
-        log.debug("Auth completed");
         return authResponse.getToken();
     }
 }
