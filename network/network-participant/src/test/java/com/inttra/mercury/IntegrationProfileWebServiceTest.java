@@ -132,7 +132,7 @@ public class IntegrationProfileWebServiceTest {
         when(integrationProfileFormatDao.getIntegrationProfileFormatById(eq(1))).thenThrow(RuntimeException.class);
 
         expectedException.expect(WebApplicationException.class);
-        expectedException.expectMessage("HTTP 500 Internal Server Error");
+        expectedException.expectMessage("HTTP 404 Not Found");
 
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
