@@ -32,7 +32,7 @@ import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServiceClient {
     private static final String SERVICE_KEY_NAME = "hapaglloydVas";
     private static final String TOKEN_TYPE_BEARER = "Bearer";
-    public static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
+    private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
     private final MultivaluedMap<String, Object> requestHeaders;
     private final ExternalValueAddedServiceDefinition serviceDefinition;
     private final InttraToHapaglloydValueAddedServiceRequestMapper requestMapper;
