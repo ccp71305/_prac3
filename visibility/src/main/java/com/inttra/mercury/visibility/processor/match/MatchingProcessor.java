@@ -15,15 +15,15 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.google.inject.Inject;
-import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.visibility.config.SQSConfig;
-import com.inttra.mercury.visibility.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.config.MatchingProcessorConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
@@ -41,8 +41,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Slf4j
-public class MatchingProcessor extends SqsMessageHandler {
-    public static final String SQS_NAME = "matchingProcessor";
+public class MatchingProcessor implements StatusEventProcessor {
     public static final String COMPONENT = "visibilityMatcher";
     public static final String PENDING = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
@@ -53,17 +52,19 @@ public class MatchingProcessor extends SqsMessageHandler {
     private final IntegrationSubscriptionService integrationSubscriptionService;
     private final RandomGenerator randomGenerator;
     private final ContainerEventOutboundDao containerEventOutboundDao;
+    private final SqsMessageHandler sqsMessageHandler;
+    private final MatchingProcessorConfig config;
 
     @Inject
     public MatchingProcessor(SQSClient sqsClient,
-                             @Named(SQS_NAME) SQSConfig sqsConfig,
-                             ThreadPoolConfig threadPoolConfig,
+                             MatchingProcessorConfig config,
                              ContainerEventService containerEventService,
                              MatchingService matchingService,
                              IntegrationSubscriptionService integrationSubscriptionService,
                              RandomGenerator randomGenerator,
                              ContainerEventOutboundDao containerEventOutboundDao) {
-        super(sqsClient, sqsConfig, threadPoolConfig);
+        this.config = config;
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.containerEventService = containerEventService;
         this.matchingService = matchingService;
         this.integrationSubscriptionService = integrationSubscriptionService;
@@ -84,7 +85,17 @@ public class MatchingProcessor extends SqsMessageHandler {
     }
 
     @Override
-    public void process(Message sqsMessage) throws Exception {
+    public SqsMessageHandler getSqsMessageHandler() {
+        return this.sqsMessageHandler;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return this.config.isEnabled();
+    }
+
+    @Override
+    public void process(Message sqsMessage) throws ProcessingException {
         try {
             SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
             log.debug("SNS = {}", sns);
@@ -119,8 +130,9 @@ public class MatchingProcessor extends SqsMessageHandler {
                     containerEventService.update(containerEvent);
                 }
             }
-        } finally {
-            deleteMessage(sqsMessage);
+        } catch (Exception e) {
+            log.error("Failed Matching Processor", e);
+            throw new ProcessingException(e);
         }
     }
 
@@ -182,7 +194,7 @@ public class MatchingProcessor extends SqsMessageHandler {
                 .build();
 
         //this.sqsClient.sendMessage(this.sqsConfig.getOutboundUrl(), Json.toJsonString(metaData));
-        log.debug("Sending new workflow {} to pending SQS {}", rootWorkflowId,  this.sqsConfig.getOutboundUrl());
+        log.debug("Sending new workflow {} to pending SQS {}", rootWorkflowId,  this.config.getPendingSqsConfig().getUrl());
     }
 
     private static class LongDateDeserializer extends StdDeserializer<Date> {

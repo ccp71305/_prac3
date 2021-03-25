@@ -6,13 +6,16 @@ import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.config.MatchingProcessorConfig;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.match.model.IntegrationSubscription;
+import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
 import mockit.Capturing;
 import mockit.Expectations;
@@ -31,8 +34,6 @@ public class MatchingProcessorTest {
     @Mocked
     private SQSClient sqsClient;
     @Mocked
-    private SQSConfig sqsConfig;
-    @Mocked
     private ContainerEventService containerEventService;
     @Mocked
     private MatchingService matchingService;
@@ -42,6 +43,11 @@ public class MatchingProcessorTest {
     private RandomGenerator randomGenerator;
     @Mocked
     private ContainerEventOutboundDao containerEventOutboundDao;
+    @Mocked
+    private SqsMessageHandler sqsMessageHandler;
+
+    private SQSConfig sqsConfig;
+    private MatchingProcessorConfig config;
     private MatchingProcessor matchingProcessor;
     private ThreadPoolConfig threadPoolConfig;
     private String SQS_MESSAGE_BODY = "{\n" +
@@ -57,13 +63,25 @@ public class MatchingProcessorTest {
             "}";
     @Before
     public void setup() {
+        sqsConfig = new SQSConfig();
+        sqsConfig.setMessagesPerRead(1);
+        sqsConfig.setWaitInSeconds(1);
+        sqsConfig.setUrl("in");
+        sqsConfig.setDlqUrl("dlq");
+
         threadPoolConfig = new ThreadPoolConfig();
         threadPoolConfig.setThreads(1);
         threadPoolConfig.setMaximumTasks(1);
+
+        config = new MatchingProcessorConfig();
+        config.setEnabled(true);
+        config.setInboundSqsConfig(sqsConfig);
+        config.setPendingSqsConfig(sqsConfig);
+        config.setThreadPoolConfig(threadPoolConfig);
+
         matchingProcessor = new MatchingProcessor(
                 sqsClient,
-                sqsConfig,
-                threadPoolConfig,
+                config,
                 containerEventService,
                 matchingService,
                 integrationSubscriptionService,
@@ -71,7 +89,7 @@ public class MatchingProcessorTest {
                 containerEventOutboundDao);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = ProcessingException.class)
     public void invalidId() throws Exception {
         Message message = createMessage();
         message.setBody(SQS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
@@ -88,12 +106,11 @@ public class MatchingProcessorTest {
         message.setBody(SQS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
         new Verifications() {{
-            sqsClient.deleteMessage(anyString, anyString);
             containerEventService.getById(anyString); times=0;
         }};
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = ProcessingException.class)
     public void noDDBRecord() throws Exception {
         Message message = createMessage();
         new Expectations() {{
@@ -133,13 +150,10 @@ public class MatchingProcessorTest {
             result = false;
             randomGenerator.randomUUID();
             result = "1";
-            sqsConfig.getOutboundUrl();
-            result = "outSqsUrl";
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            randomGenerator.randomUUID();
-            logger.debug("Sending new workflow {} to pending SQS {}", "1",  "outSqsUrl"); times = 1;
+            logger.debug("Sending new workflow {} to pending SQS {}", "1",  config.getPendingSqsConfig().getUrl());
         }};
     }
 
