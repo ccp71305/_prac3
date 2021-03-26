@@ -122,23 +122,32 @@ securityResources:
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
-sqsConfigs:
-  - name: inboundProcessor
+inboundProcessorConfig:
+  enabled: false
+  threadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10
-    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
-    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
-  - name: matchingProcessor
-    messagesPerRead: 10
-    waitInSeconds: 10
-    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match
-    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match_dlq
-    #outboundUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich
-    #outboundDlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_enrich_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
 
-threadPoolConfig:
-  threads: 4
-  maximumTasks: 10
+matchingProcessorConfig:
+  enabled: false
+  threadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_match_dlq
+  pendingSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: TDB
+    dlqUrl: TDB_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
@@ -148,7 +157,3 @@ esConfiguration:
   endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
-
-features:
-  enableInbound: false
-  enableMatching: false

@@ -5,16 +5,14 @@ import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationComman
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 
 import java.util.List;
-import java.util.Set;
 
 public class VisibilityApplicationConfig extends ApplicationConfiguration {
 
     private DynamoDbConfig dynamoDbConfig;
-    private Set<SQSConfig> sqsConfigs;
-    private ThreadPoolConfig threadPoolConfig;
+    private InboundProcessorConfig inboundProcessorConfig;
+    private MatchingProcessorConfig matchingProcessorConfig;
     private EventLoggingConfig eventLoggingConfig;
     private ESConfiguration esConfiguration;
-    private Features features;
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableCreationCommandConfig;
 
@@ -34,18 +32,20 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
                 .orElse(null);
     }
 
-    public Set<SQSConfig> getSqsConfigs() {return sqsConfigs;}
-
-    public void setSqsConfigs(Set<SQSConfig> sqsConfigs) {
-        this.sqsConfigs = sqsConfigs;
+    public InboundProcessorConfig getInboundProcessorConfig() {
+        return this.inboundProcessorConfig;
     }
 
-    public ThreadPoolConfig getThreadPoolConfig() {
-        return threadPoolConfig;
+    public void setInboundProcessorConfig(InboundProcessorConfig inboundProcessorConfig) {
+        this.inboundProcessorConfig = inboundProcessorConfig;
     }
 
-    public void setThreadPoolConfig(ThreadPoolConfig threadPoolConfig) {
-        this.threadPoolConfig = threadPoolConfig;
+    public MatchingProcessorConfig getMatchingProcessorConfig() {
+        return this.matchingProcessorConfig;
+    }
+
+    public void setMatchingProcessorConfig(MatchingProcessorConfig matchingProcessorConfig) {
+        this.matchingProcessorConfig = matchingProcessorConfig;
     }
 
     public EventLoggingConfig getEventLoggingConfig() {
@@ -61,12 +61,5 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
     }
     public void setEsConfiguration(ESConfiguration esConfiguration) {
         this.esConfiguration = esConfiguration;
-    }
-
-    public Features getFeatures() {
-        return this.features;
-    }
-    public void setFeatures(Features features) {
-        this.features = features;
     }
 }

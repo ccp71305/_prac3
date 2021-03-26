@@ -10,20 +10,24 @@ import com.inttra.mercury.visibility.processor.threading.BoundedThreadPool;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 @Slf4j
-public abstract class SqsMessageHandler {
-    protected final SQSClient sqsClient;
-    protected final SQSConfig sqsConfig;
+public class SqsMessageHandler {
+    private final SQSClient sqsClient;
+    private final SQSConfig sqsConfig;
     private final BoundedThreadPool threadPool;
+    private final Consumer<Message> task;
     private volatile boolean notStopped = true;
 
     @Inject
     public SqsMessageHandler(SQSClient sqsClient,
                              SQSConfig sqsConfig,
-                             ThreadPoolConfig threadPoolConfig) {
+                             ThreadPoolConfig threadPoolConfig,
+                             Consumer<Message> task) {
         this.sqsClient = sqsClient;
         this.sqsConfig = sqsConfig;
+        this.task = task;
         this.threadPool = new BoundedThreadPool(threadPoolConfig.getThreads(), threadPoolConfig.getMaximumTasks());
     }
 
@@ -82,7 +86,7 @@ public abstract class SqsMessageHandler {
     // Get messages from SQS
     private List<Message> getMessages() {
         return sqsClient.receiveMessage(
-                sqsConfig.getInboundUrl(),
+                sqsConfig.getUrl(),
                 sqsConfig.getMessagesPerRead(),
                 sqsConfig.getWaitInSeconds()
         );
@@ -97,29 +101,27 @@ public abstract class SqsMessageHandler {
                 try {
                     // process SQS message
                     log.debug("Processing SQS Message: {}", sqsMessage.getMessageId());
-                    process(sqsMessage);
+                    task.accept(sqsMessage);
                     log.debug("Successfully processed SQS Message: {}", sqsMessage.getMessageId());
                 } catch (Exception e) {
-                    log.error("SQS Message failed: {}", sqsMessage.getMessageId(), e);
-                    sqsClient.sendMessage(sqsConfig.getInboundDlqUrl(), sqsMessage.getBody());
+                    try {
+                        log.info("Moving SQS Message: {} to DLQ {}, due to {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e.getMessage());
+                        sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
+                    } catch (Exception e1) {
+                        log.error("Could not send SQS Message {} to SQS {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e1);
+                    }
+                } finally {
+                    try {
+                        // if successful (no exceptions thrown) delete message from SQS
+                        log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
+                        sqsClient.deleteMessage(sqsConfig.getUrl(), sqsMessage.getReceiptHandle());
+                    } catch (Exception e) {
+                        log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getUrl(), e);
+                    }
                 }
                 log.debug("Completed SQS message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
         };
     }
-
-    // actual work goes here
-    public abstract void process(Message sqsMessage) throws Exception;
-
-    protected void deleteMessage(Message sqsMessage) {
-        try {
-            // if successful (no exceptions thrown) delete message from SQS
-            log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
-            sqsClient.deleteMessage(sqsConfig.getInboundUrl(), sqsMessage.getReceiptHandle());
-        } catch (Exception e) {
-            log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getInboundDlqUrl(), e);
-        }
-    }
-
 }
 
