@@ -4,15 +4,15 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
-import com.inttra.mercury.visibility.processor.match.model.IntegrationSubscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -58,16 +58,23 @@ public class IntegrationSubscriptionService {
                 .collect(Collectors.toSet());
     }
 
-    /* Get Subscription by Company Id, then by Global Company Id */
+    /* Get Status Event Subscriptions for any level of a Company
+    * Start with company on a transaction, then move up the company hierarchy (by Global Company Id)
+    */
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
     private List<Subscription> getSubscriptionsByCompany(String inttraCompanyId) {
+        return getSubscriptionsByInttraCompanyId(inttraCompanyId);
+    }
+
+    // Recursive call to SubscriptionService for each company's hierarchy
+    private List<Subscription> getSubscriptionsByInttraCompanyId(String inttraCompanyId) {
         List<Subscription> subscriptions = subscriptionService.getSubscriptions(inttraCompanyId);
         if (subscriptions.isEmpty()) {
             NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
             if (participant != null && Strings.isNotBlank(participant.getGlobalId())) {
                 NetworkParticipant globalParent = getParticipant(inttraCompanyId, networkParticipantService::getByGlobalId);
                 if (globalParent != null) {
-                    subscriptions = subscriptionService.getSubscriptions(globalParent.getInttraCompanyId());
+                    subscriptions = getSubscriptionsByInttraCompanyId(globalParent.getInttraCompanyId());
                 }
             }
         }
@@ -82,31 +89,29 @@ public class IntegrationSubscriptionService {
             return null;
         }
     }
+
     /**
-     * For a given set of subscriptions (which may reference the same integration profile - i.e. have duplicates)
-     * select (randomly) one subscription per integration profile
+     * For a given set of subscriptions, select one subscription per IntegrationProfileFormatId
+     * In other words, for each unique integration profile format id, there will only be one subscription.
      * @param subscriptions - Set of subscriptions which may reference an integration profile more than once
-     * @return Map of IntegrationSubscription - single randomly selected subscription per integration profile
+     * @return Map of IntegrationProfileFormatId (String) and Subscription
      */
-    public Map<String, IntegrationSubscription> getSubscriptionsPerIntegrationProfile(Set<Subscription> subscriptions) {
+    public Map<String, Subscription> getSubscriptionsPerIntegrationProfile(Set<Subscription> subscriptions) {
         if (subscriptions == null || subscriptions.isEmpty()) {
             return Collections.emptyMap();
         }
-        return subscriptions.stream()
-                .flatMap(subscription -> {
-                    return subscription.getEDIActions()
-                            .stream()
-                            .map(action -> {
-                                IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
-                                return (integrationProfileFormat != null)
-                                        ? new IntegrationSubscription(String.valueOf(integrationProfileFormat.getIntegrationProfileId()), action.getRefId(), subscription)
-                                        : null;
-                            })
-                            .filter(Objects::nonNull);
-                })
-                .collect(Collectors.toMap(IntegrationSubscription::getIntegrationProfileId,
-                        integrationProfileSubscription -> integrationProfileSubscription,
-                        (integrationProfileSubscription1, integrationProfileSubscription2) -> integrationProfileSubscription1));
+        Map<String, Set<Subscription>> subscriptionsPerIpf = new HashMap<>();
+        subscriptions.forEach(subscription -> {
+            subscription.getEDIActions().forEach(ediAction -> {
+                Set<Subscription> ipfSubscriptions = subscriptionsPerIpf.getOrDefault(ediAction.getRefId(), new HashSet<>());
+                ipfSubscriptions.add(subscription);
+                subscriptionsPerIpf.put(ediAction.getRefId(), ipfSubscriptions);
+            });
+        });
+        return subscriptionsPerIpf
+                .entrySet()
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, (entry) -> entry.getValue().iterator().next()));
     }
 
 }

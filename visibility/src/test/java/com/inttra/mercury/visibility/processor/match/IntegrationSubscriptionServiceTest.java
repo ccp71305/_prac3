@@ -4,11 +4,9 @@ import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
-import com.inttra.mercury.visibility.processor.match.model.IntegrationSubscription;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -206,7 +204,21 @@ public class IntegrationSubscriptionServiceTest {
                         .actions(List.of(
                                 Action
                                         .builder()
+                                        .refId("1")
+                                        .actionType(ActionType.EDI)
+                                        .build(),
+                                Action
+                                        .builder()
                                         .refId("3")
+                                        .actionType(ActionType.EDI)
+                                        .build()))
+                        .build(),
+                Subscription
+                        .builder()
+                        .actions(List.of(
+                                Action
+                                        .builder()
+                                        .refId("2")
                                         .actionType(ActionType.EDI)
                                         .build(),
                                 Action
@@ -218,28 +230,12 @@ public class IntegrationSubscriptionServiceTest {
         );
 
 
-        IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
-        ipf1.setIntegrationProfileId(1);
-        IntegrationProfileFormat ipf2 = new IntegrationProfileFormat();
-        ipf2.setIntegrationProfileId(2);
-        IntegrationProfileFormat ipf3 = new IntegrationProfileFormat();
-        ipf3.setIntegrationProfileId(1);
-        IntegrationProfileFormat ipf4 = new IntegrationProfileFormat();
-        ipf4.setIntegrationProfileId(2);
-
-        new Expectations() {{
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            integrationProfileFormatService.getIntegrationProfileFormat("2");
-            result = ipf2;
-            integrationProfileFormatService.getIntegrationProfileFormat("3");
-            result = ipf3;
-            integrationProfileFormatService.getIntegrationProfileFormat("4");
-            result = ipf4;
-        }};
-
-        Map<String, IntegrationSubscription> result = integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(subscriptions);
-        assertEquals(2, result.size());
+        Map<String, Subscription> result = integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(subscriptions);
+        assertEquals(4, result.size());
+        assertTrue(result.containsKey("1"));
+        assertTrue(result.containsKey("2"));
+        assertTrue(result.containsKey("3"));
+        assertTrue(result.containsKey("4"));
     }
 
 }

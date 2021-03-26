@@ -28,8 +28,8 @@ import java.util.Date;
 public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date> {
     public static final String CONTAINER_EVENTS_OUTBOUND_TABLE_NAME = "container_events_outbound";
 
-    @DynamoDBHashKey(attributeName = "integrationProfileId")
-    private String integrationProfileId;
+    @DynamoDBHashKey(attributeName = "integrationProfileFormatId")
+    private String integrationProfileFormatId;
 
     @DynamoDBTypeConverted(converter = DateToEpochMilliSecond.class)
     @DynamoDBRangeKey(attributeName = "creationTimestamp")
@@ -46,20 +46,14 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
     @DynamoDBAttribute
     private String inboundContainerEventId;
 
-    @DynamoDBAttribute
-    private String integrationProfileFormatId;
-
-    @DynamoDBAttribute
-    private String id;
-
     @Override
     public String getHashKey() {
-        return getIntegrationProfileId();
+        return getIntegrationProfileFormatId();
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        setIntegrationProfileId(hashKey);
+        setIntegrationProfileFormatId(hashKey);
     }
 
     @Override
