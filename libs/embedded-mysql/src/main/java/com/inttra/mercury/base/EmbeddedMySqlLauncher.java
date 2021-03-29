@@ -32,6 +32,7 @@ public class EmbeddedMySqlLauncher implements Closeable {
 
             mysqld = EmbeddedMysql.anEmbeddedMysql(config)
                     .addSchema("Network")
+                    .addSchema("ContainerEvent")
                     .start();
     }
 
