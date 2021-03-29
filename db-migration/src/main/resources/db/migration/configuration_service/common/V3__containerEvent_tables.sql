@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS ContainerEvent.OutboundThreshold
 	transactionCount bigint not null,
 	lastExecutionDatetime bigint not null,
 	lastTransactionCreationDatetime bigint not null,
-	locked tinint not null,
+	locked tinyint not null,
 	constraint OutboundThreshold_pk
 		primary key (integrationProfileFormatId)
 ) ENGINE=InnoDB;
