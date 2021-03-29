@@ -9,4 +9,5 @@ CREATE TABLE IF NOT EXISTS ContainerEvent.OutboundThreshold
 	locked tinint not null,
 	constraint OutboundThreshold_pk
 		primary key (integrationProfileFormatId)
-);
+) ENGINE=InnoDB;
+
