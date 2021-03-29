@@ -1,0 +1,9 @@
+{
+  "Source": "{{ fromEmail }}",
+  "Template": {
+    "TemplateName": "MigrateUserEmailTemplate",
+    "SubjectPart": "{{> templates/MigrateUserEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/MigrateUserEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "Source": "{{ fromEmail }}",
+  "Template": {
+    "TemplateName": "MigrationConfirmationEmailTemplate",
+    "SubjectPart": "{{> templates/MigrationConfirmationEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/MigrationConfirmationEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}
