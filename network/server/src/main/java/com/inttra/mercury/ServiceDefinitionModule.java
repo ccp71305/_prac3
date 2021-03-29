@@ -32,6 +32,7 @@ public class ServiceDefinitionModule extends AbstractModule {
 
         if(networkServicesConfig.getCompanyCreationConfig() != null) {
             bind(CompanyCreationConfig.class).toInstance(networkServicesConfig.getCompanyCreationConfig());
+            bind(String.class).annotatedWith(Names.named("adminLegacyUserId")).toInstance(networkServicesConfig.getCompanyCreationConfig().getApproverUserId());
         }
     }
 }

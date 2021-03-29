@@ -88,7 +88,13 @@ import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
+import com.inttra.mercury.user.persistence.mercury.LegacyUserMapper;
+import com.inttra.mercury.user.persistence.mercury.LegacyUserReadOnlyMapper;
+import com.inttra.mercury.user.persistence.mercury.UserMapper;
 import com.inttra.mercury.user.resources.UserResource;
+import com.inttra.mercury.user.service.InttraUserService;
+import com.inttra.mercury.user.service.MercuryUserService;
+import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.users.persistence.UserReadOnlyMapper;
 import com.inttra.mercury.users.resources.UserServiceResource;
 import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
@@ -150,7 +156,10 @@ public class NetworkServices {
                 RegistrationMapper.class,
                 GlobalCompanyMapper.class,
                 NetworkParticipantMapper.class,
-                NetworkParticipantEntitlementsMapper.class);
+                NetworkParticipantEntitlementsMapper.class,
+                LegacyUserMapper.class,
+                LegacyUserReadOnlyMapper.class,
+                UserMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -159,7 +168,8 @@ public class NetworkServices {
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class,
                 InttraUserMapper.class,
                 InttraGlobalCompanyMapper.class,
-                com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class);
+                com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
+                com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,
@@ -210,6 +220,18 @@ public class NetworkServices {
 
         List<Class<?>> soapServiceResourceList = Arrays.asList(CompanyRegistrationServiceResource.class, ComplianceResource.class);
 
+        List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(MercuryCompanyAdapter.class,
+                                                                        CompanyService.class,
+                                                                        MercuryCompanyService.class,
+                                                                        MercuryUserService.class);
+
+        List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(InttraCompanyService.class,
+                com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
+                UserService.class, InttraUserService.class);
+
+        List<String> emailTemplatesList = new ArrayList<>();
+        emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
+
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)
                 .command(new DynamoTableCommand())
@@ -233,7 +255,7 @@ public class NetworkServices {
                         .dataSourceFactory(c.getDataSourceFactory())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMappersWithOutLoadBalancing)
-                        .transactionalServiceClasses(Arrays.asList(MercuryCompanyAdapter.class, CompanyService.class, MercuryCompanyService.class))
+                        .transactionalServiceClasses(transactionalServicesForMercuryDB)
                         .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("oracle-xlog")
@@ -250,12 +272,12 @@ public class NetworkServices {
                         .dataSourceFactory(c.getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
-                        .transactionalServiceClasses(Arrays.asList(InttraCompanyService.class,
-                                com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class))
+                        .transactionalServiceClasses(transactionalServiceForInttraDB)
                         .build())
 
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
+                .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))

@@ -109,6 +109,15 @@ securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+  activateLinkExpiryDays: 1
+  resetPasswordUri: https://login-alpha.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 1
+  userMgmtCommEmailAddress: INTTRA <no-reply@login-alpha.inttra.com>
+  landingPage: https://my-alpha.inttra.com
+
+mailConfig:
+  senderEmailAddress: INTTRA <no-reply@developer-alpha.inttra.com>
+  copyToEmailAddress: qacloud2@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com/
@@ -122,6 +131,8 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-alpha.inttra.com/auth/users
+  - name: auth
+    uri: https://api-aplha.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt
