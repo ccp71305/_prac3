@@ -73,11 +73,15 @@ public class SIResource {
     }
 
     @PUT
-    @Path("/draft/{siDraftID}/{siID}")
-    public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, @NotNull @NotEmpty @PathParam("siID") String siID) {
+    @Path("/draft/{siDraftID}")
+    public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, SIDraft siDraft) {
         SIDraftResponse response = siService.getSIDraftByID(siDraftID);
         if (response == null || response.getSiDraftID() != siDraftID) {
-            return Response.ok(siService.updateSIID(siDraftID,siID)).build();
+            if(siDraft.getSiId() != null) {
+                return Response.ok(siService.updateSIID(siDraftID, siDraft.getSiId())).build();
+            }else{
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
