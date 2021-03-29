@@ -15,6 +15,7 @@ import com.inttra.mercury.subscriptions.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -85,6 +86,13 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     return decryptSubscription(subscription);
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<Subscription> findOne(DynamoHashKey<String> hashKey) {
+        return super.findOne(hashKey).map(subscription -> {
+            return decryptSubscription(subscription);
+        });
     }
 
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
