@@ -14,7 +14,6 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnriched
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.processor.match.model.IntegrationSubscription;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
 import mockit.Capturing;
@@ -172,7 +171,6 @@ public class MatchingProcessorTest {
         matchingProcessor.process(message);
         new Verifications() {{
             containerEventOutboundDao.save(anyString
-                    , anyString
                     , (Subscription)any
                     , anyString); times = 0;
         }};
@@ -192,13 +190,8 @@ public class MatchingProcessorTest {
                 .hashKey("sub-1")
                 .build();
         Set<Subscription> subscriptions = Set.of(subscription);
-        Map<String, IntegrationSubscription> integrationSubscriptionMap = Map.of(
-                "1", IntegrationSubscription
-                        .builder()
-                        .integrationProfileId("1")
-                        .integrationProfileFormatId("1")
-                        .subscription(subscription)
-                        .build()
+        Map<String, Subscription> ipfSubscriptionMap = Map.of(
+                "1", subscription
         );
         Message message = createMessage();
         new Expectations() {{
@@ -209,12 +202,11 @@ public class MatchingProcessorTest {
             integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfile((Set<Subscription>)any);
-            result = integrationSubscriptionMap;
+            result = ipfSubscriptionMap;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
             containerEventOutboundDao.save(anyString
-                    , anyString
                     , (Subscription)any
                     , anyString); times = 1;
         }};

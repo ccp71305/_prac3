@@ -169,13 +169,12 @@ public class MatchingProcessor implements StatusEventProcessor {
     //TODO: Update transaction count in MySQL table per
     private void persistOutbound(ContainerEvent containerEvent) {
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(containerEvent.getEnrichedProperties().getSubscriptions())
-                .forEach( (integrationProfileId, integrationSubscription) -> {
+                .forEach( (integrationProfileFormatId, subscription) -> {
                     ContainerEventOutbound containerEventOutbound =
-                            containerEventOutboundDao.save(integrationProfileId
-                                    , integrationSubscription.getIntegrationProfileFormatId()
-                                    , integrationSubscription.getSubscription()
+                            containerEventOutboundDao.save(integrationProfileFormatId
+                                    , subscription
                                     , containerEvent.getHashKey());
-                    log.debug("Created outbound message for Integration Profile Id {}, with DDB ID {}", integrationProfileId, containerEventOutbound.getId());
+                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId());
 
                 });
     }
