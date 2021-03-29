@@ -1063,6 +1063,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actions.stream().anyMatch(action -> action.getActionType() == ActionType.EDI
                 || action.getActionType() == ActionType.EMAIL
                 || action.getActionType() == ActionType.WEBHOOK
+                || action.getActionType() == ActionType.EDI_WEBHOOK
                 || action.getActionType() == ActionType.APERAK_EDI);
     }
 
