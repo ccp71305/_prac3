@@ -1,0 +1,25 @@
+{
+  "companyId": 802441,
+  "roles": [
+    "NETWORK_USER"
+  ],
+  "companyName": "Testqashipper",
+  "userId": 100025,
+  "legacyUserId": 956707,
+  "firstName": "Tets",
+  "surName": "test",
+  "middleName": "User",
+  "loginName": "802441_sgo0017@e2open.com",
+  "primaryPhone": "4545478454",
+  "emailAddress": "sandeep.gonthkar@e2open.com",
+  "entitlements": [
+    "Registration",
+    "Network",
+    "Booking",
+    "OceanSchedule"
+  ],
+  "createdBy": "100320",
+  "createdDateUtc": "2021-03-29 13:48:52",
+  "userType": "New",
+  "idpProvider": "INTTRA"
+}

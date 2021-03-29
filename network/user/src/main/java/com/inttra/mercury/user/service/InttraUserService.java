@@ -2,6 +2,7 @@ package com.inttra.mercury.user.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.inttra.InttraUserDao;
 import com.inttra.mercury.user.persistence.inttra.model.ESDataSecurityDetail;
@@ -25,10 +26,13 @@ public class InttraUserService {
     private static final String LOGIN_NAME_FORMAT = "%s_%s";
     private static final String LOGIN_NAME_WITH_SUFFIX_FORMAT = "%s_%s_%s";
     private static final String ACCOUNT_STATUS = "ACT";
+    private final String adminLegacyUserId;
+    private static final int MAX_LOGIN_NAME_RETRY = 10;
 
     @Inject
-    public InttraUserService(InttraUserDao inttraUserDao) {
+    public InttraUserService(InttraUserDao inttraUserDao, @Named("adminLegacyUserId") String adminLegacyUserId) {
         this.inttraUserDao = inttraUserDao;
+        this.adminLegacyUserId = adminLegacyUserId;
     }
 
 
@@ -37,12 +41,19 @@ public class InttraUserService {
         try {
             log.debug("Legacy user creation started for user:  " + user.getLoginName());
             long startTime = System.currentTimeMillis();
+            validateAdminUserId(adminLegacyUserId);
+            long adminUserIdLong = Long.parseLong(adminLegacyUserId);
             long userGroupId = inttraUserDao.getUserGroupIdForCompany(user.getCompanyId().toString());
             Long generatedUserId = inttraUserDao.getNextESUserId();
             user.setLegacyUserId(generatedUserId.intValue()); // set legacy userId
 
-            long contactId = createESContact(user, userGroupId);
+            long securityKey = createSecurity(adminUserIdLong, userGroupId, Long.valueOf(user.getCompanyId()));
+            long contactId = createESContact(user, userGroupId, securityKey);
             createESUser(user, contactId);
+
+            // update the userId on data_security table with correct userId.
+            inttraUserDao.updateUserIdOnDataSecurityDetail(generatedUserId, adminUserIdLong, Long.parseLong(user.getCompanyId().toString()), securityKey);
+
             addRoles(user, userGroupId);
             addToGroupUsers(generatedUserId, userGroupId);
 
@@ -83,8 +94,8 @@ public class InttraUserService {
     }
 
 
-    private long createESContact(User user, long userGroupId) {
-        long securityKey = createSecurity(user.getUserId(), userGroupId, Long.valueOf(user.getCompanyId()));
+    private long createESContact(User user, long userGroupId, long securityKey) {
+
         Long contactId = inttraUserDao.getNextESContactId();
         inttraUserDao.insertESContact(ESUserContact.builder()
                 .contactId(contactId)
@@ -119,12 +130,37 @@ public class InttraUserService {
         return securityKeyValue;
     }
 
+    private void validateAdminUserId(String adminUserId) {
+        try {
+            long adminUserIdLong = Long.parseLong(adminUserId);
+            if(!inttraUserDao.adminUserExists(adminUserIdLong)) {
+                throw new IllegalArgumentException("Admin UserId does not exists.");
+            }
+        }
+        catch (Exception ex) {
+            throw new IllegalArgumentException("Invalid adminUserId: "  + adminUserId, ex);
+        }
+    }
+
     private String buildLoginName(User user) {
         String tempLoginName = String.format(LOGIN_NAME_FORMAT, user.getCompanyId(), user.getLoginName());
         Random random = new Random();
-        while (inttraUserDao.loginNameExist(tempLoginName)) {
-            tempLoginName = String.format(LOGIN_NAME_WITH_SUFFIX_FORMAT, user.getCompanyId(), user.getLoginName(), random.nextInt(10000));
-        }
+        int counter = 0;
+        boolean found = false;
+
+        do{
+            if(!inttraUserDao.loginNameExist(tempLoginName)) {
+                found = true;
+                break;
+            }
+
+            tempLoginName = String.format(LOGIN_NAME_WITH_SUFFIX_FORMAT, user.getCompanyId(), random.nextInt(10000), user.getLoginName());
+            counter++;
+        }while (counter < MAX_LOGIN_NAME_RETRY);
+
+         if(!found) {
+             throw new IllegalArgumentException("Loginname already exists : " + user.getLoginName());
+         }
         return tempLoginName;
     }
 

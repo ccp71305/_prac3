@@ -1,6 +1,5 @@
 package com.inttra.mercury.user.persistence.mercury;
 
-import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
@@ -40,8 +39,7 @@ public interface UserMapper {
             "<foreach item='userRole' collection='userRoles' separator=','>",
                 "(#{userRole.userId}, #{userRole.inttraCompanyId}, #{userRole.role}, #{userRole.effectiveStartDateUtc}, " +
                         " #{userRole.effectiveEndDateUtc}, #{userRole.lastModifiedBy}, #{userRole.lastModifiedDateUtc})",
-            "</foreach> )",
-            ";",
+            "</foreach>",
             "</script>"
     })
     void addUserRoles(@Param("userRoles") List<UserRole> userRoles);
@@ -49,9 +47,4 @@ public interface UserMapper {
 
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
-
-    @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
-            "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
-            "where a.NetworkParticipantId = #{id}")
-    Address getAddress(int id);
 }

@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ESUserContact {
     private long contactId;
+
+    @Builder.Default
     private String inCompanyRoleId = "DOCKMANAGER";
     private long securityKey;
     private String firstName;

@@ -1,7 +1,10 @@
 package com.inttra.mercury.user.persistence.mercury;
 
+import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
@@ -40,5 +43,28 @@ public interface UserReadOnlyMapper {
           @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
   })
   List<Entitlement> getEntitlementsForCompany(String inttraCompanyId);
+
+  @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
+          "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
+          "where a.NetworkParticipantId = #{id}")
+  Address getAddressByNetworkParticipantId(int id);
+
+  @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
+          "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a inner join NetworkParticipant np " +
+          " on np.id = a.NetworkParticipantId " +
+          "where np.inttraCompanyId = #{inttraCompanyId}")
+  Address getAddressByInttraCompanyId(@Param("inttraCompanyId") String inttraCompanyId);
+
+  @Select("SELECT lur.userId userId , lur.inttraCompanyId, CAST(lur.role_id as CHAR) as `role`, lr.name , lr.description, " +
+          " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
+          " where lur.userId = #{userId}")
+  List<UserRole> getLegacyRoles(int userId);
+
+  @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+          "FROM UserCompany uc " +
+          "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
+          "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
+          "where uc.userId = #{userId}")
+  List<UserCompany> getUserCompanies(int userId);
 
 }

@@ -8,8 +8,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
-import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.user.service.email.EmailSender;
+import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
@@ -17,18 +17,21 @@ import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.List;
 
 @Slf4j
 public class UserService {
 
+    public static final List<String> EMAIL_TEMPLATE_LIST = Arrays.asList("ActivateUserEmailTemplate.json", "ChangePasswordConfirmationEmailTemplate.json",
+            "MigrateUserEmailTemplate.json", "MigrationConfirmationEmailTemplate.json", "ResetPasswordEmailTemplate.json");
+
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
-    public static final String USER_CREATION_FAILED_ERROR_MESSAGE = "User Creation Failed";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
     public static final String SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Secondary Email should be valid";
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
-    private static final String NEW_LOGIN_NAME_ALREADY_EXISTS_ERROR_MESSAGE = "Update failed login already exists.";
     public static final String IDP_PROVIDER_INTTRA = "INTTRA";
     public static final String NEW_USER = "New";
     private EmailValidator emailValidator;
@@ -37,7 +40,7 @@ public class UserService {
     private AuthClient authClient;
     private SecurityResources securityResources;
     private EmailSender emailSender;
-    private RestrictedPartyScreeningService rpsService;
+    private UserComplianceService userComplianceService;
 
     @Inject
     public UserService(MercuryUserService mercuryUserService,
@@ -46,18 +49,18 @@ public class UserService {
                        EmailSender emailSender,
                        AuthClient authClient,
                        ApplicationConfiguration applicationConfiguration,
-                       RestrictedPartyScreeningService restrictedPartyScreeningService) {
+                       UserComplianceService userComplianceService) {
         this.mercuryUserService = mercuryUserService;
         this.inttraUserService = inttraUserService;
         this.emailValidator = emailValidator;
         this.authClient = authClient;
         this.securityResources = applicationConfiguration.getSecurityResources();
         this.emailSender = emailSender;
-        this.rpsService = restrictedPartyScreeningService;
+        this.userComplianceService = userComplianceService;
     }
 
     @Transactional
-    public User addUser(InttraPrincipal inttraPrincipal, User user, String token) {
+    public User createUser(InttraPrincipal inttraPrincipal, User user, String token) {
         verifyUserCompany(inttraPrincipal, user);
 
         //prep user
@@ -66,13 +69,12 @@ public class UserService {
         }
         user.setUserType(NEW_USER);
         user.setCreatedBy(inttraPrincipal.getId());
-
-
         validateUserBeforeAdd(user);
         User newUser = createUser(inttraPrincipal, user);
-        sendActivationEmail(user, token);
+        if(userComplianceService.doCompliance(user)) {
+            sendActivationEmail(user, token);
+        }
         return newUser;
-
     }
 
     private void sendActivationEmail(User newUser, String token) {
@@ -80,22 +82,29 @@ public class UserService {
             return;
         }
 
-
         Token oneTimeToken = authClient.getOneTimeToken(token, newUser.getUserId().toString());
-
         String activationLink = securityResources.getResetPasswordUri() + "?token=" + oneTimeToken.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(securityResources.getLandingPage().getBytes())
                 + "&preferredLanguage=" + newUser.getPreferredLanguage();
-
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, securityResources.getResetPasswordLinkExpiryDays() + " days",
                 securityResources.getUserMgmtCommEmailAddress(), newUser.getPreferredLanguage());
     }
 
     private User createUser(InttraPrincipal inttraPrincipal, User user) {
-        User newUser = inttraUserService.createUser(user);
-        newUser = mercuryUserService.createMercuryUser(inttraPrincipal, newUser);
-        return mercuryUserService.createLegacyUser(inttraPrincipal, newUser);
+
+        User newUser = null;
+
+        /**
+         * Skip usercreation in legacy if its legacy userId is provided (Already created).
+         */
+        if(user.getLegacyUserId() == null || user.getLegacyUserId() == 0) {
+            newUser = inttraUserService.createUser(user);
+        }
+        else {
+            newUser = user;
+        }
+        return mercuryUserService.createUser(inttraPrincipal, newUser);
     }
 
 
@@ -110,9 +119,6 @@ public class UserService {
     public boolean emailAddressExists(String emailAddress) {
         return mercuryUserService.emailAddressExists(emailAddress);
     }
-
-
-
 
     public void validateUserBeforeAdd(User user) {
         if (Strings.isNullOrEmpty(Strings.nullToEmpty(user.getLoginName()).trim())) {

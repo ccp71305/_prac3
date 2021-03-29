@@ -68,4 +68,12 @@ public class InttraUserDao {
     public void insertToGroupUsers(long userId, long userGroupId) {
         inttraUserMapper.insertIntoGroupUsers(userId, userGroupId);
     }
+
+    public boolean adminUserExists(long userId) {
+        return inttraUserMapper.getUserCount(userId) > 0;
+    }
+
+    public void updateUserIdOnDataSecurityDetail(long newuserId, long oldUserId, long companyId, long securityKey) {
+        inttraUserMapper.updateUserIdOnDataSecurityDetail(newuserId, oldUserId, companyId, securityKey);
+    }
 }

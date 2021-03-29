@@ -5,15 +5,17 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
-import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.InputMismatchException;
@@ -49,8 +51,17 @@ public class MercuryUserService {
         this.cryptoLib = cryptoLib;
     }
 
+
     @Transactional
-    public User createMercuryUser(InttraPrincipal inttraPrincipal, User user) {
+    public User createUser(InttraPrincipal inttraPrincipal, User user) {
+        User newUser = createMercuryUser(inttraPrincipal, user);
+        createLegacyUser(newUser);
+        return userDao.prepUserForUpsert(newUser);
+    }
+
+
+    @Transactional
+    private User createMercuryUser(InttraPrincipal inttraPrincipal, User user) {
         User newUser = null;
 
         try {
@@ -60,7 +71,6 @@ public class MercuryUserService {
                 user.setPassword(cryptoLib.hash(user.getPassword()));
             }
             newUser = userDao.addUser(inttraPrincipal, user);
-            newUser.setEntitlements(getEntitlementModules(String.valueOf(newUser.getCompanyId())));
 
             log.debug("Mercury user creation ended for user:  " + user.getLoginName());
             log.info(String.format("Time taken create Mercury user %s is %s ms", user.getLoginName(), System.currentTimeMillis() - startTime));
@@ -75,15 +85,13 @@ public class MercuryUserService {
 
 
     @Transactional
-    public User createLegacyUser(InttraPrincipal inttraPrincipal, User user) {
-        User newUser = null;
+    private void createLegacyUser(User user) {
         try {
             log.debug("Mercury Legacy user creation started for user:  " + user.getLoginName());
             long startTime = System.currentTimeMillis();
 
             user.setLoginName(user.getCompanyId() + "_" + user.getLoginName());
-            LegacyUserDetails legacyUserDetails = legacyUserDao.createLegacyUser(user);
-            newUser = buildUserFromLegacyUser(legacyUserDetails);
+            legacyUserDao.createLegacyUser(user);
 
             log.debug("Mercury Legacy user creation ended for user:  " + user.getLoginName());
             log.info(String.format("Time taken create Mercury Legacy user %s is %s ms", user.getLoginName(), System.currentTimeMillis() - startTime));
@@ -91,9 +99,6 @@ public class MercuryUserService {
             log.error("Exception during Legacy User creation Error", ex);
             throw new RuntimeException(ex);
         }
-
-        return newUser;
-
     }
 
 
@@ -123,16 +128,7 @@ public class MercuryUserService {
     }
 
 
-    private Set<String> getEntitlementModules(String inttraCompanyId) {
-        List<Entitlement> entitlements = userDao.getEntitlements(inttraCompanyId);
-        if (entitlements != null && entitlements.size() > 0) {
-            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-    }
-
-    public User buildUserFromLegacyUser(LegacyUserDetails legacyUserDetails) {
+    private User buildUserFromLegacyUser(LegacyUserDetails legacyUserDetails) {
         User inttraUser = User.builder().loginName(legacyUserDetails.getLoginName())
                 .userId(legacyUserDetails.getUserId()).loginName(legacyUserDetails.getLoginName())
                 .legacyUserId(legacyUserDetails.getUserId())
@@ -192,5 +188,13 @@ public class MercuryUserService {
         inttraUser.setChannel(WEB_CHANNEL);
         inttraUser.setPrincipalType(USER_PRINCIPAL_TYPE);
         return inttraUser;
+    }
+
+    private List<UserRole> getLegacyRoleObjects(User user) {
+        List<UserRole> legacyRoles = new ArrayList<>();
+        if (user.getLegacyUserId() != null && (!user.getLegacyUserId().equals(0))) {
+            legacyRoles.addAll(userDao.getLegacyUserRole(user.getLegacyUserId()));
+        }
+        return legacyRoles;
     }
 }
