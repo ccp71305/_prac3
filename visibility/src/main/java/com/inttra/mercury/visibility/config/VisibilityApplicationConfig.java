@@ -1,12 +1,21 @@
 package com.inttra.mercury.visibility.config;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationCommandConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import io.dropwizard.db.DataSourceFactory;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
-public class VisibilityApplicationConfig extends ApplicationConfiguration {
+public class VisibilityApplicationConfig extends ApplicationConfiguration  implements DatabaseAppConfig {
+
+    @Valid
+    @NotNull
+    private DataSourceFactory database;
 
     private DynamoDbConfig dynamoDbConfig;
     private InboundProcessorConfig inboundProcessorConfig;
@@ -61,5 +70,15 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
     }
     public void setEsConfiguration(ESConfiguration esConfiguration) {
         this.esConfiguration = esConfiguration;
+    }
+
+    @JsonProperty("database")
+    public DataSourceFactory getDataSourceFactory() {
+        return database;
+    }
+
+    @JsonProperty("database")
+    public void setDataSourceFactory(DataSourceFactory factory) {
+        this.database = factory;
     }
 }

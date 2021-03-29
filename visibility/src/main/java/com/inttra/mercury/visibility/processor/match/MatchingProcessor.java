@@ -22,6 +22,7 @@ import com.inttra.mercury.visibility.config.MatchingProcessorConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
@@ -54,6 +55,7 @@ public class MatchingProcessor implements StatusEventProcessor {
     private final ContainerEventOutboundDao containerEventOutboundDao;
     private final SqsMessageHandler sqsMessageHandler;
     private final MatchingProcessorConfig config;
+    private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
 
     @Inject
     public MatchingProcessor(SQSClient sqsClient,
@@ -62,7 +64,8 @@ public class MatchingProcessor implements StatusEventProcessor {
                              MatchingService matchingService,
                              IntegrationSubscriptionService integrationSubscriptionService,
                              RandomGenerator randomGenerator,
-                             ContainerEventOutboundDao containerEventOutboundDao) {
+                             ContainerEventOutboundDao containerEventOutboundDao,
+                             ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao) {
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.containerEventService = containerEventService;
@@ -71,6 +74,7 @@ public class MatchingProcessor implements StatusEventProcessor {
         this.randomGenerator = randomGenerator;
         this.objectMapper = getObjectMapper();
         this.containerEventOutboundDao = containerEventOutboundDao;
+        this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
     }
 
     private ObjectMapper getObjectMapper() {
@@ -166,7 +170,6 @@ public class MatchingProcessor implements StatusEventProcessor {
                 .setSubscriptions(integrationSubscriptionService.getSubscriptions(companyIds));
     }
 
-    //TODO: Update transaction count in MySQL table per
     private void persistOutbound(ContainerEvent containerEvent) {
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(containerEvent.getEnrichedProperties().getSubscriptions())
                 .forEach( (integrationProfileFormatId, subscription) -> {
@@ -174,8 +177,8 @@ public class MatchingProcessor implements StatusEventProcessor {
                             containerEventOutboundDao.save(integrationProfileFormatId
                                     , subscription
                                     , containerEvent.getHashKey());
-                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId());
-
+                    Integer count = containerEventOutboundThresholdDao.incrementTransactionCount(Integer.valueOf(integrationProfileFormatId));
+                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}, Total Transaction Count: {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId(), count) ;
                 });
     }
 

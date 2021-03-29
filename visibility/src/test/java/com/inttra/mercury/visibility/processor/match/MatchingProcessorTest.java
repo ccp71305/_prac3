@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.service.ContainerEventService;
@@ -44,6 +45,8 @@ public class MatchingProcessorTest {
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mocked
     private SqsMessageHandler sqsMessageHandler;
+    @Mocked
+    private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
 
     private SQSConfig sqsConfig;
     private MatchingProcessorConfig config;
@@ -85,7 +88,8 @@ public class MatchingProcessorTest {
                 matchingService,
                 integrationSubscriptionService,
                 randomGenerator,
-                containerEventOutboundDao);
+                containerEventOutboundDao,
+                containerEventOutboundThresholdDao);
     }
 
     @Test(expected = ProcessingException.class)
