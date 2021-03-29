@@ -1,4 +1,5 @@
 USE ContainerEvent;
+
 CREATE TABLE IF NOT EXISTS ContainerEvent.OutboundThreshold
 (
 	integrationProfileFormatId int not null,
