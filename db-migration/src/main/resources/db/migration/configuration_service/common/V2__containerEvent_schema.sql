@@ -9,7 +9,7 @@
 /*Table structure for table `Client` */
 UNLOCK TABLES;
 
-CREATE DATBASE IF NOT EXISTS ContainerEvent
+CREATE DATABASE IF NOT EXISTS ContainerEvent
     CHARACTER SET 'utf8mb4'
     COLLATE 'utf8mb4_general_ci';
 
