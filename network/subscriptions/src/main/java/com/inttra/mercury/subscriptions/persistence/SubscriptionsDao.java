@@ -15,6 +15,7 @@ import com.inttra.mercury.subscriptions.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -87,6 +88,13 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public Optional<Subscription> findOne(DynamoHashKey<String> hashKey) {
+        return super.findOne(hashKey).map(subscription -> {
+            return decryptSubscription(subscription);
+        });
+    }
+
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {
         if (subscriptionConfig == null) {
             throw new IllegalArgumentException("Subscription Configuration was not provided");
@@ -101,7 +109,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()));
                     });
                 }
             });
