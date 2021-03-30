@@ -109,7 +109,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             subscription.getActions().forEach(action -> {
                 if (action.getSecure() != null && action.getSecure() && action.getActionParameters() != null) {
                     action.getActionParameters().forEach(actionParameter -> {
-                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()) );
+                        actionParameter.setValue(encryptor.encrypt(actionParameter.getValue()));
                     });
                 }
             });
