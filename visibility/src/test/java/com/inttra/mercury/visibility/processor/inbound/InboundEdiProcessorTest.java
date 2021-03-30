@@ -6,6 +6,7 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.visibility.config.InboundProcessorConfig;
 import com.inttra.mercury.visibility.config.SQSConfig;
 import com.inttra.mercury.visibility.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
@@ -35,11 +36,6 @@ public class InboundEdiProcessorTest {
     private SQSClient sqsClient;
 
     @Mocked
-    private SQSConfig sqsConfig;
-
-    private ThreadPoolConfig threadPoolConfig;
-
-    @Mocked
     private S3WorkspaceService s3WorkspaceService;
 
     @Mocked
@@ -54,23 +50,38 @@ public class InboundEdiProcessorTest {
     @Mocked
     private EventLogger eventLogger;
 
+    @Mocked
     private RandomGenerator randomGenerator = new RandomGenerator();
 
     @Mocked
     private Clock clock = Clock.systemUTC();
 
 
+    SQSConfig sqsConfig;
+    ThreadPoolConfig threadPoolConfig;
+    InboundProcessorConfig config;
     InboundEdiProcessor inboundEdiProcessor;
 
     @Before
     public void setup() {
+        sqsConfig = new SQSConfig();
+        sqsConfig.setMessagesPerRead(1);
+        sqsConfig.setWaitInSeconds(1);
+        sqsConfig.setUrl("in");
+        sqsConfig.setDlqUrl("dlq");
+
         threadPoolConfig = new ThreadPoolConfig();
         threadPoolConfig.setThreads(1);
         threadPoolConfig.setMaximumTasks(1);
+
+        config = new InboundProcessorConfig();
+        config.setEnabled(true);
+        config.setInboundSqsConfig(sqsConfig);
+        config.setThreadPoolConfig(threadPoolConfig);
+
         inboundEdiProcessor = new InboundEdiProcessor(
                 sqsClient,
-                sqsConfig,
-                threadPoolConfig,
+                config,
                 s3WorkspaceService,
                 factory,
                 containerEventService,
@@ -112,7 +123,7 @@ public class InboundEdiProcessorTest {
         }};
     }
 
-    @Test(expected = IOException.class)
+    @Test(expected = ProcessingException.class)
     public void failedS3Read() throws Exception {
         MetaData metaData = getDefaultMetaData();
         Message sqsMessage = getSqsMessage(metaData);

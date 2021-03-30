@@ -30,12 +30,12 @@ import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceData
 import com.inttra.mercury.visibility.networkservices.referencedata.ReferenceDataServiceImpl;
 import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.visibility.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.processor.inbound.InboundEdiProcessor;
 import com.inttra.mercury.visibility.processor.inbound.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.processor.inbound.mapper.T315Mapper;
 import com.inttra.mercury.visibility.processor.match.MatchingProcessor;
-import com.inttra.mercury.visibility.processor.sqs.SqsMessageHandler;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -70,30 +70,22 @@ public class VisibilityApplicationInjector extends AbstractModule {
         bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
         bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
 
-        if (applicationConfig.getFeatures() != null &&
-                applicationConfig.getFeatures().isEnableInbound()) {
-                if (applicationConfig.getSqsConfigs() != null) {
-                    applicationConfig.getSqsConfigs()
-                            .forEach(sqsConfig -> bind(SQSConfig.class)
-                                    .annotatedWith(Names.named(sqsConfig.getName()))
-                                    .toInstance(sqsConfig));
-                }
-            bind(ThreadPoolConfig.class).toInstance(applicationConfig.getThreadPoolConfig());
-            bind(RandomGenerator.class).toInstance(new RandomGenerator());
-            bind(Clock.class).toInstance(Clock.systemUTC());
+        bind(RandomGenerator.class).toInstance(new RandomGenerator());
+        bind(Clock.class).toInstance(Clock.systemUTC());
 
-            Multibinder<InboundToSubmissionMapper> actionBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
-            actionBinder.addBinding().to(IFTSTAMapper.class);
-            actionBinder.addBinding().to(T315Mapper.class);
+        install(new JestModule(applicationConfig.getEsConfiguration()));
 
-            Multibinder<SqsMessageHandler> handlerBinder = Multibinder.newSetBinder(binder(), SqsMessageHandler.class);
-            handlerBinder.addBinding().to(InboundEdiProcessor.class);
+        Multibinder<InboundToSubmissionMapper> inboundEdiBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
+        inboundEdiBinder.addBinding().to(IFTSTAMapper.class);
+        inboundEdiBinder.addBinding().to(T315Mapper.class);
 
-            if (applicationConfig.getFeatures().isEnableMatching()) {
-                install(new JestModule(applicationConfig.getEsConfiguration()));
-                handlerBinder.addBinding().to(MatchingProcessor.class);
-            }
-        }
+        bind(InboundProcessorConfig.class).toInstance(applicationConfig.getInboundProcessorConfig());
+        bind(MatchingProcessorConfig.class).toInstance(applicationConfig.getMatchingProcessorConfig());
+
+        Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
+        processorBinder.addBinding().to(InboundEdiProcessor.class);
+        processorBinder.addBinding().to(MatchingProcessor.class);
+
     }
 
     @Provides

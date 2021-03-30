@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.processor.inbound;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
-import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.logging.ErrorHelper;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.Annotations;
@@ -11,10 +10,10 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.visibility.config.SQSConfig;
-import com.inttra.mercury.visibility.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.config.InboundProcessorConfig;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundMapperFactory;
 import com.inttra.mercury.visibility.processor.inbound.mapper.InboundToSubmissionMapper;
@@ -31,27 +30,27 @@ import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
-public class InboundEdiProcessor extends SqsMessageHandler {
-    public static final String SQS_NAME = "inboundProcessor";
+public class InboundEdiProcessor implements StatusEventProcessor {
     public static final String COMPONENT = "visibility";
     public static final String DYNAMO_ID = "dynamoDdId";
-    public static final String EXCEPTION = "exception";
     private final S3WorkspaceService s3WorkspaceService;
     private final InboundMapperFactory ediMapperFactory;
     private final ContainerEventService containerEventService;
     private final EventLogger eventLogger;
-    private RandomGenerator randomGenerator;
+    private final RandomGenerator randomGenerator;
+    private final SqsMessageHandler sqsMessageHandler;
+    private final InboundProcessorConfig config;
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
-                               @Named(SQS_NAME) SQSConfig sqsConfig,
-                               ThreadPoolConfig threadPoolConfig,
+                               InboundProcessorConfig config,
                                S3WorkspaceService s3WorkspaceService,
                                InboundMapperFactory ediMapperFactory,
                                ContainerEventService containerEventService,
                                EventLogger eventLogger,
                                RandomGenerator randomGenerator) {
-        super(sqsClient, sqsConfig, threadPoolConfig);
+        this.config = config;
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;
@@ -60,14 +59,26 @@ public class InboundEdiProcessor extends SqsMessageHandler {
     }
 
     @Override
-    public void process(Message sqsMessage) throws Exception {
-        final MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-        log.info("Processing workflowId : {}", metaData.getWorkflowId());
-        final Event startRunEvent = startRunEvent(metaData, sqsMessage);
+    public SqsMessageHandler getSqsMessageHandler() {
+        return this.sqsMessageHandler;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return this.config.isEnabled();
+    }
+
+    @Override
+    public void process(Message sqsMessage) throws ProcessingException {
+        MetaData metaData = null;
+        Event startRunEvent = null;
         boolean passed = false;
         ContainerEvent containerEvent = null;
         Exception failureCause = null;
         try {
+            metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            log.info("Processing workflowId : {}", metaData.getWorkflowId());
+            startRunEvent = startRunEvent(metaData, sqsMessage);
 
             // Get Content (from s3)
             EdiContainerEvent ediContainerEvent = getEdiContainerEvent(metaData);
@@ -83,21 +94,22 @@ public class InboundEdiProcessor extends SqsMessageHandler {
         } catch (Exception e) {
             log.error("Failed inbound EDI processing", e);
             failureCause = e;
-            throw e;
+            throw new ProcessingException(e);
         } finally {
-            try {
-                Map<String, String> newProperties = (containerEvent != null)
-                        ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
-                        : null;
-                Annotations annotations = (failureCause != null)
-                        ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
-                        : null;
-                MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
-                publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
-            } catch (Exception e) {
-                log.error("Failed logging message to event tracker", e);
+            if (metaData != null) {
+                try {
+                    Map<String, String> newProperties = (containerEvent != null)
+                            ? Map.of(DYNAMO_ID, containerEvent.getHashKey())
+                            : null;
+                    Annotations annotations = (failureCause != null)
+                            ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
+                            : null;
+                    MetaData newMetaData = updateMetaData(metaData, passed, newProperties);
+                    publishCloseRunEvent(newMetaData, startRunEvent, passed, newProperties, annotations);
+                } catch (Exception e) {
+                    log.error("Failed logging message to event tracker", e);
+                }
             }
-            deleteMessage(sqsMessage);
         }
     }
 

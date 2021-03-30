@@ -12,9 +12,6 @@ public class SQSConfig {
     private int messagesPerRead;
     private int waitInSeconds;
 
-    private String inboundUrl;
-    private String inboundDlqUrl;
-    private String outboundUrl;
-    private String outboundDlqUrl;
-    private String name;
+    private String url;
+    private String dlqUrl;
 }

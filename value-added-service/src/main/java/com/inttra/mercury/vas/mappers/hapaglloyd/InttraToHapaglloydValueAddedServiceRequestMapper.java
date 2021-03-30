@@ -1,5 +1,6 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.mappers.InttraToCarrierValueAddedServiceRequestMapper;
 import com.inttra.mercury.vas.model.hapaglloyd.ContainerGroup;
@@ -11,6 +12,7 @@ import com.inttra.mercury.vas.model.hapaglloyd.constants.Language;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.constants.PartyRole;
+import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -22,6 +24,14 @@ import java.util.Map;
 
 @Slf4j
 public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraToCarrierValueAddedServiceRequestMapper<HapagLloydValueAddedServiceRequest> {
+
+    private final ContainerTypeClient containerTypeClient;
+
+    @Inject
+    public InttraToHapaglloydValueAddedServiceRequestMapper(ContainerTypeClient containerTypeClient) {
+        this.containerTypeClient = containerTypeClient;
+    }
+
     /**
      * Maps INTTRA's Value Added Service Request to HL's Value Added Service Request request
      *
@@ -41,7 +51,6 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         mapRoutingOfShipment(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
         mapContainerGroup(inttraValueAddedServiceRequest, hapagLloydValueAddedServiceRequest);
 
-        log.debug("hapagLloydValueAddedServiceRequest ==> " + hapagLloydValueAddedServiceRequest.toString());
         return hapagLloydValueAddedServiceRequest;
     }
 
@@ -85,7 +94,7 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
             containerGroup = new ContainerGroup();
             containerGroup.setContainerGroupId(1);
             containerGroup.setNumberOfContainers(container.getQuantity());
-            containerGroup.setContainerIsoSizeType(container.getIsoCode());
+            containerGroup.setContainerIsoSizeType(containerGroupCode(container.getIsoCode()));
             containerGroup.setCargoType(getCargoType(container));
             containerGroup.setDangerousGoods(container.isHazardous());
             containerGroup.setShippersOwned(container.isShipperOwned());
@@ -107,6 +116,11 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
             return CargoType.NON_OPERATIVE_REEFER;
         }
         return CargoType.DRY;
+    }
+
+    private String containerGroupCode(String isoCode) {
+        String groupCode = containerTypeClient.getContainerType(isoCode).getGroupCode();
+        return StringUtils.isNotBlank(groupCode) ? groupCode : isoCode;
     }
 
 }

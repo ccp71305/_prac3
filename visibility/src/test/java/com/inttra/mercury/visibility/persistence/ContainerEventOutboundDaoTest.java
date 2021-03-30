@@ -31,18 +31,16 @@ public class ContainerEventOutboundDaoTest {
 
     @Test
     public void save() {
-        String integrationProfileId = "id";
         String integrationProfileFormatId = "id";
         Subscription subscription = new Subscription();
         String inboundId = "in-id";
         ContainerEventOutbound containerEventOutbound = containerEventOutboundDao.save(
-                integrationProfileId,
                 integrationProfileFormatId,
                 subscription,
                 inboundId);
 
-        assertEquals(integrationProfileId, containerEventOutbound.getIntegrationProfileId());
-        assertNotNull(containerEventOutbound.getId());
+        assertEquals(integrationProfileFormatId, containerEventOutbound.getIntegrationProfileFormatId());
+        assertNotNull(containerEventOutbound.getCreationTimestamp());
     }
 
 }

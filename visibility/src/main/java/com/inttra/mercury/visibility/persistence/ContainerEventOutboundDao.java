@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerEventOutbound, DynamoHashAndSortKey<String, Date>> {
     public static final long DAYS_BEFORE_EXPIRING = 3*365;
@@ -35,18 +34,15 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         return query(ediId, "ediId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
-    public  ContainerEventOutbound save(String integrationProfileId,
-                                        String integrationProfileFormatId,
+    public  ContainerEventOutbound save(String integrationProfileFormatId,
                                         Subscription subscription,
                                         String inboundContainerEventId) {
         ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
-                .integrationProfileId(integrationProfileId)
                 .integrationProfileFormatId(integrationProfileFormatId)
                 .inboundContainerEventId(inboundContainerEventId)
                 .subscription(subscription)
                 .creationTimestamp(Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)))
                 .expiresOn(Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)))
-                .id(UUID.randomUUID().toString())
                 .build();
         return save(containerEventOutbound);
     }

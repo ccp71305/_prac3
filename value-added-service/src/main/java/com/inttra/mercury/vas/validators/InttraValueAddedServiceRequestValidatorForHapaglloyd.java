@@ -5,7 +5,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
-import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
@@ -63,7 +62,6 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
         if (errorMessage.length() > 0) {
             throw new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         }
-        log.debug("Validate Complete");
     }
 
     void validateDate(String date, List<String> errorMessages) {
@@ -110,21 +108,13 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloyd implements Int
     }
 
     private void validateContainer(Container container, List<String> errorMessages) {
-        validateContainerType(container, errorMessages);
+        validateContainerType(container.getIsoCode(), errorMessages);
         validateContainerQuantity(container.getQuantity(), errorMessages);
     }
 
-    void validateContainerType(Container container, List<String> errorMessages) {
-
-        if (StringUtils.isBlank(container.getIsoCode()) ) {
-            errorMessages.add(String.format(CONTAINER_TYPE_IS_INVALID_OR_MISSING, container.getIsoCode()));
-        } else {
-            ContainerType containerType = containerTypeClient.getContainerType(container.getIsoCode());
-            if (containerType == null) {
-                errorMessages.add(String.format(CONTAINER_TYPE_IS_INVALID_OR_MISSING, container.getIsoCode()));
-            } else {
-                container.setIsoCode(containerType.getGroupCode());
-            }
+    void validateContainerType(String isoCode, List<String> errorMessages) {
+        if (StringUtils.isBlank(isoCode) || containerTypeClient.getContainerType(isoCode) == null) {
+            errorMessages.add(String.format(CONTAINER_TYPE_IS_INVALID_OR_MISSING, isoCode));
         }
     }
 

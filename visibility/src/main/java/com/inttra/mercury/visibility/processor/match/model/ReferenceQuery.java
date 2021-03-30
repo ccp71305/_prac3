@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.processor.match.model;
 import com.google.common.base.Strings;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
 import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.Operator;
 import org.elasticsearch.index.query.QueryBuilders;
@@ -20,20 +21,26 @@ public class ReferenceQuery {
 
     public void addCarrierRef(String value) {
         if (!Strings.isNullOrEmpty(value)) {
-            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getReference(ReferenceType.CarrierBookingReference), value, Operator.OR));
+            referenceBoolQuery.should(createMatchPhraseQuery(elasticsearchFields.getReference(ReferenceType.CarrierBookingReference), value));
         }
     }
 
     public void addBillOfLadingRef(String value) {
         if (!Strings.isNullOrEmpty(value)) {
-            referenceBoolQuery.should(createMatchQuery(elasticsearchFields.getReference(ReferenceType.BillOfLadingNumber), value, Operator.OR));
+            referenceBoolQuery.should(createMatchPhraseQuery(elasticsearchFields.getReference(ReferenceType.BillOfLadingNumber), value));
         }
     }
 
+    @Deprecated
     private MatchQueryBuilder createMatchQuery(String fieldName, String value, Operator operator) {
         return QueryBuilders
                 .matchQuery(fieldName, value)
                 .operator(operator);
+    }
+
+    private MatchPhraseQueryBuilder createMatchPhraseQuery(String fieldName, String value) {
+        return QueryBuilders
+                .matchPhraseQuery(fieldName, value);
     }
 
     private RangeQueryBuilder createRangeQuery() {
@@ -49,7 +56,7 @@ public class ReferenceQuery {
         }
         BoolQueryBuilder finalBoolQuery = new BoolQueryBuilder();
         finalBoolQuery.must(createRangeQuery());
-        finalBoolQuery.must(createMatchQuery(elasticsearchFields.getCarrierId(), carrierId, Operator.AND));
+        finalBoolQuery.must(createMatchPhraseQuery(elasticsearchFields.getCarrierId(), carrierId));
         if (referenceBoolQuery.hasClauses()) {
             finalBoolQuery.must(referenceBoolQuery);
         }

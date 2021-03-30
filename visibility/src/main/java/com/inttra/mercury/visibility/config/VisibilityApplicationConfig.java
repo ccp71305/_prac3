@@ -1,20 +1,27 @@
 package com.inttra.mercury.visibility.config;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationCommandConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import io.dropwizard.db.DataSourceFactory;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
-import java.util.Set;
 
-public class VisibilityApplicationConfig extends ApplicationConfiguration {
+public class VisibilityApplicationConfig extends ApplicationConfiguration  implements DatabaseAppConfig {
+
+    @Valid
+    @NotNull
+    private DataSourceFactory database;
 
     private DynamoDbConfig dynamoDbConfig;
-    private Set<SQSConfig> sqsConfigs;
-    private ThreadPoolConfig threadPoolConfig;
+    private InboundProcessorConfig inboundProcessorConfig;
+    private MatchingProcessorConfig matchingProcessorConfig;
     private EventLoggingConfig eventLoggingConfig;
     private ESConfiguration esConfiguration;
-    private Features features;
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableCreationCommandConfig;
 
@@ -34,18 +41,20 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
                 .orElse(null);
     }
 
-    public Set<SQSConfig> getSqsConfigs() {return sqsConfigs;}
-
-    public void setSqsConfigs(Set<SQSConfig> sqsConfigs) {
-        this.sqsConfigs = sqsConfigs;
+    public InboundProcessorConfig getInboundProcessorConfig() {
+        return this.inboundProcessorConfig;
     }
 
-    public ThreadPoolConfig getThreadPoolConfig() {
-        return threadPoolConfig;
+    public void setInboundProcessorConfig(InboundProcessorConfig inboundProcessorConfig) {
+        this.inboundProcessorConfig = inboundProcessorConfig;
     }
 
-    public void setThreadPoolConfig(ThreadPoolConfig threadPoolConfig) {
-        this.threadPoolConfig = threadPoolConfig;
+    public MatchingProcessorConfig getMatchingProcessorConfig() {
+        return this.matchingProcessorConfig;
+    }
+
+    public void setMatchingProcessorConfig(MatchingProcessorConfig matchingProcessorConfig) {
+        this.matchingProcessorConfig = matchingProcessorConfig;
     }
 
     public EventLoggingConfig getEventLoggingConfig() {
@@ -63,10 +72,13 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration {
         this.esConfiguration = esConfiguration;
     }
 
-    public Features getFeatures() {
-        return this.features;
+    @JsonProperty("database")
+    public DataSourceFactory getDataSourceFactory() {
+        return database;
     }
-    public void setFeatures(Features features) {
-        this.features = features;
+
+    @JsonProperty("database")
+    public void setDataSourceFactory(DataSourceFactory factory) {
+        this.database = factory;
     }
 }

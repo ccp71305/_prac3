@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -42,8 +43,8 @@ public class SqsMessageHandlerTest {
     @Before
     public void setup() {
         sqsConfig = new SQSConfig();
-        sqsConfig.setInboundUrl("url");
-        sqsConfig.setInboundDlqUrl("dlq");
+        sqsConfig.setUrl("url");
+        sqsConfig.setDlqUrl("dlq");
         sqsConfig.setMessagesPerRead(1);
         sqsConfig.setWaitInSeconds(0);
 
@@ -61,17 +62,19 @@ public class SqsMessageHandlerTest {
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
-        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, threadPoolConfig) {
-            @Override
-            public void process(Message sqsMessage) {
-                counter.incrementAndGet();
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    //do nothing
-                }
+        Consumer<Message> task = (msg) -> {
+            counter.incrementAndGet();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                //do nothing
             }
         };
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                task);
 
         Thread t = createHandlerThread(sqsMessageHandler);
         t.start();
@@ -104,17 +107,19 @@ public class SqsMessageHandlerTest {
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
-        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, localThreadPoolConfig) {
-            @Override
-            public void process(Message sqsMessage) {
-                counter.incrementAndGet();
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    //do nothing
-                }
+        Consumer<Message> task = (msg) -> {
+            counter.incrementAndGet();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                //do nothing
             }
         };
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                localThreadPoolConfig,
+                task);
 
         Thread t = createHandlerThread(sqsMessageHandler);
         t.start();
@@ -155,18 +160,20 @@ public class SqsMessageHandlerTest {
         }};
 
         AtomicInteger counter = new AtomicInteger(0);
-        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsConfig, localThreadPoolConfig) {
-            @Override
-            public void process(Message sqsMessage) {
-                counter.incrementAndGet();
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    //do nothing
-                }
-                throw new RuntimeException("Mocked Error");
+        Consumer<Message> task = (msg) -> {
+            counter.incrementAndGet();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                //do nothing
             }
+            throw new RuntimeException("Mocked Error");
         };
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                task);
 
         Thread t = createHandlerThread(sqsMessageHandler);
         t.start();

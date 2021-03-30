@@ -12,6 +12,28 @@ server:
     - type: http
       port: 8081
 
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: org.mariadb.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra2/prod/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra2/prod/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aurora://pr-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
 dynamoDbConfig:
   environment: inttra2_prod
 
@@ -120,21 +142,32 @@ securityResources:
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
 
-sqsConfigs:
-  - name: inboundProcessor
+inboundProcessorConfig:
+  enabled: false
+  threadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10
-    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate
-    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate_dlq
-  - name: matchingProcessor
-    messagesPerRead: 10
-    waitInSeconds: 10
-    inboundUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match
-    inboundDlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match_dlq
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_validate_dlq
 
-threadPoolConfig:
-  threads: 4
-  maximumTasks: 10
+matchingProcessorConfig:
+  enabled: false
+  threadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_match_dlq
+  pendingSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: TDB
+    dlqUrl: TDB_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
@@ -144,7 +177,3 @@ esConfiguration:
   endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
-
-features:
-  enableInbound: false
-  enableMatching: false

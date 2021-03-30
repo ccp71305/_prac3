@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOfferLog;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -34,6 +35,7 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -48,6 +50,7 @@ import javax.inject.Singleton;
 import javax.validation.constraints.Size;
 import java.lang.reflect.Field;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -669,51 +672,74 @@ public class BookingService {
         }
 
         BookingResult bookingResult = create(contract, attributes, metaData, context, BookingState.REQUEST);
-        Booking booking = bookingResult.getBooking();
-        String offerSelected = "";
-        Double vasAmount = 0.0;
-        String vasCurrencyCode = "";
-        String containerType = "";
-        String earliestDepartureDate = "";
-        String latestArrivalDate = "";
-        Double quantity = 0.0;
-        if(contract.getValueAddedServiceOffers() != null) {
-            for (ValueAddedServiceOffer offer:contract.getValueAddedServiceOffers()) {
-                offerSelected = offerSelected + "\""+offer.getProductName() + "\",";
-                vasCurrencyCode = vasCurrencyCode + "\""+offer.getCurrencyCode() + "\",";
-                containerType = containerType + "\""+offer.getContainerIsoCode() + "\",";
-                vasAmount += offer.getTotalAmount();
-                quantity += offer.getQuantity();
-            }
-        }
-        if (booking.calcPlaceOfReceiptEarliestDepartureDate() != null) {
-            earliestDepartureDate = booking.calcPlaceOfReceiptEarliestDepartureDate().getDateValue();
-        }
-        if (booking.calcPortOfDischargeEstimatedArrivalDate() != null) {
-            latestArrivalDate = booking.calcPortOfDischargeEstimatedArrivalDate().getDateValue();
-        }
-        offerSelected = offerSelected.replaceAll(",$","");
-        log.info("{\"logName\" : \"SubmttedBookingWithVas\", \"INTTRA Ref\" : \""+booking.getInttraReferenceNumber()+"\", \"BookerId\" : \""+booking.getBookerId()+"\", \"BookerName\" : \""+booking.getBookerName()
-                +"\", \"CarrierId\" : \""+booking.getCarrierId()+"\", \"CarrierName\" : \""+booking.getCarrierName()
-                +"\", \"PlaceOfReceiptLocationName\": \""+(booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity():"")
-                +"\", \"PlaceOfReceiptCountryName\" : \""+(booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName():""):"")
-                +"\", \"PlaceOfDeliveryLocationName\" : \""+(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity():"")
-                +"\", \"PlaceOfDeliveryCountryname\" : \""+(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName():""):"")
-                +"\", \"VASSubmitted\" : ["+offerSelected+"]"
-                +"\", \"VAS Currency\" : "+vasCurrencyCode+""
-                +"\", \"VAS Amount\" : "+vasAmount+""
-                +"\", \"Container Type\" : "+containerType+""
-                +"\", \"Container Quantity\" : "+quantity+""
-                +"\", \"Earliest Departure Date\" : "+earliestDepartureDate+""
-                +"\", \"Latest Arrival Date\" : "+latestArrivalDate+""
-                +"\", \"Vessel\" : "+booking.calcMainCarriageVesselName()+""
-                +"\", \"Voyage\" : "+booking.calcMainCarriageConveyanceNumber()+"}");
+        valueAddedServicesLog(contract, bookingResult);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
+    }
+
+    private void valueAddedServicesLog(BookingRequestContract contract, BookingResult bookingResult) {
+
+        try {
+
+            List<ValueAddedServiceOffer> offers = contract.getValueAddedServiceOffers();
+            if (offers != null && offers.size() > 0) {
+
+                Booking booking = bookingResult.getBooking();
+                List<String> offerSelected = new ArrayList<>();
+                StringBuilder currencyCode = new StringBuilder();
+                StringBuilder containerType = new StringBuilder();
+                Double quantity = 0.0;
+                Double amount = 0.0;
+
+                ValueAddedServiceOfferLog valueAddedServiceOfferLog = ValueAddedServiceOfferLog.builder()
+                        .logName("SubmittedBookingWithVas")
+                        .inttraRef(booking.getInttraReferenceNumber())
+                        .bookerId(booking.getBookerId())
+                        .bookerName(booking.getBookerName())
+                        .carrierId(booking.getCarrierId())
+                        .carrierName(booking.getCarrierName())
+                        .vessel(booking.calcMainCarriageVesselName())
+                        .voyage(booking.calcMainCarriageConveyanceNumber())
+                        .uniqueId(offers.get(0).getCarrierUniqueResponseId())
+                        .build();
+
+                valueAddedServiceOfferLog.setPlaceOfReceiptLocationName(booking.calcPlaceOfReceipt() != null ? booking.calcPlaceOfReceipt().getCity() : "");
+                valueAddedServiceOfferLog.setPlaceOfReceiptCountryName(booking.calcPlaceOfReceipt() != null ? (booking.calcPlaceOfReceipt().getCountry() != null ? booking.calcPlaceOfReceipt().getCountry().getCountryName() : "") : "");
+                valueAddedServiceOfferLog.setPlaceOfDeliveryLocationName(booking.calcPlaceOfDelivery() != null ? booking.calcPlaceOfDelivery().getCity() : "");
+                ;
+                valueAddedServiceOfferLog.setPlaceOfDeliveryCountryname(booking.calcPlaceOfDelivery() != null ? (booking.calcPlaceOfDelivery().getCountry() != null ? booking.calcPlaceOfDelivery().getCountry().getCountryName() : "") : "");
+
+                if (booking.calcPlaceOfReceiptEarliestDepartureDate() != null) {
+                    valueAddedServiceOfferLog.setEarliestDepartureDate(booking.calcPlaceOfReceiptEarliestDepartureDate().getDateValue());
+                }
+
+                if (booking.calcPortOfDischargeEstimatedArrivalDate() != null) {
+                    valueAddedServiceOfferLog.setLatestArrivalDate(booking.calcPortOfDischargeEstimatedArrivalDate().getDateValue());
+                }
+
+                for (ValueAddedServiceOffer offer : offers) {
+                    offerSelected.add(offer.getProductName());
+                    currencyCode.append(offer.getCurrencyCode()).append(",");
+                    containerType.append(offer.getContainerIsoCode()).append(",");
+                    amount += offer.getTotalAmount();
+                    quantity += offer.getQuantity();
+                }
+
+                valueAddedServiceOfferLog.setVasSubmitted(offerSelected);
+                valueAddedServiceOfferLog.setCurrencyCode(currencyCode.toString());
+                valueAddedServiceOfferLog.setContainerType(containerType.toString());
+                valueAddedServiceOfferLog.setAmount(amount.toString());
+                valueAddedServiceOfferLog.setQuantity(quantity.toString());
+
+                log.info(Json.toJsonString(valueAddedServiceOfferLog));
+            }
+        } catch (Exception ex) {
+            log.error("Error While Logging VAS to Sumo", ex);
+        }
     }
 
     public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {

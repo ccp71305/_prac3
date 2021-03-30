@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -31,6 +32,7 @@ import static javax.ws.rs.core.HttpHeaders.AUTHORIZATION;
 public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServiceClient {
     private static final String SERVICE_KEY_NAME = "hapaglloydVas";
     private static final String TOKEN_TYPE_BEARER = "Bearer";
+    private static final String X_GLOBAL_TRANSACTION_ID = "X-Global-Transaction-ID";
     private final MultivaluedMap<String, Object> requestHeaders;
     private final ExternalValueAddedServiceDefinition serviceDefinition;
     private final InttraToHapaglloydValueAddedServiceRequestMapper requestMapper;
@@ -78,16 +80,18 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
      */
     @Override
     public ValueAddedServiceResponse process(ValueAddedServiceRequest inttraValueAddedServiceRequest, InttraPrincipal actor) {
-        log.debug("HL process");
         LocalDateTime startDateTime = LocalDateTime.now();
         try {
             inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
             HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest = requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = sendRequest(hapagLloydValueAddedServiceRequest);
-            log.debug("hapagLloydValueAddedServiceResponse == > " + SharedUtil.toJsonString(hapagLloydValueAddedServiceResponse));
+
+            Response response = sendRequest(hapagLloydValueAddedServiceRequest);
+            List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse = response.readEntity(new GenericType<List<HapagLloydValueAddedService>>() {});
             ValueAddedServiceResponse inttraValueAddedServiceResponse = responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, "");
+            inttraValueAddedServiceResponse.setCarrierUniqueResponseId(String.valueOf(response.getHeaders().getFirst(X_GLOBAL_TRANSACTION_ID)));
+            responseMapper.mapTotals(inttraValueAddedServiceRequest, inttraValueAddedServiceResponse);
+
             valueAddedServiceDao.save(actor, inttraValueAddedServiceRequest.getScacCode(), hapagLloydValueAddedServiceResponse, inttraValueAddedServiceResponse);
-            log.debug("inttraValueAddedServiceResponse == > " + SharedUtil.toJsonString(inttraValueAddedServiceResponse));
             return inttraValueAddedServiceResponse;
         } finally {
             LocalDateTime endDateTime = LocalDateTime.now();
@@ -95,14 +99,14 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
         }
     }
 
-    private List<HapagLloydValueAddedService> sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
-        return client.makeApiCall(serviceDefinition.getMethod(),
+    private Response sendRequest(HapagLloydValueAddedServiceRequest hapagLloydValueAddedServiceRequest) {
+       return client.makeApiCall(serviceDefinition.getMethod(),
                 serviceDefinition.getUri(),
                 serviceDefinition.getRetries(),
                 getHeaders(),
                 null,
                 (request) -> request.post(Entity.json(hapagLloydValueAddedServiceRequest),
-                        new GenericType<List<HapagLloydValueAddedService>>() {}));
+                        Response.class));
     }
 
     private MultivaluedMap<String, Object> getHeaders() {
