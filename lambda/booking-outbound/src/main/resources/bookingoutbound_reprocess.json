@@ -1,0 +1,46 @@
+{
+  "records": [
+    {
+      "eventSource": "aws:sns",
+      "eventVersion": "1.0",
+      "eventSubscriptionArn": "arn:{partition}:sns:EXAMPLE",
+      "sns": {
+        "type": "Notification",
+        "messageId": "95df01b4-ee98-5cb9-9903-4c221d41eb5e",
+        "topicArn": "arn:{partition}:sns:EXAMPLE",
+        "subject": "TestInvoke",
+        "message": "Hello from SNS!",
+        "signatureVersion": "1",
+        "signature": "EXAMPLE",
+        "signingCertUrl": "EXAMPLE",
+        "unsubscribeUrl": "EXAMPLE",
+        "messageAttributes": {
+          "inttraRefNumber": {
+            "type": "String",
+            "value": "2001321025"
+          },
+          "sequenceNumber" : {
+            "type": "String",
+            "value": "m_1616430908487_REQUEST_2001321025"
+          },
+          "inttraCompanyId": {
+            "type": "String",
+            "value": "999999"
+          },
+          "rootWorkflowId" : {
+            "type": "String",
+            "value": "4b29499d-580e-480c-b28a-16ed9f7108db"
+          },
+          "parentWorkflowId" : {
+            "type": "String",
+            "value": "4b29499d-580e-480c-b28a-16ed9f7108db"
+          },
+          "workflowId" : {
+            "type": "String",
+            "value": "4b29499d-580e-480c-b28a-16ed9f7108db"
+          }
+        }
+      }
+    }
+  ]
+}
