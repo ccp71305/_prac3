@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
@@ -59,7 +60,7 @@ public class EquipmentEnrichmentTest {
     public void dropShipFromForHaulageArrangementMerchantCarrier() {
         Equipment equipment = buildEquipment(HaulageArrangementType.MerchantCarrier);
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
         Assert.assertEquals(equipment.getHaulage().getPoints().size(), 1);
@@ -71,7 +72,7 @@ public class EquipmentEnrichmentTest {
     public void dropShipFromForHaulageArrangementCarrierMerchant() {
         Equipment equipment = buildEquipment(HaulageArrangementType.CarrierMerchant);
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
         Assert.assertEquals(equipment.getHaulage().getPoints().size(), 1);
@@ -83,7 +84,7 @@ public class EquipmentEnrichmentTest {
     public void dropShipFromForHaulageArrangementMerchantMerchant() {
         Equipment equipment = buildEquipment(HaulageArrangementType.MerchantMerchant);
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
         Assert.assertEquals( 0, equipment.getHaulage().getPoints().size());
@@ -93,7 +94,7 @@ public class EquipmentEnrichmentTest {
     public void dropShipFromForHaulageArrangementCarrierCarrier() {
         Equipment equipment = buildEquipment(HaulageArrangementType.CarrierCarrier);
 
-        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment);
+        equipmentEnrichment.dropShipFromAndShipToBasedOnHaulageArrangement(equipment, BookingState.REQUEST);
         Assert.assertNotNull(equipment.getHaulage());
         Assert.assertNotNull(equipment.getHaulage().getPoints());
         Assert.assertEquals(2, equipment.getHaulage().getPoints().size());
