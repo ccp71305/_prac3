@@ -77,7 +77,7 @@ public class SIResource {
     public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, SIDraft siDraft) {
         SIDraftResponse response = siService.getSIDraftByID(siDraftID);
         if (response == null || response.getSiDraftID() != siDraftID) {
-            if(siDraft != null && siDraft.getSiId() != null && String siDraft.getSiId()) {
+            if(siDraft.getSiId() != null) {
                 return Response.ok(siService.updateSIID(siDraftID, siDraft.getSiId())).build();
             }else{
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
