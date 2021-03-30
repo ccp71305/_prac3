@@ -50,7 +50,6 @@ public class ValueAddedServiceClientService {
     }
 
     public List<ValueAddedServiceResponse> getValueAddedServices(ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor) {
-        log.debug("ValueAddedServiceEnabled ==> " + valueAddedServiceConfig.isValueAddedServiceEnabled());
         if (!valueAddedServiceConfig.isValueAddedServiceEnabled()) {
             return Collections.emptyList();
         }
@@ -79,7 +78,6 @@ public class ValueAddedServiceClientService {
 
     private List<ValueAddedServiceResponse> processRequest(ExternalValueAddedServiceClient valueAddedServiceClient, ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor ) {
         try {
-            log.debug("processRequest");
             return List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
         } catch (WebApplicationException webApplicationException) {
             log.error(webApplicationException.getMessage());

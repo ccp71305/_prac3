@@ -86,14 +86,14 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
         Container container = new Container();
         container.setIsoCode(null);
         List<String> errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType(container, errorMessages);
+        inttraVasRequestValidatorForHL.validateContainerType(container.getIsoCode(), errorMessages);
         Assert.assertEquals(errorMessages.size() , 1);
         Assert.assertEquals(errorMessages.get(0), "Container Type 'null' is invalid or missing");
 
         container = new Container();
         container.setIsoCode("22G0");
         errorMessages = new ArrayList<>();
-        inttraVasRequestValidatorForHL.validateContainerType(container, errorMessages);
+        inttraVasRequestValidatorForHL.validateContainerType(container.getIsoCode(), errorMessages);
         Assert.assertEquals(errorMessages.size() , 0);
     }
 

@@ -1,9 +1,10 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
 import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedService;
-import com.inttra.mercury.vas.model.hapaglloyd.constants.Scope;
+import com.inttra.mercury.vas.model.hapaglloyd.constants.UnitOfPrice;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
+import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
@@ -61,20 +62,37 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .chargeCode(hapagLloydValueAddedService.getTypeCode().concat(hapagLloydValueAddedService.getVersion().toPlainString()))
                 .variantName(hapagLloydValueAddedService.getTypeName())
                 .variantDescription(hapagLloydValueAddedService.getTypeLongDescription())
-                .rateLevel(getRateLevel(hapagLloydValueAddedService.getScope()))
+                .rateLevel(getRateLevel(hapagLloydValueAddedService.getUnitOfPrice()))
                 .rate(Double.parseDouble(hapagLloydValueAddedService.getUnitPriceAmount().toPlainString()))
                 .rateType(RateType.Amount)
                 .currencyCode(hapagLloydValueAddedService.getUnitPriceCurrency())
+                .amount(Double.parseDouble(hapagLloydValueAddedService.getUnitPriceAmount().toPlainString()))
                 .termsAndConditionsUrl(hapagLloydValueAddedService.getTermsAndConditions())
                 .termsAndConditionsValidationRequired(true)
                 .subscribable(true)
                 .build();
     }
 
-    private RateLevel getRateLevel(Scope scope) {
-        if(Scope.SHIPMENT.equals(scope)) {
+    private RateLevel getRateLevel(UnitOfPrice unitOfPrice) {
+        if(UnitOfPrice.SHIPMENT.equals(unitOfPrice)) {
             return RateLevel.Shipment;
         }
         return RateLevel.ContainerUnits;
+    }
+
+    public void mapTotals(ValueAddedServiceRequest vasRequest, ValueAddedServiceResponse valueAddedServiceResponse) {
+        if(valueAddedServiceResponse.getValueAddedServiceProducts().size() > 0 ) {
+            valueAddedServiceResponse.getValueAddedServiceProducts().forEach( product -> {
+                if(product.getValueAddedServiceOffers().size() > 0) {
+                     product.getValueAddedServiceOffers().forEach( offer -> {
+                         offer.setContainerIsoCode(vasRequest.getContainers().get(0).getIsoCode());
+                         offer.setQuantity(vasRequest.getContainers().get(0).getQuantity());
+                         if (RateLevel.ContainerUnits.equals(offer.getRateLevel())) {
+                             offer.setAmount( offer.getQuantity() * offer.getRate() );
+                         }
+                     } );
+                }
+            });
+        }
     }
 }
