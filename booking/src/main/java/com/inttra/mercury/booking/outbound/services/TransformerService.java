@@ -72,6 +72,9 @@ public class TransformerService {
                 if(action.getActionType().equals(ActionType.EDI_WEBHOOK)){
                     metaData.getProjections().put(MetaData.Projection.DISTRIBUTOR_REST, "true" );
                     metaData.getProjections().put(MetaData.Projection.SUBSCRIPTION_ID, subscriptionId);
+                } else {
+                    metaData.getProjections().remove(MetaData.Projection.DISTRIBUTOR_REST);
+                    metaData.getProjections().remove(MetaData.Projection.SUBSCRIPTION_ID);
                 }
                 sendToSqs(metaData, sqsUrl, action);
             }
