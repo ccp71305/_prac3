@@ -8,22 +8,19 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.validation.Valid;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-
-import javax.validation.Valid;
-
-import org.apache.commons.lang3.StringUtils;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
@@ -138,6 +135,11 @@ public class HaulagePoint {
     @JsonIgnore
     public boolean isShipFrom() {
     	return haulageParty != null && String.valueOf(PartyRole.ShipFrom).equals(haulageParty.getPartyRole());
+    }
+
+    @JsonIgnore
+    public boolean isShipTo() {
+        return haulageParty != null && String.valueOf(PartyRole.ShipTo).equals(haulageParty.getPartyRole());
     }
     
 }
