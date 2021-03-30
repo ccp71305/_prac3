@@ -4,14 +4,18 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class EquipmentEnrichment {
@@ -36,6 +40,7 @@ public class EquipmentEnrichment {
         if (convertContainerCodes) {
             convertContainerCode(equipment);
         }
+        dropShipFromAndShipToBasedOnHaulageArrangement(equipment);
     }
 
     private void convertContainerCode(Equipment equipment) {
@@ -47,6 +52,24 @@ public class EquipmentEnrichment {
             containerType.ifPresent(contnerType -> {
                     equipment.getEquipmentSizeCode().setSizeCodeValue(contnerType.getGroupCode());
                 });
+        }
+    }
+
+    void dropShipFromAndShipToBasedOnHaulageArrangement(Equipment equipment) {
+        EquipmentHaulage haulage = equipment.getHaulage();
+        if (haulage != null
+                && haulage.getPoints() != null
+                && haulage.getPoints().size() > 0) {
+            HaulageArrangementType haulageArrangementType = haulage.getArrangementType();
+            if (HaulageArrangementType.MerchantCarrier.equals(haulageArrangementType)
+                    || HaulageArrangementType.MerchantMerchant.equals(haulageArrangementType)) {
+                haulage.getPoints().removeIf(HaulagePoint::isShipFrom);
+            }
+
+            if (HaulageArrangementType.CarrierMerchant.equals(haulageArrangementType)
+                    || HaulageArrangementType.MerchantMerchant.equals(haulageArrangementType)) {
+                haulage.getPoints().removeIf(HaulagePoint::isShipTo);
+            }
         }
     }
 }
