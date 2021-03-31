@@ -13,9 +13,9 @@
             "Default": "int"
         },
         "Application": {
-            "Description": "Application-specific component for resource names in this stack, e.g. booking-outbound",
+            "Description": "Application-specific component for resource names in this stack, e.g. booking-outbound-reprocess",
             "Type": "String",
-            "Default": "booking-outbound"
+            "Default": "booking-outbound-reprocess"
         },
         "AccountId": {
             "Description": "Account Number, e.g. 081020446316, 642960533737",
@@ -84,7 +84,7 @@
             "Type": "AWS::SQS::Queue",
             "Properties": {
                 "QueueName": {
-                    "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}-dlq"
+                    "Fn::Sub": "${Account}-${Environment}-sqs-${Application}-dlq"
                 },
                 "DelaySeconds": 0,
                 "MaximumMessageSize": 262144,
@@ -101,7 +101,7 @@
             "Type": "AWS::SQS::Queue",
             "Properties": {
                 "QueueName": {
-                    "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}"
+                    "Fn::Sub": "${Account}-${Environment}-sqs-${Application}"
                 },
                 "DelaySeconds": 0,
                 "MaximumMessageSize": 262144,
@@ -174,7 +174,7 @@
             "Type": "AWS::Lambda::Function",
             "Properties": {
                 "FunctionName": {
-                    "Fn::Sub": "${Account}-${Environment}-lambda-booking-${Application}"
+                    "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
                 },
                 "Runtime": "java8",
                 "Handler": "com.inttra.mercury.bookingoutbound.reprocess.BookingOutboundReprocess::handleRequest",
