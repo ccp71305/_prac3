@@ -107,9 +107,11 @@ public class BLDao {
                 date.setDateValue(resultSet.getString("creation_date"));
                 date.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
                 blContract.setCreationDate(date);
-                blContract.setServiceType(ServiceType.fromValue(resultSet.getInt("service_type_id")));
+                if(resultSet.getInt("service_type_id") != 0)
+                    blContract.setServiceType(ServiceType.fromValue(resultSet.getInt("service_type_id")));
                 blContract.setDeclaredValue(resultSet.getString("declared_value"));
-                blContract.setMoveType(MoveType.fromValue(resultSet.getInt("move_type_id")));
+                if(resultSet.getInt("move_type_id") != 0)
+                    blContract.setMoveType(MoveType.fromValue(resultSet.getInt("move_type_id")));
                 blContract.setVersionId(resultSet.getString("si_id"));
                 blContract.setInttraReference(resultSet.getString("original_si_id"));
                 if (resultSet.getString("comments") != null) {
