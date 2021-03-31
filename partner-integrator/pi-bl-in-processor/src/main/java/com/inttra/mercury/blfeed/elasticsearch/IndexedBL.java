@@ -98,6 +98,18 @@ public class IndexedBL implements Record {
 
     private List<String> letterOfCreditNumbers;
 
+    private List<String> brokerReferenceNumbers;
+
+    private List<String> govtReferenceNumbers;
+
+    private List<String> houseBillOfLadingNumbers;
+
+    private List<String> vehicleIdentificationNumbers;
+
+    private List<String> tariffNumbers;
+
+    private List<String> invoiceNumbers;
+
     private String carrierIdAndName;
 
     private String carrierScac;
@@ -144,7 +156,6 @@ public class IndexedBL implements Record {
         this.shipperReferenceNumbers.add(shipperReferenceNumber);
     }
 
-
     private void setReference(List<Reference> references) {
         for (Reference blReference : references) {
             if (blReference.getReferenceType() == ReferenceType.BillOfLadingNumber) {
@@ -157,7 +168,6 @@ public class IndexedBL implements Record {
                 addShipperReferenceNumbers(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.BookingNumber) {
                 addCarrierBookingNumbers(blReference.getReferenceValue());
-
             } else if (blReference.getReferenceType() == ReferenceType.PurchaseOrderNumber) {
                 addPurchaseOrderNumbers(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.ConsigneeOrderNumber) {
@@ -174,6 +184,18 @@ public class IndexedBL implements Record {
                 addINTTRASINumbers(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.LetterOfCreditNumber) {
                 addLetterOfCreditNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.BrokerReferenceNumber) {
+                addBrokerReferenceNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.GovtReferenceNumber) {
+                addGovtReferenceNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.InvoiceNumber) {
+                addInvoiceNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.HouseBillOfLadingNumber) {
+                addHouseBillOfLadingNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.VehicleIdentificationNumber) {
+                addVehicleIdentificationNumbers(blReference.getReferenceValue());
+            } else if (blReference.getReferenceType() == ReferenceType.TariffNumber) {
+                addTariffNumbers(blReference.getReferenceValue());
             }
         }
     }
@@ -237,6 +259,47 @@ public class IndexedBL implements Record {
         this.consigneeOrderReferenceNumbers.add(blReferenceNumber);
     }
 
+    public void addBrokerReferenceNumbers(String blReferenceNumber) {
+        if (this.brokerReferenceNumbers == null) {
+            this.brokerReferenceNumbers = new ArrayList<>();
+        }
+        this.brokerReferenceNumbers.add(blReferenceNumber);
+    }
+
+    public void addGovtReferenceNumbers(String blReferenceNumber) {
+        if (this.govtReferenceNumbers == null) {
+            this.govtReferenceNumbers = new ArrayList<>();
+        }
+        this.govtReferenceNumbers.add(blReferenceNumber);
+    }
+
+    public void addHouseBillOfLadingNumbers(String blReferenceNumber) {
+        if (this.houseBillOfLadingNumbers == null) {
+            this.houseBillOfLadingNumbers = new ArrayList<>();
+        }
+        this.houseBillOfLadingNumbers.add(blReferenceNumber);
+    }
+
+    public void addVehicleIdentificationNumbers(String blReferenceNumber) {
+        if (this.vehicleIdentificationNumbers == null) {
+            this.vehicleIdentificationNumbers = new ArrayList<>();
+        }
+        this.vehicleIdentificationNumbers.add(blReferenceNumber);
+    }
+
+    public void addTariffNumbers(String blReferenceNumber) {
+        if (this.tariffNumbers == null) {
+            this.tariffNumbers = new ArrayList<>();
+        }
+        this.tariffNumbers.add(blReferenceNumber);
+    }
+
+    public void addInvoiceNumbers(String blReferenceNumber) {
+        if (this.invoiceNumbers == null) {
+            this.invoiceNumbers = new ArrayList<>();
+        }
+        this.invoiceNumbers.add(blReferenceNumber);
+    }
 
     private void setCarrier(TransactionParty party) {
         if (ElasticsearchSupport.CARRIER_PARTY_TYPE.equals(party.getPartyRole().name())) {
