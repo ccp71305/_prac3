@@ -240,7 +240,7 @@
         <module>network/user</module>
         <module>registration</module>
         <module>lambda/registration-archive</module>
-        <module>lambda/bookingoutbound</module>
+        <module>lambda/booking-outbound</module>
     </modules>
     <build>
         <plugins>
