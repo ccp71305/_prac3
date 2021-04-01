@@ -1,38 +1,21 @@
 package com.inttra.mercury.sso.saml.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
-import com.inttra.mercury.sso.saml.services.metadata.MetadataHelper;
-import org.opensaml.saml2.metadata.EntityDescriptor;
-import org.opensaml.xml.io.MarshallingException;
-import org.opensaml.xml.io.UnmarshallingException;
+import org.opensaml.xml.util.Base64;
+import java.nio.charset.Charset;
 
-public class EntityDescriptorConverter implements DynamoDBTypeConverter<String, EntityDescriptor> {
+/** Encode/Decode the Metadata content to string */
+public class EntityDescriptorConverter implements DynamoDBTypeConverter<String, String> {
 
-    /**
-     * Turns an object of type T into an object of type S.
-     *
-     * @param object
-     */
+    private static final Charset UTF_CHARSET = Charset.forName("UTF-8");
+
     @Override
-    public String convert(EntityDescriptor object) {
-        try {
-            return MetadataHelper.marshallMetadata(object);
-        } catch (MarshallingException e) {
-            throw new RuntimeException(e);
-        }
+    public String convert(String object) {
+        return Base64.encodeBytes(object.getBytes(UTF_CHARSET));
     }
 
-    /**
-     * Turns an object of type S into an object of type T.
-     *
-     * @param object
-     */
     @Override
-    public EntityDescriptor unconvert(String object) {
-        try {
-            return MetadataHelper.unmarshallMetdata(object);
-        } catch (UnmarshallingException e) {
-            throw new RuntimeException(e);
-        }
+    public String unconvert(String encodedString) {
+        return new String(Base64.decode(encodedString), UTF_CHARSET);
     }
 }

@@ -4,16 +4,23 @@ package com.inttra.mercury.sso.saml.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.sso.saml.services.metadata.MetadataHelper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.opensaml.saml2.metadata.EntityDescriptor;
+import org.opensaml.xml.io.UnmarshallingException;
+
+import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -24,14 +31,21 @@ import org.opensaml.saml2.metadata.EntityDescriptor;
 public class SAMLMetadata implements DynamoHashKey<String> {
 
     @DynamoDBHashKey(attributeName = "entityId")
+    @NotNull
     private String entityId;
 
     @DynamoDBAttribute
     @DynamoDBTypeConvertedEnum
-    private EntityType entityType;
+    @NotNull
+    private EntityDescriptorType entityDescriptorType;
+
+    @DynamoDBAttribute
+    private List<String> referrerHostList;
+
 
     @DynamoDBTypeConverted(converter = EntityDescriptorConverter.class)
-    private EntityDescriptor entityDescriptor;
+    @NotNull
+    private String entityDescriptor;
 
     @DynamoDBAttribute
     private Audit audit;
@@ -47,5 +61,21 @@ public class SAMLMetadata implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         this.entityId = hashKey;
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public EntityDescriptor getEntityDescriptorObject() {
+        try {
+            return MetadataHelper.unmarshallMetdata(this.entityDescriptor);
+        } catch (UnmarshallingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean isActive(){
+        return activeFlag == null ? false : activeFlag.booleanValue();
     }
 }

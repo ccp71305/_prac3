@@ -1,0 +1,153 @@
+package com.inttra.mercury.sso.saml.services.metadata;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.persistence.SamlMetadataDao;
+import com.inttra.mercury.sso.saml.model.Audit;
+import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
+import com.inttra.mercury.sso.saml.model.ReferrerRequest;
+import com.inttra.mercury.sso.saml.model.SAMLMetadata;
+import lombok.extern.slf4j.Slf4j;
+import org.opensaml.saml2.metadata.EntityDescriptor;
+import org.opensaml.saml2.metadata.RoleDescriptor;
+import org.opensaml.xml.io.UnmarshallingException;
+
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.NotFoundException;
+import javax.xml.namespace.QName;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class MetadataService {
+
+    private SamlMetadataDao metadataDao;
+
+    @Inject
+    public MetadataService(SamlMetadataDao metadataDao) {
+        this.metadataDao = metadataDao;
+    }
+
+    /**
+     * Add metadataxml to DynamoDB
+     * @param loggedInUser
+     * @param metaDataXml
+     * @param entityDescriptorType
+     * @return
+     */
+    public SAMLMetadata createOrUpdate(InttraPrincipal loggedInUser, String metaDataXml, EntityDescriptorType entityDescriptorType) {
+
+        EntityDescriptor entityDescriptor = validateMetadata(metaDataXml, entityDescriptorType);
+
+        SAMLMetadata metadataFromRequest = SAMLMetadata.builder()
+                .entityId(entityDescriptor.getEntityID())
+                .entityDescriptor(metaDataXml)
+                .entityDescriptorType(entityDescriptorType)
+                .build();
+
+        Optional<SAMLMetadata> metadataFromDB =  metadataDao.findOne(entityDescriptor.getEntityID());
+
+        if(metadataFromDB.isPresent()) {
+            SAMLMetadata dataFromDB = metadataFromDB.get();
+            metadataFromRequest.setAudit(dataFromDB.getAudit());
+            metadataFromRequest.getAudit().updateLastModified(loggedInUser);
+            metadataFromRequest.setReferrerHostList(dataFromDB.getReferrerHostList());
+            metadataFromRequest.setActiveFlag(dataFromDB.isActive());
+        }
+        else {
+            metadataFromRequest.setAudit(new Audit(loggedInUser));
+            metadataFromRequest.setActiveFlag(true);
+        }
+
+        return metadataDao.save(metadataFromRequest);
+    }
+
+
+    private EntityDescriptor validateMetadata(String metaDataXml, EntityDescriptorType entityDescriptorType) {
+        try {
+            EntityDescriptor entityDescriptor = MetadataHelper.unmarshallMetdata(metaDataXml);
+            validateRoleDescriptor(entityDescriptor, entityDescriptorType.getRoleDescriptorQName());
+            return entityDescriptor;
+        } catch (UnmarshallingException e) {
+            log.error("Error while parsing metadata: " , e);
+            throw new BadRequestException("Invalid metadata", e);
+        }
+    }
+
+    private void validateRoleDescriptor(EntityDescriptor entityDescriptor, QName roleDescriptorQName) {
+        List<RoleDescriptor> roleDescriptorList = entityDescriptor.getRoleDescriptors(roleDescriptorQName);
+        if(roleDescriptorList == null || roleDescriptorList.isEmpty()) {
+            throw new IllegalArgumentException("No roledescription found of type : " + roleDescriptorQName.getLocalPart());
+        }
+    }
+
+
+    public SAMLMetadata get(String entityId) {
+        if(Strings.isNullOrEmpty(entityId)) {
+            throw new IllegalArgumentException("EntityId cannot be empty");
+        }
+        return metadataDao.findOne(entityId)
+                .orElseThrow(() -> new NotFoundException("No metadata found for entityId: " + entityId));
+
+    }
+
+    public List<SAMLMetadata> fetchAll() {
+      return metadataDao.findAll();
+    }
+
+    public SAMLMetadata updateStatus(InttraPrincipal loggedInUser, String entityId, boolean activate) {
+        SAMLMetadata metadataFromDB = get(entityId); // validate if exists
+
+        Audit audit = metadataFromDB.getAudit();
+        if(audit != null) {
+            audit.updateLastModified(loggedInUser);
+        }
+
+        SAMLMetadata metadataToUpdate = SAMLMetadata.builder()
+                .entityId(entityId)
+                .audit(audit)
+                .activeFlag(activate).build();
+        metadataDao.update(metadataToUpdate);
+
+        return get(entityId);
+
+    }
+
+    public SAMLMetadata addReferrer(InttraPrincipal loggedInUser, ReferrerRequest referrerRequest, boolean override) {
+
+        if(referrerRequest.getReferrerHostList() == null || referrerRequest.getReferrerHostList().isEmpty()) {
+            throw new IllegalArgumentException("At least one referrer host should be provided");
+        }
+
+        SAMLMetadata samlMetadata = get(referrerRequest.getEntityId());
+
+        List<String> referrerHostList = new ArrayList<>();
+
+        if(samlMetadata.getReferrerHostList() == null) {
+            samlMetadata.setReferrerHostList(new ArrayList<>());
+        }
+
+        if(!override) {
+            referrerHostList.addAll(samlMetadata.getReferrerHostList());
+        }
+
+        referrerHostList.addAll(referrerRequest.getReferrerHostList());
+
+        Audit audit = samlMetadata.getAudit();
+        if(audit != null) {
+            audit.updateLastModified(loggedInUser);
+        }
+
+        SAMLMetadata metadataToUpdate = SAMLMetadata.builder()
+                .entityId(samlMetadata.getEntityId())
+                .referrerHostList(referrerHostList.stream().distinct().collect(Collectors.toList()))
+                .audit(audit)
+                .build();
+
+        metadataDao.update(metadataToUpdate);
+        return get(referrerRequest.getEntityId());
+    }
+}
