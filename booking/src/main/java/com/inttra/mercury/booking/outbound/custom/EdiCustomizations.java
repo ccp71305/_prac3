@@ -19,7 +19,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.custom.model.HeinekenCustomization;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -32,7 +31,6 @@ import java.util.Optional;
 import java.util.Scanner;
 
 @Slf4j
-@NoArgsConstructor
 /*  KN CustomizationRules
 *   Apply the following Customization Rules if Carrier is MSCU or NCLU
 *   ==================================================================
@@ -46,6 +44,12 @@ public class EdiCustomizations {
     public static final String MSCU = "MSCU";
     public static final String NCLU = "NCLU";
     public static final String SUFFIX = "_01";
+    private static final String CUSTOMIZATION_HEINEKEN_YAML = "customization/heineken.yaml";
+    private HashMap<String, List<HeinekenCustomization>> heinekenCustomizationData;
+
+    EdiCustomizations(){
+        heinekenCustomizationData = loadHeinekenData();
+    }
 
     //KN Customization for IFTMBC OUT
     public boolean kuehneNagelCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
@@ -146,8 +150,7 @@ public class EdiCustomizations {
             return false;
         }
 
-        HashMap<String, List<HeinekenCustomization>> heinekenCustomizationData = loadHeinekenData();
-        if (heinekenCustomizationData != null) {
+        if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
             if (carrier.isPresent()) {
                 List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrier.get().getPartyResolvedAlias());
@@ -198,7 +201,7 @@ public class EdiCustomizations {
     private HashMap<String, List<HeinekenCustomization>> loadHeinekenData() {
         try {
             ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
-            return objectMapper.readValue(getResourceAsString("customization/heineken.yaml"), new TypeReference<HashMap<String, List<HeinekenCustomization>>>() {
+            return objectMapper.readValue(getResourceAsString(), new TypeReference<HashMap<String, List<HeinekenCustomization>>>() {
             });
         } catch (IOException ioException) {
             log.error("Error in loading Heineken Customization Data", ioException);
@@ -206,8 +209,8 @@ public class EdiCustomizations {
         return null;
     }
 
-    private String getResourceAsString(String resource) throws IOException {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource);
+    private String getResourceAsString() throws IOException {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(EdiCustomizations.CUSTOMIZATION_HEINEKEN_YAML);
              Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
             return scanner.hasNext() ? scanner.next() : "";
         }
