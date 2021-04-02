@@ -176,6 +176,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 "/auth/saml/sp/post/assertionconsumerservice",
                 "/auth/saml/sp/post/singlelogout",
                 "/auth/saml/sp/redirect/singlelogout",
+                "/auth/saml/metadata/issamlhost",
                 "/auth/validate-user",
                 "/auth/principal"
         );
