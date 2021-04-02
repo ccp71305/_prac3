@@ -155,7 +155,7 @@ customLocationCacheConfig:
   cacheExpiration: 5
   initialCapacity: 1000
   maxSize: 5000
-  cacheStrategy: expireAfterAccess
+  cacheStrategy: expireAfterWrite
 
 rpsServiceDefinition:
   name: rps-dev-service-definition

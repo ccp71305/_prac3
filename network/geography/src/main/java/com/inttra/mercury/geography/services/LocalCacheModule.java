@@ -21,10 +21,10 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class LocalCacheModule  extends AbstractModule {
   public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
-  public static int EXPIRE_DURATION_DEFAULT = 1440;
+  public static int EXPIRE_DURATION_DEFAULT = 30;
   public static int INITIAL_CAPACITY_DEFAULT = 1000;
   public static long MAX_SIZE_DEFAULT = 5000;
-  public static String DEFAULT_CACHE_ACCESS_STRATEGY = "expireAfterAccess";
+  public static String DEFAULT_CACHE_ACCESS_STRATEGY = "expireAfterWrite";
   private Environment environment;
   private CustomLocationCacheConfig config;
   
@@ -62,6 +62,7 @@ public class LocalCacheModule  extends AbstractModule {
     
     LoadingCache<PartnerCustomLocationCacheKey, Optional<List<CustomLocation>>> cache = null;
     String strategy = validateInputCacheStrategy();
+    log.debug("Cache StrategyUsed: " + strategy);
     
     if("expireAfterWrite".equalsIgnoreCase(strategy)){
       cache = CacheBuilder.newBuilder()

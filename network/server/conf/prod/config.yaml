@@ -152,10 +152,10 @@ subscriptionConfig:
   passwordKey: /inttra2/prod/subscriptions/password
 
 customLocationCacheConfig:
-  cacheExpiration: 1440
+  cacheExpiration: 30
   initialCapacity: 1000
   maxSize: 5000
-  cacheStrategy: expireAfterAccess
+  cacheStrategy: expireAfterWrite
 
 rpsServiceDefinition:
   name: rps-prod-service-definition
