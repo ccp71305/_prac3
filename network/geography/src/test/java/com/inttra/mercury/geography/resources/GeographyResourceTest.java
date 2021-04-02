@@ -40,9 +40,17 @@ public class GeographyResourceTest {
     private static String BOOKER_ID = "802031";
     private static String SEARCH_BY = "";
     private static final String INTTRA_COMPANY_ID = "1000";
+    private SecurityContext securityContext;
     
     @Before
     public void before(){
+
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
+                .firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                .build());
 
         geographySearchService = mock(GeographySearchService.class);
         cache = mock(PartnerCustomLocationCacheImpl.class);
@@ -70,7 +78,7 @@ public class GeographyResourceTest {
 
         // test with Custom location name
         SEARCH_BY = "Spain CL";
-        List<Geography> searchResult = instance.search(SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
+        List<Geography> searchResult = instance.search(securityContext, SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
         
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(2);
@@ -82,7 +90,7 @@ public class GeographyResourceTest {
     public void searchCustomLocations_by_country_name(){
         // test with country name
         SEARCH_BY = "INDIA";
-        List<Geography> searchResult = instance.search(SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
+        List<Geography> searchResult = instance.search(securityContext, SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
         
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(3);
@@ -94,7 +102,7 @@ public class GeographyResourceTest {
     public void searchCustomLocations_by_unloc_code() {
         // test with UNLOC code
         SEARCH_BY = "INDBL";
-        List<Geography> searchResult = instance.search(SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
+        List<Geography> searchResult = instance.search(securityContext, SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
         
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(1);
@@ -107,7 +115,7 @@ public class GeographyResourceTest {
     public void searchCustomLocations_by_subsdivision_name(){
         // test with SubDivision Name
         SEARCH_BY = "Bali";
-        List<Geography>searchResult = instance.search(SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
+        List<Geography>searchResult = instance.search(securityContext, SEARCH_BY, false, null, CARRIED_ID, BOOKER_ID);
         assertThat(searchResult).isNotNull();
         assertThat(searchResult.size()).isEqualTo(1);
         assertThat(searchResult.get(0).getCountryName()).isEqualToIgnoringCase("INDONESIA");
