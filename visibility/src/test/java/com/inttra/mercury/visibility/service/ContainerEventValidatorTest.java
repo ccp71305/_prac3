@@ -212,8 +212,13 @@ public class ContainerEventValidatorTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
-        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-        assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Type must be provided.", e.getMessage());
+        }
     }
 
     @Test
@@ -552,8 +557,13 @@ public class ContainerEventValidatorTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(" ");
-        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-        assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Type must be provided.", e.getMessage());
+        }
     }
 
     @Test
