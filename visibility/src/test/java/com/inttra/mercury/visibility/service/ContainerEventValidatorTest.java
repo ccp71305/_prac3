@@ -349,7 +349,7 @@ public class ContainerEventValidatorTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals("Event Date must be provided.", e.getMessage());
+            assertEquals("Event Date must have a valid date value and date format.", e.getMessage());
         }
     }
 
@@ -365,7 +365,7 @@ public class ContainerEventValidatorTest {
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
-            assertEquals(String.format("Invalid Event Date %s found. Provide a valid date.", date.getDateValue()), e.getMessage());
+            assertEquals(String.format("Invalid Event Date with date value %s found. Provide a valid date.", date.getDateValue()), e.getMessage());
         }
     }
 

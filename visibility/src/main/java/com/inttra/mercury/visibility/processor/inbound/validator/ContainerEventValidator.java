@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.model.containerEvent.TransportationDetail;
+import com.inttra.mercury.visibility.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.networkservices.participant.NetworkParticipantServiceImpl;
@@ -69,11 +70,11 @@ public class ContainerEventValidator {
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
-                .carrierNetworkParticipant(carrier)
-                .eventLocationGeography(eventLocation)
-                .isoContainerType(isoContainerType)
-                .transportationLocationGeography(transportationLocations)
-                .build();
+                        .carrierNetworkParticipant(carrier)
+                        .eventLocationGeography(eventLocation)
+                        .isoContainerType(isoContainerType)
+                        .transportationLocationGeography(transportationLocations)
+                        .build();
 
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
@@ -104,7 +105,7 @@ public class ContainerEventValidator {
         }
         if (containerDetails.getSealNumbers() != null) {
             containerDetails.setSealNumbers(
-                containerDetails.getSealNumbers().stream().filter(seal -> !isEmpty(seal)).collect(Collectors.toSet())
+                    containerDetails.getSealNumbers().stream().filter(seal -> !isEmpty(seal)).collect(Collectors.toSet())
             );
         }
 
@@ -117,30 +118,36 @@ public class ContainerEventValidator {
     }
 
     private Map<LocationType, Geography> validateTransportationLocations(TransportationDetail transportationDetails, NetworkParticipant carrier) {
-        Map<LocationType, Geography>  validGeography = new ConcurrentHashMap<>();
+        Map<LocationType, Geography> validGeography = new ConcurrentHashMap<>();
         if (transportationDetails != null && transportationDetails.getTransportationLocations() != null) {
-            transportationDetails.getTransportationLocations().parallelStream()
+            transportationDetails
+                    .getTransportationLocations()
+                    .stream()
                     .filter(Objects::nonNull)
                     .forEach(transportationLocation -> {
                         LocationType locationType = transportationLocation.getLocationType();
-                        if (locationType == null) {
+                        Geography validGeo = validateTransportationLocation(transportationLocation, carrier);
+                        if (validGeo == null) {
                             transportationLocation.setIgnoreForOutbound(true);
                         } else {
-                            Geography validGeo = null;
-                            try {
-                                validGeo = validateLocation(locationType.name(), transportationLocation, carrier);
-                            } catch (WebApplicationException e) {
-                                log.warn("Failed geography validation - {}", e.getMessage());
-                            }
-                            if (validGeo == null) {
-                                transportationLocation.setIgnoreForOutbound(true);
-                            } else {
-                                validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
-                            }
+                            validGeography.put(locationType, validGeo);
+                            validateTransportationLocationDate(locationType.name(), transportationLocation.getTransportationDates());
                         }
                     });
         }
         return validGeography;
+    }
+
+    private Geography validateTransportationLocation(TransportationLocation transportationLocation, NetworkParticipant carrier) {
+        Geography validGeo = null;
+        if (transportationLocation.getLocationType() != null) {
+            try {
+                validGeo = validateLocation(transportationLocation.getLocationType().name(), transportationLocation, carrier);
+            } catch (WebApplicationException e) {
+                log.warn("Failed geography validation - {}", e.getMessage());
+            }
+        }
+        return validGeo;
     }
 
     private void validateTransportationLocationDate(String locationType, Set<TransportationDate> transportationLocationDates) {
@@ -150,15 +157,15 @@ public class ContainerEventValidator {
         transportationLocationDates.parallelStream()
                 .forEach(transportationLocationDate -> {
                     if (transportationLocationDate.getDateType() == null) {
-                        log.warn("Transportation Location {}}, date type must be provided when a date is provided", locationType);
+                        log.warn("Transportation Location {}, date type must be provided when a date is provided", locationType);
                         transportationLocationDate.setIgnoreForOutbound(true);
                     } else {
-                        String dateType = locationType + " - " + transportationLocationDate.getDateType() + ", date value";
+                        String dateType = locationType + " - " + transportationLocationDate.getDateType();
                         try {
                             validateDate(dateType, transportationLocationDate.getDateTime());
                             transportationLocationDate.setIgnoreForOutbound(false);
                         } catch (WebApplicationException e) {
-                            log.warn("Failed date validation for {} - ERROR: {}", dateType, e.getMessage());
+                            log.warn("Failed date validation - {}", e.getMessage());
                             transportationLocationDate.setIgnoreForOutbound(true);
                         }
                     }
@@ -206,12 +213,13 @@ public class ContainerEventValidator {
 
     private void validateDate(String dateType, Date date) {
         if (date == null ||  isEmpty(date.getDateValue()) || date.getDateFormat() == null) {
-            throw new WebApplicationException(String.format("%s must be provided.", dateType), HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("%s must have a valid date value and date format.", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
-             date.getDateFormat().validateLocalDateTime(date.getDateValue());
+            date.getDateFormat().validateLocalDateTime(date.getDateValue());
         } catch (DateTimeParseException e) {
-            throw new WebApplicationException(String.format("Invalid %s %s found. Provide a valid date.", dateType, date.getDateValue()), HttpStatus.SC_BAD_REQUEST);
+            log.warn("Date validation failure for {} with date value {} and format {}: {}", dateType, date.getDateValue(), date.getDateFormat(), e.getMessage());
+            throw new WebApplicationException(String.format("Invalid %s with date value %s found. Provide a valid date.", dateType, date.getDateValue()), HttpStatus.SC_BAD_REQUEST);
         }
     }
 
