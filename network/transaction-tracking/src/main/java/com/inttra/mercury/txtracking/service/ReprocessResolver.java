@@ -12,8 +12,8 @@ public class ReprocessResolver {
     private final String EVENT_CONTENT = "eventContent";
     private final String MESSAGES = "messages";
     private final String TOKENS = "tokens";
-    private final String PICKUP_QUEUE = "pickUpQueue";
-    private final String TOKENS_PICKUP_QUEUE = "tokens.pickUpQueue";
+    private final String PICKUP_QUEUE = "pickupQueue";
+    private final String TOKENS_PICKUP_QUEUE = "tokens.pickupQueue";
     private final String RUN_ID = "runId";
     private final String TYPE = "type";
     private final String TYPE_CLOSERUN = "closeRun";
