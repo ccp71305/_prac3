@@ -25,10 +25,12 @@ import java.util.stream.Collectors;
 public class MetadataService {
 
     private SamlMetadataDao metadataDao;
+    private HostEvaluationService hostEvaluationService;
 
     @Inject
-    public MetadataService(SamlMetadataDao metadataDao) {
+    public MetadataService(SamlMetadataDao metadataDao, HostEvaluationService hostEvaluationService) {
         this.metadataDao = metadataDao;
+        this.hostEvaluationService = hostEvaluationService;
     }
 
     /**
@@ -91,7 +93,6 @@ public class MetadataService {
         }
         return metadataDao.findOne(entityId)
                 .orElseThrow(() -> new NotFoundException("No metadata found for entityId: " + entityId));
-
     }
 
     public List<SAMLMetadata> fetchAll() {
@@ -149,5 +150,10 @@ public class MetadataService {
 
         metadataDao.update(metadataToUpdate);
         return get(referrerRequest.getEntityId());
+    }
+
+
+    public boolean isSamlHost(String hostUrl) {
+        return hostEvaluationService.isSAMLHost(hostUrl);
     }
 }

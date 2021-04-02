@@ -78,4 +78,10 @@ public class SAMLMetadata implements DynamoHashKey<String> {
     public boolean isActive(){
         return activeFlag == null ? false : activeFlag.booleanValue();
     }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public boolean hasReferrerHostList() {
+        return this.referrerHostList != null && !referrerHostList.isEmpty();
+    }
 }

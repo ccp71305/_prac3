@@ -36,6 +36,10 @@ public class MetadataHelper {
     static {
         unmarshaller = Configuration.getUnmarshallerFactory().getUnmarshaller(EntityDescriptor.DEFAULT_ELEMENT_NAME);
         marshaller = Configuration.getMarshallerFactory().getMarshaller(EntityDescriptor.DEFAULT_ELEMENT_NAME);
+
+        if(unmarshaller == null || marshaller == null) {
+            throw new IllegalStateException("SAML Configuration not set. Please execute DefaultBootstrap.bootstrap()");
+        }
         parserPool = new StaticBasicParserPool();
         try {
             parserPool.initialize();
@@ -76,6 +80,5 @@ public class MetadataHelper {
         catch (Exception ex) {
             throw new MarshallingException("Error while converting metadata to string: ", ex);
         }
-
     }
 }
