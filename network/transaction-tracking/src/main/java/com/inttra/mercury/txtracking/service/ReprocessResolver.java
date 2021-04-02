@@ -58,7 +58,7 @@ public class ReprocessResolver {
                 searchResult.getHits(Map.class).get(0).source.get(MESSAGES) != null &&
                 searchResult.getHits(Map.class).get(0).source.get(TOKENS) != null) {
             Map messages = (Map) searchResult.getHits(Map.class).get(0).source.get(MESSAGES);
-            String eventContent = (String)messages.get("pickUpMessage");
+            String eventContent = (String) messages.get("pickUpMessage");
             reprocessData.setContent(eventContent);
             Map tokens = (Map) searchResult.getHits(Map.class).get(0).source.get(TOKENS);
             String sqs = (String) tokens.get(PICKUP_QUEUE);
