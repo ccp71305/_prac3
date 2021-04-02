@@ -221,15 +221,7 @@ public class MatchingService {
     }
 
     private void addCompanyId(ElasticsearchIndex index, Map<String, Object> source, Set<String> companyIds) {
-        String key = null;
-        if (index == ElasticsearchIndex.booking) {
-            key = "companyIds";
-        } else if (index == ElasticsearchIndex.si) {
-            key = "companyIds";
-        } else if (index == ElasticsearchIndex.bl) {
-            key = "companyIds";
-        }
-
+        String key = fieldsMap.get(index).getCompanyIds();
         if (key != null && source.get(key) != null) {
             companyIds.addAll( (List<String>)source.get(key)  );
         }
