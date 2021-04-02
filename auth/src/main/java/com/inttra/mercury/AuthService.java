@@ -1,6 +1,7 @@
 package com.inttra.mercury;
 
 import com.inttra.mercury.auth.config.DynamoTableCommand;
+import com.inttra.mercury.auth.config.LocalCacheModule;
 import com.inttra.mercury.auth.config.RPSModule;
 import com.inttra.mercury.auth.config.SSOModule;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
@@ -20,6 +21,7 @@ import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreemen
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
+import com.inttra.mercury.sso.saml.resources.MetadataResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
@@ -81,7 +83,8 @@ public class AuthService {
                 MenuResource.class,
                 AuthConnectResource.class,
                 IdpServiceResource.class,
-                SpServiceResource.class));
+                SpServiceResource.class,
+                MetadataResource.class));
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
@@ -116,8 +119,9 @@ public class AuthService {
                         .build())
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new SSOModule(c.getSamlConfig(), e)) // Add SSOModule.
+                .moduleGenerator((c, e) -> new SSOModule(c, e)) // Add SSOModule.
                 .moduleGenerator((c, e) -> new RPSModule(c, e))
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .build();
 
         server.run(args);
