@@ -131,7 +131,6 @@ public class ReprocessServiceTest {
         verify(sqsClient, times(20)).deleteMessage(any(), any());
     }
 
-
     @Test
     public void shouldThrowErrorWhenDLQQueueNotFound() throws Exception {
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenThrow(new RuntimeException());
