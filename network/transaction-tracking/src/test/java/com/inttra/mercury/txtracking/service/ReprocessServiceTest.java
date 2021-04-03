@@ -51,7 +51,6 @@ public class ReprocessServiceTest {
     public void setUp() throws  Exception{
         ReprocessData reprocessData = ReprocessData.builder().workflowId("workflowId")
                 .trackingId("trackingId").content(CONTENT).queueName("queueName").build();
-        when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
         when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
 
@@ -72,7 +71,7 @@ public class ReprocessServiceTest {
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).queueName("queueName").build();
 
-        when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
+        when(reprocessResolver.buildSQSContentQueueResponse(any())).thenReturn(reprocessData);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
         when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
         when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
@@ -91,8 +90,6 @@ public class ReprocessServiceTest {
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content("content").build();
 
-        //when
-        when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
         //then
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
                 service.reprocessWorkflow("workflowId", "runId"));
@@ -104,8 +101,6 @@ public class ReprocessServiceTest {
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().build();
 
-        //when
-        when(reprocessResolver.buildContentQueueResponse(any())).thenReturn(reprocessData);
         //then
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
                 service.reprocessWorkflow("workflowId", "runId"));
