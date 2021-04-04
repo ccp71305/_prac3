@@ -77,7 +77,7 @@ public class ReprocessService {
     private ReprocessData getContentAndQueueName(String workflowId, String runId) {
         SearchSourceBuilder searchSourceBuilder = reprocessResolver.buildCloseRunRequest(workflowId, runId);
         SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
-        return reprocessResolver.buildContentQueueResponse(results);
+        return reprocessResolver.buildSQSContentQueueResponse(results);
     }
 
     private boolean valid(ReprocessData reprocessData) {
@@ -101,6 +101,20 @@ public class ReprocessService {
         reprocessRequest.setWorkflowId(workflowId);
         reprocessRequest.setTrackingId(trackingId);
         return reprocessRequest;
+    }
+
+    @Deprecated
+    private void reprocessWorkflowFromStartRun(String workflowId, String runId, String trackingId) {
+        SearchSourceBuilder searchSourceBuilder = reprocessResolver.buildStartRunRequest(workflowId, runId);
+        SearchResult results = invoke(searchSourceBuilder, getEventIndexNamePattern(), EVENT_STORE_TYPE);
+        ReprocessData reprocessRequest =  reprocessResolver.buildContentQueueResponse(results);
+        reprocessRequest.setWorkflowId(workflowId);
+        reprocessRequest.setTrackingId(trackingId);
+        if (valid(reprocessRequest)) {
+            reprocess(reprocessRequest);
+        } else {
+            throw new ReprocessException(null, new ReprocessResponse(trackingId, Arrays.asList("Couldn't find Queue/MetaData")));
+        }
     }
 
     private String getWorkflowId(Message msg) {
@@ -131,7 +145,8 @@ public class ReprocessService {
             if (valid(reprocessRequest)) {
                 reprocess(reprocessRequest);
             } else {
-                throw new ReprocessException(null, new ReprocessResponse(trackingId, Arrays.asList("Couldn't find Queue/MetaData")));
+                //support the old way of reprocess from startRun
+                reprocessWorkflowFromStartRun(workflowId, runId, trackingId);
             }
         } catch (ReprocessException ex) {
             throw ex;
@@ -146,10 +161,8 @@ public class ReprocessService {
         try {
             final MetaData metaData = Json.fromJsonString(reprocessRequest.getContent(), MetaData.class);
             metaData.getProjections().putIfAbsent(MetaData.Projection.REPROCESS, "true");
-            log.info("Updated Message :" + metaData.toJsonString());
             reprocessRequest.setContent(metaData.toJsonString());
         } catch(Exception ignoreException){
-            log.info("Error in Reprocess", ignoreException);
             //Possible that the message is not of type metaData.
         }
         sendToPickupQueue(reprocessRequest);
