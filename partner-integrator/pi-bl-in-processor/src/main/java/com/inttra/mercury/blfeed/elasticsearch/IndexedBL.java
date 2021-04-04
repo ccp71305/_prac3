@@ -66,6 +66,18 @@ public class IndexedBL implements Record {
 
     private String billOfLadingRecipientId;
 
+    private String exporterName;
+
+    private String exporterId;
+
+    private String goodsOwnerName;
+
+    private String goodsOwnerId;
+
+    private String toOrderName;
+
+    private String toOrderId;
+
     private String carrierName;
 
     private String inttraReferenceNumber;
@@ -127,6 +139,7 @@ public class IndexedBL implements Record {
     private String shipmentId;
 
     private String lastModifiedBy;
+
 
     public void addCarrierBookingNumbers(String carrierBookingNumber) {
         if (this.carrierBookingNumbers == null) {
@@ -365,6 +378,26 @@ public class IndexedBL implements Record {
         }
     }
 
+    private void setExporter(TransactionParty party) {
+        if (ElasticsearchSupport.EXPORTER_PARTY_TYPE.equals(party.getPartyRole().name())) {
+            setExporterName(party.getPartyName());
+            setExporterId(party.getPartyINTTRACompanyId());
+        }
+    }
+
+    private void setGoodsOwner(TransactionParty party) {
+        if (ElasticsearchSupport.GOODS_OWNER_PARTY_TYPE.equals(party.getPartyRole().name())) {
+            setGoodsOwnerName(party.getPartyName());
+            setGoodsOwnerId(party.getPartyINTTRACompanyId());
+        }
+    }
+
+    private void setToOrder(TransactionParty party) {
+        if (ElasticsearchSupport.TO_ORDER_PARTY_TYPE.equals(party.getPartyRole().name())) {
+            setToOrderName(party.getPartyName());
+            setToOrderId(party.getPartyINTTRACompanyId());
+        }
+    }
 
     private void setParties(List<TransactionParty> parties) {
         for (TransactionParty party : parties) {
@@ -377,6 +410,9 @@ public class IndexedBL implements Record {
             setFreightPayer(party);
             setMainNotifyParty(party);
             setBillOfLadingRecipient(party);
+            setExporter(party);
+            setGoodsOwner(party);
+            setToOrder(party);
             if (companiesWithAccess == null)
                 companiesWithAccess = new HashSet<>();
             if (party.getPartyINTTRACompanyId() != null)
