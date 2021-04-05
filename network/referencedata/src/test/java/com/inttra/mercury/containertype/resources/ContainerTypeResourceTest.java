@@ -52,12 +52,12 @@ public class ContainerTypeResourceTest {
 
     @Test
     public void GetContainerTypeByDisplayFlag() throws Exception {
-        assertEquals(56, instance.getContainerTypes(null, null, null, null, true).size());
+        assertEquals(59, instance.getContainerTypes(null, null, null, null, true).size());
     }
 
     @Test
     public void GetContainerTypeByStatus() throws Exception {
-        assertEquals(3020, instance.getContainerTypes(null, null, null, null, false).size());
+        assertEquals(3021, instance.getContainerTypes(null, null, null, null, false).size());
     }
 
 }
