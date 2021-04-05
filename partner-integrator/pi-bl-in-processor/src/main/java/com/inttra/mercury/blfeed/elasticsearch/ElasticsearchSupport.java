@@ -21,5 +21,8 @@ public class ElasticsearchSupport {
     public static String FREIGHT_PAYER_PARTY_TYPE = "FreightPayer";
     public static String MAIN_NOTIFY_PARTY_TYPE = "MainNotifyParty";
     public static String BL_RECIPIENT_PARTY_TYPE = "BillOfLadingRecipient";
+    public static String EXPORTER_PARTY_TYPE = "Exporter";
+    public static String GOODS_OWNER_PARTY_TYPE = "GoodsOwner";
+    public static String TO_ORDER_PARTY_TYPE = "ToOrder";
 
 }

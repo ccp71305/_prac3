@@ -73,6 +73,24 @@
       "analyzer":"text_field_analyzer",
       "search_analyzer":"text_search_analyzer"
     },
+    "exporterName":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "goodsOwnerName":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "toOrderName":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
     "inttraReferenceNumber":{
       "type":"keyword",
       "copy_to":"simple"
@@ -124,6 +142,42 @@
       "search_analyzer":"text_search_analyzer"
     },
     "purchaseOrderNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "brokerReferenceNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "govtReferenceNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "houseBillOfLadingNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "vehicleIdentificationNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "tariffNumbers":{
+      "type":"text",
+      "copy_to":"simple",
+      "analyzer":"text_field_analyzer",
+      "search_analyzer":"text_search_analyzer"
+    },
+    "invoiceNumbers":{
       "type":"text",
       "copy_to":"simple",
       "analyzer":"text_field_analyzer",
@@ -184,6 +238,18 @@
       "copy_to":"simple"
     },
     "shipperId":{
+      "type":"keyword",
+      "copy_to":"simple"
+    },
+    "exporterId":{
+      "type":"keyword",
+      "copy_to":"simple"
+    },
+    "goodsOwnerId":{
+      "type":"keyword",
+      "copy_to":"simple"
+    },
+    "toOrderId":{
       "type":"keyword",
       "copy_to":"simple"
     },
