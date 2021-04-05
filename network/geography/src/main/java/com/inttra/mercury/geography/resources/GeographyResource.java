@@ -53,9 +53,6 @@ public class GeographyResource {
     private final GeographyDao persistenceLayer;
     private final GeographySearchService geographySearchService;
     private final CustomLocationSearchService customLocationSearchService;
-    
-    @Context
-    private SecurityContext securityContext;
 
     @Inject
     public GeographyResource(GeographyDao persistenceLayer,
@@ -109,7 +106,8 @@ public class GeographyResource {
     @GET
     @Timed
     @Path("/search")
-    public List<Geography> search(@QueryParam("input") String input,
+    public List<Geography> search(@Context SecurityContext securityContext,
+                                  @QueryParam("input") String input,
                                   @QueryParam("seaports") boolean seaportsOnly,
                                   @QueryParam("continent") Continent continent,
                                   @QueryParam("carrierId") String carrierId,
@@ -121,7 +119,8 @@ public class GeographyResource {
             
             // Get list of Custom Locations matching search string and owned by INTTRA, carrier-id and booker-id
             if(StringUtils.isNullOrEmpty(bookerId)){
-                bookerId = getBookerIdFromContext();
+                InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+                bookerId = loggedInUser != null ? loggedInUser.getCompanyId().toString() : "";
                 log.debug("BookerId from SecurityContext ="+bookerId);
             }
         result.addAll(transform(customLocationSearchService.search(input, Arrays.asList(carrierId, bookerId))));
@@ -146,11 +145,6 @@ public class GeographyResource {
         // Get Standard Locations
         resulList.addAll(persistenceLayer.getByCountryAndSubdivision(countryReferenceId, subdivisionReferenceId));
         return resulList;
-    }
-    
-    private String getBookerIdFromContext(){
-        // Note : Handle edge case to verify Function is not Carrier. Not needed at this time
-        return ((InttraPrincipal)securityContext.getUserPrincipal()).getCompanyId().toString();
     }
     
     private List<Geography> transform(List<CustomLocation> customLocation){
