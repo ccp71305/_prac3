@@ -40,7 +40,7 @@ jerseyClient:
 
 serviceDefinitions:
   - name: auth
-    uri: https://api-test.inttra.com/auth
+    uri: https://api.inttra.com/auth
     clientId: 1000-85259
     clientSecret: ${awsps:/inttra2/prod/mercuryservices/partner-integration/authclientsecret}
   - name: geography
