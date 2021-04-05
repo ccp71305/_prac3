@@ -44,23 +44,23 @@ serviceDefinitions:
     clientId: 1000-3392
     clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
   - name: geography
-    uri: https://api-alpha.inttra.com/network/reference/geography
+    uri: https://api-beta.inttra.com/network/reference/geography
   - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/aliases
+    uri: https://api-beta.inttra.com/network/geography/aliases
   - name: alias
-    uri: https://api-alpha.inttra.com
+    uri: https://api-beta.inttra.com
   - name: country
-    uri: https://api-alpha.inttra.com/network/reference/country
+    uri: https://api-beta.inttra.com/network/reference/country
   - name: reference-data-packagetype
-    uri: https://api-alpha.inttra.com/network/packagetype
+    uri: https://api-beta.inttra.com/network/packagetype
   - name: reference-data-containertype
-    uri: https://api-alpha.inttra.com/network/containertype
+    uri: https://api-beta.inttra.com/network/containertype
   - name: participants-alias
-    uri: https://api-alpha.inttra.com/network/participants/aliases
+    uri: https://api-beta.inttra.com/network/participants/aliases
   - name: network-participant
-    uri: https://api-alpha.inttra.com
+    uri: https://api-beta.inttra.com
   - name: network-participants
-    uri: https://api-alpha.inttra.com/network/reference/participants
+    uri: https://api-beta.inttra.com/network/reference/participants
 
 mqPickupConfig:
   hostName: 10.1.37.58
@@ -75,8 +75,8 @@ listenerThreads: 3
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: si2
-  password: si2
+  user: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pibl/oracleDB/user}
+  password: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pibl/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5

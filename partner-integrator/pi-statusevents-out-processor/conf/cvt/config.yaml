@@ -46,8 +46,11 @@ sqsPickupConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
 
-sqsDestinationConfig:
+sqsDistributorConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_file_delivery
+
+sqsRestDistributorConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_rest_delivery
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
