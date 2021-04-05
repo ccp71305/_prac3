@@ -1,5 +1,6 @@
 package com.inttra.mercury.client;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -11,11 +12,15 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+
 @Singleton
 @Slf4j
 public class AuthClient {
 
     private final String SERVICE_KEY = "auth";
+    private static final String AUTHORIZATION_STR = "Authorization";
+    private static final String OTT_URI_FORMAT = "ott/%s";
 
     private final ServiceDefinition definition;
     private final Client client;
@@ -44,5 +49,30 @@ public class AuthClient {
                 .header("client_secret", definition.getClientSecret());
         final Token token = invocation.get(Token.class);
         return token;
+    }
+
+    public Token getOneTimeToken(String token, String userId) {
+        String uri = definition.getUri();
+        if(!uri.endsWith("/")) {
+            uri = uri + "/";
+        }
+
+        uri = uri + String.format(OTT_URI_FORMAT, userId);
+        final WebTarget webTarget = client.target(uri);
+        final Invocation.Builder invocation = prepareAuthenticatedRequest(webTarget, token);
+        return invocation.get(Token.class);
+    }
+
+    /*
+     Add headers to WebTarget
+     */
+    private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget, String token) {
+        if(Strings.isNullOrEmpty(token)) {
+            throw new RuntimeException("Token is missing");
+        }
+        return webTarget
+                .request()
+                .header(AUTHORIZATION_STR, " " + token)
+                .accept(APPLICATION_JSON);
     }
 }

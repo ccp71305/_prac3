@@ -1,0 +1,9 @@
+{
+  "Source": "{{ fromEmail }}",
+  "Template": {
+    "TemplateName": "ActivateUserEmailTemplate",
+    "SubjectPart": "{{> templates/ActivateUserEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/ActivateUserEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

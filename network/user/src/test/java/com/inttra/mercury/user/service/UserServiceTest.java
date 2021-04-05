@@ -1,12 +1,32 @@
 package com.inttra.mercury.user.service;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.user.persistence.UserDao;
+import com.inttra.mercury.client.AuthClient;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.user.service.email.EmailSender;
+import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.SecurityContext;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.UUID;
+
+import static com.inttra.mercury.user.service.UserService.EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE;
+import static com.inttra.mercury.user.service.UserService.MISSING_COMPANY_ID_ERROR_MESSAGE;
+import static com.inttra.mercury.user.service.UserService.SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE;
+import static com.inttra.mercury.user.service.UserService.USER_ALREADY_EXISTS_ERROR_MESSAGE;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -17,28 +37,49 @@ import static org.mockito.Mockito.when;
 public class UserServiceTest {
 
   private UserService userService;
-  private UserDao userDao;
   private EmailValidator emailValidator;
+  private MercuryUserService mercuryUserService;
+  private InttraUserService inttraUserService;
+  private EmailSender emailSender;
+  private AuthClient authClient;
+  private ApplicationConfiguration applicationConfiguration;
+  private UserComplianceService userComplianceService;
+  private SecurityContext securityContext;
+  private String token;
 
   @Before
   public void setUp() throws Exception {
     emailValidator = new EmailValidator();
-    userDao = mock(UserDao.class);
-    userService = new UserService(userDao, emailValidator);
+    mercuryUserService = mock(MercuryUserService.class);
+    inttraUserService = mock(InttraUserService.class);
+    emailSender = mock(EmailSender.class);
+    authClient = mock(AuthClient.class);
+    applicationConfiguration = mock(ApplicationConfiguration.class);
+    userComplianceService = mock(UserComplianceService.class);
+    userService = new UserService(mercuryUserService, inttraUserService, emailValidator, emailSender, authClient, applicationConfiguration, userComplianceService);
+
+    securityContext = mock(SecurityContext.class);
+    when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10001).companyId(1000).companyName("Inttra")
+            .firstName("Test").surName("User")
+            .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+            .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+            .legacyUserId(10001)
+            .build());
+    token = UUID.randomUUID().toString();
   }
 
   @Test
   public void getInttraCompanyIdForUserLogin() {
     String userLogin = "testUser";
     String inttraCompanyId = "1000";
-    when(userDao.getInttraCompanyIdForUserLogin(eq(userLogin))).thenReturn(inttraCompanyId);
+    when(mercuryUserService.getInttraCompanyIdForUserLogin(eq(userLogin))).thenReturn(inttraCompanyId);
 
     String resultInttraCompanyId = userService.getInttraCompanyIdForUserLogin(userLogin);
     Assert.assertNotNull(resultInttraCompanyId);
     Assert.assertEquals(resultInttraCompanyId, inttraCompanyId);
 
-    verify(userDao, times(1)).getInttraCompanyIdForUserLogin(eq(userLogin));
-    verifyNoMoreInteractions(userDao);
+    verify(mercuryUserService, times(1)).getInttraCompanyIdForUserLogin(eq(userLogin));
+    verifyNoMoreInteractions(mercuryUserService);
   }
 
   @Test
@@ -57,10 +98,105 @@ public class UserServiceTest {
     String existingEmailAddress = "test@existing.com";
     String newEmailAddress = "test@new.com";
 
-    when(userDao.getUserByLoginName(eq(existingEmailAddress))).thenReturn(User.builder().userId(1000).build());
-    when(userDao.getUserByLoginName(eq(newEmailAddress))).thenReturn(null);
+    when(mercuryUserService.emailAddressExists(eq(existingEmailAddress))).thenReturn(true);
+    when(mercuryUserService.emailAddressExists(eq(newEmailAddress))).thenReturn(false);
 
     Assert.assertTrue(userService.emailAddressExists(existingEmailAddress));
     Assert.assertFalse(userService.emailAddressExists(newEmailAddress));
+  }
+
+  @Test
+  public void createUser() {
+
+    User user = ResourceHelper.getJsonResource("newuser.json", User.class);
+    when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(0);
+        createdUser.setLegacyUserId(1001);
+        return createdUser;
+      }
+    });
+
+    when(mercuryUserService.createUser(any(InttraPrincipal.class), any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(1);
+        createdUser.setUserId(1002);
+        return createdUser;
+      }
+    });
+
+    User newUser = userService.createUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
+    Assert.assertNotNull(newUser);
+    Assert.assertEquals(1001, (int) newUser.getLegacyUserId());
+    Assert.assertEquals(1002, (int) newUser.getUserId());
+
+    verify(inttraUserService, times(1)).createUser(any(User.class));
+    verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
+  }
+
+  @Test
+  public void validateUserBeforeAdd() throws Exception {
+    User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
+            .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    try {
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(400 == wae.getResponse().getStatus());
+    }
+
+    user.setLoginName("sdbsd");
+
+    try {
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(400 == wae.getResponse().getStatus());
+      assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
+    }
+
+    user.setCompanyId(1000);
+    user.setLoginName("joecoder@dev.org");
+
+    try {
+      when(mercuryUserService.checkLoginExists(user.getLoginName())).thenReturn(true);
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(400 == wae.getResponse().getStatus());
+      assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
+    }
+
+    user.setLoginName("a@b.com");
+    user.setEmailAddress("abc");
+
+    try {
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(400 == wae.getResponse().getStatus());
+      assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+    }
+
+    user.setEmailAddress("sa@ba.com");
+    user.setSecondaryEmailAddress("bhah");
+
+    try {
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(400 == wae.getResponse().getStatus());
+      assertTrue(wae.getMessage().equals(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
+    }
+
+    user.setSecondaryEmailAddress("a@b.com");
+
+    user.setRoles(new HashSet<>());
+    user.getRoles().add("Wrong Role");
+
+    try {
+      userService.createUser(inttraPrincipal, user, token);
+    } catch (WebApplicationException wae) {
+      assertTrue(500 == wae.getResponse().getStatus());
+    }
+
   }
 }

@@ -1,0 +1,109 @@
+package com.inttra.mercury.user.persistence.mercury;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserRole;
+import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class UserDao {
+
+    private UserReadOnlyMapper userReadOnlyMapper;
+    private UserMapper userMapper;
+
+    @Inject
+    public UserDao(UserReadOnlyMapper userReadOnlyMapper, UserMapper userMapper) {
+        this.userReadOnlyMapper = userReadOnlyMapper;
+        this.userMapper = userMapper;
+    }
+
+    public String getInttraCompanyIdForUserLogin(String loginName) {
+        return userReadOnlyMapper.getInttraCompanyIdForUserLogin(loginName);
+    }
+
+    public User getUserByLoginName(String loginName){
+        return userReadOnlyMapper.getUserByLoginName(loginName);
+    }
+
+    @Transactional
+    public User addUser(InttraPrincipal inttraPrincipal,  User user) {
+        userMapper.addUser(user);
+        userMapper.addUserCompany(UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build());
+
+        if(user.getRoles() != null && !user.getRoles().isEmpty()) {
+            List<UserRole> userRoles = user.getRoles().stream()
+                    .map(role -> UserRole.builder()
+                                .userId(user.getUserId())
+                                .inttraCompanyId(user.getCompanyId())
+                                .role(role)
+                                .effectiveStartDateUtc(new Date())
+                                .lastModifiedDateUtc(new Date())
+                                .lastModifiedBy(inttraPrincipal.calcFullName())
+                                .build())
+                    .collect(Collectors.toList());
+            userMapper.addUserRoles(userRoles);
+        }
+
+        return user;
+    }
+
+    public User prepUserForUpsert(User user) {
+        Address address = null;
+        if(user.getNetworkParticipantId() != null) {
+            address = userReadOnlyMapper.getAddressByNetworkParticipantId(user.getNetworkParticipantId());
+        } else if (user.getCompanyId() != null && user.getCompanyId() > 0) {
+            address = userReadOnlyMapper.getAddressByInttraCompanyId(user.getCompanyId().toString());
+        }
+        user.setAddress(address);
+        user.setEntitlements(new HashSet<>());
+        user.getEntitlements().addAll(getEntitlementModules(user.getCompanyId().toString()));
+        return user;
+    }
+
+    public User validateLoginName(String loginName) {
+        return userReadOnlyMapper.validateUserLoginName(loginName);
+    }
+
+    public List<Entitlement> getEntitlements(String inttraCompanyId) {
+        return userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
+    }
+
+    private Set<String> getEntitlementModules(String inttraCompanyId) {
+        List<Entitlement> entitlements = userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
+        if (entitlements != null && entitlements.size() > 0) {
+            return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
+        } else {
+            return Collections.emptySet();
+        }
+    }
+
+    public List<UserRole> getLegacyUserRole(int userId) {
+        return userReadOnlyMapper.getLegacyRoles(userId);
+    }
+
+    public List<UserCompany> getUserCompanies(int userId) {
+        List<UserCompany> userCompanies =  userReadOnlyMapper.getUserCompanies(userId);
+        if (userCompanies != null && userCompanies.size() > 0) {
+            userCompanies.forEach(userCompany -> {
+                if (userCompany.getNetworkParticipantId() != null && userCompany.getNetworkParticipantId() != 0) {
+                    Address address = userReadOnlyMapper.getAddressByNetworkParticipantId(userCompany.getNetworkParticipantId());
+                    userCompany.setAddress(address);
+                }
+            });
+        }
+        return userCompanies;
+    }
+
+}

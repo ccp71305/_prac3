@@ -3,18 +3,26 @@ package com.inttra.mercury.user.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.model.ValidateResponse;
 import com.inttra.mercury.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
 
 @Path("/user")
 @Produces(MediaType.APPLICATION_JSON)
@@ -51,4 +59,11 @@ public class UserResource {
                 .build();
     }
 
+    @POST
+    @Path("/create")
+    @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
+    public User createUser(@Context SecurityContext securityContext, @NotNull User newUser, @NotNull @HeaderParam("Authorization") String authorization) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return userService.createUser(loggedInUser, newUser, authorization);
+    }
 }
