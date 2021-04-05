@@ -21,7 +21,7 @@ public class EquipmentDetail {
     @ApiModelProperty(value = "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible.", required = true)
     private String equipmentReference;
 
-    @ApiModelProperty(value = "ISO Size Type Code associated with the equipment.")
+    @ApiModelProperty(value = "ISO Size Type Code associated with the equipment.", required = true)
     private String equipmentSizeTypeCode;
 
     @ApiModelProperty(value = "Code to denote whether the equipment is empty or laden.")

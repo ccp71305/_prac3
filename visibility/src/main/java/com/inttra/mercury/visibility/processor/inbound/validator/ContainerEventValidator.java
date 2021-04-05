@@ -101,7 +101,7 @@ public class ContainerEventValidator {
         if (containerDetails == null || isEmpty(containerDetails.getEquipmentReference())) {
             throw new WebApplicationException("Container Number must be provided.", HttpStatus.SC_BAD_REQUEST);
         } else if (isEmpty(containerDetails.getEquipmentSizeTypeCode())) {
-            log.warn("Container Size/Type Code should be provided.");
+            throw new WebApplicationException("Container Type must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         if (containerDetails.getSealNumbers() != null) {
             containerDetails.setSealNumbers(
