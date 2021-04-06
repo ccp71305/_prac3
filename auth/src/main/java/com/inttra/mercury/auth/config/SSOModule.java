@@ -2,10 +2,13 @@ package com.inttra.mercury.auth.config;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
-import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
+import com.inttra.mercury.sso.saml.services.metadata.StoredMetadataProvider;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.DefaultBootstrap;
@@ -43,7 +46,6 @@ import java.security.KeyStore;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,20 +57,14 @@ public class SSOModule extends AbstractModule {
 
     private SamlConfig samlConfig;
     private Environment environment;
-    private static final String E2OPEN_STAGING_SP_RESOURCE = "sso/saml/metadata/sp/logisticssolution_staging_e2open.xml";
-    private static final String E2OPEN_STAGING_IDP_RESOURCE = "sso/saml/metadata/idp/idp.staging.e2Open.com.xml";
-    private static final String E2OPEN_PROD_SP_RESOURCE = "sso/saml/metadata/sp/logisticssolution_e2open.xml";
-    private static final String E2OPEN_PROD_IDP_RESOURCE = "sso/saml/metadata/idp/idp.e2open.com.xml";
-    private static final String TRADING_AUTOMATION_SP_DEV_RESOURCE = "sso/saml/metadata/sp/trade_automation_dev.xml";
-    private static final String TRADING_AUTOMATION_SP_UAT_RESOURCE = "sso/saml/metadata/sp/trade_automation_uat.xml";
-    private static final String TRADING_AUTOMATION_SP_PROD_RESOURCE = "sso/saml/metadata/sp/trade_automation_prod.xml";
-
+    private DynamoDbConfig dynamoDbConfig;
 
     private StaticBasicParserPool parserPool;
     private MetadataManager metadataManager = null;
 
-    public SSOModule(SamlConfig samlConfig, Environment environment) {
-        this.samlConfig = samlConfig;
+    public SSOModule(AuthServiceConfig authServiceConfig, Environment environment) {
+        this.samlConfig = authServiceConfig.getSamlConfig();
+        this.dynamoDbConfig = authServiceConfig.getDynamoDbConfig();
         this.environment = environment;
         this.parserPool = new StaticBasicParserPool();
     }
@@ -142,16 +138,14 @@ public class SSOModule extends AbstractModule {
     }
 
     /**
-     * Add all the external metadata from the resources.
+     * Add all the external metadata from the Database.
      * @param metadataProviders List of Metadataproviders
      * @throws IOException
      */
     private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
-        for (String metadataFileName : Arrays.asList(E2OPEN_STAGING_SP_RESOURCE, E2OPEN_STAGING_IDP_RESOURCE,
-                E2OPEN_PROD_SP_RESOURCE, E2OPEN_PROD_IDP_RESOURCE, TRADING_AUTOMATION_SP_DEV_RESOURCE,
-                TRADING_AUTOMATION_SP_UAT_RESOURCE, TRADING_AUTOMATION_SP_PROD_RESOURCE)) {
-            metadataProviders.add(new ResourceMetadataProvider(metadataFileName, parserPool));
-        }
+
+        List<SAMLMetadata> metadataList = new ExternalMetadataProvider(dynamoDbConfig).getAllMetadata();
+        metadataList.forEach(metadata -> metadataProviders.add(new StoredMetadataProvider(metadata, parserPool)));
     }
 
     private List<SecurityPolicyRule> getSecurityPolicyRules() {
