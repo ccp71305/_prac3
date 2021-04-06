@@ -175,8 +175,6 @@ public class IndexedBL implements Record {
                 addBlReferenceNumbers(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.FreightForwarderRefNumber) {
                 addForwarderReferenceNumbers(blReference.getReferenceValue());
-           // } else if (blReference.getReferenceType() == ReferenceType.ShipmentID) {
-            //    setShipmentId(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.ShipperReferenceNumber) {
                 addShipperReferenceNumbers(blReference.getReferenceValue());
             } else if (blReference.getReferenceType() == ReferenceType.BookingNumber) {
@@ -425,6 +423,7 @@ public class IndexedBL implements Record {
         setSiId(siId);
         setState(contract.getState().name());
         setInttraReferenceNumber(contract.getInttraReference());
+        setShipmentId(contract.getShipmentId());
         setReference(contract.getReferences());
         setParties(contract.getParties());
         setLastModifiedBy("System");

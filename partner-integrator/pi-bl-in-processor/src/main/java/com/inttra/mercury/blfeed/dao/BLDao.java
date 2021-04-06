@@ -103,6 +103,7 @@ public class BLDao {
                 int statusId = resultSet.getInt("status_id");
                 blContract.setState(State.fromValue(statusId));
                 blContract.setChannel(Channel.EDI);
+                blContract.setShipmentId(resultSet.getString("shipment_id"));
                 com.inttra.mercury.blfeed.model.Date date = new com.inttra.mercury.blfeed.model.Date();
                 date.setDateValue(resultSet.getString("creation_date"));
                 date.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
