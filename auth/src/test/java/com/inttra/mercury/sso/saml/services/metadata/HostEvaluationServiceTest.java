@@ -1,6 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
-import com.inttra.mercury.auth.config.ServiceCache;
+import com.inttra.mercury.cache.ServiceCache;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 

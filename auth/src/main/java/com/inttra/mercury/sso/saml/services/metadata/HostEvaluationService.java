@@ -1,6 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
-import com.inttra.mercury.auth.config.ServiceCache;
+import com.inttra.mercury.cache.ServiceCache;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
