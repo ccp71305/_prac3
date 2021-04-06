@@ -132,7 +132,7 @@ serviceDefinitions:
   - name: users
     uri: https://api-alpha.inttra.com/auth/users
   - name: auth
-    uri: https://api-aplha.inttra.com/auth
+    uri: https://api-alpha.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt

@@ -111,6 +111,16 @@ securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
+  activateUri: https://login-beta.inttra.com/migrate-user
+  activateLinkExpiryDays: 1
+  resetPasswordUri: https://login-beta.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 1
+  userMgmtCommEmailAddress: INTTRA <no-reply@login-beta.inttra.com>
+  landingPage: https://my-beta.inttra.com
+
+mailConfig:
+  senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
+  copyToEmailAddress: qacloud2@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-qa-es-tx-tracker-mu26gj3twl5io444fqids6ahee.us-east-1.es.amazonaws.com/
@@ -146,6 +156,8 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-beta.inttra.com/auth/users
+  - name: auth
+    uri: https://api-beta.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra2/qa/subscriptions/salt
