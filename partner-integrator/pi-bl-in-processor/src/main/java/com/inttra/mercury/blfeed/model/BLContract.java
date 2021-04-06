@@ -41,6 +41,8 @@ public class BLContract {
 
     private String inttraReference;
 
+    private String shipmentId;
+
     private String versionId;
 
     private MoveType moveType;
