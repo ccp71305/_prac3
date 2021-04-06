@@ -109,6 +109,16 @@ securityResources:
   oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
   userInfoUri: https://api-gamma.inttra.com/auth/validate-user
   userPrincipalUri: https://api-gamma.inttra.com/auth/principal
+  activateUri: https://login-gamma.inttra.com/migrate-user
+  activateLinkExpiryDays: 7
+  resetPasswordUri: https://login-gamma.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: INTTRA <no-reply@login-gamma.inttra.com>
+  landingPage: https://my-gamma.inttra.com
+
+mailConfig:
+  senderEmailAddress: INTTRA <no-reply@developer-gamma.inttra.com>
+  copyToEmailAddress: qacloud2@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-st-es-tx-tracker-t55ii4zhnxsink2chd7gz6bjya.us-east-1.es.amazonaws.com/
@@ -144,6 +154,8 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-gamma.inttra.com/auth/users
+  - name: auth
+    uri: https://api-gamma.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra2/stress/subscriptions/salt

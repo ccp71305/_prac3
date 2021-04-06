@@ -111,6 +111,15 @@ securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
   userInfoUri: https://api-test.inttra.com/auth/validate-user
   userPrincipalUri: https://api-test.inttra.com/auth/principal
+  activateLinkExpiryDays: 7
+  resetPasswordUri: https://login-test.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: INTTRA <no-reply@login-test.inttra.com>
+  landingPage: https://my-test.inttra.com
+
+mailConfig:
+  senderEmailAddress: INTTRA <no-reply@developer-test.inttra.com>
+  copyToEmailAddress: customer_service@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-cv-es-tx-tracker-ajsxfyrhwcufgnixvxllrnf3fu.us-east-1.es.amazonaws.com
@@ -146,6 +155,8 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api-test.inttra.com/auth/users
+  - name: auth
+    uri: https://api-test.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra2/cvt/subscriptions/salt

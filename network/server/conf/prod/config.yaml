@@ -111,6 +111,16 @@ securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
+  activateUri: https://login.inttra.com/migrate-user
+  activateLinkExpiryDays: 7
+  resetPasswordUri: https://login.inttra.com/reset-password
+  resetPasswordLinkExpiryDays: 7
+  userMgmtCommEmailAddress: INTTRA <no-reply@login.inttra.com>
+  landingPage: https://my.inttra.com/
+
+mailConfig:
+  senderEmailAddress: INTTRA <no-reply@developer.inttra.com>
+  copyToEmailAddress: customer_service@inttra.com
 
 txTrackingElasticSearch:
    endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
@@ -146,6 +156,8 @@ reprocessConfig:
 serviceDefinitions:
   - name: users
     uri: https://api.inttra.com/auth/users
+  - name: auth
+    uri: https://api.inttra.com/auth
 
 subscriptionConfig:
   saltKey: /inttra2/prod/subscriptions/salt
