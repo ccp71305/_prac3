@@ -61,7 +61,7 @@ public interface InttraCompanyMapper {
   @Select("SELECT INTTRA.ES_COMPANY_SEQ.NEXTVAL as InttraCompanyId FROM dual")
   long getNextInttraCompanyId();
 
-  @Select("SELECT Language_Id FROM INTTRA.\"LANGUAGE\" WHERE ISO_LANG_CODE_2CHAR = #{languagecode, jdbcType=VARCHAR}")
+  @Select("SELECT cl.LANGUAGE_ID FROM INTTRA.COMMUNICATION_LANGUAGE cl , INTTRA.\"LANGUAGE\" l "
+          + "WHERE cl.LANGUAGE = l.name AND l.ISO_LANG_CODE_2CHAR = #{languagecode, jdbcType=VARCHAR}")
   Integer getLanguageId(@Param("languagecode") String languagecode);
-
 }

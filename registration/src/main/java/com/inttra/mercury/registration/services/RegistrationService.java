@@ -333,6 +333,11 @@ public class RegistrationService {
 
 
     private CompanyCreationRequest buildCompanyCreationRequest(RegistrationDetail persistedRegistrationDetail) {
+        String prefferedLanguageCode = persistedRegistrationDetail.getPreferredLanguage();
+        // if languagecode is greated than 2 (Simplified and Traditional china), assign only the last 2 character
+        if(!Strings.isNullOrEmpty(prefferedLanguageCode) && prefferedLanguageCode.length() > 2) {
+            prefferedLanguageCode = prefferedLanguageCode.substring(prefferedLanguageCode.length() - 2);
+        }
         return CompanyCreationRequest.builder()
                 .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .companyName(persistedRegistrationDetail.getCompanyName())
@@ -350,7 +355,7 @@ public class RegistrationService {
                 .lastName(persistedRegistrationDetail.getLastName())
                 .telephoneNumber(persistedRegistrationDetail.getPhoneNumber())
                 .position(persistedRegistrationDetail.getJobFunction())
-                .preferredLanguage(persistedRegistrationDetail.getPreferredLanguage())
+                .preferredLanguage(prefferedLanguageCode)
                 .build();
     }
 
