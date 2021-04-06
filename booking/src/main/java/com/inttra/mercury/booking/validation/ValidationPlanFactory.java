@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -29,6 +30,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -36,6 +38,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @Builder
+@Slf4j
 public class ValidationPlanFactory {
 
 	public static final String INTTRA_COMPANY_ID = "1000";
@@ -197,10 +200,12 @@ public class ValidationPlanFactory {
 		rules.addAll(calcCarrierRules(context)
 				.stream()
 				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.filter(Objects::nonNull)
 				.collect(Collectors.toList()));
 		rules.addAll(calcInttraOVRules(context)
 				.stream()
 				.map(x -> getOptionalValidationRule(x.getRuleName(), x.getRuleParameters(), x.getValidationType()))
+				.filter(Objects::nonNull)
 				.collect(Collectors.toList()));
 	}
 
@@ -318,7 +323,8 @@ public class ValidationPlanFactory {
 				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params, validationType);
 			}
 			catch (Exception e) {
-				throw new RuntimeException(e);
+				log.error(ruleName + " not Found", e);
+				return null;
 			}
 		});
 	}
