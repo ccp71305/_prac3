@@ -1,4 +1,4 @@
-package com.inttra.mercury.auth.config;
+package com.inttra.mercury.cache;
 
 import com.google.common.cache.LoadingCache;
 import com.google.inject.Singleton;

@@ -1,12 +1,10 @@
-package com.inttra.mercury.auth.config;
+package com.inttra.mercury.cache;
 
 import com.codahale.metrics.Gauge;
 import com.codahale.metrics.Metric;
 import com.codahale.metrics.MetricSet;
-
 import java.util.HashMap;
 import java.util.Map;
-
 import static com.codahale.metrics.MetricRegistry.name;
 
 public class GuavaCacheMetrics extends HashMap<String, Metric> implements MetricSet {
