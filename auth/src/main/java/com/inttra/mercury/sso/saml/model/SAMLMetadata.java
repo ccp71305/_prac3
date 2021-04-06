@@ -20,6 +20,7 @@ import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
 
 import javax.validation.constraints.NotNull;
+import java.util.HashSet;
 import java.util.List;
 
 @AllArgsConstructor
@@ -83,5 +84,14 @@ public class SAMLMetadata implements DynamoHashKey<String> {
     @DynamoDBIgnore
     public boolean hasReferrerHostList() {
         return this.referrerHostList != null && !referrerHostList.isEmpty();
+    }
+
+    @JsonIgnore
+    @DynamoDBIgnore
+    public EntityReferrer getEntityReferrer() {
+        return EntityReferrer.builder()
+                .entityId(entityId)
+                .referrerHosts(new HashSet<>(referrerHostList))
+                .build();
     }
 }

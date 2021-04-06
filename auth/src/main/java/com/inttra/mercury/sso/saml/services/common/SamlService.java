@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -53,9 +54,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -88,15 +87,16 @@ public abstract class SamlService extends CredentialService {
     private UserService userService;
     private String hostEntityId;
     protected List<SecurityPolicyRule> customSecurityValidationRules;
-    protected Map<String, String> referrerEntityMap;
     private SamlMessageStorageService samlMessageStorageService;
+    private HostEvaluationService hostEvaluationService;
 
 
     @Inject
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
-                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
-                       MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
-                       String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService) {
+                          EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
+                          MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
+                          String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService,
+                          HostEvaluationService hostEvaluationService) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -110,7 +110,7 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SCHEMA_VALIDATOR_SUITE_ID),
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
         this.customSecurityValidationRules = new ArrayList<>();
-        setReferrerEntityMap();
+        this.hostEvaluationService = hostEvaluationService;
         this.samlMessageStorageService = samlMessageStorageService;
         this.userService = userService;
     }
@@ -294,24 +294,6 @@ public abstract class SamlService extends CredentialService {
                 .map(endpoint -> (T) endpoint).findFirst().orElse(null);
     }
 
-    private void setReferrerEntityMap() {
-        try {
-            if(referrerEntityMap == null) {
-                referrerEntityMap = new HashMap<>();
-            }
-            if(samlConfig.getReferEntityIds() != null) {
-                samlConfig.getReferEntityIds().stream().forEach(entry -> {
-                    String[] splitArr = entry.split("\\|");
-                    if(splitArr != null && splitArr.length == 2) {
-                        referrerEntityMap.put(splitArr[0], splitArr[1]);
-                    }
-                });
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     protected String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
         String host = new URI(referrer).getHost();
         final  String hostName;
@@ -322,16 +304,7 @@ public abstract class SamlService extends CredentialService {
             hostName = null;
         }
 
-        String entityId = referrerEntityMap.getOrDefault(hostName, null);
-        if (Strings.isNullOrEmpty(entityId)) {
-            String key = referrerEntityMap.entrySet().stream()
-                    .map(Map.Entry::getKey)
-                    .filter(keyVal -> hostName.endsWith(String.format(SUBDOMAIN_PATTERN, keyVal.toLowerCase())))
-                    .findFirst()
-                    .orElse(null);
-            return referrerEntityMap.getOrDefault(key, null);
-        }
-        return entityId;
+        return hostEvaluationService.getEntityIdForHost(hostName);
     }
 
     public void initiateSingleLogout(HttpServletRequest request, HttpServletResponse response) throws MetadataProviderException, MessageEncodingException {

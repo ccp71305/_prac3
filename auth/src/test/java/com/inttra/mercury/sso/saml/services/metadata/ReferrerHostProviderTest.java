@@ -1,16 +1,17 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
-import com.inttra.mercury.auth.persistence.SamlMetadataDao;
-import com.inttra.mercury.sso.saml.model.SAMLMetadata;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+        import com.inttra.mercury.auth.persistence.SamlMetadataDao;
+        import com.inttra.mercury.sso.saml.model.EntityReferrer;
+        import com.inttra.mercury.sso.saml.model.SAMLMetadata;
+        import org.junit.Assert;
+        import org.junit.Before;
+        import org.junit.Test;
 
-import java.util.Arrays;
-import java.util.Set;
+        import java.util.Arrays;
+        import java.util.Set;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+        import static org.mockito.Mockito.mock;
+        import static org.mockito.Mockito.when;
 
 public class ReferrerHostProviderTest {
 
@@ -26,15 +27,15 @@ public class ReferrerHostProviderTest {
   }
 
   @Test
-  public void getAllReferrerHosts() {
+  public void getAllEntityReferrers() {
 
     SAMLMetadata samlMetadata = SAMLMetadata.builder()
             .referrerHostList(Arrays.asList("e2open.com", "cloudlogistics.com"))
             .activeFlag(true)
             .build();
     when(metadataDao.findAll()).thenReturn(Arrays.asList(samlMetadata));
-    Set<String> referrerHostSet = referrerHostProvider.getAllReferrerHosts();
+    Set<EntityReferrer> referrerHostSet = referrerHostProvider.getAllEntityReferrers();
     Assert.assertNotNull(referrerHostSet);
-    Assert.assertEquals(2, referrerHostSet.size());
+    Assert.assertEquals(1, referrerHostSet.size());
   }
 }
