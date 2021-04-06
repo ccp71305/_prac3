@@ -107,6 +107,6 @@ cloudFormationConfig:
     BucketLoggingDestinationBucket: inttra2-logs
 
 dynamoDbTableConfig:
-  - tableName: SIDraft
+  - tableName: siDraft
     readThroughput: 5
     writeThroughput: 5
