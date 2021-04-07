@@ -18,4 +18,11 @@ public class Action {
     private String ediId;
     private String envelope;
     private Boolean secure;
+
+    public Action(ActionType actionType, String refId, List<ActionParameter> actionParameters, Boolean secure) {
+        this.actionType = actionType;
+        this.refId = refId;
+        this.actionParameters = actionParameters;
+        this.secure = secure;
+    }
 }
