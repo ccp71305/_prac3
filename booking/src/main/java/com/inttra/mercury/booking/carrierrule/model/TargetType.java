@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 public enum TargetType {
 
     PLACE_OF_RECEIPT("Place Of Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
@@ -13,7 +14,8 @@ public enum TargetType {
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
     BOOKERS_LOCATION("Bookers Location", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    SUBMITTER_LOCATION("Submitter's location", ValueType.UNLOC, ValueType.COUNTRY_CODE);
+    SUBMITTER_LOCATION("Submitter's location", ValueType.UNLOC, ValueType.COUNTRY_CODE),
+    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
 
     @Getter
     private String description;
