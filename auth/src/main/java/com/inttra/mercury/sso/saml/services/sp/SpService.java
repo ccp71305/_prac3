@@ -12,6 +12,7 @@ import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
+import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -98,10 +99,11 @@ public class SpService extends SamlService {
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
-                     SamlMessageStorageService samlMessageStorageService, UserService userService) {
+                     SamlMessageStorageService samlMessageStorageService, UserService userService,
+                     HostEvaluationService hostEvaluationService) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getSp().getEntityId(), samlMessageStorageService, userService);
+                samlConfig.getSp().getEntityId(), samlMessageStorageService, userService, hostEvaluationService);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;

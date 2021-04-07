@@ -1,54 +1,50 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
 import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.saml.model.EntityReferrer;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Named;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.inttra.mercury.auth.config.LocalCacheModule.REFERRER_HOSTS_CACHE;
+import static com.inttra.mercury.sso.saml.services.common.Constants.REFERRER_HOST_CACHE_KEY;
 
 @Slf4j
 public class HostEvaluationService {
 
-    private static final String REFERRER_HOST_CACHE_KEY = "REFERRER_HOST_KEY";
-    private static final String HTTP = "http://";
-    private static final String HTTPS = "https://";
-    private static final String REGEX_FORMAT1 = "^(.*)(\\.){1}%s$";
-    private static final String REGEX_FORMAT2 = "^%s$";
 
-    private ServiceCache<String, Set<String>> referrerHostCache;
+
+    private ServiceCache<String, Set<EntityReferrer>> entityReferrerHostCache;
 
     @Inject
-    public HostEvaluationService(@Named(REFERRER_HOSTS_CACHE) ServiceCache<String, Set<String>> referrerHostCache) {
-        this.referrerHostCache = referrerHostCache;
+    public HostEvaluationService(@Named(REFERRER_HOSTS_CACHE) ServiceCache<String, Set<EntityReferrer>> entityReferrerHostCache) {
+        this.entityReferrerHostCache = entityReferrerHostCache;
     }
 
     public boolean isSAMLHost(String hostname) {
-        Set<String>  referrerHostSet = referrerHostCache.getValue(REFERRER_HOST_CACHE_KEY).get();
-        String prepdHost = prepHost(hostname.toLowerCase());
-        return referrerHostSet.stream().anyMatch(storedHost -> prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT1)) || prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT2)));
-    }
-
-    private String prepHost(String hostUrl) {
-        try {
-            URL url = new URL(hostUrl);
-            return url.getHost();
-        } catch (MalformedURLException e) {
-
-            // Prep manually
-            hostUrl = hostUrl.replace(HTTP, "").replace(HTTPS, "");
-            return hostUrl.contains("/") ? hostUrl.split("/")[0] : hostUrl;
+        Set<EntityReferrer>  entityReferrerSet = entityReferrerHostCache.getValue(REFERRER_HOST_CACHE_KEY).get();
+        if(entityReferrerSet != null && !entityReferrerSet.isEmpty()) {
+            return entityReferrerSet.stream().anyMatch(entityReferrer -> entityReferrer.hostMatched(hostname));
         }
+        return false;
     }
 
-    private String prepStoredHost(String storedHost, String regex) {
-        String tempStr = new String(storedHost.getBytes());
-        tempStr = tempStr.replace(".", "\\.");
-        tempStr = String.format(regex, tempStr);
-        return tempStr;
+    public String getEntityIdForHost(String hostname) {
+        Set<EntityReferrer>  entityReferrerSet = entityReferrerHostCache.getValue(REFERRER_HOST_CACHE_KEY).get();
+        if(entityReferrerSet != null && !entityReferrerSet.isEmpty()) {
+            return entityReferrerSet.stream().filter(Objects::nonNull)
+                    .filter(entityReferrer -> entityReferrer.hostMatched(hostname))
+                    .map(EntityReferrer::getEntityId)
+                    .findFirst()
+                    .orElse(null);
+        }
+        return null;
     }
+
+
+
+
 }

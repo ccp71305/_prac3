@@ -1,8 +1,8 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
+import com.inttra.mercury.sso.saml.model.EntityReferrer;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +22,7 @@ public class ReferrerHostProvider {
         this.metadataDao = metadataDao;
     }
 
-    public Set<String> getAllReferrerHosts() {
+    public Set<EntityReferrer> getAllEntityReferrers() {
         List<SAMLMetadata> samlMetadataList = metadataDao.findAll();
         if(samlMetadataList == null || samlMetadataList.isEmpty()) {
             return Collections.emptySet();
@@ -32,10 +32,8 @@ public class ReferrerHostProvider {
         .filter(Objects::nonNull)
         .filter(SAMLMetadata::isActive)
         .filter(SAMLMetadata::hasReferrerHostList)
-        .map(SAMLMetadata::getReferrerHostList)
+        .map(SAMLMetadata::getEntityReferrer)
         .filter(Objects::nonNull)
-        .flatMap(List::stream)
-        .filter(str -> !Strings.isNullOrEmpty(str))
         .collect(Collectors.toSet());
     }
 }

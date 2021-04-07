@@ -15,6 +15,7 @@ import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
+import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
@@ -81,10 +82,10 @@ public class IdpService extends SamlService {
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService,
-                      SamlMessageStorageService samlMessageStorageService, UserService userService) throws URISyntaxException {
+                      SamlMessageStorageService samlMessageStorageService, UserService userService, HostEvaluationService hostEvaluationService) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getIdp().getEntityId(), samlMessageStorageService, userService);
+                samlConfig.getIdp().getEntityId(), samlMessageStorageService, userService, hostEvaluationService);
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;

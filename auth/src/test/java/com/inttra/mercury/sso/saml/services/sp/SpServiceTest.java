@@ -12,6 +12,7 @@ import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
+import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.saml.Constants;
@@ -82,6 +83,7 @@ public class SpServiceTest {
     private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
     private UserService userService = mock(UserService.class);
     private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
+    private HostEvaluationService hostEvaluationService =  mock(HostEvaluationService.class);
 
     @Before
     public void setUp() throws Exception {
@@ -103,7 +105,7 @@ public class SpServiceTest {
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService, hostEvaluationService);
     }
 
     @Test
@@ -129,6 +131,8 @@ public class SpServiceTest {
         HttpServletResponse response = mock(HttpServletResponse.class);
         when(samlMessageStorageService.persistSamlMessageDetail(anyString(), anyString(), anyString(), anyMap())).thenReturn(SamlMessageDetail.builder().build());
         Mockito.doNothing().when(response).setHeader(anyString(), anyString());
+
+        when(hostEvaluationService.getEntityIdForHost(anyString())).thenReturn("staging-idp.staging.e2open.com");
 
         ServletOutputStream testServletStream = new TestServletOutputStream();
         when(response.getOutputStream()).thenReturn(testServletStream);

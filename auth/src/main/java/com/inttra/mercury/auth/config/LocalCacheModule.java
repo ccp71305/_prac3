@@ -7,6 +7,7 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cache.GuavaCacheMetrics;
 import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.saml.model.EntityReferrer;
 import com.inttra.mercury.sso.saml.services.metadata.ReferrerHostProvider;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -38,16 +39,16 @@ public class LocalCacheModule extends AbstractModule {
     @Provides
     @Named(REFERRER_HOSTS_CACHE)
     @Singleton
-    public ServiceCache<String, Set<String>> provideReferrerHostCache(ReferrerHostProvider provider) {
-        CacheLoader<String, Optional<Set<String>>> referrerHostCacheLoader = new CacheLoader<String, Optional<Set<String>>>() {
+    public ServiceCache<String, Set<EntityReferrer>> provideReferrerHostCache(ReferrerHostProvider provider) {
+        CacheLoader<String, Optional<Set<EntityReferrer>>> referrerHostCacheLoader = new CacheLoader<String, Optional<Set<EntityReferrer>>>() {
             @Override
-            public Optional<Set<String>> load(String key) throws Exception {
+            public Optional<Set<EntityReferrer>> load(String key) throws Exception {
                 log.debug("Loading {} with key {}", REFERRER_HOSTS_CACHE, key);
-                return  Optional.ofNullable(provider.getAllReferrerHosts());
+                return  Optional.ofNullable(provider.getAllEntityReferrers());
             }
         };
 
-        ServiceCache<String, Set<String>> cache = new ServiceCache<>(
+        ServiceCache<String, Set<EntityReferrer>> cache = new ServiceCache<>(
                 CacheBuilder.newBuilder()
                         .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
