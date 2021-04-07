@@ -15,5 +15,7 @@ public class Action {
     private ActionType actionType;
     private String refId;
     private List<ActionParameter> actionParameters;
+    private String ediId;
+    private String envelope;
     private Boolean secure;
 }
