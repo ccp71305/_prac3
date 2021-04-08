@@ -20,7 +20,7 @@
   "jobFunction": "jFunction",
   "termsOfServiceChecked": false,
   "communicationConsentChecked": false,
-  "inttraCompanyId": null,
+  "inttraCompanyId": 101010,
   "registrationStatus": "OFAC_PASSED",
   "submittedOn": "2021-01-20T03:52:19.214609Z",
   "audit": {
