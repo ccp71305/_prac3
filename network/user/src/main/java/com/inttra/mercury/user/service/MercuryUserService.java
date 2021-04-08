@@ -10,6 +10,7 @@ import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -90,8 +91,9 @@ public class MercuryUserService {
             log.debug("Mercury Legacy user creation started for user:  " + user.getLoginName());
             long startTime = System.currentTimeMillis();
 
-            user.setLoginName(user.getCompanyId() + "_" + user.getLoginName());
-            legacyUserDao.createLegacyUser(user);
+            User legacyUser = JsonSupport.fromJson(JsonSupport.toJson(user), User.class); // clone user object
+            legacyUser.setLoginName(user.getCompanyId() + "_" + user.getLoginName());
+            legacyUserDao.createLegacyUser(legacyUser);
 
             log.debug("Mercury Legacy user creation ended for user:  " + user.getLoginName());
             log.info(String.format("Time taken create Mercury Legacy user %s is %s ms", user.getLoginName(), System.currentTimeMillis() - startTime));

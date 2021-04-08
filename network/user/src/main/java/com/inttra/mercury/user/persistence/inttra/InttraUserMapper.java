@@ -79,7 +79,7 @@ public interface InttraUserMapper {
                     " select #{role, jdbcType=NUMERIC} roleId, #{userId, jdbcType=NUMERIC} userId, " +
                     " #{userGroupId, jdbcType=NUMERIC} userGroupId, #{companyId, jdbcType=NUMERIC} companyId from dual " +
                     "</foreach> )",
-            " select roleId, userId, userGroupId, companyId from esroles",
+            " select roleId, userId, userGroupId, companyId, 0 exchange_id from esroles",
             "</script>"
     })
     void insertESRoles(@Param("userId") long userId, @Param("userGroupId") long userGroupId,
