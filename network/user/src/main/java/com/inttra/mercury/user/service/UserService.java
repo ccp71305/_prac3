@@ -59,7 +59,6 @@ public class UserService {
         this.userComplianceService = userComplianceService;
     }
 
-    @Transactional
     public User createUser(InttraPrincipal inttraPrincipal, User user, String token) {
         verifyUserCompany(inttraPrincipal, user);
 
@@ -82,7 +81,7 @@ public class UserService {
             return;
         }
 
-        Token oneTimeToken = authClient.getOneTimeToken(token, newUser.getUserId().toString());
+        Token oneTimeToken = getOneTimeTokenForUser(newUser.getUserId().toString(), token);
         String activationLink = securityResources.getResetPasswordUri() + "?token=" + oneTimeToken.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(securityResources.getLandingPage().getBytes())
                 + "&preferredLanguage=" + newUser.getPreferredLanguage();
@@ -91,20 +90,27 @@ public class UserService {
                 securityResources.getUserMgmtCommEmailAddress(), newUser.getPreferredLanguage());
     }
 
+    private Token getOneTimeTokenForUser(String userId, String authorization) {
+
+        try {
+            return authClient.getOneTimeToken(authorization, userId);
+        }
+        catch (Exception ex) {
+            log.error("Error while generating one time token for user: " + userId, ex);
+            throw new RuntimeException(ex);
+        }
+    }
+
+    @Transactional
     private User createUser(InttraPrincipal inttraPrincipal, User user) {
-
-        User newUser = null;
-
         /**
          * Skip usercreation in legacy if its legacy userId is provided (Already created).
          */
         if(user.getLegacyUserId() == null || user.getLegacyUserId() == 0) {
-            newUser = inttraUserService.createUser(user);
+            User userInLegacy = inttraUserService.createUser(user);
+            user.setLegacyUserId(userInLegacy.getLegacyUserId());
         }
-        else {
-            newUser = user;
-        }
-        return mercuryUserService.createUser(inttraPrincipal, newUser);
+        return mercuryUserService.createUser(inttraPrincipal, user);
     }
 
 
