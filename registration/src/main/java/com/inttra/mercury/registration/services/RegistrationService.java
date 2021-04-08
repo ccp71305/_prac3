@@ -3,6 +3,7 @@ package com.inttra.mercury.registration.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
@@ -18,6 +19,7 @@ import com.inttra.mercury.registration.networkservices.company.model.Contacts;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
+import com.inttra.mercury.registration.networkservices.user.UserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
@@ -28,8 +30,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
@@ -41,6 +45,8 @@ import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_REGISTRATION_DECLINED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_REGISTRATION_ON_HOLD;
+import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_USER_CREATION_COMPLETED;
+import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_USER_CREATION_FAILED;
 
 @Slf4j
 public class RegistrationService {
@@ -50,20 +56,35 @@ public class RegistrationService {
     private CompanyComplianceService companyComplianceService;
     private RegistrationDetailService registrationDetailService;
     private EmailSender emailSender;
+    private UserService userService;
 
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
+
+    private final Set<String> defaultMercuryUserRoles = new HashSet<>(Arrays.asList("NETWORK_USER", "COMPANY_USER_ADMIN", "OCEANSCHEDULE_USER", "BOOKING_ADMIN", "BOOKING_RAC"));
+    private final Set<String> defaultLegacyUserRoles = new HashSet<>(Arrays.asList("3003", // Customer Security Administrator
+                                                                                   "3009", // Booking User
+                                                                                   "3021", // Customer Web BL Approval Use
+                                                                                   "3023", // Customer Web BL Edit User
+                                                                                   "3022", // Customer Web BL Share User
+                                                                                   "3024", // Customer Web BL View User
+                                                                                   "3020", // Reports User
+                                                                                   "800020", //Shipping Instructions User
+                                                                                   "3004" //Track and Trace User
+                                                                                   ));
 
     @Inject
     public RegistrationService(@Named("processor") ExecutorService executorService,
                                CompanyService companyService,
                                CompanyComplianceService companyComplianceService,
                                RegistrationDetailService registrationDetailService,
-                               EmailSender emailSender) {
+                               EmailSender emailSender,
+                               UserService userService) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
         this.registrationDetailService = registrationDetailService;
         this.emailSender = emailSender;
+        this.userService = userService;
     }
 
 
@@ -200,7 +221,18 @@ public class RegistrationService {
             /**
              *  User Creation
              */
-            //TODO: to be implemented.
+            try {
+                User newUser = userService.createUser(buildUserRequest(registrationDetailToUpdate));
+                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATED);
+                registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_COMPLETED + newUser.getUserId());
+            }
+            catch (Exception ex) {
+                log.error("User creation failed for registration :" + registrationId, ex);
+                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATION_FAILED);
+                registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_FAILED + ex.getMessage());
+            }
+            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, registrationDetailToUpdate, loggedInUser);
+
 
 
             /**
@@ -512,5 +544,19 @@ public class RegistrationService {
             });
         }
         return registrationDetailList;
+    }
+
+    private User buildUserRequest(RegistrationDetail regDetail) {
+       return User.builder()
+                .firstName(regDetail.getFirstName())
+                .surName(regDetail.getLastName())
+                .companyId(Integer.valueOf(regDetail.getInttraCompanyId()))
+                .loginName(regDetail.getBusinessEmail())
+                .emailAddress(regDetail.getBusinessEmail())
+                .primaryPhone(regDetail.getPhoneNumber())
+                .taxId(regDetail.getTaxId())
+                .roles(defaultMercuryUserRoles)
+                .legacyRoles(defaultLegacyUserRoles)
+                .build();
     }
 }

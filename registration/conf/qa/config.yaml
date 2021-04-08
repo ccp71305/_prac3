@@ -53,6 +53,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/company
   - name: np-compliance-screening
     uri: https://api-beta.inttra.com/network/participant/compliance
+  - name: user
+    uri: https://api-beta.inttra.com/network/user/create
 
 dynamoDbConfig:
   environment: inttra2_qa_registration

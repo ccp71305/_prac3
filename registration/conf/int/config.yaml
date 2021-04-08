@@ -53,6 +53,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/company
   - name: np-compliance-screening
     uri: https://api-alpha.inttra.com/network/participant/compliance
+  - name: user
+    uri: https://api-alpha.inttra.com/network/user/create
 
 dynamoDbConfig:
   environment: inttra_int_registration

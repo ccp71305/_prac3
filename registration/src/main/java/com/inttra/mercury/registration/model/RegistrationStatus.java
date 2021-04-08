@@ -8,6 +8,7 @@ public enum RegistrationStatus {
     ON_HOLD(false),
     COMPANY_CREATED(false),
     USER_CREATED(false),
+    USER_CREATION_FAILED(false),
     COMPLETED(true),
     FAILED(false),
     UPDATED(false),
