@@ -141,6 +141,16 @@ public class UserServiceTest {
     User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
             .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+    when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(0);
+        createdUser.setLegacyUserId(1001);
+        return createdUser;
+      }
+    });
+
     try {
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
