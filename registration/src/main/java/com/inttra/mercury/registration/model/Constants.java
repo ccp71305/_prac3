@@ -11,6 +11,8 @@ public class Constants {
     public static final String LOG_MESSAGE_REGISTRATION_ON_HOLD = "Registration On Hold";
     public static final String LOG_MESSAGE_REGISTRATION_DECLINED = "Registration Declined";
     public static final String LOG_MESSAGE_COMPANY_APPROVED = "Company Approval Completed";
+    public static final String LOG_MESSAGE_USER_CREATION_FAILED = "User Creation Failed. Error: ";
+    public static final String LOG_MESSAGE_USER_CREATION_COMPLETED = "User Creation Completed. UserId: ";
 
     public static final String REG_STATUS_SUBMITTED_ON_INDEX_NAME = "REGISTRATION_STATUS_SUBMITTED_ON_INDEX";
 

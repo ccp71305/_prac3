@@ -14,6 +14,7 @@ import com.inttra.mercury.registration.networkservices.company.model.CompanyCrea
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
+import com.inttra.mercury.registration.networkservices.user.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
@@ -53,6 +54,7 @@ public class RegistrationServiceTest {
   private CompanyComplianceService companyComplianceService;
   private RegistrationDetailService registrationDetailService;
   private EmailSender emailSender;
+  private UserService userService;
 
   @Before
   public void setUp() throws Exception {
@@ -62,9 +64,10 @@ public class RegistrationServiceTest {
     companyComplianceService = mock(CompanyComplianceService.class);
     registrationDetailService = mock(RegistrationDetailService.class);
     emailSender = mock(EmailSender.class);
+    userService = mock(UserService.class);
 
     registrationService = new RegistrationService(executorService, companyService,
-            companyComplianceService, registrationDetailService, emailSender);
+            companyComplianceService, registrationDetailService, emailSender, userService);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -114,6 +117,7 @@ public class RegistrationServiceTest {
     when(registrationDetailService.validateAndGet(anyString(), any(), anyString())).thenCallRealMethod();
     when(registrationDetailService.validateAndUpdate(any(RegistrationDetail.class), any(InttraPrincipal.class))).thenCallRealMethod();
     when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class))).thenCallRealMethod();
+    when(userService.createUser(any(User.class))).thenReturn(User.builder().userId(1001).build());
   }
 
   @Test
@@ -155,7 +159,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(3, registrationDetailList.size());
 
-    verify(registrationDetailService, times(11)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(12)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(2)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
 
@@ -167,7 +171,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(2, registrationDetailList.size());
 
-    verify(registrationDetailService, times(9)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(10)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -180,7 +184,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertEquals("100320", registrationDetailList.get(0).getAssignedToUserId());
 
-    verify(registrationDetailService, times(9)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(10)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -193,7 +197,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertTrue(Strings.isNullOrEmpty(registrationDetailList.get(0).getAssignedToUserId()));
 
-    verify(registrationDetailService, times(9)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(10)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -382,17 +386,18 @@ public class RegistrationServiceTest {
         if(argument.getRegistrationStatus() != null) {
           updatedStatuses.add(argument.getRegistrationStatus());
         }
+        argument.setInttraCompanyId("101010");
         return argument;
       }
     });
     registrationService.approve(inttraPrincipal, "ba8e635a-0e94-4d55-8b39-bc4f6eb63832", 3);
     verify(registrationDetailService, times(1)).get(anyString());
-    verify(registrationDetailService, times(3)).update(any(RegistrationDetail.class));
+    verify(registrationDetailService, times(4)).update(any(RegistrationDetail.class));
     verify(companyService, times(1)).createCompany(any(CompanyCreationRequest.class));
     verify(registrationDetailService, times(1)).validateAndGet(anyString(), any(Integer.class), anyString());
-    verify(registrationDetailService, times(3)).supplementAndUpdate(any(RegistrationDetail.class), any(RegistrationDetail.class), any(InttraPrincipal.class));
+    verify(registrationDetailService, times(4)).supplementAndUpdate(any(RegistrationDetail.class), any(RegistrationDetail.class), any(InttraPrincipal.class));
     verifyNoMoreInteractions(registrationDetailService, companyService);
-    Assert.assertTrue(updatedStatuses.equals(Arrays.asList(RegistrationStatus.COMPANY_CREATED, RegistrationStatus.COMPLETED)));
+    Assert.assertTrue(updatedStatuses.equals(Arrays.asList(RegistrationStatus.COMPANY_CREATED, RegistrationStatus.USER_CREATED, RegistrationStatus.COMPLETED)));
   }
 
   @Test(expected = IllegalStateException.class)
