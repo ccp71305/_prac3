@@ -39,7 +39,7 @@ jerseyClient:
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
   timeout: 10s
-  connectionTimeout: 3s
+  connectionTimeout: 4s
   retries: 1
 
 securityResources:
@@ -89,23 +89,6 @@ externalVasServices:
     queryParams:
     headers:
     scacs:
-  - name: hapaglloydVas
-    uri: https://api.hlag.com/v1/valueaddedservices
-    method: POST
-    headers:
-      Authorization: Bearer
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-    scacs:
-      - HLCU
-  - name: hapaglloydAuth
-    uri: https://api.hlag.com/v1/basis/authentication/authenticate
-    method: POST
-    headers:
-      x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
-      x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
-    userId: ${awsps:/inttra2/prod/vas/hapaglloyd/userId}
-    password: ${awsps:/inttra2/prod/vas/hapaglloyd/password}
 
 dynamoDbConfig:
   environment: inttra2_prod
