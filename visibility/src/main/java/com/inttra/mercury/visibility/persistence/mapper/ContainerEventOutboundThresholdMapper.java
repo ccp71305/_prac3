@@ -30,10 +30,10 @@ public interface ContainerEventOutboundThresholdMapper {
             ", lastTransactionCreationDatetime = (#{lastTransactionCreationDatetime}",
             "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
     })
-    int incrementOutboundThreshold(Integer integrationProfileFormatId,
-                                   Long outboundTransactionCount,
-                                   Long lastExecutionDatetime,
-                                   Long lastTransactionCreationDatetime);
+    int updateOutboundThreshold(Integer integrationProfileFormatId,
+                                Long outboundTransactionCount,
+                                Long lastExecutionDatetime,
+                                Long lastTransactionCreationDatetime);
 
     // Get thresholds
     @Select({"SELECT integrationProfileFormatId, transactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, locked",
