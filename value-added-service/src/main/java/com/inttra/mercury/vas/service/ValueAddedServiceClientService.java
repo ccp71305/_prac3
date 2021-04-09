@@ -10,6 +10,7 @@ import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
 
 import javax.ws.rs.WebApplicationException;
 import java.util.Collections;
@@ -79,10 +80,10 @@ public class ValueAddedServiceClientService {
     private List<ValueAddedServiceResponse> processRequest(ExternalValueAddedServiceClient valueAddedServiceClient, ValueAddedServiceRequest valueAddedServiceRequest, InttraPrincipal actor ) {
         try {
             return List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
-        } catch (WebApplicationException webApplicationException) {
+        } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {
             log.error(webApplicationException.getMessage());
-            return Collections.emptyList();
         }
+        return Collections.emptyList();
     }
 }
 
