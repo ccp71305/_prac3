@@ -30,8 +30,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -71,6 +73,7 @@ public class RegistrationService {
                                                                                    "800020", //Shipping Instructions User
                                                                                    "3004" //Track and Trace User
                                                                                    ));
+    private final Map<String, String> defaultLanguageMap = getDefaultLanguageMapping();
 
     @Inject
     public RegistrationService(@Named("processor") ExecutorService executorService,
@@ -557,6 +560,20 @@ public class RegistrationService {
                 .taxId(regDetail.getTaxId())
                 .roles(defaultMercuryUserRoles)
                 .legacyRoles(defaultLegacyUserRoles)
+                .preferredLanguage(defaultLanguageMap.getOrDefault(regDetail.getPreferredLanguage().toLowerCase(), regDetail.getPreferredLanguage()))
                 .build();
+    }
+
+    private Map<String, String> getDefaultLanguageMapping() {
+        Map<String, String> langaugeMap = new HashMap<>();
+        langaugeMap.put("en", "en"); // English
+        langaugeMap.put("es", "es"); // Spanish
+        langaugeMap.put("pt", "pt"); // Portuguese
+        langaugeMap.put("tr", "tr_TR"); // Turkish
+        langaugeMap.put("fr", "fr_FR"); // French
+        langaugeMap.put("zh-cn", "zh_CN"); // Simplified Chinese
+        langaugeMap.put("zh-hk", "zh_TW"); // Traditional Chinese
+        langaugeMap.put("jp", "ja_JP"); // Japanese
+        return langaugeMap;
     }
 }

@@ -387,6 +387,7 @@ public class RegistrationServiceTest {
           updatedStatuses.add(argument.getRegistrationStatus());
         }
         argument.setInttraCompanyId("101010");
+        argument.setPreferredLanguage("tr");
         return argument;
       }
     });
