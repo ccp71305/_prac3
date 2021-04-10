@@ -1,0 +1,20 @@
+{
+  "firstName": "Tets",
+  "surName": "test",
+  "middleName": "User",
+  "companyName": "Testqashipper",
+  "companyId": 802441,
+  "loginName": "sgo0017@e2open.com",
+  "primaryPhone": "4545478454",
+  "emailAddress": "sandeep.gonthkar@e2open.com",
+  "roles": [
+    "NETWORK_USER"
+  ],
+  "legacyRoles": [
+    "3002",
+    "3001"
+  ],
+  "userId": 100025,
+  "legacyUserId": 956707,
+  "linkedCompanies": [842655, 821973, 850803]
+}

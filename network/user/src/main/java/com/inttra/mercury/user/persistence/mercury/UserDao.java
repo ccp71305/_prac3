@@ -93,8 +93,9 @@ public class UserDao {
         return userReadOnlyMapper.getLegacyRoles(userId);
     }
 
-    public List<UserCompany> getUserCompanies(int userId) {
-        List<UserCompany> userCompanies =  userReadOnlyMapper.getUserCompanies(userId);
+
+    public List<UserCompany> getUserCompanies(int userId, boolean readConsistent) {
+        List<UserCompany> userCompanies = readConsistent ? userMapper.getUserCompanies(userId) : userReadOnlyMapper.getUserCompanies(userId);
         if (userCompanies != null && userCompanies.size() > 0) {
             userCompanies.forEach(userCompany -> {
                 if (userCompany.getNetworkParticipantId() != null && userCompany.getNetworkParticipantId() != 0) {
@@ -104,6 +105,18 @@ public class UserDao {
             });
         }
         return userCompanies;
+    }
+
+    public void addUserCompany(UserCompany userCompany) {
+        userMapper.addUserCompany(userCompany);
+    }
+
+    public void updateUserCompany(UserCompany userCompany) {
+        userMapper.updateUserCompany(userCompany);
+    }
+
+    public void deleteUserCompany(int userId, int inttraCompanyId) {
+        userMapper.deleteUserCompany(userId, inttraCompanyId);
     }
 
 }

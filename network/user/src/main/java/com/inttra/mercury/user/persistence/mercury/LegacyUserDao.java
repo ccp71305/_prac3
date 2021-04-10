@@ -10,6 +10,7 @@ import org.mybatis.guice.transactional.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -58,7 +59,6 @@ public class LegacyUserDao {
         return legacyUserDetails;
     }
 
-
     private LegacyUserDetails getUserDetails(int userId) {
         LegacyUserDetails legacyUserDetails = mapper.getUserDetailsById(userId);
         if (legacyUserDetails != null && legacyUserDetails.getNetworkParticipantId() != null) {
@@ -66,5 +66,9 @@ public class LegacyUserDao {
             legacyUserDetails.setAddress(address);
         }
         return legacyUserDetails;
+    }
+
+    public Set<Integer> getCompaniesFromLegacyUser(int newUserId) {
+        return mapper.getCompaniesFromLegacyUser(newUserId);
     }
 }

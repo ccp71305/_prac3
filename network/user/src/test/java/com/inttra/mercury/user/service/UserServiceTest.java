@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
@@ -18,6 +19,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.UUID;
 
@@ -27,6 +29,7 @@ import static com.inttra.mercury.user.service.UserService.SECONDARY_EMAIL_SHOULD
 import static com.inttra.mercury.user.service.UserService.USER_ALREADY_EXISTS_ERROR_MESSAGE;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -208,5 +211,43 @@ public class UserServiceTest {
       assertTrue(500 == wae.getResponse().getStatus());
     }
 
+  }
+
+  @Test
+  public void upsertUserCompanies() {
+
+    User user = ResourceHelper.getJsonResource("newuserlinkedcompanies.json", User.class);
+
+    when(mercuryUserService.getCompaniesFromLegacyUser(anyInt())).thenReturn(Collections.singleton(821973));
+    when(mercuryUserService.getUserLinkedCompanies(anyInt())).thenReturn(new HashSet<>(Arrays.asList(821973, 821977)));
+
+
+    when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(0);
+        createdUser.setLegacyUserId(1001);
+        return createdUser;
+      }
+    });
+
+    when(mercuryUserService.createUser(any(InttraPrincipal.class), any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(1);
+        createdUser.setUserId(1002);
+        return createdUser;
+      }
+    });
+
+    userService.upsertUserCompanies((InttraPrincipal) securityContext.getUserPrincipal(), user);
+    verify(mercuryUserService, times(1)).getCompaniesFromLegacyUser(anyInt());
+    verify(mercuryUserService, times(1)).getUserLinkedCompanies(anyInt());
+    verify(mercuryUserService, times(1)).updateUserCompany(any(UserCompany.class), anyInt());
+    verify(mercuryUserService, times(2)).createLegacyUser(any(User.class));
+    verify(inttraUserService, times(2)).createUser(any(User.class));
+    verify(mercuryUserService, times(2)).addUserCompany(any(UserCompany.class), anyInt());
+    verify(mercuryUserService, times(1)).deleteUserCompany(anyInt(), anyInt());
+    verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
 }

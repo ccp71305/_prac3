@@ -3,10 +3,12 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -47,4 +49,18 @@ public interface UserMapper {
 
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
+
+    @Update("Update UserCompany set preferred = #{preferred}, lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
+            "where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
+    void updateUserCompany(UserCompany userCompany);
+
+    @Delete("Delete from UserCompany where userId = #{userId} and inttraCompanyId = #{inttraCompanyId}")
+    void deleteUserCompany(@Param("userId") int userId, @Param("inttraCompanyId") int inttraCompanyId);
+
+    @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
+            "where uc.userId = #{userId}")
+    List<UserCompany> getUserCompanies(int userId);
 }

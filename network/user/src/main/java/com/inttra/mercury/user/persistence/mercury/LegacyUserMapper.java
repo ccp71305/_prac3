@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.inttra.mercury.user.persistence.mercury.UserConstant.SELECT_LEGACY_USER;
 
@@ -45,4 +46,8 @@ public interface LegacyUserMapper {
             "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
             "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
+
+
+    @Select("SELECT COMPANY_ID from Network.LEGACY_USERS WHERE NEW_USER_ID = #{newuserId}")
+    Set<Integer> getCompaniesFromLegacyUser(@Param("newuserId") int newUserId);
 }
