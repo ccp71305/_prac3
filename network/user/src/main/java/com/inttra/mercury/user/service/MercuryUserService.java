@@ -10,6 +10,7 @@ import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,7 @@ public class MercuryUserService {
     public static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
     public static final String USER_STATUS_DELETED = "DELETED";
+    private static final String USER_STATUS_STAGED = "STAGED" ;
     public static final Set<String> DEFAULT_LEGACY_ENTITLEMENTSET = new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking"));
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
@@ -74,7 +76,7 @@ public class MercuryUserService {
                 user.setPassword(cryptoLib.hash(user.getPassword()));
             }
             newUser = userDao.addUser(inttraPrincipal, user);
-
+            newUser.setUserStatus(USER_STATUS_STAGED);
             log.debug("Mercury user creation ended for user:  " + user.getLoginName());
             log.info(String.format("Time taken create Mercury user %s is %s ms", user.getLoginName(), System.currentTimeMillis() - startTime));
 
@@ -232,5 +234,17 @@ public class MercuryUserService {
 
     public void deleteUserCompany(int userId, int inttraCompanyId) {
         userDao.deleteUserCompany(userId, inttraCompanyId);
+    }
+
+    public UserOfacStatus getLatestUserOfacStatusForUserId(int userId){
+        return userDao.getLatestUserOfacStatusForUserId(userId);
+    }
+
+    public void addUserOfacStatus(UserOfacStatus ofacStatus) {
+        userDao.addUserOfacStatus(ofacStatus);
+    }
+
+    public void updateUserOfacStatus(UserOfacStatus ofacStatus) {
+        userDao.updateUserOfacStatus(ofacStatus);
     }
 }

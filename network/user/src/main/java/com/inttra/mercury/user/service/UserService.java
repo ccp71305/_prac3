@@ -9,6 +9,8 @@ import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
@@ -21,6 +23,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -76,11 +79,45 @@ public class UserService {
         user.setCreatedBy(inttraPrincipal.getId());
         validateUserBeforeAdd(user);
         User newUser = createUser(inttraPrincipal, user);
-        if(userComplianceService.doCompliance(user)) {
+        if(complianceCheckPassed(inttraPrincipal, newUser)) {
             sendActivationEmail(user, token);
         }
         CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
         return newUser;
+    }
+
+    private boolean complianceCheckPassed(InttraPrincipal loggedInUser, User user) {
+
+        OfacStatusType statusType = OfacStatusType.USER_REJECTED;
+        boolean passed = false;
+        try {
+            if(userComplianceService.doCompliance(user)) {
+                statusType = OfacStatusType.USER_STAGED;
+                passed = true;
+            }
+        }
+        catch (Exception ex) {
+            log.error("Exception while user compliance check: ", ex);
+            statusType = OfacStatusType.OFAC_CHECK_ERROR;
+        }
+
+        UserOfacStatus latestUserOfacStatus = mercuryUserService.getLatestUserOfacStatusForUserId(user.getUserId());
+        if(latestUserOfacStatus == null) {
+            latestUserOfacStatus = UserOfacStatus.builder()
+                    .userId(user.getUserId())
+                    .firstName(user.getFirstName()).middleName(user.getMiddleName()).surName(user.getSurName())
+                    .ofacStatus(statusType).lastModifiedBy(loggedInUser.getName())
+                    .build();
+            mercuryUserService.addUserOfacStatus(latestUserOfacStatus);
+        }
+        else {
+            latestUserOfacStatus.setLastModifiedBy(loggedInUser.getName());
+            latestUserOfacStatus.setLastModifiedDateUtc(new Date());
+            latestUserOfacStatus.setOfacStatus(statusType);
+            mercuryUserService.updateUserOfacStatus(latestUserOfacStatus);
+        }
+        user.setUserOfacStatus(statusType.name());
+        return passed;
     }
 
     private void sendActivationEmail(User newUser, String token) {

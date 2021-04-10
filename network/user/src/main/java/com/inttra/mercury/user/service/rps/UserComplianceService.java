@@ -44,8 +44,9 @@ public class UserComplianceService {
             return RpsStatus.PASS.equals(response.getResponseStatus());
         }
         catch (Exception ex) {
-            log.error(String.format("Error during compliance check for User: %s - %s", user.getLoginName(), user.getUserId()), ex);
-            return false;
+            String errorMessage = String.format("Error during compliance check for User: %s - %s", user.getLoginName(), user.getUserId());
+            log.error(errorMessage, ex);
+            throw new RuntimeException(ex);
         }
     }
 

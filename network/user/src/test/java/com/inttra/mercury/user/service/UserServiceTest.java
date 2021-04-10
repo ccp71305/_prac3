@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
@@ -30,6 +32,7 @@ import static com.inttra.mercury.user.service.UserService.USER_ALREADY_EXISTS_ER
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -137,6 +140,11 @@ public class UserServiceTest {
 
     verify(inttraUserService, times(1)).createUser(any(User.class));
     verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
+    verify(mercuryUserService, times(1)).checkLoginExists(anyString());
+    verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
+    verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
+    verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
+    verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
 
   @Test
@@ -154,6 +162,7 @@ public class UserServiceTest {
       }
     });
 
+    // Missing login name
     try {
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
@@ -162,6 +171,7 @@ public class UserServiceTest {
 
     user.setLoginName("sdbsd");
 
+    // Missing companyId
     try {
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
@@ -172,6 +182,7 @@ public class UserServiceTest {
     user.setCompanyId(1000);
     user.setLoginName("joecoder@dev.org");
 
+    // User Already exists
     try {
       when(mercuryUserService.checkLoginExists(user.getLoginName())).thenReturn(true);
       userService.createUser(inttraPrincipal, user, token);
@@ -183,6 +194,7 @@ public class UserServiceTest {
     user.setLoginName("a@b.com");
     user.setEmailAddress("abc");
 
+    // Invalid Email
     try {
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
@@ -193,6 +205,7 @@ public class UserServiceTest {
     user.setEmailAddress("sa@ba.com");
     user.setSecondaryEmailAddress("bhah");
 
+    // Invalid Secondary email
     try {
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
@@ -201,14 +214,14 @@ public class UserServiceTest {
     }
 
     user.setSecondaryEmailAddress("a@b.com");
-
     user.setRoles(new HashSet<>());
     user.getRoles().add("Wrong Role");
 
     try {
+      when(mercuryUserService.getUserDetailsByLogin(user.getLoginName())).thenReturn(LegacyUserDetails.builder().build());
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
-      assertTrue(500 == wae.getResponse().getStatus());
+      assertTrue(400 == wae.getResponse().getStatus());
     }
 
   }

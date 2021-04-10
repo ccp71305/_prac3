@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
@@ -117,6 +118,18 @@ public class UserDao {
 
     public void deleteUserCompany(int userId, int inttraCompanyId) {
         userMapper.deleteUserCompany(userId, inttraCompanyId);
+    }
+
+    public UserOfacStatus getLatestUserOfacStatusForUserId(int userId) {
+        return userReadOnlyMapper.getLatestUserOfacStatusForUser(userId);
+    }
+
+    public void addUserOfacStatus(UserOfacStatus userOfacStatus) {
+        userMapper.insertOfacStatusForUser(userOfacStatus);
+    }
+
+    public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
+        userMapper.updateOfacStatusForUser(userOfacStatus);
     }
 
 }
