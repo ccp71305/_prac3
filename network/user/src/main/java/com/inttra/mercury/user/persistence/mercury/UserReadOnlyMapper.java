@@ -3,10 +3,13 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
@@ -66,5 +69,23 @@ public interface UserReadOnlyMapper {
           "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
           "where uc.userId = #{userId}")
   List<UserCompany> getUserCompanies(int userId);
+
+  @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy from UserOfacStatus")
+  @Results(id="UserOfacResult", value = {
+          @Result(column = "id", property = "id"),
+          @Result(column = "userId", property = "userId"),
+          @Result(column = "firstName", property = "firstName"),
+          @Result(column = "middleName", property = "middleName"),
+          @Result(column = "surName", property = "surName"),
+          @Result(column = "ofacStatus", property = "ofacStatus", javaType = OfacStatusType.class),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(column = "lastModifiedDateUtc", property = "lastModifiedDateUtc")
+  })
+  List<UserOfacStatus> getUserOfacStatus();
+
+  @Select("SELECT id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate as lastModifiedDateUtc, lastModifiedBy " +
+          "from UserOfacStatus where userId=#{userId} and lastModifiedDate = (select max(lastModifiedDate) from UserOfacStatus where userId=#{userId})")
+  @ResultMap("UserOfacResult")
+  UserOfacStatus getLatestUserOfacStatusForUser(int userId);
 
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
@@ -63,4 +64,15 @@ public interface UserMapper {
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
+
+    @Insert("INSERT INTO Network.UserOfacStatus " +
+            "(id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate, lastModifiedBy) " +
+            "VALUES(null, #{userId}, #{firstName}, #{middleName}, #{surName}, #{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
+    void insertOfacStatusForUser(UserOfacStatus userOfacStatus);
+
+    @Update({"UPDATE Network.UserOfacStatus " +
+            "SET userId=#{userId}, firstName=#{firstName}, middleName=#{middleName}, surName=#{surName}, " +
+            "ofacStatus=#{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, lastModifiedDate=#{lastModifiedDateUtc}, lastModifiedBy=#{lastModifiedBy} " +
+            "WHERE id=#{id}"})
+    void updateOfacStatusForUser(UserOfacStatus userOfacStatus);
 }
