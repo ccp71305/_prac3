@@ -9,6 +9,7 @@ import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -86,7 +88,7 @@ public class MercuryUserService {
 
 
     @Transactional
-    private void createLegacyUser(User user) {
+    public void createLegacyUser(User user) {
         try {
             log.debug("Mercury Legacy user creation started for user:  " + user.getLoginName());
             long startTime = System.currentTimeMillis();
@@ -198,5 +200,37 @@ public class MercuryUserService {
             legacyRoles.addAll(userDao.getLegacyUserRole(user.getLegacyUserId()));
         }
         return legacyRoles;
+    }
+
+    public Set<Integer> getCompaniesFromLegacyUser(int userId) {
+        Set<Integer> companiesSet = legacyUserDao.getCompaniesFromLegacyUser(userId);
+        return companiesSet == null ? Collections.emptySet() : companiesSet;
+    }
+
+    /**
+     * Linked companies (preferred = false)
+     * @param userId
+     * @return
+     */
+    public Set<Integer> getUserLinkedCompanies(int userId) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(userId, true);
+        return userCompanies == null ? Collections.emptySet() : userCompanies.stream().filter(Objects::nonNull)
+                .filter(userCompany -> !userCompany.getPreferred())
+                .map(UserCompany::getInttraCompanyId)
+                .collect(Collectors.toSet());
+    }
+
+    public void addUserCompany(UserCompany userCompany, int userId) {
+        userCompany.setUserId(userId);
+        userDao.addUserCompany(userCompany);
+    }
+
+    public void updateUserCompany(UserCompany userCompany, int userId) {
+        userCompany.setUserId(userId);
+        userDao.updateUserCompany(userCompany);
+    }
+
+    public void deleteUserCompany(int userId, int inttraCompanyId) {
+        userDao.deleteUserCompany(userId, inttraCompanyId);
     }
 }

@@ -8,9 +8,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
+import com.inttra.mercury.user.utils.Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.mybatis.guice.transactional.Transactional;
@@ -18,7 +20,11 @@ import org.mybatis.guice.transactional.Transactional;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class UserService {
@@ -73,6 +79,7 @@ public class UserService {
         if(userComplianceService.doCompliance(user)) {
             sendActivationEmail(user, token);
         }
+        CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
         return newUser;
     }
 
@@ -185,6 +192,67 @@ public class UserService {
         WebApplicationException wae = new WebApplicationException(errorMessage, Response.Status.BAD_REQUEST);
         log.error("User Creation Failed : " + user, wae);
         throw wae;
+    }
+
+    @Transactional
+    public void upsertUserCompanies(InttraPrincipal loggedInUser, User requestUser) {
+        if(requestUser.getLinkedCompanies() != null && !requestUser.getLinkedCompanies().isEmpty()) {
+            try {
+                log.info("Starting Linking Companies for User: " + requestUser.getUserId());
+                Set<UserCompany> userCompanies = requestUser.getLinkedCompanies() == null ? Collections.emptySet() :
+                        requestUser.getLinkedCompanies().stream()
+                                .filter(companyId -> companyId != null && companyId > 0)
+                                .map(companyId -> UserCompany.builder().inttraCompanyId(companyId).preferred(false).lastModifiedBy(loggedInUser.getName()).build())
+                                .collect(Collectors.toSet());
+
+                Set<Integer> legacyUserCompanySet = mercuryUserService.getCompaniesFromLegacyUser(requestUser.getUserId());
+                Set<Integer> existingLinkedCompanies = mercuryUserService.getUserLinkedCompanies(requestUser.getUserId());
+
+                log.debug("Existing companies for legacyUser : "  + legacyUserCompanySet);
+                log.debug("Existing companies for mercury user : "  + existingLinkedCompanies);
+
+                for (UserCompany userCompany : userCompanies) {
+
+                    if(!legacyUserCompanySet.contains(userCompany.getInttraCompanyId())) {
+                        log.info(String.format("Linking company %s in legacy for user %s", userCompany.getInttraCompanyId(), requestUser.getUserId()));
+                        User legacyUser = Utils.clone(requestUser, User.class);
+                        legacyUser.setCompanyId(userCompany.getInttraCompanyId());
+                        User userCreatedInlegacy = inttraUserService.createUser(legacyUser);
+                        legacyUser.setLegacyUserId(userCreatedInlegacy.getLegacyUserId());
+                        mercuryUserService.createLegacyUser(legacyUser);
+                    }
+                    else {
+                        log.info(String.format("Already company %s is linked in legacy for user %s. No action required", userCompany.getInttraCompanyId(), requestUser.getUserId()));
+                    }
+
+                    if(!existingLinkedCompanies.contains(userCompany.getInttraCompanyId())) {
+                        log.info(String.format("Linking company %s in Networks for user %s", userCompany.getInttraCompanyId(), requestUser.getUserId()));
+                        mercuryUserService.addUserCompany(userCompany, requestUser.getUserId());
+                    }
+                    else {
+                        log.info(String.format("Already company %s is linked in Networks for user %s. Updating UserCompany", userCompany.getInttraCompanyId(), requestUser.getUserId()));
+                        mercuryUserService.updateUserCompany(userCompany, requestUser.getUserId());
+                    }
+                }
+
+                // delete non-mapped companies
+                for (Integer existingCompanyId : existingLinkedCompanies) {
+
+                    /**
+                     * delete company link if
+                     *          existing companyId is not present in the request.linkedCompanies
+                     */
+
+                    if(!userCompanies.stream().anyMatch(userCompany -> existingCompanyId.equals(userCompany.getInttraCompanyId()))) {
+                        log.info(String.format("Unlinking company %s in Networks for user %s", existingCompanyId, requestUser.getUserId()));
+                        mercuryUserService.deleteUserCompany(requestUser.getUserId(), existingCompanyId);
+                    }
+                }
+            }
+            catch (Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }
     }
 
 }
