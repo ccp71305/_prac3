@@ -65,13 +65,10 @@ public class UserComplianceServiceTest {
     verifyZeroInteractions(rpsService);
   }
 
-  @Test
+  @Test(expected = RuntimeException.class)
   public void doCompliance_Ex() {
     User user = ResourceHelper.getJsonResource("user.json", User.class);
     when(rpsService.screenParty(any(PartnerInboundRequest.class))).thenThrow(new RuntimeException("Test exception"));
     boolean complianceResult = userComplianceService.doCompliance(user);
-    Assert.assertFalse(complianceResult);
-    verify(rpsService ,times(1)).screenParty(any(PartnerInboundRequest.class));
-    verifyZeroInteractions(rpsService);
   }
 }
