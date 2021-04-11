@@ -23,6 +23,7 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -162,7 +163,7 @@ public class MetadataServiceTest {
     SAMLMetadata samlMetadata = getTestSAMLMetadata();
     ReferrerRequest referrerRequest = ReferrerRequest.builder()
             .entityId(samlMetadata.getEntityId())
-            .referrerHostList(Arrays.asList("e2open.com"))
+            .referrerHostList(Arrays.asList("e2open.com", "E2open.com"))
             .build();
     when(metadataDao.findOne(samlMetadata.getEntityId())).thenReturn(Optional.of(samlMetadata));
     when(metadataDao.update(any(SAMLMetadata.class))).thenAnswer(new Answer<SAMLMetadata>() {
@@ -170,7 +171,8 @@ public class MetadataServiceTest {
       public SAMLMetadata answer(InvocationOnMock invocation) throws Throwable {
         SAMLMetadata metadataToUpdate = invocation.getArgument(0);
         Assert.assertNotNull(metadataToUpdate.getReferrerHostList());
-        Assert.assertEquals(referrerRequest.getReferrerHostList(), metadataToUpdate.getReferrerHostList());
+        Assert.assertEquals(1, metadataToUpdate.getReferrerHostList().size());
+        Assert.assertEquals("e2open.com", metadataToUpdate.getReferrerHostList().get(0));
         Assert.assertNotNull(metadataToUpdate.getAudit());
         Assert.assertEquals(loggedInUser.getId(), metadataToUpdate.getAudit().getLastModifiedById());
         return metadataToUpdate;
@@ -233,8 +235,32 @@ public class MetadataServiceTest {
     SAMLMetadata result = metadataService.addReferrer(loggedInUser, referrerRequest, false);
   }
 
-  @Test(expected = NotFoundException.class)
+  @Test(expected = IllegalArgumentException.class)
   public void addReferrerEx3() throws IOException, UnmarshallingException  {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    ReferrerRequest referrerRequest = ReferrerRequest.builder().referrerHostList(Collections.emptyList())
+            .build();
+    SAMLMetadata result = metadataService.addReferrer(loggedInUser, referrerRequest, false);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void addReferrerEx4() throws IOException, UnmarshallingException  {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    ReferrerRequest referrerRequest = ReferrerRequest.builder().referrerHostList(Arrays.asList(""))
+            .build();
+    SAMLMetadata result = metadataService.addReferrer(loggedInUser, referrerRequest, false);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void addReferrerEx5() throws IOException, UnmarshallingException  {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    ReferrerRequest referrerRequest = ReferrerRequest.builder().referrerHostList(Arrays.asList("    ", "test"))
+            .build();
+    SAMLMetadata result = metadataService.addReferrer(loggedInUser, referrerRequest, false);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void addReferrerEx6() throws IOException, UnmarshallingException  {
     InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
     SAMLMetadata samlMetadata = getTestSAMLMetadata();
     ReferrerRequest referrerRequest = ReferrerRequest.builder()

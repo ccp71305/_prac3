@@ -18,6 +18,7 @@ import javax.ws.rs.NotFoundException;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -123,6 +124,10 @@ public class MetadataService {
             throw new IllegalArgumentException("At least one referrer host should be provided");
         }
 
+        if(referrerRequest.getReferrerHostList().stream().anyMatch(referrerHost -> isEmptyString(referrerHost))) {
+            throw new IllegalArgumentException("Invalid referrer host entry found. (Empty)");
+        }
+
         SAMLMetadata samlMetadata = get(referrerRequest.getEntityId());
 
         List<String> referrerHostList = new ArrayList<>();
@@ -144,7 +149,10 @@ public class MetadataService {
 
         SAMLMetadata metadataToUpdate = SAMLMetadata.builder()
                 .entityId(samlMetadata.getEntityId())
-                .referrerHostList(referrerHostList.stream().distinct().collect(Collectors.toList()))
+                .referrerHostList(referrerHostList.stream()
+                        .filter(Objects::nonNull)
+                        .map(String::toLowerCase)
+                        .distinct().collect(Collectors.toList()))
                 .audit(audit)
                 .build();
 
@@ -155,5 +163,9 @@ public class MetadataService {
 
     public boolean isSamlHost(String hostUrl) {
         return hostEvaluationService.isSAMLHost(hostUrl);
+    }
+
+    private boolean isEmptyString(String str) {
+        return Strings.isNullOrEmpty(str) || Strings.isNullOrEmpty(str.trim());
     }
 }
