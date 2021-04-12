@@ -32,6 +32,12 @@ public class Action {
     private String refId;
 
     @DynamoDBAttribute
+    private String ediId;
+
+    @DynamoDBAttribute
+    private String envelope;
+
+    @DynamoDBAttribute
     private List<ActionParameter> actionParameters;
 
     @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
