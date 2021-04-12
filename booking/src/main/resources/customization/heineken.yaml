@@ -57,3 +57,173 @@ HLCU:
     inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
     carrierNADCodeToInttra: 1051576
     carrierNADAddressToInttra: MSC PSA EUROPEAN TERMINAL QUAY 1742 SINT ANTONIUSWEG - WEST SIDE
+HDMU:
+  - inttraCodeToHeineken: 00DDE
+    inttraAddressToHeineken: ECT DELTA TERMINAL  EUROPAWEG 875 -3199 LD ROTTERDAM (MAASVLAKTE) 3000 HJ ROTTERDAM
+    carrierNADAddressToInttra: ECT DELTA TERMINAL EUROPAWEG 875 -3199 LD ROTTERDAM (M 3000 HJ ROTTERDAM
+  - inttraCodeToHeineken: 00RWG
+    inttraAddressToHeineken: Rotterdam World Gateway Havennummer 8970
+    carrierNADAddressToInttra: Rotterdam World Gateway Havennummer 8970 Amoerweg 50, 3199 KD MAASVLAKTE ROT
+  - inttraCodeToHeineken: 00RWG
+    inttraAddressToHeineken: ROTTERDAM WORLD GATEWAY HAVENNUMMER 8970 AMOERWEG 50, 3199 KD MAASVLAKTE ROTTERDAM
+    carrierNADAddressToInttra: ROTTERDAM WORLD GATEWAY HAVENNUMMER 8970 AMOERWEG 50, 3199 KD MAASVLAKTE ROTTERDAM
+  - inttraCodeToHeineken: 0APMA
+    inttraAddressToHeineken: APM TERMINALS MAASVLAKTE II EUROPAWEG 910 3199 LC ROTTERDAM
+    carrierNADAddressToInttra: APM TERMINALS MAASVLAKTE II:EUROPAWEG 910 3199 LC ROTTERDAM
+APLU:
+  - inttraAddressToHeineken: APMT I Coloradoweg 50 3199 LA Rotterdam NL
+    inttraCodeToHeineken: 0APME
+    carrierNADAddressToInttra: NLRTM ROTTERDAM CONTACT APL -  ROTTERDAM APM TERMINAL COLORADOWEG 50 PORT 8201-9 LD MAASVLAKTE
+  - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDE
+    carrierNADAddressToInttra: NLRTM ROTTERDAM CONTACT APL -  ROTTERDAM ECT DELTA TERMINAL DDE HAVENNUMMER 8200
+  - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDE
+    carrierNADAddressToInttra: NLRTM ROTTERDAM CONTACT APL -  ROTTERDAM ECT DELTA TERMINAL D HAVENNUMMER 8200
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ  Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: NLRTM ROTTERDAM EUROMAX TERMINAL CONTACT APL -  ROTERDAM ROTTERDAM EUROMA   NE 3011
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ  Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: NLRTM ROTTERDAM EUROMAX TERMINAL CONTACT APL - ROTTERDAM ROTTERDAM EUROMA NE3011
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADAddressToInttra: NLRTM ROTTERDAM WORLDGATE TERMINAL CONTACT APL -  ROTERDAM PORT NUMBER 8970 A MOERWEG 50 ROTTERDAM NE 3199 KD
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADAddressToInttra: NLRTM ROTTERDAM WORLD GATE TERMINAL CONTACT APL - ROTTERDAM PORT NUMBER 8970 A MOERWEG 50 ROTTERDAM NE 3199 KD
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADAddressToInttra: NLRTM ROTTERDAM WORLD GATE TERMINAL CONTACT APL - ROTTERDAM PORT NUMBER 8970 AMOERWEG 50 ROTTERDAM NE3199 KD
+  - inttraAddressToHeineken: MPET K730 Antwerpsebaan 57 2040 Antwerpen BE
+    inttraCodeToHeineken: 00730
+    carrierNADAddressToInttra: BEANR ANTWERP MSC HOME TERMINAL  CONTACT APL -  ANTWERP ANTWERP MSC HOME BE 2040
+  - inttraAddressToHeineken: PSA Europa K869 Scheldelaan 495 2040 Antwerpen BE
+    inttraCodeToHeineken: 0S869
+    carrierNADAddressToInttra: BEANR ANTWERP CONTACT APL -  ANTWERP HNN QUAY869 HESSE-NOORD NATIE RIVER SCHELDT CT Q853-869
+  - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
+    inttraCodeToHeineken: 0S913
+    carrierNADAddressToInttra: BEANR ANTWERP CONTACT APL -  ANTWERP SCHELDE CONTAINERTML NOORD QUAY 913 SCHELDELAAN 601
+  - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01700
+    carrierNADAddressToInttra: BEANR ANTWERP GATEWAY CONTACT APL -  ANTWERP ANTWERP GATEWAY BE 2000
+  - inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01742
+    carrierNADAddressToInttra: BEANR ANTWERP PSA Q1742  AIT CONTACT APL -  ANTWERP QUAY NAME 1742 DEURGANCKDOCK
+CMDU:
+  - inttraAddressToHeineken: Uniport Zaltbommelstraat 10 3089 JK Rotterdam NL
+    inttraCodeToHeineken: 00HAN
+    carrierNADCodeToInttra: 0000042180
+    carrierNADAddressToInttra: 0000042180 UNIPORT MULTIPURPOSE TERMINAL ZALTBOMMELSTRAAT 10 ROTTERDAM 3008 KB
+  - inttraAddressToHeineken: APMT I Coloradoweg 50 3199 LA Rotterdam NL
+    inttraCodeToHeineken: 0APME
+    carrierNADCodeToInttra: 0000045285
+    carrierNADAddressToInttra: 0000045285 APM TERMINAL ROTTERDAM COLORADOWEG 50 MAASVLAKTE  ROTTERDAM 3199 LD
+  - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDE
+    carrierNADCodeToInttra: 0000042184
+    carrierNADAddressToInttra: 0000042184 DEDICATED DELTA SOUTH TERMINAL EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS ROTTERDAM 3199
+  - inttraAddressToHeineken: ECT Delta DDN Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDN
+    carrierNADCodeToInttra: 0000042184
+    carrierNADAddressToInttra: 0000042184 ECT DELTA DDN EUROPAWEG 875, 3199 LD MAASVLAKTE ROTTERDAM NETHERLANDS ROTTERDAM 3199 LD
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ  Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADCodeToInttra: 0002588766
+    carrierNADAddressToInttra: 0002588766 ECT EUROMAX ROTTERDAM MAASVLAKTEWEG 951 HAVENNUMMER 9830 3199 LZ
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADCodeToInttra: 0001667873
+    carrierNADAddressToInttra: 0001667873 ROTTERDAM WORLD GATEWAY TERMINAL AMOERWEG 50 ROTTERDAM 3199KD
+  - inttraAddressToHeineken: RST Noord Reeweg 35 3089 KM Rotterdam NL
+    inttraCodeToHeineken: RSTNO
+    carrierNADCodeToInttra: 0001024617
+    carrierNADAddressToInttra: 0001024617 RST NOORDZIJDE RST NOORDZIJDE HAVEN 2740 3089 KM ROTTERDAM 3089
+  - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
+    inttraCodeToHeineken: 0S913
+    carrierNADCodeToInttra: 0000003811
+    carrierNADAddressToInttra: 0000003811 160 192+PSA HNN 913 SCHELDELAAN 601  Q913 ANTWERPEN 2040
+  - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01700
+    carrierNADCodeToInttra: 0001059931
+    carrierNADAddressToInttra: 0001059931 ANTWERP GATEWAY 1700 SINT ANTONIUSWEG  Q1700 DOEL 9130
+  - inttraAddressToHeineken: Q364    Antwerpen BE
+    inttraCodeToHeineken: 00364
+    carrierNADCodeToInttra: 0001637232
+    carrierNADAddressToInttra: 0001637232 ATO KAAI 364 WATERGANG 10A  Q364 ANTWERPEN 2030
+  - inttraAddressToHeineken: Q120    Zeebrugge BE
+    inttraCodeToHeineken: Not used
+    carrierNADCodeToInttra: 0001600905
+    carrierNADAddressToInttra: 0001600905 CSP ZEEBRUGGE TERMINAL LEOPOLD II DAM  Q120 ZEEBRUGGE 8380
+  - inttraAddressToHeineken: Katoennatie Kaai 1227  9130 Antwerpen BE
+    inttraCodeToHeineken: Not used
+    carrierNADCodeToInttra: 0000408364
+    carrierNADAddressToInttra: 0000408364 KATOENNATIE KAAI 1227 kaai 1227 antwerpen ANTWERP 9130
+EGLV:
+  - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDE
+    carrierNADAddressToInttra: E.C.T. DELTA TERMINALS B.V.-Zuidzij
+  - inttraAddressToHeineken: ECT Delta DDE/DDW/DDS Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDE
+    carrierNADAddressToInttra: E.C.T. DELTA TERMINALS B.V.-Zuidzij
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: EUROMAX TERMINAL ROTTERDAM MAASVLAK
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: EUROMAX TERMINAL ROTTERDAM MAASVLAK
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: EUROMAX TERMINAL ROTTERDAM MAASVLAKTEWEG 951 3199 LZ
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADAddressToInttra: ROTTERDAM WORLD GATEWAY B.V. AMOERWE
+  - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01700
+    carrierNADAddressToInttra: ANTWERP GATEWAY NV HAVEN 1700-1950
+MSCU:
+  - inttraAddressToHeineken: Uniport Zaltbommelstraat 10 3089 JK Rotterdam NL
+    inttraCodeToHeineken: 00HAN
+    carrierNADAddressToInttra: UNIPORT MULTIPURPOSE TERMINALS
+  - inttraAddressToHeineken: APMT II Europaweg 910 3199 LC Rotterdam NL
+    inttraCodeToHeineken: 0APMA
+    carrierNADAddressToInttra: APM TERMINALS MAASVLAKTE II B.V
+  - inttraAddressToHeineken: ECT Delta DDN Europaweg 875 3199 LD Rotterdam NL
+    inttraCodeToHeineken: 00DDN
+    carrierNADAddressToInttra: ECT DELTA MARINE TERMINAL (DMT)
+  - inttraAddressToHeineken: ECT Euromax Maasvlakteweg 951 3199 LZ  Rotterdam NL
+    inttraCodeToHeineken: 00EMX
+    carrierNADAddressToInttra: ECT EUROMAX TERMINAL
+  - inttraAddressToHeineken: RWG Amoerweg 50 3199 KD Rotterdam NL
+    inttraCodeToHeineken: 00RWG
+    carrierNADAddressToInttra: Rotterdam World Gateway
+  - inttraAddressToHeineken: Barge Center Waalhaven Waalhaven Westzijde 62 3089 KR Rotterdam NL
+    inttraCodeToHeineken: 00BCW
+    carrierNADAddressToInttra: BARGE CENTER WAALHAVEN BV
+  - inttraAddressToHeineken: IMT K242 Mannheimweg 242 2030 Antwerpen BE
+    inttraCodeToHeineken: 00242
+    carrierNADAddressToInttra: INDEPENDENT MARITIME TERMINAL (IMT)
+  - inttraAddressToHeineken: PSA HNN Churchill K420 Treurenborg 9 2030 Antwerpen BE
+    inttraCodeToHeineken: 00420
+    carrierNADAddressToInttra: CHURCHILL TERMINAL (NHS)
+  - inttraAddressToHeineken: MPET K730 Antwerpsebaan 57 2040 Antwerpen BE
+    inttraCodeToHeineken: 00730
+    carrierNADAddressToInttra: MSC HOME TERMINAL N.V. K730
+  - inttraAddressToHeineken: PSA Europa K869 Scheldelaan 495 2040 Antwerpen BE
+    inttraCodeToHeineken: 0S869
+    carrierNADAddressToInttra: ANTWERP EUROTERMINAL
+  - inttraAddressToHeineken: PSA Noordzee K913 Scheldelaan 601 2040 Antwerpen BE
+    inttraCodeToHeineken: 0S913
+    carrierNADAddressToInttra: PSA ANTWERP NOORDZEETERMINAL
+  - inttraAddressToHeineken: Euroterminal K1333 Blikken 1333 9130 Antwerpen BE
+    inttraCodeToHeineken: 01333
+    carrierNADAddressToInttra: ANTWERP EUROTERMINAL (AET)
+  - inttraAddressToHeineken: Antwerpen Gateway K1700 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01700
+    carrierNADAddressToInttra: DPWORLD 1700
+  - inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01742
+    carrierNADAddressToInttra: DEURGANCK TERMINAL
+  - inttraAddressToHeineken: MPET West K1742 Sint-Antoniusweg - 9130 Antwerpen BE
+    inttraCodeToHeineken: 01742
+    carrierNADAddressToInttra: MPET 1742
