@@ -32,7 +32,7 @@ import java.util.Optional;
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
 
 @Slf4j
-public class InboundEdiProcessor implements StatusEventProcessor {
+public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility";
     private final S3WorkspaceService s3WorkspaceService;
     private final InboundMapperFactory ediMapperFactory;
@@ -60,8 +60,13 @@ public class InboundEdiProcessor implements StatusEventProcessor {
     }
 
     @Override
-    public SqsMessageHandler getSqsMessageHandler() {
-        return this.sqsMessageHandler;
+    public void start() {
+        sqsMessageHandler.start();
+    }
+
+    @Override
+    public void stop()  {
+        sqsMessageHandler.stop();
     }
 
     @Override

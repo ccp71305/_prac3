@@ -37,6 +37,8 @@ public class CustomHttpPostDecoder extends BaseSAML2MessageDecoder {
     private final String SAMLRESPONSE = "SAMLResponse";
     private final String RELAYSTATE = "RelayState";
 
+    private final String DEFAULT_SAML_SCHEME = "https:";
+    private final String HTTP_REGEX = "http:";
 
     private Map<String, String> parameters = new HashMap<>();
 
@@ -105,6 +107,21 @@ public class CustomHttpPostDecoder extends BaseSAML2MessageDecoder {
         log.debug("Decoded SAML message");
 
         populateMessageContext(samlMsgCtx);
+    }
+
+    /**
+     * Override the method to receive the ActualRecieverEndpointURI method. Replace the url scheme to https
+     * @param messageContext
+     * @return
+     * @throws MessageDecodingException
+     */
+
+    @Override
+    protected String getActualReceiverEndpointURI(SAMLMessageContext messageContext) throws MessageDecodingException {
+        String actualUrl = super.getActualReceiverEndpointURI(messageContext);
+        actualUrl = actualUrl.replaceFirst(HTTP_REGEX, DEFAULT_SAML_SCHEME);
+        log.info("Actual Url received: " + actualUrl);
+        return actualUrl;
     }
 
     private String getRelayState() {

@@ -17,41 +17,34 @@ import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.visibility.common.logging.EmptyEventPublisher;
-import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
+import java.util.List;
 
 public abstract class VisibilityApplicationInjector extends AbstractModule {
 
-    protected VisibilityApplicationConfig applicationConfig;
-
-    protected Environment environment;
-
-    public VisibilityApplicationInjector(VisibilityApplicationConfig applicationConfig, Environment environment) {
-        this.applicationConfig = applicationConfig;
-        this.environment = environment;
-    }
-
     @Override
     public void configure() {
-        if (applicationConfig.getServiceDefinitions() != null) {
-            applicationConfig.getServiceDefinitions()
+        bind(RandomGenerator.class).toInstance(new RandomGenerator());
+        bind(Clock.class).toInstance(Clock.systemUTC());
+    }
+
+    protected void bindNetworkServices(List<ServiceDefinition> networkServices) {
+        if (networkServices != null) {
+            networkServices
                     .forEach(sd -> bind(ServiceDefinition.class)
                             .annotatedWith(Names.named(sd.getName()))
                             .toInstance(sd));
         }
-
-        bind(RandomGenerator.class).toInstance(new RandomGenerator());
-        bind(Clock.class).toInstance(Clock.systemUTC());
-
-        install(new JestModule(applicationConfig.getEsConfiguration()));
-
     }
 
-    abstract protected void bindNetworkServices();
+    protected void bindJestClient(ESConfiguration esConfiguration) {
+        install(new JestModule(esConfiguration));
+    }
+
 
     @Provides
-    AmazonS3 bindS3() {
+    protected AmazonS3 bindS3() {
         RetryPolicy retryPolicy = new RetryPolicy(
                 new AwsRetryCondition(),
                 new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
@@ -71,9 +64,9 @@ public abstract class VisibilityApplicationInjector extends AbstractModule {
 
     @Provides
     @Singleton
-    EventPublisher createPublisher(final SNSClient snsClient) {
-        return (applicationConfig.getEventLoggingConfig().isEnabled())
-                ? new SNSEventPublisher(applicationConfig.getEventLoggingConfig().getSnsEventTopicArn(), snsClient)
+    protected EventPublisher createEventLoggingPublisher(final SNSClient snsClient, EventLoggingConfig eventLoggingConfig) {
+        return (eventLoggingConfig.isEnabled())
+                ? new SNSEventPublisher(eventLoggingConfig.getSnsEventTopicArn(), snsClient)
                 : new EmptyEventPublisher();
     }
 

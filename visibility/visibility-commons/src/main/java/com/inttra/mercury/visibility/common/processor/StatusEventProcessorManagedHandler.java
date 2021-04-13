@@ -24,4 +24,3 @@ public class StatusEventProcessorManagedHandler implements Managed {
         executor.shutdown();
     }
 }
-

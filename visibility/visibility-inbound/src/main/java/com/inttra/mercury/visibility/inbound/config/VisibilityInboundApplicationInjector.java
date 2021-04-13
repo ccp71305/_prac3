@@ -1,35 +1,8 @@
 package com.inttra.mercury.visibility.inbound.config;
 
-import com.amazonaws.ClientConfiguration;
-import com.amazonaws.retry.PredefinedBackoffStrategies;
-import com.amazonaws.retry.RetryPolicy;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
 import com.google.inject.multibindings.Multibinder;
-import com.google.inject.name.Names;
-import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.messaging.config.AwsRetryCondition;
-import com.inttra.mercury.messaging.logging.EventPublisher;
-import com.inttra.mercury.messaging.logging.SNSEventPublisher;
-import com.inttra.mercury.messaging.sns.SNSClient;
-import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.module.JestModule;
-import com.inttra.mercury.visibility.common.logging.EmptyEventPublisher;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataService;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
-import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
+import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.inbound.processor.InboundEdiProcessor;
 import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
@@ -37,9 +10,7 @@ import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissio
 import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
 import io.dropwizard.setup.Environment;
 
-import java.time.Clock;
-
-public class VisibilityInboundApplicationInjector extends AbstractModule {
+public class VisibilityInboundApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityInboundApplicationConfig applicationConfig;
     private Environment environment;
 
@@ -54,24 +25,10 @@ public class VisibilityInboundApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
-        if (applicationConfig.getServiceDefinitions() != null) {
-            applicationConfig.getServiceDefinitions()
-                    .forEach(sd -> bind(ServiceDefinition.class)
-                            .annotatedWith(Names.named(sd.getName()))
-                            .toInstance(sd));
-        }
-
-        bind(GeographyService.class).to(GeographyServiceImpl.class);
-        bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
-        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
-        bind(SubscriptionService.class).to(SubscriptionServiceImpl.class);
-        bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
-        bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
-
-        bind(RandomGenerator.class).toInstance(new RandomGenerator());
-        bind(Clock.class).toInstance(Clock.systemUTC());
-
-        install(new JestModule(applicationConfig.getEsConfiguration()));
+        super.configure();
+        bindNetworkServices(applicationConfig.getServiceDefinitions());
+        bindJestClient(applicationConfig.getEsConfiguration());
+        bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
 
         Multibinder<InboundToSubmissionMapper> inboundEdiBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
         inboundEdiBinder.addBinding().to(IFTSTAMapper.class);
@@ -82,32 +39,5 @@ public class VisibilityInboundApplicationInjector extends AbstractModule {
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
         processorBinder.addBinding().to(InboundEdiProcessor.class);
 
-    }
-
-    @Provides
-    AmazonS3 bindS3() {
-        RetryPolicy retryPolicy = new RetryPolicy(
-                new AwsRetryCondition(),
-                new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
-                3,
-                false);
-
-        ClientConfiguration s3ClientConfig = new ClientConfiguration()
-                .withMaxErrorRetry(3)
-                .withRetryPolicy(retryPolicy)
-                .withConnectionTimeout(1000)
-                .withClientExecutionTimeout(10000)
-                .withSocketTimeout(5000) //read timeout
-                .withMaxConnections(50);
-
-        return AmazonS3ClientBuilder.standard().withClientConfiguration(s3ClientConfig).build();
-    }
-
-    @Provides
-    @Singleton
-    EventPublisher createPublisher(final SNSClient snsClient) {
-        return (applicationConfig.getEventLoggingConfig().isEnabled())
-                ? new SNSEventPublisher(applicationConfig.getEventLoggingConfig().getSnsEventTopicArn(), snsClient)
-                : new EmptyEventPublisher();
     }
 }

@@ -90,7 +90,7 @@ externalVasServices:
     headers:
     scacs:
   - name: hapaglloydVas
-    uri: https://api.hlag.com/v1/valueaddedservices
+    uri: https://api-test.hlag.com/test-qa/v1/valueaddedservices
     method: POST
     headers:
       Authorization: Bearer
@@ -99,7 +99,7 @@ externalVasServices:
     scacs:
       - HLCU
   - name: hapaglloydAuth
-    uri: https://api.hlag.com/v1/basis/authentication/authenticate
+    uri: https://api-test.hlag.com/test-qa/v1/basis/authentication/authenticate
     method: POST
     headers:
       x-ibm-client-id: ${awsps:/inttra2/cvt/vas/hapaglloyd/authclientid}
