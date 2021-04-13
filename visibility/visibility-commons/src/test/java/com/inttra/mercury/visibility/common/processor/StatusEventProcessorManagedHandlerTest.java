@@ -23,6 +23,7 @@ public class StatusEventProcessorManagedHandlerTest {
         statusEventProcessorManagedHandler.stop();
     }
 
+    @Test
     public void stop() throws Exception {
         StatusEventProcessorManagedHandler statusEventProcessorManagedHandler = new StatusEventProcessorManagedHandler(statusEventProcessor);
         statusEventProcessorManagedHandler.start();
