@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.common.processor;
 
-
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.concurrent.ExecutorService;

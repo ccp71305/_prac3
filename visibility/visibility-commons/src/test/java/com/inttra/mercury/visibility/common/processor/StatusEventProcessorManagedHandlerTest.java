@@ -8,7 +8,6 @@ public class StatusEventProcessorManagedHandlerTest {
     @Mocked
     StatusEventProcessor statusEventProcessor;
 
-
     @Test
     public void start() throws Exception {
         StatusEventProcessorManagedHandler statusEventProcessorManagedHandler = new StatusEventProcessorManagedHandler(statusEventProcessor);
@@ -38,6 +37,5 @@ public class StatusEventProcessorManagedHandlerTest {
             statusEventProcessor.start(); times = 1;
             statusEventProcessor.stop(); times = 1;
         }};
-
     }
 }

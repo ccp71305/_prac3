@@ -1,0 +1,173 @@
+#  softNofileLimit: 1000
+#  hardNofileLimit: 1000
+server:
+  type: default
+  rootPath: /visibility
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+# Database settings.
+database:
+  # the name of the JDBC driver, mysql in our case
+  driverClass: org.mariadb.jdbc.Driver #com.mysql.cj.jdbc.Driver
+  # the username
+  user: ${awsps:/inttra/int/mercuryservices/db/user}
+  # the password
+  password: ${awsps:/inttra/int/mercuryservices/db/password}
+  # the JDBC URL; the database is called Network
+  url: jdbc:mysql:aurora://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/ContainerEvent
+  properties:
+    trustServerCertificate: true
+    useSSL: true
+    requireSSL: true
+    autoReconnect: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+
+dynamoDbConfig:
+  environment: inttra_int
+
+dynamoDbTableCreationCommandConfig:
+  - tableName: container_events
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: bkInttraReferenceNumber-equipmentIdentifier-index
+        hashKey: bkInttraReferenceNumber
+        sortKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+      - indexName: bookingNumber-index
+        hashKey: bookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+      - indexName: siInttraReferenceNumber-index
+        hashKey: siInttraReferenceNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+      - indexName: equipmentIdentifier-index
+        hashKey: equipmentIdentifier
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+      - indexName: blNumber-index
+        hashKey: blNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+  - tableName: container_events_outbound
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+    "com.inttra.mercury.visibility":
+      level: DEBUG
+
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+metrics:
+  frequency: 20 second
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/
+      tags:
+        - visibility:int
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+      includes:
+        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.broadSearchEvents
+        - com.inttra.mercury.visibility.resource.ContainerTrackingResource.getEvents
+        - com.inttra.mercury.visibility.resource.VisibilityResource.getContainers
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitRate
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.hitCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.missCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.GEOGRAPHY_BY_LOCATION_CODE_CACHE.evictionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitRate
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.hitCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.missCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.PARTICIPANT_BY_QUERY_CACHE.evictionCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitRate
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.hitCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.missCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.loadExceptionCount
+        - com.inttra.mercury.cache.CONTAINER_TYPE_BY_TYPE_CODE_CACHE.evictionCount
+        - jvm.memory.heap.usage
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-19468
+    clientSecret: ${awsps:/inttra/int/visibility/mercuryservices/authclientsecret}
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: geography-partnerlocation
+    uri: https://api-alpha.inttra.com/network/reference/geography/partnerlocation
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription
+  - name: integrationProfile
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+  - name: integrationProfileFormat
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+outboundProcessorConfig:
+  enabled: true
+  executionThreads: 4
+  executionIntervalInSeconds: 120
+
+eventLoggingConfig:
+  snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+  enabled: true
+
+esConfiguration:
+  endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
