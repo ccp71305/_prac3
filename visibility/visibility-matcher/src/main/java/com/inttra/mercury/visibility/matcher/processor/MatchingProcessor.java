@@ -40,13 +40,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.ATTEMPTS;
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
+import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.PENDING_START_TIME;
 
 @Slf4j
-public class MatchingProcessor implements StatusEventProcessor {
+public class MatchingProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibilityMatcher";
-    public static final String PENDING = "pendingStartTime";
-    public static final String ATTEMPTS = "attempts";
 
     private final ObjectMapper objectMapper;
     private final MatchingService matchingService;
@@ -90,8 +90,13 @@ public class MatchingProcessor implements StatusEventProcessor {
     }
 
     @Override
-    public SqsMessageHandler getSqsMessageHandler() {
-        return this.sqsMessageHandler;
+    public void start()  {
+        sqsMessageHandler.start();
+    }
+
+    @Override
+    public void stop()  {
+        sqsMessageHandler.stop();
     }
 
     @Override
@@ -188,7 +193,7 @@ public class MatchingProcessor implements StatusEventProcessor {
         String rootWorkflowId = randomGenerator.randomUUID();
         Map<String, String> projections = new HashMap<>();
         projections.put(DYNAMO_ID, containerEvent.getHashKey());
-        projections.put(PENDING, LocalDateTime.now(Clock.systemUTC()).toString());
+        projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
         projections.put(ATTEMPTS, String.valueOf(1));
         MetaData metaData =  new MetaData.Builder(
                 rootWorkflowId, rootWorkflowId, rootWorkflowId, null, null, COMPONENT, LocalDateTime.now(Clock.systemUTC()))
@@ -215,7 +220,7 @@ public class MatchingProcessor implements StatusEventProcessor {
                 case JsonTokenId.ID_NUMBER_INT:
                     return new Date(Long.parseLong(p.getText()));
                 case JsonTokenId.ID_NUMBER_FLOAT:
-                    return new Date(new Double(p.getText()).longValue());
+                    return new Date(Double.valueOf(p.getText()).longValue());
                 default:
                     return null;
             }
