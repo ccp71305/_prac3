@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>visibility</artifactId>
     <version>1.0</version>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
 
     <parent>
         <artifactId>mercury-services</artifactId>
@@ -13,6 +13,28 @@
         <version>1.0</version>
     </parent>
 
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
+        <guava-retrying.version>2.0.0</guava-retrying.version>
+        <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
+        <swagger.version>1.5.15</swagger.version>
+        <swagger.compile.version>3.1.7</swagger.compile.version>
+        <jmockit.version>1.49</jmockit.version>
+        <es.version>6.8.13</es.version>
+    </properties>
+
+    <modules>
+        <module>visibility-commons</module>
+        <module>visibility-inbound</module>
+        <module>visibility-matcher</module>
+        <!--
+        <module>visibility-outbound</module>
+        <module>visibility-pending</module>
+        -->
+    </modules>
+<!--
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -280,4 +302,5 @@
             </plugin>
         </plugins>
     </build>
+    -->
 </project>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>
+<ns2:ExportSEPartInt xmlns:ns2="http://xml.inttra.com/core/services/01">
+    <Header>
+        <SenderId>INTTRA</SenderId>
+        <PayloadId>0de932b5-891d-45e5-b635-2b06280a22a8</PayloadId>
+        <DateTimeStamp>2019-07-31T18:01:16.280Z</DateTimeStamp>
+    </Header>
+    <Transactions>
+        <Transaction>
+            <ContentSchemaVersion>1.0</ContentSchemaVersion>
+            <Content>
+                <Properties>
+                    <MatchedCoreTransactions>
+                        <Transaction>
+                            <Type>ShippingInstruction</Type>
+                            <Identifiers Type="INTTRAReference">33134428</Identifiers>
+                        </Transaction>
+                    </MatchedCoreTransactions>
+                    <PartiesWithAccess>
+                        <PartyIdentifier Type="INTTRACompanyID">914334</PartyIdentifier>
+                        <PartyIdentifier Type="INTTRACompanyID">914333</PartyIdentifier>
+                    </PartiesWithAccess>
+                    <Transport>
+                        <Carriage>
+                            <Mode>MaritimeTransport</Mode>
+                            <Vessel>
+                                <VesselName>QUEEN ELIZABETH</VesselName>
+                                <LloydsCode>64120</LloydsCode>
+                                <VesselFlagCountryCode Type="ISO">US</VesselFlagCountryCode>
+                            </Vessel>
+                            <ConveyanceNumber>5050</ConveyanceNumber>
+                        </Carriage>
+                        <Locations>
+                            <LocationDetails>
+                                <LocationType>PlaceOfDelivery</LocationType>
+                                <Location>
+                                    <LocationIdentifier Type="UNLOC">AUPER</LocationIdentifier>
+                                    <LocationSystemLiteral>PERTH,WESTERN AUSTRALIA,AUSTRALIA</LocationSystemLiteral>
+                                </Location>
+                                <LocationDates>
+                                    <Date Type="EstimatedDeparturelDate" Format="CCYYMMDDHHMM">201711200445</Date>
+                                </LocationDates>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <LocationType>PortOfLoad</LocationType>
+                                <Location>
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <LocationSystemLiteral>NEWARK,NEW JERSEY,UNITED STATES</LocationSystemLiteral>
+                                </Location>
+                                <LocationDates>
+                                    <Date Type="ActualDepartureDate" Format="CCYYMMDDHHMM">201711130448</Date>
+                                </LocationDates>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <LocationType>PlaceOfReceipt</LocationType>
+                                <Location>
+                                    <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                    <LocationSystemLiteral>NEW YORK,NEW YORK,UNITED STATES</LocationSystemLiteral>
+                                </Location>
+                                <LocationDates>
+                                    <Date Type="EstimatedDeparturelDate" Format="CCYYMMDDHHMM">201711082100</Date>
+                                </LocationDates>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <LocationType>PortOfDischarge</LocationType>
+                                <Location>
+                                    <LocationIdentifier Type="UNLOC">AUSYD</LocationIdentifier>
+                                    <LocationSystemLiteral>SYDNEY,NEW SOUTH WALES,AUSTRALIA</LocationSystemLiteral>
+                                </Location>
+                                <LocationDates>
+                                    <Date Type="ActualDepartureDate" Format="CCYYMMDDHHMM">201711141030</Date>
+                                </LocationDates>
+                            </LocationDetails>
+                        </Locations>
+                    </Transport>
+                </Properties>
+                <Details>
+                    <EventDetails>
+                        <EventCategory>ContainerStatusEvent</EventCategory>
+                        <EventSource>ProvidedByCarrier</EventSource>
+                        <ReportingEntity>Carriertest000</ReportingEntity>
+                        <EventType>
+                            <EventCode Type="INTTRA">OB</EventCode>
+                            <Description>Original Bill of Lading Received</Description>
+                        </EventType>
+                        <EventLocation>
+                            <LocationType>ContainerEventLocation</LocationType>
+                            <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                            <LocationName>NEW YORK</LocationName>
+                            <LocationSystemLiteral>NEW YORK,NEW YORK,UNITED STATES</LocationSystemLiteral>
+                        </EventLocation>
+                        <EventDate Type="EventDate" Format="CCYYMMDDHHMM">201711081530</EventDate>
+                        <EventDate Type="MessageDate" Format="CCYYMMDDHHMM">201907310027</EventDate>
+                        <EventReferences>
+                            <Reference Type="BookingNumber">QWA020181203205753099</Reference>
+                            <Reference Type="BillOfLadingNumber">QWA020181203205753099</Reference>
+                        </EventReferences>
+                    </EventDetails>
+                    <EquipmentIdentifier>MAEUEQ11</EquipmentIdentifier>
+                    <EquipmentSizeType>
+                        <Code Type="ISO">42R0</Code>
+                    </EquipmentSizeType>
+                    <FullIndicator>True</FullIndicator>
+                </Details>
+            </Content>
+        </Transaction>
+    </Transactions>
+</ns2:ExportSEPartInt>

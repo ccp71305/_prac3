@@ -1,0 +1,43 @@
+package com.inttra.mercury.visibility.inbound.config;
+
+import com.google.inject.multibindings.Multibinder;
+import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
+import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.inbound.processor.InboundEdiProcessor;
+import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
+import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
+import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
+import io.dropwizard.setup.Environment;
+
+public class VisibilityInboundApplicationInjector extends VisibilityApplicationInjector {
+    private VisibilityInboundApplicationConfig applicationConfig;
+    private Environment environment;
+
+    public VisibilityInboundApplicationInjector(VisibilityInboundApplicationConfig applicationConfig, Environment environment) {
+        this.applicationConfig = applicationConfig;
+        this.environment = environment;
+    }
+
+    public static VisibilityInboundApplicationInjector generator(VisibilityInboundApplicationConfig bc, Environment environment) {
+        return new VisibilityInboundApplicationInjector(bc, environment);
+    }
+
+    @Override
+    public void configure() {
+        super.configure();
+        bindNetworkServices(applicationConfig.getServiceDefinitions());
+        bindJestClient(applicationConfig.getEsConfiguration());
+        bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
+
+        Multibinder<InboundToSubmissionMapper> inboundEdiBinder = Multibinder.newSetBinder(binder(), InboundToSubmissionMapper.class);
+        inboundEdiBinder.addBinding().to(IFTSTAMapper.class);
+        inboundEdiBinder.addBinding().to(T315Mapper.class);
+
+        bind(InboundProcessorConfig.class).toInstance(this.applicationConfig.getInboundProcessorConfig());
+
+        Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
+        processorBinder.addBinding().to(InboundEdiProcessor.class);
+
+    }
+}
