@@ -5,10 +5,10 @@ import com.inttra.mercury.visibility.common.config.VisibilityApplicationConfig;
 public class VisibilityOutboundApplicationConfig extends VisibilityApplicationConfig{
 
     private OutboundProcessorConfig outboundProcessorConfig;
-    public OutboundProcessorConfig getMatcherProcessorConfig() {
+    public OutboundProcessorConfig getOutboundProcessorConfig() {
         return this.outboundProcessorConfig;
     }
-    public void setMatcherProcessorConfig(OutboundProcessorConfig outboundProcessorConfig) {
+    public void setOutboundProcessorConfig(OutboundProcessorConfig outboundProcessorConfig) {
         this.outboundProcessorConfig = outboundProcessorConfig;
     }
 }

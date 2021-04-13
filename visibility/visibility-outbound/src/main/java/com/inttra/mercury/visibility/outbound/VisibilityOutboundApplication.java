@@ -13,6 +13,7 @@ import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdMapper;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandlerManager;
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationConfig;
@@ -68,7 +69,8 @@ public class VisibilityOutboundApplication {
         if (processors != null) {
             for (StatusEventProcessor processor : processors) {
                 if (processor.isEnabled()) {
-                    startListener(env, processor.getSqsMessageHandler());
+                    StatusEventProcessorManagedHandler handler = new StatusEventProcessorManagedHandler(processor);
+                    env.lifecycle().manage(handler);
                 }
             }
         }

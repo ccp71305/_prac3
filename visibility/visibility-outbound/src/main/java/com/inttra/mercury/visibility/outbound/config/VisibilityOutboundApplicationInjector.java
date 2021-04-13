@@ -1,26 +1,18 @@
 package com.inttra.mercury.visibility.outbound.config;
 
 import com.google.inject.multibindings.Multibinder;
+import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataService;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
-import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
-import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import io.dropwizard.setup.Environment;
 
 public class VisibilityOutboundApplicationInjector extends VisibilityApplicationInjector {
+    private VisibilityOutboundApplicationConfig applicationConfig;
+    private Environment environment;
 
     public VisibilityOutboundApplicationInjector(VisibilityOutboundApplicationConfig applicationConfig, Environment environment) {
-        super(applicationConfig, environment);
+        this.applicationConfig = applicationConfig;
+        this.environment = environment;
     }
 
     public static VisibilityOutboundApplicationInjector generator(VisibilityOutboundApplicationConfig bc, Environment environment) {
@@ -30,20 +22,11 @@ public class VisibilityOutboundApplicationInjector extends VisibilityApplication
     @Override
     public void configure() {
         super.configure();
-        bind(OutboundProcessorConfig.class).toInstance(((VisibilityOutboundApplicationConfig)applicationConfig).getMatcherProcessorConfig());
+        bindNetworkServices(applicationConfig.getServiceDefinitions());
+        bindJestClient(applicationConfig.getEsConfiguration());
+        bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
+        bind(OutboundProcessorConfig.class).toInstance(applicationConfig.getOutboundProcessorConfig());
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
-        processorBinder.addBinding().to(MatchingProcessor.class);
-
+        //processorBinder.addBinding().to(OutboundProcessor.class);
     }
-
-    @Override
-    protected void bindNetworkServices() {
-        bind(GeographyService.class).to(GeographyServiceImpl.class);
-        bind(ReferenceDataService.class).to(ReferenceDataServiceImpl.class);
-        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
-        bind(SubscriptionService.class).to(SubscriptionServiceImpl.class);
-        bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
-        bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
-    }
-
 }

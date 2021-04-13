@@ -75,7 +75,7 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.visibility.matcher.VisibilityMatcherApplication
+                                    <mainClass>com.inttra.mercury.visibility.outbound.VisibilityOutboundApplication
                                     </mainClass>
                                 </transformer>
                             </transformers>
@@ -93,40 +93,6 @@
                     <target>${java.version}</target>
                 </configuration>
             </plugin>
-
-            <plugin>
-                <groupId>com.github.kongchen</groupId>
-                <artifactId>swagger-maven-plugin</artifactId>
-                <version>${swagger.compile.version}</version>
-                <configuration>
-                    <apiSources>
-                        <apiSource>
-                            <springmvc>false</springmvc>
-                            <locations>
-                                <location>com.inttra.mercury.visibility.inbound.resource</location>
-                            </locations>
-                            <basePath>/visibility</basePath>
-                            <info>
-                                <title>Visibility API</title>
-                                <version>1.0</version>
-                            </info>
-                            <jsonExampleValues>true</jsonExampleValues>
-                            <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
-                            <swaggerFileName>visibility-1.0</swaggerFileName>
-                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
-                        </apiSource>
-                    </apiSources>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.0.0-M3</version>
