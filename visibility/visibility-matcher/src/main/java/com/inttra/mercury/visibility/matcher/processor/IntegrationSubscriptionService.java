@@ -3,7 +3,13 @@ package com.inttra.mercury.visibility.matcher.processor;
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
@@ -29,14 +35,20 @@ public class IntegrationSubscriptionService {
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatService integrationProfileFormatService;
     private final SubscriptionService subscriptionService;
+    private final IntegrationProfileService integrationProfileService;
+    private final FormatService formatService;
 
     @Inject
     public IntegrationSubscriptionService(NetworkParticipantService networkParticipantService,
                                           IntegrationProfileFormatService integrationProfileFormatService,
-                                          SubscriptionService subscriptionService) {
+                                          SubscriptionService subscriptionService,
+                                          IntegrationProfileService integrationProfileService,
+                                          FormatService formatService) {
         this.networkParticipantService = networkParticipantService;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.subscriptionService = subscriptionService;
+        this.integrationProfileService = integrationProfileService;
+        this.formatService = formatService;
     }
 
     /**
@@ -112,6 +124,42 @@ public class IntegrationSubscriptionService {
                 .entrySet()
                 .stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, (entry) -> entry.getValue().iterator().next()));
+    }
+
+    /**
+     * Get details needed for GIS Outbound.
+     * NOTE: Inbound Format defaulted to IFTSTA. May need to change if GIS outbound does not work
+     * @param integrationProfileFormatId IPF id
+     * @return GIS Outbound Details
+     */
+    public GISOutboundDetails getGisOutboundDetails(String integrationProfileFormatId) {
+        try {
+            IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(integrationProfileFormatId);
+            if (ipf == null || ipf.getIntegrationProfileId() == null) {
+                log.warn("Could not find integration profile format for ID {}", integrationProfileFormatId);
+                return null;
+            }
+            IntegrationProfile ip = integrationProfileService.getIntegrationProfile(String.valueOf(ipf.getIntegrationProfileId()));
+            if (ip == null) {
+                log.warn("Could not find integration profile for ID {}", ipf.getIntegrationProfileId());
+                return null;
+            }
+            Format format = formatService.getFormat(String.valueOf(ipf.getFormatId()));
+            if (format == null) {
+                log.warn("Could not find format {}", ipf.getFormatId());
+                return null;
+            }
+
+            return GISOutboundDetails.builder()
+                    .integrationProfileId(String.valueOf(ip.getIntegrationProfileId()))
+                    .receiverEDIId(ip.getEDIId())
+                    .outboundFormat(format.getFormat())
+                    .inboundFormat("IFTSTA")
+                    .build();
+        } catch (Exception e) {
+            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}", integrationProfileFormatId);
+            return null;
+        }
     }
 
 }

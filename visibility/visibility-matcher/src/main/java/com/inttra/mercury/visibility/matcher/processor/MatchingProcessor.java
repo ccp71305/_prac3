@@ -20,6 +20,7 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -179,10 +180,12 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
     private void persistOutbound(ContainerEvent containerEvent) {
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(containerEvent.getEnrichedProperties().getSubscriptions())
                 .forEach( (integrationProfileFormatId, subscription) -> {
+                    GISOutboundDetails gisOutboundDetails = integrationSubscriptionService.getGisOutboundDetails(integrationProfileFormatId);
                     ContainerEventOutbound containerEventOutbound =
                             containerEventOutboundDao.save(integrationProfileFormatId
                                     , subscription
-                                    , containerEvent.getHashKey());
+                                    , containerEvent.getHashKey()
+                                    , gisOutboundDetails);
                     Integer count = containerEventOutboundThresholdDao.incrementTransactionCount(Integer.valueOf(integrationProfileFormatId));
                     log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}, Total Transaction Count: {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId(), count) ;
                 });
@@ -226,5 +229,4 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
             }
         }
     }
-
 }

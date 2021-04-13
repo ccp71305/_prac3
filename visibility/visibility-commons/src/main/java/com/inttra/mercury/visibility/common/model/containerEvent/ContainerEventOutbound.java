@@ -11,6 +11,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.DateToEpochSecond;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.DateToEpochMilliSecond;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.GISOutboundDetailsConverter;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.SubscriptionConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,6 +46,10 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
 
     @DynamoDBAttribute
     private String inboundContainerEventId;
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = GISOutboundDetailsConverter.class)
+    private GISOutboundDetails gisOutboundDetails;
 
     @Override
     public String getHashKey() {

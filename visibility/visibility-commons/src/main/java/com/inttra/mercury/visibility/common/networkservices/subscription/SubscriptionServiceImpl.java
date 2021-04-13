@@ -34,7 +34,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptions(String inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
         Optional<List<Subscription>> subscriptions = client.get(serviceUri, null, new GenericType<List<Subscription>>(){});
@@ -42,7 +42,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION", maximumSize = 1500, expireAfterWriteInMinutes = 5, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptions() {
         return getSubscriptions(null);
     }

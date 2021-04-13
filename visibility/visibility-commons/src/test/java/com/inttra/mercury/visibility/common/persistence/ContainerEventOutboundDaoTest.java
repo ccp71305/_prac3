@@ -37,7 +37,8 @@ public class ContainerEventOutboundDaoTest {
         ContainerEventOutbound containerEventOutbound = containerEventOutboundDao.save(
                 integrationProfileFormatId,
                 subscription,
-                inboundId);
+                inboundId,
+                null);
 
         assertEquals(integrationProfileFormatId, containerEventOutbound.getIntegrationProfileFormatId());
         assertNotNull(containerEventOutbound.getCreationTimestamp());
