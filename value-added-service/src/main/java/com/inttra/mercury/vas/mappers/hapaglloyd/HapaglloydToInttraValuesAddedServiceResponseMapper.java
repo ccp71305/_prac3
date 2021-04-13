@@ -1,6 +1,7 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
 import com.inttra.mercury.vas.model.hapaglloyd.HapagLloydValueAddedService;
+import com.inttra.mercury.vas.model.hapaglloyd.constants.Scope;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.UnitOfPrice;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
@@ -62,7 +63,7 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .chargeCode(hapagLloydValueAddedService.getTypeCode().concat(hapagLloydValueAddedService.getVersion().toPlainString()))
                 .variantName(hapagLloydValueAddedService.getTypeName())
                 .variantDescription(hapagLloydValueAddedService.getTypeLongDescription())
-                .rateLevel(getRateLevel(hapagLloydValueAddedService.getUnitOfPrice()))
+                .rateLevel(getRateLevel(hapagLloydValueAddedService.getUnitOfPrice(), hapagLloydValueAddedService.getScope()))
                 .rate(Double.parseDouble(hapagLloydValueAddedService.getUnitPriceAmount().toPlainString()))
                 .rateType(RateType.Amount)
                 .currencyCode(hapagLloydValueAddedService.getUnitPriceCurrency())
@@ -73,11 +74,16 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
                 .build();
     }
 
-    private RateLevel getRateLevel(UnitOfPrice unitOfPrice) {
-        if(UnitOfPrice.SHIPMENT.equals(unitOfPrice)) {
+    private RateLevel getRateLevel(UnitOfPrice unitOfPrice, Scope scope) {
+        if(UnitOfPrice.SHIPMENT.equals(unitOfPrice) &&  Scope.SHIPMENT.equals(scope)) {
             return RateLevel.Shipment;
         }
-        return RateLevel.ContainerUnits;
+
+        if(UnitOfPrice.CONTAINER.equals(unitOfPrice) &&  Scope.CONTAINER.equals(scope)) {
+            return RateLevel.ContainerUnits;
+        }
+
+        return RateLevel.ContainerLine;
     }
 
     public void mapTotals(ValueAddedServiceRequest vasRequest, ValueAddedServiceResponse valueAddedServiceResponse) {
