@@ -14,7 +14,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class GISOutboundDetails {
     private StatusEventFormat inboundFormat;
-    private String integrationProfileId;
     private StatusEventFormat outboundFormat;
     private String receiverEDIId;
 }
