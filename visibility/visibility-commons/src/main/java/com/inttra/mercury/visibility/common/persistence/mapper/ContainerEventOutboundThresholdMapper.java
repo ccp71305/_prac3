@@ -7,6 +7,9 @@ import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
+
 public interface ContainerEventOutboundThresholdMapper {
     // Execute insert or update statement
     @Insert({"INSERT INTO ContainerEvent.OutboundThreshold",
@@ -21,24 +24,32 @@ public interface ContainerEventOutboundThresholdMapper {
             "SET transactionCount = transactionCount + 1",
             "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
     })
-    int incrementOutboundThreshold(Integer integrationProfileFormatId);
+    int incrementTransactionCount(Integer integrationProfileFormatId);
 
-    // Update thresholds
+    // Unlock threshold
     @Update({"UPDATE ContainerEvent.OutboundThreshold",
             "SET transactionCount = transactionCount - (#{outboundTransactionCount}",
             ", lastExecutionDatetime = (#{lastExecutionDatetime}",
             ", lastTransactionCreationDatetime = (#{lastTransactionCreationDatetime}",
+            ", locked = (#{lock}",
             "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
     })
     int updateOutboundThreshold(Integer integrationProfileFormatId,
                                 Long outboundTransactionCount,
                                 Long lastExecutionDatetime,
-                                Long lastTransactionCreationDatetime);
+                                Long lastTransactionCreationDatetime,
+                                int lock);
+
+    // Set Lock (lock or unlock)
+    @Update({"UPDATE ContainerEvent.OutboundThreshold",
+            "SET locked = (#{lock}",
+            "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
+    })
+    int setLock(Integer integrationProfileFormatId, int lock);
 
     // Get thresholds
     @Select({"SELECT integrationProfileFormatId, transactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, locked",
-            "FROM ContainerEvent.OutboundThreshold",
-            "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
+            "FROM ContainerEvent.OutboundThreshold"
     })
     @Results(id="OutboundThresholdResults", value = {
             @Result(column = "integrationProfileFormatId", property = "integrationProfileFormatId", id = true),
@@ -47,5 +58,5 @@ public interface ContainerEventOutboundThresholdMapper {
             @Result(column = "lastTransactionCreationDatetime", property = "lastTransactionCreationDatetime"),
             @Result(column = "locked", property = "locked", javaType = Boolean.class)
     })
-    OutboundThreshold getOutboundThreshold(Integer integrationProfileFormatId);
+    List<OutboundThreshold> getOutboundThreshold();
 }
