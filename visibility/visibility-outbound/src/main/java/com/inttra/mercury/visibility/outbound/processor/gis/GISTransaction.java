@@ -33,7 +33,7 @@ import java.util.Set;
 
 @Singleton
 @Slf4j
-public class GISWriter {
+public class GISTransaction {
     private static final Map<ReferenceType, String> GIS_REFERENCE_QUALIFIER = Map.of(
             ReferenceType.CarrierBookingReference, "BN",
             ReferenceType.BillOfLadingNumber, "BM",
@@ -60,11 +60,11 @@ public class GISWriter {
     );
 
     @Inject
-    public GISWriter() {
+    public GISTransaction() {
 
     }
 
-    public String createGISTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+    public String build(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
         try {
             StringBuilder sb = new StringBuilder();
             addLine(buildHDR315(containerEventOutbound, containerEventInbound), sb);
@@ -82,7 +82,7 @@ public class GISWriter {
             addLine(buildDEQUIPM315(containerEventOutbound, containerEventInbound), sb);
             return sb.toString();
         } catch (Exception e) {
-            log.error("Failed to create outbound transaction for IPF ID: {}, Sort Key: {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
+            log.error("Failed to create outbound transaction for IPF ID: {}, Sort Key: {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
             return null;
         }
     }
@@ -115,7 +115,7 @@ public class GISWriter {
 
     private String buildHSTATUSR315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
 /* GIS Elements
-          - name: HSTATUSR315_EDISen -> Inbound EDI ID
+          - name: HSTATUSR315_EDISen -> Inbound EDI ID -> Default to INTTRA
           - name: HSTATUSR315_EDISenQua -> "ZZ"
           - name: HSTATUSR315_EDIRec -> EDI ID of customer/IPF
           - name: HSTATUSR315_EDIRecQua -> "ZZ"
@@ -144,6 +144,7 @@ public class GISWriter {
         String messageDateTime = DateFormat.CCYYMMDDHHMMSS.toString(LocalDateTime.now(Clock.systemUTC())) + "GMT";
         return String.format(GISFileSegmentFormat.HDATETIM315.getStringFormat()
                 , GISFileSegmentFormat.HDATETIM315.name()
+                , "137"
                 , messageDateTime
                 , "303"
         );
@@ -211,7 +212,7 @@ public class GISWriter {
 
     private String buildDSTATUS315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
 /* GIS Elements
-          - name: DCONSIGN315_ConItmNum
+          - name: DSTATUS315_StatusCde
 */
         return String.format(GISFileSegmentFormat.DSTATUS315.getStringFormat()
                 , GISFileSegmentFormat.DSTATUS315.name()
@@ -296,6 +297,7 @@ public class GISWriter {
         String eventDateTimeString = DateFormat.CCYYMMDDHHMMSS.toString(eventDateTime) + "GMT";
         return String.format(GISFileSegmentFormat.DSTSDT315.getStringFormat()
                 , GISFileSegmentFormat.DSTSDT315.name()
+                , "334"
                 , eventDateTimeString
                 , "303"
         );
@@ -339,9 +341,9 @@ public class GISWriter {
                 , "UN"
                 , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
                 , ""
+                , "162"
                 , ""
-                , ""
-                , ""
+                , "163"
         );
     }
 
