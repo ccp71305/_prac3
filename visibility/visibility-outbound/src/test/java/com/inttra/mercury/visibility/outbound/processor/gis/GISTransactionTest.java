@@ -27,4 +27,15 @@ public class GISTransactionTest {
         List<String> transaction = Arrays.asList(result.split("\n"));
         assertEquals(22, transaction.size());
     }
+
+    @Test
+    public void noTransportDetails() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getEnrichedProperties().setTransportationLocationGeography(null);
+        containerEvent.getContainerEventSubmission().setTransportationDetails(null);
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        List<String> transaction = Arrays.asList(result.split("\n"));
+        assertEquals(20, transaction.size());
+    }
 }
