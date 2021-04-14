@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -175,8 +176,9 @@ public class MatchingProcessorTest {
         matchingProcessor.process(message);
         new Verifications() {{
             containerEventOutboundDao.save(anyString
-                    , (Subscription)any
-                    , anyString); times = 0;
+                    , (Subscription) any
+                    , anyString
+                    , (GISOutboundDetails) any); times = 0;
         }};
     }
 
@@ -212,7 +214,8 @@ public class MatchingProcessorTest {
         new Verifications() {{
             containerEventOutboundDao.save(anyString
                     , (Subscription)any
-                    , anyString); times = 1;
+                    , anyString
+                    , (GISOutboundDetails) any); times = 1;
         }};
     }
 

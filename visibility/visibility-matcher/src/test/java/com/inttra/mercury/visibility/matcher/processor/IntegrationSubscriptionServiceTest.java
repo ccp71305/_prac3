@@ -3,7 +3,13 @@ package com.inttra.mercury.visibility.matcher.processor;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
@@ -19,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class IntegrationSubscriptionServiceTest {
@@ -28,6 +35,8 @@ public class IntegrationSubscriptionServiceTest {
     private IntegrationProfileFormatService integrationProfileFormatService;
     @Mocked
     private SubscriptionService subscriptionService;
+    @Mocked
+    private FormatService formatService;
 
     IntegrationSubscriptionService integrationSubscriptionService;
 
@@ -36,7 +45,8 @@ public class IntegrationSubscriptionServiceTest {
         integrationSubscriptionService = new IntegrationSubscriptionService(
                 networkParticipantService,
                 integrationProfileFormatService,
-                subscriptionService);
+                subscriptionService,
+                formatService);
     }
 
     @Test
@@ -238,4 +248,61 @@ public class IntegrationSubscriptionServiceTest {
         assertTrue(result.containsKey("4"));
     }
 
+    @Test
+    public void ipfNotFound() {
+        String ipfId = "1";
+        new Expectations() {{
+            integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+            result = null;
+        }};
+
+        GISOutboundDetails result = integrationSubscriptionService.getGisOutboundDetails(ipfId);
+        assertNull(result);
+    }
+
+    @Test
+    public void formatNotFound() {
+        String ipfId = "1";
+        String formatId = "1";
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setFormatId(Integer.parseInt(formatId));
+
+        Format format = null;
+        new Expectations() {{
+            integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+            result = ipf;
+            formatService.getFormat(formatId);
+            result = format;
+        }};
+
+        GISOutboundDetails result = integrationSubscriptionService.getGisOutboundDetails(ipfId);
+        assertNull(result);
+    }
+
+    @Test
+    public void validGisOutbound() {
+        String ipfId = "1";
+        String formatId = "1";
+        IntegrationProfileFormatAttribute ediAttr = new IntegrationProfileFormatAttribute();
+        ediAttr.setCode("receiverEDIId");
+        ediAttr.setValue("edi");
+
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setFormatId(Integer.parseInt(formatId));
+        ipf.setIntegrationProfileFormatAttributes(List.of(ediAttr));
+
+        String formatCode = "IFTSTA";
+        Format format = new Format();
+        format.setFormat(formatCode);
+        new Expectations() {{
+            integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+            result = ipf;
+            formatService.getFormat(formatId);
+            result = format;
+        }};
+
+        GISOutboundDetails result = integrationSubscriptionService.getGisOutboundDetails(ipfId);
+        assertEquals(StatusEventFormat.EDIFACT, result.getOutboundFormat());
+        assertEquals(ediAttr.getValue(), result.getReceiverEDIId());
+    }
 }

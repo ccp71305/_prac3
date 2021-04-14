@@ -9,6 +9,7 @@ import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -36,11 +37,13 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
 
     public  ContainerEventOutbound save(String integrationProfileFormatId,
                                         Subscription subscription,
-                                        String inboundContainerEventId) {
+                                        String inboundContainerEventId,
+                                        GISOutboundDetails gisOutboundDetails) {
         ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
                 .integrationProfileFormatId(integrationProfileFormatId)
                 .inboundContainerEventId(inboundContainerEventId)
                 .subscription(subscription)
+                .gisOutboundDetails(gisOutboundDetails)
                 .creationTimestamp(Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)))
                 .expiresOn(Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)))
                 .build();
