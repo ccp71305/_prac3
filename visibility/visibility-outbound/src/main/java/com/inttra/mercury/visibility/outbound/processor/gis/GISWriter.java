@@ -1,0 +1,484 @@
+package com.inttra.mercury.visibility.outbound.processor.gis;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.visibility.common.model.DateFormat;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
+import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.Location;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
+import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+@Singleton
+@Slf4j
+public class GISWriter {
+    private static final Map<StatusEventFormat, String> GIS_FUNCTION_CODE = Map.of(
+            StatusEventFormat.EDIFACT, "UN",
+            StatusEventFormat.ANSI, "QO"
+    );
+
+    private static final Map<ReferenceType, String> GIS_REFERENCE_QUALIFIER = Map.of(
+            ReferenceType.CarrierBookingReference, "BN",
+            ReferenceType.BillOfLadingNumber, "BM",
+            ReferenceType.PurchaseOrderNumber, "PO",
+            ReferenceType.ShipperReferenceNumber, "SI",
+            ReferenceType.FreightForwarderRefNumber, "FN",
+            ReferenceType.ConsigneeReferenceNumber, "ANT",
+            ReferenceType.ContractPartyReferenceNumber, "AGB"
+    );
+
+    private static final Map<LocationType, String> GIS_LOCATION_QUALIFIER = Map.of(
+            LocationType.PortOfLoad, "9",
+            LocationType.PlaceOfReceipt, "88",
+            LocationType.PortOfDischarge, "11",
+            LocationType.PlaceOfDelivery, "7",
+            LocationType.TransshipmentLocation, "13"
+    );
+
+    private static final Map<TransportationDateType, String> GIS_LOCATION_DATE_QUALIFIER = Map.of(
+            TransportationDateType.EstimatedArrivalDate, "132",
+            TransportationDateType.ActualArrivalDate, "178",
+            TransportationDateType.EstimatedDepartureDate, "133",
+            TransportationDateType.ActualDepartureDate, "186"
+    );
+
+    @Inject
+    public GISWriter() {
+
+    }
+
+    public String createGISTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            addLine(buildHDR315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildHSTATUSR315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildHDATETIM315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildHNAMECC315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDCONSIGN315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDSTATUS315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDSTSREF315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDSTSDT315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDSTSTXT315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDSTSLOC315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDTRANSMV315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDTRANLOC315(containerEventOutbound, containerEventInbound), sb);
+            addLine(buildDEQUIPM315(containerEventOutbound, containerEventInbound), sb);
+            return sb.toString();
+        } catch (Exception e) {
+            log.error("Failed to create outbound transaction for IPF ID: {}, Sort Key: {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
+            return null;
+        }
+    }
+
+    private void addLine(String line, StringBuilder sb) {
+        if (!Strings.isNullOrEmpty(line)) {
+            sb.append(line).append("\n");
+        }
+    }
+
+    private String buildHDR315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+      - name: HDR_Sender -> 'iNTTRA' (not sure why lower case 'i'. Legacy code is using it so porting as is)
+      - name: HDR_Receiver -> EDI ID of customer/IPF
+      - name: HDR_Transaction -> Outbound format IFTSTA or 315
+      - name: HDR_Version -> 'Version'
+      - name: HDR_Testindicator -> 'T'
+ */
+        //TODO: If hard coded values do not work, then need to get values from inbound
+        //
+        return String.format(GISFileSegmentFormat.HDR315.getStringFormat()
+                , GISFileSegmentFormat.HDR315.name()
+                , "iNTTRA"
+                , containerEventOutbound.getGisOutboundDetails().getReceiverEDIId()
+                , containerEventOutbound.getGisOutboundDetails().getOutboundFormat().getFormat()
+                , "Version"
+                , "T"
+        );
+    }
+
+    private String buildHSTATUSR315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: HSTATUSR315_EDISen -> Inbound EDI ID
+          - name: HSTATUSR315_EDISenQua -> "ZZ"
+          - name: HSTATUSR315_EDIRec -> EDI ID of customer/IPF
+          - name: HSTATUSR315_EDIRecQua -> "ZZ"
+          - name: HSTATUSR315_MsgID -> Inbound format IFTSTA or 315
+          - name: HSTATUSR315_MsgNum -> Inbound Message Number
+          - name: HSTATUSR315_MsgFunCde -> Inbound Message Function Code (UN for IFTSTA QO for 315
+*/
+        return String.format(GISFileSegmentFormat.HSTATUSR315.getStringFormat()
+                , GISFileSegmentFormat.HSTATUSR315.name()
+                , "INTTRA"
+                , "ZZ"
+                , containerEventOutbound.getGisOutboundDetails().getReceiverEDIId()
+                , "ZZ"
+                , containerEventOutbound.getGisOutboundDetails().getInboundFormat().getFormat()
+                , containerEventInbound.getHashKey()
+                , GIS_FUNCTION_CODE.get(containerEventOutbound.getGisOutboundDetails().getInboundFormat())
+        );
+    }
+
+    private String buildHDATETIM315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: HDATETIM315_DateQua -> 137
+          - name: HDATETIM315_Date - YYYYMMDDHHmmSSGMT
+          - name: HDATETIM315_DateFormat -> 303
+*/
+        String messageDateTime = DateFormat.CCYYMMDDHHMMSS.toString(LocalDateTime.now(Clock.systemUTC())) + "GMT";
+        return String.format(GISFileSegmentFormat.HDATETIM315.getStringFormat()
+                , GISFileSegmentFormat.HDATETIM315.name()
+                , messageDateTime
+                , "303"
+        );
+    }
+
+    private String buildHNAMECC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: HNAMECC315_PartyQua
+          - name: HNAMECC315_PartyID
+          - name: HNAMECC315_CodeQua
+          - name: HNAMECC315_CodeAge
+          - name: HNAMECC315_Add1
+          - name: HNAMECC315_Add2
+          - name: HNAMECC315_Add3
+          - name: HNAMECC315_Add4
+          - name: HNAMECC315_Add5
+          - name: HNAMECC315_Name1
+          - name: HNAMECC315_Name2
+          - name: HNAMECC315_Name3
+          - name: HNAMECC315_Name4
+          - name: HNAMECC315_Name5
+          - name: HNAMECC315_Nopobox1
+          - name: HNAMECC315_Nopobox2
+          - name: HNAMECC315_Nopobox3
+          - name: HNAMECC315_Nopobox4
+          - name: HNAMECC315_City
+          - name: HNAMECC315_CityCde
+          - name: HNAMECC315_Contact
+*/
+        return String.format(GISFileSegmentFormat.HNAMECC315.getStringFormat()
+                , GISFileSegmentFormat.HNAMECC315.name()
+                , "CA"
+                , containerEventInbound.getContainerEventSubmission().getCarrierScac()
+                , "160"
+                , "87"
+                , "EMPTY"
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+                , ""
+        );
+    }
+
+    private String buildDCONSIGN315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DCONSIGN315_ConItmNum
+*/
+        return String.format(GISFileSegmentFormat.DCONSIGN315.getStringFormat()
+                , GISFileSegmentFormat.DCONSIGN315.name()
+                , "1"
+        );
+    }
+
+    private String buildDSTATUS315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DCONSIGN315_ConItmNum
+*/
+        return String.format(GISFileSegmentFormat.DSTATUS315.getStringFormat()
+                , GISFileSegmentFormat.DSTATUS315.name()
+                , containerEventInbound.getContainerEventSubmission().getEventTypeCode()
+        );
+    }
+
+    ///TODO: filter references per subscription
+    private String buildDSTSREF315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DSTATUSREF_RefQua
+          - name: DSTATUSREF_RefNum
+*/
+        StringBuilder sb = new StringBuilder();
+        int maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
+        Set<ReferenceType> singleReferences = new HashSet<>();
+        Iterator<Reference> references = containerEventInbound.getContainerEventSubmission().getReferences().iterator();
+        maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount);
+
+        references = containerEventInbound.getEnrichedProperties().getMatchedReferences().iterator();
+        maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount);
+
+        if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null) {
+            Iterator<String> sealNumbers = containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().iterator();
+            while (sealNumbers.hasNext() && (maxRefCount-- > 0)) {
+                sb.append(
+                        String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                , GISFileSegmentFormat.DSTSREF315.name()
+                                , "SN"
+                                , sealNumbers.next())
+                ).append("\n");
+            }
+        }
+        return sb.substring(0, sb.length()-1);
+    }
+
+    private int buildReferenceStrings(StringBuilder sb,
+                                      Set<ReferenceType> singleReferences,
+                                      Iterator<Reference> references,
+                                      int maxRefCount) {
+        while (references.hasNext() && (maxRefCount-- > 0)) {
+            Reference reference = references.next();
+            switch (reference.getReferenceType()) {
+                case PurchaseOrderNumber:
+                case BillOfLadingNumber:
+                    sb.append(
+                            String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                    , GISFileSegmentFormat.DSTSREF315.name()
+                                    , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
+                                    , reference.getReferenceValue())
+                    ).append("\n");
+                    break;
+
+                case CarrierBookingReference:
+                case ContractPartyReferenceNumber:
+                case ConsigneeReferenceNumber:
+                case ShipperReferenceNumber:
+                case FreightForwarderRefNumber:
+                    if (!singleReferences.contains(reference.getReferenceType())) {
+                        singleReferences.add(reference.getReferenceType());
+                        sb.append(
+                                String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
+                                        , GISFileSegmentFormat.DSTSREF315.name()
+                                        , GIS_REFERENCE_QUALIFIER.get(reference.getReferenceType())
+                                        , reference.getReferenceValue())
+                        ).append("\n");
+                    }
+                    break;
+            }
+        }
+        return maxRefCount;
+    }
+
+    private String buildDSTSDT315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DSTSDT315_DateQua
+          - name: DSTSDT315_Date
+          - name: DSTSDT315_DateFormat
+*/
+        String dateValue = containerEventInbound.getContainerEventSubmission().getEventDateTime().getDateValue();
+        LocalDateTime eventDateTime = containerEventInbound.getContainerEventSubmission().getEventDateTime().getDateFormat().toLocalDateTime(dateValue);
+        String eventDateTimeString = DateFormat.CCYYMMDDHHMMSS.toString(eventDateTime) + "GMT";
+        return String.format(GISFileSegmentFormat.DSTSDT315.getStringFormat()
+                , GISFileSegmentFormat.DSTSDT315.name()
+                , eventDateTimeString
+                , "303"
+        );
+    }
+
+    private String buildDSTSTXT315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DSTSDT315_TxtCodeQua
+          - name: DSTSDT315_FreeTxt
+*/
+        List<String> comments = containerEventInbound.getContainerEventSubmission().getComments();
+        return (comments != null && comments.size() > 0)
+                ? String.format(GISFileSegmentFormat.DSTSTXT315.getStringFormat()
+                , GISFileSegmentFormat.DSTSTXT315.name()
+                , "AAI"
+                , comments.get(0))
+                : "";
+
+    }
+
+    ///TODO: resolve to alias, for given customer
+    private String buildDSTSLOC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DSTSLOC315_LocQua
+          - name: DSTSLOC315_LocID
+          - name: DSTSLOC315_LocCodeQua
+          - name: DSTSLOC315_LocResAgen
+          - name: DSTSLOC315_LocPlace
+          - name: DSTSLOC315_LocID1
+          - name: DSTSLOC315_LocCodeQua1
+          - name: DSTSLOC315_LocID2
+          - name: DSTSLOC315_LocCodeQua2
+*/
+        Location eventLocation = containerEventInbound.getContainerEventSubmission().getEventLocation();
+        Geography resolvedEventLocation = containerEventInbound.getEnrichedProperties().getEventLocationGeography();
+        return String.format(GISFileSegmentFormat.DSTSLOC315.getStringFormat()
+                , GISFileSegmentFormat.DSTSLOC315.name()
+                , "175"
+                , resolvedEventLocation.getUnLocode()
+                , "139"
+                , "UN"
+                , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
+                , ""
+                , ""
+                , ""
+                , ""
+        );
+    }
+
+    private String buildDTRANSMV315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DTRANSMV315_TransQua
+          - name: DTRANSMV315_ConRefNum
+          - name: DTRANSMV315_TransMde
+          - name: DTRANSMV315_CarrierID
+          - name: DTRANSMV315_CarrierName
+          - name: DTRANSMV315_TransID
+          - name: DTRANSMV315_TransIDCde
+          - name: DTRANSMV315_VslName
+          - name: DTRANSMV315_Transnation
+*/
+        TransportationDetail transportationDetail = containerEventInbound.getContainerEventSubmission().getTransportationDetails();
+        if (transportationDetail == null) {
+            return "";
+        }
+        VesselDetail vesselDetail = transportationDetail.getVesselDetails();
+        String transportId = "";
+        String transportIdQualifier = "";
+        if (!Strings.isNullOrEmpty(vesselDetail.getImoNumber())) {
+            transportId = vesselDetail.getImoNumber();
+            transportIdQualifier = "L";
+        } else if (!Strings.isNullOrEmpty(vesselDetail.getMmsiNumber())) {
+            transportId = vesselDetail.getMmsiNumber();
+            transportIdQualifier = "C";
+        }
+        return String.format(GISFileSegmentFormat.DTRANSMV315.getStringFormat()
+                , GISFileSegmentFormat.DTRANSMV315.name()
+                , "20"
+                , transportationDetail.getVoyageNumber()
+                , ""
+                , Objects.toString(vesselDetail.getVesselOperator(), "")
+                , ""
+                , transportId
+                , transportIdQualifier
+                , Objects.toString(vesselDetail.getVesselName(), "")
+                , Objects.toString(vesselDetail.getVesselCountryFlag(), "")
+        );
+    }
+
+    //TODO: Resolve aliases for locations
+    private String buildDTRANLOC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DTRANLOC315_LocQua
+          - name: DTRANLOC315_LocID
+          - name: DTRANLOC315_LocCodeQua
+          - name: DTRANLOC315_LocResAgen
+          - name: DTRANLOC315_LocPlace
+          - name: DTRANLOC315_DateQua
+          - name: DTRANLOC315_Date
+          - name: DTRANLOC315_DateFormat
+*/
+        TransportationDetail transportationDetail = containerEventInbound.getContainerEventSubmission().getTransportationDetails();
+        if (transportationDetail == null) {
+            return "";
+        }
+        Set<TransportationLocation> transportationLocations = transportationDetail.getTransportationLocations();
+        if (transportationLocations == null || transportationLocations.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (TransportationLocation transportationLocation : transportationLocations) {
+            if (!transportationLocation.isIgnoreForOutbound()) {
+                Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getLocationType());
+                Set<TransportationDate> transportationDates = transportationLocation.getTransportationDates();
+                if (transportationDates == null || transportationDates.isEmpty()) {
+                    sb.append(
+                            String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
+                                    , GISFileSegmentFormat.DTRANLOC315.name()
+                                    , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
+                                    , (resolvedLocation != null) ? resolvedLocation.getUnLocode() : transportationLocation.getIdentifierValue()
+                                    , "139"
+                                    , "UN"
+                                    , (Strings.isNullOrEmpty(transportationLocation.getName()))
+                                            ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
+                                            : transportationLocation.getName()
+                                    , ""
+                                    , ""
+                                    , ""
+                            )
+                    ).append("\n");
+                } else {
+                    for (TransportationDate transportationDate : transportationDates) {
+                        String dateValue = transportationDate.getDateTime().getDateValue();
+                        LocalDateTime transportationDateTime = transportationDate.getDateTime().getDateFormat().toLocalDateTime(dateValue);
+                        String transportationDateTimeString = DateFormat.CCYYMMDDHHMMSS.toString(transportationDateTime) + "GMT";
+
+                        sb.append(
+                                String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
+                                        , GISFileSegmentFormat.DTRANLOC315.name()
+                                        , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
+                                        , (resolvedLocation != null) ? resolvedLocation.getUnLocode() : transportationLocation.getIdentifierValue()
+                                        , "139"
+                                        , "UN"
+                                        , (Strings.isNullOrEmpty(transportationLocation.getName()))
+                                                ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
+                                                : transportationLocation.getName()
+                                        , GIS_LOCATION_DATE_QUALIFIER.get(transportationDate.getDateType())
+                                        , transportationDateTimeString
+                                        , "303"
+                                )
+                        ).append("\n");
+                    }
+                }
+            }
+        }
+        return sb.substring(0, sb.length()-1);
+    }
+
+    //TODO: Resolve ISO code per preference (and PL/SQL code)
+    private String buildDEQUIPM315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+/* GIS Elements
+          - name: DEQUIPM315_EQDQua
+          - name: DEQUIPM315_EquipID
+          - name: DEQUIPM315_EquipType
+          - name: DEQUIPM315_EquipSupp
+          - name: DEQUIPM315_EmptyFullInd
+*/
+        EquipmentDetail equipmentDetail = containerEventInbound.getContainerEventSubmission().getEquipmentDetails();
+        ContainerType resolvedContainerType = containerEventInbound.getEnrichedProperties().getIsoContainerType();
+        return String.format(GISFileSegmentFormat.DEQUIPM315.getStringFormat()
+                , GISFileSegmentFormat.DEQUIPM315.name()
+                , "CN"
+                , equipmentDetail.getEquipmentReference()
+                , (resolvedContainerType == null) ? equipmentDetail.getEquipmentSizeTypeCode() : resolvedContainerType.getTypeCode()
+                , ""
+                , (equipmentDetail.getEmptyIndicatorCode() == null)
+                        ? ""
+                        : (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) ? "E" : "L"
+        );
+    }
+}
