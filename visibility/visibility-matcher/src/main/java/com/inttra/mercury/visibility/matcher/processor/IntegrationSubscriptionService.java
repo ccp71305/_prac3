@@ -7,10 +7,9 @@ import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDeta
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
@@ -28,6 +27,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.RECEIVER_EDI_ID;
+
 /* Convenience class for collecting subscriptions (by company and global id) and
  * selecting one subscription per Integration profile
  */
@@ -36,19 +37,16 @@ public class IntegrationSubscriptionService {
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatService integrationProfileFormatService;
     private final SubscriptionService subscriptionService;
-    private final IntegrationProfileService integrationProfileService;
     private final FormatService formatService;
 
     @Inject
     public IntegrationSubscriptionService(NetworkParticipantService networkParticipantService,
                                           IntegrationProfileFormatService integrationProfileFormatService,
                                           SubscriptionService subscriptionService,
-                                          IntegrationProfileService integrationProfileService,
                                           FormatService formatService) {
         this.networkParticipantService = networkParticipantService;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.subscriptionService = subscriptionService;
-        this.integrationProfileService = integrationProfileService;
         this.formatService = formatService;
     }
 
@@ -136,15 +134,19 @@ public class IntegrationSubscriptionService {
     public GISOutboundDetails getGisOutboundDetails(String integrationProfileFormatId) {
         try {
             IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(integrationProfileFormatId);
-            if (ipf == null || ipf.getIntegrationProfileId() == null) {
+            if (ipf == null) {
                 log.warn("Could not find integration profile format for ID {}", integrationProfileFormatId);
                 return null;
             }
-            IntegrationProfile ip = integrationProfileService.getIntegrationProfile(String.valueOf(ipf.getIntegrationProfileId()));
-            if (ip == null) {
-                log.warn("Could not find integration profile for ID {}", ipf.getIntegrationProfileId());
-                return null;
-            }
+            String receiverEDIId = (ipf.getIntegrationProfileFormatAttributes() == null || ipf.getIntegrationProfileFormatAttributes().isEmpty())
+                    ? null
+                    : ipf.getIntegrationProfileFormatAttributes()
+                    .stream()
+                    .filter(attribute ->{return RECEIVER_EDI_ID.equalsIgnoreCase(attribute.getCode());})
+                    .map(IntegrationProfileFormatAttribute::getValue)
+                    .findFirst()
+                    .orElse(null);
+
             Format format = formatService.getFormat(String.valueOf(ipf.getFormatId()));
             if (format == null) {
                 log.warn("Could not find format {}", ipf.getFormatId());
@@ -154,8 +156,7 @@ public class IntegrationSubscriptionService {
             //NOTE: Inbound format set the same as outbound format which may not work for GIS
             //If output file is not correct, then retrieve inbound format from file
             return GISOutboundDetails.builder()
-                    .integrationProfileId(String.valueOf(ip.getIntegrationProfileId()))
-                    .receiverEDIId(ip.getEDIId())
+                    .receiverEDIId(receiverEDIId)
                     .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
                     .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
                     .build();
