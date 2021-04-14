@@ -34,11 +34,6 @@ import java.util.Set;
 @Singleton
 @Slf4j
 public class GISWriter {
-    private static final Map<StatusEventFormat, String> GIS_FUNCTION_CODE = Map.of(
-            StatusEventFormat.EDIFACT, "UN",
-            StatusEventFormat.ANSI, "QO"
-    );
-
     private static final Map<ReferenceType, String> GIS_REFERENCE_QUALIFIER = Map.of(
             ReferenceType.CarrierBookingReference, "BN",
             ReferenceType.BillOfLadingNumber, "BM",
@@ -136,7 +131,7 @@ public class GISWriter {
                 , "ZZ"
                 , containerEventOutbound.getGisOutboundDetails().getInboundFormat().getFormat()
                 , containerEventInbound.getHashKey()
-                , GIS_FUNCTION_CODE.get(containerEventOutbound.getGisOutboundDetails().getInboundFormat())
+                , (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getInboundFormat()) ? "QO" : "UN"
         );
     }
 
