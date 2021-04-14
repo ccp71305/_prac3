@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.IntegrationProfileService;
@@ -128,7 +129,7 @@ public class IntegrationSubscriptionService {
 
     /**
      * Get details needed for GIS Outbound.
-     * NOTE: Inbound Format defaulted to IFTSTA. May need to change if GIS outbound does not work
+     * NOTE: Inbound Format set to be the same as the Output format. May need to change if GIS fails
      * @param integrationProfileFormatId IPF id
      * @return GIS Outbound Details
      */
@@ -150,11 +151,13 @@ public class IntegrationSubscriptionService {
                 return null;
             }
 
+            //NOTE: Inbound format set the same as outbound format which may not work for GIS
+            //If output file is not correct, then retrieve inbound format from file
             return GISOutboundDetails.builder()
                     .integrationProfileId(String.valueOf(ip.getIntegrationProfileId()))
                     .receiverEDIId(ip.getEDIId())
-                    .outboundFormat(format.getFormat())
-                    .inboundFormat("IFTSTA")
+                    .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                    .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
                     .build();
         } catch (Exception e) {
             log.warn("Failed to create GIS Details from Integration Profile Format Id: {}", integrationProfileFormatId);

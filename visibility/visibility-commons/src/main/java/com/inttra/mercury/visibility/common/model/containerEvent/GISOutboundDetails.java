@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.model.containerEvent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,8 +13,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GISOutboundDetails {
-    private String inboundFormat;
+    private StatusEventFormat inboundFormat;
     private String integrationProfileId;
-    private String outboundFormat;
+    private StatusEventFormat outboundFormat;
     private String receiverEDIId;
 }
