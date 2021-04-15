@@ -186,8 +186,8 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
                                     , subscription
                                     , containerEvent.getHashKey()
                                     , gisOutboundDetails);
-                    Integer count = containerEventOutboundThresholdDao.incrementTransactionCount(Integer.valueOf(integrationProfileFormatId));
-                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}, Total Transaction Count: {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId(), count) ;
+                    containerEventOutboundThresholdDao.incrementTransactionCount(Integer.valueOf(integrationProfileFormatId));
+                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId()) ;
                 });
     }
 
