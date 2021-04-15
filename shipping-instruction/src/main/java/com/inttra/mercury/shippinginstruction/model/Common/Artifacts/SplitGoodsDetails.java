@@ -17,7 +17,7 @@ public class SplitGoodsDetails {
 
     @Size(max = 17, message = ERROR_999990)
     @ApiModelProperty(required = true, value = "Container number.")
-    private String equipmentIdentifier;
+    private String equipmentReference;
 
     @Max(99999999)
     @ApiModelProperty(value = "Number of items countable without disassembling packaging.")
