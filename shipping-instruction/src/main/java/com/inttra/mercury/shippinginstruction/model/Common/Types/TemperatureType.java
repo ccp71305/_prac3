@@ -4,9 +4,7 @@ import lombok.Getter;
 
 public enum TemperatureType {
     CEL("Centigrade"),
-    FAH("Fahrenheit"),
-    C("Centigrade"),
-    F("Fahrenheit");
+    FAH("Fahrenheit");
 
     @Getter
     private String description;
