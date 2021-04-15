@@ -4,10 +4,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.shippinginstruction.model.Common.Types.UOMTypeValues;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.ChargeType;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PaymentTermType;
-import com.inttra.mercury.shippinginstruction.model.request.artifacts.SISplitGoods;
 import com.inttra.mercury.shippinginstruction.model.request.types.SIPackageLevelType;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -15,7 +11,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 
