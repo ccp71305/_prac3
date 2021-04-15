@@ -37,9 +37,14 @@ public class GISOutboundGenerator {
     public OutboundTransactionResults createAndSendTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
+        AtomicInteger fileCount = new AtomicInteger(0);
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(this::createBatchFile)
-                .forEach(this::persistToS3);
+                .forEach(fileContents -> {
+                    fileCount.incrementAndGet();
+                    persistToS3(fileContents);
+                });
+        log.debug("Generated {} files ", fileCount.get());
         return OutboundTransactionResults.builder()
                 .processedTransactionCount(transactionCount)
                 .lastTransactionCreateTimestamp(containerEventOutboundList.get(transactionCount-1).getCreationTimestamp())
@@ -61,7 +66,7 @@ public class GISOutboundGenerator {
                 .collect(Collectors.joining("\n"));
     }
 
-    public String generateTransaction(ContainerEventOutbound containerEventOutbound) {
+    private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
         try {
             ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
             return gisTransaction.build(containerEventOutbound, containerEvent);

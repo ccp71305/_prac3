@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.Comparator;
 
@@ -17,7 +16,6 @@ import java.util.Comparator;
 @AllArgsConstructor
 @DynamoDBDocument
 @Builder
-@Slf4j
 @ApiModel
 public class Date implements Comparable<Date> {
     private String dateValue;
