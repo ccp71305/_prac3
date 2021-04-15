@@ -36,7 +36,9 @@ public enum UOMTypeValues {
     KGM("KGM"),
     LBR("LBR"),
     FTQ("FTQ"),
-    MTQ("MTQ");
+    MTQ("MTQ"),
+    CBM("CBM"),
+    CBF("CBF");
     private final String value;
 
     UOMTypeValues(String v) {
