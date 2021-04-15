@@ -13,7 +13,7 @@ public class StatusEventProcessorManagedHandlerTest {
         StatusEventProcessorManagedHandler statusEventProcessorManagedHandler = new StatusEventProcessorManagedHandler(statusEventProcessor);
         statusEventProcessorManagedHandler.start();
         try {
-            Thread.sleep(10);
+            Thread.sleep(100);
         } catch(Exception e) {
             //do nothing
         }
@@ -28,7 +28,7 @@ public class StatusEventProcessorManagedHandlerTest {
         StatusEventProcessorManagedHandler statusEventProcessorManagedHandler = new StatusEventProcessorManagedHandler(statusEventProcessor);
         statusEventProcessorManagedHandler.start();
         try {
-            Thread.sleep(10);
+            Thread.sleep(100);
         } catch(Exception e) {
             //do nothing
         }
