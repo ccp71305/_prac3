@@ -14,8 +14,6 @@ import com.inttra.mercury.messaging.config.SQSModule;
 import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOutboundThresholdMapper;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
-import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
-import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandlerManager;
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationConfig;
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationInjector;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
@@ -74,11 +72,5 @@ public class VisibilityOutboundApplication {
                 }
             }
         }
-    }
-
-    private static void startListener(Environment env, SqsMessageHandler handler) throws Exception {
-        SqsMessageHandlerManager listener = new SqsMessageHandlerManager(handler);
-        env.lifecycle().manage(listener);
-        listener.start();
     }
 }

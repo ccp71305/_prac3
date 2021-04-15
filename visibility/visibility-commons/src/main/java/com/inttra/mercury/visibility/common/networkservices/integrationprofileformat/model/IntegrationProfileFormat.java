@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
@@ -24,4 +25,42 @@ public class IntegrationProfileFormat {
     private String lastModifiedBy;
     private String lastModifiedByDateUtc;
 
+    @JsonIgnore
+    public String getReceiverEdiId() {
+        return getAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.receiverEDIId.name());
+    }
+
+    @JsonIgnore
+    public Integer getTransactionsPerFile() {
+        return getIntegerAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+    }
+
+    @JsonIgnore
+    public Integer getTimeLimitInMinutes() {
+        return getIntegerAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name());
+    }
+
+    @JsonIgnore
+    private Integer getIntegerAttribute(String attributeCode) {
+        String value = getAttribute(attributeCode);
+        try {
+            return (value == null)
+                    ? null
+                    : Integer.parseInt(value);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JsonIgnore
+    private String getAttribute(String attributeCode) {
+      return   (integrationProfileFormatAttributes == null || integrationProfileFormatAttributes.isEmpty())
+                ? null
+                : integrationProfileFormatAttributes
+                .stream()
+                .filter(attribute ->{return attributeCode.equalsIgnoreCase(attribute.getCode());})
+                .map(IntegrationProfileFormatAttribute::getValue)
+                .findFirst()
+                .orElse(null);
+    }
 }
