@@ -45,7 +45,7 @@ public class Equipments {
     private Integer temperature;
     private TemperatureType temperatureUOM;
     private List<String> temperatureControlInstructions = new ArrayList<String>();
-    private String nonActiveReefer;
+    private Boolean nonActiveReefer;
     private List<String> carrierSealNumber = new ArrayList<String>();
     private List<String> shipperSealNumber = new ArrayList<String>();
     private List<String> customsSealNumber = new ArrayList<String>();
