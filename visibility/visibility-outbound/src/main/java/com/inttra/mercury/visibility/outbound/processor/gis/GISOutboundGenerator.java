@@ -1,0 +1,105 @@
+package com.inttra.mercury.visibility.outbound.processor.gis;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
+import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
+import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Slf4j
+public class GISOutboundGenerator {
+    private final ContainerEventOutboundDao containerEventOutboundDao;
+    private final ContainerEventDao containerEventDao;
+    private final GISTransaction gisTransaction;
+    private final S3WorkspaceService s3WorkspaceService;
+    private final OutboundProcessorConfig config;
+    private final String s3KeyPrefix;
+
+    @Inject
+    public GISOutboundGenerator(ContainerEventOutboundDao containerEventOutboundDao,
+                                ContainerEventDao containerEventDao,
+                                GISTransaction gisTransaction,
+                                S3WorkspaceService s3WorkspaceService,
+                                OutboundProcessorConfig config) {
+        this.containerEventOutboundDao = containerEventOutboundDao;
+        this.containerEventDao = containerEventDao;
+        this.gisTransaction = gisTransaction;
+        this.s3WorkspaceService = s3WorkspaceService;
+        this.config = config;
+        this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
+    }
+
+    public OutboundTransactionResults createAndSendTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
+        List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
+        int transactionCount = containerEventOutboundList.size();
+        AtomicInteger fileCount = new AtomicInteger(0);
+        splitListPerBatchSize(containerEventOutboundList, batchSize)
+                .map(this::createBatchFile)
+                .forEach(fileContents -> {
+                    fileCount.incrementAndGet();
+                    persistToS3(fileContents);
+                });
+        log.debug("Generated {} files ", fileCount.get());
+        return OutboundTransactionResults.builder()
+                .processedTransactionCount(transactionCount)
+                .lastTransactionCreateTimestamp(containerEventOutboundList.get(transactionCount-1).getCreationTimestamp())
+                .build();
+    }
+
+    private <T> Stream<List<T>> splitListPerBatchSize(List<T> inputList, int batchSize) {
+        AtomicInteger counter = new AtomicInteger();
+        return inputList.stream()
+                .collect(Collectors.groupingBy(it -> counter.getAndIncrement() / batchSize))
+                .values()
+                .stream();
+    }
+
+    private String createBatchFile(List<ContainerEventOutbound> containerEventOutboundList) {
+        return containerEventOutboundList.stream()
+                .map(this::generateTransaction)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
+        try {
+            ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
+            return gisTransaction.build(containerEventOutbound, containerEvent);
+        } catch (Exception e) {
+            log.error("Did not create outbound transaction for IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
+            return null;
+        }
+    }
+
+    private ContainerEvent getInboundContainerEvent(String inboundContainerEventId) {
+        List<ContainerEvent> containerEvents = containerEventDao.findById(inboundContainerEventId);
+        if (containerEvents == null || containerEvents.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Could not find inbound transaction with ID %s", inboundContainerEventId));
+        }
+        return containerEvents.get(0);
+    }
+
+    //TODO: Save to S3 and send to SQS directly for GIS outbound (skip transformer)
+    private void persistToS3(String fileContents) {
+        String s3Key = s3KeyPrefix + UUID.randomUUID();
+        s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3Key, fileContents);
+    }
+
+    private String appendSlash(String input) {
+        return (input.endsWith("/"))
+                ? input
+                : input + "/";
+    }
+}

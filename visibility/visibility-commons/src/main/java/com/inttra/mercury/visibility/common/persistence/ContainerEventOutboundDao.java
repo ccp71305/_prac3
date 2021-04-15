@@ -30,9 +30,16 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         );
     }
 
-    // find using ediID
-    public List<ContainerEventOutbound> findByEdiId(String ediId) {
-        return query(ediId, "ediId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+    /**
+     * Get outbound transactions where hash key = integrationProfileId) and sort key > creationTimestamp
+     * @param integrationProfileFormatId Integration Profile Format Id
+     * @param creationTimestamp Earliest create time stamp
+     * @return List of rows to be sent as outbound transactions
+     */
+    public List<ContainerEventOutbound> getUnprocessedTransactions(Integer integrationProfileFormatId, Date creationTimestamp) {
+        String ipf = String.valueOf(integrationProfileFormatId);
+        String dateInMills = String.valueOf(creationTimestamp.getTime());
+        return query(ipf, dateInMills, "integrationProfileFormatId = :hashKeyValue and creationTimestamp > :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
     public  ContainerEventOutbound save(String integrationProfileFormatId,

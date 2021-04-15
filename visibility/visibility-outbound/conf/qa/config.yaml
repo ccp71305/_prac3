@@ -137,6 +137,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/integrationProfile
   - name: integrationProfileFormat
     uri: https://api-beta.inttra.com/network/participant/integrationProfile/format
+  - name: format
+    uri: https://api-beta.inttra.com/network/message/format
 
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
@@ -147,6 +149,8 @@ outboundProcessorConfig:
   enabled: true
   executionThreads: 4
   executionIntervalInSeconds: 120
+  outboundS3Bucket: inttra2-qa-workspace
+  outboundS3path: /qaedidata/app/ob/315_IFTSTA_STAGE
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event

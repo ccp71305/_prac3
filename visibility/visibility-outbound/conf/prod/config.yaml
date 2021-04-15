@@ -136,6 +136,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/participant/integrationProfile
   - name: integrationProfileFormat
     uri: https://api.inttra.com/network/participant/integrationProfile/format
+  - name: format
+    uri: https://api.inttra.com/network/message/format
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
@@ -146,6 +148,8 @@ outboundProcessorConfig:
   enabled: true
   executionThreads: 4
   executionIntervalInSeconds: 120
+  outboundS3Bucket: inttra2-pr-workspace
+  outboundS3path: /predidata/app/ob/315_IFTSTA_STAGE
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event

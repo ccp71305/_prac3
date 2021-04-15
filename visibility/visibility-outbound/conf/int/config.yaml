@@ -152,6 +152,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile
   - name: integrationProfileFormat
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+  - name: format
+    uri: https://api-alpha.inttra.com/network/message/format
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
@@ -162,6 +164,8 @@ outboundProcessorConfig:
   enabled: true
   executionThreads: 4
   executionIntervalInSeconds: 120
+  outboundS3Bucket: inttra-int-workspace
+  outboundS3path: /intedidata/app/ob/315_IFTSTA_STAGE
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event

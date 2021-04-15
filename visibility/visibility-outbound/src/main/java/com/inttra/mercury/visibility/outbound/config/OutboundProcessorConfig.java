@@ -12,4 +12,6 @@ public class OutboundProcessorConfig implements ProcessorStateConfig {
     private boolean enabled = false;
     private int executionThreads;
     private int executionIntervalInSeconds;
+    private String outboundS3Bucket;
+    private String outboundS3path;
 }
