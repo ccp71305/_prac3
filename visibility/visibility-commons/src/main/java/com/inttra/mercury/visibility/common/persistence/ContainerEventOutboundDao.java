@@ -42,11 +42,11 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
         return query(ipf, dateInMills, "integrationProfileFormatId = :hashKeyValue and creationTimestamp > :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
-    public  ContainerEventOutbound save(String integrationProfileFormatId,
-                                        Subscription subscription,
-                                        String inboundContainerEventId,
-                                        GISOutboundDetails gisOutboundDetails) {
-        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+    public ContainerEventOutbound createContainerEventOutbound(String integrationProfileFormatId,
+                                                               Subscription subscription,
+                                                               String inboundContainerEventId,
+                                                               GISOutboundDetails gisOutboundDetails) {
+        return ContainerEventOutbound.builder()
                 .integrationProfileFormatId(integrationProfileFormatId)
                 .inboundContainerEventId(inboundContainerEventId)
                 .subscription(subscription)
@@ -54,8 +54,19 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
                 .creationTimestamp(Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)))
                 .expiresOn(Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)))
                 .build();
-        return save(containerEventOutbound);
     }
 
+    public  ContainerEventOutbound save(String integrationProfileFormatId,
+                                        Subscription subscription,
+                                        String inboundContainerEventId,
+                                        GISOutboundDetails gisOutboundDetails) {
+        ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(
+                integrationProfileFormatId,
+                subscription,
+                inboundContainerEventId,
+                gisOutboundDetails
+        );
+        return save(containerEventOutbound);
+    }
 }
 

@@ -173,8 +173,13 @@ matcherProcessorConfig:
   pendingSqsConfig:
     messagesPerRead: 10
     waitInSeconds: 10
-    url: TDB
-    dlqUrl: TDB_dlq
+    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_pending
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_pending_dlq
+  outboundSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_outbound
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_outbound_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
