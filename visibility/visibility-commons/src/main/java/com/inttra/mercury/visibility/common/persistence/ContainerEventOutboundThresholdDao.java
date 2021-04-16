@@ -32,7 +32,7 @@ public class ContainerEventOutboundThresholdDao {
     }
 
     public boolean unlockThreshold(Integer integrationProfileFormatId,
-                                   Long outboundTransactionCount,
+                                   Integer outboundTransactionCount,
                                    Long lastExecutionDatetime,
                                    Long lastTransactionCreationDatetime) {
         return (mapper.updateOutboundThreshold(integrationProfileFormatId, outboundTransactionCount, lastExecutionDatetime, lastTransactionCreationDatetime, 0) == 1);

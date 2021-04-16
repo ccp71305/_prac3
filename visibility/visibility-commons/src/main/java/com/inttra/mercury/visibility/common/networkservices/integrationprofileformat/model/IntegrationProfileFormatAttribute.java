@@ -6,6 +6,11 @@ import lombok.Data;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class IntegrationProfileFormatAttribute {
+    public enum ATTRIBUTES {
+        receiverEDIId,
+        transactionsPerFile,
+        timeLimitInMinutes,
+    }
     private Integer integrationProfileFormatAttributeId;
     private String code;
     private String value;

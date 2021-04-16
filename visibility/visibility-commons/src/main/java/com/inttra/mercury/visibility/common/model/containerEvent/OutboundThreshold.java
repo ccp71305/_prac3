@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class OutboundThreshold {
     private Integer integrationProfileFormatId;
-    private Long transactionCount;
+    private Integer transactionCount;
     private Long lastExecutionDatetime;
     private Long lastTransactionCreationDatetime;
     private Boolean locked;

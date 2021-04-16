@@ -35,7 +35,7 @@ public interface ContainerEventOutboundThresholdMapper {
             "WHERE integrationProfileFormatId = (#{integrationProfileFormatId}"
     })
     int updateOutboundThreshold(Integer integrationProfileFormatId,
-                                Long outboundTransactionCount,
+                                Integer outboundTransactionCount,
                                 Long lastExecutionDatetime,
                                 Long lastTransactionCreationDatetime,
                                 int lock);
