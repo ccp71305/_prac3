@@ -216,7 +216,7 @@ public class OutboundTimedProcessorTest {
             result = 10;
             ipf.getTimeLimitInMinutes();
             result = 1;
-            gisOutboundGenerator.createAndSendTransactions(anyInt, anyInt, (Date)any);
+            gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;
         }};
 
@@ -257,7 +257,7 @@ public class OutboundTimedProcessorTest {
             result = 10;
             ipf.getTimeLimitInMinutes();
             result = 1;
-            gisOutboundGenerator.createAndSendTransactions(anyInt, anyInt, (Date)any);
+            gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;
         }};
 

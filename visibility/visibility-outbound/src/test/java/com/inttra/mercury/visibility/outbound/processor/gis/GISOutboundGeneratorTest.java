@@ -81,7 +81,7 @@ public class GISOutboundGeneratorTest {
             uuid.toString();
             result = "file";
         }};
-        OutboundTransactionResults result = gisOutboundGenerator.createAndSendTransactions(ipfId, batchSize, lastTransactionCreateDate);
+        OutboundTransactionResults result = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
         new Verifications() {{
             s3WorkspaceService.putObject(config.getOutboundS3Bucket(), "path/file", anyString); times = 3;
             logger.debug("Generated {} files ", 3);

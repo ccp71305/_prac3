@@ -41,7 +41,7 @@ public class GISOutboundGenerator {
         this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
     }
 
-    public OutboundTransactionResults createAndSendTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
+    public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
         AtomicInteger fileCount = new AtomicInteger(0);
@@ -91,7 +91,6 @@ public class GISOutboundGenerator {
         return containerEvents.get(0);
     }
 
-    //TODO: Save to S3 and send to SQS directly for GIS outbound (skip transformer)
     private void persistToS3(String fileContents) {
         String s3Key = s3KeyPrefix + UUID.randomUUID();
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3Key, fileContents);
@@ -101,5 +100,10 @@ public class GISOutboundGenerator {
         return (input.endsWith("/"))
                 ? input
                 : input + "/";
+    }
+
+    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
+        String fileContent = generateTransaction(containerEventOutbound);
+        persistToS3(fileContent);
     }
 }
