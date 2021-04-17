@@ -97,7 +97,7 @@ externalVasServices:
       x-ibm-client-id: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra2/prod/vas/hapaglloyd/authclientsecret}
     scacs:
-      - HLCU
+      - CATEST20
   - name: hapaglloydAuth
     uri: https://api.hlag.com/v1/basis/authentication/authenticate
     method: POST
