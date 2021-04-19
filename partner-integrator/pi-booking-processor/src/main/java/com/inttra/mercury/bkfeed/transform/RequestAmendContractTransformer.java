@@ -82,10 +82,8 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         BookingRequestContract requestAmendContract = getBookingRequestContract(bookingVO);
         String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
-            SOBookingRequestContract soBookingRequestContract = new SOBookingRequestContract(requestAmendContract);
-            soBookingRequestContract.setShipmentId(requestAmendContract.getShipmentId());
+            SOBookingRequestContract soBookingRequestContract = (SOBookingRequestContract)requestAmendContract;
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
-            soBookingRequestContract.setInttraReference(requestAmendContract.getInttraReference());
 
             if (BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
                 bookingId = Utils.getNewBookingId();
