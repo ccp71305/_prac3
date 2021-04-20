@@ -2,6 +2,7 @@ package com.inttra.mercury.sefeed.dao;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -9,12 +10,13 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.ListIterator;
 
 @Slf4j
 public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
+    private static final String SPLIT_CHAR = "_";
 
     @Inject
     public BookingDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -29,28 +31,65 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
 
     public List<BookingDetail> findByCarrierIdAndCarrierReferenceNumber(String carrierId,
                                                                         String carrierReferenceNumber) {
-        List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
+        List<BookingDetail> result = new ArrayList<>();
+        List<BookingDetail> carIdxBkDetails = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
                 carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
-        if (details != null && details.size() >= 1) {
-            String inttraRefNumber = findByBookingId(details.get(0).getBookingId()).get(0).getInttraReferenceNumber();
-            details = findByInttraReferenceNumber(inttraRefNumber);
+        if (carIdxBkDetails != null && carIdxBkDetails.size() >= 1) {
+            String inttraRef = getInttraReferenceNumberFromSequenceNumber(carIdxBkDetails.get(0).getSequenceNumber());
+            String bookingId = carIdxBkDetails.get(0).getBookingId();
+
+            List<BookingDetail> inttraRefIdxBkDetails = findByInttraReferenceNumber(inttraRef);
+            String lastCarrierVersionSequence = lastCarrierVersionSequence(inttraRefIdxBkDetails);
+            String lastCustomerVersionSequence = lastCustomerVersionSequence(inttraRefIdxBkDetails);
+
+            if (lastCarrierVersionSequence != null)
+                result.add(findBookingDetail(bookingId, lastCarrierVersionSequence));
+            if (lastCustomerVersionSequence != null)
+                result.add(findBookingDetail(bookingId, lastCustomerVersionSequence));
         }
-        return details;
+        return result;
+    }
+
+    private String getInttraReferenceNumberFromSequenceNumber(String sequencNumber) {
+        if (!Strings.isNullOrEmpty(sequencNumber)) {
+            String[] splitArr = sequencNumber.split(SPLIT_CHAR);
+            if (splitArr.length > 3) {
+                return splitArr[3];
+            }
+        }
+        return null;
+    }
+
+    private String lastCarrierVersionSequence(List<BookingDetail> details) {
+        ListIterator<BookingDetail> listIterator = details.listIterator(details.size());
+        while (listIterator.hasPrevious()) {
+            BookingDetail bookingDetail = listIterator.previous();
+            if (bookingDetail.getSequenceNumber().contains("CONFIRM"))
+                return bookingDetail.getSequenceNumber();
+        }
+        return null;
+    }
+
+    private String lastCustomerVersionSequence(List<BookingDetail> details) {
+        ListIterator<BookingDetail> listIterator = details.listIterator(details.size());
+        while (listIterator.hasPrevious()) {
+            BookingDetail bookingDetail = listIterator.previous();
+            if (bookingDetail.getSequenceNumber().contains("REQUEST") || bookingDetail.getSequenceNumber().contains("AMEND"))
+                return bookingDetail.getSequenceNumber();
+        }
+        return null;
     }
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
-        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+        return query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
-        return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
-    public List<BookingDetail> findByBookingIds(Set<String> bookingIds) {
-        return bookingIds.stream()
-                .flatMap(bookingId -> findByBookingId(bookingId).stream())
-                .collect(Collectors.toList());
-    }
-
-    public List<BookingDetail> findByBookingId(String bookingId) {
-        return query(bookingId, "bookingId = :hashKeyValue");
+    public BookingDetail findBookingDetail(String bookingId, String sequenceNumber) {
+        List<BookingDetail> bookingDetails =
+                query(bookingId, sequenceNumber, "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue");
+        if (bookingDetails != null && bookingDetails.size() > 0)
+            return bookingDetails.get(0);
+        return null;
     }
 }
