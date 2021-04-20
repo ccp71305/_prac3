@@ -14,6 +14,7 @@ public class OutboundThreshold {
     private Integer transactionCount;
     private Long lastExecutionDatetime;
     private Long lastTransactionCreationDatetime;
-    private Boolean locked;
-
+    private Integer locked;
+    private Integer transactionsPerFile;
+    private Integer timeLimitInMinutes;
 }

@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -52,6 +53,7 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
     private GISOutboundDetails gisOutboundDetails;
 
     @Override
+    @JsonIgnore
     public String getHashKey() {
         return getIntegrationProfileFormatId();
     }
@@ -62,6 +64,7 @@ public class ContainerEventOutbound implements DynamoHashAndSortKey<String, Date
     }
 
     @Override
+    @JsonIgnore
     public Date getSortKey() {
         return getCreationTimestamp();
     }

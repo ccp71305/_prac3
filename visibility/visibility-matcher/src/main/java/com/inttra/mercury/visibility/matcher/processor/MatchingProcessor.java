@@ -178,7 +178,7 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
                                         , gisOutboundDetails);
                         if (transactionsPerFile > 1) {
                             containerEventOutboundDao.save(containerEventOutbound);
-                            containerEventOutboundThresholdDao.incrementTransactionCount(ipfId);
+                            containerEventOutboundThresholdDao.incrementTransactionCount(ipfId, transactionsPerFile, integrationProfileFormat.getTimeLimitInMinutes());
                             log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", ipfId, containerEventOutbound.getInboundContainerEventId()) ;
                         } else {
                             sendToOutbound(containerEventOutbound);

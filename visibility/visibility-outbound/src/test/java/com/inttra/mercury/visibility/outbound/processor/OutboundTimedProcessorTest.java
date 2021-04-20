@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.outbound.processor;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
@@ -43,7 +42,7 @@ public class OutboundTimedProcessorTest {
         config.setOutboundS3Bucket("bucket");
         config.setOutboundS3path("path");
         config.setEnabled(true);
-        config.setExecutionThreads(2);
+        config.setExecutionThreads(1);
         config.setExecutionIntervalInSeconds(2);
 
         outboundTimedProcessor = new OutboundTimedProcessor(
@@ -56,20 +55,34 @@ public class OutboundTimedProcessorTest {
 
     @Test
     public void testStart(@Capturing Logger logger) {
+        OutboundProcessorConfig localConfig = new OutboundProcessorConfig();
+        localConfig.setOutboundS3Bucket("bucket");
+        localConfig.setOutboundS3path("path");
+        localConfig.setEnabled(true);
+        localConfig.setExecutionThreads(2);
+        localConfig.setExecutionIntervalInSeconds(2);
+
+        OutboundTimedProcessor localOutboundTimedProcessor = new OutboundTimedProcessor(
+                localConfig,
+                containerEventOutboundThresholdDao,
+                integrationProfileFormatService,
+                gisOutboundGenerator
+        );
+
         new Expectations() {{
             containerEventOutboundThresholdDao.getOutboundThresholds();
             result = Collections.emptyList();
         }};
 
-        outboundTimedProcessor.start();
+        localOutboundTimedProcessor.start();
         try {
             Thread.sleep(100);
         } catch (Exception e) {
             // do nothing
         }
-        outboundTimedProcessor.stop();
+        localOutboundTimedProcessor.stop();
         new Verifications() {{
-            outboundTimedProcessor.process((LocalDateTime) any); times = 2;
+            localOutboundTimedProcessor.process((LocalDateTime) any); times = 2;
         }};
     }
 
@@ -82,7 +95,7 @@ public class OutboundTimedProcessorTest {
     public void lockedIPF(@Capturing Logger logger) {
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
-                .locked(true)
+                .locked(1)
                 .build();
         new Expectations() {{
             containerEventOutboundThresholdDao.getOutboundThresholds();
@@ -97,21 +110,27 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            containerEventOutboundThresholdDao.getOutboundThresholds(); times = 2;
+            containerEventOutboundThresholdDao.getOutboundThresholds(); times = 1;
             containerEventOutboundThresholdDao.lockThreshold(anyInt); times = 0;
         }};
     }
 
     @Test
     public void failedLockedIPF(@Capturing Logger logger) {
+        Integer ipfId = 1;
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
-                .integrationProfileFormatId(1)
-                .locked(false)
+                .integrationProfileFormatId(ipfId)
+                .transactionsPerFile(3)
+                .timeLimitInMinutes(1)
+                .transactionCount(3)
+                .lastExecutionDatetime(0L)
+                .lastTransactionCreationDatetime(0L)
+                .locked(0)
                 .build();
         new Expectations() {{
             containerEventOutboundThresholdDao.getOutboundThresholds();
             result = List.of(outboundThreshold);
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
+            containerEventOutboundThresholdDao.lockThreshold(ipfId);
             result = false;
         }};
 
@@ -123,61 +142,25 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            containerEventOutboundThresholdDao.getOutboundThresholds(); times = 2;
-            containerEventOutboundThresholdDao.lockThreshold(anyInt); times = 2;
+            containerEventOutboundThresholdDao.lockThreshold(ipfId); times = 1;
             containerEventOutboundThresholdDao.unlockThreshold(anyInt); times = 0;
         }};
     }
 
     @Test
-    public void invalidIPF(@Capturing Logger logger) {
+    public void notReady(@Capturing Logger logger) {
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
-                .locked(false)
-                .build();
-        new Expectations() {{
-            containerEventOutboundThresholdDao.getOutboundThresholds();
-            result = List.of(outboundThreshold);
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
-            result = true;
-            integrationProfileFormatService.getIntegrationProfileFormat(anyString);
-            result = null;
-        }};
-
-        outboundTimedProcessor.start();
-        try {
-            Thread.sleep(100);
-        } catch (Exception e) {
-            // do nothing
-        }
-        outboundTimedProcessor.stop();
-        new Verifications() {{
-            containerEventOutboundThresholdDao.getOutboundThresholds(); times = 2;
-            containerEventOutboundThresholdDao.lockThreshold(anyInt); times = 2;
-            containerEventOutboundThresholdDao.unlockThreshold(anyInt); times = 2;
-        }};
-    }
-
-    @Test
-    public void notReady(@Capturing Logger logger, @Mocked IntegrationProfileFormat ipf) {
-        OutboundThreshold outboundThreshold = OutboundThreshold.builder()
-                .integrationProfileFormatId(1)
-                .locked(false)
+                .locked(0)
                 .lastExecutionDatetime(LocalDateTime.now().minusMinutes(1L).toInstant(ZoneOffset.UTC).toEpochMilli())
-                .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(1l).toInstant(ZoneOffset.UTC).toEpochMilli())
+                .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(1).toInstant(ZoneOffset.UTC).toEpochMilli())
                 .transactionCount(0)
+                .transactionsPerFile(3)
+                .timeLimitInMinutes(10)
                 .build();
         new Expectations() {{
             containerEventOutboundThresholdDao.getOutboundThresholds();
             result = List.of(outboundThreshold);
-            containerEventOutboundThresholdDao.lockThreshold(anyInt);
-            result = true;
-            integrationProfileFormatService.getIntegrationProfileFormat(anyString);
-            result = ipf;
-            ipf.getTransactionsPerFile();
-            result = 10;
-            ipf.getTimeLimitInMinutes();
-            result = 10;
         }};
 
         outboundTimedProcessor.start();
@@ -188,18 +171,20 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            logger.debug("Did not reach threshold. Skipping outbound"); times=2;
+            logger.debug("Did not reach threshold. Skipping outbound"); times=1;
         }};
     }
 
     @Test
-    public void noOutputGenerated(@Capturing Logger logger, @Mocked IntegrationProfileFormat ipf) {
+    public void noOutputGenerated(@Capturing Logger logger) {
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
-                .locked(false)
+                .locked(0)
                 .lastExecutionDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
                 .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
                 .transactionCount(20)
+                .transactionsPerFile(5)
+                .timeLimitInMinutes(5)
                 .build();
         OutboundTransactionResults outboundTransactionResults = OutboundTransactionResults.builder()
                 .processedTransactionCount(0)
@@ -210,12 +195,6 @@ public class OutboundTimedProcessorTest {
             result = List.of(outboundThreshold);
             containerEventOutboundThresholdDao.lockThreshold(anyInt);
             result = true;
-            integrationProfileFormatService.getIntegrationProfileFormat(anyString);
-            result = ipf;
-            ipf.getTransactionsPerFile();
-            result = 10;
-            ipf.getTimeLimitInMinutes();
-            result = 1;
             gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;
         }};
@@ -228,18 +207,20 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            containerEventOutboundThresholdDao.unlockThreshold(anyInt); times=2;
+            containerEventOutboundThresholdDao.unlockThreshold(anyInt); times=1;
         }};
     }
 
     @Test
-    public void outputGenerated(@Capturing Logger logger, @Mocked IntegrationProfileFormat ipf) {
+    public void outputGenerated(@Capturing Logger logger) {
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
-                .locked(false)
+                .locked(0)
                 .lastExecutionDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
                 .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
                 .transactionCount(20)
+                .transactionsPerFile(10)
+                .timeLimitInMinutes(1)
                 .build();
         OutboundTransactionResults outboundTransactionResults = OutboundTransactionResults.builder()
                 .processedTransactionCount(10)
@@ -251,12 +232,6 @@ public class OutboundTimedProcessorTest {
             result = List.of(outboundThreshold);
             containerEventOutboundThresholdDao.lockThreshold(anyInt);
             result = true;
-            integrationProfileFormatService.getIntegrationProfileFormat(anyString);
-            result = ipf;
-            ipf.getTransactionsPerFile();
-            result = 10;
-            ipf.getTimeLimitInMinutes();
-            result = 1;
             gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;
         }};
@@ -269,7 +244,7 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            containerEventOutboundThresholdDao.unlockThreshold(anyInt, anyInt, anyLong, anyLong); times=2;
+            containerEventOutboundThresholdDao.unlockThreshold(anyInt, anyInt, anyLong, anyLong); times=1;
         }};
     }
 }

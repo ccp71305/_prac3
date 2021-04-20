@@ -165,7 +165,7 @@ outboundProcessorConfig:
   executionThreads: 4
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra-int-workspace
-  outboundS3path: /intedidata/app/ob/315_IFTSTA_STAGE
+  outboundS3path: intedidata/app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
     threads: 4
     maximumTasks: 10

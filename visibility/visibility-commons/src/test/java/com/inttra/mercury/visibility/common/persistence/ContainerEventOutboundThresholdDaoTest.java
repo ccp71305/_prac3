@@ -23,34 +23,40 @@ public class ContainerEventOutboundThresholdDaoTest {
     @Test
     public void incrementWithoutInsert() {
         Integer integrationProfileFormatId = 1;
+        Integer transactionsPerFile = 1;
+        Integer timeLimitInMinutes = 1;
         new Expectations() {{
-            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId);
+            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
             result = 1;
         }};
-        assertTrue(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId));
+        assertTrue(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes));
     }
 
     @Test
     public void incrementWithInsert() {
         Integer integrationProfileFormatId = 1;
+        Integer transactionsPerFile = 1;
+        Integer timeLimitInMinutes = 1;
         new Expectations() {{
-            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId);
+            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
             result = 0;
-            containerEventOutboundThresholdMapper.addOutboundThreshold(integrationProfileFormatId);
+            containerEventOutboundThresholdMapper.addOutboundThreshold(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
             result = 1;
         }};
-        assertTrue(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId));
+        assertTrue(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes));
     }
 
     @Test
     public void incrementFailure() {
         Integer integrationProfileFormatId = 1;
+        Integer transactionsPerFile = 1;
+        Integer timeLimitInMinutes = 1;
         new Expectations() {{
-            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId);
+            containerEventOutboundThresholdMapper.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
             result = 0;
-            containerEventOutboundThresholdMapper.addOutboundThreshold(integrationProfileFormatId);
+            containerEventOutboundThresholdMapper.addOutboundThreshold(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
             result = 0;
         }};
-        assertFalse(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId));
+        assertFalse(containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes));
     }
 }
