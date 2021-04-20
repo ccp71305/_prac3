@@ -4,6 +4,8 @@ import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.outbound.processor.OutboundSqsProcessor;
+import com.inttra.mercury.visibility.outbound.processor.OutboundTimedProcessor;
 import io.dropwizard.setup.Environment;
 
 public class VisibilityOutboundApplicationInjector extends VisibilityApplicationInjector {
@@ -24,9 +26,12 @@ public class VisibilityOutboundApplicationInjector extends VisibilityApplication
         super.configure();
         bindNetworkServices(applicationConfig.getServiceDefinitions());
         bindJestClient(applicationConfig.getEsConfiguration());
+
         bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
         bind(OutboundProcessorConfig.class).toInstance(applicationConfig.getOutboundProcessorConfig());
+
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
-        //processorBinder.addBinding().to(OutboundProcessor.class);
+        processorBinder.addBinding().to(OutboundTimedProcessor.class);
+        processorBinder.addBinding().to(OutboundSqsProcessor.class);
     }
 }

@@ -150,6 +150,14 @@ outboundProcessorConfig:
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-pr-workspace
   outboundS3path: /predidata/app/ob/315_IFTSTA_STAGE
+  sqsThreadPoolConfig:
+    threads: 8
+    maximumTasks: 10
+  inboundSqsConfig:
+    messagesPerRead: 10
+    waitInSeconds: 10
+    url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_outbound
+    dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_ce_outbound_dlq
 
 eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event

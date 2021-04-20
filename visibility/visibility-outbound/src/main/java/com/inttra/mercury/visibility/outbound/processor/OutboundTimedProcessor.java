@@ -87,7 +87,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
                 Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
                 if (transactionsPerFile <= threshold.getTransactionCount() ||
                         timeThresholdInMinutes <= minutesSinceLastProcessed) {
-                    results = gisOutboundGenerator.createAndSendTransactions(ipfId, transactionsPerFile, lastCreationDate);
+                    results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);
                 } else {
                     log.debug("Did not reach threshold. Skipping outbound");
                 }
