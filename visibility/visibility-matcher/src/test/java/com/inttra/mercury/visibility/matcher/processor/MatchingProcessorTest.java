@@ -10,8 +10,12 @@ import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -48,12 +52,15 @@ public class MatchingProcessorTest {
     private SqsMessageHandler sqsMessageHandler;
     @Mocked
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    @Mocked
+    private FormatService formatService;
+
 
     private SQSConfig sqsConfig;
     private MatcherProcessorConfig config;
     private MatchingProcessor matchingProcessor;
     private ThreadPoolConfig threadPoolConfig;
-    private String SQS_MESSAGE_BODY = "{\n" +
+    private String SNS_MESSAGE_BODY = "{\n" +
             "  \"Type\": \"Notification\",\n" +
             "  \"MessageId\": \"1e210eca-3ac7-5d88-acd4-56442c5efe8d\",\n" +
             "  \"TopicArn\": \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents\",\n" +
@@ -80,6 +87,7 @@ public class MatchingProcessorTest {
         config.setEnabled(true);
         config.setInboundSqsConfig(sqsConfig);
         config.setPendingSqsConfig(sqsConfig);
+        config.setOutboundSqsConfig(sqsConfig);
         config.setThreadPoolConfig(threadPoolConfig);
 
         matchingProcessor = new MatchingProcessor(
@@ -90,81 +98,68 @@ public class MatchingProcessorTest {
                 randomGenerator,
                 containerEventDao,
                 containerEventOutboundDao,
-                containerEventOutboundThresholdDao);
+                containerEventOutboundThresholdDao,
+                formatService);
     }
 
     @Test(expected = ProcessingException.class)
-    public void invalidId() throws Exception {
-        Message message = createMessage();
-        message.setBody(SQS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
+    public void invalidSnsId(@Capturing Logger logger) throws Exception {
+        Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
         matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.deleteMessage(anyString, anyString);
-        }};
-
     }
 
     @Test
-    public void notInsert() throws Exception {
-        Message message = createMessage();
-        message.setBody(SQS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
+    public void notSnsInsert(@Capturing Logger logger) throws Exception {
+        Message message = createMessage(SNS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
         new Verifications() {{
-            containerEventDao.findById(anyString); times=0;
+            logger.info("Ignoring DDB Update or Remove");
         }};
     }
 
     @Test(expected = ProcessingException.class)
-    public void noDDBRecord() throws Exception {
-        Message message = createMessage();
+    public void noDDBRecord(@Capturing Logger logger) throws Exception {
+        Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = Collections.emptyList();
         }};
         matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.deleteMessage(anyString, anyString);
-        }};
     }
 
     @Test
     public void tooManyRecords() throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"), createContainerEvent("2"));
-        Message message = createMessage();
+        Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
+            matchingService.findMatchingTransactions(containerEvents.get(0));
             result = false;
         }};
         matchingProcessor.process(message);
-        new Verifications() {{
-            matchingService.findMatchingTransactions(containerEvents.get(0));
-        }};
     }
 
     @Test
-    public void sendToPending(@Capturing Logger logger) throws Exception {
+    public void sendToPending() throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        Message message = createMessage();
+        Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
             matchingService.findMatchingTransactions((ContainerEvent)any);
             result = false;
-            randomGenerator.randomUUID();
-            result = "1";
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Sending new workflow {} to pending SQS {}", "1",  config.getPendingSqsConfig().getUrl());
+            sqsClient.sendMessage(anyString, anyString);
         }};
     }
 
     @Test
     public void sendToOutboundWithoutSubscriptions() throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        Message message = createMessage();
+        Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
@@ -183,9 +178,9 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void sendToOutboundWithActiveSubscriptions(@Capturing Logger logger) throws Exception {
+    public void outboundWithBatchTransactions() throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        Subscription subscription =                 Subscription.builder()
+        Subscription subscription = Subscription.builder()
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -196,10 +191,16 @@ public class MatchingProcessorTest {
                 .hashKey("sub-1")
                 .build();
         Set<Subscription> subscriptions = Set.of(subscription);
-        Map<String, Subscription> ipfSubscriptionMap = Map.of(
-                "1", subscription
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("10");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscription
         );
-        Message message = createMessage();
+        Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
@@ -207,21 +208,58 @@ public class MatchingProcessorTest {
             result = true;
             integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfile((Set<Subscription>)any);
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            containerEventOutboundDao.save(anyString
-                    , (Subscription)any
-                    , anyString
-                    , (GISOutboundDetails) any); times = 1;
+            containerEventOutboundDao.save((ContainerEventOutbound) any); times = 1;
         }};
     }
 
-    private Message createMessage() {
+    @Test
+    public void outboundWithSingleTransaction() throws Exception {
+        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        Subscription subscription = Subscription.builder()
+                .activeFlag(true)
+                .actions(List.of(
+                        Action.builder()
+                                .actionType(ActionType.EDI)
+                                .refId("1")
+                                .build()
+                ))
+                .hashKey("sub-1")
+                .build();
+        Set<Subscription> subscriptions = Set.of(subscription);
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("1");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscription
+        );
+        Message message = createMessage(SNS_MESSAGE_BODY);
+        new Expectations() {{
+            containerEventDao.findById(anyString);;
+            result = containerEvents;
+            matchingService.findMatchingTransactions((ContainerEvent)any);
+            result = true;
+            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
+            result = ipfSubscriptionMap;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
+        }};
+    }
+
+    private Message createMessage(String body) {
         Message message = new Message();
-        message.setBody(SQS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
+        message.setBody(body);
         message.setReceiptHandle("handle");
         message.setMessageId("sqsMsgId");
         return message;

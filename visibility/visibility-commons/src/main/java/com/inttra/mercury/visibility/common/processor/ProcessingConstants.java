@@ -5,6 +5,7 @@ public class ProcessingConstants {
     public static final String DYNAMO_ID = "dynamoDdId";
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
+    public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
 
     // Receive EDI ID Code
     public static final String RECEIVER_EDI_ID = "receiverEDIId";

@@ -5,22 +5,19 @@ import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.JsonTokenId;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -34,7 +31,6 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -42,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.ATTEMPTS;
+import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.PENDING_START_TIME;
 
@@ -49,7 +46,7 @@ import static com.inttra.mercury.visibility.common.processor.ProcessingConstants
 public class MatchingProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibilityMatcher";
 
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = MatcherObjectMapper.getObjectMapper();
     private final MatchingService matchingService;
     private final IntegrationSubscriptionService integrationSubscriptionService;
     private final RandomGenerator randomGenerator;
@@ -58,6 +55,8 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
     private final SqsMessageHandler sqsMessageHandler;
     private final MatcherProcessorConfig config;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    private final FormatService formatService;
+    private final SQSClient sqsClient;
 
     @Inject
     public MatchingProcessor(SQSClient sqsClient,
@@ -67,27 +66,18 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
                              RandomGenerator randomGenerator,
                              ContainerEventDao containerEventDao,
                              ContainerEventOutboundDao containerEventOutboundDao,
-                             ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao) {
+                             ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
+                             FormatService formatService) {
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.matchingService = matchingService;
         this.integrationSubscriptionService = integrationSubscriptionService;
         this.randomGenerator = randomGenerator;
-        this.objectMapper = getObjectMapper();
         this.containerEventDao = containerEventDao;
         this.containerEventOutboundDao = containerEventOutboundDao;
         this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
-    }
-
-    private ObjectMapper getObjectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
-        SimpleModule module = new SimpleModule();
-        module.addDeserializer(Date.class, new LongDateDeserializer());
-        objectMapper.registerModule(module);
-        JodaModule jodaModule = new JodaModule();
-        objectMapper.registerModule(jodaModule);
-        return objectMapper;
+        this.formatService = formatService;
+        this.sqsClient = sqsClient;
     }
 
     @Override
@@ -108,38 +98,34 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
         try {
-            SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-            log.debug("SNS = {}", sns);
-            DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-            if (!keys.containsKey("id")) {
-                throw new IllegalArgumentException("Dynamo DB Id key not provided.");
+            String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
+            if (containerEventId == null) {
+                throw new IllegalArgumentException("Dynamo DB Id not provided.");
+            } else if ("".equalsIgnoreCase(containerEventId)) {
+                log.info("Ignoring DDB Update or Remove");
+                return;
             }
-            if (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT) {
-                String ddbId = keys.get("id").getS();
-                log.info("Processing DDB Container Event ID : {}", ddbId);
-                ContainerEvent containerEvent = getContainerEvent(ddbId);
-                boolean matched = matchingService.findMatchingTransactions(containerEvent);
+            log.info("Processing DDB Container Event ID : {}", containerEventId);
+            ContainerEvent containerEvent = getContainerEvent(containerEventId);
+            boolean matched = matchingService.findMatchingTransactions(containerEvent);
 
-                // Match transactions
-                if (matched) {
-                    String matchedTransactions = String.join("",
-                            (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
-                                    containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
-                            (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
-                                    containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
-                            (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
-                                    containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
-                            .replaceAll("..$", "");
-                    log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
-                    getSubscriptions(containerEvent);
-                    containerEventDao.update(containerEvent);
-                    persistOutbound(containerEvent);
-                } else {
-                    log.info("Did not match container event Id: {}", containerEvent.getHashKey());
-                    sendToPending(containerEvent);
-                    containerEventDao.update(containerEvent);
-                }
+            // Match transactions
+            if (matched) {
+                String matchedTransactions = String.join("",
+                        (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                                containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                        (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                                containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                        (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                                containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                        .replaceAll("..$", "");
+                log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+                getSubscriptions(containerEvent);
+                containerEventDao.update(containerEvent);
+                persistOutbound(containerEvent);
+            } else {
+                log.info("Did not match container event Id: {}", containerEvent.getHashKey());
+                sendToPending(containerEvent, sqsMessage);
             }
         } catch (Exception e) {
             log.error("Failed Matching Processor", e);
@@ -178,55 +164,136 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
     }
 
     private void persistOutbound(ContainerEvent containerEvent) {
-        integrationSubscriptionService.getSubscriptionsPerIntegrationProfile(containerEvent.getEnrichedProperties().getSubscriptions())
-                .forEach( (integrationProfileFormatId, subscription) -> {
-                    GISOutboundDetails gisOutboundDetails = integrationSubscriptionService.getGisOutboundDetails(integrationProfileFormatId);
-                    ContainerEventOutbound containerEventOutbound =
-                            containerEventOutboundDao.save(integrationProfileFormatId
-                                    , subscription
-                                    , containerEvent.getHashKey()
-                                    , gisOutboundDetails);
-                    containerEventOutboundThresholdDao.incrementTransactionCount(Integer.valueOf(integrationProfileFormatId));
-                    log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormatId, containerEventOutbound.getInboundContainerEventId()) ;
+        integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(containerEvent.getEnrichedProperties().getSubscriptions())
+                .forEach( (integrationProfileFormat, subscription) -> {
+                    Integer ipfId = integrationProfileFormat.getIntegrationProfileId();
+                    Integer transactionsPerFile = integrationProfileFormat.getTransactionsPerFile();
+                    if (transactionsPerFile != null) {
+                        GISOutboundDetails gisOutboundDetails = createGisOutboundDetails(integrationProfileFormat);
+                        ContainerEventOutbound containerEventOutbound =
+                                containerEventOutboundDao.createContainerEventOutbound(
+                                        String.valueOf(ipfId)
+                                        , subscription
+                                        , containerEvent.getHashKey()
+                                        , gisOutboundDetails);
+                        if (transactionsPerFile > 1) {
+                            containerEventOutboundDao.save(containerEventOutbound);
+                            containerEventOutboundThresholdDao.incrementTransactionCount(ipfId, transactionsPerFile, integrationProfileFormat.getTimeLimitInMinutes());
+                            log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", ipfId, containerEventOutbound.getInboundContainerEventId()) ;
+                        } else {
+                            sendToOutbound(containerEventOutbound);
+                        }
+                    } else {
+                        log.error("Missing Status Event configuration for Integration Profile Format Id {}", integrationProfileFormat.getIntegrationProfileFormatId());
+                    }
                 });
     }
 
-    //TODO: update sqsConfig.getOutboundUrl()
-    private void sendToPending(ContainerEvent containerEvent) {
+    //TODO: Increment attempts
+    private void sendToPending(ContainerEvent containerEvent, Message sqsMessage) throws IOException {
+        MetaData metaData = null;
+        if (sqsMessage.getBody().contains("TopicArn")) {
+            String rootWorkflowId = randomGenerator.randomUUID();
+            Map<String, String> projections = new HashMap<>();
+            projections.put(DYNAMO_ID, containerEvent.getHashKey());
+            projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
+            projections.put(ATTEMPTS, String.valueOf(1));
+            metaData = new MetaData.Builder(
+                    rootWorkflowId,
+                    rootWorkflowId,
+                    rootWorkflowId,
+                    null,
+                    null,
+                    COMPONENT,
+                    LocalDateTime.now(Clock.systemUTC()))
+                    .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                    .setProjections(projections)
+                    .build();
+        } else {
+            MetaData originalMetaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            Map<String, String> projections = new HashMap<>();
+            if (originalMetaData.getProjections() != null) {
+                projections.putAll(originalMetaData.getProjections());
+            }
+            int attempt = (projections.containsKey(ATTEMPTS))
+                    ? Integer.parseInt(projections.get(ATTEMPTS))
+                    : 0;
+            projections.put(DYNAMO_ID, containerEvent.getHashKey());
+            projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
+            projections.put(ATTEMPTS, String.valueOf(++attempt));
+
+            metaData = new MetaData.Builder(
+                    originalMetaData.getRootWorkflowId(),
+                    originalMetaData.getParentWorkflowId(),
+                    originalMetaData.getWorkflowId(),
+                    originalMetaData.getBucket(),
+                    originalMetaData.getFileName(),
+                    COMPONENT,
+                    LocalDateTime.now(Clock.systemUTC()))
+                    .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                    .setProjections(projections)
+                    .build();
+        }
+
+        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
+        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(),  this.config.getPendingSqsConfig().getUrl());
+    }
+
+    private GISOutboundDetails createGisOutboundDetails(IntegrationProfileFormat integrationProfileFormat) {
+        try {
+            String receiverEDIId = integrationProfileFormat.getReceiverEdiId();
+
+            Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+            if (format == null) {
+                log.warn("Could not find format {}", integrationProfileFormat.getFormatId());
+                return null;
+            }
+
+            //NOTE: Inbound format set the same as outbound format which may not work for GIS
+            //If output file is not correct, then retrieve inbound format from file
+            return GISOutboundDetails.builder()
+                    .receiverEDIId(receiverEDIId)
+                    .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                    .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                    .build();
+        } catch (Exception e) {
+            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}", integrationProfileFormat.getIntegrationProfileFormatId());
+            return null;
+        }
+    }
+
+    private void sendToOutbound(ContainerEventOutbound containerEventOutbound) {
         String rootWorkflowId = randomGenerator.randomUUID();
         Map<String, String> projections = new HashMap<>();
-        projections.put(DYNAMO_ID, containerEvent.getHashKey());
-        projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        projections.put(ATTEMPTS, String.valueOf(1));
+        projections.put(CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
         MetaData metaData =  new MetaData.Builder(
                 rootWorkflowId, rootWorkflowId, rootWorkflowId, null, null, COMPONENT, LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setProjections(projections)
                 .build();
 
-        //this.sqsClient.sendMessage(this.sqsConfig.getOutboundUrl(), Json.toJsonString(metaData));
-        log.debug("Sending new workflow {} to pending SQS {}", rootWorkflowId,  this.config.getPendingSqsConfig().getUrl());
+        this.sqsClient.sendMessage(this.config.getOutboundSqsConfig().getUrl(), Json.toJsonString(metaData));
+        log.debug("Sending new workflow {} to outbound SQS {}", rootWorkflowId,  this.config.getOutboundSqsConfig().getUrl());
     }
 
-    private static class LongDateDeserializer extends StdDeserializer<Date> {
-        public LongDateDeserializer() {
-            this(null);
-        }
-        public LongDateDeserializer(Class<Date> clazz) {
-            super(clazz);
-        }
-
-        @Override
-        public Date deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-            int currentTokenId = p.getCurrentTokenId();
-            switch (currentTokenId) {
-                case JsonTokenId.ID_NUMBER_INT:
-                    return new Date(Long.parseLong(p.getText()));
-                case JsonTokenId.ID_NUMBER_FLOAT:
-                    return new Date(Double.valueOf(p.getText()).longValue());
-                default:
-                    return null;
-            }
+    // SQS Message may contain an SNS notification from DDB Stream or MetaData object from Pending Process
+    // Determine the type of message, then retrieve ContainerEventId
+    // Null -> ID not provided
+    // "" -> ID can be ignored
+    // "<id>" -> ID can be processed
+    private String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException  {
+        //TODO: find a better way to determine class from string
+        if (sqsMessage.getBody().contains("TopicArn")) {
+            SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
+            log.debug("SNS = {}", sns);
+            DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+            return (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT)
+                    ? keys.get("id").getS()
+                    : "";
+        } else {
+            MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            return metaData.getProjections().get(DYNAMO_ID);
         }
     }
 }

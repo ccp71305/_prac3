@@ -240,7 +240,7 @@ public class TestUtil {
     public static ContainerEventOutbound createContainerEventOutbound() {
         return ContainerEventOutbound.builder()
                 .integrationProfileFormatId(integrationProfileFormatId)
-                .creationTimestamp(createJavaDate())
+                .sequenceNumber(String.valueOf(createJavaDate().getTime()))
                 .subscription(createSubscription())
                 .expiresOn(createJavaDate())
                 .inboundContainerEventId(hashKey)

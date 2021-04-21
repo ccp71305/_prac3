@@ -150,7 +150,7 @@ outboundProcessorConfig:
   executionThreads: 4
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-qa-workspace
-  outboundS3path: /qaedidata/app/ob/315_IFTSTA_STAGE
+  outboundS3path: qaedidata/app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
     threads: 8
     maximumTasks: 10

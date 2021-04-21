@@ -3,7 +3,6 @@ package com.inttra.mercury.visibility.outbound.processor;
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -15,8 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -48,7 +45,6 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     public void start()  {
         IntStream.range(0, config.getExecutionThreads())
                 .forEach(i -> {
-                    log.debug("Start instance " + i);
                     executor.scheduleAtFixedRate(() -> this.process(LocalDateTime.now()), 0, config.getExecutionIntervalInSeconds(), TimeUnit.SECONDS);
                 });
     }
@@ -68,7 +64,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         log.info("Execution start time: {}", executionStart);
         List<OutboundThreshold> thresholdList = containerEventOutboundThresholdDao.getOutboundThresholds();
         thresholdList.stream()
-                .filter(threshold -> !threshold.getLocked())
+                .filter(threshold -> threshold.getLocked() == null || threshold.getLocked() == 0)
                 .forEach(this::lockAndGenerateOutput);
 
     }
@@ -76,31 +72,34 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     private void lockAndGenerateOutput(OutboundThreshold threshold) {
         boolean locked = false;
         Integer ipfId = threshold.getIntegrationProfileFormatId();
+        Integer transactionsPerFile = threshold.getTransactionsPerFile();
+        Integer timeThresholdInMinutes = threshold.getTimeLimitInMinutes();
         OutboundTransactionResults results = null;
         try {
-            locked = containerEventOutboundThresholdDao.lockThreshold(ipfId);
-            if (locked) {
-                IntegrationProfileFormat ipf = getValidIntegrationProfileFormat(ipfId);
-                Integer transactionsPerFile = ipf.getTransactionsPerFile();
-                Integer timeThresholdInMinutes = ipf.getTimeLimitInMinutes();
-                int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
-                Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
-                if (transactionsPerFile <= threshold.getTransactionCount() ||
-                        timeThresholdInMinutes <= minutesSinceLastProcessed) {
+            int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
+            Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
+            log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
+            if (threshold.isNotLocked() &&
+                    (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
+                if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
+                    locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);
                 } else {
-                    log.debug("Did not reach threshold. Skipping outbound");
+                    log.debug("IPF ID {} is already locked", ipfId);
                 }
             } else {
-                log.debug("IPF ID {} is already locked", ipfId);
+                log.debug("Did not reach threshold. Skipping outbound");
             }
         } catch (Exception e) {
             log.error("Failed to process outbound for IPF: {}", ipfId, e);
         } finally {
             if (locked) {
-                if (results != null && results.getProcessedTransactionCount() > 0) {
-                    long now = Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)).getTime();
-                    containerEventOutboundThresholdDao.unlockThreshold(ipfId, results.getProcessedTransactionCount(), now, results.getLastTransactionCreateTimestamp().getTime());
+                if (results != null) {
+                    containerEventOutboundThresholdDao.unlockThreshold(
+                            ipfId,
+                            results.getProcessedTransactionCount(),
+                            Instant.now().toEpochMilli(),
+                            results.getLastTransactionCreateTimestamp().getTime());
                 } else {
                     containerEventOutboundThresholdDao.unlockThreshold(ipfId);
                 }
@@ -108,21 +107,10 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         }
     }
 
-    private IntegrationProfileFormat getValidIntegrationProfileFormat(Integer integrationProfileFormatId) {
-        IntegrationProfileFormat integrationProfileFormat =
-                integrationProfileFormatService.getIntegrationProfileFormat(String.valueOf(integrationProfileFormatId));
-        if (integrationProfileFormat == null) {
-            throw new ProcessingException("Could not find Integration Profile Format with ID " + integrationProfileFormatId);
-        } else if (integrationProfileFormat.getTransactionsPerFile() == null ||
-                integrationProfileFormat.getTimeLimitInMinutes() == null) {
-            throw new ProcessingException("Integration Profile Format with ID " + integrationProfileFormatId + " is missing Status Event Attributes");
-        }
-        return integrationProfileFormat;
-    }
-
-    private Integer getMinutesSinceLastProcessed(Long lastExecutionTIme) {
-        LocalDateTime lastExecutionTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(lastExecutionTIme), ZoneId.of("UTC"));
-        double minutes = Duration.between(LocalDateTime.now(ZoneId.of("UTC")), lastExecutionTime).toSeconds() / 60.0;
+    private Integer getMinutesSinceLastProcessed(Long lastExecutionTimeMillis) {
+        Instant lastExecutionTime = Instant.ofEpochMilli(lastExecutionTimeMillis);
+        double minutes = Duration.between(lastExecutionTime, Instant.now()).toSeconds() / 60.0;
+        log.debug("Last execution time = {}, minutes from now is {}", lastExecutionTime, minutes);
         return (int)Math.ceil(minutes);
     }
 }

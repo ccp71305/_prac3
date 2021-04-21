@@ -151,7 +151,7 @@ outboundProcessorConfig:
   executionThreads: 4
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-cv-workspace
-  outboundS3path: /cvtedidata/app/ob/315_IFTSTA_STAGE
+  outboundS3path: cvtedidata/app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
     threads: 8
     maximumTasks: 10

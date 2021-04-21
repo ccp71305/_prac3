@@ -33,7 +33,7 @@ import static com.inttra.mercury.visibility.common.processor.ProcessingConstants
 
 @Slf4j
 public class InboundEdiProcessor implements StatusEventProcessor<Message> {
-    public static final String COMPONENT = "visibility";
+    public static final String COMPONENT = "visibility-inbound";
     private final S3WorkspaceService s3WorkspaceService;
     private final InboundMapperFactory ediMapperFactory;
     private final ContainerEventService containerEventService;

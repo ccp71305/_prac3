@@ -11,8 +11,8 @@ import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 
@@ -37,25 +37,37 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
      * @return List of rows to be sent as outbound transactions
      */
     public List<ContainerEventOutbound> getUnprocessedTransactions(Integer integrationProfileFormatId, Date creationTimestamp) {
-        String ipf = String.valueOf(integrationProfileFormatId);
-        String dateInMills = String.valueOf(creationTimestamp.getTime());
-        return query(ipf, dateInMills, "integrationProfileFormatId = :hashKeyValue and creationTimestamp > :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        String ipfId = String.valueOf(integrationProfileFormatId);
+        String dateAsString = String.valueOf(creationTimestamp.getTime());
+        return query(null, ipfId, dateAsString,"integrationProfileFormatId = :hashKeyValue and sequenceNumber > :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+    }
+
+    public ContainerEventOutbound createContainerEventOutbound(String integrationProfileFormatId,
+                                                               Subscription subscription,
+                                                               String inboundContainerEventId,
+                                                               GISOutboundDetails gisOutboundDetails) {
+        Instant now = Instant.now();
+        return ContainerEventOutbound.builder()
+                .integrationProfileFormatId(integrationProfileFormatId)
+                .inboundContainerEventId(inboundContainerEventId)
+                .subscription(subscription)
+                .gisOutboundDetails(gisOutboundDetails)
+                .sequenceNumber(String.valueOf(Date.from(now).getTime()))
+                .expiresOn(Date.from(now.plus(DAYS_BEFORE_EXPIRING, ChronoUnit.DAYS)))
+                .build();
     }
 
     public  ContainerEventOutbound save(String integrationProfileFormatId,
                                         Subscription subscription,
                                         String inboundContainerEventId,
                                         GISOutboundDetails gisOutboundDetails) {
-        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
-                .integrationProfileFormatId(integrationProfileFormatId)
-                .inboundContainerEventId(inboundContainerEventId)
-                .subscription(subscription)
-                .gisOutboundDetails(gisOutboundDetails)
-                .creationTimestamp(Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)))
-                .expiresOn(Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)))
-                .build();
+        ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(
+                integrationProfileFormatId,
+                subscription,
+                inboundContainerEventId,
+                gisOutboundDetails
+        );
         return save(containerEventOutbound);
     }
-
 }
 

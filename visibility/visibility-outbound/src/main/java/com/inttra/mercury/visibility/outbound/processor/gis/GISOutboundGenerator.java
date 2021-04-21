@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
@@ -52,10 +53,15 @@ public class GISOutboundGenerator {
                     persistToS3(fileContents);
                 });
         log.debug("Generated {} files ", fileCount.get());
-        return OutboundTransactionResults.builder()
-                .processedTransactionCount(transactionCount)
-                .lastTransactionCreateTimestamp(containerEventOutboundList.get(transactionCount-1).getCreationTimestamp())
-                .build();
+        return (fileCount.get() == 0)
+                ?  OutboundTransactionResults.builder()
+                        .processedTransactionCount(0)
+                        .lastTransactionCreateTimestamp(lastTransactionCreateDate)
+                        .build()
+                : OutboundTransactionResults.builder()
+                        .processedTransactionCount(transactionCount)
+                        .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
+                        .build();
     }
 
     private <T> Stream<List<T>> splitListPerBatchSize(List<T> inputList, int batchSize) {
@@ -75,6 +81,9 @@ public class GISOutboundGenerator {
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
         try {
+            if (containerEventOutbound.getGisOutboundDetails() == null) {
+                containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
+            }
             ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
             return gisTransaction.build(containerEventOutbound, containerEvent);
         } catch (Exception e) {
@@ -105,5 +114,10 @@ public class GISOutboundGenerator {
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
         String fileContent = generateTransaction(containerEventOutbound);
         persistToS3(fileContent);
+    }
+
+    private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
+        long dateInMillis = Long.parseLong(containerEventOutbound.getSequenceNumber());
+        return new Date(dateInMillis);
     }
 }

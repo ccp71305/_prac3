@@ -15,4 +15,5 @@ public class MatcherProcessorConfig implements ProcessorConfig {
     private SQSConfig inboundSqsConfig;
     private boolean enabled = false;
     private SQSConfig pendingSqsConfig;
+    private SQSConfig outboundSqsConfig;
 }
