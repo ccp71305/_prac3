@@ -53,7 +53,7 @@ public class MercuryCompanyServiceTest {
     when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1001).build());
     mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest1);
     verify(networkParticipantDao, times(1)).addNetworkParticipant(any(NetworkParticipant.class));
-    verify(entitlementsDao, times(3)).addEntitlement(any(Entitlement.class));
+    verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
     verify(networkParticipantDao, times(1)).getLanguageName(anyString());
     verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
   }
