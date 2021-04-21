@@ -5,7 +5,7 @@ Application=booking-outbound \
 AccountId=642960533737 \
 AuthServiceURI=https://api.inttra.com \
 BookingServiceURI=https://api.inttra.com \
-PartnerIntegrationLambdaRole=INTTRA2-LAMBDA-PR-BK-OB-REPROCESS \
+BookingOutboundLambdaRole=INTTRA2-LAMBDA-PR-BK-OB-REPROCESS \
 LambdaCodePath=LAMBDA_CODE_PATH \
 BookingClientSecretPath=/inttra2/prod/booking/mercuryservices/authclientsecret \
 --no-fail-on-empty-changeset
