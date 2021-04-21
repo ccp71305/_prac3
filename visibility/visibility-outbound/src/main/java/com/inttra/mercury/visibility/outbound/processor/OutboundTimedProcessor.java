@@ -14,8 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -80,7 +78,8 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         try {
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
-            if ((threshold.getLocked() == null || threshold.getLocked() == 0) &&
+            log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
+            if (threshold.isNotLocked() &&
                     (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
                 if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
                     locked = true;
@@ -95,9 +94,12 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
             log.error("Failed to process outbound for IPF: {}", ipfId, e);
         } finally {
             if (locked) {
-                if (results != null && results.getProcessedTransactionCount() > 0) {
-                    long now = Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC)).getTime();
-                    containerEventOutboundThresholdDao.unlockThreshold(ipfId, results.getProcessedTransactionCount(), now, results.getLastTransactionCreateTimestamp().getTime());
+                if (results != null) {
+                    containerEventOutboundThresholdDao.unlockThreshold(
+                            ipfId,
+                            results.getProcessedTransactionCount(),
+                            Instant.now().toEpochMilli(),
+                            results.getLastTransactionCreateTimestamp().getTime());
                 } else {
                     containerEventOutboundThresholdDao.unlockThreshold(ipfId);
                 }
@@ -105,9 +107,10 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         }
     }
 
-    private Integer getMinutesSinceLastProcessed(Long lastExecutionTIme) {
-        LocalDateTime lastExecutionTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(lastExecutionTIme), ZoneId.of("UTC"));
-        double minutes = Duration.between(LocalDateTime.now(ZoneId.of("UTC")), lastExecutionTime).toSeconds() / 60.0;
+    private Integer getMinutesSinceLastProcessed(Long lastExecutionTimeMillis) {
+        Instant lastExecutionTime = Instant.ofEpochMilli(lastExecutionTimeMillis);
+        double minutes = Duration.between(lastExecutionTime, Instant.now()).toSeconds() / 60.0;
+        log.debug("Last execution time = {}, minutes from now is {}", lastExecutionTime, minutes);
         return (int)Math.ceil(minutes);
     }
 }

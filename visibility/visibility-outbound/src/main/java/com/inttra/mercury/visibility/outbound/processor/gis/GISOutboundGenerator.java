@@ -53,10 +53,15 @@ public class GISOutboundGenerator {
                     persistToS3(fileContents);
                 });
         log.debug("Generated {} files ", fileCount.get());
-        return OutboundTransactionResults.builder()
-                .processedTransactionCount(transactionCount)
-                .lastTransactionCreateTimestamp(containerEventOutboundList.get(transactionCount-1).getCreationTimestamp())
-                .build();
+        return (fileCount.get() == 0)
+                ?  OutboundTransactionResults.builder()
+                        .processedTransactionCount(0)
+                        .lastTransactionCreateTimestamp(lastTransactionCreateDate)
+                        .build()
+                : OutboundTransactionResults.builder()
+                        .processedTransactionCount(transactionCount)
+                        .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
+                        .build();
     }
 
     private <T> Stream<List<T>> splitListPerBatchSize(List<T> inputList, int batchSize) {
@@ -109,5 +114,10 @@ public class GISOutboundGenerator {
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
         String fileContent = generateTransaction(containerEventOutbound);
         persistToS3(fileContent);
+    }
+
+    private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
+        long dateInMillis = Long.parseLong(containerEventOutbound.getSequenceNumber());
+        return new Date(dateInMillis);
     }
 }

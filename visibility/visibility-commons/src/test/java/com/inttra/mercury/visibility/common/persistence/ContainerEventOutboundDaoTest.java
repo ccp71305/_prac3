@@ -41,7 +41,7 @@ public class ContainerEventOutboundDaoTest {
                 null);
 
         assertEquals(integrationProfileFormatId, containerEventOutbound.getIntegrationProfileFormatId());
-        assertNotNull(containerEventOutbound.getCreationTimestamp());
+        assertNotNull(containerEventOutbound.getSequenceNumber());
     }
 
 }

@@ -11,9 +11,9 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 
 import javax.inject.Inject;
 import java.time.Clock;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,15 +41,19 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 		if (Strings.isNullOrEmpty(containerEvent.getHashKey())) {
 			containerEvent.setHashKey(UUID.randomUUID().toString());
 		}
-		containerEvent.setExpiresOn(java.util.Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)));
+		containerEvent.setExpiresOn(generateExpiryDate());
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.save(containerEvent);
 	}
 
 	@Override
 	public  ContainerEvent update(ContainerEvent containerEvent) {
-		containerEvent.setExpiresOn(java.util.Date.from(LocalDateTime.now().plusDays(DAYS_BEFORE_EXPIRING).toInstant(ZoneOffset.UTC)));
+		containerEvent.setExpiresOn(generateExpiryDate());
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.update(containerEvent);
+	}
+
+	private java.util.Date generateExpiryDate() {
+		return java.util.Date.from(Instant.now().plus(DAYS_BEFORE_EXPIRING, ChronoUnit.DAYS));
 	}
 }
