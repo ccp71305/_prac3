@@ -158,6 +158,12 @@ public class MercuryCompanyService {
                 .effectiveStartDateUtc(new Date())
                 .build());
 
+        baseEntitlements.add(Entitlement.builder()
+                .module(ModuleType.ShippingInstruction)
+                .networkParticipantId(networkParticipantId)
+                .effectiveStartDateUtc(new Date())
+                .build());
+
         return baseEntitlements;
     }
 
