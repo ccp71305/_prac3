@@ -240,7 +240,8 @@ public class BLDao {
             while (resultSet.next()) {
                 int companyTypeId = resultSet.getInt("company_type_id");
                 TransactionParty party = new TransactionParty();
-                party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
+                if(companyTypeId != 0)
+                    party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
                 party.setPartyINTTRACompanyId(resultSet.getString("es_company_id"));
                 party.setPartyName(resultSet.getString("company_name"));
                 party.setAddress(resultSet.getString("address"));
@@ -271,7 +272,9 @@ public class BLDao {
             while (resultSet.next()) {
                 Contact contact = new Contact();
                 contact.setName(resultSet.getString("contact_name"));
-                contact.setContactType(ContactType.fromValue(resultSet.getInt("company_contact_type_id")));
+                int companyContactTypeId = resultSet.getInt("company_contact_type_id");
+                if(companyContactTypeId != 0)
+                    contact.setContactType(ContactType.fromValue(companyContactTypeId));
                 String cmpContactId = resultSet.getString("company_contact_id");
                 setCommunication(contact, cmpContactId);
                 contacts.add(contact);
@@ -331,7 +334,9 @@ public class BLDao {
             while (resultSet.next()) {
                 PackageDetails packageDetails = new PackageDetails();
                 packageDetails.setLineNumber(resultSet.getInt("sequence"));
-                packageDetails.setPackageType(PackageType.fromValue(resultSet.getInt("package_level_type_id")));
+                int packageLevelTypeId = resultSet.getInt("package_level_type_id");
+                if(packageLevelTypeId != 0)
+                    packageDetails.setPackageType(PackageType.fromValue(packageLevelTypeId));
                 if (packageDetails.getPackageType() == PackageType.OUTER) {
                     packageDetails.setCount(resultSet.getInt("package_count"));
                     packageDetails.setTypeCode(resultSet.getString("description"));
@@ -389,14 +394,16 @@ public class BLDao {
                 int containerMeaTypeId = resultSet.getInt("container_mea_type_id");
                 int uomCategoryValueId = resultSet.getInt("uom_category_value_id");
                 String value = resultSet.getString("value");
-                if (containerMeaTypeId == 5) {
-                    equipment.setNetWeight(new Weight(WeightType.fromValue(uomCategoryValueId), value));
-                } else if (containerMeaTypeId == 2) {
-                    equipment.setNetVolume(new Volume(VolumeType.fromValue(uomCategoryValueId), value));
-                } else if (containerMeaTypeId == 3) {
-                    equipment.setAirFlow(new AirFlow(AirFlowType.fromValue(uomCategoryValueId), Double.valueOf(value)));
-                } else if (containerMeaTypeId == 4) {
-                    equipment.setTemperature(new Temperature(TemperatureType.fromValue(uomCategoryValueId), value));
+                if(uomCategoryValueId != 0 ) {
+                    if (containerMeaTypeId == 5) {
+                        equipment.setNetWeight(new Weight(WeightType.fromValue(uomCategoryValueId), value));
+                    } else if (containerMeaTypeId == 2) {
+                        equipment.setNetVolume(new Volume(VolumeType.fromValue(uomCategoryValueId), value));
+                    } else if (containerMeaTypeId == 3) {
+                        equipment.setAirFlow(new AirFlow(AirFlowType.fromValue(uomCategoryValueId), Double.valueOf(value)));
+                    } else if (containerMeaTypeId == 4) {
+                        equipment.setTemperature(new Temperature(TemperatureType.fromValue(uomCategoryValueId), value));
+                    }
                 }
             }
         } catch (Exception ex) {
@@ -455,7 +462,8 @@ public class BLDao {
             while (resultSet.next()) {
                 Charge charge = new Charge();
                 int freight_term_type_id = resultSet.getInt("freight_term_type_id");
-                charge.setPaymentTermType(PaymentTermType.fromValue(freight_term_type_id));
+                if(freight_term_type_id != 0)
+                    charge.setPaymentTermType(PaymentTermType.fromValue(freight_term_type_id));
                 charge.setChargeType(resultSet.getString("chargetype"));
                 charge.setAmount(resultSet.getInt("amount"));
                 charge.setCurrentType(resultSet.getString("currencycode"));
@@ -517,7 +525,9 @@ public class BLDao {
             List<ChargeReference> chargeReferences = new ArrayList<>();
             while (resultSet.next()) {
                 ChargeReference chargeReference = new ChargeReference();
-                chargeReference.setReferenceType(ChargeReferenceType.fromValue(resultSet.getInt("charge_reference_type_id")));
+                int chargeReferenceTypeId = resultSet.getInt("charge_reference_type_id");
+                if(chargeReferenceTypeId != 0)
+                    chargeReference.setReferenceType(ChargeReferenceType.fromValue(chargeReferenceTypeId));
                 chargeReference.setValue(resultSet.getString("value"));
                 chargeReferences.add(chargeReference);
             }
@@ -545,13 +555,18 @@ public class BLDao {
                 transport.setCarrierScac(resultSet.getString("carrier_scac_code"));
                 transport.setConveyanceNumber(resultSet.getString("conveyance_number"));
                 transport.setVesselName(resultSet.getString("transport_name"));
-                if (resultSet.getInt("transportation_means_type_id") != 0)
-                    transport.setMeans(TransportMeansType.fromValue(resultSet.getInt("transportation_means_type_id")));
-                transport.setMode(TransportModeType.fromValue(resultSet.getInt("transportation_mode_id")));
+                int transMeansTypeId = resultSet.getInt("transportation_means_type_id");
+                if (transMeansTypeId != 0)
+                    transport.setMeans(TransportMeansType.fromValue(transMeansTypeId));
+                int transModeId = resultSet.getInt("transportation_mode_id");
+                if(transModeId != 0)
+                    transport.setMode(TransportModeType.fromValue(transModeId));
                 transport.setServiceName(resultSet.getString("transportation_service"));
                 transport.setCode(resultSet.getString("transport_code"));
                 transport.setVesselFlagCountry(resultSet.getString("vessel_country_code"));
-                transport.setStage(TransportStageType.fromValue(resultSet.getInt("transportation_type_id")));
+                int transTypeId = resultSet.getInt("transportation_type_id");
+                if(transTypeId != 0)
+                    transport.setStage(TransportStageType.fromValue(transTypeId));
                 setTransportLocation(transport, resultSet.getInt("transportation_id"));
                 transports.add(transport);
             }
@@ -589,7 +604,8 @@ public class BLDao {
         while (resultSet.next()) {
             Location location = new Location();
             int type = resultSet.getInt("location_type_id");
-            location.setLocationType(LocationType.fromValue(type));
+            if(type != 0)
+                location.setLocationType(LocationType.fromValue(type));
             location.setIdentifierType(LocationIdentifierType.UNLOC);
             location.setIdentifierValue(resultSet.getString("uncode"));
             location.setCity(resultSet.getString("city"));
@@ -638,11 +654,14 @@ public class BLDao {
             resultSet = preparedStatement.executeQuery();
 
             while (resultSet.next()) {
-                LocationDate locationDate = new LocationDate(LocationDateType.fromValue(resultSet.getInt("location_date_type_id")),
-                        resultSet.getString("location_date"),
-                        DateFormat.CCYYMMDD
-                );
-                locationDates.add(locationDate);
+                int locationDateTypeId = resultSet.getInt("location_date_type_id");
+                if(locationDateTypeId != 0) {
+                    LocationDate locationDate = new LocationDate(LocationDateType.fromValue(locationDateTypeId),
+                            resultSet.getString("location_date"),
+                            DateFormat.CCYYMMDD
+                    );
+                    locationDates.add(locationDate);
+                }
             }
             return locationDates;
         } catch (Exception ex) {
@@ -664,14 +683,17 @@ public class BLDao {
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 int lineItemMeaTypeId = resultSet.getInt("line_item_mea_type_id");
-                if (lineItemMeaTypeId == 2) {
-                    Volume vol = new Volume(VolumeType.fromValue(resultSet.getInt("uom_category_value_id")),
-                            resultSet.getString("value"));
-                    packageDetails.setGoodsGrossVolume(vol);
-                } else if (lineItemMeaTypeId == 3) {
-                    Weight weight = new Weight(WeightType.fromValue(resultSet.getInt("uom_category_value_id")),
-                            resultSet.getString("value"));
-                    packageDetails.setGoodsGrossWeight(weight);
+                int uomCatValueId = resultSet.getInt("uom_category_value_id");
+                if(uomCatValueId != 0) {
+                    if (lineItemMeaTypeId == 2) {
+                        Volume vol = new Volume(VolumeType.fromValue(uomCatValueId),
+                                resultSet.getString("value"));
+                        packageDetails.setGoodsGrossVolume(vol);
+                    } else if (lineItemMeaTypeId == 3) {
+                        Weight weight = new Weight(WeightType.fromValue(uomCatValueId),
+                                resultSet.getString("value"));
+                        packageDetails.setGoodsGrossWeight(weight);
+                    }
                 }
             }
         } catch (Exception ex) {
@@ -719,14 +741,17 @@ public class BLDao {
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 int lineItemMeaTypeId = resultSet.getInt("cont_line_item_mea_type_id");
-                if (lineItemMeaTypeId == 2) {
-                    Volume volume = new Volume(VolumeType.fromValue(resultSet.getInt("uom_category_value_id")),
-                            resultSet.getString("value"));
-                    splitGoodsDetail.setGrossVolume(volume);
-                } else if (lineItemMeaTypeId == 3) {
-                    Weight weight = new Weight(WeightType.fromValue(resultSet.getInt("uom_category_value_id")),
-                            resultSet.getString("value"));
-                    splitGoodsDetail.setGrossWeight(weight);
+                int uomCatValueId = resultSet.getInt("uom_category_value_id");
+                if(uomCatValueId != 0) {
+                    if (lineItemMeaTypeId == 2) {
+                        Volume volume = new Volume(VolumeType.fromValue(uomCatValueId),
+                                resultSet.getString("value"));
+                        splitGoodsDetail.setGrossVolume(volume);
+                    } else if (lineItemMeaTypeId == 3) {
+                        Weight weight = new Weight(WeightType.fromValue(uomCatValueId),
+                                resultSet.getString("value"));
+                        splitGoodsDetail.setGrossWeight(weight);
+                    }
                 }
             }
         } catch (Exception ex) {
@@ -769,7 +794,9 @@ public class BLDao {
             while (resultSet.next()) {
                 EquipmentReference reference = new EquipmentReference();
                 reference.setEquipmentReferenceValue(resultSet.getString("value"));
-                reference.setEquipmentReferenceType(EquipmentReferenceType.fromValue(resultSet.getInt("container_reference_type_id")));
+                int containerReferenceTypeId = resultSet.getInt("container_reference_type_id");
+                if(containerReferenceTypeId != 0)
+                    reference.setEquipmentReferenceType(EquipmentReferenceType.fromValue(containerReferenceTypeId));
                 references.add(reference);
             }
             equipment.setReferences(references);
@@ -794,7 +821,9 @@ public class BLDao {
             while (resultSet.next()) {
                 ContainerSeal containerSeal = new ContainerSeal();
                 containerSeal.setValue(resultSet.getString("seal_number"));
-                containerSeal.setSealIssuerType(SealIssuerType.fromValue(resultSet.getInt("seal_issuer_type_id")));
+                int sealIssuerTypeId = resultSet.getInt("seal_issuer_type_id");
+                if(sealIssuerTypeId != 0)
+                    containerSeal.setSealIssuerType(SealIssuerType.fromValue(sealIssuerTypeId));
                 containerSeals.add(containerSeal);
             }
             equipment.setContainerSeals(containerSeals);
@@ -833,10 +862,12 @@ public class BLDao {
             dangerousGood.setSubstanceNumber(resultSet.getString("page_number"));
             dangerousGood.setShippingName(resultSet.getString("proper_shipping_name"));
             int dangerGroupId = resultSet.getInt("packing_group");
-            dangerousGood.setPackageDangerType(DangerType.fromValue(dangerGroupId));
+            if(dangerGroupId != 0)
+                dangerousGood.setPackageDangerType(DangerType.fromValue(dangerGroupId));
             dangerousGood.setShipmentFlashpoint(resultSet.getString("flash_point"));
             int flashPointUOMId = resultSet.getInt("flash_point_uom_id");
-            dangerousGood.setShipmentFlashPointType(TemperatureType.fromValue(flashPointUOMId));
+            if(flashPointUOMId != 0)
+                dangerousGood.setShipmentFlashPointType(TemperatureType.fromValue(flashPointUOMId));
             dangerousGood.setEmsNumber(resultSet.getString("ems_number"));
             dangerousGood.setHazardInformation(resultSet.getString("placard"));
             dangerousGood.setAdditionalInformation(resultSet.getString("comments"));
@@ -908,13 +939,16 @@ public class BLDao {
             List<GoodsReference> references = new ArrayList<>();
             while (resultSet.next()) {
                 String value = resultSet.getString("value");
-                GoodsReferenceType refType = GoodsReferenceType.fromValue(resultSet.getInt("line_item_reference_type_id"));
-                Date issueDate = resultSet.getDate("issuance_date");
-                Date expiryDate = resultSet.getDate("expiration_date");
-                GoodsReference goodReference = new GoodsReference(refType, value, DateFormat.CCYYMMDD,
-                        issueDate != null ? issueDate.toString() : "",
-                        expiryDate != null ? expiryDate.toString() : "");
-                references.add(goodReference);
+                int lineItemRefTypeId = resultSet.getInt("line_item_reference_type_id");
+                if(lineItemRefTypeId != 0) {
+                    GoodsReferenceType refType = GoodsReferenceType.fromValue(lineItemRefTypeId);
+                    Date issueDate = resultSet.getDate("issuance_date");
+                    Date expiryDate = resultSet.getDate("expiration_date");
+                    GoodsReference goodReference = new GoodsReference(refType, value, DateFormat.CCYYMMDD,
+                            issueDate != null ? issueDate.toString() : "",
+                            expiryDate != null ? expiryDate.toString() : "");
+                    references.add(goodReference);
+                }
             }
             packageDetails.setGoodsReferences(references);
         } catch (Exception ex) {
@@ -958,8 +992,10 @@ public class BLDao {
             resultSet = preparedStatement.executeQuery();
             List<GoodsClassification> classifications = new ArrayList<>();
             while (resultSet.next()) {
-                classifications.add(new GoodsClassification(GoodsClassificationType.fromValue(resultSet.getInt("line_item_attribute_type_id")),
-                        resultSet.getString("value")));
+                int lineItemAttrTypeId = resultSet.getInt("line_item_attribute_type_id");
+                if(lineItemAttrTypeId != 0)
+                    classifications.add(new GoodsClassification(GoodsClassificationType.fromValue(lineItemAttrTypeId),
+                            resultSet.getString("value")));
             }
             packageDetails.setGoodsClassifications(classifications);
         } catch (Exception ex) {
