@@ -30,8 +30,6 @@
         <module>visibility-inbound</module>
         <module>visibility-matcher</module>
         <module>visibility-outbound</module>
-        <!--
         <module>visibility-pending</module>
-        -->
     </modules>
 </project>
