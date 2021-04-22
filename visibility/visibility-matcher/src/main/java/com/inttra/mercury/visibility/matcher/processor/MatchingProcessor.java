@@ -189,7 +189,6 @@ public class MatchingProcessor implements StatusEventProcessor<Message> {
                 });
     }
 
-    //TODO: Increment attempts
     private void sendToPending(ContainerEvent containerEvent, Message sqsMessage) throws IOException {
         MetaData metaData = null;
         if (sqsMessage.getBody().contains("TopicArn")) {

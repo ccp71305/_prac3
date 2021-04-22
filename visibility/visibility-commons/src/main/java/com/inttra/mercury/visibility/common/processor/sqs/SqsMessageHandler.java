@@ -93,7 +93,7 @@ public class SqsMessageHandler {
     }
 
     // Create runnable worker task
-    private Runnable createTask(Message sqsMessage) {
+    protected Runnable createTask(Message sqsMessage) {
         return new Runnable() {
             @Override
             public void run() {
