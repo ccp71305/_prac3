@@ -1,0 +1,210 @@
+package com.inttra.mercury.visibility.common.processor.matcher;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.google.inject.Inject;
+import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.config.SQSConfig;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
+
+@Slf4j
+public abstract class AbstractMatcher {
+
+    private final SQSClient sqsClient;
+    private final TransactionSearchService transactionSearchService;
+    private final IntegrationSubscriptionService integrationSubscriptionService;
+    private final RandomGenerator randomGenerator;
+    private final ContainerEventDao containerEventDao;
+    private final ContainerEventOutboundDao containerEventOutboundDao;
+    private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    private final FormatService formatService;
+    private final SQSConfig outboundSQS;
+
+    @Inject
+    public AbstractMatcher(SQSClient sqsClient,
+                           TransactionSearchService transactionSearchService,
+                           IntegrationSubscriptionService integrationSubscriptionService,
+                           RandomGenerator randomGenerator,
+                           ContainerEventDao containerEventDao,
+                           ContainerEventOutboundDao containerEventOutboundDao,
+                           ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
+                           FormatService formatService,
+                           SQSConfig outboundSQS) {
+        this.sqsClient = sqsClient;
+        this.transactionSearchService = transactionSearchService;
+        this.integrationSubscriptionService = integrationSubscriptionService;
+        this.randomGenerator = randomGenerator;
+        this.containerEventDao = containerEventDao;
+        this.containerEventOutboundDao = containerEventOutboundDao;
+        this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
+        this.formatService = formatService;
+        this.outboundSQS = outboundSQS;
+    }
+
+    abstract protected String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException;
+    abstract protected void processPending(ContainerEvent containerEvent) throws IOException;
+    abstract protected String getMetadataComponentName();
+
+    /**
+     * Get ContainerEvent object from DDB for the given ID
+     * @param dynamoDbId - DDB ID of Container Event Transaction
+     * @return ContainerEvent object or null if not found
+     * @throws ProcessingException - If not found
+     */
+    protected ContainerEvent getContainerEvent(String dynamoDbId) throws ProcessingException {
+        List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
+        if (containerEvents == null || containerEvents.isEmpty() || containerEvents.get(0) == null) {
+            throw new ProcessingException(String.format("Could not find Container Event from DDB with id %s", dynamoDbId));
+        }
+        return containerEvents.get(0);
+    }
+
+    /**
+     * Update ContainerEvent with matched transactions
+     * @param containerEvent - Container Event with references to be matched to transactions
+     * @return boolean - True found matching transactions (BK, SI, or BL)
+     * False - did not find any matching transactions
+     * @throws ProcessingException - If not found
+     */
+    protected boolean updateContainerEventWithMatchedTransactions(ContainerEvent containerEvent) throws IOException {
+        return transactionSearchService.findMatchingTransactions(containerEvent);
+    }
+
+    /**
+     * Process Container Event which has matched transactions
+     * - Find subscriptions for unique list of company's
+     * - Save enriched data to Container Event DDB
+     * - Send Inbound Container Event to subscribed customers
+     * @param containerEvent - Inbound Container Event with matched transactions
+     */
+    protected void processMatchedContainer(ContainerEvent containerEvent) {
+        String matchedTransactions = String.join("",
+                (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                        containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                        containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                        containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                .replaceAll("..$", "");
+        log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+        getSubscriptions(containerEvent);
+        containerEventDao.update(containerEvent);
+        processOutbound(containerEvent);
+    }
+
+    /**
+     * Find subscriptions for each unique company (matched and 4F)
+     * @param containerEvent - Inbound Container Event with matched transactions and 4F references
+     */
+    protected void getSubscriptions(ContainerEvent containerEvent) {
+        Set<String> companyIds = new HashSet<>();
+        // get 4F recipients from inbound message
+        companyIds.addAll(
+                (containerEvent.getContainerEventSubmission().getRecipients() != null)
+                        ? containerEvent.getContainerEventSubmission().getRecipients()
+                        : Collections.emptySet()
+        );
+        // get company ids from matched transactions
+        companyIds.addAll(
+                (containerEvent.getEnrichedProperties().getRecipientCompanyIds() != null)
+                        ? containerEvent.getEnrichedProperties().getRecipientCompanyIds()
+                        : Collections.emptySet()
+        );
+
+        // get set of subscriptions for company ids subscribed to receive T&T outbound
+        containerEvent.getEnrichedProperties()
+                .setSubscriptions(integrationSubscriptionService.getSubscriptions(companyIds));
+    }
+
+    /**
+     * Save inbound container event to outbound container event, for company's wanting batched transactions
+     * Send inbound container event to Outbound SQS, for company's wanting single transaction files
+     * @param containerEvent - Inbound container event
+     */
+    protected void processOutbound(ContainerEvent containerEvent) {
+        integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(containerEvent.getEnrichedProperties().getSubscriptions())
+                .forEach( (integrationProfileFormat, subscription) -> {
+                    ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
+                    if (integrationProfileFormat.getTransactionsPerFile() > 1) {
+                        containerEventOutboundDao.save(containerEventOutbound);
+                        containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
+                        log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
+                    } else {
+                        sendToOutbound(containerEventOutbound);
+                    }
+                });
+    }
+
+    protected ContainerEventOutbound createContainerEventOutbound(IntegrationProfileFormat integrationProfileFormat,
+                                                                  Subscription subscription,
+                                                                  ContainerEvent containerEvent) {
+        GISOutboundDetails gisOutboundDetails = createGisOutboundDetails(integrationProfileFormat);
+        return containerEventOutboundDao.createContainerEventOutbound(
+                        String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId())
+                        , subscription
+                        , containerEvent.getHashKey()
+                        , gisOutboundDetails);
+    }
+
+    protected GISOutboundDetails createGisOutboundDetails(IntegrationProfileFormat integrationProfileFormat) {
+        try {
+            String receiverEDIId = integrationProfileFormat.getReceiverEdiId();
+            Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+            if (format == null) {
+                log.warn("Could not find format {}", integrationProfileFormat.getFormatId());
+                return null;
+            }
+
+            //NOTE: Inbound format set the same as outbound format which may not work for GIS
+            //If output file is not correct, then retrieve inbound format from file
+            return GISOutboundDetails.builder()
+                    .receiverEDIId(receiverEDIId)
+                    .outboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                    .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
+                    .build();
+        } catch (Exception e) {
+            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}", integrationProfileFormat.getIntegrationProfileFormatId());
+            return null;
+        }
+    }
+
+    protected void sendToOutbound(ContainerEventOutbound containerEventOutbound) {
+        String rootWorkflowId = randomGenerator.randomUUID();
+        Map<String, String> projections = new HashMap<>();
+        projections.put(CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        MetaData metaData =  new MetaData.Builder(
+                rootWorkflowId, rootWorkflowId, rootWorkflowId, null, null, getMetadataComponentName(), LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
+
+        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
+        log.debug("Sending new workflow {} to outbound SQS {}", rootWorkflowId,  outboundSQS.getUrl());
+    }
+}
