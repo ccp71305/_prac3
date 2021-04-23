@@ -20,6 +20,8 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscriptionService;
+import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import mockit.Capturing;
@@ -41,7 +43,7 @@ public class MatchingProcessorTest {
     @Mocked
     private ContainerEventDao containerEventDao;
     @Mocked
-    private MatchingService matchingService;
+    private TransactionSearchService transactionSearchService;
     @Mocked
     private IntegrationSubscriptionService integrationSubscriptionService;
     @Mocked
@@ -93,7 +95,7 @@ public class MatchingProcessorTest {
         matchingProcessor = new MatchingProcessor(
                 sqsClient,
                 config,
-                matchingService,
+                transactionSearchService,
                 integrationSubscriptionService,
                 randomGenerator,
                 containerEventDao,
@@ -113,7 +115,7 @@ public class MatchingProcessorTest {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.info("Ignoring DDB Update or Remove");
+            logger.debug("Ignoring SNS notification");
         }};
     }
 
@@ -134,7 +136,7 @@ public class MatchingProcessorTest {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions(containerEvents.get(0));
+            transactionSearchService.findMatchingTransactions(containerEvents.get(0));
             result = false;
         }};
         matchingProcessor.process(message);
@@ -147,7 +149,7 @@ public class MatchingProcessorTest {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = false;
         }};
         matchingProcessor.process(message);
@@ -163,7 +165,7 @@ public class MatchingProcessorTest {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
             integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = Collections.emptySet();
@@ -204,7 +206,7 @@ public class MatchingProcessorTest {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
             integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = subscriptions;
@@ -244,7 +246,7 @@ public class MatchingProcessorTest {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
-            matchingService.findMatchingTransactions((ContainerEvent)any);
+            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
             integrationSubscriptionService.getSubscriptions((Set<String>)any);
             result = subscriptions;

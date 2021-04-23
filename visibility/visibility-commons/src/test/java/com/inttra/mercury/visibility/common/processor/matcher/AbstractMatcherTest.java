@@ -65,15 +65,15 @@ public class AbstractMatcherTest {
     public class TestAbstractMatcher extends AbstractMatcher {
 
         public TestAbstractMatcher() {
-            super(sqsClient,
-                    transactionSearchService,
-                    integrationSubscriptionService,
-                    randomGenerator,
-                    containerEventDao,
-                    containerEventOutboundDao,
-                    containerEventOutboundThresholdDao,
-                    formatService,
-                    outboundSQS);
+            super(AbstractMatcherTest.this.sqsClient,
+                    AbstractMatcherTest.this.transactionSearchService,
+                    AbstractMatcherTest.this.integrationSubscriptionService,
+                    AbstractMatcherTest.this.randomGenerator,
+                    AbstractMatcherTest.this.containerEventDao,
+                    AbstractMatcherTest.this.containerEventOutboundDao,
+                    AbstractMatcherTest.this.containerEventOutboundThresholdDao,
+                    AbstractMatcherTest.this.formatService,
+                    AbstractMatcherTest.this.outboundSQS);
         }
         @Override
         protected String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
