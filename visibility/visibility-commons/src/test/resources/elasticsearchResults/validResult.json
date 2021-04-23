@@ -1,0 +1,254 @@
+{
+  "took": 28,
+  "timed_out": false,
+  "_shards": {
+    "total": 6,
+    "successful": 6,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": 3,
+    "max_score": 11.669537,
+    "hits": [
+      {
+        "_index": "booking",
+        "_type": "Booking",
+        "_id": "896052",
+        "_score": 11.669537,
+        "_source": {
+          "expiresOn": "2021-03-20T18:13:22.000+0000",
+          "companyIds": [
+            "802445",
+            "802444",
+            "802443",
+            "802438",
+            "802435",
+            "1000",
+            "802441"
+          ],
+          "createdDateUtc": "2020-02-14T18:13:20Z",
+          "lastModifiedDateUtc": "2020-02-14T18:13:20Z",
+          "state": "Requested",
+          "bookerName": "TESTqaSHIPPER (EDIF)",
+          "shipperName": "IntTestShipper",
+          "forwarderName": "TESTqaSHIPPER (EDIF)",
+          "consigneeName": "TESTqaSHIPPERX12BK2300",
+          "contractPartyName": "TESTqaCONSIGNEE EDIF",
+          "carrierName": "TESTqaCARRIER EDIF",
+          "inttraReferenceNumber": "896052",
+          "shipperReferenceNumbers": [
+            "ship_ref"
+          ],
+          "forwarderReferenceNumbers": [
+            "fwd_ref"
+          ],
+          "purchaseOrderNumbers": [
+            "po_ref"
+          ],
+          "billOfLadingNumbers": [
+            "bl_ref_pb_test"
+          ],
+          "tariffNumber": "trf_ref",
+          "contractPartyReferenceNumbers": [
+            "cnt_ref"
+          ],
+          "consigneeReferenceNumbers": [
+            "cng_ref"
+          ],
+          "placeOfCarrierReceipt": {
+            "city": "Jawaharlal Nehru (Nhava Sheva)",
+            "identifierType": "UNLOC",
+            "identifierValue": "INNSA",
+            "subdivision": "Maharashtra",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "IN",
+            "countryName": "INDIA"
+          },
+          "placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent": false,
+          "placeOfCarrierReceiptEarliestDepartureDate": "2020-02-29T00:00:00",
+          "placeOfCarrierReceiptEarliestDepartureDateAsSubmitted": "20200229",
+          "placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat": "CCYYMMDD",
+          "placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent": false,
+          "firstLegCutoffDateAsSubmittedHasTimeComponent": false,
+          "portOfLoad": {
+            "city": "Jawaharlal Nehru (Nhava Sheva)",
+            "identifierType": "UNLOC",
+            "identifierValue": "INNSA",
+            "subdivision": "Maharashtra",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "IN",
+            "countryName": "INDIA"
+          },
+          "portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent": false,
+          "portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent": false,
+          "mainCarriageCutoffDateAsSubmittedHasTimeComponent": false,
+          "placeOfCarrierDelivery": {
+            "city": "Jebel Ali",
+            "identifierType": "UNLOC",
+            "identifierValue": "AEJEA",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "AE",
+            "countryName": "UNITED ARAB EMIRATES"
+          },
+          "placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent": false,
+          "placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent": false,
+          "vgmCutoffDateAsSubmittedHasTimeComponent": false,
+          "documentationCutoffDateAsSubmittedHasTimeComponent": false,
+          "numContainers": 1,
+          "fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent": false,
+          "containerTypes": [
+            "22G0"
+          ],
+          "carrierIdAndName": "802435|TESTqaCARRIER EDIF",
+          "carrierScac": "CA20",
+          "carrierId": "802435",
+          "channel": "WEB",
+          "createdByAndFullName": "null|null",
+          "portOfDischarge": {
+            "city": "Jebel Ali",
+            "identifierType": "UNLOC",
+            "identifierValue": "AEJEA",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "AE",
+            "countryName": "UNITED ARAB EMIRATES"
+          },
+          "portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent": false,
+          "portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent": false,
+          "nonInttraBooking": false,
+          "latestShipperReferenceNumber": "ship_ref",
+          "coreBooking": true
+        }
+      },
+      {
+        "_index": "booking",
+        "_type": "Booking",
+        "_id": "896091",
+        "_score": 10.137087,
+        "_source": {
+          "expiresOn": "2021-08-26T18:30:31.000+0000",
+          "companyIds": [
+            "802435",
+            "1000",
+            "802441"
+          ],
+          "createdDateUtc": "2020-07-22T18:30:24Z",
+          "lastModifiedDateUtc": "2020-08-10T18:35:58Z",
+          "state": "Confirmed",
+          "bookerName": "TESTqaSHIPPER (EDIF)",
+          "forwarderName": "TESTqaSHIPPER (EDIF)",
+          "carrierName": "TESTqaCARRIER EDIF",
+          "inttraReferenceNumber": "896091",
+          "carrierReferenceNumber": "2222",
+          "shipperReferenceNumbers": [],
+          "forwarderReferenceNumbers": [],
+          "purchaseOrderNumbers": [],
+          "billOfLadingNumbers": [],
+          "contractPartyReferenceNumbers": [],
+          "consigneeReferenceNumbers": [],
+          "placeOfCarrierReceipt": {
+            "city": "Jawaharlal Nehru (Nhava Sheva)",
+            "identifierType": "UNLOC",
+            "identifierValue": "INNSA",
+            "subdivision": "Maharashtra",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "IN",
+            "countryName": "INDIA"
+          },
+          "placeOfCarrierReceiptEstimatedDepartureDate": "2020-08-15T00:00:00",
+          "placeOfCarrierReceiptEstimatedDepartureDateAsSubmitted": "20200815",
+          "placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedFormat": "CCYYMMDD",
+          "placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent": false,
+          "placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent": false,
+          "firstLegCutoffDateAsSubmittedHasTimeComponent": false,
+          "portOfLoad": {
+            "city": "Jawaharlal Nehru (Nhava Sheva)",
+            "identifierType": "UNLOC",
+            "identifierValue": "INNSA",
+            "subdivision": "Maharashtra",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "IN",
+            "countryName": "INDIA"
+          },
+          "portOfLoadEstimatedDepartureDate": "2020-08-15T00:00:00",
+          "portOfLoadEstimatedDepartureDateAsSubmitted": "20200815",
+          "portOfLoadEstimatedDepartureDateAsSubmittedFormat": "CCYYMMDD",
+          "portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent": false,
+          "portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent": false,
+          "mainCarriageCutoffDateAsSubmittedHasTimeComponent": false,
+          "mainCarriageVesselName": "22",
+          "mainCarriageConveyanceNumber": "22",
+          "firstLegVesselName": "22",
+          "firstLegConveyanceNumber": "22",
+          "placeOfCarrierDelivery": {
+            "city": "Jebel Ali",
+            "identifierType": "UNLOC",
+            "identifierValue": "AEJEA",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "AE",
+            "countryName": "UNITED ARAB EMIRATES"
+          },
+          "placeOfCarrierDeliveryEstimatedArrivalDate": "2020-08-16T00:00:00",
+          "placeOfCarrierDeliveryEstimatedArrivalDateAsSubmitted": "20200816",
+          "placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedFormat": "CCYYMMDD",
+          "placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent": false,
+          "placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent": false,
+          "vgmCutoffDateAsSubmittedHasTimeComponent": false,
+          "documentationCutoffDateAsSubmittedHasTimeComponent": false,
+          "numContainers": 1,
+          "fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent": false,
+          "containerTypes": [
+            "22G0"
+          ],
+          "carrierIdAndName": "802435|TESTqaCARRIER EDIF",
+          "carrierScac": "CA20",
+          "carrierId": "802435",
+          "channel": "WEB",
+          "createdByAndFullName": "null|null",
+          "portOfDischarge": {
+            "city": "Jebel Ali",
+            "identifierType": "UNLOC",
+            "identifierValue": "AEJEA",
+            "countryCodeType": "ISOAlpha2",
+            "countryCodeValue": "AE",
+            "countryName": "UNITED ARAB EMIRATES"
+          },
+          "portOfDischargeEstimatedArrivalDate": "2020-08-16T00:00:00",
+          "portOfDischargeEstimatedArrivalDateAsSubmitted": "20200816",
+          "portOfDischargeEstimatedArrivalDateAsSubmittedFormat": "CCYYMMDD",
+          "portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent": false,
+          "portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent": false,
+          "nonInttraBooking": false,
+          "coreBooking": true
+        }
+      },
+      {
+        "_index": "si",
+        "_type": "si",
+        "_id": "37518",
+        "_score": 2.9616585,
+        "_source": {
+          "lastModifiedDateUtc": "2020-06-22 21:17:40",
+          "state": "ORIGINAL",
+          "requestorName": "CU2000",
+          "requestorId": "802441",
+          "shipperName": "PS Shipper Edif",
+          "consigneeName": "TestqaConsignee EDIF",
+          "carrierName": "",
+          "inttraReferenceNumber": "37518",
+          "siId": "ca07f5c9-6651-43a9-9ba7-c84144ae8a77",
+          "carrierBookingNumbers": [
+            "Jan23BN0"
+          ],
+          "blReferenceNumbers": [
+            "Jan23BM0"
+          ],
+          "carrierId": "802435",
+          "mainCarriageVesselName": "SOVEREIGN MAERSK",
+          "mainCarriageConveyanceNumber": "0612",
+          "lastModifiedBy": "System"
+        }
+      }
+    ]
+  }
+}
