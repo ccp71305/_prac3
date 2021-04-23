@@ -58,6 +58,7 @@ public class HapaglloydValueAddedServiceClient implements ExternalValueAddedServ
         this.authClient = authClient;
         this.valueAddedServiceDao = valueAddedServiceDao;
         this.requestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
+        serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
     }
 
     /**
