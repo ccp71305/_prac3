@@ -96,6 +96,7 @@ externalVasServices:
       Authorization: Bearer
       x-ibm-client-id: ${awsps:/inttra2/cvt/vas/hapaglloyd/authclientid}
       x-ibm-client-secret: ${awsps:/inttra2/cvt/vas/hapaglloyd/authclientsecret}
+      APIM-Debug: ${awsps:/inttra2/cvt/vas/hapaglloyd/apimdebug}
     scacs:
       - HLCU
   - name: hapaglloydAuth
