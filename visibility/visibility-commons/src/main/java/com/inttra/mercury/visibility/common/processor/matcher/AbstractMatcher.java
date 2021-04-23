@@ -36,15 +36,15 @@ import static com.inttra.mercury.visibility.common.processor.ProcessingConstants
 @Slf4j
 public abstract class AbstractMatcher {
 
-    private final SQSClient sqsClient;
-    private final TransactionSearchService transactionSearchService;
-    private final IntegrationSubscriptionService integrationSubscriptionService;
-    private final RandomGenerator randomGenerator;
-    private final ContainerEventDao containerEventDao;
-    private final ContainerEventOutboundDao containerEventOutboundDao;
-    private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    private final FormatService formatService;
-    private final SQSConfig outboundSQS;
+    protected final SQSClient sqsClient;
+    protected final TransactionSearchService transactionSearchService;
+    protected final IntegrationSubscriptionService integrationSubscriptionService;
+    protected final RandomGenerator randomGenerator;
+    protected final ContainerEventDao containerEventDao;
+    protected final ContainerEventOutboundDao containerEventOutboundDao;
+    protected final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
+    protected final FormatService formatService;
+    protected final SQSConfig outboundSQS;
 
     @Inject
     public AbstractMatcher(SQSClient sqsClient,
