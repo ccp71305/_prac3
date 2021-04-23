@@ -165,7 +165,7 @@ samlConfig:
     clockSkew: 300
     expiresAfter: 300
     assertionCustomizations:
-      - spEntityId: DEV-INTTRA
+      - spEntityId: UAT-INTTRA
         customizations:
           - customizationType: AppendIDPNameAsSuffix
             parameters:
