@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
@@ -29,9 +28,6 @@ public class OutboundTimedProcessorTest {
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
 
     @Mocked
-    private IntegrationProfileFormatService integrationProfileFormatService;
-
-    @Mocked
     private GISOutboundGenerator gisOutboundGenerator;
 
     private OutboundProcessorConfig config;
@@ -49,7 +45,6 @@ public class OutboundTimedProcessorTest {
         outboundTimedProcessor = new OutboundTimedProcessor(
                 config,
                 containerEventOutboundThresholdDao,
-                integrationProfileFormatService,
                 gisOutboundGenerator
         );
     }
@@ -66,7 +61,6 @@ public class OutboundTimedProcessorTest {
         OutboundTimedProcessor localOutboundTimedProcessor = new OutboundTimedProcessor(
                 localConfig,
                 containerEventOutboundThresholdDao,
-                integrationProfileFormatService,
                 gisOutboundGenerator
         );
 

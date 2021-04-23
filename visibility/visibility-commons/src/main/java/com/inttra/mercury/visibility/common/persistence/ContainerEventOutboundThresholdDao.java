@@ -39,11 +39,11 @@ public class ContainerEventOutboundThresholdDao {
     }
 
     public boolean unlockThreshold(Integer integrationProfileFormatId) {
-        return  (mapper.updateLock(0, integrationProfileFormatId) == 1);
+        return  (mapper.unlock(integrationProfileFormatId) == 1);
     }
 
     public boolean lockThreshold(Integer integrationProfileFormatId) {
-        return  (mapper.updateLock(1, integrationProfileFormatId) == 1);
+        return  (mapper.lock(integrationProfileFormatId) == 1);
     }
 
 }
