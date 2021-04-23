@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
@@ -17,6 +16,7 @@ import org.slf4j.Logger;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -26,9 +26,6 @@ import static org.junit.Assert.assertTrue;
 public class OutboundTimedProcessorTest {
     @Mocked
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-
-    @Mocked
-    private IntegrationProfileFormatService integrationProfileFormatService;
 
     @Mocked
     private GISOutboundGenerator gisOutboundGenerator;
@@ -48,7 +45,6 @@ public class OutboundTimedProcessorTest {
         outboundTimedProcessor = new OutboundTimedProcessor(
                 config,
                 containerEventOutboundThresholdDao,
-                integrationProfileFormatService,
                 gisOutboundGenerator
         );
     }
@@ -65,7 +61,6 @@ public class OutboundTimedProcessorTest {
         OutboundTimedProcessor localOutboundTimedProcessor = new OutboundTimedProcessor(
                 localConfig,
                 containerEventOutboundThresholdDao,
-                integrationProfileFormatService,
                 gisOutboundGenerator
         );
 
@@ -152,8 +147,8 @@ public class OutboundTimedProcessorTest {
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
                 .locked(0)
-                .lastExecutionDatetime(LocalDateTime.now().minusMinutes(1L).toInstant(ZoneOffset.UTC).toEpochMilli())
-                .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(1).toInstant(ZoneOffset.UTC).toEpochMilli())
+                .lastExecutionDatetime(Instant.now().minus(1L, ChronoUnit.MINUTES).toEpochMilli())
+                .lastTransactionCreationDatetime(Instant.now().minus(1L, ChronoUnit.MINUTES).toEpochMilli())
                 .transactionCount(0)
                 .transactionsPerFile(3)
                 .timeLimitInMinutes(10)
@@ -177,17 +172,20 @@ public class OutboundTimedProcessorTest {
 
     @Test
     public void noOutputGenerated(@Capturing Logger logger) {
+        long nowAsLong = Instant.now().minus(10L, ChronoUnit.MINUTES).toEpochMilli();
+        Date now = new Date(nowAsLong);
         OutboundThreshold outboundThreshold = OutboundThreshold.builder()
                 .integrationProfileFormatId(1)
                 .locked(0)
-                .lastExecutionDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
-                .lastTransactionCreationDatetime(LocalDateTime.now().minusMinutes(3L).toInstant(ZoneOffset.UTC).toEpochMilli())
+                .lastExecutionDatetime(nowAsLong)
+                .lastTransactionCreationDatetime(nowAsLong)
                 .transactionCount(20)
                 .transactionsPerFile(5)
                 .timeLimitInMinutes(5)
                 .build();
         OutboundTransactionResults outboundTransactionResults = OutboundTransactionResults.builder()
                 .processedTransactionCount(0)
+                .lastTransactionCreateTimestamp(now)
                 .build();
 
         new Expectations() {{
@@ -207,7 +205,11 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            containerEventOutboundThresholdDao.unlockThreshold(anyInt); times=1;
+            containerEventOutboundThresholdDao.unlockThreshold(
+                    anyInt,
+                    0,
+                    anyLong,
+                    outboundTransactionResults.getLastTransactionCreateTimestamp().getTime());
         }};
     }
 

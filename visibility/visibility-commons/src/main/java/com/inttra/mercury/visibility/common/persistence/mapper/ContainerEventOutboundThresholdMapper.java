@@ -34,7 +34,7 @@ public interface ContainerEventOutboundThresholdMapper {
                                   @Param("transactionsPerFile") Integer transactionsPerFile,
                                   @Param("timeLimitInMinutes") Integer timeLimitInMinutes);
 
-    // Unlock threshold
+    // Unlock with details
     @Update({"UPDATE ContainerEvent.OutboundThreshold ",
             "SET transactionCount = transactionCount - #{outboundTransactionCount} ",
             ", lastExecutionDatetime = #{lastExecutionDatetime}",
@@ -48,11 +48,18 @@ public interface ContainerEventOutboundThresholdMapper {
                                 @Param("lastTransactionCreationDatetime") Long lastTransactionCreationDatetime,
                                 @Param("locked") Integer locked);
 
-    // Set Lock (lock or unlock)
+    // Lock IPF
     @Update({"UPDATE ContainerEvent.OutboundThreshold ",
-            "SET locked = #{locked} ",
+            "SET locked = 1 ",
+            "WHERE integrationProfileFormatId = #{integrationProfileFormatId} ",
+            "AND locked = 0"})
+    int lock(@Param("integrationProfileFormatId") Integer integrationProfileFormatId);
+
+    // Unlock IPF
+    @Update({"UPDATE ContainerEvent.OutboundThreshold ",
+            "SET locked = 0 ",
             "WHERE integrationProfileFormatId = #{integrationProfileFormatId} "})
-    int updateLock(@Param("locked") Integer locked, @Param("integrationProfileFormatId") Integer integrationProfileFormatId);
+    int unlock(@Param("integrationProfileFormatId") Integer integrationProfileFormatId);
 
     // Get thresholds
     @Select({"SELECT integrationProfileFormatId, transactionCount, lastExecutionDatetime, " +

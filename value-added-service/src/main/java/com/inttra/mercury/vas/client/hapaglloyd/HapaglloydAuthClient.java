@@ -32,6 +32,7 @@ public class HapaglloydAuthClient {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         authRequestHeaders = SharedUtil.convertMapToMultivaluedMap(serviceDefinition.getHeaders());
+        serviceDefinition.getHeaders().forEach((key, value) -> log.debug(key + ":" + value));
         userId = serviceDefinition.getUserId();
         password = serviceDefinition.getPassword();
 

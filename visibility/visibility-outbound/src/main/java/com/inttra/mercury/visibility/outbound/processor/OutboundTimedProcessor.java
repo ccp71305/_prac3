@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.outbound.processor;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -23,21 +22,19 @@ import java.util.stream.IntStream;
 
 @Slf4j
 public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTime> {
+    private static final double MAX_MINUTES_BETWEEN_EXECUTIONS = 30;
     private final OutboundProcessorConfig config;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    private final IntegrationProfileFormatService integrationProfileFormatService;
     private final GISOutboundGenerator gisOutboundGenerator;
     private final ScheduledExecutorService executor;
 
     @Inject
     public OutboundTimedProcessor(OutboundProcessorConfig config,
                                   ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
-                                  IntegrationProfileFormatService integrationProfileFormatService,
                                   GISOutboundGenerator gisOutboundGenerator) {
         this.config = config;
         this.executor = Executors.newScheduledThreadPool(config.getExecutionThreads());
         this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
-        this.integrationProfileFormatService = integrationProfileFormatService;
         this.gisOutboundGenerator = gisOutboundGenerator;
     }
 
@@ -64,9 +61,22 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         log.info("Execution start time: {}", executionStart);
         List<OutboundThreshold> thresholdList = containerEventOutboundThresholdDao.getOutboundThresholds();
         thresholdList.stream()
-                .filter(threshold -> threshold.getLocked() == null || threshold.getLocked() == 0)
+                .filter(this::canContinue)
                 .forEach(this::lockAndGenerateOutput);
 
+    }
+
+    // If IPF is unlocked then continue processing
+    // If IPF has been locked for more than 30 minutes, then assume error has occurred
+    // Unlock IPF and continue processing
+    private boolean canContinue(OutboundThreshold threshold) {
+        return threshold.isNotLocked() ||
+            (getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
+                    containerEventOutboundThresholdDao.unlockThreshold(
+                            threshold.getIntegrationProfileFormatId(),
+                            0,
+                            Instant.now().toEpochMilli(),
+                            threshold.getLastTransactionCreationDatetime());
     }
 
     private void lockAndGenerateOutput(OutboundThreshold threshold) {
@@ -79,8 +89,8 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
             log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
-            if (threshold.isNotLocked() &&
-                    (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
+            log.debug("transactionsPerFile <= transactionCount -> {} <= {} -> {}", transactionsPerFile, threshold.getTransactionCount() , (transactionsPerFile <= threshold.getTransactionCount()));
+            if ((transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
                 if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
                     locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);

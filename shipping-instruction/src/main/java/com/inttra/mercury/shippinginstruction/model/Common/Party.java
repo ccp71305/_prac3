@@ -34,7 +34,7 @@ public class Party {
     @JsonProperty
     @EnumValidator(enumType = PartyRole.class, message = ERROR_555555)
     @ApiModelProperty(required = true, value = "Party Role.") //TODO: whu not enum?
-    private String role;
+    private PartyRole role;
 
     @Size(max = 70, message = ERROR_999990)
     private String name;
