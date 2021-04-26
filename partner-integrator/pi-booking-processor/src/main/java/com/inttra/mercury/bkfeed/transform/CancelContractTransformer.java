@@ -54,9 +54,8 @@ public class CancelContractTransformer implements ContractTransformer {
         CancelMessage cancelMessage = getBookingCancelMessage(bookingVO);
         String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
-            SOCancelContract soCancelContract = new SOCancelContract();
+            SOCancelContract soCancelContract = (SOCancelContract) cancelMessage;
             soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
-            soCancelContract.setInttraReference(cancelMessage.getInttraReference());
 
             bookingId = bookingLocator.getBookingId(soCancelContract.getInttraReference()) != null ?
                     bookingLocator.getBookingId(soCancelContract.getInttraReference()) : Utils.getNewBookingId();
