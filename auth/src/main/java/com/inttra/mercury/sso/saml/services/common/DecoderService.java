@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.utils.saml.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
-import org.opensaml.saml2.binding.decoding.HTTPRedirectDeflateDecoder;
 import org.opensaml.xml.parse.ParserPool;
 
 @Slf4j
@@ -20,7 +19,7 @@ public class DecoderService {
     public SAMLMessageDecoder getDecoder(String requestType) {
         switch (requestType) {
             case Constants.HTTPMETHOD_GET :
-                return new HTTPRedirectDeflateDecoder(parserPool);
+                return new CustomHttpGetDecoder(parserPool);
 
             case Constants.HTTPMETHOD_POST:
                 return new CustomHttpPostDecoder(parserPool);
