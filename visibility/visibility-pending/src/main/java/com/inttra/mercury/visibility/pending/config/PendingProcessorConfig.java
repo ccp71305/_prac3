@@ -14,5 +14,5 @@ public class PendingProcessorConfig implements ProcessorStateConfig {
     private boolean enabled = false;
     private ThreadPoolConfig sqsThreadPoolConfig;
     private SQSConfig inboundSqsConfig;
-    private SQSConfig matchingSqsConfig;
+    private SQSConfig outboundSqsConfig;
 }
