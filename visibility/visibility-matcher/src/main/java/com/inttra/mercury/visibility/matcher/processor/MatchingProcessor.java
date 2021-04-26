@@ -107,7 +107,11 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
     //AbstractMatcher methods
     @Override
-    protected String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
+    protected String getMetadataComponentName() {
+        return COMPONENT;
+    };
+
+    private String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
         SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
         log.debug("SNS = {}", sns);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
@@ -117,7 +121,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 : null;
     }
 
-    @Override
     protected void processPending(ContainerEvent containerEvent) throws IOException {
         log.info("Did not match container event Id: {}", containerEvent.getHashKey());
         String rootWorkflowId = randomGenerator.randomUUID();
@@ -139,59 +142,4 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
         log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
     }
-
-    @Override
-    protected String getMetadataComponentName() {
-        return COMPONENT;
-    };
-
-    /*
-    // SQS Message may contain an SNS notification from DDB Stream or MetaData object from Pending Process
-    // Determine the type of message, then retrieve ContainerEventId
-    // Null -> ID not provided
-    // "" -> ID can be ignored
-    // "<id>" -> ID can be processed
-    private String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException  {
-        //TODO: find a better way to determine class from string
-        if (sqsMessage.getBody().contains("TopicArn")) {
-        } else {
-            MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            return metaData.getProjections().get(DYNAMO_ID);
-        }
-    }
-
-    private void sendToPending(ContainerEvent containerEvent, Message sqsMessage) throws IOException {
-        MetaData metaData = null;
-        if (sqsMessage.getBody().contains("TopicArn")) {
-        } else {
-            MetaData originalMetaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            Map<String, String> projections = new HashMap<>();
-            if (originalMetaData.getProjections() != null) {
-                projections.putAll(originalMetaData.getProjections());
-            }
-            int attempt = (projections.containsKey(ATTEMPTS))
-                    ? Integer.parseInt(projections.get(ATTEMPTS))
-                    : 0;
-            projections.put(DYNAMO_ID, containerEvent.getHashKey());
-            projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-            projections.put(ATTEMPTS, String.valueOf(++attempt));
-
-            metaData = new MetaData.Builder(
-                    originalMetaData.getRootWorkflowId(),
-                    originalMetaData.getParentWorkflowId(),
-                    originalMetaData.getWorkflowId(),
-                    originalMetaData.getBucket(),
-                    originalMetaData.getFileName(),
-                    COMPONENT,
-                    LocalDateTime.now(Clock.systemUTC()))
-                    .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                    .setProjections(projections)
-                    .build();
-        }
-
-        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
-        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(),  this.config.getPendingSqsConfig().getUrl());
-    }
-     */
-
 }

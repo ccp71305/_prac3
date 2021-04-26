@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.common.processor.matcher;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -67,8 +66,6 @@ public abstract class AbstractMatcher {
         this.outboundSQS = outboundSQS;
     }
 
-    abstract protected String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException;
-    abstract protected void processPending(ContainerEvent containerEvent) throws IOException;
     abstract protected String getMetadataComponentName();
 
     /**

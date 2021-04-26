@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.common.processor.matcher;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -18,7 +17,6 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -75,16 +73,6 @@ public class AbstractMatcherTest {
                     AbstractMatcherTest.this.formatService,
                     AbstractMatcherTest.this.outboundSQS);
         }
-        @Override
-        protected String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
-            return "id";
-        }
-
-        @Override
-        protected void processPending(ContainerEvent containerEvent) throws IOException {
-
-        }
-
         protected String getMetadataComponentName() {
             return "name";
         }

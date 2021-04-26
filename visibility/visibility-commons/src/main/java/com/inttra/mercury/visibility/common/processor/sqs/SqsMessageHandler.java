@@ -14,11 +14,11 @@ import java.util.function.Consumer;
 
 @Slf4j
 public class SqsMessageHandler {
-    private final SQSClient sqsClient;
-    private final SQSConfig sqsConfig;
-    private final BoundedThreadPool threadPool;
-    private final Consumer<Message> task;
-    private volatile boolean notStopped = true;
+    protected final SQSClient sqsClient;
+    protected final SQSConfig sqsConfig;
+    protected final BoundedThreadPool threadPool;
+    protected final Consumer<Message> task;
+    protected volatile boolean notStopped = true;
 
     @Inject
     public SqsMessageHandler(SQSClient sqsClient,
@@ -104,24 +104,32 @@ public class SqsMessageHandler {
                     task.accept(sqsMessage);
                     log.debug("Successfully processed SQS Message: {}", sqsMessage.getMessageId());
                 } catch (Exception e) {
-                    try {
-                        log.info("Moving SQS Message: {} to DLQ {}, due to {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e.getMessage());
-                        sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
-                    } catch (Exception e1) {
-                        log.error("Could not send SQS Message {} to SQS {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e1);
-                    }
+                    taskExceptionHandler(sqsMessage, e);
                 } finally {
-                    try {
-                        // if successful (no exceptions thrown) delete message from SQS
-                        log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
-                        sqsClient.deleteMessage(sqsConfig.getUrl(), sqsMessage.getReceiptHandle());
-                    } catch (Exception e) {
-                        log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getUrl(), e);
-                    }
+                    taskFinallyHandler(sqsMessage);
                 }
                 log.debug("Completed SQS message {}, in {} s", sqsMessage.getMessageId(), ((System.currentTimeMillis() - start))/1000.0);
             }
         };
+    }
+
+    protected void taskExceptionHandler(Message sqsMessage, Exception exception) {
+        try {
+            log.info("Moving SQS Message: {} to DLQ {}, due to {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), exception.getMessage());
+            sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
+        } catch (Exception e) {
+            log.error("Could not send SQS Message {} to DLQ SQS {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e);
+        }
+    }
+
+    protected void taskFinallyHandler(Message sqsMessage) {
+        try {
+            // if successful (no exceptions thrown) delete message from SQS
+            log.debug("Deleting SQS Message: {}", sqsMessage.getMessageId());
+            sqsClient.deleteMessage(sqsConfig.getUrl(), sqsMessage.getReceiptHandle());
+        } catch (Exception e) {
+            log.error("Could not delete SQS Message {} from SQS {}", sqsMessage.getMessageId(), sqsConfig.getUrl(), e);
+        }
     }
 }
 
