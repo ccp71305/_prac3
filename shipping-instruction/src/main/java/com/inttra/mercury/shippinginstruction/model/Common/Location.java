@@ -36,9 +36,14 @@ import static java.util.stream.Collectors.joining;
 public class Location {
 
     @ApiModelProperty(value = "UNLOC / PartnerAlias")
-    private LocationIdentifierType locationIdentifier;
+    private LocationIdentifierType identifierType;
 
+    @Size(max = 25)
+    private String identifierValue;
+
+    @Size(max = 100)
     private String locationName;
 
+    @Size(max = 25)
     private String countryName;
 }
