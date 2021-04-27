@@ -565,10 +565,9 @@ public class OutboundServiceImpl implements OutboundService {
                 List<Action> emailActions = subscription.getEmailActions();
                 List<Action> webHookActions = subscription.getWebHookActions();
 
-                // if sendVASDetails is false & VAS details on Contract is not null
-                if(!subscription.isPreferred(SubscriptionPreferences.SENDVASDETAILS) && copyOfContract != null && copyOfContract.getValueAddedServiceOffers() != null){
-                    copyOfContract.setValueAddedServiceOffers(null);
-                }
+                //process subscription preferences
+                SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
+                
                 // send to transformer if EDI or EDI_WEBHOOK Actions Exists
                 if (ediAndEdiWebHookActions.size() > 0) {
                     List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
