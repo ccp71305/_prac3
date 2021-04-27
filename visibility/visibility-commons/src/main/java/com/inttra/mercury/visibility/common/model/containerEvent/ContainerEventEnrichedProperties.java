@@ -23,7 +23,7 @@ public class ContainerEventEnrichedProperties {
     private Geography eventLocationGeography;
     private ContainerType isoContainerType;
     private Map<LocationType, Geography> transportationLocationGeography;
-    private Set<String> matchedBookings;
+    private Set<MatchedBooking> matchedBookings;
     private Set<String> matchedShippingInstructions;
     private Set<String> matchedBillOfLadings;
     private Set<String> recipientCompanyIds;

@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchFields;
@@ -211,7 +212,11 @@ public class TransactionSearchService {
         Object value;
         if ( key != null && ( (value = source.get(key)) != null)) {
             if (index == ElasticsearchIndex.booking) {
-                enrichedProperties.getMatchedBookings().add((String) value);
+                MatchedBooking matchedBooking = MatchedBooking.builder()
+                        .bookingNumber((String) value)
+                        .nonInttraBooking((Boolean)source.getOrDefault("nonInttraBooking", Boolean.FALSE))
+                        .build();
+                enrichedProperties.getMatchedBookings().add(matchedBooking);
             } else if (index == ElasticsearchIndex.si) {
                 enrichedProperties.getMatchedShippingInstructions().add((String) value);
             } else if (index == ElasticsearchIndex.bl) {
