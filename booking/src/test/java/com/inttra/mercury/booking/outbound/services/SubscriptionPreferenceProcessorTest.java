@@ -20,7 +20,7 @@ public class SubscriptionPreferenceProcessorTest {
     public void processVASPreferenceWithVASDetailsPresentWithId() {
         ValueAddedServiceOffer valueAddedServiceOffer = ValueAddedServiceOffer.builder().carrierUniqueResponseId("TestID123").chargeCode("ABC").build();
         BookingRequestContract contract = new BookingRequestContract();
-        Map preferences = new HashMap();
+        Map<String, String> preferences = new HashMap<>();
         preferences.put(SubscriptionPreferences.SENDVASDETAILS.getCode(), "true");
         Subscription subscription = Subscription.builder().inttraCompanyId(111111).preferences(preferences).build();
 
@@ -42,7 +42,7 @@ public class SubscriptionPreferenceProcessorTest {
     public void processVASPreference() {
         ValueAddedServiceOffer valueAddedServiceOffer = ValueAddedServiceOffer.builder().carrierUniqueResponseId("TestID123").chargeCode("ABC").build();
         BookingRequestContract contract = new BookingRequestContract();
-        Map preferences = new HashMap();
+        Map<String, String> preferences = new HashMap<>();
         preferences.put(SubscriptionPreferences.SENDVASDETAILS.getCode(), "false");
         Subscription subscription = Subscription.builder().inttraCompanyId(111111).preferences(preferences).build();
 
@@ -60,7 +60,7 @@ public class SubscriptionPreferenceProcessorTest {
     public void processVASPreferenceWithVASDetailsPresentWithOutId() {
         ValueAddedServiceOffer valueAddedServiceOffer = ValueAddedServiceOffer.builder().chargeCode("ABC").build();
         BookingRequestContract contract = new BookingRequestContract();
-        Map preferences = new HashMap();
+        Map<String, String> preferences = new HashMap<>();
         preferences.put(SubscriptionPreferences.SENDVASDETAILS.getCode(), "true");
         Subscription subscription = Subscription.builder().inttraCompanyId(111111).preferences(preferences).build();
 
