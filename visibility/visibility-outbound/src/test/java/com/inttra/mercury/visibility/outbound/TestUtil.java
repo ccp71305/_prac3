@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDeta
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
@@ -201,7 +202,7 @@ public class TestUtil {
         );
     }
 
-    public static Set<String> matchedBookings = Set.of(carrierRefValue);
+    public static Set<MatchedBooking> matchedBookings = Set.of(MatchedBooking.builder().bookingNumber(carrierRefValue).nonInttraBooking(false).build());
     public static Set<Reference> matchedReferences = Set.of(
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.ConsigneeReferenceNumber).build(),
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.INTTRAReferenceNumber).build(),
