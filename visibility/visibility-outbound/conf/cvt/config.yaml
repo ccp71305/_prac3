@@ -147,7 +147,7 @@ securityResources:
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
 outboundProcessorConfig:
-  enabled: true
+  enabled: false
   executionThreads: 4
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-cv-workspace
