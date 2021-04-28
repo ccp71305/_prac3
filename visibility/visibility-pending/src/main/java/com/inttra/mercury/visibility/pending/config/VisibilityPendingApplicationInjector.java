@@ -27,7 +27,7 @@ public class VisibilityPendingApplicationInjector extends VisibilityApplicationI
         bindJestClient(applicationConfig.getEsConfiguration());
 
         bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
-        bind(PendingProcessorConfig.class).toInstance(applicationConfig.getOutboundProcessorConfig());
+        bind(PendingProcessorConfig.class).toInstance(applicationConfig.getPendingProcessorConfig());
 
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
         processorBinder.addBinding().to(PendingSqsProcessor.class);
