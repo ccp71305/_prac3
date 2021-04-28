@@ -146,6 +146,7 @@ securityResources:
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
 pendingProcessorConfig:
+  enabled: true
   sqsThreadPoolConfig:
     threads: 8
     maximumTasks: 10
