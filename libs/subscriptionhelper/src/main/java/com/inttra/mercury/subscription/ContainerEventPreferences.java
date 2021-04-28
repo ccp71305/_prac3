@@ -8,8 +8,7 @@ public enum ContainerEventPreferences {
     isoContainerCodeToGroupCode("Send ISO Container Group Codes Outbound Status Event", Boolean.class),
     sendOnlyInttraBooking("Send Outbound Status Events Only for INTTRA Bookings", Boolean.class),
     excludedCarrierList("Do Not Send Outbound Status Events From Selected Carriers", Set.class),
-    includeTransactionReferences("Include Selected Transaction References in Outbound Status Events", Set.class),
-    includeLocationName("Include Location Name If Not Provided By Carrier", Boolean.class);
+    includeTransactionReferences("Include Selected Transaction References in Outbound Status Events", Set.class);
 
     private final String description;
     private final Class<?> inputType;

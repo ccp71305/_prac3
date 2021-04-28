@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.outbound;
 
+import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -56,8 +57,25 @@ public class TestUtil {
                 .hashKey(hashKey)
                 .inttraCompanyId(inttraCompanyId)
                 .actions(List.of(createAction()))
-                .preferences(new HashMap<>())
+                .preferences(createPreferences())
                 .build();
+    }
+
+    public static Map<String, String> createPreferences() {
+        return new HashMap<>() {{
+            put(ContainerEventPreferences.includeSealNumbers.name(), "true");
+            put(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false");
+            put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false");
+            put(ContainerEventPreferences.excludedCarrierList.name(), "");
+            put(ContainerEventPreferences.includeTransactionReferences.name(),
+                    ReferenceType.ConsigneeReferenceNumber.name() + "," +
+                    ReferenceType.CarrierBookingReference.name() + "," +
+                    ReferenceType.ContractPartyReferenceNumber.name() + "," +
+                    ReferenceType.ShipperReferenceNumber.name() + "," +
+                    ReferenceType.BillOfLadingNumber.name() + "," +
+                    ReferenceType.FreightForwarderRefNumber.name() + "," +
+                    ReferenceType.PurchaseOrderNumber.name() );
+        }};
     }
 
     public static String receiverEDIId = "ediId";
