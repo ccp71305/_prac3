@@ -4,7 +4,7 @@ aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
 Application=booking-outbound \
 AuthServiceURI=https://api-alpha.inttra.com \
 BookingServiceURI=https://api-alpha.inttra.com \
-BookingOutboundReprocessLambdaRole=INTTRA-LAMBDA-INT-BK-OB-REPROCESS \
+BookingOutboundLambdaRole=INTTRA-LAMBDA-INT-BK-OB-REPROCESS \
 LambdaCodePath=LAMBDA_CODE_PATH \
 BookingClientSecretPath=/inttra/int/booking/mercuryservices/authclientsecret \
 SecurityGroupId=sg-da85cba6 \
