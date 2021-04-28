@@ -52,20 +52,23 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
 
       private void processSNSMessage(SNS snsMessage, LambdaLogger logger, BookingOutboundService bookingOutboundService) throws Exception {
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
-            if (logger != null) {
-                logger.log("SNS message received : " + snsMessage.getMessageId() + System.lineSeparator());
-            }
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
                     Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
-                    boolean response = bookingOutboundService.postReprocessRequest(attributemap.get(INTTRA_REF_NUMBER).getValue(),
+                    String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
+                    String workflowId = attributemap.get(WORKFLOW_ID).getValue();
+                    boolean response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
                             attributemap.get(SEQUENCE_NUMBER).getValue(),
-                            attributemap.get(WORKFLOW_ID).getValue(),
+                            workflowId,
                             attributemap.get(PARENT_WORKFLOW_ID).getValue(),
                             attributemap.get(ROOT_WORKFLOW_ID).getValue());
-                    logger.log(String.format("Booking Service Post response : %s %s", response, System.lineSeparator()));
+                    if (logger != null) {
+                        logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", inttraRefNumber, workflowId, response));
+                    }
                 } catch (Exception e) {
-                    logger.log("Could not reprocess booking for IR#: " + snsMessage.getMessageAttributes().get(INTTRA_REF_NUMBER).getValue() +  " " + e.getMessage());
+                    if (logger != null) {
+                        logger.log("Could not reprocess booking for IR#: " + snsMessage.getMessageAttributes().get(INTTRA_REF_NUMBER).getValue() + " " + e.getMessage());
+                    }
                     throw e;
                 }
             }
