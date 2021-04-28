@@ -4,7 +4,8 @@
     "partner-integrator/pi-statusevents-in-processor", 
     "partner-integrator/pi-statusevents-out-processor", 
     "partner-integrator/pi-si-out-processor", 
-    "cargo-screening/cs-booking"
+    "cargo-screening/cs-booking",
+    "report/reportbridge"
   ], 
   "cargo-screening/cs-common": [
     "cargo-screening/cs-booking"
@@ -30,16 +31,26 @@
     "partner-integrator/pi-commons", 
     "network/referencedata", 
     "shipment", 
-    "rates", 
-    "network/ums", 
+    "rates",
+    "network/optionalvalidations",
+    "network/ums",
     "shipping-instruction", 
     "value-added-service", 
-    "visibility",
+    "visibility/visibility-commons",
+    "network/xlog",
+    "report/reportbridge",
+    "libs/rps",
+    "network/user-service",
+    "libs/messaging-helper",
+    "network/user",
     "registration"
   ], 
   "db-migration": [
     "libs/integration-test-commons"
-  ], 
+  ],
+  "lambda/partner-integration": [
+    "lambda/booking-outbound"
+  ],
   "libs/atlantida/atlantida-commons": [
     "libs/atlantida/atlantida-sqs", 
     "libs/atlantida/atlantida-s3", 
@@ -54,7 +65,11 @@
     "libs/atlantida/atlantida-bbtests" 
   ], 
   "libs/authhelper": [
-    "lambda/partner-integration"
+    "lambda/partner-integration",
+    "lambda/booking-outbound"
+  ],
+  "libs/cache-helper": [
+    "visibility/visibility-commons"
   ], 
   "libs/dynamo-client": [
     "libs/integration-test-commons", 
@@ -76,14 +91,17 @@
     "rates", 
     "network/optionalvalidations", 
     "shipping-instruction", 
-    "visibility", 
+    "value-added-service",
+    "visibility/visibility-commons",
     "cargo-screening/cs-booking",
+    "report/reportbridge",
     "registration"
   ], 
   "libs/email-sender": [
     "auth", 
     "network/server", 
     "booking",
+    "network/user",
     "registration"
   ], 
   "libs/embedded-mysql": [
@@ -100,13 +118,24 @@
     "network/referencedata", 
     "network/optionalvalidations", 
     "network/ums", 
-    "network/xlog"
+    "network/xlog",
+    "network/user-service",
+    "network/user"
+  ],
+  "libs/messaging-helper": [
+    "visibility/visibility-commons"
+  ],
+  "libs/rps": [
+    "auth",
+    "network/network-participant",
+    "network/user"
   ], 
   "libs/subscriptionhelper": [
     "booking", 
     "partner-integrator/pi-statusevents-out-processor", 
     "partner-integrator/pi-si-out-processor", 
-    "rates"
+    "rates",
+    "visibility/visibility-commons"
   ], 
   "network/blacklist-email": [
     "network/server"
@@ -139,6 +168,12 @@
   "network/ums": [
     "network/server"
   ], 
+  "network/user": [
+    "network/server"
+  ],
+  "network/user-service": [
+    "network/server"
+  ],
   "network/xlog": [
     "network/server"
   ], 
@@ -162,5 +197,11 @@
   "shipping-instruction": [
     "partner-integrator/pi-si-in-processor", 
     "partner-integrator/pi-si-out-processor"
+  ],
+  "visibility/visibility-commons": [
+    "visibility/visibility-inbound",
+    "visibility/visibility-matcher",
+    "visibility/visibility-outbound",
+    "visibility/visibility-pending"
   ]
 }
