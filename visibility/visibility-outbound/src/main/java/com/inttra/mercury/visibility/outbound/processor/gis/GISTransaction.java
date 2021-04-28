@@ -294,7 +294,6 @@ public class GISTransaction {
             if (includedReferences.contains(reference.getReferenceType())) {
                 switch (reference.getReferenceType()) {
                     case PurchaseOrderNumber:
-                    case BillOfLadingNumber:
                         maxRefCount--;
                         sb.append(
                                 String.format(GISFileSegmentFormat.DSTSREF315.getStringFormat()
@@ -304,6 +303,7 @@ public class GISTransaction {
                         ).append("\n");
                         break;
 
+                    case BillOfLadingNumber:
                     case CarrierBookingReference:
                     case ContractPartyReferenceNumber:
                     case ConsigneeReferenceNumber:
