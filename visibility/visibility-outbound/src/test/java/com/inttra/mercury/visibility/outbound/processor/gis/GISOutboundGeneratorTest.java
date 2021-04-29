@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
@@ -20,7 +21,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 
@@ -34,7 +34,7 @@ public class GISOutboundGeneratorTest {
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
     @Mocked
-    private UUID uuid;
+    private IntegrationProfileFormatService integrationProfileFormatService;
 
     private OutboundProcessorConfig config;
     private GISOutboundGenerator gisOutboundGenerator;
@@ -49,7 +49,8 @@ public class GISOutboundGeneratorTest {
                 containerEventDao,
                 gisTransaction,
                 s3WorkspaceService,
-                config
+                config,
+                integrationProfileFormatService
         );
     }
 
@@ -76,14 +77,10 @@ public class GISOutboundGeneratorTest {
             result = containerEvents;
             gisTransaction.build((ContainerEventOutbound) any, (ContainerEvent) any);
             result = gisTransactionResult;
-            UUID.randomUUID();
-            result = uuid;
-            uuid.toString();
-            result = "file";
         }};
         OutboundTransactionResults result = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
         new Verifications() {{
-            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), "path/file", anyString); times = 3;
+            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), anyString, anyString); times = 3;
             logger.debug("Generated {} files ", 3);
         }};
         assertEquals(5, result.getProcessedTransactionCount());

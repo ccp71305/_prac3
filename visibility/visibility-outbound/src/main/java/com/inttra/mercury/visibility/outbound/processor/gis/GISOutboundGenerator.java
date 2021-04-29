@@ -1,9 +1,12 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
@@ -11,10 +14,10 @@ import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Clock;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -27,19 +30,22 @@ public class GISOutboundGenerator {
     private final S3WorkspaceService s3WorkspaceService;
     private final OutboundProcessorConfig config;
     private final String s3KeyPrefix;
+    private final IntegrationProfileFormatService integrationProfileFormatService;
 
     @Inject
     public GISOutboundGenerator(ContainerEventOutboundDao containerEventOutboundDao,
                                 ContainerEventDao containerEventDao,
                                 GISTransaction gisTransaction,
                                 S3WorkspaceService s3WorkspaceService,
-                                OutboundProcessorConfig config) {
+                                OutboundProcessorConfig config,
+                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService) {
         this.containerEventOutboundDao = containerEventOutboundDao;
         this.containerEventDao = containerEventDao;
         this.gisTransaction = gisTransaction;
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
         this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
+        this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
@@ -51,7 +57,7 @@ public class GISOutboundGenerator {
                 .map(this::createBatchFile)
                 .forEach(fileContents -> {
                     fileCount.incrementAndGet();
-                    persistToS3(fileContents);
+                    persistToS3(fileContents, String.valueOf(ipfId));
                 });
         log.debug("Generated {} files ", fileCount.get());
         return (fileCount.get() == 0)
@@ -101,8 +107,13 @@ public class GISOutboundGenerator {
         return containerEvents.get(0);
     }
 
-    private void persistToS3(String fileContents) {
-        String s3Key = s3KeyPrefix + UUID.randomUUID();
+    private void persistToS3(String fileContents, String ipfId) {
+        IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+        String s3Key = s3KeyPrefix +
+                ipf.getReceiverEdiId() + "_" +
+                ipf.getFormatCode()  + "_" +
+                Clock.systemUTC().instant().toEpochMilli()  + "_" +
+                Clock.systemUTC().instant().toEpochMilli()  + ".txt";
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3Key, fileContents);
     }
 
@@ -114,7 +125,7 @@ public class GISOutboundGenerator {
 
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
         String fileContent = generateTransaction(containerEventOutbound);
-        persistToS3(fileContent);
+        persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
     }
 
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
