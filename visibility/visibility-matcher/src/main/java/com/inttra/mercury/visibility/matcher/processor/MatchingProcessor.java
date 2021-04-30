@@ -92,12 +92,15 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             }
             log.info("Processing DDB Container Event ID : {}", containerEventId);
             ContainerEvent containerEvent = getContainerEvent(containerEventId);
-
-            // Match transactions
-            if (updateContainerEventWithMatchedTransactions(containerEvent)) {
-                processMatchedContainer(containerEvent);
+            if (containerEvent != null) {
+                // Match transactions
+                if (updateContainerEventWithMatchedTransactions(containerEvent)) {
+                    processMatchedContainer(containerEvent);
+                } else {
+                    processPending(containerEvent);
+                }
             } else {
-                processPending(containerEvent);
+                log.debug("Ignoring DDB ID: {}", containerEventId);
             }
         } catch (Exception e) {
             log.error("Failed Matching Processor", e);
@@ -117,7 +120,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
         return (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT)
-                ? keys.get("id").getS()
+                ? keys.getOrDefault("id", new AttributeValue()).getS()
                 : null;
     }
 

@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.DeleteMessageRequest;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.MessageAttributeValue;
+import com.amazonaws.services.sqs.model.QueueAttributeName;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
@@ -40,7 +41,9 @@ public class SQSClient implements SQSReader, SQSWriter {
 
     @Override
     public List<Message> receiveMessage(ReceiveMessageRequest receiveRequest) {
-        ReceiveMessageRequest request = receiveRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
+        ReceiveMessageRequest request = receiveRequest
+                .withMessageAttributeNames(FAILED_ATTEMPTS)
+                .withAttributeNames(QueueAttributeName.All);
         ReceiveMessageResult receiveMessageResult = readerClient.receiveMessage(request);
         return (receiveMessageResult == null || receiveMessageResult.getMessages() == null)
                 ? Collections.emptyList()

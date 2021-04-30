@@ -72,14 +72,15 @@ public abstract class AbstractMatcher {
      * Get ContainerEvent object from DDB for the given ID
      * @param dynamoDbId - DDB ID of Container Event Transaction
      * @return ContainerEvent object or null if not found
-     * @throws ProcessingException - If not found
      */
-    protected ContainerEvent getContainerEvent(String dynamoDbId) throws ProcessingException {
+    protected ContainerEvent getContainerEvent(String dynamoDbId) {
         List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
-        if (containerEvents == null || containerEvents.isEmpty() || containerEvents.get(0) == null) {
-            throw new ProcessingException(String.format("Could not find Container Event from DDB with id %s", dynamoDbId));
-        }
-        return containerEvents.get(0);
+        return (containerEvents == null
+                || containerEvents.isEmpty()
+                || containerEvents.get(0) == null
+                || containerEvents.get(0).getContainerEventSubmission() == null)
+                ? null
+                : containerEvents.get(0);
     }
 
     /**
