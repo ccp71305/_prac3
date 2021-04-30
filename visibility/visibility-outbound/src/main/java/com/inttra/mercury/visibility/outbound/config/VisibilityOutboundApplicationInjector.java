@@ -1,9 +1,13 @@
 package com.inttra.mercury.visibility.outbound.config;
 
+import com.google.inject.Provides;
 import com.google.inject.multibindings.Multibinder;
+import com.google.inject.name.Named;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.outbound.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSqsProcessor;
 import com.inttra.mercury.visibility.outbound.processor.OutboundTimedProcessor;
 import io.dropwizard.setup.Environment;
@@ -33,5 +37,12 @@ public class VisibilityOutboundApplicationInjector extends VisibilityApplication
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
         processorBinder.addBinding().to(OutboundTimedProcessor.class);
         processorBinder.addBinding().to(OutboundSqsProcessor.class);
+    }
+
+    @Provides
+    @Named("IPFService")
+    IntegrationProfileFormatService provideIntegrationProfileFormatService(
+            IntegrationProfileFormatServiceImpl ipfService) {
+        return ipfService;
     }
 }
