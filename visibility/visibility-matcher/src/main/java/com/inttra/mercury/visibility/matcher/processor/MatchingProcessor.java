@@ -39,6 +39,7 @@ import static com.inttra.mercury.visibility.common.processor.ProcessingConstants
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibilityMatcher";
+    private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
 
     private final ObjectMapper objectMapper = MatcherObjectMapper.getObjectMapper();
     private final SqsMessageHandler sqsMessageHandler;
@@ -120,7 +121,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
         return (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT)
-                ? keys.getOrDefault("id", new AttributeValue()).getS()
+                ? keys.getOrDefault("id", EMPTY_ATTRIBUTE).getS()
                 : null;
     }
 
