@@ -19,7 +19,6 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
-import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscriptionService;
 import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
@@ -104,10 +103,13 @@ public class MatchingProcessorTest {
                 formatService);
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void invalidSnsId(@Capturing Logger logger) throws Exception {
-        Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id\"", "\"id_\""));
+        Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id", "\"id_"));
         matchingProcessor.process(message);
+        new Verifications() {{
+            logger.debug("Ignoring SNS notification");
+        }};
     }
 
     @Test
@@ -119,7 +121,7 @@ public class MatchingProcessorTest {
         }};
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void noDDBRecord(@Capturing Logger logger) throws Exception {
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
@@ -127,6 +129,9 @@ public class MatchingProcessorTest {
             result = Collections.emptyList();
         }};
         matchingProcessor.process(message);
+        new Verifications() {{
+            logger.debug("Ignoring DDB ID: {}", anyString);
+        }};
     }
 
     @Test

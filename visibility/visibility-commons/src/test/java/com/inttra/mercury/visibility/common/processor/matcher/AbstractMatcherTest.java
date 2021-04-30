@@ -11,7 +11,6 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
-import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -86,25 +85,27 @@ public class AbstractMatcherTest {
         testAbstractMatcher = new TestAbstractMatcher();
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void nullDDBRecord() throws Exception {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = null;
         }};
-        testAbstractMatcher.getContainerEvent("id");
+        ContainerEvent result = testAbstractMatcher.getContainerEvent("id");
+        assertNull(result);
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void emptyDDBRecord() throws Exception {
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = Collections.emptyList();
         }};
-        testAbstractMatcher.getContainerEvent("id");
+        ContainerEvent result = testAbstractMatcher.getContainerEvent("id");
+        assertNull(result);
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void nullRowDDBRecord() throws Exception {
         List<ContainerEvent> ceList = new ArrayList<>();
         ceList.add(null);
@@ -112,13 +113,17 @@ public class AbstractMatcherTest {
             containerEventDao.findById(anyString);;
             result = ceList;
         }};
-        testAbstractMatcher.getContainerEvent("id");
+        ContainerEvent result = testAbstractMatcher.getContainerEvent("id");
+        assertNull(result);
     }
 
     @Test
     public void foundDDBRecord() throws Exception {
         List<ContainerEvent> ceList = new ArrayList<>();
-        ceList.add(ContainerEvent.builder().hashKey("1").build());
+        ceList.add(ContainerEvent.builder()
+                .hashKey("1")
+                .containerEventSubmission(ContainerEventSubmission.builder().build())
+                .build());
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = ceList;

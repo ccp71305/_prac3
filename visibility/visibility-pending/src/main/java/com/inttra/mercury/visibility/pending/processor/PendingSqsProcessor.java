@@ -145,9 +145,13 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             log.info("Processing DDB Container Event ID : {}", containerEventId);
             containerEvent = getContainerEvent(containerEventId);
 
-            // Match transactions
-            if ( (matched = updateContainerEventWithMatchedTransactions(containerEvent))) {
-                processMatchedContainer(containerEvent);
+            if (containerEvent != null) {
+                // Match transactions
+                if ( (matched = updateContainerEventWithMatchedTransactions(containerEvent))) {
+                    processMatchedContainer(containerEvent);
+                }
+            } else {
+                log.debug("Ignoring DDB ID: {}", containerEventId);
             }
         } catch (Exception e) {
             log.error("Failed Pending Processor", e);
