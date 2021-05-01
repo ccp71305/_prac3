@@ -20,6 +20,9 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
+import com.inttra.mercury.sso.cache.SSOCacheModule;
+import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapperReadOnly;
+import com.inttra.mercury.sso.common.resources.SSOResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import com.inttra.mercury.sso.saml.resources.MetadataResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
@@ -58,7 +61,8 @@ public class AuthService {
                 RolesMapper.class,
                 PTUIUserMapperReadOnly.class,
                 LegalAgreementMapper.class,
-                UserProfilePreferencesMapper.class));
+                UserProfilePreferencesMapper.class,
+                UrlDetailMapperReadOnly.class));
 
         List<Class<?>> myBatisMapperClassesWithNoLoadBalancing = Arrays.asList(
                 ClientMapper.class,
@@ -84,7 +88,8 @@ public class AuthService {
                 AuthConnectResource.class,
                 IdpServiceResource.class,
                 SpServiceResource.class,
-                MetadataResource.class));
+                MetadataResource.class,
+                SSOResource.class));
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
@@ -117,11 +122,13 @@ public class AuthService {
                         .environment(e)
                         .mybatisMapperClasses(inttraDBMapperClasses)
                         .build())
+                .moduleGenerator((c,e) -> new AuthApplicationModule(c, e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new SSOModule(c, e)) // Add SSOModule.
                 .moduleGenerator((c, e) -> new RPSModule(c, e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
+                .moduleGenerator((c, e) -> new SSOCacheModule(e))
                 .build();
 
         server.run(args);
