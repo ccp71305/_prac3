@@ -54,7 +54,7 @@ public class CancelContractTransformer implements ContractTransformer {
         CancelMessage cancelMessage = getBookingCancelMessage(bookingVO);
         String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
-            SOCancelContract soCancelContract = (SOCancelContract) cancelMessage;
+            SOCancelContract soCancelContract = getSOCancelContract(cancelMessage);
             soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
 
             bookingId = bookingLocator.getBookingId(soCancelContract.getInttraReference()) != null ?
@@ -127,6 +127,23 @@ public class CancelContractTransformer implements ContractTransformer {
 
         supplementBookingContract(cancelMessage, bookingVO);
         return cancelMessage;
+    }
+
+    private SOCancelContract getSOCancelContract(CancelMessage cancelMessage) {
+        SOCancelContract soCancelContract  = new SOCancelContract();
+        soCancelContract.setSenderID(cancelMessage.getSenderID());
+        soCancelContract.setPayloadID(cancelMessage.getPayloadID());
+        soCancelContract.setChannel(cancelMessage.getChannel());
+        soCancelContract.setMessageDate(cancelMessage.getMessageDate());
+        soCancelContract.setCreationDate(cancelMessage.getCreationDate());
+        soCancelContract.setInttraReference(cancelMessage.getInttraReference());
+        soCancelContract.setCarrierReferenceNumber(cancelMessage.getCarrierReferenceNumber());
+        soCancelContract.setShipmentId(cancelMessage.getShipmentId());
+        soCancelContract.setTransactionContact(cancelMessage.getTransactionContact());
+        soCancelContract.setGeneralComments(cancelMessage.getGeneralComments());
+        soCancelContract.setParties(cancelMessage.getParties());
+        soCancelContract.setGlobalId(cancelMessage.getGlobalId());
+        return  soCancelContract;
     }
 
     private void setCarrierReferenceNumber(CancelMessage cancelMessage, PIBRHdrReferencesType references) {
