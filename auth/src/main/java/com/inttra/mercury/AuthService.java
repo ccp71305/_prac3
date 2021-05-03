@@ -21,6 +21,7 @@ import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreemen
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.sso.cache.SSOCacheModule;
+import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapper;
 import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapperReadOnly;
 import com.inttra.mercury.sso.common.resources.SSOResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
@@ -67,7 +68,8 @@ public class AuthService {
         List<Class<?>> myBatisMapperClassesWithNoLoadBalancing = Arrays.asList(
                 ClientMapper.class,
                 UserMapper.class,
-                PTUIUserMapper.class
+                PTUIUserMapper.class,
+                UrlDetailMapper.class
         );
 
         List<Class<?>> classesWithTransactionalAnnotations = Arrays.asList(

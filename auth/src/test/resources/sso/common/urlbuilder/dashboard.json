@@ -1,5 +1,0 @@
-{
-  "urldetail": {"component":"Dashboard","baseUrl":"https://my.inttra.com","appName":"dashboard","appNameRequired":true,"function": null,"functionRequired":false,"appendSlashAtEnd":false},
-  "ssourl": "https://my.inttra.com/sso?appName=dashboard",
-  "mappedUrl": "https://my.inttra.com/dashboard"
-}

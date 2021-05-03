@@ -1,0 +1,562 @@
+[
+  {
+    "name": "Dashboard",
+    "urldetail": {
+      "component": "Dashboard",
+      "baseUrl": "https://my.inttra.com",
+      "appName": "dashboard",
+      "appNameRequired": true,
+      "function": "",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=dashboard",
+    "mappedUrl": "https://my.inttra.com/dashboard"
+  },
+  {
+    "name": "OceanSchedules",
+    "urldetail": {
+      "component": "OceanSchedules",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "schedules",
+      "appNameRequired": false,
+      "function": "",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=schedules&hashParam=/schedules",
+    "mappedUrl": "https://ship.inttra.com/#/schedules"
+  },
+  {
+    "name": "OceanSchedules",
+    "urldetail": {
+      "component": "OceanSchedules",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "schedules",
+      "appNameRequired": false,
+      "function": "search",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.intttra.com/sso?appName=schedules&func=search&hashParam=/schedules/schedulesSearched",
+    "mappedUrl": "https://ship.inttra.com/#/schedules/schedulesSearched"
+  },
+  {
+    "name": "Booking2",
+    "urldetail": {
+      "component": "Booking2",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "bkact",
+      "appNameRequired": true,
+      "function": "bkCreate",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bkact&func=bkCreate&hashParam=/bkCreate/1619195179469",
+    "mappedUrl": "https://ship.inttra.com/bkact/bkCreate#/bkCreate/1619195179469"
+  },
+  {
+    "name": "Booking2",
+    "urldetail": {
+      "component": "Booking2",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "bkact",
+      "appNameRequired": true,
+      "function": "bkWorkspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bkact&func=bkWorkspace&hashParam=/workspace/1619195207017",
+    "mappedUrl": "https://ship.inttra.com/bkact/bkWorkspace#/workspace/1619195207017"
+  },
+  {
+    "name": "CloudBooking",
+    "urldetail": {
+      "component": "CloudBooking",
+      "baseUrl": "https://booking.inttra.com",
+      "appName": "bk3",
+      "appNameRequired": false,
+      "function": "create",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bk3&func=create",
+    "mappedUrl": "https://booking.inttra.com/create"
+  },
+  {
+    "name": "CloudBooking",
+    "urldetail": {
+      "component": "CloudBooking",
+      "baseUrl": "https://booking.inttra.com",
+      "appName": "bk3",
+      "appNameRequired": false,
+      "function": "templates",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bk3&func=templates",
+    "mappedUrl": "https://booking.inttra.com/templates"
+  },
+  {
+    "name": "CloudBooking",
+    "urldetail": {
+      "component": "CloudBooking",
+      "baseUrl": "https://booking.inttra.com",
+      "appName": "bk3",
+      "appNameRequired": false,
+      "function": "search",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bk3&func=search",
+    "mappedUrl": "https://booking.inttra.com/search"
+  },
+  {
+    "name": "ShippingInstructions",
+    "urldetail": {
+      "component": "ShippingInstructions",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "siact",
+      "appNameRequired": true,
+      "function": "create",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=create&hashParam=/create/1619195310087",
+    "mappedUrl": "https://ship.inttra.com/siact/create#/create/1619195310087"
+  },
+  {
+    "name": "ShippingInstructions",
+    "urldetail": {
+      "component": "ShippingInstructions",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "siact",
+      "appNameRequired": true,
+      "function": "searchSi",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=searchSi&hashParam=/search/1619459205286",
+    "mappedUrl": "https://ship.inttra.com/siact/searchSi#/search/1619459205286"
+  },
+  {
+    "name": "ShippingInstructions",
+    "urldetail": {
+      "component": "ShippingInstructions",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "siact",
+      "appNameRequired": true,
+      "function": "siworkspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=siworkspace&hashParam=pane1",
+    "mappedUrl": "https://ship.inttra.com/siact/siworkspace#pane1"
+  },
+  {
+    "name": "ShippingInstructions",
+    "urldetail": {
+      "component": "ShippingInstructions",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "siact",
+      "appNameRequired": true,
+      "function": "siworkspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=siworkspace&hashParam=pane2",
+    "mappedUrl": "https://ship.inttra.com/siact/siworkspace#pane2"
+  },
+  {
+    "name": "ShippingInstructions",
+    "urldetail": {
+      "component": "ShippingInstructions",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "siact",
+      "appNameRequired": true,
+      "function": "siworkspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=siworkspace&hashParam=pane3",
+    "mappedUrl": "https://ship.inttra.com/siact/siworkspace#pane3"
+  },
+  {
+    "name": "BL",
+    "urldetail": {
+      "component": "BL",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "blweb",
+      "appNameRequired": true,
+      "function": "workspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=blweb&func=workspace&hashParam=/workspace/1619195897771/myBL",
+    "mappedUrl": "https://ship.inttra.com/blweb/workspace#/workspace/1619195897771/myBL"
+  },
+  {
+    "name": "BL",
+    "urldetail": {
+      "component": "BL",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "blweb",
+      "appNameRequired": true,
+      "function": "search",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=blweb&func=search&hashParam=/search/1619195915584",
+    "mappedUrl": "https://ship.inttra.com/blweb/search#/search/1619195915584"
+  },
+  {
+    "name": "eVGM",
+    "urldetail": {
+      "component": "eVGM",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "evgm",
+      "appNameRequired": false,
+      "function": "create",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=evgm&func=create&hashParam=/evgm/create",
+    "mappedUrl": "https://ship.inttra.com/#/evgm/create"
+  },
+  {
+    "name": "eVGM",
+    "urldetail": {
+      "component": "eVGM",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "evgm",
+      "appNameRequired": false,
+      "function": "createBulk",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=evgm&func=createBulk&hashParam=/evgm/createBulk",
+    "mappedUrl": "https://ship.inttra.com/#/evgm/createBulk"
+  },
+  {
+    "name": "eVGM",
+    "urldetail": {
+      "component": "eVGM",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "evgm",
+      "appNameRequired": false,
+      "function": "workSpace",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=evgm&func=workSpace&hashParam=/evgm/workSpace",
+    "mappedUrl": "https://ship.inttra.com/#/evgm/workSpace"
+  },
+  {
+    "name": "eVGM",
+    "urldetail": {
+      "component": "eVGM",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "evgm",
+      "appNameRequired": false,
+      "function": "search",
+      "functionRequired": false,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=evgm&func=search&hashParam=/evgm/search",
+    "mappedUrl": "https://ship.inttra.com/#/evgm/search"
+  },
+  {
+    "name": "Visbility",
+    "urldetail": {
+      "component": "Visbility",
+      "baseUrl": "https://visibility.inttra.com",
+      "appName": "track-and-trace",
+      "appNameRequired": true,
+      "function": "",
+      "functionRequired": false,
+      "appendSlashAtEnd": true
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=track-and-trace",
+    "mappedUrl": "https://visibility.inttra.com/track-and-trace/"
+  },
+  {
+    "name": "Reports",
+    "urldetail": {
+      "component": "Reports",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "reports",
+      "appNameRequired": true,
+      "function": "workspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=reports&func=workspace&hashParam=/create",
+    "mappedUrl": "https://ship.inttra.com/reports/workspace#/create"
+  },
+  {
+    "name": "Reports",
+    "urldetail": {
+      "component": "Reports",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "reports",
+      "appNameRequired": true,
+      "function": "workspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=reports&func=workspace&hashParam=/workspace/myReports/1619198754738",
+    "mappedUrl": "https://ship.inttra.com/reports/workspace#/workspace/myReports/1619198754738"
+  },
+  {
+    "name": "Reports",
+    "urldetail": {
+      "component": "Reports",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "reports",
+      "appNameRequired": true,
+      "function": "workspace",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=reports&func=workspace&hashParam=/workspace/myTemplates/1619198780705",
+    "mappedUrl": "https://ship.inttra.com/reports/workspace#/workspace/myTemplates/1619198780705"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/companyAccount/profile",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/companyAccount/profile"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/companyAccount/services/1619462385501",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/companyAccount/services/1619462385501"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/companyAccount/childCompanies/1619462452502",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/companyAccount/childCompanies/1619462452502"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/companyAccount/carrierConnections/1619462464621",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/companyAccount/carrierConnections/1619462464621"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/companyAccount/partnerConnections/1619462481880",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/companyAccount/partnerConnections/1619462481880"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/search/companies/1619462493111",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/search/companies/1619462493111"
+  },
+  {
+    "name": "Admin-Ship",
+    "urldetail": {
+      "component": "Admin-Ship",
+      "baseUrl": "https://ship.inttra.com",
+      "appName": "admin",
+      "appNameRequired": true,
+      "function": "adminView",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=admin&func=adminView&hashParam=/adminAccount/tools",
+    "mappedUrl": "https://ship.inttra.com/admin/adminView#/adminAccount/tools"
+  },
+  {
+    "name": "MyAccount",
+    "urldetail": {
+      "component": "MyAccount",
+      "baseUrl": "https://myaccount.inttra.com",
+      "appName": "myaccount",
+      "appNameRequired": false,
+      "function": "profile",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myaccount&func=profile",
+    "mappedUrl": "https://myaccount.inttra.com/profile"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "company-users",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=company-users",
+    "mappedUrl": "https://myadmin.inttra.com/company-users"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "api-management",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=api-management",
+    "mappedUrl": "https://myadmin.inttra.com/api-management"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "subscriptions",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=subscriptions",
+    "mappedUrl": "https://myadmin.inttra.com/subscriptions"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "company-registration-mgmt",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=company-registration-mgmt",
+    "mappedUrl": "https://myadmin.inttra.com/company-registration-mgmt"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "transaction-tracking",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=transaction-tracking",
+    "mappedUrl": "https://myadmin.inttra.com/transaction-tracking"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "manage-global-companies",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=manage-global-companies",
+    "mappedUrl": "https://myadmin.inttra.com/manage-global-companies"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "manage-aliases",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=manage-aliases",
+    "mappedUrl": "https://myadmin.inttra.com/manage-aliases"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "manage-custom-locations",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=manage-custom-locations",
+    "mappedUrl": "https://myadmin.inttra.com/manage-custom-locations"
+  },
+  {
+    "name": "MyAdmin",
+    "urldetail": {
+      "component": "MyAdmin",
+      "baseUrl": "https://myadmin.inttra.com",
+      "appName": "myadmin",
+      "appNameRequired": false,
+      "function": "inttraworks",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=myadmin&func=inttraworks",
+    "mappedUrl": "https://myadmin.inttra.com/inttraworks"
+  }
+]

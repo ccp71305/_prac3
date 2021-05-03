@@ -34,18 +34,19 @@ public class SSOService {
     public void getUserSession(HttpServletResponse response,
                                String refererHostBas64Encoded,
                                String destinationParamBase64Encoded){
-
         try {
             String refererDecoded = new String(Base64.getDecoder().decode(refererHostBas64Encoded));
             String mappedUrl = urlMappingService.getMappedUrl(destinationParamBase64Encoded);
             String mappedUrlBase64Encoded = Base64.getUrlEncoder().encodeToString(mappedUrl.getBytes(StandardCharsets.UTF_8));
             // encode mappedUrl
             if(samlSessionService.isSamlHost(refererDecoded)) {
-                samlSessionService.getUserSession(response,refererHostBas64Encoded, mappedUrlBase64Encoded);
+                log.debug("SAML Host, hence redirecting to SSO flow");
+                samlSessionService.getUserSession(response, refererHostBas64Encoded, mappedUrlBase64Encoded);
+            } else {
+                log.debug("Non SSO Referer host, hence redirecting to INTTRA login");
+                String loginUrl = String.format(LOGIN_URL_FORMAT, environmentConfig.getLoginPortalUrl(), mappedUrlBase64Encoded);
+                response.sendRedirect(loginUrl);
             }
-
-            String loginUrl = String.format(LOGIN_URL_FORMAT, environmentConfig.getLoginPortalUrl(), mappedUrlBase64Encoded);
-            response.sendRedirect(loginUrl);
         } catch (Exception ex) {
             throw new WebApplicationException(ex);
         }

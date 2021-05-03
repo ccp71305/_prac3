@@ -8,7 +8,7 @@ import com.inttra.mercury.sso.saml.model.Audit;
 import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
 import com.inttra.mercury.sso.saml.model.ReferrerRequest;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

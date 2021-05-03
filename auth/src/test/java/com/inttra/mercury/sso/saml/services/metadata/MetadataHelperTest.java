@@ -1,7 +1,7 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -11,8 +11,6 @@ import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.io.UnmarshallingException;
 
 import java.io.IOException;
-
-import static org.junit.Assert.*;
 
 public class MetadataHelperTest {
 

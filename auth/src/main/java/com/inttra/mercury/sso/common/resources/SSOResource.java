@@ -3,16 +3,28 @@ package com.inttra.mercury.sso.common.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.sso.common.model.UrlDetail;
 import com.inttra.mercury.sso.common.services.SSOService;
+import com.inttra.mercury.sso.common.services.UrlMappingMaintenanceService;
+import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
+import java.util.Collections;
+import java.util.List;
 
 @Singleton
 @Path("/sso")
@@ -23,26 +35,62 @@ import javax.ws.rs.core.MediaType;
 @Slf4j
 public class SSOResource {
     private SSOService ssoService;
+    private UrlMappingMaintenanceService urlMappingMaintenanceService;
 
     @Inject
-    public SSOResource(SSOService ssoService) {
+    public SSOResource(SSOService ssoService,UrlMappingMaintenanceService urlMappingMaintenanceService) {
         this.ssoService = ssoService;
+        this.urlMappingMaintenanceService = urlMappingMaintenanceService;
     }
 
 
     @GET
     @Timed
-    @Path("/getmappedurl")
+    @Path("/mappedurl")
     public String getMappedUrl(@QueryParam("destinationParams") String destinationParamsBas64Encoded) {
         return ssoService.getMappedUrl(destinationParamsBas64Encoded);
     }
 
     @GET
     @Timed
-    @Path("/getusersession")
+    @Path("/usersession")
     public void getUserSession(@Context HttpServletResponse httpServletResponse,
                                  @QueryParam("refererHost") String refererHostBase64Encoded,
                                  @QueryParam("destinationParams") String destinationParamsBase64Encoded) {
         ssoService.getUserSession(httpServletResponse, refererHostBase64Encoded, destinationParamsBase64Encoded);
     }
+
+    @GET
+    @Timed
+    @Path("/urlmapping")
+    public List<UrlDetail> getUrlMapping(@QueryParam("id") Integer id,
+                                         @QueryParam("component") String component) {
+        if(id == null && Strings.isNullOrEmpty(component)) {
+            throw new IllegalArgumentException("Provide atleast one parameter");
+        }
+
+        return (id != null) ?  Collections.singletonList(urlMappingMaintenanceService.getUrlMappingById(id)) :
+                urlMappingMaintenanceService.getUrlMappingByComponent(component);
+    }
+
+    @POST
+    @Timed
+    @Path("/urlmapping")
+    public UrlDetail upsertUrlMapping(@Context SecurityContext context, @Valid @NotNull UrlDetail urlDetail) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal)  context.getUserPrincipal();
+        if(urlDetail.getId() == null) {
+            return urlMappingMaintenanceService.addUrlMapping(inttraPrincipal, urlDetail);
+        } else {
+            return urlMappingMaintenanceService.updateUrlMapping(inttraPrincipal, urlDetail);
+        }
+    }
+
+    @DELETE
+    @Timed
+    @Path("/urlmapping/{id}")
+    public void deleteUrlMapping(@PathParam("id") Integer id) {
+        urlMappingMaintenanceService.deleteUrlMapping(id);
+    }
+
+
 }
