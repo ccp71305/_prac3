@@ -1,5 +1,8 @@
 package com.inttra.mercury.util;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Scanner;
@@ -22,5 +25,9 @@ public class ResourceHelper {
 
     public static final InputStream getResource(String resource) {
         return ResourceHelper.class.getClassLoader().getResourceAsStream(resource);
+    }
+
+    public static  <T> T getJsonResource(String resource, TypeReference<T> type) throws IOException {
+        return new ObjectMapper().readValue(getResourceAsString(resource), type);
     }
 }
