@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
+aws cloudformation deploy --template-file ./BookingOutboundStackNOVPC.json --stack-name BookingOutboundReprocessStack \
 --parameter-overrides Account=inttra2 Environment=pr \
 Application=booking-outbound \
 AccountId=642960533737 \
