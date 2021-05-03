@@ -82,7 +82,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         BookingRequestContract requestAmendContract = getBookingRequestContract(bookingVO);
         String bookingId = null;
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
-            SOBookingRequestContract soBookingRequestContract = (SOBookingRequestContract)requestAmendContract;
+            SOBookingRequestContract soBookingRequestContract = getSOBookingRequestContract(requestAmendContract);
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
 
             if (BookingState.REQUEST.equals(soBookingRequestContract.getBookingState())) {
@@ -208,6 +208,38 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             log.error("Error during transformation: ", ex);
             throw ex;
         }
+    }
+
+    private SOBookingRequestContract getSOBookingRequestContract(BookingRequestContract bookingRequestContract) {
+        SOBookingRequestContract soBookingRequestContract  = new SOBookingRequestContract();
+        soBookingRequestContract.setBookingState(bookingRequestContract.getBookingState());
+        soBookingRequestContract.setSenderID(bookingRequestContract.getSenderID());
+        soBookingRequestContract.setPayloadID(bookingRequestContract.getPayloadID());
+        soBookingRequestContract.setChannel(bookingRequestContract.getChannel());
+        soBookingRequestContract.setMessageDate(bookingRequestContract.getMessageDate());
+        soBookingRequestContract.setCreationDate(bookingRequestContract.getCreationDate());
+        soBookingRequestContract.setInttraReference(bookingRequestContract.getInttraReference());
+        soBookingRequestContract.setCarrierReferenceNumber(bookingRequestContract.getCarrierReferenceNumber());
+        soBookingRequestContract.setShipmentId(bookingRequestContract.getShipmentId());
+        soBookingRequestContract.setTransactionContact(bookingRequestContract.getTransactionContact());
+        soBookingRequestContract.setCargoHazardousIndicator(bookingRequestContract.getCargoHazardousIndicator());
+        soBookingRequestContract.setCargoControlledEnvironmentIndicator(bookingRequestContract.getCargoControlledEnvironmentIndicator());
+        soBookingRequestContract.setCargoEnvironmentalPollutantIndicator(bookingRequestContract.getCargoEnvironmentalPollutantIndicator());
+        soBookingRequestContract.setCargoOutofGaugeIndicator(bookingRequestContract.getCargoOutofGaugeIndicator());
+        soBookingRequestContract.setMoveType(bookingRequestContract.getMoveType());
+        soBookingRequestContract.setServiceType(bookingRequestContract.getServiceType());
+        soBookingRequestContract.setGeneralComments(bookingRequestContract.getGeneralComments());
+        soBookingRequestContract.setCustomerChangeSummary(bookingRequestContract.getCustomerChangeSummary());
+        soBookingRequestContract.setTransactionLocations(bookingRequestContract.getTransactionLocations());
+        soBookingRequestContract.setReferences(bookingRequestContract.getReferences());
+        soBookingRequestContract.setParties(bookingRequestContract.getParties());
+        soBookingRequestContract.setTransportLegs(bookingRequestContract.getTransportLegs());
+        soBookingRequestContract.setGlobalId(bookingRequestContract.getGlobalId());
+        soBookingRequestContract.setSpotRateId(bookingRequestContract.getSpotRateId());
+        soBookingRequestContract.setSenderID(bookingRequestContract.getSenderID());
+        soBookingRequestContract.setPackageDetails(bookingRequestContract.getPackageDetails());
+        soBookingRequestContract.setEquipments(bookingRequestContract.getEquipments());
+        return  soBookingRequestContract;
     }
 
     private void setInttraReferenceNumber(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
