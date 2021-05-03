@@ -55,8 +55,8 @@ public class SSOResource {
     @Timed
     @Path("/usersession")
     public void getUserSession(@Context HttpServletResponse httpServletResponse,
-                                 @QueryParam("refererHost") String refererHostBase64Encoded,
-                                 @QueryParam("destinationParams") String destinationParamsBase64Encoded) {
+                                 @QueryParam("refererHost") @NotNull String refererHostBase64Encoded,
+                                 @QueryParam("destinationParams") @NotNull String destinationParamsBase64Encoded) {
         ssoService.getUserSession(httpServletResponse, refererHostBase64Encoded, destinationParamsBase64Encoded);
     }
 
