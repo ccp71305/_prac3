@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
@@ -24,11 +25,13 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 @Slf4j
 /*  KN CustomizationRules
@@ -214,5 +217,64 @@ public class EdiCustomizations {
              Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
             return scanner.hasNext() ? scanner.next() : "";
         }
+    }
+
+    public boolean dariGoldCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        BookingState bookingState = contract.getBookingStateValue();
+
+        if (bookingState.isCarrierStatus()) {
+            boolean splitTransaction = contract.calcTransactionReferences().stream()
+                    .anyMatch(ref -> BCReferenceType.CarrierSourceBookingNumber.name().equals(ref.calcReferenceType())
+                            && StringUtils.isNotBlank(ref.getReferenceValue()));
+            if (contract.isSplit() || splitTransaction) {
+                return false;
+            } else {
+                if (bookingState.isActive()) {
+                    ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+                    mainCarriageCustomizationForDariGold(confirmPendingMessage);
+                } else {
+                    DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
+                    if (BookingState.REPLACE.equals(bookingState)) {
+                        declineReplaceMessage.setSplit(true);
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private void mainCarriageCustomizationForDariGold(ConfirmPendingMessage confirmPendingMessage) {
+        List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
+        if (confirmPendingMessage.getTransportLegs() != null) {
+            List<Leg> mainCarriages = getLegsByType(transportLegs, TransportStageType.MainCarriage);
+
+            if (mainCarriages.size() > 1) {
+                Leg fistMainLeg = mainCarriages.get(0);
+                TransportLeg lastLeg = mainCarriages.get(mainCarriages.size() - 1);
+                fistMainLeg.setEndLocation(lastLeg.getEndLocation());
+
+                List<Leg> legs = new ArrayList<>();
+                List<Leg> preCarriages = getLegsByType(transportLegs, TransportStageType.PreCarriage);
+                List<Leg> onCarriages = getLegsByType(transportLegs, TransportStageType.OnCarriage);
+
+                if (preCarriages.size() > 0) {
+                    legs.addAll(preCarriages);
+                }
+
+                legs.add(fistMainLeg);
+
+                if (onCarriages.size() > 0) {
+                    legs.addAll(onCarriages);
+                }
+
+                confirmPendingMessage.setTransportLegs(legs);
+            }
+        }
+    }
+
+    private List<Leg> getLegsByType(List<Leg> transportLegs, TransportStageType stageType) {
+        return transportLegs.stream()
+                .filter(l -> stageType.equals(l.getStage()))
+                .collect(Collectors.toList());
     }
 }
