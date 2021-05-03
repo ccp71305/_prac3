@@ -8,17 +8,21 @@ import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscriptionService;
 import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
@@ -32,6 +36,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -55,7 +60,8 @@ public class MatchingProcessorTest {
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     @Mocked
     private FormatService formatService;
-
+    @Mocked
+    EventLogHandler eventLogHandler;
 
     private SQSConfig sqsConfig;
     private MatcherProcessorConfig config;
@@ -100,7 +106,8 @@ public class MatchingProcessorTest {
                 containerEventDao,
                 containerEventOutboundDao,
                 containerEventOutboundThresholdDao,
-                formatService);
+                formatService,
+                eventLogHandler);
     }
 
     @Test
@@ -148,7 +155,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void sendToPending() throws Exception {
+    public void sendToPending(@Mocked ProcessingConstants processingConstants) throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
@@ -156,6 +163,8 @@ public class MatchingProcessorTest {
             result = containerEvents;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = false;
+            ProcessingConstants.buildContainerEventTokens((ContainerEvent) any);
+            result = new HashMap<>();
         }};
         matchingProcessor.process(message);
         new Verifications() {{
@@ -164,7 +173,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void sendToOutboundWithoutSubscriptions() throws Exception {
+    public void sendToOutboundWithoutSubscriptions(@Mocked ProcessingConstants processingConstants) throws Exception {
         List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
@@ -208,6 +217,11 @@ public class MatchingProcessorTest {
                 ipf, subscription
         );
         Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
@@ -217,6 +231,11 @@ public class MatchingProcessorTest {
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
+            containerEventOutboundDao.createContainerEventOutbound(anyString,
+                    (Subscription) any,
+                    anyString,
+                    (GISOutboundDetails) any);
+            result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
@@ -248,6 +267,11 @@ public class MatchingProcessorTest {
                 ipf, subscription
         );
         Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
         new Expectations() {{
             containerEventDao.findById(anyString);;
             result = containerEvents;
@@ -257,6 +281,11 @@ public class MatchingProcessorTest {
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
+            containerEventOutboundDao.createContainerEventOutbound(anyString,
+                    (Subscription) any,
+                    anyString,
+                    (GISOutboundDetails) any);
+            result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
@@ -276,6 +305,10 @@ public class MatchingProcessorTest {
         ContainerEvent containerEvent = new ContainerEvent();
 
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        containerEventSubmission.setReferences(Collections.emptySet());
+        containerEventSubmission.setEventTypeCode("status");
+        containerEventSubmission.setEventLocation(Location.builder().identifierValue("USNYC").build());
+        containerEventSubmission.setEventDateTime(Date.builder().dateValue("20210101").build());
         containerEvent.setContainerEventSubmission(containerEventSubmission);
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties = new ContainerEventEnrichedProperties();

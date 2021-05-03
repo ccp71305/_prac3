@@ -21,8 +21,6 @@ import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -31,7 +29,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private final S3WorkspaceService s3WorkspaceService;
     private final InboundMapperFactory ediMapperFactory;
     private final ContainerEventService containerEventService;
-    private final EventLogHandler eventLogger;
+    private final EventLogHandler eventLogHandler;
     private final SqsMessageHandler sqsMessageHandler;
     private final InboundProcessorConfig config;
 
@@ -41,13 +39,13 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                                S3WorkspaceService s3WorkspaceService,
                                InboundMapperFactory ediMapperFactory,
                                ContainerEventService containerEventService,
-                               EventLogHandler eventLogger) {
+                               EventLogHandler eventLogHandler) {
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;
-        this.eventLogger = eventLogger;
+        this.eventLogHandler = eventLogHandler;
     }
 
     @Override
@@ -106,11 +104,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     }
 
     private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception failure) {
-        Map<String, String> tokens =  new HashMap<>();
-        if (containerEvent != null) {
-           tokens.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
-        }
-        eventLogger.logEvent(metaData, content, COMPONENT, status, tokens, failure);
+        eventLogHandler.logEvent(metaData, content, COMPONENT, status, ProcessingConstants.buildContainerEventTokens(containerEvent), failure);
     }
 }
 

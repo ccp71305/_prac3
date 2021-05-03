@@ -15,7 +15,6 @@ import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
@@ -87,10 +86,9 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
 
 
     private void logEvent(MetaData metaData, String content, ContainerEventOutbound containerEventOutbound, boolean status, Exception failure) {
-        Map<String, String> tokens =  new HashMap<>();
+        Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
         if (containerEventOutbound != null) {
             tokens.put(ProcessingConstants.CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
-            tokens.put(ProcessingConstants.CE_OUT_DYNAMO_ID, containerEventOutbound.getHashKey() + ":" + containerEventOutbound.getSortKey());
         }
         eventLogger.logEvent(metaData, content, COMPONENT, status, tokens, failure);
     }

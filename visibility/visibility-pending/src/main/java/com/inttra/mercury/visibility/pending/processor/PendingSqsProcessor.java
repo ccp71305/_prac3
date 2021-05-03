@@ -37,7 +37,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     private static final int MAX_READ_ATTEMPTS = 2 * 7 * MAX_WEEKS;
     private final PendingProcessorConfig config;
     private final PendingSqsHandler sqsMessageHandler;
-    private final EventLogHandler eventLogger;
 
     @Inject
     public PendingSqsProcessor(SQSClient sqsClient,
@@ -49,7 +48,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                                ContainerEventOutboundDao containerEventOutboundDao,
                                ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                FormatService formatService,
-                               EventLogHandler eventLogger) {
+                               EventLogHandler eventLogHandler) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -58,10 +57,10 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 containerEventOutboundDao,
                 containerEventOutboundThresholdDao,
                 formatService,
-                config.getOutboundSqsConfig());
+                config.getOutboundSqsConfig(),
+                eventLogHandler);
         this.config = config;
         this.sqsMessageHandler = new PendingSqsHandler(sqsClient, config.getInboundSqsConfig(), config.getSqsThreadPoolConfig(), this::process);
-        this.eventLogger = eventLogger;
     }
 
     @Override
@@ -164,7 +163,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
         if (containerEvent != null) {
             tokens.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
         }
-        eventLogger.logEvent(metaData, content, getMetadataComponentName(), status, tokens, failure);
+        eventLogHandler.logEvent(metaData, content, getMetadataComponentName(), status, tokens, failure);
     }
 
 }
