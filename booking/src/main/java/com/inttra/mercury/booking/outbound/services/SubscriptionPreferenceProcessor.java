@@ -17,7 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 public class SubscriptionPreferenceProcessor {
 
     public static void process(Contract contract, Subscription subscription) {
-        if(contract != null) {
+        if (contract != null) {
             processVASPreference(contract, subscription);
         }
     }
@@ -25,7 +25,7 @@ public class SubscriptionPreferenceProcessor {
     static void processVASPreference(Contract contract, Subscription subscription) {
         if (!contract.getBookingStateValue().isCarrierStatus()
                 && contract.getBookingStateValue().isActive()
-                && contract.getValueAddedServiceOffers() != null) {
+                && contract.getValueAddedServiceOffers() != null && contract.getValueAddedServiceOffers().size() > 0) {
             if (!subscription.isPreferred(SubscriptionPreferences.SENDVASDETAILS)) {
                 contract.setValueAddedServiceOffers(null);
             } else {
