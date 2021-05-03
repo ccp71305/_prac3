@@ -91,7 +91,7 @@ public abstract class AbstractMatcher {
      * @throws ProcessingException - If not found
      */
     protected boolean updateContainerEventWithMatchedTransactions(ContainerEvent containerEvent) throws IOException {
-        return transactionSearchService.findMatchingTransactions(containerEvent);
+        return (containerEvent != null) ? transactionSearchService.findMatchingTransactions(containerEvent) : false;
     }
 
     /**

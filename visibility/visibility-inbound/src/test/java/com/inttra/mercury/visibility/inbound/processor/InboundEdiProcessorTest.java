@@ -1,13 +1,13 @@
 package com.inttra.mercury.visibility.inbound.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -48,7 +48,7 @@ public class InboundEdiProcessorTest {
     private ContainerEventService containerEventService;
 
     @Mocked
-    private EventLogger eventLogger;
+    private EventLogHandler eventLogger;
 
     @Mocked
     private RandomGenerator randomGenerator = new RandomGenerator();
@@ -85,8 +85,7 @@ public class InboundEdiProcessorTest {
                 s3WorkspaceService,
                 factory,
                 containerEventService,
-                eventLogger,
-                randomGenerator);
+                eventLogger);
     }
 
     @Test

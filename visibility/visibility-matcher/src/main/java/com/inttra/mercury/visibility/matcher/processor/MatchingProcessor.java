@@ -16,6 +16,7 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.matcher.AbstractMatcher;
@@ -31,10 +32,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.ATTEMPTS;
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.PENDING_START_TIME;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -129,9 +126,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         log.info("Did not match container event Id: {}", containerEvent.getHashKey());
         String rootWorkflowId = randomGenerator.randomUUID();
         Map<String, String> projections = new HashMap<>();
-        projections.put(DYNAMO_ID, containerEvent.getHashKey());
-        projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        projections.put(ATTEMPTS, String.valueOf(1));
+        projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
+        projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
+        projections.put(ProcessingConstants.ATTEMPTS, String.valueOf(1));
         MetaData metaData = new MetaData.Builder(
                 rootWorkflowId,
                 rootWorkflowId,
