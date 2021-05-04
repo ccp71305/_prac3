@@ -173,7 +173,8 @@ public class EdiCustomizations {
 
                         if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
                             heinekenCustomization = carrierData.stream()
-                                    .filter(c -> c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
+                                    .filter(c -> StringUtils.isNotBlank(c.getCarrierNADCodeToInttra())
+                                            && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
                                     .findFirst()
                                     .orElse(null);
                         }
