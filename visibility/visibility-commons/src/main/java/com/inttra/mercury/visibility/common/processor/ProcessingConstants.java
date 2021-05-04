@@ -1,12 +1,76 @@
 package com.inttra.mercury.visibility.common.processor;
 
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
+import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 public class ProcessingConstants {
     // Event Tracking Projection Attributes
-    public static final String DYNAMO_ID = "dynamoDdId";
+    public static final String SCAC = "scac";
+    public static final String CARRIER_BK_REF = "carrierBookingReference";
+    public static final String BILL_OF_LADING_REF = "billOfLadingReferences";
+    public static final String STATUS_EVENT_CODE =  "statusEventCode";
+    public static final String STATUS_EVENT_DATE =  "statusEventDate";
+    public static final String STATUS_EVENT_LOCATION =  "statusEventLocation";
+    public static final String CE_DYNAMO_ID = "containerEventId";
+    public static final String CE_OUT_IPF = "containerEventOutboundIPFId";
+    public static final String CE_OUT_CREATE_DATE_UTC = "containerEventOutboundCreateDate";
+    public static final String CE_OUT_OUTBOUND_CUSTOMER = "containerEventOutboundCustomer";
+    public static final String CE_OUT_PICKUP = "containerEventOutboundPickup";
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
 
     // Receive EDI ID Code
     public static final String RECEIVER_EDI_ID = "receiverEDIId";
+
+    public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
+        if (containerEvent == null) {
+            return Collections.emptyMap() ;
+        }
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put(CE_DYNAMO_ID, containerEvent.getHashKey());
+        if (containerEvent.getContainerEventSubmission() != null) {
+            tokens.put(SCAC, containerEvent.getContainerEventSubmission().getCarrierScac());
+            tokens.put(CARRIER_BK_REF, containerEvent.getContainerEventSubmission().getReferences()
+                    .stream()
+                    .filter(reference -> {return ReferenceType.CarrierBookingReference == reference.getReferenceType();})
+                    .map(Reference::getReferenceValue)
+                    .collect(Collectors.joining(",")));
+            tokens.put(BILL_OF_LADING_REF, containerEvent.getContainerEventSubmission().getReferences()
+                    .stream()
+                    .filter(reference -> {return ReferenceType.BillOfLadingNumber == reference.getReferenceType();})
+                    .map(Reference::getReferenceValue)
+                    .collect(Collectors.joining(",")));
+            tokens.put(STATUS_EVENT_CODE, containerEvent.getContainerEventSubmission().getEventTypeCode());
+            tokens.put(STATUS_EVENT_DATE, containerEvent.getContainerEventSubmission().getEventDateTime().getDateValue());
+            tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
+        }
+        if (containerEvent.getEnrichedProperties() != null
+                && containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
+            tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+        }
+        return tokens;
+    }
+
+    public static Map<String, String> buildContainerEventOutboundTokens(ContainerEventOutbound containerEventOutbound) {
+        if (containerEventOutbound == null) {
+            return Collections.emptyMap() ;
+        }
+        Map<String, String> tokens = new HashMap<>();
+        tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
+        tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey())).toString());
+        tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
+        if (containerEventOutbound.getSubscription() != null) {
+            tokens.put(CE_OUT_OUTBOUND_CUSTOMER, containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        }
+        return tokens;
+    }
 }

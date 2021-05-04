@@ -10,6 +10,7 @@ import com.inttra.mercury.messaging.util.Json;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -32,10 +33,12 @@ public final class Event implements WorkflowAware {
     @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
     private final LocalDateTime endTimestamp;
     private final String type;
+    private final String subType;
     private final String status;
-    private Annotations annotations;
+    private final Map<String, Object> messages;
     private final Map<String, Object> eventContent;
     private final Map<String, String> tokens;
+    private Annotations annotations;
 
     private Event(Builder builder) {
         this.eventId = builder.eventId;
@@ -50,7 +53,9 @@ public final class Event implements WorkflowAware {
         this.startTimestamp = builder.startTimestamp;
         this.endTimestamp = builder.endTimestamp;
         this.type = builder.type;
+        this.subType = builder.subType;
         this.status = builder.status;
+        this.messages = builder.messages;
         this.eventContent = builder.eventContent;
         this.tokens = builder.tokens;
     }
@@ -78,6 +83,31 @@ public final class Event implements WorkflowAware {
         return Json.DATE_FORMATTER.format(getEndTimestamp());
     }
 
+    public enum SubType {
+        START_WORKFLOW("startWorkflow"),
+        CLOSE_WORKFLOW("closeWorkflow");
+
+        private String name;
+
+        SubType(String name) {
+            this.name = name;
+        }
+
+        public static SubType get(String name) {
+            for (SubType subType : SubType.values()) {
+                if (subType.name.equalsIgnoreCase(name)) {
+                    return subType;
+                }
+            }
+            return null;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+    }
+
     public static class Token {
         public static final String MFT_ID = "mftId";
         public static final String FILE_TYPE = "fileType";
@@ -85,7 +115,13 @@ public final class Event implements WorkflowAware {
         public static final String XLOG_ID = "xlogId";
         public static final String ORIGINAL_FILE_NAME = "originalFileName";
         public static final String DROP_OFF_QUEUE = "dropOffQueue";
+        public static final String PICK_UP_QUEUE = "pickupQueue";
         public static final String S3_DELIVERY_FILE_NAME_TOKEN = "s3DeliveryFileName";
+        public static final String E2OPEN_TRANSACTION_ID = "E2openTransactionId";
+    }
+
+    public static class MessageToken {
+        public static final String PICK_UP = "pickUpMessage";
     }
 
     @JsonPOJOBuilder(buildMethodName = "build", withPrefix = "set")
@@ -105,8 +141,10 @@ public final class Event implements WorkflowAware {
         private LocalDateTime startTimestamp;
         private LocalDateTime endTimestamp;
         private String type;
+        private String subType;
         private String status;
         private Map<String, Object> eventContent;
+        private Map<String, Object> messages;
         private Map<String, String> tokens;
 
         protected Builder() {
@@ -132,7 +170,9 @@ public final class Event implements WorkflowAware {
             this.startTimestamp = e.getStartTimestamp();
             this.endTimestamp = e.getEndTimestamp();
             this.type = e.getType();
+            this.subType = e.getSubType();
             this.status = e.getStatus();
+            this.messages = e.messages;
             this.eventContent = e.getEventContent();
             this.tokens = e.getTokens();
         }
@@ -187,6 +227,11 @@ public final class Event implements WorkflowAware {
             return this;
         }
 
+        public Builder setSubType(String val) {
+            subType = val;
+            return this;
+        }
+
         public Builder setStatus(String val) {
             status = val;
             return this;
@@ -207,6 +252,18 @@ public final class Event implements WorkflowAware {
             if (val != null) {
                 eventContent = Json.fromJsonString(val, Map.class);
             }
+            return this;
+        }
+
+        public Builder setPickupMessage(String value) {
+            if (messages == null)
+                messages = new HashMap();
+            messages.put(MessageToken.PICK_UP, value);
+            return this;
+        }
+
+        public Builder setMessages(Map<String, Object> val) {
+            messages = val;
             return this;
         }
 

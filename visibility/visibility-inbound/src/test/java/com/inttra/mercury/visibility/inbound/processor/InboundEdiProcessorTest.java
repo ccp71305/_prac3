@@ -1,15 +1,17 @@
 package com.inttra.mercury.visibility.inbound.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
@@ -28,6 +30,7 @@ import org.junit.Test;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Optional;
 
 public class InboundEdiProcessorTest {
@@ -48,7 +51,7 @@ public class InboundEdiProcessorTest {
     private ContainerEventService containerEventService;
 
     @Mocked
-    private EventLogger eventLogger;
+    private EventLogHandler eventLogger;
 
     @Mocked
     private RandomGenerator randomGenerator = new RandomGenerator();
@@ -85,8 +88,7 @@ public class InboundEdiProcessorTest {
                 s3WorkspaceService,
                 factory,
                 containerEventService,
-                eventLogger,
-                randomGenerator);
+                eventLogger);
     }
 
     @Test
@@ -96,9 +98,14 @@ public class InboundEdiProcessorTest {
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
         String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        containerEventSubmission.setCarrierScac("SCAC");
+        containerEventSubmission.setReferences(Collections.emptySet());
+        containerEventSubmission.setEventLocation(Location.builder().identifierValue("USNYC").build());
+        containerEventSubmission.setEventTypeCode("A");
+        containerEventSubmission.setEventDateTime(Date.builder().dateValue("20200101").build());
         ContainerEvent containerEvent = new ContainerEvent();
         containerEvent.setHashKey("hash-key-id");
-
+        containerEvent.setContainerEventSubmission(containerEventSubmission);
         new Expectations() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
             result = ediContainerEventJson;

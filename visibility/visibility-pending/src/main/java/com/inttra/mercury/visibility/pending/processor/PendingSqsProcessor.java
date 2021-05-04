@@ -3,19 +3,17 @@ package com.inttra.mercury.visibility.pending.processor;
 import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.MessageSystemAttributeName;
 import com.google.inject.Inject;
-import com.inttra.mercury.messaging.logging.ErrorHelper;
-import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.model.Annotations;
-import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.matcher.AbstractMatcher;
@@ -27,11 +25,8 @@ import org.elasticsearch.common.Strings;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
-
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
 
 @Slf4j
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -42,7 +37,6 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     private static final int MAX_READ_ATTEMPTS = 2 * 7 * MAX_WEEKS;
     private final PendingProcessorConfig config;
     private final PendingSqsHandler sqsMessageHandler;
-    private final EventLogger eventLogger;
 
     @Inject
     public PendingSqsProcessor(SQSClient sqsClient,
@@ -54,7 +48,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                                ContainerEventOutboundDao containerEventOutboundDao,
                                ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                FormatService formatService,
-                               EventLogger eventLogger) {
+                               EventLogHandler eventLogHandler) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -63,10 +57,10 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 containerEventOutboundDao,
                 containerEventOutboundThresholdDao,
                 formatService,
-                config.getOutboundSqsConfig());
+                config.getOutboundSqsConfig(),
+                eventLogHandler);
         this.config = config;
         this.sqsMessageHandler = new PendingSqsHandler(sqsClient, config.getInboundSqsConfig(), config.getSqsThreadPoolConfig(), this::process);
-        this.eventLogger = eventLogger;
     }
 
     @Override
@@ -128,95 +122,48 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
     private void processMessage(Message sqsMessage)  {
         MetaData metaData = null;
-        Event startRunEvent = null;
         boolean matched = false;
         ContainerEvent containerEvent = null;
-        Exception failureCause = null;
         try {
             metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
             log.info("Processing workflowId : {}", metaData.getWorkflowId());
-            startRunEvent = startRunEvent(metaData, sqsMessage);
 
             String containerEventId = getContainerEventIdFromMetaData(metaData);
-            if (Strings.isNullOrEmpty(containerEventId)) {
-                log.error("Could not find Container Event DDB ID in MetaData: {}", metaData);
-                throw new IllegalArgumentException("Could not find Container Event DDB ID in MetaData");
-            }
             log.info("Processing DDB Container Event ID : {}", containerEventId);
-            containerEvent = getContainerEvent(containerEventId);
 
-            if (containerEvent != null) {
-                // Match transactions
-                if ( (matched = updateContainerEventWithMatchedTransactions(containerEvent))) {
-                    processMatchedContainer(containerEvent);
-                }
+            containerEvent = getContainerEvent(containerEventId);
+            // Match transactions
+            if ( (matched = updateContainerEventWithMatchedTransactions(containerEvent))) {
+                processMatchedContainer(containerEvent);
             } else {
-                log.debug("Ignoring DDB ID: {}", containerEventId);
+                log.debug("Reprocess Inbound container Event Id: {}", containerEventId);
             }
+            logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
         } catch (Exception e) {
             log.error("Failed Pending Processor", e);
-            failureCause = e;
+            logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
             throw new ProcessingException(e);
-        } finally {
-            if (metaData != null) {
-                try {
-                    boolean status = (failureCause == null);
-                    Annotations annotations = (failureCause != null)
-                            ? ErrorHelper.createAnnotations(failureCause, COMPONENT)
-                            : null;
-                    MetaData newMetaData = updateMetaData(metaData, status, matched);
-                    publishCloseRunEvent(newMetaData, startRunEvent, status, annotations);
-                } catch (Exception e) {
-                    log.error("Failed logging message to event tracker", e);
-                }
-            }
         }
-    }
-
-    private Event startRunEvent(MetaData metaData, Message sqsMessage) {
-        String runId = randomGenerator.randomUUID();
-        return eventLogger.logStartRunEvent(metaData, runId, sqsMessage.getBody(), COMPONENT);
     }
 
     private String getContainerEventIdFromMetaData(MetaData metaData)  {
         Map<String, String> projections = metaData.getProjections();
-        return  (projections != null)
-                ? projections.getOrDefault(DYNAMO_ID, null)
+        String containerEventId = (projections != null)
+                ? projections.getOrDefault(ProcessingConstants.CE_DYNAMO_ID, null)
                 : null;
+        if (Strings.isNullOrEmpty(containerEventId)) {
+            log.error("Could not find Container Event DDB ID in MetaData: {}", metaData);
+            throw new IllegalArgumentException("Could not find Container Event DDB ID in MetaData");
+        }
+        return  containerEventId;
     }
 
-    private MetaData updateMetaData(MetaData metaData,
-                                    boolean status,
-                                    boolean matched) {
-        String exitStatus = (status) ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE;
-        Map<String, String> projections = metaData.getProjections();
-        projections.put("pendingFoundMatch", String.valueOf(matched));
-        return new MetaData.Builder(
-                metaData.getWorkflowId(),
-                metaData.getParentWorkflowId(),
-                metaData.getRootWorkflowId(),
-                metaData.getBucket(),
-                metaData.getFileName(),
-                getMetadataComponentName(),
-                LocalDateTime.now())
-                .setProjections(projections)
-                .setExitStatus(exitStatus)
-                .build();
-    }
-
-    private void publishCloseRunEvent(final MetaData metaData,
-                                      final Event startRunEvent,
-                                      boolean success,
-                                      Annotations annotations) {
-        eventLogger.logCloseRunEvent(
-                metaData,
-                startRunEvent,
-                startRunEvent.getRunId(),
-                metaData.toJsonString(),
-                getMetadataComponentName(),
-                success,
-                Collections.emptyMap(),
-                annotations);
+    private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception failure) {
+        Map<String, String> tokens =  new HashMap<>();
+        if (containerEvent != null) {
+            tokens.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
+        }
+        eventLogHandler.logEvent(metaData, content, getMetadataComponentName(), status, tokens, failure);
     }
 
 }

@@ -11,11 +11,13 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.matcher.AbstractMatcher;
@@ -31,10 +33,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.ATTEMPTS;
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.DYNAMO_ID;
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.PENDING_START_TIME;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -54,7 +52,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                              ContainerEventDao containerEventDao,
                              ContainerEventOutboundDao containerEventOutboundDao,
                              ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
-                             FormatService formatService) {
+                             FormatService formatService,
+                             EventLogHandler eventLogHandler) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -63,7 +62,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 containerEventOutboundDao,
                 containerEventOutboundThresholdDao,
                 formatService,
-                config.getOutboundSqsConfig());
+                config.getOutboundSqsConfig(),
+                eventLogHandler);
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
     }
@@ -127,11 +127,12 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
     protected void processPending(ContainerEvent containerEvent) throws IOException {
         log.info("Did not match container event Id: {}", containerEvent.getHashKey());
+        Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
         String rootWorkflowId = randomGenerator.randomUUID();
         Map<String, String> projections = new HashMap<>();
-        projections.put(DYNAMO_ID, containerEvent.getHashKey());
-        projections.put(PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        projections.put(ATTEMPTS, String.valueOf(1));
+        projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
+        projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
+        projections.put(ProcessingConstants.ATTEMPTS, String.valueOf(1));
         MetaData metaData = new MetaData.Builder(
                 rootWorkflowId,
                 rootWorkflowId,
@@ -144,6 +145,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .setProjections(projections)
                 .build();
         this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
+        tokens.put(ProcessingConstants.CE_OUT_PICKUP, this.config.getPendingSqsConfig().getUrl());
+        eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
         log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
     }
 }

@@ -4,6 +4,7 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -46,6 +47,8 @@ public class AbstractMatcherTest {
     private FormatService formatService;
     @Mocked
     private SQSConfig outboundSQS;
+    @Mocked
+    private EventLogHandler eventLogHandler;
 
     private String SNS_MESSAGE_BODY = "{\n" +
             "  \"Type\": \"Notification\",\n" +
@@ -70,7 +73,8 @@ public class AbstractMatcherTest {
                     AbstractMatcherTest.this.containerEventOutboundDao,
                     AbstractMatcherTest.this.containerEventOutboundThresholdDao,
                     AbstractMatcherTest.this.formatService,
-                    AbstractMatcherTest.this.outboundSQS);
+                    AbstractMatcherTest.this.outboundSQS,
+                    AbstractMatcherTest.this.eventLogHandler);
         }
         protected String getMetadataComponentName() {
             return "name";
