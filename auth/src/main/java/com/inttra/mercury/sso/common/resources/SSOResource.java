@@ -10,6 +10,7 @@ import com.inttra.mercury.sso.common.services.UrlMappingMaintenanceService;
 import io.dropwizard.util.Strings;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -63,6 +64,7 @@ public class SSOResource {
     @GET
     @Timed
     @Path("/urlmapping")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public List<UrlDetail> getUrlMapping(@QueryParam("id") Integer id,
                                          @QueryParam("component") String component) {
         if(id == null && Strings.isNullOrEmpty(component)) {
@@ -76,6 +78,7 @@ public class SSOResource {
     @POST
     @Timed
     @Path("/urlmapping")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public UrlDetail upsertUrlMapping(@Context SecurityContext context, @Valid @NotNull UrlDetail urlDetail) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal)  context.getUserPrincipal();
         if(urlDetail.getId() == null) {
@@ -88,9 +91,8 @@ public class SSOResource {
     @DELETE
     @Timed
     @Path("/urlmapping/{id}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteUrlMapping(@PathParam("id") Integer id) {
         urlMappingMaintenanceService.deleteUrlMapping(id);
     }
-
-
 }
