@@ -51,7 +51,7 @@ public class GISOutboundGenerator {
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
-        log.debug("Found {} transactions to be sent in outbound", transactionCount);
+        log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
         AtomicInteger fileCount = new AtomicInteger(0);
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(this::createBatchFile)
