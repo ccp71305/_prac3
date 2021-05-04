@@ -11,7 +11,7 @@ import com.inttra.mercury.auth.config.assertion.CustomizationParameter;
 import com.inttra.mercury.auth.config.assertion.CustomizationType;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Encoding;
 import org.bouncycastle.asn1.ASN1Integer;

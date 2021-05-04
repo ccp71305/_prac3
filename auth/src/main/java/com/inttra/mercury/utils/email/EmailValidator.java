@@ -1,6 +1,6 @@
 package com.inttra.mercury.utils.email;
 
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

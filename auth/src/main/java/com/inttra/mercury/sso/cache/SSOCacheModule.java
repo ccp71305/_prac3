@@ -1,0 +1,63 @@
+package com.inttra.mercury.sso.cache;
+
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.inttra.mercury.cache.GuavaCacheMetrics;
+import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.common.model.UrlDetail;
+import com.inttra.mercury.sso.common.persistence.UrlDetailDao;
+import io.dropwizard.setup.Environment;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Named;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+
+@Slf4j
+public class SSOCacheModule extends AbstractModule {
+
+    public static final String SSO_URL_MAPPER_CACHE = "SSO_URL_MAPPER_CACHE";
+    private final int EXPIRE_DURATION_30 = 30;
+    private Environment environment;
+
+    public SSOCacheModule(Environment environment) {
+        this.environment = environment;
+    }
+
+
+    /**
+     * Configures a {@link Binder} via the exposed methods.
+     */
+    @Override
+    protected void configure() {
+
+    }
+
+    @Provides
+    @Named(SSO_URL_MAPPER_CACHE)
+    @Singleton
+    public ServiceCache<String, List<UrlDetail>> provideUrlMappingDetail(UrlDetailDao urlDetailProvider) {
+        CacheLoader<String, Optional<List<UrlDetail>>> urlMappingDetailCacheLoader = new CacheLoader<String, Optional<List<UrlDetail>>>() {
+            @Override
+            public Optional<List<UrlDetail>> load(String key) throws Exception {
+                log.debug("Loading {} with key {}", SSO_URL_MAPPER_CACHE, key);
+                return  Optional.ofNullable(urlDetailProvider.getAllUrlMappingDetails());
+            }
+        };
+
+        ServiceCache<String, List<UrlDetail>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(urlMappingDetailCacheLoader),
+                SSO_URL_MAPPER_CACHE
+        );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+        return cache;
+    }
+}

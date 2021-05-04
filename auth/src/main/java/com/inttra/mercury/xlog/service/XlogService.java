@@ -4,7 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.model.ResponseStatusTypeValues;
 import lombok.extern.slf4j.Slf4j;
