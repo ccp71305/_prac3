@@ -146,14 +146,6 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - WECC
-  - name: mf
-    uri: http://api.marfret.fr:80/schedule
-    method: GET
-    queryParams:
-    headers:
-    retry: 1
-    scacs:
-      - MFUS
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
