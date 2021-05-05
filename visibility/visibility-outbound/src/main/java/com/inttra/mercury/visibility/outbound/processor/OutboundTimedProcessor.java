@@ -85,6 +85,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         Integer transactionsPerFile = threshold.getTransactionsPerFile();
         Integer timeThresholdInMinutes = threshold.getTimeLimitInMinutes();
         OutboundTransactionResults results = null;
+        log.debug("Checking outbound threshold: {}", threshold);
         try {
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
@@ -120,7 +121,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     private Integer getMinutesSinceLastProcessed(Long lastExecutionTimeMillis) {
         Instant lastExecutionTime = Instant.ofEpochMilli(lastExecutionTimeMillis);
         double minutes = Duration.between(lastExecutionTime, Instant.now()).toSeconds() / 60.0;
-        log.debug("Last execution time = {}, minutes from now is {}", lastExecutionTime, minutes);
+        log.debug("Last execution time = {}, minutes since last run {}, rounded = {}", lastExecutionTime, minutes, (int)Math.ceil(minutes));
         return (int)Math.ceil(minutes);
     }
 }
