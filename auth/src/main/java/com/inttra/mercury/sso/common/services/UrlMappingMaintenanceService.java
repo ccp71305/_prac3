@@ -32,9 +32,8 @@ public class UrlMappingMaintenanceService {
     }
 
     public UrlDetail updateUrlMapping(InttraPrincipal inttraPrincipal, UrlDetail urlDetail) {
-        urlDetail.setCreatedBy(inttraPrincipal.getName());
         urlDetail.setLastModifiedBy(inttraPrincipal.getName());
-        return urlDetailDao.insertUrlMapping(urlDetail);
+        return urlDetailDao.updateUrlMapping(urlDetail);
     }
 
     public void deleteUrlMapping(int id) {

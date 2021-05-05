@@ -37,6 +37,9 @@ public class UrlDetailDao {
     }
 
     public UrlDetail updateUrlMapping(UrlDetail urlDetail) {
+        if(urlDetailMapper.getUrlMappingById(urlDetail.getId()) == null) {
+            throw new NotFoundException("No Url mapping found for id: " + urlDetail.getId());
+        }
         urlDetailMapper.updateUrlMapping(urlDetail);
         return urlDetailMapper.getUrlMappingById(urlDetail.getId());
     }

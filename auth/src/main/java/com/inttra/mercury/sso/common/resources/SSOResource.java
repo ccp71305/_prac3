@@ -31,7 +31,8 @@ import java.util.List;
 @Path("/sso")
 @Produces({
         MediaType.TEXT_HTML,
-        MediaType.APPLICATION_XML
+        MediaType.APPLICATION_XML,
+        MediaType.APPLICATION_JSON
 })
 @Slf4j
 public class SSOResource {

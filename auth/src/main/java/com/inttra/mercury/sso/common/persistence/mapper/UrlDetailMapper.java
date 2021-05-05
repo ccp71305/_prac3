@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.type.JdbcType;
 
 import java.util.Date;
 
@@ -36,7 +37,7 @@ public interface UrlDetailMapper {
             @Result(column = "function", property = "function"),
             @Result(column = "functionRequired", property = "functionRequired", javaType = Boolean.class),
             @Result(column = "appendSlashAtEnd", property = "appendSlashAtEnd", javaType = Boolean.class),
-            @Result(column = "active", property = "active", javaType = Boolean.class),
+            @Result(column = "active", property = "active", javaType = Boolean.class, jdbcType = JdbcType.TINYINT),
             @Result(column = "createdDate", property = "createdDate", javaType = Date.class),
             @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDate", javaType = Date.class),
@@ -56,11 +57,9 @@ public interface UrlDetailMapper {
             "functionRequired=#{um.functionRequired, jdbcType=TINYINT}, " +
             "appendSlashAtEnd=#{um.appendSlashAtEnd, jdbcType=TINYINT}, " +
             "active=#{um.active, jdbcType=TINYINT}, " +
-            "createdDate=#{um.createdDate, jdbcType=DATE}, " +
-            "createdBy=#{um.createdBy, jdbcType=DATE}, " +
             "lastModifiedDate=CURRENT_TIMESTAMP, " +
             "lastModifiedBy=#{um.lastModifiedBy, jdbcType=VARCHAR} " +
-            "WHERE id=#{id}")
+            "WHERE id=#{um.id}")
     void updateUrlMapping(@Param("um") UrlDetail urlmapping);
 
 }
