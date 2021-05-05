@@ -228,6 +228,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         soBookingRequestContract.setCargoOutofGaugeIndicator(bookingRequestContract.getCargoOutofGaugeIndicator());
         soBookingRequestContract.setMoveType(bookingRequestContract.getMoveType());
         soBookingRequestContract.setServiceType(bookingRequestContract.getServiceType());
+        soBookingRequestContract.setComplianceDetails(bookingRequestContract.getComplianceDetails());
         soBookingRequestContract.setGeneralComments(bookingRequestContract.getGeneralComments());
         soBookingRequestContract.setCustomerChangeSummary(bookingRequestContract.getCustomerChangeSummary());
         soBookingRequestContract.setTransactionLocations(bookingRequestContract.getTransactionLocations());
