@@ -68,10 +68,9 @@ public class SSOResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public List<UrlDetail> getUrlMapping(@QueryParam("id") Integer id,
                                          @QueryParam("component") String component) {
-        if(id == null && Strings.isNullOrEmpty(component)) {
-            throw new IllegalArgumentException("Provide atleast one parameter");
+        if((id == null && Strings.isNullOrEmpty(component)) || (id != null && !Strings.isNullOrEmpty(component))) {
+            throw new IllegalArgumentException("Provide either 'id' or 'component' parameter");
         }
-
         return (id != null) ?  Collections.singletonList(urlMappingMaintenanceService.getUrlMappingById(id)) :
                 urlMappingMaintenanceService.getUrlMappingByComponent(component);
     }

@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface UrlDetailMapperReadOnly {
 
-    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd " +
+    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd," +
             " active, createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
             " FROM Network.SSO_UrlMapping where active = 1")
     @Results(id = "UrlMappingResults" , value = {
@@ -32,13 +32,13 @@ public interface UrlDetailMapperReadOnly {
     })
     List<UrlDetail> getAllUrlMappingDetails();
 
-    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd " +
+    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd," +
             " active, createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
             " FROM Network.SSO_UrlMapping where active = 1 and component = #{component}")
     @ResultMap("UrlMappingResults")
     List<UrlDetail> getUrlMappingByComponentName(@Param("component") String component);
 
-    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd " +
+    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd," +
             " active, createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
             " FROM Network.SSO_UrlMapping where active = 1 and id = #{id}")
     @ResultMap("UrlMappingResults")

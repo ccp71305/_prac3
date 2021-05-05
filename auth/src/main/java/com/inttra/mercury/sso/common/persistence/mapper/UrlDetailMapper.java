@@ -9,7 +9,6 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-import org.apache.ibatis.type.JdbcType;
 
 import java.util.Date;
 
@@ -25,7 +24,7 @@ public interface UrlDetailMapper {
     int insertUrlMapping(@Param("um") UrlDetail urlmapping);
 
 
-    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd " +
+    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd," +
             " active, createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
             " FROM Network.SSO_UrlMapping where active = 1 and id = #{id}")
     @Results(id = "UrlMappingResults" , value = {
@@ -37,7 +36,7 @@ public interface UrlDetailMapper {
             @Result(column = "function", property = "function"),
             @Result(column = "functionRequired", property = "functionRequired", javaType = Boolean.class),
             @Result(column = "appendSlashAtEnd", property = "appendSlashAtEnd", javaType = Boolean.class),
-            @Result(column = "active", property = "active", javaType = Boolean.class, jdbcType = JdbcType.TINYINT),
+            @Result(column = "active", property = "active", javaType = Boolean.class),
             @Result(column = "createdDate", property = "createdDate", javaType = Date.class),
             @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDate", javaType = Date.class),

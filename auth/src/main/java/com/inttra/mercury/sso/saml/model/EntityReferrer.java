@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 import java.util.Set;
 
-import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_FORMAT1;
-import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_FORMAT2;
+import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_SUB_DOMAIN_HOST_FORMAT;
+import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_DOMAIN_HOST_FORMAT;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -28,8 +28,8 @@ public class EntityReferrer {
     public boolean hostMatched(String requestHost) {
         String prepdHost = SSOHelper.getHost(requestHost.toLowerCase());
         if(referrerHosts != null && !referrerHosts.isEmpty()) {
-            return referrerHosts.stream().anyMatch(storedHost -> prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT1))
-                                                              || prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT2)));
+            return referrerHosts.stream().anyMatch(storedHost -> prepdHost.matches(prepStoredHost(storedHost, REGEX_SUB_DOMAIN_HOST_FORMAT))
+                                                              || prepdHost.matches(prepStoredHost(storedHost, REGEX_DOMAIN_HOST_FORMAT)));
         }
         return false;
     }
