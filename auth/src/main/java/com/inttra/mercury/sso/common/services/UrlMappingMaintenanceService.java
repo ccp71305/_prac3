@@ -26,15 +26,20 @@ public class UrlMappingMaintenanceService {
     }
 
     public UrlDetail addUrlMapping(InttraPrincipal inttraPrincipal, UrlDetail urlDetail) {
+        if(urlDetail == null) {
+            throw new IllegalArgumentException("UrlDetail cannot be null");
+        }
         urlDetail.setCreatedBy(inttraPrincipal.getName());
         urlDetail.setLastModifiedBy(inttraPrincipal.getName());
         return urlDetailDao.insertUrlMapping(urlDetail);
     }
 
     public UrlDetail updateUrlMapping(InttraPrincipal inttraPrincipal, UrlDetail urlDetail) {
-        urlDetail.setCreatedBy(inttraPrincipal.getName());
+        if(urlDetail == null) {
+            throw new IllegalArgumentException("UrlDetail cannot be null");
+        }
         urlDetail.setLastModifiedBy(inttraPrincipal.getName());
-        return urlDetailDao.insertUrlMapping(urlDetail);
+        return urlDetailDao.updateUrlMapping(urlDetail);
     }
 
     public void deleteUrlMapping(int id) {

@@ -24,7 +24,7 @@ public interface UrlDetailMapper {
     int insertUrlMapping(@Param("um") UrlDetail urlmapping);
 
 
-    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd " +
+    @Select("SELECT id, component, baseurl, appName, appNameRequired, `function`, functionRequired, appendSlashAtEnd," +
             " active, createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
             " FROM Network.SSO_UrlMapping where active = 1 and id = #{id}")
     @Results(id = "UrlMappingResults" , value = {
@@ -56,11 +56,9 @@ public interface UrlDetailMapper {
             "functionRequired=#{um.functionRequired, jdbcType=TINYINT}, " +
             "appendSlashAtEnd=#{um.appendSlashAtEnd, jdbcType=TINYINT}, " +
             "active=#{um.active, jdbcType=TINYINT}, " +
-            "createdDate=#{um.createdDate, jdbcType=DATE}, " +
-            "createdBy=#{um.createdBy, jdbcType=DATE}, " +
             "lastModifiedDate=CURRENT_TIMESTAMP, " +
             "lastModifiedBy=#{um.lastModifiedBy, jdbcType=VARCHAR} " +
-            "WHERE id=#{id}")
+            "WHERE id=#{um.id}")
     void updateUrlMapping(@Param("um") UrlDetail urlmapping);
 
 }

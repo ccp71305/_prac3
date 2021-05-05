@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.sso.SSOHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -49,7 +50,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.namespace.QName;
 import java.io.IOException;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -295,15 +295,7 @@ public abstract class SamlService extends CredentialService {
     }
 
     protected String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
-        String host = new URI(referrer).getHost();
-        final  String hostName;
-        if (host != null) {
-            hostName = host.startsWith("www.") ? host.substring(4).toLowerCase() : host.toLowerCase();
-        }
-        else {
-            hostName = null;
-        }
-
+        String hostName = SSOHelper.getHost(referrer);
         return hostEvaluationService.getEntityIdForHost(hostName);
     }
 

@@ -1,20 +1,17 @@
 package com.inttra.mercury.sso.saml.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.utils.sso.SSOHelper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.Set;
 
-import static com.inttra.mercury.sso.saml.services.common.Constants.HTTP;
-import static com.inttra.mercury.sso.saml.services.common.Constants.HTTPS;
-import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_FORMAT1;
-import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_FORMAT2;
+import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_SUB_DOMAIN_HOST_FORMAT;
+import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_DOMAIN_HOST_FORMAT;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -29,10 +26,10 @@ public class EntityReferrer {
 
     @JsonIgnore
     public boolean hostMatched(String requestHost) {
-        String prepdHost = prepHost(requestHost.toLowerCase());
+        String prepdHost = SSOHelper.getHost(requestHost.toLowerCase());
         if(referrerHosts != null && !referrerHosts.isEmpty()) {
-            return referrerHosts.stream().anyMatch(storedHost -> prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT1))
-                                                              || prepdHost.matches(prepStoredHost(storedHost, REGEX_FORMAT2)));
+            return referrerHosts.stream().anyMatch(storedHost -> prepdHost.matches(prepStoredHost(storedHost, REGEX_SUB_DOMAIN_HOST_FORMAT))
+                                                              || prepdHost.matches(prepStoredHost(storedHost, REGEX_DOMAIN_HOST_FORMAT)));
         }
         return false;
     }
@@ -44,18 +41,4 @@ public class EntityReferrer {
         tempStr = String.format(regex, tempStr);
         return tempStr;
     }
-
-    @JsonIgnore
-    private String prepHost(String hostUrl) {
-        try {
-            URL url = new URL(hostUrl);
-            return url.getHost();
-        } catch (MalformedURLException e) {
-
-            // Prep manually
-            hostUrl = hostUrl.replace(HTTP, "").replace(HTTPS, "");
-            return hostUrl.contains("/") ? hostUrl.split("/")[0] : hostUrl;
-        }
-    }
-
 }
