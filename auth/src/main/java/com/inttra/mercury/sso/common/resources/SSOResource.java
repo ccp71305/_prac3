@@ -32,7 +32,8 @@ import java.util.List;
 @Produces({
         MediaType.TEXT_HTML,
         MediaType.APPLICATION_XML,
-        MediaType.APPLICATION_JSON
+        MediaType.APPLICATION_JSON,
+        MediaType.TEXT_PLAIN
 })
 @Slf4j
 public class SSOResource {
@@ -49,6 +50,7 @@ public class SSOResource {
     @GET
     @Timed
     @Path("/mappedurl")
+    @Produces({MediaType.TEXT_PLAIN})
     public String getMappedUrl(@QueryParam("destinationParams") String destinationParamsBas64Encoded) {
         return ssoService.getMappedUrl(destinationParamsBas64Encoded);
     }
