@@ -34,11 +34,11 @@
       "baseUrl": "https://ship.inttra.com",
       "appName": "schedules",
       "appNameRequired": false,
-      "function": "search",
+      "function": "",
       "functionRequired": false,
       "appendSlashAtEnd": false
     },
-    "ssourl": "https://my.intttra.com/sso?appName=schedules&func=search&hashParam=/schedules/schedulesSearched",
+    "ssourl": "https://my.intttra.com/sso?appName=schedules&hashParam=/schedules/schedulesSearched",
     "mappedUrl": "https://ship.inttra.com/#/schedules/schedulesSearched"
   },
   {
@@ -122,8 +122,8 @@
       "functionRequired": true,
       "appendSlashAtEnd": false
     },
-    "ssourl": "https://my.inttra.com/sso?appName=siact&func=create&hashParam=/create/1619195310087",
-    "mappedUrl": "https://ship.inttra.com/siact/create#/create/1619195310087"
+    "ssourl": "https://my.inttra.com/sso?appName=siact&func=create&hashParam=/create/1619195310087&inttraReferenceNumber=123456",
+    "mappedUrl": "https://ship.inttra.com/siact/create#/create/1619195310087?inttraReferenceNumber=123456"
   },
   {
     "name": "ShippingInstructions",

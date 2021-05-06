@@ -32,7 +32,7 @@ public class UrlBuilder {
         String urlPath = Arrays.asList(getAppName(), getFunction()).stream()
                             .filter(path -> !Strings.isNullOrEmpty(path))
                             .collect(Collectors.joining(URL_PATH_SEPERATOR));
-        String resultUrl = urlDetail.getBaseUrl() + URL_PATH_SEPERATOR + urlPath + getQueryParameters() + getHashParam();
+        String resultUrl = urlDetail.getBaseUrl() + URL_PATH_SEPERATOR + urlPath + getHashParam() + getQueryParameters();
         if(urlDetail.isAppendSlashAtEnd()) {
             resultUrl = resultUrl + URL_PATH_SEPERATOR;
         }
