@@ -177,6 +177,15 @@ public class EdiCustomizations {
                                             && c.getCarrierNADCodeToInttra().equalsIgnoreCase(fullDropOff.getPassThroughCode()))
                                     .findFirst()
                                     .orElse(null);
+                        } else {
+                            String carrierSentAddress = getCarrierSentAddress(fullDropOff);
+                            if (StringUtils.isNotBlank(carrierSentAddress)) {
+                                heinekenCustomization = carrierData.stream()
+                                        .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
+                                                && c.getCarrierNADAddressToInttra().equalsIgnoreCase(carrierSentAddress))
+                                        .findFirst()
+                                        .orElse(null);
+                            }
                         }
 
                         if (heinekenCustomization != null) {
@@ -199,6 +208,32 @@ public class EdiCustomizations {
             }
         }
         return true;
+    }
+
+    private String getCarrierSentAddress(TransactionParty fullDropOff) {
+        StringBuilder carrierSentAddress = new StringBuilder();
+
+        if(StringUtils.isNotBlank(fullDropOff.getPartyName1())) {
+            carrierSentAddress.append(fullDropOff.getPartyName1());
+        }
+
+        if(fullDropOff.getAddress() != null) {
+            if (StringUtils.isNotBlank(fullDropOff.getAddress().getUnstructuredAddress01())) {
+                carrierSentAddress.append(" ");
+                carrierSentAddress.append(fullDropOff.getAddress().getUnstructuredAddress01());
+            }
+
+            if (StringUtils.isNotBlank(fullDropOff.getAddress().getUnstructuredAddress02())) {
+                carrierSentAddress.append(" ");
+                carrierSentAddress.append(fullDropOff.getAddress().getUnstructuredAddress02());
+            }
+
+            if (StringUtils.isNotBlank(fullDropOff.getAddress().getCity())) {
+                carrierSentAddress.append(" ");
+                carrierSentAddress.append(fullDropOff.getAddress().getCity());
+            }
+        }
+        return carrierSentAddress.toString();
     }
 
 
