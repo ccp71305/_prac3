@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -57,6 +58,26 @@ public class IndexedSI implements Record {
 
     private List<String> forwarderReferenceNumbers;
 
+    private List<String> purchaseOrderNumbers;
+
+    private List<String> consigneeOrderReferenceNumbers;
+
+    private List<String> contractReferenceNumbers;
+
+    private List<String> transactionReferenceNumbers;
+
+    private List<String> exportReferenceNumbers;
+
+    private List<String> exportLicenseReferenceNumbers;
+
+    private List<String> letterOfCreditNumbers;
+
+    private List<String> brokerReferenceNumbers;
+
+    private List<String> govtReferenceNumbers;
+
+    private List<String> invoiceNumbers;
+
     private List<String> blReferenceNumbers;
 
     private String carrierIdAndName;
@@ -76,6 +97,76 @@ public class IndexedSI implements Record {
     private String shipmentId;
 
     private String lastModifiedBy;
+
+    public void addContractReferenceNumbers(String contractReferenceNumber) {
+        if (this.contractReferenceNumbers == null) {
+            this.contractReferenceNumbers = new ArrayList<>();
+        }
+        this.contractReferenceNumbers.add(contractReferenceNumber);
+    }
+
+    public void addLetterOfCreditNumbers(String letterOfCreditNumber) {
+        if (this.letterOfCreditNumbers == null) {
+            this.letterOfCreditNumbers = new ArrayList<>();
+        }
+        this.letterOfCreditNumbers.add(letterOfCreditNumber);
+    }
+
+    public void addTransactionReferenceNumbers(String transactionReferenceNumber) {
+        if (this.transactionReferenceNumbers == null) {
+            this.transactionReferenceNumbers = new ArrayList<>();
+        }
+        this.transactionReferenceNumbers.add(transactionReferenceNumber);
+    }
+
+    public void addBrokerReferenceNumbers(String brokerReferenceNumber) {
+        if (this.brokerReferenceNumbers == null) {
+            this.brokerReferenceNumbers = new ArrayList<>();
+        }
+        this.brokerReferenceNumbers.add(brokerReferenceNumber);
+    }
+
+    public void addConsigneeOrderReferenceNumbers(String contractReferenceNumber) {
+        if (this.consigneeOrderReferenceNumbers == null) {
+            this.consigneeOrderReferenceNumbers = new ArrayList<>();
+        }
+        this.consigneeOrderReferenceNumbers.add(contractReferenceNumber);
+    }
+
+    public void addExportReferenceNumbers(String exportReferenceNumber) {
+        if (this.exportReferenceNumbers == null) {
+            this.exportReferenceNumbers = new ArrayList<>();
+        }
+        this.exportReferenceNumbers.add(exportReferenceNumber);
+    }
+
+    public void addExportLicenseReferenceNumbers(String exportLicenseReferenceNumber) {
+        if (this.exportLicenseReferenceNumbers == null) {
+            this.exportLicenseReferenceNumbers = new ArrayList<>();
+        }
+        this.exportLicenseReferenceNumbers.add(exportLicenseReferenceNumber);
+    }
+
+    public void addGovtReferenceNumbers(String govtReferenceNumber) {
+        if (this.govtReferenceNumbers == null) {
+            this.govtReferenceNumbers = new ArrayList<>();
+        }
+        this.govtReferenceNumbers.add(govtReferenceNumber);
+    }
+
+    public void addIinvoiceNumbers(String invoiceNumber) {
+        if (this.invoiceNumbers == null) {
+            this.invoiceNumbers = new ArrayList<>();
+        }
+        this.invoiceNumbers.add(invoiceNumber);
+    }
+
+    public void addPurchaseOrderNumbers(String purchaseOrderNumber) {
+        if (this.purchaseOrderNumbers == null) {
+            this.purchaseOrderNumbers = new ArrayList<>();
+        }
+        this.purchaseOrderNumbers.add(purchaseOrderNumber);
+    }
 
     public void addCarrierBookingNumbers(String carrierBookingNumber) {
         if (this.carrierBookingNumbers == null) {
@@ -105,7 +196,6 @@ public class IndexedSI implements Record {
         this.shipperReferenceNumbers.add(shipperReferenceNumber);
     }
 
-
     private void setReference(List<SIReference> references) {
         for (SIReference SIReference : references) {
             if (SIReference.getReferenceType() == SIReferenceType.BillOfLadingNumber) {
@@ -118,6 +208,26 @@ public class IndexedSI implements Record {
                 addShipperReferenceNumbers(SIReference.getReferenceValue());
             } else if (SIReference.getReferenceType() == SIReferenceType.BookingNumber) {
                 addCarrierBookingNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.ContractNumber) {
+                addContractReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.LetterOfCreditNumber) {
+                addLetterOfCreditNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.InternalTransactionNumber) {
+                addTransactionReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.BrokerReferenceNumber) {
+                addBrokerReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.ConsigneeOrderNumber) {
+                addConsigneeOrderReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.ExportersReferenceNumber) {
+                addExportReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.ExportLicenseNumber) {
+                addExportLicenseReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.GovtAssignedIdentifier) {
+                addGovtReferenceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.InvoiceNumber) {
+                addIinvoiceNumbers(SIReference.getReferenceValue());
+            } else if (SIReference.getReferenceType() == SIReferenceType.PurchaseOrderNumber) {
+                addPurchaseOrderNumbers(SIReference.getReferenceValue());
             }
         }
     }
@@ -165,6 +275,10 @@ public class IndexedSI implements Record {
             setRequestor(party);
             setShipper(party);
             setContractParty(party);
+            if (companiesWithAccess == null)
+                companiesWithAccess = new HashSet<>();
+            if (party.getPartyINTTRACompanyId() != null)
+                companiesWithAccess.add(party.getPartyINTTRACompanyId());
         }
     }
 
