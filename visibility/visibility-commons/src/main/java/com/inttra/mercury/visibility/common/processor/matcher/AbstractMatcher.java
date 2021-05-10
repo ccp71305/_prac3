@@ -164,7 +164,7 @@ public abstract class AbstractMatcher {
                         metaData = sendToOutboundSqs(containerEventOutbound);
                         tokens.put(ProcessingConstants.CE_OUT_PICKUP, outboundSQS.getUrl());
                     }
-                    eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
+                    eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(), true, tokens, null);
                 });
     }
 
