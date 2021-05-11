@@ -86,7 +86,7 @@ public class SubscriptionsResource {
     @DELETE
     @Timed
     @Path("/{hashKey}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"SUPER_ADMIN"})
     public void deleteSubscription(
             @PathParam("hashKey") @NotNull String hashKey) {
 
