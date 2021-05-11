@@ -203,15 +203,16 @@ public abstract class AbstractMatcher {
 
     protected MetaData sendToOutboundSqs(ContainerEventOutbound containerEventOutbound) {
         MetaData metaData =  getMetaData(containerEventOutbound);
-        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
         log.debug("Sending new workflow {} to outbound SQS {}", metaData.getWorkflowId(),  outboundSQS.getUrl());
+        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
         return metaData;
     }
 
     protected MetaData sendToOutboundTable(ContainerEventOutbound containerEventOutbound, IntegrationProfileFormat integrationProfileFormat) {
+        log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
         containerEventOutboundDao.save(containerEventOutbound);
-        containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
-        log.debug("Created outbound message for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
+        boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
+        log.debug("Incremented transaction count for IPF {}, result = {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
         return getMetaData(containerEventOutbound);
     }
 

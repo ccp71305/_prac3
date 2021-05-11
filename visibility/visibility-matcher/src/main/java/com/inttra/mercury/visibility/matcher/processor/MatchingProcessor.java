@@ -91,9 +91,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 log.debug("Ignoring SNS notification");
                 return;
             }
-            log.info("Processing DDB Container Event ID : {}", containerEventId);
             ContainerEvent containerEvent = getContainerEvent(containerEventId);
             if (containerEvent != null) {
+                log.info("Processing DDB Container Event ID : {}", containerEventId);
                 // Match transactions
                 if (updateContainerEventWithMatchedTransactions(containerEvent)) {
                     processMatchedContainer(containerEvent);
@@ -117,7 +117,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
     private String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
         SNSEvent.SNS sns = objectMapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-        log.debug("SNS = {}", sns);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = objectMapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
         return (OperationType.fromValue(dynamodbStreamRecord.getEventName()) == OperationType.INSERT)
@@ -144,9 +143,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setProjections(projections)
                 .build();
+        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
         this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
         tokens.put(ProcessingConstants.CE_OUT_PICKUP, this.config.getPendingSqsConfig().getUrl());
         eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
-        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
     }
 }
