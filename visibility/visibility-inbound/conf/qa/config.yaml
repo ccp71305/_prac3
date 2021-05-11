@@ -84,6 +84,8 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.visibility":
+      level: DEBUG
 
   appenders:
     - type: console
