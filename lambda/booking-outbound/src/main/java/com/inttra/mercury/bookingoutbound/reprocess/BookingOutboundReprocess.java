@@ -57,7 +57,7 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
                     Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
                     String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
                     String workflowId = attributemap.get(WORKFLOW_ID).getValue();
-                    boolean response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
+                    int response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
                             attributemap.get(SEQUENCE_NUMBER).getValue(),
                             workflowId,
                             attributemap.get(PARENT_WORKFLOW_ID).getValue(),
