@@ -19,7 +19,7 @@
         <jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
-        <swagger.version>1.5.15</swagger.version>
+        <swagger.version>1.6.2</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <jmockit.version>1.49</jmockit.version>
         <es.version>6.8.13</es.version>

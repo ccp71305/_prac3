@@ -1,26 +1,39 @@
 package com.inttra.mercury.visibility.inbound.service;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 public class ContainerEventService {
+    private static final String COMPONENT = "visibility-inbound-api";
     private final ContainerEventValidator containerEventValidator;
     private final ContainerEventDao containerEventDao;
+    private EventLogHandler eventLogHandler;
 
     @Inject
     public ContainerEventService(ContainerEventValidator containerEventValidator,
-                                 ContainerEventDao containerEventDao) {
+                                 ContainerEventDao containerEventDao,
+                                 EventLogHandler eventLogHandler) {
         this.containerEventValidator = containerEventValidator;
         this.containerEventDao = containerEventDao;
+        this.eventLogHandler = eventLogHandler;
     }
 
     public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission) {
@@ -42,4 +55,27 @@ public class ContainerEventService {
     public ContainerEvent add(ContainerEvent containerEvent) {
         return containerEventDao.save(containerEvent);
     }
+
+    public ContainerEventResponse createContainerEvent(ContainerEventSubmission containerEventSubmission) {
+        ContainerEvent containerEvent = validateAndPersist(containerEventSubmission);
+        MetaData metaData = createMetadata();
+        eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
+        return new ContainerEventResponse(containerEvent.getHashKey());
+    }
+
+    private MetaData createMetadata() {
+        String rootWorkflowId = UUID.randomUUID().toString();
+        return new MetaData.Builder(
+                rootWorkflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                null,
+                null,
+                COMPONENT,
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(new HashMap<>())
+                .build();
+    }
+
 }
