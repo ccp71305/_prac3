@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.inbound.service;
 
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -23,11 +24,14 @@ public class ContainerEventServiceTest {
     @Mocked
     private ContainerEventDao containerEventDao;
 
+    @Mocked
+    private EventLogHandler eventLogHandler;
+
     private ContainerEventService containerEventService;
 
     @Before
     public void setup() {
-        containerEventService = new ContainerEventService(containerEventValidator, containerEventDao);
+        containerEventService = new ContainerEventService(containerEventValidator, containerEventDao, eventLogHandler);
     }
 
     @Test(expected = WebApplicationException.class)

@@ -2,13 +2,10 @@ package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.external.Container;
-import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import com.inttra.mercury.visibility.inbound.service.ExternalContainerTrackingService;
 import io.swagger.annotations.Api;
@@ -31,29 +28,21 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 
 @Path("/")
 @Slf4j
 @Api(value = "Visibility API")
 public class ContainerTrackingResource {
-    private static final String COMPONENT = "visibility-inbound-api";
     private ExternalContainerTrackingService containerTrackingService;
     private ContainerEventService containerEventService;
-    private EventLogHandler eventLogHandler;
 
     @Inject
     public ContainerTrackingResource(ExternalContainerTrackingService containerTrackingService,
-                                     ContainerEventService containerEventService,
-                                     EventLogHandler eventLogHandler) {
+                                     ContainerEventService containerEventService) {
         this.containerTrackingService = containerTrackingService;
         this.containerEventService = containerEventService;
-        this.eventLogHandler = eventLogHandler;
     }
 
     @GET
@@ -110,18 +99,14 @@ public class ContainerTrackingResource {
 
     @POST
     @Timed
-    @ApiOperation(
-            value = "Submit container status event")
+    @ApiOperation(value = "Submit container status event", response = ContainerEventResponse.class)
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/event")
     @Produces(MediaType.APPLICATION_JSON)
-    public ContainerEventSubmission createContainerEvent(@Context SecurityContext sc,
-                                         ContainerEventSubmission containerEventSubmission) {
+    public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
+                                                       ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        ContainerEvent containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
-        MetaData metaData = createMetadata();
-        eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
-        return containerEvent.getContainerEventSubmission();
+        return containerEventService.createContainerEvent(containerEventSubmission);
     }
 
     @GET
@@ -134,21 +119,6 @@ public class ContainerTrackingResource {
     public List<ContainerEvent> getContainerEvent(@Context SecurityContext sc,
                                                   @PathParam("id") String id) {
         return containerEventService.getById(id);
-    }
-
-    private MetaData createMetadata() {
-        String rootWorkflowId = UUID.randomUUID().toString();
-        return new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                COMPONENT,
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(new HashMap<>())
-                .build();
     }
 
 }
