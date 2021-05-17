@@ -1,0 +1,39 @@
+package com.inttra.mercury.statuseventcode.resource;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.statuseventcode.model.StatusEventCode;
+import com.inttra.mercury.statuseventcode.persistence.StatusEventCodeDao;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.MediaType;
+import java.util.List;
+
+@Path("/statuseventcode")
+@Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class StatusEventCodeResource {
+
+    private final StatusEventCodeDao statusEventCodeDao;
+
+    @Inject
+    private StatusEventCodeResource(StatusEventCodeDao statusEventCodeDao) {
+        this.statusEventCodeDao = statusEventCodeDao;
+    }
+
+    @GET
+    @Timed
+    public List<StatusEventCode> getStatEventCodes(@QueryParam("eventCode") String eventCode){
+        return (Strings.isNullOrEmpty(eventCode))
+                ? statusEventCodeDao.getAllCodes()
+                :statusEventCodeDao.getStatusEventCodeByEventCode(eventCode);
+    }
+
+}
