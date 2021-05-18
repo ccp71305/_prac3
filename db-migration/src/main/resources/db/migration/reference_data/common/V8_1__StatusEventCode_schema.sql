@@ -37,7 +37,6 @@ CREATE TABLE `StatusEventCode` (
   constraint `StatusEventCode_ibfk_1` FOREIGN KEY (`classifier`) REFERENCES `StatusEventCodeClassifier`(`code`)
 ) ENGINE=InnoDB;
 
-
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
