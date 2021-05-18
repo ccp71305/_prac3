@@ -14,11 +14,7 @@ public class StatusEventCodeDao {
         this.statusEventCodeMapper = statusEventCodeMapper;
     }
 
-    public List<StatusEventCode> getAllCodes(){
-        return statusEventCodeMapper.selectAll();
-    }
-
-    public List<StatusEventCode> getStatusEventCodeByEventCode(String eventCodee){
-        return statusEventCodeMapper.selectByEventCode(eventCodee);
+    public List<StatusEventCode> getStatusEventCodes(String eventCodee, String classifier, String description){
+        return statusEventCodeMapper.selectStatusEventCode(StatusEventCode.builder().eventCode(eventCodee).classifier(classifier).description(description).active(true).build());
     }
 }

@@ -9,7 +9,7 @@ public class StatusEventCodeSQLBuilder {
 
         return new SQL() {{
             SELECT("`eventCode`, `description`, `classifier`, `active` " +
-                    "`createdDate`, `createdBy`, `lastModifiedDate`, `lastModifiedBy`")
+                    "`createdDateUtc`, `createdBy`, `lastModifiedDateUtc`, `lastModifiedBy`")
                     .FROM("StatusEventCode s");
 
             if (!Strings.isNullOrEmpty(statusEventCode.getEventCode())) {
@@ -21,7 +21,7 @@ public class StatusEventCodeSQLBuilder {
             }
 
             if (!Strings.isNullOrEmpty(statusEventCode.getDescription())) {
-                WHERE("s.description like '%' + lower(#{description}) + '%'");
+                WHERE("s.description = #{description}");
             }
             WHERE("s.active = #{active}");
         }}.toString();

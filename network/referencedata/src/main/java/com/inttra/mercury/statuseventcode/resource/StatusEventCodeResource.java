@@ -1,7 +1,6 @@
 package com.inttra.mercury.statuseventcode.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.statuseventcode.model.StatusEventCode;
 import com.inttra.mercury.statuseventcode.persistence.StatusEventCodeDao;
@@ -30,10 +29,10 @@ public class StatusEventCodeResource {
 
     @GET
     @Timed
-    public List<StatusEventCode> getStatEventCodes(@QueryParam("eventCode") String eventCode){
-        return (Strings.isNullOrEmpty(eventCode))
-                ? statusEventCodeDao.getAllCodes()
-                :statusEventCodeDao.getStatusEventCodeByEventCode(eventCode);
+    public List<StatusEventCode> getStatEventCodes(@QueryParam("eventCode") String eventCode,
+                                                   @QueryParam("classifier") String classifier,
+                                                   @QueryParam("description") String description){
+        return statusEventCodeDao.getStatusEventCodes(eventCode, classifier, description);
     }
 
 }
