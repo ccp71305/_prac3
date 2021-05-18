@@ -7,12 +7,8 @@ import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventC
 import java.util.List;
 
 public class StatusEventCodeDao {
-    private final StatusEventCodeMapper statusEventCodeMapper;
-
     @Inject
-    public StatusEventCodeDao(StatusEventCodeMapper statusEventCodeMapper) {
-        this.statusEventCodeMapper = statusEventCodeMapper;
-    }
+    private StatusEventCodeMapper statusEventCodeMapper;
 
     public List<StatusEventCode> getStatusEventCodes(String eventCodee, String classifier, String description){
         return statusEventCodeMapper.selectStatusEventCode(StatusEventCode.builder().eventCode(eventCodee).classifier(classifier).description(description).active(true).build());
