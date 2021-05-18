@@ -11,6 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -60,7 +61,7 @@ public class BookingOutboundReprocessTest {
       SNSEvent snsEvent = om.readValue(getResourceAsString("bookingoutbound_reprocess.json"), SNSEvent.class);
       ObjectMapper objectMapper = new ObjectMapper();
       System.out.println(objectMapper.writeValueAsString(snsEvent));
-      Mockito.when(outboundService.postReprocessRequest(any(), any(), any(), any(), any())).thenReturn(true);
+      Mockito.when(outboundService.postReprocessRequest(any(), any(), any(), any(), any())).thenReturn(Response.Status.OK.getStatusCode());
       Boolean handleResponse = processor.handleRequest(snsEvent, lambdaContext);
       Assert.assertTrue(handleResponse);
   }
