@@ -313,4 +313,15 @@ public class EdiCustomizations {
                 .filter(l -> stageType.equals(l.getStage()))
                 .collect(Collectors.toList());
     }
+    
+    //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
+    public boolean diageoOBConfirmSuppress(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        if (contract.getBookingStateValue().isCarrierStatus() &&
+            (StringUtils.isBlank(contract.getShipmentId()) || !contract.getShipmentId().startsWith("000"))) {
+            System.out.println("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" +(StringUtils.isBlank(contract.getShipmentId())?" is blank or null":contract.getShipmentId()));        
+            return false;
+        }        
+        return true;
+    }    
+
 }
