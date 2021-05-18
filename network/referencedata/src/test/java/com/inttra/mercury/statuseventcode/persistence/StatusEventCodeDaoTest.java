@@ -3,6 +3,7 @@ package com.inttra.mercury.statuseventcode.persistence;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -19,7 +20,7 @@ public class StatusEventCodeDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(StatusEventCodeDao.class),
+            Collections.singleton(StatusEventCodeMapper.class),
             Collections.emptyList(),
             ServiceName.REFERENCE_DATA
     );
