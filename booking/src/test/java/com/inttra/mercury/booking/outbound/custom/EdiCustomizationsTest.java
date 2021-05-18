@@ -107,4 +107,36 @@ public class EdiCustomizationsTest {
         Assert.assertNotNull(firstStartLocationCountry);
         Assert.assertEquals(firstStartLocationCountry.getCountryCodeValue(), "00HAN");
     }
+    
+    @Test
+    public void testDiageoCustomizationWithNoShipmentId() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue(null).build();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+        confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
+        
+        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+    }
+    
+    @Test
+    public void testDiageoCustomizationWithShipmentId() {
+        // For Diageo DIAGEOSAS EDI shipment id not starting with '000' is not acceptable
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("DoesNotStartWith000").build();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+        confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
+        
+        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+    }
+    
+    @Test
+    public void testDiageoCustomizationWithValidShipmentId() {
+        // For Diageo DIAGEOSAS EDI shipment id starting with '000' is OK
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("000ShipmentId").build();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+        confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
+        
+        Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+    }
 }
