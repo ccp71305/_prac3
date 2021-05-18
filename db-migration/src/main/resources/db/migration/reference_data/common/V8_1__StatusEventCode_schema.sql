@@ -14,9 +14,9 @@ CREATE TABLE `StatusEventCodeClassifier` (
   `code` varchar(70) NOT NULL,
   `description` varchar(1024) NOT NULL,
   `active` boolean DEFAULT true NOT NULL ,
-  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `createdDateUtc` datetime DEFAULT CURRENT_TIMESTAMP,
   `createdBy` varchar(35) DEFAULT NULL,
-  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedDateUtc` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35) DEFAULT NULL,
   PRIMARY KEY (`code`)
 ) ENGINE=InnoDB;
@@ -29,9 +29,9 @@ CREATE TABLE `StatusEventCode` (
   `description` varchar(512) NOT NULL,
   `classifier` varchar(70) NOT NULL,
   `active` boolean DEFAULT true NOT NULL ,
-  `createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `createdDateUtc` datetime DEFAULT CURRENT_TIMESTAMP,
   `createdBy` varchar(35) DEFAULT NULL,
-  `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `lastModifiedDateUtc` datetime DEFAULT CURRENT_TIMESTAMP,
   `lastModifiedBy` varchar(35)  DEFAULT NULL,
   PRIMARY KEY (`eventCode`),
   constraint `StatusEventCode_ibfk_1` FOREIGN KEY (`classifier`) REFERENCES `StatusEventCodeClassifier`(`code`)
