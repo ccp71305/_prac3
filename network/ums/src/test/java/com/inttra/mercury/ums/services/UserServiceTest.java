@@ -4,9 +4,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import com.inttra.mercury.ums.misc.ResourceHelper;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.services.client.UserClient;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -37,7 +37,7 @@ public class UserServiceTest {
     @Before
     public void setUp() throws Exception {
         when(userClient.getInttraUser(Mockito.anyString(), Mockito.eq(testUserLogin))).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
-        List<User> managedTestUsers = ResourceHelper.getResourceAsObject(userResourcePath, new TypeReference<List<User>>(){});
+        List<User> managedTestUsers = ResourceHelper.getJsonResource(userResourcePath, new TypeReference<List<User>>(){});
         when(userClient.getAllUsersForCompanyId(Mockito.anyString(), Mockito.eq(testInttraCompanyId))).thenReturn(managedTestUsers);
         when(networkParticipantService.getAllActiveGLVParticipants()).thenReturn(Arrays.asList(GLVParticipantModule.builder().inttraCompanyId( String.valueOf(testInttraCompanyId)).build()));
         userService = new UserService(userClient, workflowService, optionsService, networkParticipantService);
