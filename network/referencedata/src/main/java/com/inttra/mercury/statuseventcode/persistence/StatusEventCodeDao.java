@@ -10,7 +10,12 @@ public class StatusEventCodeDao {
     @Inject
     private StatusEventCodeMapper statusEventCodeMapper;
 
-    public List<StatusEventCode> getStatusEventCodes(String eventCodee, String classifier, String description){
-        return statusEventCodeMapper.selectStatusEventCode(StatusEventCode.builder().eventCode(eventCodee).classifier(classifier).description(description).active(true).build());
+    public List<StatusEventCode> getStatusEventCodes(String eventCode, String classifier, String description){
+        return statusEventCodeMapper.selectStatusEventCode(StatusEventCode.builder()
+                .eventCode(eventCode)
+                .classifier(classifier)
+                .description(description)
+                .active(true)
+                .build());
     }
 }

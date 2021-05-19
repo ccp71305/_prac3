@@ -4,6 +4,7 @@ import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
+import com.inttra.mercury.statuseventcode.service.StatusEventCodeService;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -16,7 +17,7 @@ import static org.junit.Assert.assertEquals;
 @Category(IntegrationTest.class)
 public class StatusEventCodeDaoTest {
 
-    private static StatusEventCodeDao persistenceLayer;
+    private static StatusEventCodeService persistenceLayer;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -27,7 +28,7 @@ public class StatusEventCodeDaoTest {
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(StatusEventCodeDao.class);
+        persistenceLayer = databaseRule.getInstance(StatusEventCodeService.class);
     }
 
     @Test

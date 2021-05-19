@@ -3,7 +3,7 @@ package com.inttra.mercury.statuseventcode.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.statuseventcode.model.StatusEventCode;
-import com.inttra.mercury.statuseventcode.persistence.StatusEventCodeDao;
+import com.inttra.mercury.statuseventcode.service.StatusEventCodeService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -20,11 +20,11 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class StatusEventCodeResource {
 
-    private final StatusEventCodeDao statusEventCodeDao;
+    private final StatusEventCodeService statusEventCodeService;
 
     @Inject
-    private StatusEventCodeResource(StatusEventCodeDao statusEventCodeDao) {
-        this.statusEventCodeDao = statusEventCodeDao;
+    private StatusEventCodeResource(StatusEventCodeService statusEventCodeService) {
+        this.statusEventCodeService = statusEventCodeService;
     }
 
     @GET
@@ -32,7 +32,7 @@ public class StatusEventCodeResource {
     public List<StatusEventCode> getStatEventCodes(@QueryParam("eventCode") String eventCode,
                                                    @QueryParam("classifier") String classifier,
                                                    @QueryParam("description") String description){
-        return statusEventCodeDao.getStatusEventCodes(eventCode, classifier, description);
+        return statusEventCodeService.getStatusEventCodes(eventCode, classifier, description);
     }
 
 }
