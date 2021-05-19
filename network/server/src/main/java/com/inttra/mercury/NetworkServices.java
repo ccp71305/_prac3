@@ -85,6 +85,8 @@ import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResou
 import com.inttra.mercury.registration.resources.RegistrationResource;
 import com.inttra.mercury.registration.service.InttraCompanyService;
 import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
+import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
+import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
 import com.inttra.mercury.ums.resources.UMSServiceResource;
@@ -147,7 +149,8 @@ public class NetworkServices {
                 GLVParticipantMapper.class,
                 UserReadOnlyMapper.class,
                 GlobalCompanyReadOnlyMapper.class,
-                com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class));
+                com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
+                StatusEventCodeMapper.class));
 
         List<Class<?>> myBatisMappersWithOutLoadBalancing = Arrays.asList(ParticipantAliasMapper.class,
                 CustomLocationMapper.class,
@@ -207,7 +210,8 @@ public class NetworkServices {
                 GlobalCompanyResource.class,
                 UserResource.class,
                 ComplianceScreeningResource.class,
-                CompanyResource.class));
+                CompanyResource.class,
+                StatusEventCodeResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
