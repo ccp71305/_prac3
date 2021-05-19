@@ -17,4 +17,8 @@ public class StatusEventCodeService {
     public List<StatusEventCode> getStatusEventCodes(String eventCode, String classifier, String description){
         return statusEventCodeDao.getStatusEventCodes(eventCode, classifier, description);
     }
+
+    public List<StatusEventCode> getAllStatusEventCodes(){
+        return statusEventCodeDao.getStatusEventCodes(null, null, null);
+    }
 }

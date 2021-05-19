@@ -35,4 +35,10 @@ public class StatusEventCodeResource {
         return statusEventCodeService.getStatusEventCodes(eventCode, classifier, description);
     }
 
+    @GET
+    @Path("/all")
+    @Timed
+    public List<StatusEventCode> getAllStatusEventCodes(){
+        return statusEventCodeService.getAllStatusEventCodes();
+    }
 }
