@@ -1,9 +1,6 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.Lists;
-import com.google.inject.Injector;
-import com.inttra.mercury.SoapSupport.AuthenicationSoapInInterceptor;
-import com.inttra.mercury.SoapSupport.SoapBundle;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
@@ -16,7 +13,6 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
-import com.inttra.mercury.compliance.resources.ComplianceResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -78,13 +74,6 @@ import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMappe
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
-import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraCompanyMapper;
-import com.inttra.mercury.registration.persistence.inttra.mapper.oracle.InttraUserMapper;
-import com.inttra.mercury.registration.persistence.mercury.mapper.aurora.RegistrationMapper;
-import com.inttra.mercury.registration.resources.CompanyRegistrationServiceResource;
-import com.inttra.mercury.registration.resources.RegistrationResource;
-import com.inttra.mercury.registration.service.InttraCompanyService;
-import com.inttra.mercury.registration.service.MercuryCompanyAdapter;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
@@ -103,7 +92,6 @@ import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
 import com.inttra.mercury.xlog.resources.XlogServiceResource;
 import com.inttra.mercury.xlog.service.XlogService;
 import io.dropwizard.servlets.tasks.Task;
-import org.apache.cxf.interceptor.Interceptor;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
@@ -156,7 +144,6 @@ public class NetworkServices {
                 CustomLocationMapper.class,
                 PartnerCustomLocationMapper.class,
                 LocationAliasMapper.class,
-                RegistrationMapper.class,
                 GlobalCompanyMapper.class,
                 NetworkParticipantMapper.class,
                 NetworkParticipantEntitlementsMapper.class,
@@ -168,8 +155,7 @@ public class NetworkServices {
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
         // Add mapper classes to inttraDB
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(InttraCompanyMapper.class,
-                InttraUserMapper.class,
+        List<Class<?>> inttraDBMapperClasses = Arrays.asList(
                 InttraGlobalCompanyMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
@@ -205,7 +191,6 @@ public class NetworkServices {
                 OptionalValidationResource.class,
                 UMSServiceResource.class,
                 XlogServiceResource.class,
-                RegistrationResource.class,
                 UserServiceResource.class,
                 GlobalCompanyResource.class,
                 UserResource.class,
@@ -218,18 +203,14 @@ public class NetworkServices {
                 new SubdivisionMasterDataUpload(),
                 new LocationMasterDataUpload()));
 
-        SoapBundle soapBundle = new SoapBundle();
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 
-        List<Class<?>> soapServiceResourceList = Arrays.asList(CompanyRegistrationServiceResource.class, ComplianceResource.class);
-
-        List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(MercuryCompanyAdapter.class,
-                                                                        CompanyService.class,
+        List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
                                                                         MercuryUserService.class);
 
-        List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(InttraCompanyService.class,
+        List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
                 UserService.class, InttraUserService.class);
 
@@ -286,22 +267,8 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
-                .bundle(soapBundle)
                 .build();
 
         server.run(args);
-
-        /**
-         * Publishing soap end point happens after Inttraserver is started.
-         */
-        Injector injector = server.getInjector();
-        if(injector != null) {
-            Interceptor messageInInterceptor = injector.getInstance(AuthenicationSoapInInterceptor.class);
-            for (Class<?> soapServiceResource : soapServiceResourceList) {
-                Object soapServiceImplInstance = injector.getInstance(soapServiceResource);
-                soapBundle.publishEndpoint(soapServiceImplInstance, messageInInterceptor);
-            }
-        }
-
     }
 }
