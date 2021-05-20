@@ -17,14 +17,14 @@ import java.util.Optional;
 
 @Slf4j
 @Singleton
-public class ReferenceDataServiceImpl implements ReferenceDataService {
+public class ContainerTypeServiceImpl implements ContainerTypeService {
 
 	private static final String CONTAINERTYPE_SERVICE_KEY = "reference-data-containertype";
 	private final NetworkServiceClient client;
 	private final ServiceDefinition containerTypeDefinition;
 
 	@Inject
-	public ReferenceDataServiceImpl(
+	public ContainerTypeServiceImpl(
 			@Named(CONTAINERTYPE_SERVICE_KEY) final ServiceDefinition containerTypeDefinition,
 			final NetworkServiceClient client) {
 		this.client = client;

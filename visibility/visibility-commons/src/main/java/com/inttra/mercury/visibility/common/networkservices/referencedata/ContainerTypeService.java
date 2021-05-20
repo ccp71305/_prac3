@@ -5,7 +5,7 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.model.
 
 import java.util.Optional;
 
-@ImplementedBy(ReferenceDataServiceImpl.class)
-public interface ReferenceDataService {
+@ImplementedBy(ContainerTypeServiceImpl.class)
+public interface ContainerTypeService {
     Optional<ContainerType> getContainerGroupType(String typeCode);
 }
