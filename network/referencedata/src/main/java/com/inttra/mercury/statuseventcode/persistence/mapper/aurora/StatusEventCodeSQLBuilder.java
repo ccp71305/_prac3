@@ -8,7 +8,7 @@ public class StatusEventCodeSQLBuilder {
     public String buildStatusEventCodeSearchQuery(StatusEventCode statusEventCode) {
 
         return new SQL() {{
-            SELECT("`eventCode`, `description`, `classifier`, `active` " +
+            SELECT("`eventCode`, `description`, `classifier`, `active`, " +
                     "`createdDateUtc`, `createdBy`, `lastModifiedDateUtc`, `lastModifiedBy`")
                     .FROM("StatusEventCode s");
 
