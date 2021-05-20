@@ -18,7 +18,8 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyS
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
@@ -44,15 +45,18 @@ public class ContainerEventValidator {
 
     private final GeographyServiceImpl geographyService;
     private final NetworkParticipantServiceImpl networkParticipantService;
-    private final ContainerTypeServiceImpl referenceDataService;
+    private final ContainerTypeService containerTypeService;
+    private final StatusEventCodeService statusEventCodeService;
 
     @Inject
     public ContainerEventValidator(GeographyServiceImpl geographyService,
                                    NetworkParticipantServiceImpl networkParticipantService,
-                                   ContainerTypeServiceImpl referenceDataService) {
+                                   ContainerTypeService containerTypeService,
+                                   StatusEventCodeService statusEventCodeService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
-        this.referenceDataService = referenceDataService;
+        this.containerTypeService = containerTypeService;
+        this.statusEventCodeService = statusEventCodeService;
     }
 
     public ContainerEvent validate(ContainerEventSubmission containerEventSubmission) {
@@ -109,7 +113,7 @@ public class ContainerEventValidator {
             );
         }
 
-        Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
+        Optional<ContainerType>  containerType = containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
             log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
             return null;
@@ -227,7 +231,9 @@ public class ContainerEventValidator {
         if (isEmpty(eventTypeCode)) {
             throw new WebApplicationException("Event Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        //TODO: Service for validating Event Type Codes
+        if (!statusEventCodeService.isStatusEventCodeFound(eventTypeCode)) {
+            throw new WebApplicationException(String.format("Event Type Code '%s' is not valid.", eventTypeCode), HttpStatus.SC_BAD_REQUEST);
+        }
     }
 
     private void validateReferences(Set<Reference> references) {
