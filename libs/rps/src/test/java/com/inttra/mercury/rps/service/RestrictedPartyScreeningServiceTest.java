@@ -10,6 +10,7 @@ import com.inttra.mercury.rps.model.PartnerIn;
 import com.inttra.mercury.rps.model.PartnerInboundRequest;
 import com.inttra.mercury.rps.model.PartnerType;
 import com.inttra.mercury.rps.model.PartnerTypeType;
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Test;
 
