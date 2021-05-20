@@ -5,16 +5,12 @@ import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
+import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
 import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
 import lombok.extern.slf4j.Slf4j;
 
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.ELASTICSEARCH_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.HS_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MF_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.SPIL_DEF_KEY;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.WECC_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
 
 @Slf4j
 public class ExternalClientFactory {
@@ -32,6 +28,8 @@ public class ExternalClientFactory {
                 return injector.getInstance(HamburgSudClient.class);
             case MF_DEF_KEY:
                 return injector.getInstance(MarfretClient.class);
+            case MSC_DEF_KEY:
+                return injector.getInstance(MscClient.class);
             case SPIL_DEF_KEY:
                 return injector.getInstance(SpilClient.class);
             case WECC_DEF_KEY:
