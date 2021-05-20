@@ -21,11 +21,11 @@ public class StatusEventCode {
     private boolean active;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date createdDate;
+    private Date createdDateUtc;
     private String createdBy;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
-    private Date lastModifiedDate;
+    private Date lastModifiedDateUtc;
     private String lastModifiedBy;
 
 }
