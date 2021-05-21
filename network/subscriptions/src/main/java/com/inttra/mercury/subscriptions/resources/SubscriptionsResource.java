@@ -52,7 +52,6 @@ public class SubscriptionsResource {
     public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
 
         if ((subscription.getInttraCompanyId() == null
-                || StringUtils.isBlank(subscription.getInttraCompanyId().toString())
                 || subscription.getInttraCompanyId() == 0)
                 && StringUtils.isBlank(subscription.getEdiId())) {
             throw new WebApplicationException(EITHER_INTTRA_COMPANY_ID_OR_EDI_ID_IS_MANDATORY, Response.Status.BAD_REQUEST);
