@@ -18,7 +18,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyS
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import mockit.Expectations;
@@ -51,7 +51,7 @@ public class ContainerEventValidatorTest {
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantService;
     @Mocked
-    private ReferenceDataServiceImpl referenceDataService;
+    private ContainerTypeServiceImpl referenceDataService;
 
     private ContainerEventValidator containerEventValidator;
 

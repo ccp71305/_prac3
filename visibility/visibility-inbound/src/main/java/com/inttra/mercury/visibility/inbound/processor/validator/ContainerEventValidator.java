@@ -18,7 +18,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyS
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
@@ -44,12 +44,12 @@ public class ContainerEventValidator {
 
     private final GeographyServiceImpl geographyService;
     private final NetworkParticipantServiceImpl networkParticipantService;
-    private final ReferenceDataServiceImpl referenceDataService;
+    private final ContainerTypeServiceImpl referenceDataService;
 
     @Inject
     public ContainerEventValidator(GeographyServiceImpl geographyService,
                                    NetworkParticipantServiceImpl networkParticipantService,
-                                   ReferenceDataServiceImpl referenceDataService) {
+                                   ContainerTypeServiceImpl referenceDataService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
         this.referenceDataService = referenceDataService;

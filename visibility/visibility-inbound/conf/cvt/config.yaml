@@ -138,6 +138,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/integrationProfile
   - name: integrationProfileFormat
     uri: https://api-test.inttra.com/network/participant/integrationProfile/format
+  - name: statusEventCode
+    uri: https://api-test.inttra.com/network/statuseventcode
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
