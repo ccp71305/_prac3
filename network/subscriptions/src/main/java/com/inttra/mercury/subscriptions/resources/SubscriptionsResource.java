@@ -8,6 +8,7 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
@@ -23,8 +24,10 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +39,7 @@ import java.util.Optional;
 @Log
 public class SubscriptionsResource {
 
+    private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID is mandatory";
     private SubscriptionsService subscriptionsService;
 
     @Inject
@@ -46,6 +50,14 @@ public class SubscriptionsResource {
     @PUT
     @Timed
     public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid Subscription subscription) {
+
+        if ((subscription.getInttraCompanyId() == null
+                || StringUtils.isBlank(subscription.getInttraCompanyId().toString())
+                || subscription.getInttraCompanyId() == 0)
+                && StringUtils.isBlank(subscription.getEdiId())) {
+            throw new WebApplicationException(EITHER_INTTRA_COMPANY_ID_OR_EDI_ID_IS_MANDATORY, Response.Status.BAD_REQUEST);
+        }
+
         InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
         return subscriptionsService.createOrUpdate(actor, subscription);
     }
@@ -81,6 +93,17 @@ public class SubscriptionsResource {
         ModuleType moduleType = ModuleType.fromCode(module);
         return subscriptionsService.findSubscription(inttraCompanyId, moduleType,
                 includeInactive == null ? false : includeInactive.booleanValue());
+    }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}/{ediId}")
+    public List<Subscription> getSubscriptionByEdiId(@PathParam("moduleType") @NotNull String module,
+                                              @PathParam("ediId") String ediId,
+                                              @QueryParam("includeInactive") Boolean includeInactive) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return subscriptionsService.findSubscription(ediId, moduleType,
+                includeInactive == null ? false : includeInactive);
     }
 
     @DELETE

@@ -61,7 +61,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .collect(Collectors.toList());
     }
 
-    public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
+    public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, Integer companyId, boolean includeInActive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
             new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
             "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
@@ -85,6 +85,27 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .map(subscription -> {
                     return decryptSubscription(subscription);
                 })
+                .collect(Collectors.toList());
+    }
+
+    public List<Subscription> findByEdiId(ModuleType moduleType, String ediId, boolean includeInActive) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_EDI_ID_INDEX,
+                new AttributeValue().withS(ediId), null,
+                "ediId = :hashKeyValue");
+
+        if (includeInActive) {
+            return subscriptions
+                    .stream()
+                    .map(s -> findOne(s).orElse(null))
+                    .filter(s -> s != null && s.getModuleType().equals(moduleType))
+                    .map(this::decryptSubscription)
+                    .collect(Collectors.toList());
+        }
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
+                .map(this::decryptSubscription)
                 .collect(Collectors.toList());
     }
 

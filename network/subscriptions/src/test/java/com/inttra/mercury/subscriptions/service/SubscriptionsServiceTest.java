@@ -4,9 +4,13 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
+import com.inttra.mercury.subscriptions.model.Condition;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
+import com.inttra.mercury.subscriptions.model.Operator;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.TargetType;
+import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.junit.Assert;
 import org.junit.Before;
@@ -14,6 +18,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +28,9 @@ public class SubscriptionsServiceTest {
 
     private SubscriptionsDao subscriptionsDao;
     private Subscription activeSubscription;
+    private Subscription activeEdiIdSubscription;
     private Subscription inactiveSubscription;
+    private Subscription inactiveEdiIdSubscription;
     private SubscriptionsService subscriptionsService;
 
     @Before
@@ -42,6 +49,20 @@ public class SubscriptionsServiceTest {
                 .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("testinactive@inttra.com").build()))
                 .build();
 
+        activeEdiIdSubscription = Subscription.builder()
+                .hashKey(UUID.randomUUID().toString())
+                .ediId("TESTEDI").moduleType(ModuleType.Booking).activeFlag(true)
+                .conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ).valueType(ValueType.CONTEXT_CODE).values(Collections.singletonList(ContextCode.requestBooking.toString())).build()))
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("test@inttra.com").build()))
+                .build();
+
+        inactiveEdiIdSubscription = Subscription.builder()
+                .hashKey(UUID.randomUUID().toString())
+                .ediId("TESTEDI").moduleType(ModuleType.Booking).activeFlag(false)
+                .conditions(Collections.singletonList(Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ).valueType(ValueType.CONTEXT_CODE).values(Collections.singletonList(ContextCode.requestBooking.toString())).build()))
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.ERROR_EMAIL).refId("tesinactivet@inttra.com").build()))
+                .build();
+
         subscriptionsService = new SubscriptionsService(subscriptionsDao);
 
     }
@@ -54,6 +75,15 @@ public class SubscriptionsServiceTest {
         Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeSubscription);
         Assert.assertNotNull(resultSubscription);
         Assert.assertEquals(resultSubscription, activeSubscription);
+    }
+
+    @Test
+    public void testCreateSubscriptionByEdiId() {
+        User user = genTestUser(888999);
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeEdiIdSubscription);
+        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeEdiIdSubscription);
+        Assert.assertNotNull(resultSubscription);
+        Assert.assertEquals(resultSubscription, activeEdiIdSubscription);
     }
 
     @Test
@@ -106,5 +136,27 @@ public class SubscriptionsServiceTest {
         user.setRoles(Arrays.asList("Booking").stream().collect(Collectors.toSet()));
         user.setChannel("WEB");
         return user;
+    }
+
+    @Test
+    public void findSubscriptionByEdiId() {
+
+        Mockito.when(subscriptionsDao.findByEdiId(Mockito.eq(ModuleType.Booking), Mockito.eq("TESTEDI"), Mockito.eq(true)))
+                .thenReturn(Arrays.asList(activeEdiIdSubscription));
+
+        Mockito.when(subscriptionsDao.findByEdiId(Mockito.eq(ModuleType.Booking), Mockito.eq("TESTEDI"), Mockito.eq(false)))
+                .thenReturn(Arrays.asList(inactiveEdiIdSubscription));
+
+        // Find Active Subscription.
+        List<Subscription> activeSubscriptionList = subscriptionsService.findSubscription("TESTEDI", ModuleType.Booking, true);
+        Assert.assertNotNull(activeSubscriptionList);
+        Assert.assertEquals(1, activeSubscriptionList.size());
+        Assert.assertEquals(activeEdiIdSubscription, activeSubscriptionList.get(0));
+
+        // Find Inactive Subscription.
+        List<Subscription> inactiveSubscriptionList = subscriptionsService.findSubscription("TESTEDI", ModuleType.Booking, false);
+        Assert.assertNotNull(inactiveSubscriptionList);
+        Assert.assertEquals(1, inactiveSubscriptionList.size());
+        Assert.assertEquals(inactiveEdiIdSubscription, inactiveSubscriptionList.get(0));
     }
 }
