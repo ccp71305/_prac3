@@ -43,7 +43,7 @@ public class Subscription implements DynamoHashKey<String> {
 
     @Valid
     @DynamoDBAttribute
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBSCRIPTION_EDI_ID_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_EDI_ID_INDEX)
     private String ediId;
 
     @Valid
