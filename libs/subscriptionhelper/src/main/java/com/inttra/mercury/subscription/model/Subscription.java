@@ -29,6 +29,7 @@ import static com.inttra.mercury.subscription.SubscriptionPreferences.REMOVENEWL
 public class Subscription {
     private String hashKey;
     private Integer inttraCompanyId;
+    private String ediId;
     private String moduleType;
     private String name;
     private String groupName;

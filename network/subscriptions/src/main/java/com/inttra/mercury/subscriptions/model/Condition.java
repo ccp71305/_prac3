@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -17,6 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Builder
 public class Condition {
 
     @NotNull
