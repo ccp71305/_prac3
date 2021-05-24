@@ -96,7 +96,7 @@ public class SubscriptionsResource {
 
     @GET
     @Timed
-    @Path("/{moduleType}/{ediId}")
+    @Path("/{moduleType}/ediid/{ediId}")
     public List<Subscription> getSubscriptionByEdiId(@PathParam("moduleType") @NotNull String module,
                                               @PathParam("ediId") String ediId,
                                               @QueryParam("includeInactive") Boolean includeInactive) {
