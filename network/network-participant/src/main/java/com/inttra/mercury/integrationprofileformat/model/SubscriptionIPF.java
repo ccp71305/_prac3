@@ -24,6 +24,10 @@ public class SubscriptionIPF {
     private boolean active;
     private String createdBy;
     private boolean isParent;
+    private String actionType;
+    private String refId;
+    private String envelope;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
 
