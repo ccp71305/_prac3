@@ -54,6 +54,7 @@ import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import com.inttra.mercury.hscode.resources.HSCodeResource;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatInttraMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
@@ -157,6 +158,8 @@ public class NetworkServices {
         // Add mapper classes to inttraDB
         List<Class<?>> inttraDBMapperClasses = Arrays.asList(
                 InttraGlobalCompanyMapper.class,
+                InttraGlobalCompanyMapper.class,
+                IntegrationProfileFormatInttraMapper.class,
                 com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
                 com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class);
 

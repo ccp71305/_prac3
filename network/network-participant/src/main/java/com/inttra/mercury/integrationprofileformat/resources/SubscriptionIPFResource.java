@@ -10,6 +10,8 @@ import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttraService;
+import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -42,14 +44,19 @@ public class SubscriptionIPFResource {
     private final IntegrationProfileDao integrationProfileDao;
     private final FormatDao formatDao;
     private final IntegrationProfileFormatDao integrationProfileFormatDao;
+    private final SubscriptionIPFInttraService subscriptionIPFInttraService;
+    private final SubscriptionIPFService subscriptionIPFService;
 
     @Inject
     public SubscriptionIPFResource(NetworkParticipantService networkParticipantService, IntegrationProfileDao integrationProfileDao,
-                                   FormatDao formatDao, IntegrationProfileFormatDao integrationProfileFormatDao) {
+                                   FormatDao formatDao, IntegrationProfileFormatDao integrationProfileFormatDao,
+                                    SubscriptionIPFService subscriptionIPFService, SubscriptionIPFInttraService subscriptionIPFInttraService) {
         this.networkParticipantService = networkParticipantService;
         this.integrationProfileDao = integrationProfileDao;
         this.integrationProfileFormatDao = integrationProfileFormatDao;
         this.formatDao = formatDao;
+        this.subscriptionIPFService = subscriptionIPFService;
+        this.subscriptionIPFInttraService = subscriptionIPFInttraService;
     }
 
 
@@ -126,6 +133,10 @@ public class SubscriptionIPFResource {
     @Timed
     @Path("/module")
     public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId, @QueryParam("contextCodes") String contextCodes, @QueryParam("module") String module) {
+        String shippingInstruction = "ShippingInstruction";
+        String billofLading = "BillofLading";
+        List<SubscriptionIPF> subscriptionIPFList = new ArrayList<>();
+
         List<String> contextCodeList = new ArrayList<>();
         if(!Strings.isNullOrEmpty(contextCodes)) {
             contextCodeList.addAll(Arrays.asList(contextCodes.split(",")));
@@ -140,49 +151,47 @@ public class SubscriptionIPFResource {
 
         NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
         List<IntegrationProfile> integrationProfileList = new ArrayList<>();
+        if(shippingInstruction.equalsIgnoreCase(module)){ //Need to support billofLading || billofLading.equalsIgnoreCase(module)
+            return subscriptionIPFInttraService.getIntegrationProfileFormatsByModule(module);
+        }else {
+            if (networkParticipant != null) {
+                IntegrationProfile ip = IntegrationProfile.builder().networkParticipantId(networkParticipant.getId()).build();
+                integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(ip));
+                if (networkParticipant.getGlobalParentId() != null) {
+                    integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder()
+                            .networkParticipantId(networkParticipant.getGlobalParentId()).build()));
+                }
+            }
+            List<Format> formatList = formatDao.getFormat().stream().filter(fmt -> contextCodeListToLower.contains(fmt.getContextCode().toLowerCase())).collect(Collectors.toList());
 
-        if(networkParticipant != null) {
-            IntegrationProfile ip = IntegrationProfile.builder().networkParticipantId(networkParticipant.getId()).build();
-            integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(ip));
-            if(networkParticipant.getGlobalParentId() != null) {
-                integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder()
-                        .networkParticipantId(networkParticipant.getGlobalParentId()).build()));
+            List<Integer> formatIdList = formatList.stream().map(Format::getId).collect(Collectors.toList());
+
+            for (IntegrationProfile ip : integrationProfileList) {
+
+                List<IntegrationProfileFormat> ipfList = integrationProfileFormatDao.getIntegrationProfileFormat(IntegrationProfileFormat.builder()
+                        .integrationProfileId(ip.getIntegrationProfileId()).build());
+
+                subscriptionIPFList.addAll(ipfList.stream().filter(ipf -> formatIdList.contains(ipf.getFormatId())).filter(Objects::nonNull)
+                        .map(ipf -> SubscriptionIPF.builder()
+                                .networkParticipantId(ip.getNetworkParticipantId())
+                                .integrationProfileFormatId(ipf.getIntegrationProfileFormatId())
+                                .integrationProfileId(ip.getIntegrationProfileId())
+                                .formatId(ipf.getFormatId())
+                                .ediId(ip.getEDIId())
+                                .mftId(ip.getMFTId())
+                                .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
+                                        .map(Format::getDescription).findFirst().orElse(""))
+                                .formatCode(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
+                                        .map(Format::getFormat).findFirst().orElse(""))
+                                .active(ipf.getActive())
+                                .isParent(networkParticipant.getGlobalParentId() != null && networkParticipant.getGlobalParentId() == ip.getNetworkParticipantId())
+                                .createdBy(ipf.getCreatedBy())
+                                .createdDateUtc(ipf.getCreatedDateUtc())
+                                .lastModifiedBy(ipf.getLastModifiedBy())
+                                .lastModifiedByDateUtc(ipf.getLastModifiedByDateUtc())
+                                .build()).collect(Collectors.toList()));
             }
         }
-
-        List<SubscriptionIPF> subscriptionIPFList = new ArrayList<>();
-        List<Format> formatList = formatDao.getFormat().stream().filter(fmt -> contextCodeListToLower.contains(fmt.getContextCode().toLowerCase())).collect(Collectors.toList());
-
-        List<Integer> formatIdList = formatList.stream().map(Format::getId).collect(Collectors.toList());
-
-        for (IntegrationProfile ip : integrationProfileList) {
-
-            List<IntegrationProfileFormat> ipfList = integrationProfileFormatDao.getIntegrationProfileFormat(IntegrationProfileFormat.builder()
-                    .integrationProfileId(ip.getIntegrationProfileId()).build());
-
-            subscriptionIPFList.addAll(ipfList.stream().filter(ipf -> formatIdList.contains(ipf.getFormatId())).filter(Objects::nonNull)
-                    .map(ipf -> SubscriptionIPF.builder()
-                            .networkParticipantId(ip.getNetworkParticipantId())
-                            .integrationProfileFormatId(ipf.getIntegrationProfileFormatId())
-                            .integrationProfileId(ip.getIntegrationProfileId())
-                            .formatId(ipf.getFormatId())
-                            .ediId(ip.getEDIId())
-                            .mftId(ip.getMFTId())
-                            .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
-                                    .map(Format::getDescription).findFirst().orElse(""))
-                            .formatCode(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
-                                    .map(Format::getFormat).findFirst().orElse(""))
-                            .active(ipf.getActive())
-                            .isParent(networkParticipant.getGlobalParentId() != null && networkParticipant.getGlobalParentId() == ip.getNetworkParticipantId())
-                            .createdBy(ipf.getCreatedBy())
-                            .createdDateUtc(ipf.getCreatedDateUtc())
-                            .lastModifiedBy(ipf.getLastModifiedBy())
-                            .lastModifiedByDateUtc(ipf.getLastModifiedByDateUtc())
-                            .build()).collect(Collectors.toList()));
-        }
-
-
-
         return subscriptionIPFList;
 
     }
