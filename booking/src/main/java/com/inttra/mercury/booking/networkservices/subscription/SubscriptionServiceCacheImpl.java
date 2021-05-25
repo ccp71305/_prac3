@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -17,14 +18,17 @@ public class SubscriptionServiceCacheImpl implements SubscriptionService {
 
     private final SubscriptionServiceImpl subscriptionService;
     private final ServiceCache<String, List<Subscription>> companyIdToSubscriptionCache;
+    private final ServiceCache<String, List<Subscription>> ediIdToSubscriptionCache;
 
     @Inject
     public SubscriptionServiceCacheImpl(
             SubscriptionServiceImpl subscriptionService,
-            @Named(LocalCacheModule.SUBSCRIPTION_CACHE) ServiceCache<String, List<Subscription>> companyIdToSubscriptionCache) {
+            @Named(LocalCacheModule.SUBSCRIPTION_CACHE) ServiceCache<String, List<Subscription>> companyIdToSubscriptionCache,
+            @Named(LocalCacheModule.EDIID_SUBSCRIPTION_CACHE) ServiceCache<String, List<Subscription>> ediIdToSubscriptionCache) {
 
         this.subscriptionService = subscriptionService;
         this.companyIdToSubscriptionCache = companyIdToSubscriptionCache;
+        this.ediIdToSubscriptionCache = ediIdToSubscriptionCache;
     }
 
     @Override
@@ -44,5 +48,14 @@ public class SubscriptionServiceCacheImpl implements SubscriptionService {
     @Override
     public Subscription findByHashKey(String hashKey) {
         return subscriptionService.findByHashKey(hashKey);
+    }
+
+    @Override
+    public List<Subscription> getSubscriptionsByEdiId(String ediId) {
+        if (StringUtils.isBlank(ediId)) {
+            return Collections.emptyList();
+        }
+
+        return ediIdToSubscriptionCache.getValue(ediId).orElse(Collections.emptyList());
     }
 }

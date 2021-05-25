@@ -48,6 +48,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String PARTICIPANT_CHILDREN_CACHE = "PARTICIPANT_CHILDREN_CACHE";
     public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
+    public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
     private final int EXPIRE_DURATION = 5;
     private final int EXPIRE_DURATION_30 = 30;
 
@@ -340,6 +341,30 @@ public class LocalCacheModule extends AbstractModule {
                         .recordStats()
                         .build(cacheLoader),
                 SUBSCRIPTION_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(EDIID_SUBSCRIPTION_CACHE)
+    @Singleton
+    public ServiceCache<String, List<Subscription>> provideEdiIdToSubscriptionCache(SubscriptionServiceImpl subscriptionService) {
+        CacheLoader<String, Optional<List<Subscription>>> cacheLoader = new CacheLoader<String, Optional<List<Subscription>>>() {
+            @Override
+            public Optional<List<Subscription>> load(final String ediId) {
+                log.debug("Loading {} with key {}", EDIID_SUBSCRIPTION_CACHE, ediId);
+                return Optional.of(subscriptionService.getSubscriptionsByEdiId(ediId));
+            }
+        };
+
+        ServiceCache<String, List<Subscription>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                EDIID_SUBSCRIPTION_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 
