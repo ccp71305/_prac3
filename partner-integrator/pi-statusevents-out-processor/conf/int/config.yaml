@@ -68,6 +68,11 @@ sqsDistributorConfig:
 sqsRestDistributorConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_rest_delivery
 
+watermillPublisherConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_ce
+  e2openMftId: E2OPENSTD
+  formatId: 129
+
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:

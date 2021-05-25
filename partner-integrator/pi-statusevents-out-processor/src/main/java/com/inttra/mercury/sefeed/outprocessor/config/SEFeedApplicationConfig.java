@@ -5,7 +5,6 @@ import com.inttra.mercury.common.config.S3Config;
 import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -35,6 +34,11 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
     @NotNull
     @Valid
     private SQSConfig sqsRestDistributorConfig;
+
+    @JsonProperty
+    @NotNull
+    @Valid
+    private WatermillPublisherConfig watermillPublisherConfig;
 
     @JsonProperty
     @NotNull
