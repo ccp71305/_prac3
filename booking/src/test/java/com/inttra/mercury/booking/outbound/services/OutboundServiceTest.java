@@ -151,6 +151,7 @@ public class OutboundServiceTest {
     DiffGenerator diffGenerator;
     WebHookService webHookService;
     private IntegrationProfileFormatService integrationProfileFormatService;
+    List<Subscription> structuralErrorSubscriptionList;
 
     @BeforeMethod
     private void setUp() throws  Exception {
@@ -282,6 +283,11 @@ public class OutboundServiceTest {
                 .actionType(ActionType.ERROR_EMAIL)
                 .build();
 
+        Action struct_error_email = Action.builder()
+                .refId("hemanth.vakkapatla@e2open.com")
+                .actionType(ActionType.ERROR_EMAIL)
+                .build();
+
         Action aperakAction1 =  Action.builder()
                 .refId("371")
                 .actionType(ActionType.APERAK_EDI)
@@ -307,6 +313,12 @@ public class OutboundServiceTest {
         carrierSubscriptionList = Arrays.asList(Subscription.builder()
                 .actions(Arrays.asList(action, error_email, email_action))
                 .inttraCompanyId(Integer.valueOf(carrierID))
+                .moduleType("Booking")
+                .build());
+
+        structuralErrorSubscriptionList = Arrays.asList(Subscription.builder()
+                .actions(Collections.singletonList(struct_error_email))
+                .ediId("CU2000")
                 .moduleType("Booking")
                 .build());
 
@@ -344,6 +356,9 @@ public class OutboundServiceTest {
                     return results;
                 }
         );
+
+        when(subscriptionProvider.getSubscriptionsByEdiId("CU2000"))
+                .thenReturn(structuralErrorSubscriptionList);
 
     }
 
@@ -1508,6 +1523,56 @@ public class OutboundServiceTest {
 
     private Action getEmailAction(String emailAddress) {
         return Action.builder().actionType(ActionType.EMAIL).refId(emailAddress).build();
+    }
+
+    @Test
+    public void testProcessStructuralErrorOutbound() {
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+
+        List<String> subErrorEmailList = structuralErrorSubscriptionList.stream().map(Subscription::getErrorEmailActions)
+                .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
+        when(blacklistEmailService.validate(Mockito.anyList())).thenReturn(subErrorEmailList);
+
+        IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
+        Format format = Format.builder().description("IFTMBF").build();
+
+        when(integrationProfileService.getIntegrationProfileById("1")).thenReturn(profile);
+        when(formatService.findFormat("1")).thenReturn(format);
+
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
+        projections.put(MetaData.Projection.FORMAT_ID, "1");
+        projections.put(MetaData.Projection.EDIID, "CU2000");
+
+        MetaData metadata = MetaData.builder().projections(projections).build();
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        errorsMap.add("/exception/transformer/business/messagePipeline/transformationException", ValidationMessage.builder().message("Transformation failed with errors:\\n<Errors>\\n<Message>\\n<SourcePath value=\\\"IFTMBF|Envelope|UNB|UNH_Loop|GID_Loop|DGS_Loop|MEA_Loop|MEA\\\">\\n<InputData>:</InputData>\\n<Description>Error discovered while parsing the file.</Description>\\n<AdditionalInfo>\\n<Expected>RDel with value '</Expected>\\n<Byte_Offset>1587</Byte_Offset>\\n<Line_:_Position_in_Line>1:1587</Line_:_Position_in_Line>\\n<Detailed_Message>Expected Delimiter</Detailed_Message>\\n</AdditionalInfo>").build());
+
+        outboundService.processBusinessErrors(null, null, errorsMap, metadata);
+
+
+        ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
+
+        verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
+
+        List<Map<String, String>> tokensList = tokens.getAllValues();
+
+        assertNotNull(tokensList);
+        assertEquals(tokensList.size(), 2);
+
+        structuralErrorSubscriptionList.forEach(
+                s -> {
+                    List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
+                    verify(outboundEmailSender).sendStructuralError(eq(errorsMap), eq(metadata), eq(format), eq(profile), eq(emails));
+                }
+        );
     }
 
 }

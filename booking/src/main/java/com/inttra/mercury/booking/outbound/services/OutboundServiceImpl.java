@@ -899,7 +899,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     private void processStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-        Map<String, String> tokenAccumalator = new HashMap<>();
+        Map<String, String> tokenAccumulator = new HashMap<>();
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
 
         if(StringUtils.isNotBlank(ediId)) {
@@ -917,14 +917,14 @@ public class OutboundServiceImpl implements OutboundService {
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
                             final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-                            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                            tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
                             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
                         }
                     }
                 }
             }
         }
-        publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
+        publishErrorsToTracking(null, metaData, errors, tokenAccumulator, event, null);
     }
 
     @Override
