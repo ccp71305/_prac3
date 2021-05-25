@@ -26,7 +26,7 @@ public class TransportDetail {
     private MoveType moveType;
     private Location originOfGoods;
     private Location placeOfReceipt;
-    private Location portOfLanding;
+    private Location portofLoading;
     private Location portOfDischarge;
     private Location placeOfCarrierDelivery;
     private String vessel;
