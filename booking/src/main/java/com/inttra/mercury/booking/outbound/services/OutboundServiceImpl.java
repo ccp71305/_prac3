@@ -898,33 +898,33 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void processStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
-
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
         Map<String, String> tokenAccumalator = new HashMap<>();
+        String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
 
-        Format format = getFormat(metaData);
-        IntegrationProfile profile = getIntegrationProfileById(metaData);
+        if(StringUtils.isNotBlank(ediId)) {
+            // get subscriptions by edi id
+            List<Subscription> subscriptionList = subscriptionService.getSubscriptionsByEdiId(ediId);
+            //Send Emails.
+            if (subscriptionList != null) {
+                Format format = getFormat(metaData);
+                IntegrationProfile profile = getIntegrationProfileById(metaData);
 
-        // get subscriptions by edi id
-        List<Subscription> subscriptionList = subscriptionService.getSubscriptionsByEdiId(getProjectionFromMetaData(metaData, MetaData.Projection.EDIID));
-        //Send Emails.
-        if (subscriptionList != null) {
-            subscriptionList = subscriptionList.stream().filter(Subscription::getActiveFlag).collect(Collectors.toList());
-
-            for (Subscription subscription : subscriptionList) {
-                List<Action> actions = subscription.getErrorEmailActions();
-                if (actions != null && !actions.isEmpty()) {
-                    List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                    EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
-                    if(sendResults != null && sendResults.getFailCount() > 0){
-                        final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-                        tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-                        log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+                for (Subscription subscription : subscriptionList) {
+                    List<Action> actions = subscription.getErrorEmailActions();
+                    if (actions != null && !actions.isEmpty()) {
+                        List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
+                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
+                        if (sendResults != null && sendResults.getFailCount() > 0) {
+                            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+                            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+                        }
                     }
-                    publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
                 }
             }
         }
+        publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
 
     @Override
