@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.inttra.mercury.sso.cache.SSOCacheModule.OAUTH_REFERRER_HOST_CACHE;
-import static com.inttra.mercury.sso.saml.services.common.Constants.OAUTH_REFERRER_HOST_CACHE_KEY;
+import static com.inttra.mercury.sso.common.model.Constants.OAUTH_REFERRER_HOST_CACHE_KEY;
 
 
 @Slf4j

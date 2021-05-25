@@ -4,7 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
-import com.inttra.mercury.sso.saml.model.Audit;
+import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
 import com.inttra.mercury.sso.saml.model.ReferrerRequest;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 import java.util.Set;
 
-import static com.inttra.mercury.sso.saml.services.common.Constants.REGEX_DOMAIN_HOST_FORMAT;
+import static com.inttra.mercury.sso.common.model.Constants.REGEX_DOMAIN_HOST_FORMAT;
 
 @AllArgsConstructor
 @NoArgsConstructor
