@@ -7,6 +7,8 @@ import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileForma
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttraService;
+import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -30,8 +32,9 @@ public class SubscriptionIPFResourceTest {
     private static IntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDao.class);
     private static IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
     private static FormatDao formatDao = mock(FormatDao.class);
-
+    private static SubscriptionIPFInttraService subscriptionIPFInttraService = mock(SubscriptionIPFInttraService.class);
     private static SubscriptionIPFResource subscriptionIPFResource;
+    private final SubscriptionIPFService subscriptionIPFService = mock(SubscriptionIPFService.class);
 
     @Test
     public void getIntegrationProfileFormatsForInttraCompanyId() {
@@ -62,7 +65,7 @@ public class SubscriptionIPFResourceTest {
         when(integrationProfileFormatDao.getIntegrationProfileFormat(IntegrationProfileFormat.builder().integrationProfileId(111).build()))
                 .thenReturn(Collections.singletonList(integrationProfileFormat));
 
-        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao);
+        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
 
         List<SubscriptionIPF> subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId, contextCodes);
         Assert.assertNotNull(subscriptionIPFList);
