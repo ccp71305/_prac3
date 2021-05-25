@@ -84,7 +84,11 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
         } catch (Exception e) {
             log.error("Failed inbound EDI processing", e);
-            logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+            try {
+                logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+            } catch (Exception logExp) {
+                log.error("Could not write event ", logExp);
+            }
             throw new ProcessingException(e);
         }
     }
