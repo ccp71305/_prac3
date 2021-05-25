@@ -7,20 +7,28 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cache.GuavaCacheMetrics;
 import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.common.model.IdReferrer;
 import com.inttra.mercury.sso.common.model.UrlDetail;
 import com.inttra.mercury.sso.common.persistence.UrlDetailDao;
+import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.inttra.mercury.sso.oauth.model.OAuthMetadataType;
+import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class SSOCacheModule extends AbstractModule {
 
     public static final String SSO_URL_MAPPER_CACHE = "SSO_URL_MAPPER_CACHE";
+    public static final String OAUTH_REFERRER_HOST_CACHE = "OAUTH_REFERRER_HOST_CACHE";
     private final int EXPIRE_DURATION_30 = 30;
     private Environment environment;
 
@@ -55,6 +63,38 @@ public class SSOCacheModule extends AbstractModule {
                         .recordStats()
                         .build(urlMappingDetailCacheLoader),
                 SSO_URL_MAPPER_CACHE
+        );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+        return cache;
+    }
+
+    @Provides
+    @Named(OAUTH_REFERRER_HOST_CACHE)
+    @Singleton
+    public ServiceCache<String, Set<IdReferrer>> provideReferrerHostCacheOAUTH(OAuthMetadataDao provider) {
+        CacheLoader<String, Optional<Set<IdReferrer>>> referrerHostCacheLoader = new CacheLoader<String, Optional<Set<IdReferrer>>>() {
+            @Override
+            public Optional<Set<IdReferrer>> load(String key) throws Exception {
+                log.debug("Loading {} with key {}", OAUTH_REFERRER_HOST_CACHE, key);
+                List<OAuthMetadata> oAuthMetadataList = provider.findAll();
+                Set<IdReferrer> idReferrerSet = oAuthMetadataList.stream()
+                        .filter(metadata -> OAuthMetadataType.PROVIDER.equals(metadata.getMetadataType()))
+                        .map(metadata -> IdReferrer.builder()
+                                .id(metadata.getId())
+                                .referrerHosts(new HashSet<>(metadata.getReferrerHostList()))
+                                .build())
+                        .collect(Collectors.toSet());
+                return  Optional.ofNullable(idReferrerSet);
+            }
+        };
+
+        ServiceCache<String, Set<IdReferrer>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(referrerHostCacheLoader),
+                OAUTH_REFERRER_HOST_CACHE
         );
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
