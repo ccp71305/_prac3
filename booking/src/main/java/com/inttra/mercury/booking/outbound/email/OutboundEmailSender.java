@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.exceptions.InternalException;
-import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -325,6 +324,14 @@ public class OutboundEmailSender {
             return null;
         }
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        return sendEmailWithInternalErrorTemplate(errors, metaData, format, profile, internalRecipients);
+    }
+
+    public EmailResultCollector<EmailSendResult> sendStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile, List<String> recipients) {
+        return sendEmailWithInternalErrorTemplate(errors, metaData, format, profile, recipients);
+    }
+
+    private EmailResultCollector<EmailSendResult> sendEmailWithInternalErrorTemplate(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile, List<String> recipients) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(null));
@@ -336,7 +343,7 @@ public class OutboundEmailSender {
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
-        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
+        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", recipients, vars);
     }
 
     String getStackTrace(InternalException exception) {

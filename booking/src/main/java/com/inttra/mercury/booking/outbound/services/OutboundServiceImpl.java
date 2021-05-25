@@ -20,13 +20,13 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -55,7 +55,6 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.subscription.SubscriptionPreferences;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -743,13 +742,14 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         if (inputContract == null) {
+            processStructuralError(errors, metaData);
             processAlertError(errors, metaData);
             return;
         }
 
         List<String> errorEmailList = new ArrayList<>();
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-        ;
+
         Map<String, String> tokenAccumalator = new HashMap<>();
 
         TransactionParty party = null;
@@ -866,7 +866,7 @@ public class OutboundServiceImpl implements OutboundService {
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-        ;
+
         Map<String, String> tokenAccumalator = new HashMap<>();
 
         Format format = getFormat(metaData);
@@ -895,6 +895,36 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
+    }
+
+    private void processStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+
+        Event event = eventLogger.logStartRunEvent(metaData, "-error");
+        Map<String, String> tokenAccumalator = new HashMap<>();
+
+        Format format = getFormat(metaData);
+        IntegrationProfile profile = getIntegrationProfileById(metaData);
+
+        // get subscriptions by edi id
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptionsByEdiId(getProjectionFromMetaData(metaData, MetaData.Projection.EDIID));
+        //Send Emails.
+        if (subscriptionList != null) {
+            subscriptionList = subscriptionList.stream().filter(Subscription::getActiveFlag).collect(Collectors.toList());
+
+            for (Subscription subscription : subscriptionList) {
+                List<Action> actions = subscription.getErrorEmailActions();
+                if (actions != null && !actions.isEmpty()) {
+                    List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
+                    EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
+                    if(sendResults != null && sendResults.getFailCount() > 0){
+                        final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+                        tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                        log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+                    }
+                    publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
+                }
+            }
+        }
     }
 
     @Override
