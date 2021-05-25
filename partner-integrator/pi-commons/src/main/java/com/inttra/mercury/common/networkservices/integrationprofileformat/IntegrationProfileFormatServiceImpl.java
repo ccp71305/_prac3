@@ -27,8 +27,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
         paramsMap.putSingle("integrationProfileId", params.getIntegrationProfileId());
-        paramsMap.putSingle("format", params.getFormat());
-        paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
+        paramsMap.putSingle("formatId", params.getFormatId());
         paramsMap.putSingle("active", params.isActive());
 
         Optional<IntegrationProfileFormatList> ret = client.get(serviceDefinition.getUri(),
