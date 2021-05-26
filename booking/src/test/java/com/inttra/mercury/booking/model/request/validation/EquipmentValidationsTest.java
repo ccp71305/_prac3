@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
+import com.inttra.mercury.booking.validation.ValidationSupport;
 import org.junit.Assert;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
@@ -33,6 +34,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class EquipmentValidationsTest {
 
@@ -72,6 +75,28 @@ public class EquipmentValidationsTest {
         errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
         Assert.assertNotNull(errors);
         Assert.assertEquals(1, errors.size());
+    }
+
+    @Test
+    public void testEquipmentIdentifierMaxLengthExceeded(){
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        String identifier = "IdentifierValueMoreThan17Characters";
+        Equipment eq = TestSupport.getTestEquipment();
+        eq.setIdentifierValue(TestSupport.genRandomString("E",18)); // max length = 17
+        List<ValidationError> errors = ValidationSupport.mustBeJsr303Valid(eq, context);
+        errors = errors.stream().filter(e -> e.getCode().equals("999990")).collect(Collectors.toList());
+        assertThat(errors).isNotNull();
+        assertThat(errors.size()).isEqualTo(1);       
+    }
+    
+    @Test
+    public void testEquipmentIdentifierMaxLengthOK(){
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        Equipment eq = TestSupport.getTestEquipment();
+        eq.setIdentifierValue(TestSupport.genRandomString("E",16)); // max length = 17
+        List<ValidationError> errors = ValidationSupport.mustBeJsr303Valid(eq, context);
+        errors = errors.stream().filter(e -> e.getCode().equals("999990")).collect(Collectors.toList());
+        assertThat(errors).isNullOrEmpty();
     }
 
     @Test
