@@ -13,6 +13,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -49,6 +50,7 @@ import java.util.stream.Stream;
 public class NetworkParticipantResource {
     public static final String WILDCARD = "%";
     public static final String NETWORK_PARTICIPANT_NOT_FOUND_ERROR_MSG = "Network Participant Not Found";
+    public static final String REWARD_NOT_FOUND_ERROR_MSG = "Reward Not Found";
     public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
 
@@ -322,5 +324,12 @@ public class NetworkParticipantResource {
     @Path("/{inttraCompanyId}/children")
     public List<ParticipantHierarchy> getChildren(@PathParam("inttraCompanyId") Integer inttraCompanyId) {
         return networkParticipantService.getAllChildren(inttraCompanyId);
+    }
+
+    @GET
+    @Timed
+    @Path("/reward/{inttraCompanyId}")
+    public Reward getRewards(@PathParam("inttraCompanyId") String inttraCompanyId) {
+        return networkParticipantService.getReward(inttraCompanyId);
     }
 }
