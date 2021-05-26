@@ -1288,11 +1288,22 @@
     <tr valign="top">
         <td>
             <span class="data_nopad">
-                {{~#if identifierIsActual }}
+<!--                {{~#if identifierIsActual }}
                     Container Number : &nbsp; {{ identifierValue }}<br/>
                 {{~ else }}
                     Container Number : &nbsp; {{ identifierValue }}<br/>
-                {{~/if ~}}
+                {{~/if ~}}-->
+                
+                
+                {{~#if identifierIsActual }}
+                    {{~#if identifierIsActual }}
+                            Container Number : &nbsp; {{ identifierValue }}<br/>
+                    {{~ else }}
+                        Container Number : &nbsp; {{ identifierValue }}<br/>
+                    {{~/if ~}}
+                {{~else ~}}
+                    Container Number : Not Provided
+                {{~/if}}<br/>
                 {{~#if count }}
                     Quantity : &nbsp; {{ count }}<br/>
                 {{~/if ~}}
