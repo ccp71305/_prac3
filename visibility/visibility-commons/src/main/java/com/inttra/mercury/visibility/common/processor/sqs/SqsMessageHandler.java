@@ -115,7 +115,7 @@ public class SqsMessageHandler {
 
     protected void taskExceptionHandler(Message sqsMessage, Exception exception) {
         try {
-            log.info("Moving SQS Message: {} to DLQ {}, due to {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), exception.getMessage());
+            log.error("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl());
             sqsClient.sendMessage(sqsConfig.getDlqUrl(), sqsMessage.getBody());
         } catch (Exception e) {
             log.error("Could not send SQS Message {} to DLQ SQS {}", sqsMessage.getMessageId(), sqsConfig.getDlqUrl(), e);
