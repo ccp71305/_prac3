@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -32,52 +31,54 @@ public class ProcessingConstants {
     public static final String RECEIVER_EDI_ID = "receiverEDIId";
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
-        if (containerEvent == null) {
-            return Collections.emptyMap() ;
-        }
         Map<String, String> tokens = new HashMap<>();
-        tokens.put(CE_DYNAMO_ID, containerEvent.getHashKey());
-        if (containerEvent.getContainerEventSubmission() != null) {
-            tokens.put(SCAC, containerEvent.getContainerEventSubmission().getCarrierScac());
-            if (containerEvent.getContainerEventSubmission().getReferences() != null) {
-                tokens.put(CARRIER_BK_REF, containerEvent.getContainerEventSubmission().getReferences()
-                        .stream()
-                        .filter(reference -> {
-                            return ReferenceType.CarrierBookingReference == reference.getReferenceType();
-                        })
-                        .map(Reference::getReferenceValue)
-                        .collect(Collectors.joining(",")));
-                tokens.put(BILL_OF_LADING_REF, containerEvent.getContainerEventSubmission().getReferences()
-                        .stream()
-                        .filter(reference -> {return ReferenceType.BillOfLadingNumber == reference.getReferenceType();})
-                        .map(Reference::getReferenceValue)
-                        .collect(Collectors.joining(",")));
+        if (containerEvent != null) {
+            tokens.put(CE_DYNAMO_ID, containerEvent.getHashKey());
+            if (containerEvent.getContainerEventSubmission() != null) {
+                tokens.put(SCAC, containerEvent.getContainerEventSubmission().getCarrierScac());
+                if (containerEvent.getContainerEventSubmission().getReferences() != null) {
+                    tokens.put(CARRIER_BK_REF, containerEvent.getContainerEventSubmission().getReferences()
+                            .stream()
+                            .filter(reference -> {
+                                return ReferenceType.CarrierBookingReference == reference.getReferenceType();
+                            })
+                            .map(Reference::getReferenceValue)
+                            .collect(Collectors.joining(",")));
+                    tokens.put(BILL_OF_LADING_REF, containerEvent.getContainerEventSubmission().getReferences()
+                            .stream()
+                            .filter(reference -> {
+                                return ReferenceType.BillOfLadingNumber == reference.getReferenceType();
+                            })
+                            .map(Reference::getReferenceValue)
+                            .collect(Collectors.joining(",")));
+                }
+                tokens.put(STATUS_EVENT_CODE, containerEvent.getContainerEventSubmission().getEventTypeCode());
+                if (containerEvent.getContainerEventSubmission().getEventDateTime() != null) {
+                    tokens.put(STATUS_EVENT_DATE, containerEvent.getContainerEventSubmission().getEventDateTime().getDateValue());
+                }
+                if (containerEvent.getContainerEventSubmission().getEventLocation() != null) {
+                    tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
+                }
             }
-            tokens.put(STATUS_EVENT_CODE, containerEvent.getContainerEventSubmission().getEventTypeCode());
-            if (containerEvent.getContainerEventSubmission().getEventDateTime() != null) {
-                tokens.put(STATUS_EVENT_DATE, containerEvent.getContainerEventSubmission().getEventDateTime().getDateValue());
+            if (containerEvent.getEnrichedProperties() != null
+                    && containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
+                tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
             }
-            if (containerEvent.getContainerEventSubmission().getEventLocation() != null) {
-                tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
-            }
-        }
-        if (containerEvent.getEnrichedProperties() != null
-                && containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
-            tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
         }
         return tokens;
     }
 
     public static Map<String, String> buildContainerEventOutboundTokens(ContainerEventOutbound containerEventOutbound) {
-        if (containerEventOutbound == null) {
-            return Collections.emptyMap() ;
-        }
         Map<String, String> tokens = new HashMap<>();
-        tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
-        tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey())).toString());
-        tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
-        if (containerEventOutbound.getSubscription() != null) {
-            tokens.put(CE_OUT_OUTBOUND_CUSTOMER, containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        if (containerEventOutbound != null) {
+            tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
+            if (containerEventOutbound.getSortKey() != null) {
+                tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey())).toString());
+            }
+            tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
+            if (containerEventOutbound.getSubscription() != null) {
+                tokens.put(CE_OUT_OUTBOUND_CUSTOMER, containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+            }
         }
         return tokens;
     }
