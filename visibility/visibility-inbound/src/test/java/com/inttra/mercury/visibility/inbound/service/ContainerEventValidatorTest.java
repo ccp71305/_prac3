@@ -650,6 +650,33 @@ public class ContainerEventValidatorTest {
         }
     }
 
+    @Test
+    public void invalidEventDateLength() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, null);
+        Date date = new Date("20200101120100.123", DateFormat.CCYYMMDD);
+        containerEventSubmission.setEventDateTime(date);
+
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Invalid Event Date with date value 20200101120100.123 with format CCYYMMDD found. Provide a valid date and format.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void validEventDateInvalidDateFormat() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, true);
+        Date date = new Date("202001011201", DateFormat.CCYYMMDD);
+        containerEventSubmission.setEventDateTime(date);
+
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(DateFormat.CCYYMMDDHHMM, containerEvent.getContainerEventSubmission().getEventDateTime().getDateFormat());
+    }
+
     private ContainerEventSubmission createValidContainerEventSubmission() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac(CARRIER_SCAC);
