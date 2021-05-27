@@ -170,7 +170,6 @@ public class ContainerEventValidator {
                             validateDate(dateType, transportationLocationDate.getDateTime());
                             transportationLocationDate.setIgnoreForOutbound(false);
                         } catch (WebApplicationException e) {
-                            log.warn("Failed date validation - {}", e.getMessage());
                             transportationLocationDate.setIgnoreForOutbound(true);
                         }
                     }
@@ -229,6 +228,7 @@ public class ContainerEventValidator {
             } else if (dateLength == 14) {
                 date.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
             } else {
+                log.warn("Date validation failure for {} with date value {} and format {}: Invalid Date format for given date value.", dateType, date.getDateValue(), date.getDateFormat());
                 throw new WebApplicationException(String.format("Invalid %s with date value %s with format %s found. Provide a valid date and format.", dateType, date.getDateValue(), date.getDateFormat()), HttpStatus.SC_BAD_REQUEST);
             }
             date.getDateFormat().validateLocalDateTime(date.getDateValue());

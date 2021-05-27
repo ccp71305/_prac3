@@ -327,7 +327,7 @@ public class ContainerEventValidatorTest {
     public void invalidTransportationLocationDateFormatAndValue() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, true, true);
-        Date date = new Date("20021201", DateFormat.CCYYMMDDHHMM);
+        Date date = new Date("20021235", DateFormat.CCYYMMDDHHMM);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
