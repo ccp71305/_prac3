@@ -14,6 +14,7 @@ import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttra
 import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
@@ -133,8 +134,6 @@ public class SubscriptionIPFResource {
     @Timed
     @Path("/module")
     public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId, @QueryParam("contextCodes") String contextCodes, @QueryParam("module") String module) {
-        String shippingInstruction = "ShippingInstruction";
-        String billofLading = "BillofLading";
         List<SubscriptionIPF> subscriptionIPFList = new ArrayList<>();
 
         List<String> contextCodeList = new ArrayList<>();
@@ -147,7 +146,7 @@ public class SubscriptionIPFResource {
 
         NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
         List<IntegrationProfile> integrationProfileList = new ArrayList<>();
-        if(shippingInstruction.equalsIgnoreCase(module)){ //Need to support billofLading || billofLading.equalsIgnoreCase(module)
+        if(ModuleType.ShippingInstruction.getCode().equalsIgnoreCase(module)){ //Need to support billofLading || billofLading.equalsIgnoreCase(module)
             return subscriptionIPFInttraService.getIntegrationProfileFormatsByModule(module);
         }else {
             if(contextCodeList.size() < 1) {
