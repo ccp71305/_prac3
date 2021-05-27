@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.inbound.processor.validator;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.Date;
+import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -169,7 +170,6 @@ public class ContainerEventValidator {
                             validateDate(dateType, transportationLocationDate.getDateTime());
                             transportationLocationDate.setIgnoreForOutbound(false);
                         } catch (WebApplicationException e) {
-                            log.warn("Failed date validation - {}", e.getMessage());
                             transportationLocationDate.setIgnoreForOutbound(true);
                         }
                     }
@@ -220,6 +220,17 @@ public class ContainerEventValidator {
             throw new WebApplicationException(String.format("%s must have a valid date value and date format.", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
+            int dateLength = date.getDateValue().length();
+            if (dateLength == 8) {
+                date.setDateFormat(DateFormat.CCYYMMDD);
+            } else if (dateLength == 12) {
+                date.setDateFormat(DateFormat.CCYYMMDDHHMM);
+            } else if (dateLength == 14) {
+                date.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
+            } else {
+                log.warn("Date validation failure for {} with date value {} and format {}: Invalid Date format for given date value.", dateType, date.getDateValue(), date.getDateFormat());
+                throw new WebApplicationException(String.format("Invalid %s with date value %s with format %s found. Provide a valid date and format.", dateType, date.getDateValue(), date.getDateFormat()), HttpStatus.SC_BAD_REQUEST);
+            }
             date.getDateFormat().validateLocalDateTime(date.getDateValue());
         } catch (DateTimeParseException e) {
             log.warn("Date validation failure for {} with date value {} and format {}: {}", dateType, date.getDateValue(), date.getDateFormat(), e.getMessage());
