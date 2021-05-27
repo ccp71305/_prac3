@@ -1299,9 +1299,15 @@
     <tr valign="top">
         <td>
             <span class="data_nopad">
-                {{~#if identifierIsActual }}
+                {{~#if identifierValue }}
+                    {{~#if identifierIsActual }}
                     Container Number : &nbsp; {{ identifierValue }}<br/>
-                {{~/if ~}}
+                    {{~ else }}
+                        Container Number : &nbsp; {{ identifierValue }}<br/>
+                    {{~/if ~}}
+                {{~else ~}}<br/>
+                    Container Number : Not Provided<br/>
+                {{~/if}}
                 {{~#if count }}
                     Quantity : &nbsp; {{ count }}<br/>
                 {{~/if ~}}
