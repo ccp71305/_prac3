@@ -410,6 +410,7 @@ public class UserResourceTest {
     
     @Test
     public void listUserRoles() {
+        List<String> adminRoles = Arrays.asList("NETWORK_ADMIN", "BOOKING_ADMIN");
         AtomicBoolean inttraResult = new AtomicBoolean(true);
         List<UserRole> inttraRoles = userResource.listUserRoles(securityContext, 1000);
         inttraRoles.forEach(userRole -> {
@@ -432,6 +433,7 @@ public class UserResourceTest {
             }});
 
         Assert.assertTrue(companyResult.get());
+        Assert.assertFalse(companyRoles.stream().anyMatch(userRole -> adminRoles.contains(userRole.getRole())));
 
         AtomicBoolean carrierResult = new AtomicBoolean(true);
         List<UserRole> carrierRoles = userResource.listUserRoles(securityContext, 802725);
@@ -447,6 +449,7 @@ public class UserResourceTest {
         });
 
         Assert.assertTrue(carrierResult.get());
+        Assert.assertFalse(carrierRoles.stream().anyMatch(userRole -> adminRoles.contains(userRole.getRole())));
     }
 
 
