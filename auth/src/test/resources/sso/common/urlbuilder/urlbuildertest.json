@@ -90,6 +90,20 @@
       "baseUrl": "https://booking.inttra.com",
       "appName": "bk3",
       "appNameRequired": false,
+      "function": "view",
+      "functionRequired": true,
+      "appendSlashAtEnd": false
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=bk3&func=view&pathParam=12345",
+    "mappedUrl": "https://booking.inttra.com/view/12345"
+  },
+  {
+    "name": "CloudBooking",
+    "urldetail": {
+      "component": "CloudBooking",
+      "baseUrl": "https://booking.inttra.com",
+      "appName": "bk3",
+      "appNameRequired": false,
       "function": "templates",
       "functionRequired": true,
       "appendSlashAtEnd": false
@@ -278,6 +292,20 @@
     },
     "ssourl": "https://my.inttra.com/sso?appName=track-and-trace",
     "mappedUrl": "https://visibility.inttra.com/track-and-trace/"
+  },
+  {
+    "name": "Visbility",
+    "urldetail": {
+      "component": "Visbility",
+      "baseUrl": "https://visibility.inttra.com",
+      "appName": "track-and-trace",
+      "appNameRequired": true,
+      "function": "",
+      "functionRequired": false,
+      "appendSlashAtEnd": true
+    },
+    "ssourl": "https://my.inttra.com/sso?appName=track-and-trace&pathParam=CNTNUMB12345",
+    "mappedUrl": "https://visibility.inttra.com/track-and-trace/CNTNUMB12345/"
   },
   {
     "name": "Reports",

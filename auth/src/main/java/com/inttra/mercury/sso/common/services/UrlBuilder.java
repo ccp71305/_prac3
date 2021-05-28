@@ -17,7 +17,8 @@ public class UrlBuilder {
     public static final String KEY_APP_NAME = "appName";
     public static final String KEY_FUNCTION = "func";
     private static final String KEY_HASH_PARAM = "hashParam";
-    private static final List<String> NON_QUERY_PARAMETER_KEYS = Arrays.asList(KEY_APP_NAME, KEY_FUNCTION, KEY_HASH_PARAM);
+    private static final String KEY_PATH_PARAM = "pathParam";
+    private static final List<String> NON_QUERY_PARAMETER_KEYS = Arrays.asList(KEY_APP_NAME, KEY_FUNCTION, KEY_HASH_PARAM, KEY_PATH_PARAM);
     private static final String QUERY_PARAM_FORMAT = "%s=%s";
     private static final String URL_PATH_SEPERATOR = "/";
 
@@ -29,7 +30,7 @@ public class UrlBuilder {
 
 
     public String buildUrl() {
-        String urlPath = Arrays.asList(getAppName(), getFunction()).stream()
+        String urlPath = Arrays.asList(getAppName(), getFunction(), getPathParam()).stream()
                             .filter(path -> !Strings.isNullOrEmpty(path))
                             .collect(Collectors.joining(URL_PATH_SEPERATOR));
         String resultUrl = urlDetail.getBaseUrl() + URL_PATH_SEPERATOR + urlPath + getHashParam() + getQueryParameters();
@@ -45,6 +46,10 @@ public class UrlBuilder {
 
     private String getFunction() {
         return getNamedValue(KEY_FUNCTION, urlDetail.isFunctionRequired());
+    }
+
+    private String getPathParam() {
+        return urlParams != null ? urlParams.getOrDefault(KEY_PATH_PARAM, null): null;
     }
 
     private String getNamedValue(String keyName, boolean isRequired) {
