@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -261,5 +262,9 @@ public class NetworkParticipantService {
                     Response.Status.BAD_REQUEST);
         }
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
+    }
+
+    public Reward getReward(String inttraCompanyId) {
+        return networkParticipantDao.getReward(inttraCompanyId);
     }
 }
