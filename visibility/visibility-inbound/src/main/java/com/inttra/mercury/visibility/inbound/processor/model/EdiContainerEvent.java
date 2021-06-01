@@ -25,4 +25,5 @@ public class EdiContainerEvent {
     private Location eventLocation;
     private Transportation transportation;
     private EquipmentDetail equipmentDetail;
+    private String grossWeight;
 }
