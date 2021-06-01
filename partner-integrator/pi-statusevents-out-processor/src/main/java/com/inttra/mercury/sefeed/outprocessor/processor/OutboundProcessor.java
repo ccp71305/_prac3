@@ -45,12 +45,16 @@ public class OutboundProcessor extends AbstractTask {
         log.info("Processing SE message with id :" + keyId);
         try {
             ContainerEvent containerEvent = getContainerEvent(keyId);
-            List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
-            if (subscriptionList != null && !subscriptionList.isEmpty()) {
-                String outContent = containerEvent.getMessage();
-                appianwayIntegrator.outbound(outContent, subscriptionList, keyId);
+            if(containerEvent != null && containerEvent.getMessage() != null) {
+                List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
+                if (subscriptionList != null && !subscriptionList.isEmpty()) {
+                    String outContent = containerEvent.getMessage();
+                    appianwayIntegrator.outbound(outContent, subscriptionList, keyId);
+                }
+                log.info("Successfully Processed SE message with id :" + keyId);
+            } else {
+                log.info("Message ignored with id :" + keyId);
             }
-            log.info("Successfully Processed SE message with id :" + keyId);
         } catch (Exception ex) {
             log.error("Error processing SE message with id :" + keyId, ex);
             throw new RuntimeException(ex);
