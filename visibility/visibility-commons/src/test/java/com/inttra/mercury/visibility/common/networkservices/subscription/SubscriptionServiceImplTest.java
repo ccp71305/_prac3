@@ -43,7 +43,7 @@ public class SubscriptionServiceImplTest {
             client.get(url, null, (GenericType<List<Subscription>>)any);
             result = optSubscriptions;
         }};
-        assertEquals(subscriptions, subscriptionService.getSubscriptions(inttraCompanyId));
+        assertEquals(subscriptions, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId));
     }
 
     @Test
@@ -55,7 +55,7 @@ public class SubscriptionServiceImplTest {
             client.get(url, null, (GenericType<List<Subscription>>)any);
             result = optSubscriptions;
         }};
-        assertEquals(0, subscriptionService.getSubscriptions(inttraCompanyId).size());
+        assertEquals(0, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId).size());
     }
 
     @Test
@@ -68,7 +68,7 @@ public class SubscriptionServiceImplTest {
             client.get(url, null, (GenericType<List<Subscription>>)any);
             result = optSubscriptions;
         }};
-        assertEquals(subscriptions, subscriptionService.getSubscriptions(inttraCompanyId));
+        assertEquals(subscriptions, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId));
     }
 
     @Test
@@ -126,4 +126,17 @@ public class SubscriptionServiceImplTest {
         assertEquals(subscription, subscriptionService.findByHashKey(hashKey));
     }
 
+    @Test
+    public void getByEdiId() {
+        String ediId = "10";
+        String url = serviceDefinition.getUri() + "/" + module + "/edid/" + ediId;
+        System.out.println(url);
+        List<Subscription> subscriptions = List.of(new Subscription());
+        Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
+        new Expectations() {{
+            client.get(url, null, (GenericType<List<Subscription>>)any);
+            result = optSubscriptions;
+        }};
+        assertEquals(subscriptions, subscriptionService.getSubscriptionsByEdiId(ediId));
+    }
 }
