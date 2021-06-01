@@ -114,6 +114,9 @@ public class PartyEnrichment {
             }
         }
 
+        //Set Scac All the times
+        setCarrierScac(party, resolvedParty.get().getPartyINTTRACompanyId());
+
         //resolves country code for both coded and non coded parties
         setCountryCode(party);
         return party;
@@ -165,6 +168,14 @@ public class PartyEnrichment {
             }
         }
         return null;
+    }
+
+    private void setCarrierScac(TransactionParty party, String inttraCompanyId) {
+        if(PartyRole.Carrier.equals(party.calcPartyRole())) {
+            party.setPartyAlias(STR_EMPTY);
+            Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            participant.ifPresent(networkParticipant -> party.setPartyAlias(networkParticipant.getScacCode()));
+        }
     }
 
     private Boolean isPartyDetailsEmpty(TransactionParty party) {
