@@ -67,7 +67,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .build()))
                         .build());
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = subscriptions;
         }};
 
@@ -89,7 +89,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .build()))
                         .build());
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = subscriptions;
         }};
 
@@ -111,7 +111,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .build()))
                         .build());
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = subscriptions;
         }};
 
@@ -132,7 +132,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .build()))
                         .build());
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = subscriptions;
         }};
 
@@ -158,7 +158,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .build()))
                         .build());
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             returns(Collections.emptyList(), subscriptions);
             networkParticipantService.getByInttraCompanyId(anyString);
             result = Optional.of(networkParticipant);
@@ -174,7 +174,7 @@ public class IntegrationSubscriptionServiceTest {
     public void noSubscriptionsFound() {
         NetworkParticipant participant = new NetworkParticipant();
         new Expectations() {{
-            subscriptionService.getSubscriptions(anyString);
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = Collections.emptyList();
             networkParticipantService.getByInttraCompanyId(anyString);
             result = participant;

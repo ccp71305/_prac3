@@ -7,7 +7,8 @@ import java.util.List;
 
 @ImplementedBy(SubscriptionServiceImpl.class)
 public interface SubscriptionService {
-    List<Subscription> getSubscriptions(String inttraCompanyId);
+    List<Subscription> getSubscriptionsByCompanyId(String inttraCompanyId);
     List<Subscription> getSubscriptions();
     Subscription findByHashKey(String hashKey);
+    List<Subscription> getSubscriptionsByEdiId(String ediId);
 }
