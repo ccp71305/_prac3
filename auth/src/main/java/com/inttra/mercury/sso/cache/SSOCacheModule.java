@@ -80,6 +80,7 @@ public class SSOCacheModule extends AbstractModule {
                 List<OAuthMetadata> oAuthMetadataList = provider.findAll();
                 Set<IdReferrer> idReferrerSet = oAuthMetadataList.stream()
                         .filter(metadata -> OAuthMetadataType.PROVIDER.equals(metadata.getMetadataType()))
+                        .filter(OAuthMetadata::getActiveFlag)
                         .map(metadata -> IdReferrer.builder()
                                 .id(metadata.getId())
                                 .referrerHosts(new HashSet<>(metadata.getReferrerHostList()))

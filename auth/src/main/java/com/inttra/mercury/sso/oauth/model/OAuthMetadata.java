@@ -16,6 +16,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import net.minidev.json.JSONObject;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -28,7 +29,7 @@ import java.util.List;
 public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
 
     @DynamoDBHashKey(attributeName = "id")
-    @NotNull
+    @NotBlank
     private String id;
 
     @DynamoDBAttribute
@@ -39,10 +40,14 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
     @DynamoDBRangeKey(attributeName = "metadataType")
     private OAuthMetadataType metadataType;
 
+    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
+    private Boolean isDynamic;
+
     @DynamoDBTypeConverted(converter = OIDCMetadataConverter.class)
-    @NotNull
     private JSONObject oidcMetadata;
 
+    @DynamoDBAttribute
+    private OAuthClientInfo clientInfo;
 
     @DynamoDBAttribute
     private Audit audit;

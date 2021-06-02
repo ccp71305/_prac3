@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -40,10 +42,20 @@ public class OAuthMetadataResource {
     @Timed
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"SSO_ADMIN"})
-    @Path("/{metadataType}")
-    public OAuthMetadata createOrUpdate(@Context SecurityContext securityContext, @Valid @NotNull String metadata, @Valid @NotNull @PathParam("metadataType") String metadataType) {
+    @Path("/static/{metadataType}")
+    public OAuthMetadata createOrUpdateStaticMetadata(@Context SecurityContext securityContext, @Valid @NotNull String metadata, @Valid @NotNull @PathParam("metadataType") String metadataType) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        return oAuthMetadataService.createOrUpdate(loggedInUser, metadata, metadataType);
+        return oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, metadata, metadataType);
+    }
+
+    @POST
+    @Timed
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"SSO_ADMIN"})
+    @Path("/dynamic")
+    public OAuthMetadata createOrUpdateDynamicMetadata(@Context SecurityContext securityContext, @Valid @NotEmpty String issuerPayload) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
     }
 
     @GET
@@ -57,7 +69,7 @@ public class OAuthMetadataResource {
     @POST
     @Timed
     @RolesAllowed({"SSO_ADMIN"})
-    @Path("/add/referrer/{override}")
+    @Path("/referrer/{override}")
     public OAuthMetadata addReferrerHosts(@Context SecurityContext securityContext, @Valid @NotNull ReferrerRequest referrerRequest, @PathParam("override") boolean override) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return oAuthMetadataService.addReferrer(loggedInUser, referrerRequest, override);
@@ -87,6 +99,28 @@ public class OAuthMetadataResource {
     @Path("/all")
     public List<OAuthMetadata> fetchAllMetadata() {
         return oAuthMetadataService.fetchAll();
+    }
+
+    @POST
+    @Timed
+    @RolesAllowed({"SSO_ADMIN"})
+    @Path("/clientinfo/{metadataType}/{id}")
+    public OAuthMetadata addClientInfo(@Context SecurityContext securityContext,
+                                       @NotNull @PathParam("id") String id,
+                                       @NotNull @PathParam("metadataType") String metadataType,
+                                       @Valid @NotNull OAuthClientInfo clientInfo) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, id, metadataType);
+    }
+
+    @GET
+    @Timed
+    @RolesAllowed({"SSO_ADMIN"})
+    @Path("/clientinfo/{metadataType}/{id}")
+    public OAuthClientInfo getClientInfo(@Context SecurityContext securityContext,
+                                       @NotNull @PathParam("id") String id,
+                                       @NotNull @PathParam("metadataType") String metadataType) {
+        return oAuthMetadataService.getClientInfo(id, metadataType);
     }
 
 

@@ -3,8 +3,10 @@ package com.inttra.mercury.sso.oauth.services;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
+import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadataType;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
@@ -24,14 +26,17 @@ public class OAuthMetadataService {
 
     private OAuthMetadataDao oAuthMetadataDao;
     private HostEvaluationService hostEvaluationService;
+    private Encryptor encryptor;
 
     @Inject
-    public OAuthMetadataService(OAuthMetadataDao oAuthMetadataDao, HostEvaluationService hostEvaluationService) {
+    public OAuthMetadataService(OAuthMetadataDao oAuthMetadataDao, HostEvaluationService hostEvaluationService, Encryptor encryptor) {
         this.oAuthMetadataDao = oAuthMetadataDao;
         this.hostEvaluationService = hostEvaluationService;
+        this.encryptor = encryptor;
     }
 
-    public OAuthMetadata createOrUpdate(InttraPrincipal loggedInUser, String oidcMetadata, String metadataType) {
+    public OAuthMetadata createOrUpdateStaticMetadata(InttraPrincipal loggedInUser, String oidcMetadata, String metadataType) {
+        log.info("create static metadata");
         JSONObject metadata = validateOIDCMetadata(oidcMetadata);
         OAuthMetadataType oAuthMetadataType = validateMetadataType(metadataType);
         OAuthMetadata oAuthMetadataFromRequest = OAuthMetadata.builder()
@@ -39,21 +44,69 @@ public class OAuthMetadataService {
                 .id(getMetadataId(metadata, oAuthMetadataType))
                 .build();
 
-        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findOne(oAuthMetadataFromRequest).get();
+        // Get Metadata from DB.
+        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findOne(oAuthMetadataFromRequest).orElse(null);
 
         oAuthMetadataFromRequest.setOidcMetadata(metadata);
-        // New entry
-        if(oAuthMetadataFromDB == null) {
+        // Update existing entry
+        if(oAuthMetadataFromDB != null) {
             oAuthMetadataFromRequest.setActiveFlag(oAuthMetadataFromDB.getActiveFlag());
             oAuthMetadataFromRequest.setAudit(oAuthMetadataFromDB.getAudit());
             oAuthMetadataFromRequest.getAudit().updateLastModified(loggedInUser);
             oAuthMetadataFromRequest.setReferrerHostList(oAuthMetadataFromDB.getReferrerHostList());
+            oAuthMetadataFromRequest.setIsDynamic(oAuthMetadataFromDB.getIsDynamic());
+            oAuthMetadataFromRequest.setClientInfo(oAuthMetadataFromDB.getClientInfo());
         }
         else {
             oAuthMetadataFromRequest.setAudit(new Audit(loggedInUser));
             oAuthMetadataFromRequest.setActiveFlag(true);
+            oAuthMetadataFromRequest.setIsDynamic(false);
         }
         return oAuthMetadataDao.save(oAuthMetadataFromRequest);
+    }
+
+    public OAuthMetadata createOrUpdateDynamicMetadataForProvider(InttraPrincipal loggedInUser, String issuerPayload) {
+        log.info("create dynamic metadata");
+
+        if(Strings.isNullOrEmpty(issuerPayload)) {
+            throw new IllegalArgumentException("IssuerPayload cannot be blank");
+        }
+
+        OAuthMetadata oAuthMetadataFromRequest = OAuthMetadata.builder()
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .id(getIssuer(issuerPayload))
+                .build();
+
+        // Get Metadata from DB.
+        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findOne(oAuthMetadataFromRequest).orElse(null);
+
+        // New entry
+        if(oAuthMetadataFromDB != null) {
+            oAuthMetadataFromRequest.setActiveFlag(oAuthMetadataFromDB.getActiveFlag());
+            oAuthMetadataFromRequest.setAudit(oAuthMetadataFromDB.getAudit());
+            oAuthMetadataFromRequest.getAudit().updateLastModified(loggedInUser);
+            oAuthMetadataFromRequest.setReferrerHostList(oAuthMetadataFromDB.getReferrerHostList());
+            oAuthMetadataFromRequest.setIsDynamic(oAuthMetadataFromDB.getIsDynamic());
+            oAuthMetadataFromRequest.setClientInfo(oAuthMetadataFromDB.getClientInfo());
+        }
+        else {
+            oAuthMetadataFromRequest.setAudit(new Audit(loggedInUser));
+            oAuthMetadataFromRequest.setActiveFlag(true);
+            oAuthMetadataFromRequest.setIsDynamic(true);
+        }
+        return oAuthMetadataDao.save(oAuthMetadataFromRequest);
+    }
+
+    private String getIssuer(String issuerPayload) {
+        try {
+            JSONObject jsonObject = OAuthUtils.getJsonParser().parse(issuerPayload, JSONObject.class);
+            if(jsonObject != null && jsonObject.containsKey("issuer") && !Strings.isNullOrEmpty(jsonObject.getAsString("issuer"))) {
+                return jsonObject.getAsString("issuer");
+            }
+            throw new IllegalArgumentException("Invalid issuerPayload received: "+ issuerPayload    );
+        } catch (ParseException e) {
+            throw new IllegalArgumentException("Invalid issuerPayload received: "+ issuerPayload, e);
+        }
     }
 
     private JSONObject validateOIDCMetadata(String oidcMetadata) {
@@ -66,6 +119,7 @@ public class OAuthMetadataService {
                 throw new IllegalArgumentException("Invalid OIDC Metadata");
             }
         } catch (ParseException e) {
+            log.error("Error while parsing OAUTH metadata", e);
             throw new IllegalArgumentException("Invalid OIDC Metadata", e);
         }
     }
@@ -76,6 +130,9 @@ public class OAuthMetadataService {
     }
 
     public OAuthMetadata get(String id, String metadataType) {
+        if(Strings.isNullOrEmpty(id)) {
+            throw new IllegalArgumentException("Id cannot be blank");
+        }
         OAuthMetadataType oAuthMetadataType = validateMetadataType(metadataType);
         return get(OAuthMetadata.builder().id(id).metadataType(oAuthMetadataType).build());
     }
@@ -113,6 +170,34 @@ public class OAuthMetadataService {
                 .build();
         return update(loggedInUser, oAuthMetadataToUpdate);
 
+    }
+
+    public OAuthMetadata addClientInfo(InttraPrincipal loggedInUser, OAuthClientInfo clientInfo, String id, String metadataType) {
+        OAuthMetadataType oAuthMetadataType = validateMetadataType(metadataType);
+        if(!OAuthMetadataType.PROVIDER.equals(oAuthMetadataType)) {
+            throw new IllegalArgumentException("ClientInfo can only be added to Provider Metadata type.");
+        }
+        clientInfo.setClientSecret(encryptor.encrypt(clientInfo.getClientSecret()));
+        OAuthMetadata oAuthMetadataToUpdate = OAuthMetadata.builder()
+                .id(id)
+                .metadataType(oAuthMetadataType)
+                .clientInfo(clientInfo)
+                .build();
+        return update(loggedInUser, oAuthMetadataToUpdate);
+    }
+
+    public OAuthClientInfo getClientInfo(String id, String metadataType) {
+        return decryptClientInfo(get(id, metadataType));
+    }
+
+    private OAuthClientInfo decryptClientInfo(OAuthMetadata oAuthMetadata) {
+        if(oAuthMetadata.getClientInfo() != null) {
+            return OAuthClientInfo.builder()
+                    .clientId(oAuthMetadata.getClientInfo().getClientId())
+                    .clientSecret(encryptor.decrypt(oAuthMetadata.getClientInfo().getClientSecret()))
+                    .build();
+        }
+        return null;
     }
 
     public OAuthMetadata updateStatus(InttraPrincipal loggedInUser, String id , String metadataType, boolean activate) {
