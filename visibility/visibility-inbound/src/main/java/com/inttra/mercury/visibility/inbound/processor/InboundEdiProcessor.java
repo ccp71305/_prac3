@@ -1,19 +1,24 @@
 package com.inttra.mercury.visibility.inbound.processor;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.subscription.model.Customization;
+import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.InboundTransformerFactory;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundMapperFactory;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
@@ -21,7 +26,10 @@ import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class InboundEdiProcessor implements StatusEventProcessor<Message> {
@@ -32,6 +40,8 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private final EventLogHandler eventLogHandler;
     private final SqsMessageHandler sqsMessageHandler;
     private final InboundProcessorConfig config;
+    private final InboundTransformerFactory inboundTransformerFactory;
+    private final SubscriptionService subscriptionService;
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
@@ -39,13 +49,17 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
                                S3WorkspaceService s3WorkspaceService,
                                InboundMapperFactory ediMapperFactory,
                                ContainerEventService containerEventService,
-                               EventLogHandler eventLogHandler) {
+                               EventLogHandler eventLogHandler,
+                               InboundTransformerFactory inboundTransformerFactory,
+                               SubscriptionService subscriptionService) {
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
         this.s3WorkspaceService = s3WorkspaceService;
         this.ediMapperFactory = ediMapperFactory;
         this.containerEventService = containerEventService;
         this.eventLogHandler = eventLogHandler;
+        this.inboundTransformerFactory = inboundTransformerFactory;
+        this.subscriptionService = subscriptionService;
     }
 
     @Override
@@ -94,8 +108,10 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     }
 
     private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {
-        String ediAsJson = s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
-        return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
+        EdiContainerEvent ediContainerEvent = getEdiContainerEventFromS3(metaData.getBucket(), metaData.getFileName());
+        List<Customization> transformers = getCustomTransformers(metaData);
+        transformers.forEach(transformer -> inboundTransformerFactory.getTransformer(transformer.getName()).customize(ediContainerEvent));
+        return ediContainerEvent;
     }
 
     private ContainerEventSubmission getContainerEventSubmission(EdiContainerEvent ediContainerEvent)  throws IOException , ProcessingException{
@@ -110,5 +126,51 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception failure) {
         eventLogHandler.logEvent(metaData, content, COMPONENT, status, ProcessingConstants.buildContainerEventTokens(containerEvent), failure);
     }
+
+    private EdiContainerEvent getEdiContainerEventFromS3(String bucket, String key) throws IOException {
+        if (Strings.isNullOrEmpty(bucket)) {
+            throw new IOException("Missing S3 Bucket");
+        } else if (Strings.isNullOrEmpty(key)) {
+            throw new IOException("Missing S3 Key");
+        }
+        String ediAsJson = s3WorkspaceService.getEncodedContent(bucket, key);
+        return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
+    }
+
+    private List<Customization> getCustomTransformers(MetaData metaData) {
+        if (metaData.getProjections() != null) {
+            String ediId = metaData.getProjections().get(ProcessingConstants.EDI_ID);
+            String ipfId = metaData.getProjections().get(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID);
+            if (!Strings.isNullOrEmpty(ipfId) && !Strings.isNullOrEmpty(ediId)) {
+                List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
+                return subscriptions.stream()
+                        // Find subscription with matching IPF ID
+                        .filter(subscription -> {
+                            return subscription.getEDIActions()
+                                    .stream()
+                                    .filter(action -> {
+                                        return ipfId.equalsIgnoreCase(action.getRefId());
+                                    })
+                                    .findAny()
+                                    .orElse(null) != null;
+                        })
+
+                        // Find customizations
+                        .filter(subscription -> subscription.getCustomizations() != null)
+
+                        // Get list of custom transformers
+                        .flatMap(subscription -> {
+                            return subscription.getCustomizations().stream();
+                        })
+
+                        // Get active customizations only
+                        .filter(Customization::isEnabled)
+
+                        .collect(Collectors.toList());
+            }
+        }
+        return Collections.emptyList();
+    }
+
 }
 
