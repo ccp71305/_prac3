@@ -6,15 +6,15 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
-public class GrossWeightTransformerTest {
+public class USAIDGrossWeightTransformerTest {
 
     @Test
     public void customizeWithWeight() {
         String grossWeight = "120";
         EdiContainerEvent ediContainerEvent = new EdiContainerEvent();
         ediContainerEvent.setGrossWeight(grossWeight);
-        GrossWeightTransformer grossWeightTransformer = new GrossWeightTransformer();
-        assertEquals("LBS " + grossWeight, grossWeightTransformer.customize(ediContainerEvent).getComment());
+        USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
+        assertEquals("LBS " + grossWeight, USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 
     @Test
@@ -22,7 +22,7 @@ public class GrossWeightTransformerTest {
         String grossWeight = "";
         EdiContainerEvent ediContainerEvent = new EdiContainerEvent();
         ediContainerEvent.setGrossWeight(grossWeight);
-        GrossWeightTransformer grossWeightTransformer = new GrossWeightTransformer();
-        assertNull(grossWeightTransformer.customize(ediContainerEvent).getComment());
+        USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
+        assertNull(USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 }

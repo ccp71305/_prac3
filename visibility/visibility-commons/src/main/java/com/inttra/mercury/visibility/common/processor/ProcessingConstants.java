@@ -26,6 +26,8 @@ public class ProcessingConstants {
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
+    public static final String EDI_ID = "ediId";
+    public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
 
     // Receive EDI ID Code
     public static final String RECEIVER_EDI_ID = "receiverEDIId";

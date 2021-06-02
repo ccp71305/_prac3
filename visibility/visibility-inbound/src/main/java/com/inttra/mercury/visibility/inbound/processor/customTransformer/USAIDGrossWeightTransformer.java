@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.inbound.processor.customTransformer;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import joptsimple.internal.Strings;
 
-public class GrossWeightTransformer implements InboundTransformer {
+public class USAIDGrossWeightTransformer implements InboundTransformer {
 
     @Override
     public EdiContainerEvent customize(EdiContainerEvent ediContainerEvent) {
