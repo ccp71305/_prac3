@@ -1,10 +1,13 @@
 package com.inttra.mercury.visibility.inbound.config;
 
+import com.google.inject.multibindings.MapBinder;
 import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.inbound.processor.InboundEdiProcessor;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.GrossWeightTransformer;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.InboundTransformer;
 import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
@@ -39,5 +42,7 @@ public class VisibilityInboundApplicationInjector extends VisibilityApplicationI
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
         processorBinder.addBinding().to(InboundEdiProcessor.class);
 
+        MapBinder<String, InboundTransformer> inboundTransformerBinder = MapBinder.newMapBinder(binder(), String.class, InboundTransformer.class);
+        inboundTransformerBinder.addBinding("GrossWeightTransformer").to(GrossWeightTransformer.class);
     }
 }
