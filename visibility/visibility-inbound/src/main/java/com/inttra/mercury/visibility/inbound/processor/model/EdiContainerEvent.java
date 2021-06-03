@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class EdiContainerEvent {
+    private String ediId;
     private DataSourceType dataSourceType;
     private String transactionControlNumber;
     private String messageIdentifier;
