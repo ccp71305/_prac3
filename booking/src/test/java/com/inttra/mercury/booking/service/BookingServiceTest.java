@@ -799,7 +799,7 @@ public class BookingServiceTest {
                 details.get(last).getBookingId(), res.getBooking().getBookingId());
         Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(last).getPayload(), input);
-        Assert.assertEquals(details.get(last).getVersion(), new Integer(1));
+        Assert.assertEquals(details.get(last).getVersion(), Integer.valueOf(1));
         Assert.assertNotNull(details.get(last).getAudit());
         Assert.assertNotNull(details.get(last).getChannel());
         Assert.assertTrue(details.stream().allMatch(x -> x.getExpiresOn() != null));
