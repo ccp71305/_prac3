@@ -1,6 +1,5 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.appianway.MetaData;
 import com.inttra.mercury.common.messaging.SQSClient;
@@ -14,7 +13,6 @@ import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -27,40 +25,33 @@ public class AppianwayIntegrator {
     private final SQSClient sqsClient;
     private final SEFeedApplicationConfig configuration;
     private final IntegrationProfileFormatService integrationProfileFormatService;
-    private final DXRouteService dxRouteService;
 
     @Inject
     public AppianwayIntegrator(final SEFeedApplicationConfig configuration,
                                final SQSClient sqsClient,
                                final S3WorkspaceService workspaceService,
-                               final IntegrationProfileFormatService integrationProfileFormatService,
-                               final DXRouteService dxRouteService) {
+                               final IntegrationProfileFormatService integrationProfileFormatService) {
         this.workspaceService = workspaceService;
         this.sqsClient = sqsClient;
         this.configuration = configuration;
         this.integrationProfileFormatService = integrationProfileFormatService;
-        this.dxRouteService = dxRouteService;
     }
 
     public void outbound(String outContent, List<Subscription> subscriptionList, String keyId) {
-        List<String> ipfs = new ArrayList<>();
         String rootWorkflow = UUID.randomUUID().toString();
         String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
         workspaceService.putObject(configuration.getS3WorkspaceConfig().getBucket(),
                 fileName,
                 outContent);
         for (Subscription subscription : subscriptionList) {
-            for (Action action : subscription.getActions()) {
-                if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
+            for(Action action : subscription.getActions()){
+                if(action.getActionType().equals(ActionType.EDI) ||  action.getActionType().equals(ActionType.EDI_WEBHOOK))
                     sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
-                    ipfs.add(action.getRefId());
-                }
             }
         }
-        sendToWatermillPublisher(rootWorkflow, fileName, keyId, ipfs);
     }
 
-    private void sendSubscription(String rootWorkflow, String fileName, String ceId, Action action, String subscriptionId) {
+    private void sendSubscription(String rootWorkflow, String fileName,String ceId, Action action , String subscriptionId) {
         log.info("Message with workflowId:{} sent to {}", rootWorkflow, action.getRefId());
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
         MetaData metaData = buildMetaData(rootWorkflow, configuration.getS3WorkspaceConfig().getBucket(),
@@ -76,7 +67,7 @@ public class AppianwayIntegrator {
         );
         log.debug(Json.toJsonString(metaData));
         String queueName = configuration.getSqsDistributorConfig().getQueueUrl();
-        if (action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
+        if(action.getActionType().equals(ActionType.EDI_WEBHOOK)){
             queueName = configuration.getSqsRestDistributorConfig().getQueueUrl();
         }
         sqsClient.sendMessage(queueName, Json.toJsonString(metaData));
@@ -100,8 +91,8 @@ public class AppianwayIntegrator {
         map.put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_ID, String.valueOf(ipId));
         map.put(MetaData.Projection.CONTAINER_EVENT_ID, containerEventId);
         map.put(MetaData.Projection.SUBSCRIPTION_ID, subscriptionId);
-        if (actionType.equals(ActionType.EDI_WEBHOOK)) {
-            map.put(MetaData.Projection.DISTRIBUTOR_REST, "true");
+        if(actionType.equals(ActionType.EDI_WEBHOOK)){
+            map.put(MetaData.Projection.DISTRIBUTOR_REST, "true" );
         }
 
         MetaData metaData = new MetaData();
@@ -113,34 +104,5 @@ public class AppianwayIntegrator {
         metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
         metaData.setProjections(map);
         return metaData;
-    }
-
-    public void sendToWatermillPublisher(String rootWorkflow, String fileName, String ceId,
-                                         List<String> ipfs) {
-        List<String> dxRoutes = dxRouteService.findDXRoutes(ipfs);
-        sendtoSQS(rootWorkflow, fileName, ceId, dxRoutes);
-    }
-
-    private void sendtoSQS(String rootWorkflow, String fileName, String ceId, List<String> dxRoutes) {
-        log.info("Message with rootWorkflow:{} sent to {}", rootWorkflow, "watermill");
-        String dxRoutesStr = String.join(", ", dxRoutes);
-        HashMap<String, String> map = new HashMap<>();
-        map.put(MetaData.Projection.CONTEXT_CODE, CONTEXT_CODE);
-        map.put(MetaData.Projection.OUTBOUND_FORMAT_ID,
-                String.valueOf(configuration.getWatermillPublisherConfig().getFormatId()));
-        map.put(MetaData.Projection.CONTAINER_EVENT_ID, ceId);
-        if(!Strings.isNullOrEmpty(dxRoutesStr))
-            map.put(MetaData.Projection.DX_ROUTES, dxRoutesStr);
-
-        MetaData metaData = new MetaData();
-        metaData.setRootWorkflowId(rootWorkflow);
-        metaData.setWorkflowId(rootWorkflow);
-        metaData.setBucket(configuration.getS3WorkspaceConfig().getBucket());
-        metaData.setFileName(fileName);
-        metaData.setComponent(COMPONENT_NAME);
-        metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
-        metaData.setProjections(map);
-        log.info(metaData.toString());
-        sqsClient.sendMessage(configuration.getWatermillPublisherConfig().getQueueUrl(), Json.toJsonString(metaData));
     }
 }
