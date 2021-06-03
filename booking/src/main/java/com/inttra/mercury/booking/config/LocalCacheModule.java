@@ -5,6 +5,8 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
@@ -49,6 +51,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String PARTNER_CUSTOM_LOCATION_CACHE = "PARTNER_CUSTOM_LOCATION_CACHE";
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
+    public static final String OV_CACHE = "OV_CACHE";
     private final int EXPIRE_DURATION = 5;
     private final int EXPIRE_DURATION_30 = 30;
 
@@ -368,6 +371,30 @@ public class LocalCacheModule extends AbstractModule {
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 
+        return cache;
+    }
+    
+    @Provides
+    @Named(OV_CACHE)
+    @Singleton
+    public ServiceCache<String, List<OptionalValidation>> provideOVCache(OptionalValidationsServiceImpl ovservice) {
+        CacheLoader<String, Optional<List<OptionalValidation>>> cacheLoader = new CacheLoader<String, Optional<List<OptionalValidation>>>() {
+            @Override
+            public Optional<List<OptionalValidation>> load(final String companyId) {
+                log.debug("Loading {} with key {}", OV_CACHE, companyId);
+                return Optional.of(ovservice.getOptionalValidations(companyId));                
+            }
+        };
+        
+        ServiceCache<String, List<OptionalValidation>> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                .recordStats()
+                .build(cacheLoader),
+            OV_CACHE);
+        
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+        
         return cache;
     }
 

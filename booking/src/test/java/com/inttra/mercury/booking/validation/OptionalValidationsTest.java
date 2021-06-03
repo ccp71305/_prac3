@@ -1,8 +1,14 @@
 package com.inttra.mercury.booking.validation;
 
+import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.ModuleType;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationServiceCacheImpl;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
+import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
@@ -39,6 +45,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
@@ -46,18 +53,26 @@ import com.inttra.mercury.util.CollectionSupport;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
+import io.dropwizard.setup.Environment;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 public class OptionalValidationsTest {
+	public static final String CARRIER_COMPANY_ID = "800000";
 
 	@Test
 	public void testContractOrTariffNumberRequired() {
@@ -1517,5 +1532,83 @@ public class OptionalValidationsTest {
 			assertThat(warnings.get(0).getCargoLineNumber()).isEqualTo(2);
 		}
 		
+	}
+	
+	@Test
+	public void testOVCache() {
+		
+		Environment environment = Mockito.mock(Environment.class);
+		when(environment.metrics()).thenReturn(Mockito.mock(MetricRegistry.class));
+		List<OptionalValidation> ovList = new ArrayList<>();
+		OptionalValidation ov = OptionalValidation.builder().moduleType(ModuleType.Booking).inttraCompanyId(Integer.parseInt(CARRIER_COMPANY_ID)).ruleName("testOVCache").build();
+		ovList.add(ov);
+		
+		OptionalValidationsServiceImpl ovServiceImpl = Mockito.mock(OptionalValidationsServiceImpl.class);
+		when(ovServiceImpl.getOptionalValidations("800000")).thenReturn((ovList));
+		
+		ServiceCache<String, List<OptionalValidation>> ovCache = new LocalCacheModule(environment).provideOVCache(ovServiceImpl);
+		
+		OptionalValidationServiceCacheImpl cachingService = new OptionalValidationServiceCacheImpl(ovCache);
+		
+		// 1st call, no entry in cache, goes to Network
+		List<OptionalValidation> result = cachingService.getOptionalValidations(CARRIER_COMPANY_ID);
+		assertThat(result).isNotNull();
+		assertThat(result.get(0)).isEqualTo(ov);
+		assertThat(result.get(0).getRuleName()).isSameAs("testOVCache");
+		verify(ovServiceImpl, times(1)).getOptionalValidations(CARRIER_COMPANY_ID);
+		
+		// Call again. This time served from Cache
+		result = cachingService.getOptionalValidations(CARRIER_COMPANY_ID);
+		assertThat(result).isNotNull();
+		assertThat(result.get(0)).isEqualTo(ov);
+		assertThat(result.get(0).getRuleName()).isSameAs("testOVCache");
+		
+		verifyNoMoreInteractions(ovServiceImpl);
+		
+	}
+	
+	@Test
+	public void testGetOVListFromCache(){
+		
+		Environment environment = Mockito.mock(Environment.class);
+		when(environment.metrics()).thenReturn(Mockito.mock(MetricRegistry.class));
+		List<OptionalValidation> ovList = new ArrayList<>();
+		OptionalValidation ov1 = OptionalValidation.builder().moduleType(ModuleType.Booking).inttraCompanyId(Integer.parseInt(CARRIER_COMPANY_ID)).ruleName("testOVCache-getList-1").build();
+		OptionalValidation ov2 = OptionalValidation.builder().moduleType(ModuleType.Booking).inttraCompanyId(Integer.parseInt(CARRIER_COMPANY_ID)).ruleName("testOVCache-getList-2").build();
+		ovList.add(ov1);
+		ovList.add(ov2);
+		
+		OptionalValidationsServiceImpl ovServiceImpl = Mockito.mock(OptionalValidationsServiceImpl.class);
+		when(ovServiceImpl.getOptionalValidations(CARRIER_COMPANY_ID)).thenReturn((ovList));		
+		
+		ServiceCache<String, List<OptionalValidation>> ovCache = new LocalCacheModule(environment).provideOVCache(ovServiceImpl);
+		
+		OptionalValidationServiceCacheImpl cachingService = new OptionalValidationServiceCacheImpl(ovCache);
+		
+		Set<String> ruleNames = cachingService.listOptionalValidations(CARRIER_COMPANY_ID); 
+		assertThat(ruleNames).isNotNull();
+		assertThat(ruleNames).isNotEmpty();
+		assertThat(ruleNames.size()).isEqualTo(2);
+		verify(ovServiceImpl, times(1)).getOptionalValidations(CARRIER_COMPANY_ID);
+	}
+	
+	@Test
+	public void testEmptyListOVFromCache(){
+		
+		Environment environment = Mockito.mock(Environment.class);
+		when(environment.metrics()).thenReturn(Mockito.mock(MetricRegistry.class));
+		List<OptionalValidation> ovList = new ArrayList<>();
+		
+		OptionalValidationsServiceImpl ovServiceImpl = Mockito.mock(OptionalValidationsServiceImpl.class);
+		when(ovServiceImpl.getOptionalValidations(CARRIER_COMPANY_ID)).thenReturn((ovList));
+		
+		ServiceCache<String, List<OptionalValidation>> ovCache = new LocalCacheModule(environment).provideOVCache(ovServiceImpl);
+		
+		OptionalValidationServiceCacheImpl cachingService = new OptionalValidationServiceCacheImpl(ovCache);
+		
+		Set<String> ruleNames = cachingService.listOptionalValidations(CARRIER_COMPANY_ID);
+		assertThat(ruleNames).isNotNull();
+		assertThat(ruleNames).isEmpty();
+		verify(ovServiceImpl, times(1)).getOptionalValidations(CARRIER_COMPANY_ID);
 	}
 }
