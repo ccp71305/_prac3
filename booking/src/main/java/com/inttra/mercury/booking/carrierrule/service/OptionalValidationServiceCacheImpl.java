@@ -15,19 +15,19 @@ import java.util.stream.Collectors;
 
 public class OptionalValidationServiceCacheImpl implements OptionalValidationsService{
     
-    private final ServiceCache<String, List<OptionalValidation>> companyIdToSubscriptionCache;
+    private final ServiceCache<String, List<OptionalValidation>> companyIdToOVCache;
     
     @Inject
     public OptionalValidationServiceCacheImpl(
         @Named(LocalCacheModule.OV_CACHE) ServiceCache<String, List<OptionalValidation>> companyIdToOVCache) {
-        this.companyIdToSubscriptionCache = companyIdToOVCache;
+        this.companyIdToOVCache = companyIdToOVCache;
     }
     
     public List<OptionalValidation> getOptionalValidations(String companyId) {
         if (StringUtils.isBlank(companyId)) {
             return Collections.emptyList();
         }        
-        return companyIdToSubscriptionCache.getValue(companyId).orElse(Collections.emptyList());
+        return companyIdToOVCache.getValue(companyId).orElse(Collections.emptyList());
     }
     
     public Set<String> listOptionalValidations(String carrierId) {
