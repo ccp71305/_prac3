@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.inbound.processor;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
@@ -86,10 +87,13 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             log.info("Processing workflowId : {}", metaData.getWorkflowId());
 
             // Get Content (from s3)
-            EdiContainerEvent ediContainerEvent = getEdiContainerEvent(metaData);
+            EdiContainerEvent ediContainerEvent = getEdiContainerEventFromS3(metaData.getBucket(), metaData.getFileName());
+
+            // Apply any custom transformations
+            applyCustomizations(metaData, ediContainerEvent);
 
             // Convert EDI message to Canonical version
-            ContainerEventSubmission containerEventSubmission = getContainerEventSubmission(ediContainerEvent);
+            ContainerEventSubmission containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
 
             // Validate and save
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
@@ -107,14 +111,16 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         }
     }
 
-    private EdiContainerEvent getEdiContainerEvent(MetaData metaData)  throws IOException {
-        EdiContainerEvent ediContainerEvent = getEdiContainerEventFromS3(metaData.getBucket(), metaData.getFileName());
-        List<Customization> transformers = getCustomTransformers(metaData);
-        transformers.forEach(transformer -> inboundTransformerFactory.getTransformer(transformer.getName()).customize(ediContainerEvent));
-        return ediContainerEvent;
+    private void applyCustomizations(MetaData metaData, EdiContainerEvent ediContainerEvent) {
+        if (metaData.getProjections() != null) {
+            List<Customization> transformers = getCustomization(
+                    metaData.getProjections().get(ProcessingConstants.EDI_ID),
+                    metaData.getProjections().get(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID));
+            transformers.forEach(transformer -> inboundTransformerFactory.getTransformer(transformer.getName()).customize(ediContainerEvent));
+        }
     }
 
-    private ContainerEventSubmission getContainerEventSubmission(EdiContainerEvent ediContainerEvent)  throws IOException , ProcessingException{
+    private ContainerEventSubmission createContainerEventSubmission(EdiContainerEvent ediContainerEvent)  throws IOException , ProcessingException{
         InboundToSubmissionMapper mapper = ediMapperFactory.getMapper(ediContainerEvent.getDataSourceType());
         if (mapper == null) {
             throw new ProcessingException(String.format("Could not find an appropriate mapper for EDI Data Source %s", ediContainerEvent.getDataSourceType()));
@@ -137,37 +143,34 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
     }
 
-    private List<Customization> getCustomTransformers(MetaData metaData) {
-        if (metaData.getProjections() != null) {
-            String ediId = metaData.getProjections().get(ProcessingConstants.EDI_ID);
-            String ipfId = metaData.getProjections().get(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID);
-            if (!Strings.isNullOrEmpty(ipfId) && !Strings.isNullOrEmpty(ediId)) {
-                List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
-                return subscriptions.stream()
-                        // Find subscription with matching IPF ID
-                        .filter(subscription -> {
-                            return subscription.getEDIActions()
-                                    .stream()
-                                    .filter(action -> {
-                                        return ipfId.equalsIgnoreCase(action.getRefId());
-                                    })
-                                    .findAny()
-                                    .orElse(null) != null;
-                        })
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    private List<Customization> getCustomization(String ediId, String ipfId) {
+        if (!Strings.isNullOrEmpty(ipfId) && !Strings.isNullOrEmpty(ediId)) {
+            List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
+            return subscriptions.stream()
+                    // Find subscription with matching IPF ID
+                    .filter(subscription -> {
+                        return subscription.getEDIActions()
+                                .stream()
+                                .filter(action -> {
+                                    return ipfId.equalsIgnoreCase(action.getRefId());
+                                })
+                                .findAny()
+                                .orElse(null) != null;
+                    })
 
-                        // Find customizations
-                        .filter(subscription -> subscription.getCustomizations() != null)
+                    // Find customizations
+                    .filter(subscription -> subscription.getCustomizations() != null)
 
-                        // Get list of custom transformers
-                        .flatMap(subscription -> {
-                            return subscription.getCustomizations().stream();
-                        })
+                    // Get list of custom transformers
+                    .flatMap(subscription -> {
+                        return subscription.getCustomizations().stream();
+                    })
 
-                        // Get active customizations only
-                        .filter(Customization::isEnabled)
+                    // Get active customizations only
+                    .filter(Customization::isEnabled)
 
-                        .collect(Collectors.toList());
-            }
+                    .collect(Collectors.toList());
         }
         return Collections.emptyList();
     }
