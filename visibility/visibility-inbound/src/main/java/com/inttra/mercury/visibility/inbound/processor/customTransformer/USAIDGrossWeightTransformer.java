@@ -7,6 +7,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.Reference;
 import joptsimple.internal.Strings;
 
 public class USAIDGrossWeightTransformer implements InboundTransformer {
+    public static final String USAID_CUSTOMER_REFERENCE = "331S4011013";
 
     @Override
     public EdiContainerEvent customize(EdiContainerEvent ediContainerEvent) {
@@ -18,7 +19,7 @@ public class USAIDGrossWeightTransformer implements InboundTransformer {
                     .anyMatch(reference -> reference != null &&
                             reference.getReferenceIdentifier() != null &&
                             InboundProcessConstants.CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType()) &&
-                            "331S4011013".equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierValue()));
+                            USAID_CUSTOMER_REFERENCE.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierValue()));
             if (has4F && !Strings.isNullOrEmpty(ediContainerEvent.getGrossWeight())) {
                 // This is a hack.
                 // It depends on the knowledge of mapping implementation from 315 to Canonical Container Event
