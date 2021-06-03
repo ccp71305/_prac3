@@ -7,6 +7,7 @@ import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileForma
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatInttraDao;
 import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFInttraService;
 import com.inttra.mercury.integrationprofileformat.service.SubscriptionIPFService;
 import com.inttra.mercury.message.model.Format;
@@ -24,6 +25,7 @@ import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 public class SubscriptionIPFResourceTest {
@@ -35,6 +37,7 @@ public class SubscriptionIPFResourceTest {
     private static SubscriptionIPFInttraService subscriptionIPFInttraService = mock(SubscriptionIPFInttraService.class);
     private static SubscriptionIPFResource subscriptionIPFResource;
     private final SubscriptionIPFService subscriptionIPFService = mock(SubscriptionIPFService.class);
+    private final IntegrationProfileFormatInttraDao integrationProfileFormatInttraDao = mock(IntegrationProfileFormatInttraDao.class);
 
     @Test
     public void getIntegrationProfileFormatsForInttraCompanyId() {
@@ -43,6 +46,9 @@ public class SubscriptionIPFResourceTest {
         int networkParticipantId = 123;
         int formatId = 2;
         String contextCodes = "requestBooking,confirmBooking";
+        List<SubscriptionIPF> subscriptionIPFList = new ArrayList();
+        subscriptionIPFList.add(SubscriptionIPF.builder().networkParticipantId(networkParticipantId).ediId("CU2000").envelope("EDIFACT").mftId("CU2000").formatDescription("IFTMBC_D99B_IN").build());
+
         List<IntegrationProfileAttribute> integrationProfileAttributeList = new ArrayList();
         integrationProfileAttributeList.add(IntegrationProfileAttribute.builder().code("ediId").value("CU2000").build());
         integrationProfileAttributeList.add(IntegrationProfileAttribute.builder().code("mftId").value("CU2000").build());
@@ -59,6 +65,10 @@ public class SubscriptionIPFResourceTest {
 
         when(networkParticipantService.findNetworkParticipant(inttraCompanyId)).thenReturn(Optional.of(NetworkParticipant.builder()
                 .id(networkParticipantId).build()));
+        NetworkParticipant np = NetworkParticipant.builder().id(networkParticipantId).build();
+
+        when(subscriptionIPFService.getIntegrationProfileFormats(np,contextCodes)).thenReturn(subscriptionIPFList);
+
         when(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder().networkParticipantId(networkParticipantId).build()))
                 .thenReturn(Collections.singletonList(integrationProfileExpected));
         when(formatDao.getFormat()).thenReturn(Collections.singletonList(format));
@@ -67,11 +77,40 @@ public class SubscriptionIPFResourceTest {
 
         subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
 
-        List<SubscriptionIPF> subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId, contextCodes);
+        subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId, contextCodes,null);
         Assert.assertNotNull(subscriptionIPFList);
         assertEquals(1, subscriptionIPFList.size());
         assertEquals("CU2000", subscriptionIPFList.get(0).getEdiId());
         assertEquals("CU2000", subscriptionIPFList.get(0).getMftId());
         assertEquals("IFTMBC_D99B_IN", subscriptionIPFList.get(0).getFormatDescription());
+    }
+
+    @Test
+    public void getIntegrationProfileFormatsForInttraCompanyModule() {
+
+        int inttraCompanyId = 666666;
+        int networkParticipantId = 123;
+        int formatId = 2;
+        String contextCodes = "requestBooking,confirmBooking";
+        String module = "ShippingInstruction";
+        List<SubscriptionIPF> subscriptionIPFList = new ArrayList();
+        subscriptionIPFList.add(SubscriptionIPF.builder().networkParticipantId(networkParticipantId).ediId("MSCUMIG").envelope("EDIFACT").build());
+
+        when(networkParticipantService.findNetworkParticipant(inttraCompanyId)).thenReturn(Optional.of(NetworkParticipant.builder()
+                .id(networkParticipantId).build()));
+        NetworkParticipant np = NetworkParticipant.builder().id(networkParticipantId).build();
+        when(subscriptionIPFInttraService.getIntegrationProfileFormatsByCompany(np,2)).thenReturn(subscriptionIPFList);
+
+        when(integrationProfileFormatInttraDao.getIntegrationProfileFormatsByCompany(inttraCompanyId,2)).thenReturn(subscriptionIPFList);
+
+        subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao, subscriptionIPFService, subscriptionIPFInttraService);
+
+        subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId,contextCodes,module);
+        Assert.assertNotNull(subscriptionIPFList);
+        assertEquals(1, subscriptionIPFList.size());
+        assertEquals(networkParticipantId, subscriptionIPFList.get(0).getNetworkParticipantId());
+        assertEquals("MSCUMIG", subscriptionIPFList.get(0).getEdiId());
+        assertEquals("EDIFACT", subscriptionIPFList.get(0).getEnvelope());
+        assertEquals(null, subscriptionIPFList.get(0).getMftId());
     }
 }
