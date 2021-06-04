@@ -2,10 +2,10 @@ package com.inttra.mercury.visibility.inbound.processor.customTransformer;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import joptsimple.internal.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
