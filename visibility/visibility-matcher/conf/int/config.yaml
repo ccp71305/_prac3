@@ -182,7 +182,7 @@ matcherProcessorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_outbound_dlq
 
 eventLoggingConfig:
-  snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+  snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event_ce
   enabled: true
 
 esConfiguration:
