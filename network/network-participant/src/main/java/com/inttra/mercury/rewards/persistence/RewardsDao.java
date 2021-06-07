@@ -1,22 +1,22 @@
 package com.inttra.mercury.rewards.persistence;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
+import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 
 public class RewardsDao {
 
-    private RewardsMapper mapper;
+    private RewardsReadOnlyMapper readOnlyMapper;
 
     @Inject
-    public RewardsDao(RewardsMapper mapper) {
-        this.mapper = mapper;
+    public RewardsDao(RewardsReadOnlyMapper readOnlyMapper) {
+        this.readOnlyMapper = readOnlyMapper;
     }
 
     public Reward getRewardsForCompany(String inttraCompanyId) {
-        Reward reward = mapper.getRewardsByGlobalCompany(inttraCompanyId);
+        Reward reward = readOnlyMapper.getRewardsByGlobalCompany(inttraCompanyId);
         if(reward == null) {
-            reward =  mapper.getRewardsByInttraCompany(inttraCompanyId);
+            reward =  readOnlyMapper.getRewardsByInttraCompany(inttraCompanyId);
         }
         return reward;
     }

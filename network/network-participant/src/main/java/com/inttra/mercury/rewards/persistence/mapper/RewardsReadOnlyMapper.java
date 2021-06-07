@@ -4,7 +4,7 @@ import com.inttra.mercury.rewards.persistence.model.Reward;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-public interface RewardsMapper {
+public interface RewardsReadOnlyMapper {
     @Select("SELECT r.companyId, r.companyName, r.volumeSegment, r.segmentType, r.currentTier, currTier.min as currentTierMin, " +
             "currTier.max as currentTierMax, currTier.url as benifitsLink, r.earnedRewards, r.volumeGapForNextTier, r.nextTier, " +
             "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax " +
