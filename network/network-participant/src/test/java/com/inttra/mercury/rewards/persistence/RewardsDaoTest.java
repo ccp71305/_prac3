@@ -14,11 +14,13 @@ import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkPa
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
+import com.inttra.mercury.rewards.persistence.model.RewardTierRanges;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -31,30 +33,21 @@ import static org.mockito.Mockito.when;
 
 public class RewardsDaoTest {
 
-
-    private static RewardsDao rewardsDao;
-    private static Reward reward;
-    private static RewardsMapper mapper = mock(RewardsMapper.class);
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(RewardsMapper.class),
-            Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT
-    );
-
-    @BeforeClass
-    public static void before() {
-        rewardsDao = databaseRule.getInstance(RewardsDao.class);
-    }
+   private static RewardsDao rewardsDao = mock(RewardsDao.class);
 
     @Test
     public void getRewardByCompany() throws Exception {
-        reward = Reward.builder().companyId("1234").companyName("Test Company").currentTier(RewardTier.Silver).nextTier(RewardTier.Gold.name()).
-                            earnedRewards(100).currentTierMax(10000).build();
-        when(mapper.getRewardsByCompany("1234")).thenReturn(reward);
-        Reward rewardRec = rewardsDao.getRewardsByCompany("1234");
-        assertEquals(RewardTier.Gold,rewardRec.getNextTier());
+        Reward recardRecord = Reward.builder().companyId("1234").currentTier(RewardTier.Gold).build();
+        RewardTierRanges ranges = RewardTierRanges.builder().level("Level 1").min(10).max(20).build();
+        List<RewardTierRanges> rangesList = new ArrayList<>();
+        rangesList.add(ranges);
+        when(rewardsDao.getRewardsByCompany("1234")).thenReturn(recardRecord);
+        when(rewardsDao.getRewardTierRanges()).thenReturn(rangesList);
+        Reward reward = rewardsDao.getRewardsByCompany("1234");
+        List<RewardTierRanges> rtr = rewardsDao.getRewardTierRanges();
+        assertEquals(RewardTier.Gold,reward.getCurrentTier());
+        assertEquals(1,rtr.size());
+        assertEquals("Level 1",rtr.get(0).getLevel());
     }
 
 }
