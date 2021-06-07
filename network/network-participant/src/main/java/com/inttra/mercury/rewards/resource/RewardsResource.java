@@ -28,7 +28,7 @@ public class RewardsResource {
 
     @GET
     @Path("/{inttraCompanyId}")
-    public Reward getRewardsByCompany(@PathParam("inttraCompanyId") String inttraCompanyId) {
-        return rewardsService.getRewardsByCompany(inttraCompanyId);
+    public Reward getRewardsForCompany(@PathParam("inttraCompanyId") String inttraCompanyId) {
+        return rewardsService.getRewardsForCompany(inttraCompanyId);
     }
 }
