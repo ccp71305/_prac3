@@ -37,11 +37,6 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
 
     @JsonProperty
     @NotNull
-    @Valid
-    private WatermillPublisherConfig watermillPublisherConfig;
-
-    @JsonProperty
-    @NotNull
     private boolean usePassThrough;
 
     @Valid
