@@ -10,7 +10,7 @@ public interface RewardsMapper {
             "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax " +
             "FROM Network.Rewards r inner join Network.RewardTierRanges currTier on r.segmentType = currTier.`level` and r.currentTier  = currTier.tier " +
             "left outer join Network.RewardTierRanges nxtTier on r.segmentType = nxtTier.`level` and r.nextTier = nxtTier.tier " +
-            "inner join NetworkParticipant np on r.companyId = np.globalId where r.recordType = 'GlobalCompany' and np.inttracompanyId = #{inttraCompanyId} " +
+            "inner join NetworkParticipant np on r.companyId = np.globalId where r.recordType = 'GlobalCompany' and np.inttracompanyId = #{inttraCompanyId} and r.markForDelete = 0 " +
             " limit 1")
     Reward getRewardsByGlobalCompany(@Param("inttraCompanyId") String inttraCompanyId);
 
@@ -19,7 +19,7 @@ public interface RewardsMapper {
             "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax " +
             "FROM Network.Rewards r inner join Network.RewardTierRanges currTier on r.segmentType = currTier.`level` and r.currentTier  = currTier.tier " +
             "left outer join Network.RewardTierRanges nxtTier on r.segmentType = nxtTier.`level` and r.nextTier = nxtTier.tier " +
-            "inner join NetworkParticipant np on r.companyId = np.inttracompanyId where r.recordType = 'InttraCompany' and np.inttracompanyId = #{inttraCompanyId} " +
+            "inner join NetworkParticipant np on r.companyId = np.inttracompanyId where r.recordType = 'InttraCompany' and np.inttracompanyId = #{inttraCompanyId} and r.markForDelete = 0 " +
             " limit 1")
     Reward getRewardsByInttraCompany(@Param("inttraCompanyId") String inttraCompanyId);
 }
