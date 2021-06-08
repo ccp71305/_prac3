@@ -16,7 +16,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
@@ -50,7 +50,7 @@ public class ContainerEventValidatorTest {
     @Mocked
     private GeographyServiceImpl geographyService;
     @Mocked
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private ParticipantService participantService;
     @Mocked
     private ContainerTypeService containerTypeService;
     @Mocked
@@ -60,7 +60,7 @@ public class ContainerEventValidatorTest {
 
     @Before
     public void setup() {
-        containerEventValidator = new ContainerEventValidator(geographyService, networkParticipantService, containerTypeService, statusEventCodeService);
+        containerEventValidator = new ContainerEventValidator(geographyService, participantService, containerTypeService, statusEventCodeService);
     }
 
     @Test
@@ -410,7 +410,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            networkParticipantService.getByScacCode(anyString);
+            participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
             geographyService.getByAliasAndOwnerId(anyString, anyInt);
@@ -434,7 +434,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            networkParticipantService.getByScacCode(anyString);
+            participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
             geographyService.getByAliasAndOwnerId(anyString, anyInt);
@@ -716,7 +716,7 @@ public class ContainerEventValidatorTest {
     private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean eventTypeCode) {
         new Expectations() {{
             if (validScac != null) {
-                networkParticipantService.getByScacCode(anyString);
+                participantService.getByScacCode(anyString);
                 result = (validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty();
             }
 

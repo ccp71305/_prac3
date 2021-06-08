@@ -17,7 +17,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
@@ -45,17 +45,17 @@ public class ContainerEventValidator {
     private static final Comparator<ConstraintViolation<?>> propertyPathComparator = Comparator.comparing(cv -> Objects.toString(cv.getPropertyPath(), ""));
 
     private final GeographyServiceImpl geographyService;
-    private final NetworkParticipantServiceImpl networkParticipantService;
+    private final ParticipantService participantService;
     private final ContainerTypeService containerTypeService;
     private final StatusEventCodeService statusEventCodeService;
 
     @Inject
     public ContainerEventValidator(GeographyServiceImpl geographyService,
-                                   NetworkParticipantServiceImpl networkParticipantService,
+                                   ParticipantService participantService,
                                    ContainerTypeService containerTypeService,
                                    StatusEventCodeService statusEventCodeService) {
         this.geographyService = geographyService;
-        this.networkParticipantService = networkParticipantService;
+        this.participantService = participantService;
         this.containerTypeService = containerTypeService;
         this.statusEventCodeService = statusEventCodeService;
     }
@@ -91,11 +91,9 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(carrierScac);
-        if (networkParticipant.isEmpty()) {
-            throw new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND);
-        }
-        return networkParticipant.get();
+        return participantService.getByScacCode(carrierScac)
+                .or(() -> participantService.resolveInttraOwnedAlias(carrierScac))
+                .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
     }
 
     private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
