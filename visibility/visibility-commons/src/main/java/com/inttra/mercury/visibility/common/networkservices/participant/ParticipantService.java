@@ -25,36 +25,50 @@ public class ParticipantService {
     }
 
     private NetworkParticipant getInttraCompany() {
-        Optional<NetworkParticipant> optionalNetworkParticipant = networkParticipantService.getByInttraCompanyId(INTTRA_COMPANY_ID);
-        if (optionalNetworkParticipant.isEmpty()) {
-            throw new IllegalArgumentException("Cannot find INTTRA Company");
-        }
-        return optionalNetworkParticipant.get();
+        Optional<NetworkParticipant> optionalNetworkParticipant = getByInntraCompanyId(INTTRA_COMPANY_ID);
+        return optionalNetworkParticipant.orElseThrow(() -> new IllegalArgumentException("Cannot find INTTRA Company"));
     }
 
-    public NetworkParticipant resolveInttraOwnedAlias(String aliasValue) {
+    public Optional<NetworkParticipant> getByInntraCompanyId(String inttraCompanyId) {
+        return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+    }
+
+    public Optional<NetworkParticipant> getByScacCode(String scacCode) {
+        return networkParticipantService.getByScacCode(scacCode);
+    }
+
+    public Optional<NetworkParticipant> getByGlobalId(String globalId) {
+        return networkParticipantService.getByGlobalId(globalId);
+    }
+
+    public Optional<NetworkParticipant> getById(int id) {
+        return networkParticipantService.getById(id);
+    }
+
+    public Optional<NetworkParticipant> resolveInttraOwnedAlias(String aliasValue) {
         return resolveAliasByOwnerId(INTTRA.getId(), aliasValue);
     }
 
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_COMPANY_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
-    public NetworkParticipant resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
-        Optional<NetworkParticipant> owner = networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-        return owner.map(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue)).orElse(null);
+    public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
+        Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
+        return owner.flatMap(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue));
     }
 
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
-    public NetworkParticipant resolveAliasByOwnerId(int ownerId, String aliasValue) {
+    public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
         List<Alias> npAliases = participantAliasService.getByAliasName(aliasValue, ownerId);
-        Alias resolvedAlias = npAliases
+        Optional<Alias> optionalAlias = npAliases
                 .stream()
-                .filter(npAlias -> npAlias.isActive() &&
-                        (npAlias.isPrime() || npAlias.isDefaultCompany()))
-                .findFirst()
-                .orElse((npAliases.size() > 0) ? npAliases.get(0) : null);
-        if (resolvedAlias != null) {
-            return networkParticipantService.getById(resolvedAlias.getRefId()).orElse(null);
+                .filter(npAlias -> npAlias.isActive() && (npAlias.isPrime() || npAlias.isDefaultCompany()))
+                .findFirst();
+        if (optionalAlias.isEmpty()) {
+            optionalAlias = npAliases
+                    .stream()
+                    .filter(Alias::isActive)
+                    .findFirst();
         }
-        return null;
+        return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
     }
 
 }

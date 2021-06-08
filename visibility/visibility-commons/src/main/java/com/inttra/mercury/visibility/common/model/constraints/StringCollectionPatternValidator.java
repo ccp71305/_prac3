@@ -22,7 +22,6 @@ public class StringCollectionPatternValidator implements ConstraintValidator<Str
     @Override
     public boolean isValid(Object obj, ConstraintValidatorContext ctx) {
         if (obj != null) {
-            log.debug("object type is {} with value of {}", obj.getClass(), obj );
             Collection<String> items = (Collection<String>) obj;
             String error = items.stream()
                     .filter(item -> {

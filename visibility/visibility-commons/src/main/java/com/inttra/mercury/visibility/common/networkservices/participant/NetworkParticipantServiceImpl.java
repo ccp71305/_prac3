@@ -60,6 +60,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getSingleResult(networkParticipants);
     }
 
+    @Override
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .scacCode(scacCode)
