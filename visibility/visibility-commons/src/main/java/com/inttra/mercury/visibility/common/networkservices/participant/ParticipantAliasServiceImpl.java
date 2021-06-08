@@ -1,0 +1,49 @@
+package com.inttra.mercury.visibility.common.networkservices.participant;
+
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+import com.inttra.mercury.cache.local.WithLocalCache;
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Collections;
+import java.util.List;
+
+public class ParticipantAliasServiceImpl implements ParticipantAliasService {
+    private static final String PARTICIPANT_ALIS_SERVICE_KEY = "participants-alias";
+    private static final String ALIASES = "aliases";
+
+    private final NetworkServiceClient client;
+    private final String aliasUrl;
+
+    @Inject
+    public ParticipantAliasServiceImpl(@Named(PARTICIPANT_ALIS_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+                                       final NetworkServiceClient client) {
+        this.client = client;
+        String url = serviceDefinition.getUri();
+        if (url.contains(ALIASES)) {
+            url = url.replaceAll(ALIASES, "").trim();
+        }
+        aliasUrl = url.replaceAll("/+$", "") + "/";
+    }
+
+    @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ALIAS_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public List<Alias> getByAliasName(String aliasName, int aliasOwnerParticipantId) {
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
+        params.putSingle("participantId", aliasOwnerParticipantId);
+        return client.get(aliasUrl + ALIASES + "/" + aliasName, params, new GenericType<List<Alias>>(){}).orElse(Collections.emptyList());
+    }
+
+    @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public Alias getByParticipantId(int participantId, int aliasOwnerParticipantId) {
+        MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
+        params.add("ownerId", aliasOwnerParticipantId);
+        String serviceUri = aliasUrl + participantId + "/" + ALIASES;
+        return client.get(serviceUri, params, Alias.class).orElse(null);
+    }
+}
