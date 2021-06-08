@@ -16,4 +16,6 @@ public interface NetworkParticipantService {
     Optional<NetworkParticipant> getByGlobalId(String globalId);
 
     Optional<NetworkParticipant> getById(int id);
+
+    Optional<NetworkParticipant> getByScacCode(String scacCode);
 }
