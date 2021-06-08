@@ -138,6 +138,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/participant/integrationProfile/format
   - name: statusEventCode
     uri: https://api.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate

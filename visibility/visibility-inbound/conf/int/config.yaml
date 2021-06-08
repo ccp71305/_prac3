@@ -154,6 +154,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
   - name: statusEventCode
     uri: https://api-alpha.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
