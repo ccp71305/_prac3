@@ -41,27 +41,20 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
-    public List<Subscription> getSubscriptions(String inttraCompanyId) {
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public List<Subscription> getSubscriptionsByCompanyId(String inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
-        Optional<List<Subscription>> subscriptions = client.get(serviceUri, null, new GenericType<List<Subscription>>(){});
-        if (subscriptions.isPresent()) {
-            List<Subscription> subscriptionList = subscriptions.get();
-            subscriptionList.forEach(this::validateSubscriptionPreferences);
-            return subscriptionList;
-        } else {
-            return Collections.emptyList();
-        }
+        return sendRequest(serviceUri);
     }
 
     @Override
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptions() {
-        return getSubscriptions(null);
+        return getSubscriptionsByCompanyId(null);
     }
 
     @Override
-    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_HASH", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Subscription findByHashKey(String hashKey) {
         if (Strings.isNullOrEmpty(hashKey)) {
             log.warn("HashKey must be provided");
@@ -70,6 +63,25 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
         Optional<Subscription> subscription = client.get(serviceUri, null, Subscription.class);
         return subscription.map(this::validateSubscriptionPreferences).orElse(null);
+    }
+
+    @Override
+    @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public List<Subscription> getSubscriptionsByEdiId(String ediId) {
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/edid" + (ediId != null ? ("/" + ediId) : "");
+        return sendRequest(serviceUri);
+    }
+
+    private List<Subscription> sendRequest(String serviceUri) {
+        Optional<List<Subscription>> subscriptions = client.get(serviceUri, null, new GenericType<List<Subscription>>(){});
+        if (subscriptions.isPresent()) {
+            List<Subscription> subscriptionList = subscriptions.get();
+            subscriptionList.forEach(this::validateSubscriptionPreferences);
+            return subscriptionList;
+        } else {
+            return Collections.emptyList();
+        }
+
     }
 
     private Subscription validateSubscriptionPreferences(Subscription subscription) {

@@ -233,4 +233,9 @@ public interface NetworkParticipantMapper {
     @Select("select name from Network.`Language` where ISO6391Code = #{languagecode} ")
     String getLanguageName(@Param("languagecode") String languagecode);
 
+    @Select("select r.globalCompanyName as globalCompanyName,r.volumeSegment,r.segmentType as segmentType,r.confCC as earnedPoints,r.currentTier as currentTier," +
+            "r.volumeGapForNextTier as volumeGapForNextTier,r.nextTier as nextTier,r.benifitsLink as benifitsLink," +
+            "r.lastCalculatedDate as lastCalculatedDate from Rewards r right join NetworkParticipant n on " +
+            "(r.globalCompanyId = n.globalId or r.globalCompanyId = n.inttracompanyId) where n.inttracompanyId = #{inttraCompanyId}")
+    Reward getReward(String inttraCompanyId);
 }

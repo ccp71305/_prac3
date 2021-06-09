@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.inbound.processor.validator;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.Date;
+import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -16,9 +17,10 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
@@ -43,16 +45,19 @@ public class ContainerEventValidator {
     private static final Comparator<ConstraintViolation<?>> propertyPathComparator = Comparator.comparing(cv -> Objects.toString(cv.getPropertyPath(), ""));
 
     private final GeographyServiceImpl geographyService;
-    private final NetworkParticipantServiceImpl networkParticipantService;
-    private final ReferenceDataServiceImpl referenceDataService;
+    private final ParticipantService participantService;
+    private final ContainerTypeService containerTypeService;
+    private final StatusEventCodeService statusEventCodeService;
 
     @Inject
     public ContainerEventValidator(GeographyServiceImpl geographyService,
-                                   NetworkParticipantServiceImpl networkParticipantService,
-                                   ReferenceDataServiceImpl referenceDataService) {
+                                   ParticipantService participantService,
+                                   ContainerTypeService containerTypeService,
+                                   StatusEventCodeService statusEventCodeService) {
         this.geographyService = geographyService;
-        this.networkParticipantService = networkParticipantService;
-        this.referenceDataService = referenceDataService;
+        this.participantService = participantService;
+        this.containerTypeService = containerTypeService;
+        this.statusEventCodeService = statusEventCodeService;
     }
 
     public ContainerEvent validate(ContainerEventSubmission containerEventSubmission) {
@@ -86,11 +91,9 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getByScacCode(carrierScac);
-        if (networkParticipant.isEmpty()) {
-            throw new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND);
-        }
-        return networkParticipant.get();
+        return participantService.getByScacCode(carrierScac)
+                .or(() -> participantService.resolveInttraOwnedAlias(carrierScac))
+                .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
     }
 
     private Geography validateEventLocation(Location eventLocation, NetworkParticipant carrier) {
@@ -109,7 +112,7 @@ public class ContainerEventValidator {
             );
         }
 
-        Optional<ContainerType>  containerType = referenceDataService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
+        Optional<ContainerType>  containerType = containerTypeService.getContainerGroupType(containerDetails.getEquipmentSizeTypeCode());
         if (containerType.isEmpty()) {
             log.warn("Container Size/Type Code {} is invalid. Only valid ISO codes are accepted.", containerDetails.getEquipmentSizeTypeCode());
             return null;
@@ -165,7 +168,6 @@ public class ContainerEventValidator {
                             validateDate(dateType, transportationLocationDate.getDateTime());
                             transportationLocationDate.setIgnoreForOutbound(false);
                         } catch (WebApplicationException e) {
-                            log.warn("Failed date validation - {}", e.getMessage());
                             transportationLocationDate.setIgnoreForOutbound(true);
                         }
                     }
@@ -216,6 +218,17 @@ public class ContainerEventValidator {
             throw new WebApplicationException(String.format("%s must have a valid date value and date format.", dateType), HttpStatus.SC_BAD_REQUEST);
         }
         try {
+            int dateLength = date.getDateValue().length();
+            if (dateLength == 8) {
+                date.setDateFormat(DateFormat.CCYYMMDD);
+            } else if (dateLength == 12) {
+                date.setDateFormat(DateFormat.CCYYMMDDHHMM);
+            } else if (dateLength == 14) {
+                date.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
+            } else {
+                log.warn("Date validation failure for {} with date value {} and format {}: Invalid Date format for given date value.", dateType, date.getDateValue(), date.getDateFormat());
+                throw new WebApplicationException(String.format("Invalid %s with date value %s with format %s found. Provide a valid date and format.", dateType, date.getDateValue(), date.getDateFormat()), HttpStatus.SC_BAD_REQUEST);
+            }
             date.getDateFormat().validateLocalDateTime(date.getDateValue());
         } catch (DateTimeParseException e) {
             log.warn("Date validation failure for {} with date value {} and format {}: {}", dateType, date.getDateValue(), date.getDateFormat(), e.getMessage());
@@ -227,7 +240,9 @@ public class ContainerEventValidator {
         if (isEmpty(eventTypeCode)) {
             throw new WebApplicationException("Event Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        //TODO: Service for validating Event Type Codes
+        if (!statusEventCodeService.isStatusEventCodeFound(eventTypeCode)) {
+            throw new WebApplicationException(String.format("Event Type Code '%s' is not valid.", eventTypeCode), HttpStatus.SC_BAD_REQUEST);
+        }
     }
 
     private void validateReferences(Set<Reference> references) {

@@ -153,10 +153,15 @@ public class EdiCustomizations {
             return false;
         }
 
+        contract.calcTrasnportLegs().stream()
+                .map(TransportLeg::getStartLocation)
+                .forEach(location -> location.setCountry(null));
+
         if (heinekenCustomizationData != null && heinekenCustomizationData.size() > 0) {
             Optional<TransactionParty> carrier = contract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
             if (carrier.isPresent()) {
-                List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrier.get().getPartyResolvedAlias());
+                String carrierScacOnConfirm = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? carrier.get().getPartyAlias() : carrier.get().getPartyResolvedAlias();
+                List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrierScacOnConfirm);
                 if (carrierData != null && !carrierData.isEmpty()) {
                     Optional<TransactionParty> fullDropOffParty = contract.calcEquipment().stream()
                             .map(Equipment::getHaulage)

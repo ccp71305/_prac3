@@ -12,6 +12,7 @@ public class IntegrationProfileFormatRequestParams {
 
     private final Integer integrationProfileId;
     private final String format;
+    private final Integer formatId;
     private final String envelopeVersion;
     private final boolean active;
 }

@@ -17,6 +17,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.Date;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.inbound.processor.model.EquipmentDetail;
 import com.inttra.mercury.visibility.inbound.processor.model.Identifier;
+import com.inttra.mercury.visibility.inbound.processor.model.InboundProcessConstants;
 import com.inttra.mercury.visibility.inbound.processor.model.Location;
 import com.inttra.mercury.visibility.inbound.processor.model.Participant;
 import com.inttra.mercury.visibility.inbound.processor.model.Transportation;
@@ -31,12 +32,6 @@ import java.util.stream.Collectors;
 //Todo: Consider add warning statements while mapping
 @Slf4j
 public abstract class EdiMapper implements InboundToSubmissionMapper {
-    public static final String CARRIER_BOOKING_REFERENCE = "CarrierBookingReference";
-    public static final String BILL_OF_LADING_NUMBER = "BillOfLadingNumber";
-    public static final String SEAL_NUMBER = "SealNumber";
-    public static final String CUSTOMER = "Customer";
-    public static final String IMO_NUMBER = "ImoNumber";
-    public static final String MMSI_Number = "MmsiNumber";
 
     @Override
     public Optional<ContainerEventSubmission> map(EdiContainerEvent inboundContainerEvent) {
@@ -123,7 +118,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 .stream()
                                 .filter( reference -> {
                                     return reference != null &&
-                                            SEAL_NUMBER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                            InboundProcessConstants.SEAL_NUMBER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                                 })
                                 .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                                 .collect(Collectors.toSet())
@@ -146,18 +141,18 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                                 if (inboundIdentifier != null &&
                                         inboundIdentifier.getIdentifierType() != null) {
                                     switch (inboundIdentifier.getIdentifierType()) {
-                                        case CARRIER_BOOKING_REFERENCE:
+                                        case InboundProcessConstants.CARRIER_BOOKING_REFERENCE:
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.CarrierBookingReference);
                                             break;
-                                        case BILL_OF_LADING_NUMBER:
+                                        case InboundProcessConstants.BILL_OF_LADING_NUMBER:
                                             reference = new Reference();
                                             reference.setReferenceValue(inboundIdentifier.getIdentifierValue());
                                             reference.setReferenceType(ReferenceType.BillOfLadingNumber);
                                             break;
-                                        case SEAL_NUMBER:
-                                        case CUSTOMER:
+                                        case InboundProcessConstants.SEAL_NUMBER:
+                                        case InboundProcessConstants.CUSTOMER:
                                             break;
                                         default:
                                             log.warn("Unknown reference type {} was provided. Ignoring reference ", inboundIdentifier.getIdentifierType());
@@ -180,7 +175,7 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
                             .stream()
                             .filter( reference -> {
                                 return reference != null &&
-                                        CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
+                                        InboundProcessConstants.CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType());
                             })
                             .map(reference -> reference.getReferenceIdentifier().getIdentifierValue())
                             .collect(Collectors.toSet())
@@ -209,9 +204,9 @@ public abstract class EdiMapper implements InboundToSubmissionMapper {
         vesselDetail.setVesselOperator(inboundTransportation.getVesselOperator());
         vesselDetail.setVesselCountryFlag(inboundTransportation.getVesselCountryFlag());
         if (inboundTransportation.getVesselIdentifier() != null) {
-            if ( IMO_NUMBER.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
+            if ( InboundProcessConstants.IMO_NUMBER.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setImoNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
-            } else if ( MMSI_Number.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
+            } else if ( InboundProcessConstants.MMSI_Number.equalsIgnoreCase(inboundTransportation.getVesselIdentifier().getIdentifierType())) {
                 vesselDetail.setMmsiNumber(inboundTransportation.getVesselIdentifier().getIdentifierValue());
             } else {
                 log.warn("Unknown Vessel Identifier Type {} was provided.", inboundTransportation.getVesselIdentifier().getIdentifierType());

@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.mysql.cj.util.StringUtils;
 import lombok.extern.java.Log;
@@ -222,5 +223,9 @@ public class NetworkParticipantDao {
 
     public String getLanguageName(String languageCode) {
         return mapper.getLanguageName(languageCode.toLowerCase());
+    }
+
+    public Reward getReward(String inttraCompanyId) {
+        return mapper.getReward(inttraCompanyId);
     }
 }

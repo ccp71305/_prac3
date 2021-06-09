@@ -11,4 +11,6 @@ public interface SubscriptionService {
     List<Subscription> getSubscriptions();
 
     Subscription findByHashKey(String hashKey);
+
+    List<Subscription> getSubscriptionsByEdiId(String ediId);
 }

@@ -20,6 +20,8 @@ import com.inttra.mercury.common.listener.sqs.ListenerManager;
 import com.inttra.mercury.common.listener.sqs.SQSListener;
 import com.inttra.mercury.common.messaging.SQSListenerClient;
 import com.inttra.mercury.common.networkservices.auth.AuthClient;
+import com.inttra.mercury.common.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.common.task.TaskFactory;
@@ -85,6 +87,7 @@ public class SEFeedApplicationInjector extends AbstractModule {
                 .toInstance(AmazonS3ClientBuilder.standard().build());
         bind(AuthClient.class).asEagerSingleton();
         bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
+        bind(IntegrationProfileService.class).to(IntegrationProfileServiceImpl.class);
 
         if (sePIApplicationConfig.getServiceDefinitions() != null) {
             sePIApplicationConfig.getServiceDefinitions()

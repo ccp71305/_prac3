@@ -108,6 +108,9 @@ public class PartyEnrichment {
                     party.setPartyResolvedAlias(getPartyAlias(resolvedParty.get(), ownerNetworkParticipantId));
                 }
             }
+
+            //Set Scac All the times
+            setCarrierScac(party, resolvedParty.get().getPartyINTTRACompanyId());
         } else { // Alias resolution for Supplemented Parties. Supplementation of coded parties should always happen from enriched Attributes
             if (resolvePartyAlias && !StringUtils.isNullOrEmpty(party.getPartyINTTRACompanyId())) {
                 party.setPartyResolvedAlias(getPartyAlias(party, ownerNetworkParticipantId));
@@ -165,6 +168,14 @@ public class PartyEnrichment {
             }
         }
         return null;
+    }
+
+    private void setCarrierScac(TransactionParty party, String inttraCompanyId) {
+        if(PartyRole.Carrier.equals(party.calcPartyRole())) {
+            party.setPartyAlias(STR_EMPTY);
+            Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            participant.ifPresent(networkParticipant -> party.setPartyAlias(networkParticipant.getScacCode()));
+        }
     }
 
     private Boolean isPartyDetailsEmpty(TransactionParty party) {

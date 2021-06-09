@@ -396,8 +396,16 @@
             <span class="w">
      </span><br/><br/>
             <span class="t">
-            The following {{#if Contract.split }}Split {{/if }}Booking {{ Contract.bookingStateValue.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
-     </span>
+            The following {{#if Contract.split }}Split {{/if }}Booking {{ Contract.bookingState.emailTitle }} was processed by INTTRA on {{ProcessedTimeInGMT }}
+            </span>
+            <br/>
+            <span class="t">
+                {{#if Contract.serviceType }}
+                    {{#equals 'LCL' Contract.serviceType.description }} Less Than Container Load (LCL)
+                    {{~ else equals 'FCL/LCL' Contract.serviceType.description }} Less Than Container Load (LCL)
+                    {{~/equals}}
+                {{/if}}
+            </span>
         </td>
     </tr>
 </table>
@@ -1174,6 +1182,9 @@
                 Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}<br/>
                 Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}<br/>
                 Cargo Height:  {{ formatDouble outOfGaugeDetails.height.value }} {{ outOfGaugeDetails.height.type }}<br/>
+                {{~#if outOfGaugeDetails.numberOfTransportableUnits }}
+                    Number of Transportable Units : {{ outOfGaugeDetails.numberOfTransportableUnits }}
+                {{/if}}
             </span>
             {{~/if }}
 
@@ -1288,9 +1299,15 @@
     <tr valign="top">
         <td>
             <span class="data_nopad">
-                {{~#if identifierIsActual }}
+                {{~#if identifierValue }}
+                    {{~#if identifierIsActual }}
                     Container Number : &nbsp; {{ identifierValue }}<br/>
-                {{~/if ~}}
+                    {{~ else }}
+                        Container Number : &nbsp; {{ identifierValue }}<br/>
+                    {{~/if ~}}
+                {{~else ~}}<br/>
+                    Container Number : Not Provided<br/>
+                {{~/if}}
                 {{~#if count }}
                     Quantity : &nbsp; {{ count }}<br/>
                 {{~/if ~}}

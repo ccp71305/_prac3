@@ -53,4 +53,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         Optional<Subscription> subscription = client.get(serviceUri, params, Subscription.class);
         return subscription.orElse(null);
     }
+
+    @ExternalCall
+    public List<Subscription> getSubscriptionsByEdiId(String ediId) {
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/ediid/" + ediId;
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+
+        Optional<List<Subscription>> subscriptions = client.get(serviceUri, params, new GenericType<List<Subscription>>() {
+        });
+        return subscriptions.orElse(Collections.emptyList());
+    }
 }

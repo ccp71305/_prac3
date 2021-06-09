@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class EdiContainerEvent {
+    private String ediId;
     private DataSourceType dataSourceType;
     private String transactionControlNumber;
     private String messageIdentifier;
@@ -25,4 +26,5 @@ public class EdiContainerEvent {
     private Location eventLocation;
     private Transportation transportation;
     private EquipmentDetail equipmentDetail;
+    private String grossWeight;
 }

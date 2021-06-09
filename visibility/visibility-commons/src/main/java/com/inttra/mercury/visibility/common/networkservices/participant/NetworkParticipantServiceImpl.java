@@ -23,12 +23,16 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
 
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final String serviceUrl;
 
     @Inject
     public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        this.serviceUrl = (serviceDefinition.getUri().trim().endsWith("/"))
+                ? serviceDefinition.getUri().trim()
+                :  serviceDefinition.getUri().trim() + "/";
     }
 
     @Override
@@ -56,6 +60,7 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getSingleResult(networkParticipants);
     }
 
+    @Override
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
         NetworkParticipantQuery query = NetworkParticipantQuery.builder()
                 .scacCode(scacCode)
@@ -83,4 +88,10 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         return getSingleResult(networkParticipants);
     }
 
+    @Override
+    @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public Optional<NetworkParticipant> getById(int id) {
+        String url = serviceUrl + id;
+        return client.get(url,null, NetworkParticipant.class);
+    }
 }

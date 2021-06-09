@@ -14,10 +14,10 @@ public interface StatusEventCodeMapper {
             @Result(column = "eventCode", property = "eventCode", id = true),
             @Result(column = "description", property = "description"),
             @Result(column = "classifier", property = "classifier"),
-            @Result(column = "active", property = "active"),
-            @Result(column = "createdDate", property = "createdDateUtc"),
+            @Result(column = "active", property = "active", javaType = java.lang.Boolean.class),
+            @Result(column = "createdDateUtc", property = "createdDateUtc"),
             @Result(column = "createdBy", property = "createdBy"),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+            @Result(column = "lastModifiedDateUtc", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     List<StatusEventCode> selectStatusEventCode(StatusEventCode statusEventCode);

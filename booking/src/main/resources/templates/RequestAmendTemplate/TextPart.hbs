@@ -69,7 +69,11 @@ INTTRA DETECTED CHANGES
 --------------------------------------------------
 1. BOOKING SUMMARY:
 --------------------------------------------------
-
+{{#if Contract.serviceType }}
+    {{#equals 'LCL' Contract.serviceType.description }} LESS THAN CONTAINER LOAD
+    {{~ else equals 'FCL/LCL' Contract.serviceType.description }} LESS THAN CONTAINER LOAD
+    {{~/equals}}
+{{/if}}
 Provided Via:  INTTRA {{ Channel.description }}
 {{!-- Clean line break --}}
 {{~#if Contract.shipmentId }}
@@ -570,6 +574,9 @@ OUTER PACK {{ @index_1 }} DETAILS:
       Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}
       Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}
       Cargo Height:  {{ formatDouble outOfGaugeDetails.height.value }} {{ outOfGaugeDetails.height.type }}
+{{~#if outOfGaugeDetails.numberOfTransportableUnits }}
+      Number of Transportable Units:  {{ outOfGaugeDetails.numberOfTransportableUnits }}
+{{/if}}
 {{~else }}
    Not Provided
 {{/if ~}}
@@ -604,7 +611,7 @@ Container Number:  {{#if identifierValue ~}}
 {{#if identifierIsActual ~}}
     {{ identifierValue }} (Actual)
 {{~ else ~}}
-    {{@index_1 }} (Logical)
+    {{ identifierValue }} (Logical)
 {{~/if ~}}
 {{~else ~}}Not Provided{{~/if}}
 --------------------------------------------------

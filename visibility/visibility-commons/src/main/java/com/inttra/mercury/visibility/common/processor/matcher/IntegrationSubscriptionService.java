@@ -69,7 +69,7 @@ public class IntegrationSubscriptionService {
 
     // Recursive call to SubscriptionService for each company's hierarchy
     private List<Subscription> getSubscriptionsByInttraCompanyId(String inttraCompanyId) {
-        List<Subscription> subscriptions = subscriptionService.getSubscriptions(inttraCompanyId);
+        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
         if (subscriptions.isEmpty()) {
             NetworkParticipant participant = getParticipant(inttraCompanyId, networkParticipantService::getByInttraCompanyId);
             if (participant != null && Strings.isNotBlank(participant.getGlobalId())) {

@@ -16,9 +16,10 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import mockit.Expectations;
@@ -49,15 +50,17 @@ public class ContainerEventValidatorTest {
     @Mocked
     private GeographyServiceImpl geographyService;
     @Mocked
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private ParticipantService participantService;
     @Mocked
-    private ReferenceDataServiceImpl referenceDataService;
+    private ContainerTypeService containerTypeService;
+    @Mocked
+    private StatusEventCodeService statusEventCodeService;
 
     private ContainerEventValidator containerEventValidator;
 
     @Before
     public void setup() {
-        containerEventValidator = new ContainerEventValidator(geographyService, networkParticipantService, referenceDataService);
+        containerEventValidator = new ContainerEventValidator(geographyService, participantService, containerTypeService, statusEventCodeService);
     }
 
     @Test
@@ -86,7 +89,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void invalidSCAC() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(false, null, null);
+        createExpectations(false, null, null, null);
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -99,7 +102,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventLocation() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.setEventLocation(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -113,7 +116,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventLocationIdentifier() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.setEventLocation(new Location());
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -127,7 +130,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventLocationIdentifierValue() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.getEventLocation().setIdentifierValue(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -141,7 +144,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventLocationIdentifierType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.getEventLocation().setIdentifierType(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -155,7 +158,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void invalidEventLocationIdentifierType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.CityName);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -169,7 +172,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void invalidEventLocation() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, false, null);
+        createExpectations(true, false, null, null);
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -182,7 +185,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEquipmentDetails() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, null);
         containerEventSubmission.setEquipmentDetails(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -196,7 +199,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEquipmentDetailsContainerNumber() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentReference(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -210,7 +213,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEquipmentDetailsSizeType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(null);
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -225,7 +228,7 @@ public class ContainerEventValidatorTest {
     public void invalidEquipmentDetailsSizeType() {
         String containerType = "B";
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, false);
+        createExpectations(true, true, false, true);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(containerType);
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertNull(containerEvent.getEnrichedProperties().getIsoContainerType());
@@ -234,7 +237,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingTransportationLocation() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
@@ -250,7 +253,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingTransportationLocationType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.getTransportationDetails().getTransportationLocations().iterator().next().setLocationType(null);
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().iterator()
@@ -262,7 +265,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingTransportationLocationIdentifierValueAndType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
@@ -279,7 +282,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingTransportationLocationDateType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
@@ -301,7 +304,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingTransportationLocationDateFormatAndValue() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
@@ -323,8 +326,8 @@ public class ContainerEventValidatorTest {
     @Test
     public void invalidTransportationLocationDateFormatAndValue() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
-        Date date = new Date("20021201", DateFormat.CCYYMMDDHHMM);
+        createExpectations(true, true, true, true);
+        Date date = new Date("20021235", DateFormat.CCYYMMDDHHMM);
         containerEventSubmission.getTransportationDetails().getTransportationLocations()
                 .iterator()
                 .next()
@@ -346,7 +349,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventDate() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, null);
         containerEventSubmission.setEventDateTime(null);
 
         try {
@@ -361,7 +364,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void invalidEventDate() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, null);
         Date date = new Date("20200231", DateFormat.CCYYMMDD);
         containerEventSubmission.setEventDateTime(date);
 
@@ -377,7 +380,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void missingEventCode() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, null);
         containerEventSubmission.setEventTypeCode(null);
 
         try {
@@ -392,7 +395,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void validContainerEventRequest() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
 
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
@@ -407,7 +410,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            networkParticipantService.getByScacCode(anyString);
+            participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
             geographyService.getByAliasAndOwnerId(anyString, anyInt);
@@ -431,7 +434,7 @@ public class ContainerEventValidatorTest {
         networkParticipant.setId(1);
 
         new Expectations() {{
-            networkParticipantService.getByScacCode(anyString);
+            participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
             geographyService.getByAliasAndOwnerId(anyString, anyInt);
@@ -453,7 +456,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void noReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.setReferences(null);
 
         try {
@@ -468,7 +471,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void noBkOrBlReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.INTTRAReferenceNumber, "other", false)));
 
         try {
@@ -484,7 +487,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void tooManyReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.setReferences(Set.of(
                 new Reference(ReferenceType.CarrierBookingReference, "other1", false),
                 new Reference(ReferenceType.BillOfLadingNumber, "other2", false),
@@ -513,7 +516,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptyScac() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(null, null, null);
+        createExpectations(null, null, null, null);
         containerEventSubmission.setCarrierScac("  ");
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -527,7 +530,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptyEventLocationIdentifierValue() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, null, null);
+        createExpectations(true, null, null, null);
         containerEventSubmission.getEventLocation().setIdentifierValue(" ");
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -541,7 +544,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptyEquipmentDetailsContainerNumber() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentReference("   ");
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -555,7 +558,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptyEquipmentDetailsSizeType() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, null);
         containerEventSubmission.getEquipmentDetails().setEquipmentSizeTypeCode(" ");
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -569,7 +572,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptySealNumber() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, null);
+        createExpectations(true, true, null, true);
         containerEventSubmission.getEquipmentDetails().setSealNumbers(Set.of(" "));
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertEquals(0, containerEvent.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().size());
@@ -578,7 +581,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void emptyReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(true, true, true);
+        createExpectations(true, true, true, true);
         containerEventSubmission.setReferences(Set.of(
                 new Reference(ReferenceType.CarrierBookingReference, " ", false)
         ));
@@ -592,7 +595,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void constraintTest() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(null, null, null);
+        createExpectations(null, null, null, null);
         containerEventSubmission.getTransportationDetails().setVoyageNumber("this is a very long voyage number");
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -606,7 +609,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void constraintSetTest() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(null, null, null);
+        createExpectations(null, null, null, null);
         containerEventSubmission.setRecipients(Set.of("longlinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetest"));
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -620,7 +623,7 @@ public class ContainerEventValidatorTest {
     @Test
     public void constraintSetWithNullTest() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        createExpectations(null, null, null);
+        createExpectations(null, null, null, null);
         Set<String> values = new HashSet<>();
         values.add(null);
         values.add("longlinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetestlonglinetest");
@@ -632,6 +635,46 @@ public class ContainerEventValidatorTest {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
             assertEquals("recipients One or more recipients exceed max size", e.getMessage());
         }
+    }
+
+    @Test
+    public void invalidStatusEventCode() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, false);
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Event Type Code 'AB' is not valid.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void invalidEventDateLength() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, null);
+        Date date = new Date("20200101120100.123", DateFormat.CCYYMMDD);
+        containerEventSubmission.setEventDateTime(date);
+
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Invalid Event Date with date value 20200101120100.123 with format CCYYMMDD found. Provide a valid date and format.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void validEventDateInvalidDateFormat() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, true);
+        Date date = new Date("202001011201", DateFormat.CCYYMMDD);
+        containerEventSubmission.setEventDateTime(date);
+
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(DateFormat.CCYYMMDDHHMM, containerEvent.getContainerEventSubmission().getEventDateTime().getDateFormat());
     }
 
     private ContainerEventSubmission createValidContainerEventSubmission() {
@@ -669,11 +712,11 @@ public class ContainerEventValidatorTest {
 
         return containerEventSubmission;
     }
-    
-    private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType) {
+
+    private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean eventTypeCode) {
         new Expectations() {{
             if (validScac != null) {
-                networkParticipantService.getByScacCode(anyString);
+                participantService.getByScacCode(anyString);
                 result = (validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty();
             }
 
@@ -683,8 +726,13 @@ public class ContainerEventValidatorTest {
             }
 
             if (validContainerType != null) {
-                referenceDataService.getContainerGroupType(anyString);
+                containerTypeService.getContainerGroupType(anyString);
                 result = (validContainerType) ? Optional.of(CONTAINER_TYPE) : Optional.empty();
+            }
+
+            if (eventTypeCode != null) {
+                statusEventCodeService.isStatusEventCodeFound(anyString);
+                result = eventTypeCode;
             }
         }};
         

@@ -184,8 +184,7 @@ public class BookingProcessorTask {
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
                 if (canonicalKey == null) {
-                    throw new InternalException("Structural Map failed with no output JSON",
-                            new StructuralValidationException("Structural Map Failed", annotations, null, null));
+                    throw new StructuralValidationException("Structural Map failed with no output JSON", annotations, null, null);
                 }
     			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
     			log.debug("ResponseString" + responseString);

@@ -8,7 +8,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyS
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
 import org.slf4j.Logger;
@@ -32,14 +32,14 @@ public class ContainerTrackingService {
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
     private ContainerTrackingEventDao containerTrackingEventDao;
-    private ReferenceDataService referenceDataService;
+    private ContainerTypeService containerTypeService;
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ReferenceDataService referenceDataService, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
+    public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ContainerTypeService containerTypeService, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
         this.containerTrackingEventDao = containerTrackingEventDao;
-        this.referenceDataService = referenceDataService;
+        this.containerTypeService = containerTypeService;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
     }
@@ -135,7 +135,7 @@ public class ContainerTrackingService {
     private ContainerTrackingEventMessage enrichContainerType(ContainerTrackingEventMessage containerTrackingEventMessage) {
         String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
         if (equipmentTypeId != null) {
-            Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentTypeId);
+            Optional<ContainerType> containerType = containerTypeService.getContainerGroupType(equipmentTypeId);
             containerType.ifPresent(containerTrackingEventMessage::setEquipmentType);
         }
         return containerTrackingEventMessage;
