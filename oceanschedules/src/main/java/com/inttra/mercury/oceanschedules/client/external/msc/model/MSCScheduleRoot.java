@@ -5,6 +5,6 @@ import lombok.Data;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
-public class MscResponse {
-    private MSCSchedule mscSchedule;
+public class MSCScheduleRoot {
+    private MSCScheduleType mscSchedule;
 }

@@ -7,6 +7,7 @@ import java.util.List;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Transaction {
-    private List<Schedule> schedules;
+public class MSCScheduleType {
+    private InterchangeType interchange;
+    private List<TransactionType> transactions;
 }
