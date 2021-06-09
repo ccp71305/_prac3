@@ -148,14 +148,13 @@ externalServiceDefinitions:
     scacs:
       - WECC
   - name: msc
-      uri: https://api.tech.msc.com/msc/ovconnectsch/routes/v1/sailingRoutes
-      method: GET
-      queryParams:
-      headers:
-        Authorization:Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6Im5PbzNaRHJPRFhFSzFqS1doWHNsSFJfS1hFZyJ9.eyJhdWQiOiI1ZDBiZDYzYy1kY2MxLTQzZWEtYWY1Mi0zNjc4Njg5YTM3OGQiLCJpc3MiOiJodHRwczovL2xvZ2luLm1pY3Jvc29mdG9ubGluZS5jb20vMDg4ZTliMDAtZmZkMC00NThlLWJmYTEtYWNmNGM1OTZkM2NiL3YyLjAiLCJpYXQiOjE2MjE1MDA3NDgsIm5iZiI6MTYyMTUwMDc0OCwiZXhwIjoxNjIxNTA0NjQ4LCJhaW8iOiJFMlpnWVBqZ1ZONHdvemw4aVZIdGhsMytxM1EzQUFBPSIsImF6cCI6ImQxNmFmMDYwLTljOGEtNGZhOC1hZmMwLWYxNmUxNTZkOTVhNSIsImF6cGFjciI6IjIiLCJvaWQiOiIxZTBkNGQxYi1iODgyLTQ4MGQtODk5Yi1kOTE0MmNlM2UyZWEiLCJyaCI6IjAuQVJNQUFKdU9DTkRfamtXX29hejB4WmJUeTJEd2F0R0tuS2hQcjhEeGJoVnRsYVVUQUFBLiIsInJvbGVzIjpbIkFwcC5SZWFkIl0sInN1YiI6IjFlMGQ0ZDFiLWI4ODItNDgwZC04OTliLWQ5MTQyY2UzZTJlYSIsInRpZCI6IjA4OGU5YjAwLWZmZDAtNDU4ZS1iZmExLWFjZjRjNTk2ZDNjYiIsInV0aSI6InRvYks2dFR5bFV5bUJyRE5rUmRaQUEiLCJ2ZXIiOiIyLjAifQ.fmMc0Rh0BXPzDUdgd9chVmZlMxalFE0wq53QrTlvHBu0Bm-uVwNUMAquAklf9KZdcHkIzT58VKsUeaDVMuXRGIDTt47bxAH3MtuzhDPXbCoYAX3mpciqJyCbmDSaGc32WunNcIiLN6pum9If-cFwA0j61A-u2Hs8NL23p4x2pQeGO7WqV2yk4BITQOkfWqrZVY0lfYr8Op9uvQXEXD2aA8V8lwVcfVEL4MqP0ltUaoP9bM0ozKPkiB30kwA4Qtw6ts2wL3uaLItqea2RmqdAwzlLSHy5R_vZ-mGkxC1FV4IpWNm2ks0UsvhoX5AEOLz6XlbXyfCgIhaO8xnglR9UNQ
-      retry: 1
-      scacs:
-        - MSCU
+    uri: https://api.tech.msc.com/msc/ovconnectsch/routes/v1/sailingRoutes
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - MSCU
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
