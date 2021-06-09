@@ -14,6 +14,7 @@ import org.apache.commons.lang3.time.DateUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
@@ -26,8 +27,8 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
 
 @Singleton
 @Slf4j
-public class MscClient extends ExternalClient<MscResponse> {
-    private static final GenericType<MscResponse> responseType = new GenericType<MscResponse>(){};
+public class MscClient extends ExternalClient<MSCScheduleRoot> {
+    private static final GenericType<MSCScheduleRoot> responseType = new GenericType<>(){};
 
     public static final String MSC_PARTNER_CODE_VAL = "JTAS";
     public static final String MSC_ORIGIN_PORT = "fromPortUNCode";
@@ -43,7 +44,12 @@ public class MscClient extends ExternalClient<MscResponse> {
     public MscClient(@Named(MSC_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
                      ElasticSearchClient elasticSearchClient) {
-        super(externalServiceDefinition, client, elasticSearchClient);
+        super(preProcess(externalServiceDefinition), client, elasticSearchClient);
+    }
+
+
+    private static ExternalServiceDefinition preProcess(ExternalServiceDefinition externalServiceDefinition) {
+        return getAuthTokenForMSC(externalServiceDefinition);
     }
 
 
@@ -59,30 +65,43 @@ public class MscClient extends ExternalClient<MscResponse> {
     }
 
 
+    private static ExternalServiceDefinition getAuthTokenForMSC(ExternalServiceDefinition externalServiceDefinition) {
+        Map<String, String> header = new HashMap<>();
+        GetAuthToken authToken = new GetAuthToken();
+
+        String token = "Bearer " + authToken.getToken();
+        header.put("Authorization", token);
+        externalServiceDefinition.setHeaders(header);
+        return externalServiceDefinition;
+    }
+
+
     private void getMscRequestToDate(MultivaluedMap<String, Object> mscRequest,Map<String, Object> inputQueryParam) {
         LocalDate fromDate = LocalDate.parse((String) inputQueryParam.get(SEARCH_DATE), MSC_REQUEST_DATE_FORMATTER);
         Integer weeksOut = (Integer)inputQueryParam.get(WEEKS_OUT);
         int days = weeksOut * 7;
 
-        Date toDate = DateUtils.addDays((Date) inputQueryParam.get(SEARCH_DATE), days);
+        Date date = DateUtils.addDays(java.sql.Date.valueOf(fromDate), days);
+        LocalDate toDate = LocalDate.ofInstant(date.toInstant(), ZoneId.systemDefault());
+
         mscRequest.add(MSC_SEARCH_FROM_DATE, fromDate);
         mscRequest.add(MSC_SEARCH_TO_DATE, LocalDate.parse(toDate.toString(), MSC_REQUEST_DATE_FORMATTER));
     }
 
 
     @Override
-    protected GenericType<MscResponse> getResponseType() {
+    protected GenericType<MSCScheduleRoot> getResponseType() {
         return responseType;
     }
 
 
     @Override
-    protected List<InttraSchedule> mapCarrierResponseToSchedules(MscResponse carrierResponse) {
+    protected List<InttraSchedule> mapCarrierResponseToSchedules(MSCScheduleRoot carrierResponse) {
         if (carrierResponse == null) {
           return Collections.emptyList();
         }
 
-        List<Schedule> schedules = getSchedules(carrierResponse);
+        List<ScheduleType> schedules = getSchedules(carrierResponse);
             if (schedules.isEmpty()) {
             return Collections.emptyList();
         }
@@ -94,13 +113,13 @@ public class MscClient extends ExternalClient<MscResponse> {
     }
 
 
-    private InttraSchedule createInttraSchedule(Schedule schedule) {
+    private InttraSchedule createInttraSchedule(ScheduleType schedule) {
         return InttraSchedule.builder()
                 .scac(MSC_PARTNER_CODE_VAL)
                 .carrierName(schedule.getCarrier().getCode())
                 .serviceName(schedule.getService().getDescription())
                 .vesselName(schedule.getTransportationMeansName())
-                .voyageNumber(schedule.getVoyages().get(0).getSeqNo().toString())
+                .voyageNumber(schedule.getVoyages().get(0).getDescription())
                 .imoNumber(schedule.getImoNumber())
 
                 .legs(createlegs(schedule))
@@ -108,8 +127,8 @@ public class MscClient extends ExternalClient<MscResponse> {
     }
 
 
-    private List<InttraLeg> createlegs(Schedule schedule) {
-        List<Call> mscLegs = schedule.getCalls();
+    private List<InttraLeg> createlegs(ScheduleType schedule) {
+        List<CallType> mscLegs = schedule.getCalls();
         if (mscLegs == null || mscLegs.isEmpty()) {
           return Collections.emptyList();
         }
@@ -121,7 +140,7 @@ public class MscClient extends ExternalClient<MscResponse> {
     }
 
 
-    private InttraLeg setInttraLeg(Schedule schedule, Call mscLeg) {
+    private InttraLeg setInttraLeg(ScheduleType schedule, CallType mscLeg) {
         InttraLeg inttraLeg = new InttraLeg();
         inttraLeg.setSequence(mscLeg.getSeqNo());
         inttraLeg.setTransportID(schedule.getTransportationMeansCode());
@@ -131,9 +150,9 @@ public class MscClient extends ExternalClient<MscResponse> {
         if (mscLeg.getTypeName().equalsIgnoreCase("POL")) {
             inttraLeg.setDepartureUnloc(mscLeg.getCode());
             inttraLeg.setDepartureTerminal(mscLeg.getEhf().getDescription());
-            for (CallDate callDate: mscLeg.getCallDates()) {
+            for (CallDateType callDate: mscLeg.getCallDates()) {
                 if (callDate.getType().equals("ETD")) {
-                    inttraLeg.setDepartureDate(LocalDateTime.parse(callDate.getCallDateTime().toString(), MSC_REQUEST_DATE_FORMATTER));
+                    inttraLeg.setDepartureDate(LocalDateTime.parse(callDate.getCallDateTime(), MSC_REQUEST_DATE_FORMATTER));
                 }
             }
         }
@@ -141,9 +160,9 @@ public class MscClient extends ExternalClient<MscResponse> {
         if (mscLeg.getTypeName().equalsIgnoreCase("POD")) {
             inttraLeg.setArrivalUnloc(mscLeg.getCode());
             inttraLeg.setArrivalTerminal(mscLeg.getEhf().getDescription());
-            for (CallDate callDate: mscLeg.getCallDates()) {
+            for (CallDateType callDate: mscLeg.getCallDates()) {
                 if (callDate.getType().equals("ETA")) {
-                    inttraLeg.setArrivalDate(LocalDateTime.parse(callDate.getCallDateTime().toString(), MSC_REQUEST_DATE_FORMATTER));
+                    inttraLeg.setArrivalDate(LocalDateTime.parse(callDate.getCallDateTime(), MSC_REQUEST_DATE_FORMATTER));
                 }
             }
         }
@@ -151,12 +170,12 @@ public class MscClient extends ExternalClient<MscResponse> {
     }
 
 
-    private List<Schedule> getSchedules(MscResponse carrierResponse) {
-        List<Schedule> schedules = new ArrayList<>();
+    private List<ScheduleType> getSchedules(MSCScheduleRoot carrierResponse) {
+        List<ScheduleType> schedules = new ArrayList<>();
 
         if (carrierResponse.getMscSchedule() != null) {
-          List<Transaction> transactions = carrierResponse.getMscSchedule().getTransactions();
-            for (Transaction transaction : transactions) {
+          List<TransactionType> transactions = carrierResponse.getMscSchedule().getTransactions();
+            for (TransactionType transaction : transactions) {
                 schedules.addAll(transaction.getSchedules());
             }
         }
