@@ -138,7 +138,7 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    public void resolveMultipleAliasByInttraCompanyId() {
+    public void resolveMultipleAliasByInttraCompanyIdPrimeSetDefaultNotSet() {
         String ownerInttraCompanyId = "802441";
         NetworkParticipant ownerCompany = NetworkParticipant.builder()
                 .inttraCompanyId(ownerInttraCompanyId)
@@ -186,4 +186,104 @@ public class ParticipantServiceTest {
 
     }
 
-}
+    @Test
+    public void resolveMultipleAliasByInttraCompanyIdPrimeNotSetDefaultSet() {
+        String ownerInttraCompanyId = "802441";
+        NetworkParticipant ownerCompany = NetworkParticipant.builder()
+                .inttraCompanyId(ownerInttraCompanyId)
+                .id(Integer.parseInt(ownerInttraCompanyId))
+                .build();
+
+        String alias = "ALIAS";
+        String inttraCompanyId1 = "800231";
+        NetworkParticipant company1 = NetworkParticipant.builder()
+                .inttraCompanyId(inttraCompanyId1)
+                .id(Integer.parseInt(inttraCompanyId1))
+                .build();
+        Alias companyAlias1 = Alias.builder()
+                .alias(alias)
+                .id(101)
+                .refInttraCompanyId(Integer.parseInt(company1.getInttraCompanyId()))
+                .refId(company1.getId())
+                .active(true)
+                .build();
+
+        String inttraCompanyId2 = "800233";
+        NetworkParticipant company2 = NetworkParticipant.builder()
+                .inttraCompanyId(inttraCompanyId2)
+                .id(Integer.parseInt(inttraCompanyId2))
+                .build();
+        Alias companyAlias2 = Alias.builder()
+                .alias(alias)
+                .id(101)
+                .refInttraCompanyId(Integer.parseInt(company2.getInttraCompanyId()))
+                .refId(company2.getId())
+                .active(true)
+                .prime(false)
+                .defaultCompany(true)
+                .build();
+
+        new Expectations() {{
+            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
+            result = Optional.of(ownerCompany);
+            participantAliasService.getByAliasName(alias, ownerCompany.getId());
+            result = List.of(companyAlias1, companyAlias2);
+            networkParticipantService.getById(company2.getId());
+            result = Optional.of(company2);
+        }};
+        Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
+        assertEquals(company2, result.orElse(null));
+
+    }
+
+    @Test
+    public void resolveMultipleAliasByInttraCompanyIdPrimeSetDefaultSet() {
+        String ownerInttraCompanyId = "802441";
+        NetworkParticipant ownerCompany = NetworkParticipant.builder()
+                .inttraCompanyId(ownerInttraCompanyId)
+                .id(Integer.parseInt(ownerInttraCompanyId))
+                .build();
+
+        String alias = "ALIAS";
+        String inttraCompanyId1 = "800231";
+        NetworkParticipant company1 = NetworkParticipant.builder()
+                .inttraCompanyId(inttraCompanyId1)
+                .id(Integer.parseInt(inttraCompanyId1))
+                .build();
+        Alias companyAlias1 = Alias.builder()
+                .alias(alias)
+                .id(101)
+                .refInttraCompanyId(Integer.parseInt(company1.getInttraCompanyId()))
+                .refId(company1.getId())
+                .active(true)
+                .prime(true)
+                .defaultCompany(true)
+                .build();
+
+        String inttraCompanyId2 = "800233";
+        NetworkParticipant company2 = NetworkParticipant.builder()
+                .inttraCompanyId(inttraCompanyId2)
+                .id(Integer.parseInt(inttraCompanyId2))
+                .build();
+        Alias companyAlias2 = Alias.builder()
+                .alias(alias)
+                .id(101)
+                .refInttraCompanyId(Integer.parseInt(company2.getInttraCompanyId()))
+                .refId(company2.getId())
+                .active(true)
+                .prime(true)
+                .defaultCompany(true)
+                .build();
+
+        new Expectations() {{
+            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
+            result = Optional.of(ownerCompany);
+            participantAliasService.getByAliasName(alias, ownerCompany.getId());
+            result = List.of(companyAlias1, companyAlias2);
+            networkParticipantService.getById(company1.getId());
+            result = Optional.of(company1);
+        }};
+        Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
+        assertEquals(company1, result.orElse(null));
+
+    }}

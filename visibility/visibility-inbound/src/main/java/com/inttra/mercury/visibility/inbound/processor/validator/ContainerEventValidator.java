@@ -23,6 +23,7 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Contai
 import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 
 import javax.validation.ConstraintViolation;
@@ -30,6 +31,7 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
@@ -72,6 +74,7 @@ public class ContainerEventValidator {
         validateEventDate(containerEventSubmission.getEventDateTime());
         validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
+        Set<NetworkParticipant> recipients = validateRecipients(carrier, containerEventSubmission.getRecipients());
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
@@ -79,6 +82,7 @@ public class ContainerEventValidator {
                         .eventLocationGeography(eventLocation)
                         .isoContainerType(isoContainerType)
                         .transportationLocationGeography(transportationLocations)
+                        .requestedRecipients(recipients)
                         .build();
 
         return ContainerEvent.builder()
@@ -91,8 +95,8 @@ public class ContainerEventValidator {
         if (isEmpty(carrierScac)) {
             throw new WebApplicationException("Carrier must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        return participantService.getByScacCode(carrierScac)
-                .or(() -> participantService.resolveInttraOwnedAlias(carrierScac))
+        return participantService.resolveInttraOwnedAlias(carrierScac)
+                .or(() -> participantService.getByScacCode(carrierScac))
                 .orElseThrow(() -> new WebApplicationException(String.format("Invalid Carrier Identifier %s found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
     }
 
@@ -294,4 +298,14 @@ public class ContainerEventValidator {
         }
     }
 
+    private Set<NetworkParticipant> validateRecipients(NetworkParticipant carrier, Set<String> recipients) {
+        if (recipients == null) {
+            return Collections.emptySet();
+        }
+        return recipients.stream()
+                .filter(StringUtils::isNotBlank)
+                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient.trim()).orElse(null))
+                .filter((Objects::nonNull))
+                .collect(Collectors.toSet());
+    }
 }

@@ -6,8 +6,10 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Al
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ParticipantService {
@@ -57,17 +59,23 @@ public class ParticipantService {
 
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
-        List<Alias> npAliases = participantAliasService.getByAliasName(aliasValue, ownerId);
+        // Get alises by alias name, sorted by default company then prime
+        List<Alias> npAliases = participantAliasService.getByAliasName(aliasValue, ownerId)
+                .stream()
+                .filter(Alias::isActive)
+                .sorted(Comparator.comparing(Alias::isDefaultCompany)
+                        .thenComparing(Alias::isPrime))
+                .collect(Collectors.toList());
+
+        // Find first alias with default company set, then by first alias with prime set
+        // If nothing is found, then get first entry in the list or null if list is null
         Optional<Alias> optionalAlias = npAliases
                 .stream()
-                .filter(npAlias -> npAlias.isActive() && (npAlias.isPrime() || npAlias.isDefaultCompany()))
-                .findFirst();
-        if (optionalAlias.isEmpty()) {
-            optionalAlias = npAliases
-                    .stream()
-                    .filter(Alias::isActive)
-                    .findFirst();
-        }
+                .filter(npAlias -> (npAlias.isPrime() || npAlias.isDefaultCompany()))
+                .findFirst()
+                .or(() -> {
+                    return Optional.ofNullable(npAliases.size() > 0 ? npAliases.get(0) : null);
+                });
         return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
     }
 
