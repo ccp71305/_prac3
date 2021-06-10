@@ -29,4 +29,5 @@ public class ContainerEventEnrichedProperties {
     private Set<String> recipientCompanyIds;
     private Set<Reference> matchedReferences;
     private Set<Subscription> subscriptions;
+    private Set<NetworkParticipant> requestedRecipients;
 }
