@@ -816,6 +816,7 @@ public class BookingService {
     }
 
     private List<TransactionParty> getTransactionParties(TransactionParty booker, TransactionParty carrier) {
+        carrier.setContacts(Collections.emptyList());
         Arrays.asList(booker, carrier).forEach(this::truncateStringValuesForTransactionParty);
         return CollectionSupport.list(booker, carrier);
     }
