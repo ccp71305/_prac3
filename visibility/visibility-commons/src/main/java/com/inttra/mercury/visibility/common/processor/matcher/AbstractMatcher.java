@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.converters.Stat
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -31,6 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
 
@@ -127,10 +129,13 @@ public abstract class AbstractMatcher {
      */
     protected void getSubscriptions(ContainerEvent containerEvent) {
         Set<String> companyIds = new HashSet<>();
-        // get 4F recipients from inbound message
+        // get resolved "4F" recipients from inbound message
         companyIds.addAll(
-                (containerEvent.getContainerEventSubmission().getRecipients() != null)
-                        ? containerEvent.getContainerEventSubmission().getRecipients()
+                (containerEvent.getEnrichedProperties().getRequestedRecipients() != null)
+                        ? containerEvent.getEnrichedProperties().getRequestedRecipients()
+                            .stream()
+                            .map(NetworkParticipant::getInttraCompanyId)
+                            .collect(Collectors.toSet())
                         : Collections.emptySet()
         );
         // get company ids from matched transactions
