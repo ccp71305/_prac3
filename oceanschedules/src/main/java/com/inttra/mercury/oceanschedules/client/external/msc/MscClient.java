@@ -67,9 +67,9 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
 
     private static ExternalServiceDefinition getAuthTokenForMSC(ExternalServiceDefinition externalServiceDefinition) {
         Map<String, String> header = new HashMap<>();
-        GetAuthToken authToken = new GetAuthToken();
+        GenerateAuthToken authToken = new GenerateAuthToken();
 
-        String token = "Bearer " + authToken.getToken();
+        String token = "Bearer " + authToken.getAuthToken();
         header.put("Authorization", token);
         externalServiceDefinition.setHeaders(header);
         return externalServiceDefinition;

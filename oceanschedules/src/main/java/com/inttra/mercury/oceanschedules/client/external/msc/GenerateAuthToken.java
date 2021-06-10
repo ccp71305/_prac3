@@ -24,7 +24,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.*;
 
 @Slf4j
-public class GetAuthToken {
+public class GenerateAuthToken {
 
     public static final String C_TOKEN_URL = "https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token";
     public static final String C_PAYLOAD_AUD = "https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/token";
@@ -43,7 +43,7 @@ public class GetAuthToken {
 
 
 
-    public String getToken() {
+    public String getAuthToken() {
         try {
             HttpResponse response;
             try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
