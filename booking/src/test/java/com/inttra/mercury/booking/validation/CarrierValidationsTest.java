@@ -172,6 +172,7 @@ public class CarrierValidationsTest {
         Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
     }
 
+    //NO SMBN configuration
     @Test
     public void doesCarrierAllowSMBN_NoRule() {
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
