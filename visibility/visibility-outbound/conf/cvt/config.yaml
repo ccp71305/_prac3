@@ -140,6 +140,10 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-test.inttra.com/network/message/format
+  - name: statusEventCode
+    uri: https://api-test.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api-test.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
@@ -148,7 +152,7 @@ securityResources:
 
 outboundProcessorConfig:
   enabled: false
-  executionThreads: 4
+  executionThreads: 8
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-cv-workspace
   outboundS3path: cvtedidata/app/ob/315_IFTSTA_STAGE

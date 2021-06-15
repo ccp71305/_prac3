@@ -154,6 +154,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-alpha.inttra.com/network/message/format
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
@@ -162,12 +164,12 @@ securityResources:
 
 outboundProcessorConfig:
   enabled: true
-  executionThreads: 4
+  executionThreads: 8
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra-int-workspace
   outboundS3path: intedidata/app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
-    threads: 4
+    threads: 8
     maximumTasks: 10
   inboundSqsConfig:
     messagesPerRead: 10

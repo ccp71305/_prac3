@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.networkservices.participant.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.OwnerEntityType;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,7 @@ public class Alias {
     private String refName;
     private boolean prime;
     private boolean active;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
     private String lastModifiedBy;
     private boolean defaultCompany;
