@@ -65,7 +65,7 @@ sqsRestDistributorConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_rest_delivery
 
 watermillPublisherConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra2_qa_sqs_watermill_ce
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_ce
   e2openMftId: E2OPENSTD
   formatId: 129
 
