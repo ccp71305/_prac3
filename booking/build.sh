@@ -9,9 +9,9 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 echo "maven package to upload the latest booking jar to S3 repo used in partner integration"
 $M2_HOME/bin/mvn -q package -P booking-model -pl ${app_dir} --also-make
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P dw-2-jdk11 -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P dw-2-jdk11 -P \!dw-1.3.9-jdk11 -pl ${app_dir} --also-make
 # add deploy:deploy for jfrog publish - allow failure
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.test.skip=true -DskipTests package deploy:deploy -pl ${app_dir} --also-make \
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.test.skip=true -DskipTests package -P dw-2-jdk11 -P \!dw-1.3.9-jdk11 deploy:deploy -pl ${app_dir} --also-make \
  -DbuildName=inttra-mercury-${app_dir} -DbuildNumber=${RELEASE} -DbuildUrl=${buildUrl} -Djfrog_inttra_user=${jfrog_inttra_user} -Djfrog_inttra_pass=${jfrog_inttra_pass} || true
 
 # move swagger json to out folder
