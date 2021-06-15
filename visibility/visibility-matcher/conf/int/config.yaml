@@ -163,7 +163,7 @@ securityResources:
 matcherProcessorConfig:
   enabled: true
   threadPoolConfig:
-    threads: 4
+    threads: 8
     maximumTasks: 10
   inboundSqsConfig:
     messagesPerRead: 10
