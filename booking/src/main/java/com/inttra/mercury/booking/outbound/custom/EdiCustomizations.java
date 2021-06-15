@@ -176,6 +176,7 @@ public class EdiCustomizations {
                         String inttraCode, inttraAddress;
                         TransactionParty fullDropOff = fullDropOffParty.get();
 
+                        String carrierSentAddress = getCarrierSentAddress(fullDropOff);
                         if (StringUtils.isNotBlank(fullDropOff.getPassThroughCode())) {
                             heinekenCustomization = carrierData.stream()
                                     .filter(c -> StringUtils.isNotBlank(c.getCarrierNADCodeToInttra())
@@ -183,7 +184,7 @@ public class EdiCustomizations {
                                     .findFirst()
                                     .orElse(null);
                         } else {
-                            String carrierSentAddress = getCarrierSentAddress(fullDropOff);
+
                             if (StringUtils.isNotBlank(carrierSentAddress)) {
                                 heinekenCustomization = carrierData.stream()
                                         .filter(c -> StringUtils.isNotBlank(c.getCarrierNADAddressToInttra())
@@ -195,24 +196,27 @@ public class EdiCustomizations {
 
                         if (heinekenCustomization != null) {
                             inttraCode = heinekenCustomization.getInttraCodeToHeineken();
-                            inttraAddress = heinekenCustomization.getInttraAddressToHeineken();
+                            inttraAddress = StringUtils.isNotBlank(carrierSentAddress) ? carrierSentAddress : heinekenCustomization.getInttraAddressToHeineken();
 
-                            contract.calcTrasnportLegs().stream()
-                                    .filter(l -> l.getStage().equals(TransportStageType.MainCarriage))
-                                    .map(TransportLeg::getStartLocation)
-                                    .findFirst().ifPresent(
-                                    s -> {
-                                        s.setCountry(Country.builder()
-                                                .countryCodeValue(inttraCode)
-                                                .countryName(inttraAddress)
-                                                .build());
-                                    });
+                            setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
+                            setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
                         }
                     }
                 }
             }
         }
         return true;
+    }
+
+    private void setCountryForHeineken(Contract contract, String inttraCode, String inttraAddress, TransportStageType transportStageType) {
+        contract.calcTrasnportLegs().stream()
+                .filter(l -> l.getStage().equals(transportStageType))
+                .map(TransportLeg::getStartLocation)
+                .findFirst().ifPresent(
+                s -> s.setCountry(Country.builder()
+                        .countryCodeValue(inttraCode)
+                        .countryName(inttraAddress)
+                        .build()));
     }
 
     private String getCarrierSentAddress(TransactionParty fullDropOff) {
