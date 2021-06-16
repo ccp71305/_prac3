@@ -227,22 +227,24 @@ public class EdiCustomizations {
         }
 
         if(fullDropOff.getAddress() != null) {
-            if (StringUtils.isNotBlank(fullDropOff.getAddress().getUnstructuredAddress01())) {
-                carrierSentAddress.append(" ");
-                carrierSentAddress.append(fullDropOff.getAddress().getUnstructuredAddress01());
-            }
-
-            if (StringUtils.isNotBlank(fullDropOff.getAddress().getUnstructuredAddress02())) {
-                carrierSentAddress.append(" ");
-                carrierSentAddress.append(fullDropOff.getAddress().getUnstructuredAddress02());
-            }
-
-            if (StringUtils.isNotBlank(fullDropOff.getAddress().getCity())) {
-                carrierSentAddress.append(" ");
-                carrierSentAddress.append(fullDropOff.getAddress().getCity());
-            }
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress01());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress02());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress03());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress04());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet01());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getStreet02());
+            appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getCity());
         }
-        return carrierSentAddress.toString();
+
+        String address = carrierSentAddress.toString();
+        return address.length() > 70 ? address.substring(70) : address;
+    }
+
+    private void appendAddressLine(StringBuilder carrierSentAddress, String addressLine) {
+        if (StringUtils.isNotBlank(addressLine)) {
+            carrierSentAddress.append(" ");
+            carrierSentAddress.append(addressLine);
+        }
     }
 
 
