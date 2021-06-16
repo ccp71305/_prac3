@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.Reference;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class USAIDGrossWeightTransformerTest {
 
@@ -18,8 +19,7 @@ public class USAIDGrossWeightTransformerTest {
         EdiContainerEvent ediContainerEvent = createEdiContainerEvent(grossWeight);
 
         USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
-        assertEquals(3, USAIDGrossWeightTransformer.customize(ediContainerEvent).getReferences().size());
-        assertEquals("LBS " + grossWeight, USAIDGrossWeightTransformer.customize(ediContainerEvent).getReferences().get(2).getComments());
+        assertEquals("LBS " + grossWeight, USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 
     @Test
@@ -28,7 +28,7 @@ public class USAIDGrossWeightTransformerTest {
         EdiContainerEvent ediContainerEvent = createEdiContainerEvent(grossWeight);
 
         USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
-        assertEquals(2, USAIDGrossWeightTransformer.customize(ediContainerEvent).getReferences().size());
+        assertNull(USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 
     @Test
@@ -38,7 +38,7 @@ public class USAIDGrossWeightTransformerTest {
         ediContainerEvent.getReferences().removeIf(reference -> InboundProcessConstants.CUSTOMER.equalsIgnoreCase(reference.getReferenceIdentifier().getIdentifierType()));
 
         USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
-        assertEquals(1, USAIDGrossWeightTransformer.customize(ediContainerEvent).getReferences().size());
+        assertNull(USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 
     @Test
@@ -48,7 +48,7 @@ public class USAIDGrossWeightTransformerTest {
         ediContainerEvent.setDataSourceType(DataSourceType.IFTSTA);
 
         USAIDGrossWeightTransformer USAIDGrossWeightTransformer = new USAIDGrossWeightTransformer();
-        assertEquals(2, USAIDGrossWeightTransformer.customize(ediContainerEvent).getReferences().size());
+        assertEquals("LBS " + grossWeight, USAIDGrossWeightTransformer.customize(ediContainerEvent).getComment());
     }
 
     private EdiContainerEvent createEdiContainerEvent(String grossWeight) {
