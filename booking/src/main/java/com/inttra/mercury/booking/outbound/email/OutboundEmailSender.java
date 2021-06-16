@@ -271,11 +271,7 @@ public class OutboundEmailSender {
 
     // TODO @ARK Notes : See comments for sendValidationErrorEmail
     public EmailResultCollector<EmailSendResult> sendInternalErrorEmail(Contract contract, InternalException exception, MetaData metaData, Format format,
-																		IntegrationProfile integrationProfile) {
-        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
-            return null;
-        }
-        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+																		IntegrationProfile integrationProfile, List<String> internalRecipients) {
         Map<String, Object> vars = new HashMap<>();
         vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(contract));
 
@@ -319,11 +315,8 @@ public class OutboundEmailSender {
     }
     
     // TODO @ARK Notes : See comments for sendValidationErrorEmail
-    public EmailResultCollector<EmailSendResult> sendAlertEmail(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile) {
-        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
-            return null;
-        }
-        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+    public EmailResultCollector<EmailSendResult> sendAlertEmail(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile, 
+                                                                List<String> internalRecipients) {       
         return sendEmailWithInternalErrorTemplate(errors, metaData, format, profile, internalRecipients);
     }
 
