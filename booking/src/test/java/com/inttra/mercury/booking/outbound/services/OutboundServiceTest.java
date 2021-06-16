@@ -69,6 +69,7 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
@@ -144,6 +145,7 @@ public class OutboundServiceTest {
     List<Subscription> carrierSubscriptionList;
     Channel channel;
     BlacklistEmailService blacklistEmailService;
+    EmailSenderConfig emailSenderConfig;
     BookingDetail bookingDetail;
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     CustomizationHandler customizationHandler;
@@ -165,6 +167,7 @@ public class OutboundServiceTest {
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
+        emailSenderConfig = mock(EmailSenderConfig.class);
         migrationLogic = mock(MigrationLogic.class);
         when(migrationLogic.isParticipantMigrated(any(), any())).thenReturn(true);
         integrationProfileFormatService = mock(IntegrationProfileFormatService.class);
@@ -390,7 +393,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
         Booking newBooking = new Booking(bookingDetail);
         MetaData metaData = mock(MetaData.class);
 
@@ -527,7 +530,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
@@ -583,7 +586,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionD),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
@@ -662,7 +665,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
@@ -681,7 +684,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<String> subErrorEmailList = bookerSubscriptionList.stream().map(Subscription::getErrorEmailActions)
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());
@@ -745,12 +748,16 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
         IntegrationProfile profile = IntegrationProfile.builder().name("CU2000").build();
         Format format = Format.builder().description("IFTMBC").build();
+        List<String> internalRecipients = CollectionSupport.list("testInternal@e2open.com", "blocked@e2open.com");
+        List<String> filteredRecipients = CollectionSupport.list("testInternal@e2open.com");
 
         when(integrationProfileService.getIntegrationProfileById("1")).thenReturn(profile);
         when(formatService.findFormat("1")).thenReturn(format);
+        when(emailSenderConfig.getInternalEmails()).thenReturn(internalRecipients);
+        when(blacklistEmailService.validate(internalRecipients)).thenReturn(filteredRecipients);
 
         Map<String, String> projections = new HashMap();
         projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
@@ -780,7 +787,7 @@ public class OutboundServiceTest {
         assertEquals(tokensList.get(0).get(EventGenerator.TOKEN_ERRORS), Json.toJsonString(internalException));
 
         verify(outboundEmailSender).sendInternalErrorEmail(any(BookingRequestContract.class),
-                eq(internalException), eq(metadata), eq(format), eq(profile));
+                eq(internalException), eq(metadata), eq(format), eq(profile), eq(filteredRecipients));
     }
 
     @Test(expectedExceptions=IllegalArgumentException.class, expectedExceptionsMessageRegExp="No subscription .*")
@@ -799,7 +806,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
 
@@ -839,7 +846,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
 
@@ -916,7 +923,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail1, subscriptionHashKey, null);
 
@@ -969,7 +976,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey,inttraCompanyId, workflowId, workflowId, workflowId);
 
@@ -1004,7 +1011,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, inttraCompanyId, workflowId, workflowId, workflowId);
 
@@ -1030,7 +1037,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, Integer.parseInt(bookerID), email);
 
@@ -1061,7 +1068,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, Integer.parseInt(bookerID), email);
 
@@ -1078,8 +1085,6 @@ public class OutboundServiceTest {
     public void testProcessEmailNotBlacklisted() {
         String bookingId = TestSupport.genRandomString("BOOKING_");
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
-        String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
-        Integer ownerCompanyId = TestSupport.genRandomInt(888999, 888999);
         String email = TestSupport.genRandomString("EMAIL_");
 
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
@@ -1117,7 +1122,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processEmail(booking, metaData, detail1, Integer.parseInt(bookerID), email);
 
@@ -1183,7 +1188,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processEmail(booking, metaData, detail1, Integer.parseInt(bookerID), email);
 
@@ -1243,7 +1248,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         IntegrationProfile integrationProfile = new IntegrationProfile();
         List<IntegrationProfileAttribute> attributesList1 = new ArrayList<>();
@@ -1368,7 +1373,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
@@ -1487,7 +1492,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService1, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
                 booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
@@ -1532,7 +1537,7 @@ public class OutboundServiceTest {
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
-                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig);
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig);
 
         List<String> subErrorEmailList = structuralErrorSubscriptionList.stream().map(Subscription::getErrorEmailActions)
                 .flatMap(List::stream).map(Action::getRefId).collect(Collectors.toList());

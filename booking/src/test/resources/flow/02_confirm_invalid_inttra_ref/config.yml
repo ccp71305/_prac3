@@ -39,5 +39,5 @@ steps:
     metaData:
       workflowId: 5b6463a0-d06a-4834-a6b3-d44252086276
     expectedEmailOutputs:
-      - to: SHAHIL.RAHMAN@INTTRA.COM
+      - to: shahil.rahman@inttra.com
         textResource: SHAHIL.RAHMAN@INTTRA.COM.txt
