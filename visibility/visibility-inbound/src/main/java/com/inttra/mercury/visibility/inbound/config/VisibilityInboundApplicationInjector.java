@@ -6,8 +6,11 @@ import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.inbound.processor.InboundEdiProcessor;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.EVGCarrierTransformer;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.USAIDGrossWeightTransformer;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.InboundTransformer;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.WHLCStatusTransformer;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.WWACarrierTransformer;
 import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
@@ -44,5 +47,8 @@ public class VisibilityInboundApplicationInjector extends VisibilityApplicationI
 
         MapBinder<String, InboundTransformer> inboundTransformerBinder = MapBinder.newMapBinder(binder(), String.class, InboundTransformer.class);
         inboundTransformerBinder.addBinding(USAIDGrossWeightTransformer.class.getSimpleName()).to(USAIDGrossWeightTransformer.class);
+        inboundTransformerBinder.addBinding(WWACarrierTransformer.class.getSimpleName()).to(WWACarrierTransformer.class);
+        inboundTransformerBinder.addBinding(WHLCStatusTransformer.class.getSimpleName()).to(WHLCStatusTransformer.class);
+        inboundTransformerBinder.addBinding(EVGCarrierTransformer.class.getSimpleName()).to(EVGCarrierTransformer.class);
     }
 }
