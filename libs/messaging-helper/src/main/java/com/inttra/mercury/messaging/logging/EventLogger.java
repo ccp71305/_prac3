@@ -1,6 +1,7 @@
 package com.inttra.mercury.messaging.logging;
 
 import com.google.common.collect.ImmutableMap;
+import com.inttra.mercury.messaging.model.Annotations;
 import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,28 @@ public class EventLogger {
                                  final LocalDateTime startDateTime,
                                  final boolean success,
                                  final Map<String, String> tokens) {
+        logCloseRunEvent(
+                metaData,
+                subType,
+                runId,
+                pickupMessage,
+                componentName,
+                startDateTime,
+                success,
+                tokens,
+                null
+        );
+    }
+
+    public void logCloseRunEvent(final MetaData metaData,
+                                 final Event.SubType subType,
+                                 final String runId,
+                                 final String pickupMessage,
+                                 final String componentName,
+                                 final LocalDateTime startDateTime,
+                                 final boolean success,
+                                 final Map<String, String> tokens,
+                                 final Annotations annotations) {
 
         final Event closeRunEvent = eventGenerator.getCloseRunEvent(
                 metaData,
@@ -64,6 +87,7 @@ public class EventLogger {
                 success,
                 tokens
         );
+        closeRunEvent.setAnnotations(annotations);
         eventPublisher.publishEvent(Arrays.asList(closeRunEvent));
 
         log.debug("Published CLOSE_RUN_EVENT message: {}", closeRunEvent);

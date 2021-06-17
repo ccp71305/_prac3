@@ -6,7 +6,6 @@ import com.inttra.mercury.messaging.logging.ErrorHelper;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.Annotations;
 import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
@@ -38,14 +37,9 @@ public class EventLogHandler {
                          boolean success,
                          Map<String, String> tokens,
                          Exception exception) {
-        if (exception != null) {
-            Annotations annotations = ErrorHelper.createAnnotations(exception, componentName);
-            if (tokens == null) {
-                tokens = Map.of(ANNOTATIONS, Json.toJsonString(annotations));
-            } else {
-                tokens.put(ANNOTATIONS, Json.toJsonString(annotations));
-            }
-        }
+        Annotations annotations = (exception != null)
+                ? ErrorHelper.createAnnotations(exception, componentName)
+                : null;
 
         eventLogger.logCloseRunEvent(metaData
                 , null
@@ -54,6 +48,7 @@ public class EventLogHandler {
                 , componentName
                 , LocalDateTime.now(Clock.systemUTC())
                 , success
-                , tokens);
+                , tokens
+                , annotations);
     }
 }
