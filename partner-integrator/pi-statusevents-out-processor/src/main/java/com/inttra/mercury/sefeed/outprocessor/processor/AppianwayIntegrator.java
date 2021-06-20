@@ -43,17 +43,19 @@ public class AppianwayIntegrator {
     }
 
     public void outbound(String outContent, List<Subscription> subscriptionList, String keyId) {
-        List<String> ipfs = new ArrayList<>();
+        List<Integer> ipfs = new ArrayList<>();
         String rootWorkflow = UUID.randomUUID().toString();
         String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
         workspaceService.putObject(configuration.getS3WorkspaceConfig().getBucket(),
                 fileName,
                 outContent);
-        for (Subscription subscription : subscriptionList) {
-            for (Action action : subscription.getActions()) {
-                if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
-                    sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
-                    ipfs.add(action.getRefId());
+        if (subscriptionList != null && !subscriptionList.isEmpty()) {
+            for (Subscription subscription : subscriptionList) {
+                for (Action action : subscription.getActions()) {
+                    if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
+                        sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
+                        ipfs.add(Integer.valueOf(action.getRefId()));
+                    }
                 }
             }
         }
@@ -116,14 +118,14 @@ public class AppianwayIntegrator {
     }
 
     public void sendToWatermillPublisher(String rootWorkflow, String fileName, String ceId,
-                                         List<String> ipfs) {
+                                         List<Integer> ipfs) {
         List<String> dxRoutes = dxRouteService.findDXRoutes(ipfs);
         sendtoSQS(rootWorkflow, fileName, ceId, dxRoutes);
     }
 
     private void sendtoSQS(String rootWorkflow, String fileName, String ceId, List<String> dxRoutes) {
         log.info("Message with rootWorkflow:{} sent to {}", rootWorkflow, "watermill");
-        String dxRoutesStr = String.join(", ", dxRoutes);
+        String dxRoutesStr = String.join(",", dxRoutes);
         HashMap<String, String> map = new HashMap<>();
         map.put(MetaData.Projection.CONTEXT_CODE, CONTEXT_CODE);
         map.put(MetaData.Projection.OUTBOUND_FORMAT_ID,

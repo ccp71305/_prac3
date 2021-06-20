@@ -47,10 +47,10 @@ public class OutboundProcessor extends AbstractTask {
             ContainerEvent containerEvent = getContainerEvent(keyId);
             if(containerEvent != null && containerEvent.getMessage() != null) {
                 List<Subscription> subscriptionList = subscriptionService.getSubscriptions(containerEvent);
-                if (subscriptionList != null && !subscriptionList.isEmpty()) {
+                //if (subscriptionList != null && !subscriptionList.isEmpty()) {
                     String outContent = containerEvent.getMessage();
                     appianwayIntegrator.outbound(outContent, subscriptionList, keyId);
-                }
+               //}
                 log.info("Successfully Processed SE message with id :" + keyId);
             } else {
                 log.info("Message ignored with id :" + keyId);
