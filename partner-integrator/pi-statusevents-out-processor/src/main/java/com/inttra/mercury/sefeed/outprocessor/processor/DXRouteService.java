@@ -34,7 +34,7 @@ public class DXRouteService {
         this.integrationProfileFormats = getPISEE2OpenIPFId();
     }
 
-    public List<String> findDXRoutes(List<String> ipfs) {
+    public List<String> findDXRoutes(List<Integer> ipfs) {
         List<String> dxRoutes = new ArrayList<>();
         for (IntegrationProfileFormat ipf : integrationProfileFormats) {
             if (ipfs.contains(ipf.getIntegrationProfileFormatId())) {
@@ -57,7 +57,7 @@ public class DXRouteService {
         Optional<IntegrationProfileList> integrationProfileListOptional =
                 integrationProfileService.getIntegrationProfile(
                         IntegrationProfileRequestParams.builder()
-                                .mtfId(configuration.getWatermillPublisherConfig().getE2openMftId())
+                                .ediId(configuration.getWatermillPublisherConfig().getE2openEdiId())
                                 .status(Status.Active)
                                 .build()
                 );

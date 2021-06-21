@@ -13,7 +13,7 @@ public class WatermillPublisherConfig {
     private String queueUrl;
 
     @JsonProperty
-    private String e2openMftId;
+    private String e2openEdiId;
 
     @JsonProperty
     private int formatId;
