@@ -70,7 +70,7 @@ sqsRestDistributorConfig:
 
 watermillPublisherConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_ce
-  e2openMftId: E2OPENSTD
+  e2openEdiId: E2OPENSTD
   formatId: 129
 
 metrics:

@@ -57,7 +57,7 @@ public class DXRouteService {
         Optional<IntegrationProfileList> integrationProfileListOptional =
                 integrationProfileService.getIntegrationProfile(
                         IntegrationProfileRequestParams.builder()
-                                .ediId(configuration.getWatermillPublisherConfig().getE2openMftId())
+                                .ediId(configuration.getWatermillPublisherConfig().getE2openEdiId())
                                 .status(Status.Active)
                                 .build()
                 );
