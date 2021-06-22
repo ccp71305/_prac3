@@ -6,9 +6,9 @@ import lombok.extern.slf4j.Slf4j;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import static com.inttra.mercury.sso.saml.services.common.Constants.HOST_WWW;
-import static com.inttra.mercury.sso.saml.services.common.Constants.HTTP;
-import static com.inttra.mercury.sso.saml.services.common.Constants.HTTPS;
+import static com.inttra.mercury.sso.common.model.Constants.HOST_WWW;
+import static com.inttra.mercury.sso.common.model.Constants.HTTP;
+import static com.inttra.mercury.sso.common.model.Constants.HTTPS;
 
 @Slf4j
 public class SSOHelper {

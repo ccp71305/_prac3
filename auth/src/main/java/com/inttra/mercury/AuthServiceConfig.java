@@ -10,6 +10,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.security.model.TextEncryptionConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.NonNull;
@@ -55,6 +56,14 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @Setter
     @JsonProperty("OFACBy")
     private String ofacCheckType;
+
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    @JsonProperty("textEncryptionConfig")
+    private TextEncryptionConfig textEncryptionConfig;
 
 
     @JsonProperty("ptuiConfig")

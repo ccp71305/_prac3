@@ -197,3 +197,7 @@ rpsServiceDefinition:
   uri: https://e2opndev.amberroad.com/gtm/SyncIntegrationMessageLoader?EXTERNAL_LOGIN=true&RPS=true
   clientId: ${awsps:/inttra2/qa/mercuryservices/rpsservice/clientid}
   clientSecret: ${awsps:/inttra2/qa/mercuryservices/rpsservice/clientsecret}
+
+textEncryptionConfig:
+  salt: ${awsps:/inttra2/qa/mercuryservices/auth/encryption/salt}
+  password: ${awsps:/inttra2/qa/mercuryservices/auth/encryption/password}

@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.security.Encryptor;
 import io.dropwizard.setup.Environment;
 
 public class AuthApplicationModule extends AbstractModule {
@@ -19,5 +20,7 @@ public class AuthApplicationModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(EnvironmentConfig.class).toInstance(config.getEnvironmentConfig());
+        Encryptor encryptor = new Encryptor(config.getTextEncryptionConfig().getPassword(), config.getTextEncryptionConfig().getSalt());
+        bind(Encryptor.class).toInstance(encryptor);
     }
 }
