@@ -67,11 +67,11 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
 
     @Override
     public String getSortKey() {
-        return null;
+        return this.metadataType.name();
     }
 
     @Override
     public void setSortKey(String sortKey) {
-
+        this.setMetadataType(OAuthMetadataType.valueOf(sortKey.trim().toUpperCase()));
     }
 }

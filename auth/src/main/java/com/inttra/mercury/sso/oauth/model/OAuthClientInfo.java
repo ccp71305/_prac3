@@ -23,4 +23,12 @@ public class OAuthClientInfo {
     @DynamoDBAttribute
     @NotBlank
     private String clientSecret;
+
+    @DynamoDBAttribute
+    @NotBlank
+    private String redirectUri;
+
+    @DynamoDBAttribute
+    @NotBlank
+    private String scope;
 }

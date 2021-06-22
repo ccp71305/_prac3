@@ -19,6 +19,7 @@ import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -243,5 +244,15 @@ public class OAuthMetadataService {
 
     public boolean isOAuthHost(String hostName) {
         return hostEvaluationService.isOAuthHost(hostName);
+    }
+
+    public Optional<OAuthMetadata> getAuthorizationProviderMetadataForHost(String hostName) {
+        return getMetadataForHost(hostName, OAuthMetadataType.PROVIDER);
+    }
+
+    private Optional<OAuthMetadata> getMetadataForHost(String hostName, OAuthMetadataType oAuthMetadataType) {
+        String id = hostEvaluationService.getIdForHost(hostName);
+        return Strings.isNullOrEmpty(id) ? Optional.empty() :
+                oAuthMetadataDao.findOne(OAuthMetadata.builder().id(id).metadataType(oAuthMetadataType).build());
     }
 }

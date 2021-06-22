@@ -6,6 +6,8 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.JSONParser;
 
+import java.util.UUID;
+
 public class OAuthUtils {
 
     private static final JSONParser jsonParser = new JSONParser(JSONParser.USE_HI_PRECISION_FLOAT | JSONParser.ACCEPT_TAILLING_SPACE);
@@ -40,5 +42,9 @@ public class OAuthUtils {
 
     public static boolean isEmptyString(String str) {
         return Strings.isNullOrEmpty(str) || Strings.isNullOrEmpty(str.trim());
+    }
+
+    public static String getRandomString() {
+        return UUID.randomUUID().toString().replace("-", "");
     }
 }
