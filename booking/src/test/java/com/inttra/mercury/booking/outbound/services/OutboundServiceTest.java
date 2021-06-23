@@ -1531,7 +1531,7 @@ public class OutboundServiceTest {
     }
 
     @Test
-    public void testProcessStructuralErrorOutbound() {
+    public void processTransformationErrors() {
         EventLogger eventLogger = mock(EventLogger.class);
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
@@ -1559,23 +1559,23 @@ public class OutboundServiceTest {
         MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
         errorsMap.add("/exception/transformer/business/messagePipeline/transformationException", ValidationMessage.builder().message("Transformation failed with errors:\\n<Errors>\\n<Message>\\n<SourcePath value=\\\"IFTMBF|Envelope|UNB|UNH_Loop|GID_Loop|DGS_Loop|MEA_Loop|MEA\\\">\\n<InputData>:</InputData>\\n<Description>Error discovered while parsing the file.</Description>\\n<AdditionalInfo>\\n<Expected>RDel with value '</Expected>\\n<Byte_Offset>1587</Byte_Offset>\\n<Line_:_Position_in_Line>1:1587</Line_:_Position_in_Line>\\n<Detailed_Message>Expected Delimiter</Detailed_Message>\\n</AdditionalInfo>").build());
 
-        outboundService.processBusinessErrors(null, null, errorsMap, metadata);
+        outboundService.processTransformationErrors(errorsMap, metadata);
 
 
         ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
 
-        verify(eventLogger, times(2)).logStartRunEvent(any(), anyString());
-        verify(eventLogger, times(2)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
+        verify(eventLogger, times(1)).logStartRunEvent(any(), anyString());
+        verify(eventLogger, times(1)).logCloseRunEvent(any(), any(), anyBoolean(), tokens.capture());
 
         List<Map<String, String>> tokensList = tokens.getAllValues();
 
         assertNotNull(tokensList);
-        assertEquals(tokensList.size(), 2);
+        assertEquals(tokensList.size(), 1);
 
         structuralErrorSubscriptionList.forEach(
                 s -> {
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
-                    verify(outboundEmailSender).sendStructuralError(eq(errorsMap), eq(metadata), eq(format), eq(profile), eq(emails));
+                    verify(outboundEmailSender).sendValidationErrorEmail(any(), eq(errorsMap),  eq(emails), eq(metadata), eq(format), eq(profile));
                 }
         );
     }

@@ -327,10 +327,6 @@ public class OutboundEmailSender {
         return sendEmailWithInternalErrorTemplate(errors, metaData, format, profile, internalRecipients);
     }
 
-    public EmailResultCollector<EmailSendResult> sendStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile, List<String> recipients) {
-        return sendEmailWithInternalErrorTemplate(errors, metaData, format, profile, recipients);
-    }
-
     private EmailResultCollector<EmailSendResult> sendEmailWithInternalErrorTemplate(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Format format, IntegrationProfile profile, List<String> recipients) {
         Map<String, Object> vars = new HashMap<>();
 
