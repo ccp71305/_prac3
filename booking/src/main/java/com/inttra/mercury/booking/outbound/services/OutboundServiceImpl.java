@@ -939,6 +939,7 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> actions = subscription.getErrorEmailActions();
                     if (actions != null && !actions.isEmpty()) {
                         List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
+                        recipients = filterBlackListEmails(recipients);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(null, errors, recipients, metaData, format, profile);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
                             final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");

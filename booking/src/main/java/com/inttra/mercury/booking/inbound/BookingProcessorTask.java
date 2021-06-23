@@ -209,7 +209,7 @@ public class BookingProcessorTask {
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
     	} catch (TransformationException e) {
-			log.error("Edi Validation Exception occurred in processing message: ", e);
+			log.error(e.getMessage(), e);
 			outboundService.processTransformationErrors(e.parseErrors(), metaData);
 			return new BookingResult(e.parseErrors()
 					.entrySet()
