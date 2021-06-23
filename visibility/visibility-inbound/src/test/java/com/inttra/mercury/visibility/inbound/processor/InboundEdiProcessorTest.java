@@ -148,7 +148,10 @@ public class InboundEdiProcessorTest {
             edifactMapper.map((EdiContainerEvent) any);
             result = containerEventSubmission;
 
-            containerEventService.validateAndPersist((ContainerEventSubmission) any);
+            containerEventService.createContainerEvent((ContainerEventSubmission) any);
+            result = containerEvent;
+
+            containerEventService.saveContainerEvent((ContainerEvent) any);
             result = containerEvent;
         }};
 
@@ -158,7 +161,8 @@ public class InboundEdiProcessorTest {
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
             factory.getMapper((DataSourceType) any); times = 1;
             edifactMapper.map((EdiContainerEvent) any); times = 1;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 1;
+            containerEventService.createContainerEvent((ContainerEventSubmission) any); times = 1;
+            containerEventService.saveContainerEvent((ContainerEvent) any); times = 1;
         }};
     }
 
@@ -203,7 +207,10 @@ public class InboundEdiProcessorTest {
             edifactMapper.map((EdiContainerEvent) any);
             result = containerEventSubmission;
 
-            containerEventService.validateAndPersist((ContainerEventSubmission) any);
+            containerEventService.createContainerEvent((ContainerEventSubmission) any);
+            result = containerEvent;
+
+            containerEventService.saveContainerEvent((ContainerEvent) any);
             result = containerEvent;
         }};
 
@@ -213,7 +220,8 @@ public class InboundEdiProcessorTest {
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName()); times = 1;
             factory.getMapper((DataSourceType) any); times = 1;
             edifactMapper.map((EdiContainerEvent) any); times = 1;
-            containerEventService.validateAndPersist((ContainerEventSubmission) any); times = 1;
+            containerEventService.createContainerEvent((ContainerEventSubmission) any); times = 1;
+            containerEventService.saveContainerEvent((ContainerEvent) any); times = 1;
         }};
     }
 
