@@ -196,7 +196,9 @@ public class EdiCustomizations {
 
                         if (heinekenCustomization != null) {
                             inttraCode = heinekenCustomization.getInttraCodeToHeineken();
-                            inttraAddress = StringUtils.isNotBlank(carrierSentAddress) ? carrierSentAddress : heinekenCustomization.getInttraAddressToHeineken();
+                            inttraAddress = StringUtils.isNotBlank(carrierSentAddress)
+                                    ? carrierSentAddress.length() > 70 ? carrierSentAddress.substring(0, 70) : carrierSentAddress
+                                    : heinekenCustomization.getInttraAddressToHeineken();
 
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
