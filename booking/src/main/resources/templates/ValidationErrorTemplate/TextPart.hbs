@@ -154,4 +154,15 @@ PARTIES:
 
 {{!-- Clean line break --}}
 
+{{~#if originalFile }}
+--------------------------------------------------
+EDI FILE THAT WE RECEIVED
+---------------------START------------------------
+    {{originalFile}}
+---------------------END------------------------
+{{~/if ~}}
+
+
+{{!-- Clean line break --}}
+
 {{> templates/CommonTemplateParts/TermsAndConditionTextPart ~}}

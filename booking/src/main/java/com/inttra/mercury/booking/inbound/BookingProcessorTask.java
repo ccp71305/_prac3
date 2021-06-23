@@ -28,6 +28,7 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
+import com.inttra.mercury.booking.exceptions.TransformationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EnumDeserializer;
 import com.inttra.mercury.booking.inbound.confirmation.validation.NumberDeserializer;
@@ -83,6 +84,7 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
+	private static final Charset CHARSET_ISO88591 = Charset.forName("ISO-8859-1");
     private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
 
     private S3WorkspaceService s3WorkspaceService;
@@ -183,9 +185,9 @@ public class BookingProcessorTask {
     			log.debug("Annotations" + annotations);
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
-                if (canonicalKey == null) {
-                    throw new StructuralValidationException("Structural Map failed with no output JSON", annotations, null, null);
-                }
+				if (canonicalKey == null) {
+					throw new TransformationException("Contivo Map failed with no output JSON", annotations);
+				}
     			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
     			log.debug("ResponseString" + responseString);
     		} else {
@@ -206,7 +208,15 @@ public class BookingProcessorTask {
     		default:
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
-    	} catch (StructuralValidationException e) {
+    	} catch (TransformationException e) {
+			log.error("Edi Validation Exception occurred in processing message: ", e);
+			outboundService.processTransformationErrors(e.parseErrors(), metaData);
+			return new BookingResult(e.parseErrors()
+					.entrySet()
+					.stream()
+					.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
+					.collect(Collectors.toList()));
+		} catch (StructuralValidationException e) {
     		log.error("Edi Validation Exception occurred in processing message: ", e);
     		outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
     		return new BookingResult(e.parseErrors()

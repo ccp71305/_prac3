@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.outbound.email;
 
-import com.amazonaws.util.CollectionUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
@@ -227,34 +226,42 @@ public class OutboundEmailSender {
         }
 
         Map<String, Object> vars = new HashMap<>();
-        switch (contract.getBookingStateValue()) {
-            case REQUEST: case AMEND:
-                BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList());
-                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
-                vars.put("submitter", requestAmend.getCarrier());
-                break;
-            case PENDING: case CONFIRM:
-                ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage));
-                vars.put("submitter", confirmPendingMessage.getCarrier());
-                break;
-            case REPLACE: case DECLINE:
-                DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(declineReplaceMessage));
-                vars.put("submitter", declineReplaceMessage.getCarrier());
-                break;
-            case CANCEL:
-                CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, null, null);
-                vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(cancel));
-                vars.put("submitter", cancel.getCarrier());
-                break;
-            default:
-                log.error("No Booking state matched when sending error email");
-                break;
+        if (contract != null && contract.getBookingStateValue() != null) {
+            switch (contract.getBookingStateValue()) {
+                case REQUEST:
+                case AMEND:
+                    BookingRequestContract requestAmend = (BookingRequestContract) contract;
+                    vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList());
+                    vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
+                    vars.put("submitter", requestAmend.getCarrier());
+                    break;
+                case PENDING:
+                case CONFIRM:
+                    ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
+                    vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage));
+                    vars.put("submitter", confirmPendingMessage.getCarrier());
+                    break;
+                case REPLACE:
+                case DECLINE:
+                    DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
+                    vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null);
+                    vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(declineReplaceMessage));
+                    vars.put("submitter", declineReplaceMessage.getCarrier());
+                    break;
+                case CANCEL:
+                    CancelMessage cancel = (CancelMessage) contract;
+                    vars = cancelEmailVariablesConverter.convert(cancel, null, null);
+                    vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(cancel));
+                    vars.put("submitter", cancel.getCarrier());
+                    break;
+                default:
+                    log.error("No Booking state matched when sending error email");
+                    break;
+            }
+        } else {
+            vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+            vars.putIfAbsent("subject", errorEmailSubjectGenerator.generateSubjectWithFileName(metaData));
         }
 
         metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
