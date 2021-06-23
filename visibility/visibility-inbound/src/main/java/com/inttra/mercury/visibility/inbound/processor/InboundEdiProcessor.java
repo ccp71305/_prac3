@@ -94,14 +94,9 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
 
             // Convert EDI message to Canonical version
             ContainerEventSubmission containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
-            log.info("ContainerEventSubmission before validation: {}", containerEventSubmission);
-            log.info("ContainerEventSubmission before validation size: {}", Json.toJsonString(containerEventSubmission).length());
 
             // create container event (validate and create)
-            containerEvent = containerEventService.createContainerEvent(containerEventSubmission);
-
-            // Save to DDB
-            containerEvent = containerEventService.saveContainerEvent(containerEvent);
+            containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
