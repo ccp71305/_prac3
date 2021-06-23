@@ -106,7 +106,7 @@ public class ContainerTrackingResource {
     public ContainerEventResponse createContainerEvent(@Context SecurityContext sc,
                                                        ContainerEventSubmission containerEventSubmission) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return containerEventService.createContainerEvent(containerEventSubmission);
+        return containerEventService.createContainerEventResponse(containerEventSubmission);
     }
 
     @GET
