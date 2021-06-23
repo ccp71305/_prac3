@@ -241,6 +241,7 @@
         <module>registration</module>
         <module>lambda/registration-archive</module>
         <module>lambda/booking-outbound</module>
+        <module>lambda/visibility-error-report</module>
     </modules>
     <build>
         <plugins>
