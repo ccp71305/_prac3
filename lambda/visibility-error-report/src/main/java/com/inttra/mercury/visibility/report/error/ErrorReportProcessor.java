@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.report;
+package com.inttra.mercury.visibility.report.error;
 
 import com.amazonaws.auth.AWS4Signer;
 import com.amazonaws.auth.AWSCredentialsProvider;
@@ -7,7 +7,9 @@ import com.amazonaws.http.AWSRequestSigningApacheInterceptor;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
-import org.apache.http.HttpHost;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.visibility.report.Utils;
+import com.inttra.mercury.visibility.report.error.model.ErrorReportParameters;
 import org.elasticsearch.action.DocWriteResponse;
 import org.elasticsearch.action.bulk.BulkResponse;
 import org.elasticsearch.action.delete.DeleteResponse;
@@ -17,7 +19,6 @@ import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.search.SearchScrollRequest;
 import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.common.unit.TimeValue;
 import org.elasticsearch.search.Scroll;
@@ -27,10 +28,17 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ErrorReportProcessor {
+    private static final String EDI_ID_KEY = "ediId";
+    private static final String SCAC_KEY = "scacCode";
+    private static final String EMAIL_KEY = "emailAddress";
+    private static final String START_DATETIME_KEY = "startDatetime";
+    private static final String END_DATETIME_KEY = "endDatetime";
+
     private String elasticSearchUrl = Utils.getenv("elasticsearchendpointurl", x -> x);
     private String awsRegion = Utils.getenv("awsregion", x -> x, "us-east-1");
     private String elasticSearchServiceName = Utils.getenv("elasticsearchservicename", x -> x, "es");
@@ -38,14 +46,16 @@ public class ErrorReportProcessor {
     private AWS4Signer signer = Utils.createAWS4Signer(elasticSearchServiceName, awsRegion);
     private AWSRequestSigningApacheInterceptor interceptor = Utils.createAWSRequestSigningApacheInterceptor(elasticSearchServiceName, signer, credentialsProvider);
 
-    public void handleRequest(SNSEvent request, Context context) {
+    public void handleRequest(SNSEvent snsEvent, Context context) {
         LambdaLogger logger = context.getLogger();
+        ErrorReportParameters parameters = getErrorReportParameters(snsEvent);
+
         SearchScrollRequest scrollRequest;
         try (RestHighLevelClient esClient = Utils.createElasticSearchClient(elasticSearchUrl, interceptor);) {
 
             final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
             OffsetDateTime dateTimeUpperLimt = OffsetDateTime.now().minusDays(maxTTL);
-            logger.log("Delete older entries before: " + dateTimeUpperLimt);
+            logger.log("Collecting report data for Delete older entries before: " + dateTimeUpperLimt);
 
             SearchRequest searchRequest = getSearchRequest(maxBatchSize, dateTimeUpperLimt, scroll);
             SearchResponse response = esClient.search(searchRequest, RequestOptions.DEFAULT);
@@ -88,4 +98,27 @@ public class ErrorReportProcessor {
         }
     }
 
+    /*
+     * Collect report parameters from SNS message
+     * TODO: Include parameters for date ranges
+     */
+    private ErrorReportParameters getErrorReportParameters(SNSEvent snsEvent) {
+        ErrorReportParameters errorReportParameters = new ErrorReportParameters();
+        if (snsEvent != null && snsEvent.getRecords() != null) {
+            snsEvent.getRecords().forEach(snsRecord -> {
+                if (snsRecord != null &&
+                        snsRecord.getSNS() != null &&
+                        snsRecord.getSNS().getMessage() != null &&
+                        snsRecord.getSNS().getMessage().trim().length() > 0) {
+                Map<String, String> requestParams  = Utils.fromJson(Utils.OBJECT_MAPPER, snsRecord.getSNS().getMessage(), new TypeReference<Map<String, String>>(){});
+                if (requestParams != null) {
+                    errorReportParameters.setEdiId(requestParams.get(EDI_ID_KEY));
+                    errorReportParameters.setScacCode(requestParams.get(SCAC_KEY));
+                    errorReportParameters.setEmailAddress(requestParams.get(EMAIL_KEY));
+                    errorReportParameters.setElasticSearchIndex();
+                    errorReportParameters.setEmailAddress(requestParams.get(EMAIL_KEY));
+                }
+            });
+        }
+    }
 }
