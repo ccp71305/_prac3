@@ -64,14 +64,15 @@ public class ParticipantService {
                 .stream()
                 .filter(Alias::isActive)
                 .sorted(Comparator.comparing(Alias::isDefaultCompany)
-                        .thenComparing(Alias::isPrime))
+                        .thenComparing(Alias::isPrime)
+                        .thenComparing(Alias::getRefInttraCompanyId))
                 .collect(Collectors.toList());
 
         // Find first alias with default company set, then by first alias with prime set
         // If nothing is found, then get first entry in the list or null if list is null
         Optional<Alias> optionalAlias = npAliases
                 .stream()
-                .filter(npAlias -> (npAlias.isPrime() || npAlias.isDefaultCompany()))
+                .filter(Alias::isDefaultCompany)
                 .findFirst()
                 .or(() -> {
                     return Optional.ofNullable(npAliases.size() > 0 ? npAliases.get(0) : null);

@@ -178,11 +178,11 @@ public class ParticipantServiceTest {
             result = Optional.of(ownerCompany);
             participantAliasService.getByAliasName(alias, ownerCompany.getId());
             result = List.of(companyAlias1, companyAlias2);
-            networkParticipantService.getById(company2.getId());
-            result = Optional.of(company2);
+            networkParticipantService.getById(company1.getId());
+            result = Optional.of(company1);
         }};
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
-        assertEquals(company2, result.orElse(null));
+        assertEquals(company1, result.orElse(null));
 
     }
 
