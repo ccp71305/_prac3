@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -31,6 +32,7 @@ import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.*;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -102,7 +104,7 @@ public class OutBoundEmailSenderTest {
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
         declineReplaceEmailVariablesConverter = spy(new DeclineReplaceEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
         cancelEmailVariablesConverter = spy(new CancelEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
-        metadataVariablesConverter = spy(new MetadataVariableConverter(clock));
+        metadataVariablesConverter = spy(new MetadataVariableConverter(clock, mock(S3WorkspaceService.class)));
         outboundEmailSender = spy(new OutboundEmailSender(templateEmailSender,
             requestAmendEmailVariablesConverter,
             confirmPendingEmailVariablesConverter,
@@ -550,7 +552,7 @@ public class OutBoundEmailSenderTest {
         projections.put(MetaData.Projection.MFT_ID, "FTPFTPFTP");
         projections.put(MetaData.Projection.FORMAT_ID, "FORMATID");
         projections.put(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "ICN_2394234");
-        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");
+        projections.put(MetaData.Projection.PICKUP_FILENAME, "edialltheway.edi");        
 
         MetaData metadata = MetaData.builder()
             .rootWorkflowId("rootWorkflowGuid")
@@ -562,7 +564,7 @@ public class OutBoundEmailSenderTest {
 
         outboundEmailSender.sendInternalErrorEmail(confirmPendingMessage, exception,
             metadata, Format.builder().description("format").build(),
-            IntegrationProfile.builder().name("CU2000").build());
+            IntegrationProfile.builder().name("CU2000").build(), CollectionSupport.list("testInternal@e2open.com"));
 
         ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
         ArgumentCaptor<Map> mapArgumentCaptor = ArgumentCaptor.forClass(Map.class);
@@ -602,7 +604,7 @@ public class OutBoundEmailSenderTest {
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
             metadata, Format.builder().description("format").build(),
-            IntegrationProfile.builder().name("CU2000").build());
+            IntegrationProfile.builder().name("CU2000").build(), CollectionSupport.list("testInternal@e2open.com"));
 
         ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
         verify(rawEmailSender).sendEmail(actual.capture(),any(Map.class));
@@ -622,7 +624,7 @@ public class OutBoundEmailSenderTest {
 
         outboundEmailSender.sendInternalErrorEmail(null, exception,
             null, Format.builder().description("format").build(),
-            IntegrationProfile.builder().name("CU2000").build());
+            IntegrationProfile.builder().name("CU2000").build(), CollectionSupport.list("testInternal@e2open.com"));
 
         ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
         verify(rawEmailSender).sendEmail(actual.capture(),any(Map.class));

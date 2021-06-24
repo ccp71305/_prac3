@@ -1,6 +1,12 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.model.Condition;
+import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
+import com.inttra.mercury.booking.carrierrule.model.Operator;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
+import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -10,19 +16,17 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-
-import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public class CarrierValidationsTest {
 
@@ -84,35 +88,104 @@ public class CarrierValidationsTest {
     }
 
     @Test
-    public void doesCarrierAllowSMBN() {
+    public void doesCarrierAllowSMBN_BookerMatches() {
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
-        BRReference reference = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
-        Set<String> carrierRulesList = new HashSet<>();
-        carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
-        carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
+        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
 
-        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(reference));
-        Mockito.when(optionalValidationsService.listOptionalValidations(carrierId)).thenReturn(carrierRulesList);
+        OptionalValidation smbnRule1 = OptionalValidation.builder()
+                .ruleName(OptionalValidations.SMBN_RULENAME)
+                .conditionOperator(ConditionOperator.AND)
+                .conditions(Collections.singletonList(Condition.builder()
+                        .operator(Operator.EQ)
+                        .targetType(TargetType.BOOKER)
+                        .valueType(ValueType.INTTRA_COMPANY_ID)
+                        .values(Collections.singletonList("666666"))
+                        .build()))
+                .build();
+
+        OptionalValidation smbnRule2 = OptionalValidation.builder()
+                .ruleName(OptionalValidations.SMBN_RULENAME)
+                .conditionOperator(ConditionOperator.AND)
+                .conditions(Collections.singletonList(Condition.builder()
+                        .operator(Operator.EQ)
+                        .targetType(TargetType.BOOKER)
+                        .valueType(ValueType.INTTRA_COMPANY_ID)
+                        .values(Collections.singletonList("666667"))
+                        .build()))
+                .build();
+
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
         Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+        Mockito.when(validationContext.getBooker()).thenReturn(booker);
+        Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(true);
+        Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
 
-        // When SMBN provided and Carrier does not allow SMBN
+        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 0);
+    }
+
+    @Test
+    public void doesCarrierAllowSMBN_BookerDoesNotMatches() {
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+
+        OptionalValidation smbnRule1 = OptionalValidation.builder()
+                .ruleName(OptionalValidations.SMBN_RULENAME)
+                .conditionOperator(ConditionOperator.AND)
+                .conditions(Collections.singletonList(Condition.builder()
+                        .operator(Operator.EQ)
+                        .targetType(TargetType.BOOKER)
+                        .valueType(ValueType.INTTRA_COMPANY_ID)
+                        .values(Collections.singletonList("666668"))
+                        .build()))
+                .build();
+
+        OptionalValidation smbnRule2 = OptionalValidation.builder()
+                .ruleName(OptionalValidations.SMBN_RULENAME)
+                .conditionOperator(ConditionOperator.AND)
+                .conditions(Collections.singletonList(Condition.builder()
+                        .operator(Operator.EQ)
+                        .targetType(TargetType.BOOKER)
+                        .valueType(ValueType.INTTRA_COMPANY_ID)
+                        .values(Collections.singletonList("666667"))
+                        .build()))
+                .build();
+
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
+        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+        Mockito.when(validationContext.getBooker()).thenReturn(booker);
+        Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(false);
+        Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+
         List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
+    }
 
-        // When SMBN provided and Carrier does allow SMBN
-        carrierRulesList.add(OptionalValidations.SMBN_RULENAME);
-        errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+    //NO SMBN configuration
+    @Test
+    public void doesCarrierAllowSMBN_NoRule() {
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+
+        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.emptyList());
+        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+        
+        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
         Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-
-        // When SMBN is not provided and Carrier does allow SMBN
-        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(reference));
-        errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
     }
 }

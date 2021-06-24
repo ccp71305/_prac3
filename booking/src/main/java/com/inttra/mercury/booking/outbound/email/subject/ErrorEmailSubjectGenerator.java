@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.util.MetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -14,8 +15,10 @@ import java.util.List;
 @Slf4j
 public class ErrorEmailSubjectGenerator {
 
+    public static final String INTTRA_BOOKING_2_0_ERROR = "INTTRA Booking 2.0 Error";
+
     public String generateCustomerValidateEmailSubject(Contract contract) {
-        String subjectLine = "INTTRA Booking 2.0 Error";
+        String subjectLine = INTTRA_BOOKING_2_0_ERROR;
         if (contract == null) {
             return subjectLine;
         }
@@ -28,7 +31,7 @@ public class ErrorEmailSubjectGenerator {
     }
 
     public String generateCarrierValidateEmailSubject(Contract contract) {
-        String subjectLine = "INTTRA Booking 2.0 Error";
+        String subjectLine = INTTRA_BOOKING_2_0_ERROR;
         if (contract == null) {
             return subjectLine;
         }
@@ -85,4 +88,13 @@ public class ErrorEmailSubjectGenerator {
         return null;
     }
 
+    public String generateSubjectWithFileName(MetaData metaData){
+        String subjectLine = INTTRA_BOOKING_2_0_ERROR;
+        String originalPickupFileName = metaData.getProjections().get(MetaData.Projection.ORIGINAL_FILENAME);
+        if(StringUtils.isNotBlank(originalPickupFileName)) {
+            subjectLine += " File Name: " + originalPickupFileName;
+        }
+
+        return  subjectLine;
+    }
 }

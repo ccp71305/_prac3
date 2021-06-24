@@ -37,8 +37,8 @@ public class ContainerEventService {
     }
 
     public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission) {
-        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-        return containerEventDao.save(containerEvent);
+        ContainerEvent containerEvent = createContainerEvent(containerEventSubmission);
+        return saveContainerEvent(containerEvent);
     }
 
     public List<ContainerEvent> getById(String id) {
@@ -56,7 +56,7 @@ public class ContainerEventService {
         return containerEventDao.save(containerEvent);
     }
 
-    public ContainerEventResponse createContainerEvent(ContainerEventSubmission containerEventSubmission) {
+    public ContainerEventResponse createContainerEventResponse(ContainerEventSubmission containerEventSubmission) {
         ContainerEvent containerEvent = validateAndPersist(containerEventSubmission);
         MetaData metaData = createMetadata();
         eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
@@ -76,6 +76,14 @@ public class ContainerEventService {
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
                 .setProjections(new HashMap<>())
                 .build();
+    }
+
+    public ContainerEvent createContainerEvent(ContainerEventSubmission containerEventSubmission) {
+        return containerEventValidator.validate(containerEventSubmission);
+    }
+
+    public ContainerEvent saveContainerEvent(ContainerEvent containerEvent) {
+        return containerEventDao.save(containerEvent);
     }
 
 }

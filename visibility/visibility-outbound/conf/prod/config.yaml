@@ -138,6 +138,10 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api.inttra.com/network/message/format
+  - name: statusEventCode
+    uri: https://api.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
@@ -146,7 +150,7 @@ securityResources:
 
 outboundProcessorConfig:
   enabled: false
-  executionThreads: 4
+  executionThreads: 8
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-pr-workspace
   outboundS3path: predidata/app/ob/315_IFTSTA_STAGE

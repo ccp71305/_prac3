@@ -141,6 +141,10 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-beta.inttra.com/network/message/format
+  - name: statusEventCode
+    uri: https://api-beta.inttra.com/network/statuseventcode
+  - name: participants-alias
+    uri: https://api-beta.inttra.com/network/participants/aliases
 
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
@@ -149,7 +153,7 @@ securityResources:
 
 outboundProcessorConfig:
   enabled: true
-  executionThreads: 4
+  executionThreads: 8
   executionIntervalInSeconds: 120
   outboundS3Bucket: inttra2-qa-workspace
   outboundS3path: qaedidata/app/ob/315_IFTSTA_STAGE

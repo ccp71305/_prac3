@@ -54,6 +54,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailSendResult;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
@@ -72,6 +73,7 @@ import java.text.Normalizer;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -112,6 +114,7 @@ public class OutboundServiceImpl implements OutboundService {
     private DiffGenerator diffGenerator;
     private WebHookService webHookService;
     private BookingConfig bookingConfig;
+    private EmailSenderConfig emailSenderConfig;
     private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -136,7 +139,8 @@ public class OutboundServiceImpl implements OutboundService {
         DiffGenerator diffGenerator,
         WebHookService webHookService,
         IntegrationProfileFormatService integrationProfileFormatService,
-        BookingConfig bookingConfig) {
+        BookingConfig bookingConfig,
+        EmailSenderConfig emailSenderConfig) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -156,6 +160,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.webHookService = webHookService;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.bookingConfig = bookingConfig;
+        this.emailSenderConfig = emailSenderConfig;
     }
 
     @Override
@@ -260,7 +265,7 @@ public class OutboundServiceImpl implements OutboundService {
                 .distinct().collect(Collectors.toList());
 
         // filter blacklisted email
-        pushNotificationEmailAddresses = blacklistEmailService.validate(pushNotificationEmailAddresses);
+        pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
@@ -292,7 +297,7 @@ public class OutboundServiceImpl implements OutboundService {
                 .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
 
         // filter blacklisted email
-        notifyMeEmailAddresses = blacklistEmailService.validate(notifyMeEmailAddresses);
+        notifyMeEmailAddresses = filterBlackListEmails(notifyMeEmailAddresses);
         // Add to filtered list.
         filteredRecipients.addAll(notifyMeEmailAddresses);
 
@@ -712,7 +717,7 @@ public class OutboundServiceImpl implements OutboundService {
                 .collect(Collectors.toSet());
 
         // filterout blacklisted email
-        List<String> filteredRecipients = blacklistEmailService.validate(recipients);
+        List<String> filteredRecipients = filterBlackListEmails(recipients);
         EmailResultCollector<EmailSendResult> emailSendResults = null;
         
         // TODO temporary check here
@@ -742,7 +747,6 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         if (inputContract == null) {
-            processStructuralError(errors, metaData);
             processAlertError(errors, metaData);
             return;
         }
@@ -778,15 +782,17 @@ public class OutboundServiceImpl implements OutboundService {
             //send email to transaction contact.
             Contact transactionContact = inputContract.getTransactionContact();
             if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+                // filter blacklist emails 
+                List<String> transactionContactEmailList = filterBlackListEmails(transactionContact.getEmails());
                 if (party != null) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
                     Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
-                            ownerNetworkParticipantId, false);
-                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                            ownerNetworkParticipantId, false);                  
+                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContactEmailList, metaData, format, profile);
                 } else {
-                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                    sendResultSpecificCarriers = outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContactEmailList, metaData, format, profile);
                 }
-                errorEmailList.addAll(transactionContact.getEmails());
+                errorEmailList.addAll(transactionContactEmailList);
                 if(sendResultSpecificCarriers != null && sendResultSpecificCarriers.getFailCount() > 0) {
                     emailSendFailures.addAll(sendResultSpecificCarriers.getFailedEmailListAsString());
                 }
@@ -826,7 +832,7 @@ public class OutboundServiceImpl implements OutboundService {
                         }
                         List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         // filterout blacklisted email
-                        List<String> filteredRecipients = blacklistEmailService.validate(emails);
+                        List<String> filteredRecipients = filterBlackListEmails(emails);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                         errorEmailList.addAll(filteredRecipients);
                         if(sendResults != null && sendResults.getFailCount() > 0) {
@@ -871,11 +877,20 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
-        if(sendResults != null && sendResults.getFailCount() > 0){
-            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        // filter for blacklist emails 
+        internalRecipients = filterBlackListEmails(internalRecipients);
+        if(!internalRecipients.isEmpty()) {
+            EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile, internalRecipients);
+            if (sendResults != null && sendResults.getFailCount() > 0) {
+                final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+                tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));                
+            }
+        }else{
+            // Internal email is configured in booking config. 
+            // if this is empty then it is either not configured or has been blacklisted            
+            log.info("Internal Email [%s] is blacklisted or not configured", emailSenderConfig.getInternalEmails());
         }
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
@@ -888,16 +903,26 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile);
-        if(sendResults != null && sendResults.getFailCount() > 0){
-            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-            tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        // Filer for blacklist 
+        internalRecipients = filterBlackListEmails(internalRecipients);
+        if(!internalRecipients.isEmpty()) {
+            EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile, internalRecipients);
+            if (sendResults != null && sendResults.getFailCount() > 0) {
+                final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+                tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
+            }            
+        }else{
+            // Internal email is configured in booking config. 
+            // if this is empty then it is either not configured or has been blacklisted            
+            log.info("Internal Email [%s] is blacklisted or not configured", emailSenderConfig.getInternalEmails());            
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
 
-    private void processStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+    @Override
+    public void processTransformationErrors(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
         Map<String, String> tokenAccumulator = new HashMap<>();
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
@@ -914,7 +939,8 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> actions = subscription.getErrorEmailActions();
                     if (actions != null && !actions.isEmpty()) {
                         List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
+                        recipients = filterBlackListEmails(recipients);
+                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(null, errors, recipients, metaData, format, profile);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
                             final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
                             tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
@@ -954,6 +980,10 @@ public class OutboundServiceImpl implements OutboundService {
         return bookingDetail;
     }
 
+    private List<String> filterBlackListEmails(Collection<String> emailAddress){
+        return blacklistEmailService.validate(emailAddress);
+    }
+    
     private void publishErrorsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator, Event event, InternalException exception) {
         addCommonTokensForErrorsAndWarnings(inputContract, tokenAccumalator);
 

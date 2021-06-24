@@ -68,7 +68,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Override
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_EDI_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptionsByEdiId(String ediId) {
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/edid" + (ediId != null ? ("/" + ediId) : "");
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/ediid" + (ediId != null ? ("/" + ediId) : "");
         return sendRequest(serviceUri);
     }
 

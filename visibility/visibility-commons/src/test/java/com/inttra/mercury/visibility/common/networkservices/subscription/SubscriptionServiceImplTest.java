@@ -129,7 +129,7 @@ public class SubscriptionServiceImplTest {
     @Test
     public void getByEdiId() {
         String ediId = "10";
-        String url = serviceDefinition.getUri() + "/" + module + "/edid/" + ediId;
+        String url = serviceDefinition.getUri() + "/" + module + "/ediid/" + ediId;
         System.out.println(url);
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);

@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RULENAME;
 
@@ -88,14 +88,17 @@ public class CarrierValidations {
 
     public List<ValidationError> doesCarrierAllowSMBN(BookingRequestContract contract, ValidationContext context) {
         String bookingNumberReference = contract.calcTransactionReferences().stream()
-            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
-            .map(TransactionReference::getReferenceValue).findFirst().orElse("");
-        if(!Strings.isNullOrEmpty(bookingNumberReference)) {
-            Set<String> rulesList =  optionalValidationsService.listOptionalValidations(context.getCarrier().getPartyId());
-            if(!rulesList.contains(SMBN_RULENAME)) {
-                return Collections.singletonList(ValidationError.builder(messages, ERROR_200068)
-                    .name(context.getCarrier().getPartyName()).build());
+                .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
+                .map(TransactionReference::getReferenceValue).findFirst().orElse("");
+        if (!Strings.isNullOrEmpty(bookingNumberReference)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+            if (!rules.isEmpty()) {
+                List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
+                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                    return Collections.emptyList();
+                }
             }
+            return Collections.singletonList(ValidationError.builder(messages, ERROR_200068).name(context.getCarrier().getPartyName()).build());
         }
         return Collections.emptyList();
     }

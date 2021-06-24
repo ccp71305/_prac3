@@ -799,7 +799,7 @@ public class BookingServiceTest {
                 details.get(last).getBookingId(), res.getBooking().getBookingId());
         Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(last).getPayload(), input);
-        Assert.assertEquals(details.get(last).getVersion(), new Integer(1));
+        Assert.assertEquals(details.get(last).getVersion(), Integer.valueOf(1));
         Assert.assertNotNull(details.get(last).getAudit());
         Assert.assertNotNull(details.get(last).getChannel());
         Assert.assertTrue(details.stream().allMatch(x -> x.getExpiresOn() != null));
@@ -1448,7 +1448,6 @@ public class BookingServiceTest {
         Assert.assertEquals(tp.getPartyName2(), resultTruncatedString);
         Assert.assertEquals(tp.getDunsNumber(), resultTruncatedString);
         Assert.assertEquals(tp.getPassThroughCode(), resultTruncatedString);
-        Assert.assertEquals(tp.getContacts().get(0).getName(), resultTruncatedString);
         Assert.assertEquals(tp.getAddress().getUnstructuredAddress01(), resultTruncatedString);
         Assert.assertEquals(tp.getAddress().getUnstructuredAddress02(), resultTruncatedString);
         Assert.assertEquals(tp.getAddress().getUnstructuredAddress03(), resultTruncatedString);
@@ -1459,5 +1458,8 @@ public class BookingServiceTest {
         Assert.assertEquals(tp.getAddress().getState(), resultTruncatedString);
         //Postcal code is maxLen 17
         Assert.assertEquals(tp.getAddress().getPostalCode(), resultTruncatedString.substring(0, 17));
+        if(tp.getContacts().size() > 0) {
+            Assert.assertEquals(tp.getContacts().get(0).getName(), resultTruncatedString);
+        }
     }
 }
