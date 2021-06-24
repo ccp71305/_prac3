@@ -75,6 +75,7 @@ import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMappe
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
+import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
@@ -153,6 +154,7 @@ public class NetworkServices {
                 NetworkParticipantEntitlementsMapper.class,
                 LegacyUserMapper.class,
                 LegacyUserReadOnlyMapper.class,
+                RewardsMapper.class,
                 UserMapper.class);
 
         // Add mapper classes to XlogDB

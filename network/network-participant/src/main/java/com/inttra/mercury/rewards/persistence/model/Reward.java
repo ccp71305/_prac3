@@ -28,4 +28,5 @@ public class Reward {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastCalculatedDate;
     private RewardType recordType;
+    private int maxGTARegistrationCount;
 }

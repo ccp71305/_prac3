@@ -5,9 +5,9 @@ CREATE TABLE `RewardGTAEnrollment` (
 	`companyId` varchar(80) NOT NULL,
 	`recordType` varchar(100) NOT NULL,
 	`enrolledEmailAddress` varchar(256) NOT NULL,
-	`createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
+	`createdDate` datetime NOT NULL,
     `createdBy` varchar(35) DEFAULT NULL,
-    `lastModifiedDate` datetime DEFAULT CURRENT_TIMESTAMP,
+    `lastModifiedDate` datetime NOT NULL,
     `lastModifiedBy` varchar(35) DEFAULT NULL,
 	PRIMARY KEY (`enrollmentId`)
 ) ENGINE=InnoDB AUTO_INCREMENT=100;
