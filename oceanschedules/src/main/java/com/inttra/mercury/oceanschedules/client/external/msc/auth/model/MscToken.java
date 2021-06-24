@@ -13,10 +13,14 @@ public class MscToken {
     private int expires_in;
     private int ext_expires_in;
     private String access_token;
+    private Instant expirationDateTime;
 
+    public void setExpires_in(int expires_in) {
+        this.expirationDateTime = Instant.now().plusSeconds(expires_in);
+    }
 
     public boolean isValid() {
-        return Instant.ofEpochSecond(getExpires_in()).isAfter(Instant.now());
+        return Instant.now().isAfter(getExpirationDateTime());
     }
 
 }
