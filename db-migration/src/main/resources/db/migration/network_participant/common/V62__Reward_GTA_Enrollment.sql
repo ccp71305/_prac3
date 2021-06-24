@@ -3,6 +3,7 @@ DROP TABLE IF EXISTS `RewardGTAEnrollment`;
 CREATE TABLE `RewardGTAEnrollment` (
 	`enrollmentId` int(11) NOT NULL AUTO_INCREMENT,
 	`companyId` varchar(80) NOT NULL,
+	`recordType` varchar(100) NOT NULL,
 	`enrolledEmailAddress` varchar(256) NOT NULL,
 	`createdDate` datetime DEFAULT CURRENT_TIMESTAMP,
     `createdBy` varchar(35) DEFAULT NULL,
