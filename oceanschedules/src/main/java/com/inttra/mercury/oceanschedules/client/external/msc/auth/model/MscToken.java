@@ -19,7 +19,7 @@ public class MscToken {
         this.expirationDateTime = Instant.now().plusSeconds(expires_in);
     }
 
-    public boolean isValid() {
+    public boolean isInValid() {
         return Instant.now().isAfter(getExpirationDateTime());
     }
 

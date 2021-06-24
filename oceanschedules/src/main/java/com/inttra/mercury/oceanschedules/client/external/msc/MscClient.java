@@ -18,14 +18,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
-
 
 @Singleton
 @Slf4j

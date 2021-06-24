@@ -25,8 +25,6 @@ import java.util.*;
 @Singleton
 @Slf4j
 public class MscAuthClient {
-    public static final String CONTENT_TYPE = "application/x-www-form-urlencoded";
-    public static final String APPLICATION_JSON = "application/json";
     private final MscAuthServiceDefinition definition;
     private final Client client;
     private MscToken token;
@@ -41,7 +39,7 @@ public class MscAuthClient {
 
 
     public synchronized MscToken getToken() {
-        if (token == null || token.isValid()) {
+        if (token == null || token.isInValid()) {
             token = newToken();
         }
         return token;
@@ -61,19 +59,20 @@ public class MscAuthClient {
             form.add("grant_type", definition.getGrantType());
 
             Response response = target.request()
-                    .header("Accept", APPLICATION_JSON)
-                    .header("Content-Type", CONTENT_TYPE)
+                    .header("Accept", MediaType.APPLICATION_JSON)
+                    .header("Content-Type", MediaType.APPLICATION_FORM_URLENCODED)
                     .header("Host", definition.getHost())
                     .post(Entity.form(form));
 
             if (200 == response.getStatus()) {
                 token = response.readEntity(MscToken.class);
-                return token;
+            } else {
+                log.error("Error in retrieving MSC Auth token", response.getStatusInfo());
             }
         } catch (Exception e) {
             log.error("Could not retrieve MSC Auth token", e);
         }
-        return null;
+        return token;
     }
 
 
