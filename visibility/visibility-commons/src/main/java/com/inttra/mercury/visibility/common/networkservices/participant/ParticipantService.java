@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Al
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -59,13 +58,11 @@ public class ParticipantService {
 
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByOwnerId(int ownerId, String aliasValue) {
-        // Get alises by alias name, sorted by default company then prime
+        // Get alises by alias name
+        // Removed sorting. May need to add it back if results are not as expected
         List<Alias> npAliases = participantAliasService.getByAliasName(aliasValue, ownerId)
                 .stream()
                 .filter(Alias::isActive)
-                .sorted(Comparator.comparing(Alias::isDefaultCompany)
-                        .thenComparing(Alias::isPrime)
-                        .thenComparing(Alias::getRefInttraCompanyId))
                 .collect(Collectors.toList());
 
         // Find first alias with default company set, then by first alias with prime set
