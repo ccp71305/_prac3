@@ -33,6 +33,8 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     private List<ServiceDefinition> mercuryServiceDefinitions;
     private List<ExternalServiceDefinition> externalServiceDefinitions;
 
+    private MscAuthServiceDefinition mscAuthServiceDefinitions;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;
@@ -75,5 +77,12 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setElasticSearchConfig(ElasticSearchConfig elasticSearchConfig) {
         this.elasticSearchConfig = elasticSearchConfig;
+    }
+
+    @JsonProperty("mscAuthServiceDefinitions")
+    public MscAuthServiceDefinition getMscAuthServiceDefinitions() { return mscAuthServiceDefinitions; }
+
+    public void setMscAuthServiceDefinitions(MscAuthServiceDefinition mscAuthServiceDefinitions) {
+        this.mscAuthServiceDefinitions = mscAuthServiceDefinitions;
     }
 }
