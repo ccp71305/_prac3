@@ -16,8 +16,10 @@ import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -78,13 +80,39 @@ public class RewardsService {
     public RewardEnrollment updateGTAEnrollment(InttraPrincipal loggedInUser, String inttraCompanyId, List<EnrolledEmailAddress> enrolledEmailAddressesToUpdate) {
         RewardEnrollment existingRewardEnrollment = getGTAEnrollmentForCompany(inttraCompanyId);
         validateRewardEnrollmentForUpdate(existingRewardEnrollment, enrolledEmailAddressesToUpdate);
+        final List<EnrolledEmailAddress> enrolledEmailAddressFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses();
         enrolledEmailAddressesToUpdate.forEach(enrolledEmailAddress -> {
-            rewardsDao.updateGTAEnrollment(enrolledEmailAddress, loggedInUser.getName());
+            // check if update is required.
+            if(isUpdateRequired(enrolledEmailAddress, enrolledEmailAddressFromDB)) {
+                rewardsDao.updateGTAEnrollment(enrolledEmailAddress, loggedInUser.getName());
+            }
         });
         return getGTAEnrollmentForCompany(inttraCompanyId);
     }
 
+    private boolean isUpdateRequired(EnrolledEmailAddress enrolledEmailAddressToUpdate, List<EnrolledEmailAddress> enrolledEmailAddressesFromDB) {
+        if(enrolledEmailAddressesFromDB != null &&
+                !enrolledEmailAddressesFromDB.isEmpty() && enrolledEmailAddressToUpdate != null) {
+           Optional<EnrolledEmailAddress> matchedEnrolledEmailAddress = enrolledEmailAddressesFromDB.stream()
+                   .filter(Objects::nonNull)
+                   .filter(enrolledEmailAddress -> enrolledEmailAddress.getEnrollmentId() == enrolledEmailAddressToUpdate.getEnrollmentId())
+                   .findFirst();
+           if(matchedEnrolledEmailAddress.isPresent()) {
+               String emailAddressToUpdate = enrolledEmailAddressToUpdate.getEnrolledEmailAddress().trim();
+               String emailAddressInDB = matchedEnrolledEmailAddress.get().getEnrolledEmailAddress().trim();
+               return !emailAddressInDB.equalsIgnoreCase(emailAddressToUpdate);
+           }
+        }
+        return false;
+    }
+
     private void validateRewardEnrollmentForUpdate(RewardEnrollment existingRewardEnrollment, List<EnrolledEmailAddress> enrolledEmailAddressesToUpdate) {
+        // Validate existing
+        List<EnrolledEmailAddress> enrolledEmailAddressesFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses();
+        if(enrolledEmailAddressesFromDB == null || enrolledEmailAddressesFromDB.isEmpty()){
+            throw new NotFoundException("No enrollments found to update");
+        }
+
         // validate for duplicate emailAddress
         Set<String> distinctEmailAddressSet = enrolledEmailAddressesToUpdate.stream().filter(Objects::nonNull)
                 .filter(enrolledEmailAddress -> !Strings.isNullOrEmpty(enrolledEmailAddress.getEnrolledEmailAddress()))
@@ -108,13 +136,13 @@ public class RewardsService {
         }
 
         // Validate for size
-        if(enrolledEmailAddressesToUpdate.size() != existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().size()) {
+        if(enrolledEmailAddressesToUpdate.size() != enrolledEmailAddressesFromDB.size()) {
             throw new IllegalArgumentException("Email Address list count does not match the existing enrollment");
         }
 
         // validate for invalid enrollment id
-        List<Integer> existingEnrollmentIdList = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses()
-                .stream().map(EnrolledEmailAddress::getEnrollmentId).collect(Collectors.toList());
+        List<Integer> existingEnrollmentIdList = enrolledEmailAddressesFromDB.stream()
+                .map(EnrolledEmailAddress::getEnrollmentId).collect(Collectors.toList());
         boolean invalidEnrollmentIdFound = enrolledEmailAddressesToUpdate.stream()
                 .anyMatch(enrolledEmailAddress -> !existingEnrollmentIdList.contains(enrolledEmailAddress.getEnrollmentId()));
         if(invalidEnrollmentIdFound) {
@@ -123,19 +151,15 @@ public class RewardsService {
     }
 
     private RewardEnrollment getGTAEnrollment(Reward reward) {
-        if(reward != null) {
-            List<EnrolledEmailAddress> enrolledEmailAddresses = rewardsDao.getGTAEnrollments(reward.getCompanyId(), reward.getRecordType().name());
-            if(enrolledEmailAddresses != null && !enrolledEmailAddresses.isEmpty()){
-                return RewardEnrollment.builder()
-                        .companyId(reward.getCompanyId())
-                        .recordType(reward.getRecordType())
-                        .gtaTrainingEnrollment(GTATrainingEnrollment.builder()
-                                .maxRegistrationCount(reward.getMaxGTARegistrationCount())
-                                .enrolledEmailAddresses(enrolledEmailAddresses)
-                                .build())
-                        .build();
-            }
-        }
-        return null;
+        List<EnrolledEmailAddress> enrolledEmailAddresses = rewardsDao.getGTAEnrollments(reward.getCompanyId(), reward.getRecordType().name());
+        enrolledEmailAddresses = (enrolledEmailAddresses != null && !enrolledEmailAddresses.isEmpty()) ? enrolledEmailAddresses : Collections.emptyList();
+        return RewardEnrollment.builder()
+                .companyId(reward.getCompanyId())
+                .recordType(reward.getRecordType())
+                .gtaTrainingEnrollment(GTATrainingEnrollment.builder()
+                        .maxRegistrationCount(reward.getMaxGTARegistrationCount())
+                        .enrolledEmailAddresses(enrolledEmailAddresses)
+                        .build())
+                .build();
     }
 }

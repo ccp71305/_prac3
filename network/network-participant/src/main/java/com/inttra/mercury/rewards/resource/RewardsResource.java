@@ -61,7 +61,7 @@ public class RewardsResource {
 
     @POST
     @RolesAllowed({"NETWORK_ADMIN"})
-    @Path("/enrollement/gta/{inttraCompanyId}")
+    @Path("/enrollment/gta/{inttraCompanyId}")
     public RewardEnrollment updateGTAEnrollmentForCompany(@Context SecurityContext context, @PathParam("inttraCompanyId") String inttraCompanyId,
                                                           @NotNull @Valid List<EnrolledEmailAddress> enrolledEmailAddressToUpdate) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
