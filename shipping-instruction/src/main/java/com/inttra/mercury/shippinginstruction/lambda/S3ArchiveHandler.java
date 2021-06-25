@@ -68,12 +68,11 @@ public class S3ArchiveHandler {
                 log.info("Key Id -> {}", id);
                 log.info("SequenceNumber -> {}", sequenceNumber);
 
-                SIVersion siVersion = siDao.load(id, sequenceNumber);
-                String siJson = siVersion.getContract();
-                SIContract siContract = OBJECT_MAPPER.readValue(siJson, SIContract.class);
-
                 switch (OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     case INSERT:
+                        SIVersion siVersion = siDao.load(id, sequenceNumber);
+                        String siJson = siVersion.getContract();
+                        SIContract siContract = OBJECT_MAPPER.readValue(siJson, SIContract.class);
                         String key = calcKey(siContract.getMessageDatetime().getLocalDateTime(), siContract.getInttraReference(), siContract.getVersionId());
                         writeToS3(s3ArchiveBucket, key, siJson);
                         break;
