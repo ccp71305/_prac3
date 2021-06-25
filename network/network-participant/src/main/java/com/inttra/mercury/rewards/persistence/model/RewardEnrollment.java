@@ -11,6 +11,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RewardEnrollment {
     private String companyId;
-    private String recordType;
+    private RewardType recordType;
     private GTATrainingEnrollment gtaTrainingEnrollment;
 }

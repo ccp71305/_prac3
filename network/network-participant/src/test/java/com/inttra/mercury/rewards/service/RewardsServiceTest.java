@@ -3,6 +3,7 @@ package com.inttra.mercury.rewards.service;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
+import com.inttra.mercury.validator.EmailValidator;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -17,10 +18,12 @@ public class RewardsServiceTest {
     @Mock
     private static RewardsDao rewardsDao = mock(RewardsDao.class);
     private static RewardsService rewardsService;
+    private static EmailValidator emailValidator;
 
     @Before
     public void setUp() throws Exception {
-        rewardsService = new RewardsService(rewardsDao);
+        emailValidator = new EmailValidator();
+        rewardsService = new RewardsService(rewardsDao, emailValidator);
     }
 
     @Test
