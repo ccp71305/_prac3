@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Select;
 public interface RewardsReadOnlyMapper {
     @Select("SELECT r.companyId, r.companyName, r.volumeSegment, r.segmentType, r.currentTier, currTier.min as currentTierMin, " +
             "currTier.max as currentTierMax, currTier.url as benifitsLink, r.earnedRewards, r.volumeGapForNextTier, r.nextTier, " +
-            "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax " +
+            "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax , currTier.maxGTARegistrationCount as maxGTARegistrationCount " +
             "FROM Network.Rewards r inner join Network.RewardTierRanges currTier on r.segmentType = currTier.`level` and r.currentTier  = currTier.tier " +
             "left outer join Network.RewardTierRanges nxtTier on r.segmentType = nxtTier.`level` and r.nextTier = nxtTier.tier " +
             "inner join NetworkParticipant np on r.companyId = np.globalId where r.recordType = 'GlobalCompany' and np.inttracompanyId = #{inttraCompanyId} and r.markForDelete = 0 " +
@@ -16,7 +16,7 @@ public interface RewardsReadOnlyMapper {
 
     @Select("SELECT r.companyId, r.companyName, r.volumeSegment, r.segmentType, r.currentTier, currTier.min as currentTierMin, " +
             "currTier.max as currentTierMax, currTier.url as benifitsLink, r.earnedRewards, r.volumeGapForNextTier, r.nextTier, " +
-            "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax " +
+            "r.lastCalculatedDate, r.recordType, nxtTier.min as nextTierMin, nxtTier.max as nextTierMax, currTier.maxGTARegistrationCount as maxGTARegistrationCount " +
             "FROM Network.Rewards r inner join Network.RewardTierRanges currTier on r.segmentType = currTier.`level` and r.currentTier  = currTier.tier " +
             "left outer join Network.RewardTierRanges nxtTier on r.segmentType = nxtTier.`level` and r.nextTier = nxtTier.tier " +
             "inner join NetworkParticipant np on r.companyId = np.inttracompanyId where r.recordType = 'InttraCompany' and np.inttracompanyId = #{inttraCompanyId} and r.markForDelete = 0 " +
