@@ -1,6 +1,5 @@
 package com.inttra.mercury;
 
-import com.google.common.collect.Lists;
 import com.inttra.mercury.alias.persistence.LocationAliasMapper;
 import com.inttra.mercury.alias.persistence.LocationAliasReadOnlyMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
@@ -28,6 +27,7 @@ import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.exception.InputValidationExceptionMapper;
+import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
@@ -78,7 +78,6 @@ import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
-import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
@@ -99,11 +98,14 @@ import com.inttra.mercury.xlog.service.XlogService;
 import io.dropwizard.servlets.tasks.Task;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Represents a DropWizard web service that operates on
@@ -218,8 +220,7 @@ public class NetworkServices {
 
         List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
-                                                                        MercuryUserService.class,
-                                                                        RewardsService.class);
+                                                                        MercuryUserService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
@@ -277,9 +278,25 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
-                .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
+                .exceptionMappers(getExceptionMappers())
                 .build();
 
         server.run(args);
+    }
+
+    private static List<ExceptionMapper> getExceptionMappers() {
+        List<ExceptionMapper> exceptionMapperList = new ArrayList<>();
+        exceptionMapperList.add(new InputValidationExceptionMapper());
+        exceptionMapperList.add(new ExceptionMapper<IllegalArgumentException>(){
+            @Override
+            public Response toResponse(IllegalArgumentException exception) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(new ExceptionResponse(UUID.randomUUID().toString(),
+                                0,
+                                Collections.singleton(exception.getMessage())))
+                        .build();
+            }
+        });
+        return exceptionMapperList;
     }
 }
