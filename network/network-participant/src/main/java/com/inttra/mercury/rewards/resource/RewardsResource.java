@@ -23,7 +23,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
 
 @Singleton
 @Path("/rewards")
@@ -63,7 +62,7 @@ public class RewardsResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     @Path("/enrollment/gta/{inttraCompanyId}")
     public RewardEnrollment updateGTAEnrollmentForCompany(@Context SecurityContext context, @PathParam("inttraCompanyId") String inttraCompanyId,
-                                                          @NotNull @Valid List<EnrolledEmailAddress> enrolledEmailAddressToUpdate) {
+                                                          @NotNull @Valid EnrolledEmailAddress enrolledEmailAddressToUpdate) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         return rewardsService.updateGTAEnrollment(loggedInUser, inttraCompanyId, enrolledEmailAddressToUpdate);
     }
