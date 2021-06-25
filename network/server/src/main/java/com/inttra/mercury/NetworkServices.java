@@ -78,7 +78,6 @@ import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
-import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
 import com.inttra.mercury.statuseventcode.resource.StatusEventCodeResource;
 import com.inttra.mercury.subscriptions.resources.SubscriptionsResource;
@@ -218,8 +217,7 @@ public class NetworkServices {
 
         List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
                                                                         MercuryCompanyService.class,
-                                                                        MercuryUserService.class,
-                                                                        RewardsService.class);
+                                                                        MercuryUserService.class);
 
         List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
