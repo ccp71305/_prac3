@@ -3,6 +3,8 @@ package com.inttra.mercury.visibility.common.processor.matcher;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
@@ -30,6 +32,8 @@ public class IntegrationSubscriptionServiceTest {
     private IntegrationProfileFormatService integrationProfileFormatService;
     @Mocked
     private SubscriptionService subscriptionService;
+    @Mocked
+    private FormatService formatService;
 
     IntegrationSubscriptionService integrationSubscriptionService;
 
@@ -38,7 +42,8 @@ public class IntegrationSubscriptionServiceTest {
         integrationSubscriptionService = new IntegrationSubscriptionService(
                 networkParticipantService,
                 integrationProfileFormatService,
-                subscriptionService);
+                subscriptionService,
+                formatService);
     }
 
     @Test
@@ -268,6 +273,8 @@ public class IntegrationSubscriptionServiceTest {
         ));
         IntegrationProfileFormat ipf4 = new IntegrationProfileFormat();
         ipf4.setIntegrationProfileId(4);
+        Format format = new Format();
+        format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
         new Expectations() {{
             integrationProfileFormatService.getIntegrationProfileFormat("1");
             result = ipf1;
@@ -277,14 +284,17 @@ public class IntegrationSubscriptionServiceTest {
             result = ipf3;
             integrationProfileFormatService.getIntegrationProfileFormat("4");
             result = ipf4;
+            formatService.getFormat(anyString);
+            result = format;
         }};
 
 
         Map<IntegrationProfileFormat, Subscription> result = integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions);
-        assertEquals(3, result.size());
+        assertEquals(4, result.size());
         assertTrue(result.containsKey(ipf1));
         assertTrue(result.containsKey(ipf2));
         assertTrue(result.containsKey(ipf3));
+        assertTrue(result.containsKey(ipf4));
     }
 
 }

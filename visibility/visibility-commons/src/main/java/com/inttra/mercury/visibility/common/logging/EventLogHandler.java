@@ -52,6 +52,7 @@ public class EventLogHandler {
                 LocalDateTime.now(clock))
                 .setExitStatus((success)?MetaData.EXIT_STATUS_SUCCESS:MetaData.EXIT_STATUS_FAILURE)
                 .setMessageId(randomGenerator.randomUUID())
+                .setProjections(metaData.getProjections())
                 .build();
 
         eventLogger.logCloseRunEvent(updatedMetaData
