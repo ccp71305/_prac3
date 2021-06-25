@@ -4,6 +4,7 @@ import com.inttra.mercury.rewards.persistence.RewardsDao;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.service.RewardsService;
+import com.inttra.mercury.validator.EmailValidator;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -21,10 +22,12 @@ public class RewardsResourceTest {
     private static RewardsDao rewardsDao = mock(RewardsDao.class);
     private static RewardsResource resource;
     private static RewardsService rewardsService;
+    private static EmailValidator emailValidator;
 
     @BeforeClass
     public static void before() {
-        rewardsService = new RewardsService(rewardsDao);
+        emailValidator = new EmailValidator();
+        rewardsService = new RewardsService(rewardsDao, emailValidator);
         resource = new RewardsResource(rewardsService);
     }
 
