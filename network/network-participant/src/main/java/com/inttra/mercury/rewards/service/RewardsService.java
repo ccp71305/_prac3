@@ -114,19 +114,19 @@ public class RewardsService {
                         enrolledEmailAddressFromDB.getEnrollmentId() != enrolledEmailAddressToUpdate.getEnrollmentId() &&
                         enrolledEmailAddressFromDB.getEnrolledEmailAddress().equalsIgnoreCase(enrolledEmailAddressToUpdate.getEnrolledEmailAddress()));
         if(duplicateFound) {
-            throw new IllegalArgumentException("This email address is already present" + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
+            throw new IllegalArgumentException("This email address is already present " + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
         }
 
         // validate email addresses
         if(!emailValidator.validate(enrolledEmailAddressToUpdate.getEnrolledEmailAddress())) {
-            throw new IllegalArgumentException("Invalid email address found." + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
+            throw new IllegalArgumentException("Invalid email address found. " + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
         }
 
         // validate for invalid enrollment id
         boolean validEnrollmentIdFound = enrolledEmailAddressesFromDB.stream()
                 .anyMatch(enrolledEmailAddressFromDB -> enrolledEmailAddressToUpdate.getEnrollmentId() == enrolledEmailAddressFromDB.getEnrollmentId());
         if(!validEnrollmentIdFound) {
-            throw new IllegalArgumentException("Invalid enrollmentId found in the updated list" + enrolledEmailAddressToUpdate.getEnrollmentId());
+            throw new IllegalArgumentException("Invalid enrollmentId found in the updated list " + enrolledEmailAddressToUpdate.getEnrollmentId());
         }
     }
 
