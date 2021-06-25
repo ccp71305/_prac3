@@ -3,14 +3,18 @@ package com.inttra.mercury.visibility.common.processor.matcher;
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,17 +31,21 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 public class IntegrationSubscriptionService {
+    public static final String OUTBOUND_FORMAT_DIRECTION = "outbound";
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatService integrationProfileFormatService;
     private final SubscriptionService subscriptionService;
+    private final FormatService formatService;
 
     @Inject
     public IntegrationSubscriptionService(NetworkParticipantService networkParticipantService,
                                           IntegrationProfileFormatService integrationProfileFormatService,
-                                          SubscriptionService subscriptionService) {
+                                          SubscriptionService subscriptionService,
+                                          FormatService formatService) {
         this.networkParticipantService = networkParticipantService;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.subscriptionService = subscriptionService;
+        this.formatService = formatService;
     }
 
     /**
@@ -114,14 +122,37 @@ public class IntegrationSubscriptionService {
                 .stream()
                 .map(entry -> {
                     IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(entry.getKey());
-                    if (integrationProfileFormat.getTransactionsPerFile() == null || integrationProfileFormat.getTimeLimitInMinutes() == null) {
-                        log.warn("Missing values for TransactionsPerFile and/or TimeLimitInMinutes for Integration Profile Format Id {}", entry.getKey());
+                    Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+                    if (!OUTBOUND_FORMAT_DIRECTION.equalsIgnoreCase(format.getDirectionCode())) {
                         return null;
-                    } else {
-                        return Map.entry(integrationProfileFormat, entry.getValue().iterator().next());
                     }
+                    //Default values to 1 when not present, instead of failing
+                    if (integrationProfileFormat.getIntegrationProfileFormatAttributes() == null) {
+                        integrationProfileFormat.setIntegrationProfileFormatAttributes(new ArrayList<>());
+                    }
+                    if (integrationProfileFormat.getTransactionsPerFile() == null) {
+                        log.warn("IPF ID: {}, missing Transactions Per File. Defaulting to 1", integrationProfileFormat.getIntegrationProfileFormatId());
+                        integrationProfileFormat.getIntegrationProfileFormatAttributes().add(createTransactionsPerFileAttribute());
+                    }
+                    if (integrationProfileFormat.getTimeLimitInMinutes() == null) {
+                        log.warn("IPF ID: {}, missing Time Limit In Minutes. Defaulting to 1", integrationProfileFormat.getIntegrationProfileFormatId());
+                        integrationProfileFormat.getIntegrationProfileFormatAttributes().add(createRimeLimitInMinutesAttribute());
+                    }
+                    return Map.entry(integrationProfileFormat, entry.getValue().iterator().next());
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private IntegrationProfileFormatAttribute createTransactionsPerFileAttribute() {
+        return createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name(), "1");
+    }
+
+    private IntegrationProfileFormatAttribute createRimeLimitInMinutesAttribute() {
+        return createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name(), "1");
+    }
+
+    private IntegrationProfileFormatAttribute createIntegrationProfileFormatAttribute(String code, String value) {
+        return new IntegrationProfileFormatAttribute(-1, code, value, null, null, null, null);
     }
 }

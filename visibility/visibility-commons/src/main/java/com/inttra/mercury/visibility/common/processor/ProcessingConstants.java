@@ -28,6 +28,8 @@ public class ProcessingConstants {
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
     public static final String EDI_ID = "ediId";
     public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
+    public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
+    public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
 
     // Receive EDI ID Code
     public static final String RECEIVER_EDI_ID = "receiverEDIId";
