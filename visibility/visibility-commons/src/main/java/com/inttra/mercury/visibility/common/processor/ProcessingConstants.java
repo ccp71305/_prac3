@@ -62,9 +62,14 @@ public class ProcessingConstants {
                     tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
                 }
             }
-            if (containerEvent.getEnrichedProperties() != null
-                    && containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
-                tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+            //Override input with resolved values
+            if (containerEvent.getEnrichedProperties() != null) {
+                if (containerEvent.getEnrichedProperties().getCarrierNetworkParticipant() != null) {
+                    tokens.put(SCAC, containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+                }
+                if (containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
+                    tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+                }
             }
         }
         return tokens;
