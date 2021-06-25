@@ -13,3 +13,6 @@ CREATE TABLE `RewardGTAEnrollment` (
 ) ENGINE=InnoDB AUTO_INCREMENT=100;
 
 CREATE INDEX idx_Reward_GTA_Enrol_companyId ON RewardGTAEnrollment(companyId);
+
+CREATE INDEX idx_Reward_GTA_Enrol_recordType ON RewardGTAEnrollment(recordType);
+
