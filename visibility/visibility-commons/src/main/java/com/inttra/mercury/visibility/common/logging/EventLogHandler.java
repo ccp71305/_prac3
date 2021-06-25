@@ -21,6 +21,7 @@ public class EventLogHandler {
     private final EventLogger eventLogger;
     private final S3WorkspaceService s3WorkspaceService;
     private final RandomGenerator randomGenerator;
+    private final Clock clock = Clock.systemUTC();
 
     @Inject
     public EventLogHandler(EventLogger eventLogger,
@@ -41,7 +42,19 @@ public class EventLogHandler {
                 ? ErrorHelper.createAnnotations(exception, componentName)
                 : null;
 
-        eventLogger.logCloseRunEvent(metaData
+        MetaData updatedMetaData = new MetaData.Builder(
+                randomGenerator.randomUUID(),
+                metaData.getParentWorkflowId(),
+                metaData.getRootWorkflowId(),
+                metaData.getBucket(),
+                metaData.getFileName(),
+                componentName,
+                LocalDateTime.now(clock))
+                .setExitStatus((success)?MetaData.EXIT_STATUS_SUCCESS:MetaData.EXIT_STATUS_FAILURE)
+                .setMessageId(randomGenerator.randomUUID())
+                .build();
+
+        eventLogger.logCloseRunEvent(updatedMetaData
                 , null
                 , randomGenerator.randomUUID()
                 , pickupMessage

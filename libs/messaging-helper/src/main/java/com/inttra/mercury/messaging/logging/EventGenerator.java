@@ -21,6 +21,7 @@ public class EventGenerator {
     private static final String STATUS_SUCCESS = "success";
     private static final String STATUS_FAILURE = "failure";
     private static final String RUN_POSTFIX = "Run";
+    public static final String PICK_UP_QUEUE = "pickupQueue";
 
     private final Clock clock;
     private final RandomGenerator randomGenerator;
