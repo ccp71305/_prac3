@@ -13,6 +13,10 @@
                             {
                               "name": "ENV",
                               "value": "int"
+                            },
+                            {
+                              "name": "JVM_Xmx",
+                              "value": "1024m"
                             }
 			],
             "mountPoints": [],
@@ -21,7 +25,7 @@
                           "init-s3.sh"
             ],
             "cpu": 0,
-            "memoryReservation": 1536,
+            "memoryReservation": 1024,
 		    "portMappings": [
                 {
                     "containerPort": 8080,
