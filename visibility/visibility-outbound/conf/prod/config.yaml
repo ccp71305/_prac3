@@ -152,8 +152,8 @@ outboundProcessorConfig:
   enabled: false
   executionThreads: 8
   executionIntervalInSeconds: 120
-  outboundS3Bucket: inttra2-pr-workspace
-  outboundS3path: predidata/app/ob/315_IFTSTA_STAGE
+  outboundS3Bucket: inttra2-pr-gis-delivery
+  outboundS3path: app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
     threads: 8
     maximumTasks: 10
