@@ -3,6 +3,7 @@ package com.inttra.mercury.rewards.resource;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
@@ -23,6 +24,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.List;
 
 @Singleton
 @Path("/rewards")
@@ -65,5 +67,12 @@ public class RewardsResource {
                                                           @NotNull @Valid EnrolledEmailAddress enrolledEmailAddressToUpdate) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
         return rewardsService.updateGTAEnrollment(loggedInUser, inttraCompanyId, enrolledEmailAddressToUpdate);
+    }
+
+    @GET
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/enrollment/gta/export/all")
+    public List<GTAEnrollmentExport> exportGTAEnrollments() {
+        return rewardsService.exportAllGTAEnrollment();
     }
 }
