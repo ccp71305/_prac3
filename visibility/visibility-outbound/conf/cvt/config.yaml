@@ -154,8 +154,8 @@ outboundProcessorConfig:
   enabled: false
   executionThreads: 8
   executionIntervalInSeconds: 120
-  outboundS3Bucket: inttra2-cv-workspace
-  outboundS3path: cvtedidata/app/ob/315_IFTSTA_STAGE
+  outboundS3Bucket: inttra2-cv-gis-delivery
+  outboundS3path: app/ob/315_IFTSTA_STAGE
   sqsThreadPoolConfig:
     threads: 8
     maximumTasks: 10
