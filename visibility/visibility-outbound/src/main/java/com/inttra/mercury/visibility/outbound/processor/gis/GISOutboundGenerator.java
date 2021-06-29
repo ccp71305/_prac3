@@ -5,6 +5,8 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -31,6 +33,7 @@ public class GISOutboundGenerator {
     private final OutboundProcessorConfig config;
     private final String s3KeyPrefix;
     private final IntegrationProfileFormatService integrationProfileFormatService;
+    private final FormatService formatService;
 
     @Inject
     public GISOutboundGenerator(ContainerEventOutboundDao containerEventOutboundDao,
@@ -38,7 +41,8 @@ public class GISOutboundGenerator {
                                 GISTransaction gisTransaction,
                                 S3WorkspaceService s3WorkspaceService,
                                 OutboundProcessorConfig config,
-                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService) {
+                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService,
+                                FormatService formatService) {
         this.containerEventOutboundDao = containerEventOutboundDao;
         this.containerEventDao = containerEventDao;
         this.gisTransaction = gisTransaction;
@@ -46,6 +50,7 @@ public class GISOutboundGenerator {
         this.config = config;
         this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
         this.integrationProfileFormatService = integrationProfileFormatService;
+        this.formatService = formatService;
     }
 
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
@@ -109,9 +114,10 @@ public class GISOutboundGenerator {
 
     private void persistToS3(String fileContents, String ipfId) {
         IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+        Format format = formatService.getFormat(String.valueOf(ipf.getFormatId()));
         String s3Key = s3KeyPrefix +
                 ipf.getReceiverEdiId() + "_" +
-                ipf.getFormatCode()  + "_" +
+                format.getFormat()  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + ".txt";
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3Key, fileContents);
