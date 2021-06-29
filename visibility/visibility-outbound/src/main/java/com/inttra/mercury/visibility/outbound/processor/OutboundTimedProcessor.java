@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
 
 @Slf4j
 public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTime> {
@@ -40,10 +39,10 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
 
     @Override
     public void start()  {
-        IntStream.range(0, config.getExecutionThreads())
-                .forEach(i -> {
-                    executor.scheduleAtFixedRate(() -> this.process(LocalDateTime.now()), 0, config.getExecutionIntervalInSeconds(), TimeUnit.SECONDS);
-                });
+        // only start 1 thread every two minutes
+        // assumes processing of all files cna be done within two minutes
+        // may need to adjust
+        executor.scheduleAtFixedRate(() -> this.process(LocalDateTime.now()), 0, config.getExecutionIntervalInSeconds(), TimeUnit.SECONDS);
     }
 
     @Override
@@ -60,10 +59,11 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     public void process(LocalDateTime executionStart) throws ProcessingException {
         log.info("Execution start time: {}", executionStart);
         List<OutboundThreshold> thresholdList = containerEventOutboundThresholdDao.getOutboundThresholds();
-        thresholdList.stream()
+        // process each IPF in parallel
+        // TODO: Consider using custom thread pool
+        thresholdList.parallelStream()
                 .filter(this::canContinue)
                 .forEach(this::lockAndGenerateOutput);
-
     }
 
     // If IPF is unlocked then continue processing
