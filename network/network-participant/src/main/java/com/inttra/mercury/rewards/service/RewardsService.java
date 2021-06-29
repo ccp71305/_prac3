@@ -3,6 +3,7 @@ package com.inttra.mercury.rewards.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
 import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.GTATrainingEnrollment;
 import com.inttra.mercury.rewards.persistence.model.Reward;
@@ -14,6 +15,7 @@ import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +26,9 @@ public class RewardsService {
 
     private RewardsDao rewardsDao;
     private EmailValidator emailValidator;
+
+    private static final int GTA_EXPORT_PAGE_SIZE = 10000;
+    private static final int GTA_EXPORT_MAX_LOOP = 10;
 
     @Inject
     public RewardsService(RewardsDao rewardsDao, EmailValidator emailValidator) {
@@ -80,6 +85,29 @@ public class RewardsService {
             rewardsDao.updateGTAEnrollment(enrolledEmailAddressToUpdate, loggedInUser.getName());
         }
         return getGTAEnrollmentForCompany(inttraCompanyId);
+    }
+
+    public List<GTAEnrollmentExport> exportAllGTAEnrollment() {
+        Integer offset = 0;
+        List<GTAEnrollmentExport> resultExportList = new ArrayList<>();
+        // Run max of 10 loops with each page size of 10000, Max records = 100000
+        for(int counter = 0; counter < GTA_EXPORT_MAX_LOOP; counter++) {
+            offset = counter * GTA_EXPORT_PAGE_SIZE;
+            List<GTAEnrollmentExport> tempExportResult = rewardsDao.getGTAEnrollment(offset, GTA_EXPORT_PAGE_SIZE);
+            if(tempExportResult != null && !tempExportResult.isEmpty()) {
+                resultExportList.addAll(tempExportResult);
+
+                if(tempExportResult.size() < GTA_EXPORT_PAGE_SIZE) {
+                    // break the loop when result count is less than the pagesize.
+                    break;
+                }
+            }
+            else {
+                // break when no result returned.
+                break;
+            }
+        }
+        return resultExportList;
     }
 
     private boolean isUpdateRequired(EnrolledEmailAddress enrolledEmailAddressToUpdate, List<EnrolledEmailAddress> enrolledEmailAddressesFromDB) {

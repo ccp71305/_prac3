@@ -1,8 +1,11 @@
 package com.inttra.mercury.rewards.persistence.mapper;
 
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 public interface RewardsReadOnlyMapper {
     @Select("SELECT r.companyId, r.companyName, r.volumeSegment, r.segmentType, r.currentTier, currTier.min as currentTierMin, " +
@@ -22,4 +25,11 @@ public interface RewardsReadOnlyMapper {
             "inner join NetworkParticipant np on r.companyId = np.inttracompanyId where r.recordType = 'InttraCompany' and np.inttracompanyId = #{inttraCompanyId} and r.markForDelete = 0 " +
             " limit 1")
     Reward getRewardsByInttraCompany(@Param("inttraCompanyId") String inttraCompanyId);
+
+    @Select(" select rg.enrollmentId, r.companyId, r.companyName, rg.enrolledEmailAddress , rg.createdBy, rg.createdDate, rg.lastModifiedBy, rg.lastModifiedDate " +
+            "from Network.Rewards r inner join Network.RewardGTAEnrollment rg on r.companyId  = rg.companyId and r.recordType = rg.recordType " +
+            "where DATEDIFF(CURRENT_DATE, rg.lastModifiedDate) <= 60 order by rg.enrollmentId desc " +
+            "limit #{offset}, #{pagesize} ")
+    List<GTAEnrollmentExport> getGTAEnrollment(@Param("offset") Integer offset
+          , @Param("pagesize") Integer pagesize);
 }
