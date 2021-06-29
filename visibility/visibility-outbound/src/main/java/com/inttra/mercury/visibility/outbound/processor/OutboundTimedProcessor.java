@@ -67,16 +67,16 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     }
 
     // If IPF is unlocked then continue processing
-    // If IPF has been locked for more than 30 minutes, then assume error has occurred
-    // Unlock IPF and continue processing
+    // OR
+    // If IPF has been locked for more than 30 minutes and forced IPF Unlock is valid, then continue processing
     private boolean canContinue(OutboundThreshold threshold) {
         return threshold.isNotLocked() ||
-            (getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
+                ((getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
                     containerEventOutboundThresholdDao.unlockThreshold(
                             threshold.getIntegrationProfileFormatId(),
                             0,
                             Instant.now().toEpochMilli(),
-                            threshold.getLastTransactionCreationDatetime());
+                            threshold.getLastTransactionCreationDatetime()));
     }
 
     private void lockAndGenerateOutput(OutboundThreshold threshold) {
