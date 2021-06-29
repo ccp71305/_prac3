@@ -70,7 +70,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     // OR
     // If IPF has been locked for more than 30 minutes and forced IPF Unlock is valid, then continue processing
     private boolean canContinue(OutboundThreshold threshold) {
-        return threshold.isNotLocked() ||
+        return (threshold.isNotLocked()  && threshold.getTransactionCount() > 0) ||
                 ((getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
                     containerEventOutboundThresholdDao.unlockThreshold(
                             threshold.getIntegrationProfileFormatId(),
@@ -91,7 +91,8 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
             log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
             log.debug("transactionsPerFile <= transactionCount -> {} <= {} -> {}", transactionsPerFile, threshold.getTransactionCount() , (transactionsPerFile <= threshold.getTransactionCount()));
-            if ((transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
+            if (threshold.getTransactionCount() > 0 &&
+                    (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
                 if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
                     locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);
@@ -99,7 +100,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
                     log.debug("IPF ID {} is already locked", ipfId);
                 }
             } else {
-                log.debug("Did not reach threshold. Skipping outbound");
+                log.debug("Did not reach threshold or no transactions to process. Skipping outbound");
             }
         } catch (Exception e) {
             log.error("Failed to process outbound for IPF: {}", ipfId, e);

@@ -166,7 +166,7 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            logger.debug("Did not reach threshold. Skipping outbound"); times=1;
+            logger.debug("Did not reach threshold. Skipping outbound"); times=0;
         }};
     }
 
