@@ -20,9 +20,9 @@ public class ContainerEventOutboundThresholdDao {
     }
 
     public boolean incrementTransactionCount(Integer integrationProfileFormatId, Integer transactionsPerFile, Integer timeLimitInMinutes) {
-        int rowsUpdated = mapper.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile,timeLimitInMinutes);
+        int rowsUpdated = mapper.incrementTransactionCount(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
         if (rowsUpdated == 0) {
-            rowsUpdated = mapper.addOutboundThreshold(integrationProfileFormatId, transactionsPerFile,timeLimitInMinutes);
+            rowsUpdated = mapper.addOutboundThreshold(integrationProfileFormatId, transactionsPerFile, timeLimitInMinutes);
         }
         return (rowsUpdated == 1);
     }

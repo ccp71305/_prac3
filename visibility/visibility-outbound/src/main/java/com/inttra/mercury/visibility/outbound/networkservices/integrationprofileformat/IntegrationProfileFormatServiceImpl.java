@@ -33,7 +33,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
         this.client = client;
         this.serviceDefinition = serviceDefinition;
         this.formatService = formatService;
-        System.out.println("this is it");
     }
 
     @Override

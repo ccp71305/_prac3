@@ -36,7 +36,7 @@ public interface ContainerEventOutboundThresholdMapper {
 
     // Unlock with details
     @Update({"UPDATE ContainerEvent.OutboundThreshold ",
-            "SET transactionCount = transactionCount - #{outboundTransactionCount} ",
+            "SET transactionCount = GREATEST(transactionCount - #{outboundTransactionCount},0) ",
             ", lastExecutionDatetime = #{lastExecutionDatetime}",
             ", lastTransactionCreationDatetime = #{lastTransactionCreationDatetime}",
             ", locked = #{locked}",

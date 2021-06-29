@@ -77,7 +77,7 @@ public class OutboundTimedProcessorTest {
         }
         localOutboundTimedProcessor.stop();
         new Verifications() {{
-            localOutboundTimedProcessor.process((LocalDateTime) any); times = 2;
+            localOutboundTimedProcessor.process((LocalDateTime) any); times = 1;
         }};
     }
 
