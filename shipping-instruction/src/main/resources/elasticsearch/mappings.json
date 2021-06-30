@@ -70,28 +70,20 @@
       "search_analyzer":"text_search_analyzer"
     },
     "carrierBookingNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "shipperReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "forwarderReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "blReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "carrierScac":{
       "type":"keyword",
