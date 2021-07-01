@@ -50,6 +50,10 @@ public class ParticipantService {
         return resolveAliasByOwnerId(INTTRA.getId(), aliasValue);
     }
 
+    public Alias getAliasForParticipant(int ownerId, int participantId) {
+        return participantAliasService.getByParticipantId(participantId, ownerId);
+    }
+
     @WithLocalCache(cacheName = "RESOLVE_ALIAS_BY_COMPANY_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
         Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
