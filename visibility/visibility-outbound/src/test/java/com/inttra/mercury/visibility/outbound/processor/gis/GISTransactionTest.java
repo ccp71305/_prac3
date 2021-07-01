@@ -4,7 +4,10 @@ import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyAliasService;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.outbound.TestUtil;
+import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -14,13 +17,19 @@ import java.util.List;
 import static com.inttra.mercury.visibility.outbound.TestUtil.scac;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class GISTransactionTest {
     GISTransaction gisTransaction;
+    @Mocked
+    private ParticipantService participantService;
+
+    @Mocked
+    private GeographyAliasService geographyAliasService;
 
     @Before
     public void setup() {
-        gisTransaction = new GISTransaction();
+        gisTransaction = new GISTransaction(participantService, geographyAliasService);
     }
 
     @Test
@@ -161,5 +170,36 @@ public class GISTransactionTest {
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
         assertEquals(20, transaction.size());
+    }
+
+    @Test
+    public void transportDetailsNoDates() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
+                .forEach(transportationLocation -> transportationLocation.setTransportationDates(null));
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        List<String> transaction = Arrays.asList(result.split("\n"));
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                        transaction.get(20).trim().length() == 53);
+    }
+
+    @Test
+    public void transportDetailsIgnoreDates() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        containerEvent.getContainerEventSubmission()
+                .getTransportationDetails()
+                .getTransportationLocations()
+                .iterator()
+                .next()
+                .getTransportationDates()
+                .forEach(transportationDate -> transportationDate.setIgnoreForOutbound(true));
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        List<String> transaction = Arrays.asList(result.split("\n"));
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                transaction.get(20).trim().length() == 53);
     }
 }

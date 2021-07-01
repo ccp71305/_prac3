@@ -19,7 +19,11 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyAliasService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,8 +36,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Singleton
 @Slf4j
@@ -63,8 +69,14 @@ public class GISTransaction {
             TransportationDateType.ActualDepartureDate, "186"
     );
 
+    private final ParticipantService participantService;
+    private final GeographyAliasService geographyAliasService;
+
     @Inject
-    public GISTransaction() {
+    public GISTransaction(ParticipantService participantService,
+                          GeographyAliasService geographyAliasService) {
+        this.participantService = participantService;
+        this.geographyAliasService = geographyAliasService;
     }
 
     public String build(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
@@ -78,8 +90,8 @@ public class GISTransaction {
         if (preferences == null || preferences.isEmpty()) {
             return true;
         }
-        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "");
-        boolean excludeCarrier = carrierList.contains(containerEventInbound.getContainerEventSubmission().getCarrierScac().toUpperCase() + ",");
+        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "") + ",";
+        boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
                 && containerEventInbound.getEnrichedProperties().getMatchedBookings().iterator().next().isNonInttraBooking();
         return excludeCarrier || excludeNonInttraBooking;
@@ -198,7 +210,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.HNAMECC315.getStringFormat()
                 , GISFileSegmentFormat.HNAMECC315.name()
                 , "CA"
-                , containerEventInbound.getContainerEventSubmission().getCarrierScac()
+                , getScacCode(containerEventOutbound, containerEventInbound)
                 , "160"
                 , "87"
                 , "EMPTY"
@@ -291,7 +303,8 @@ public class GISTransaction {
                                       Set<ReferenceType> includedReferences) {
         while (references.hasNext() && (maxRefCount > 0)) {
             Reference reference = references.next();
-            if (includedReferences.contains(reference.getReferenceType())) {
+            if (!reference.isIgnoreForOutbound() &&
+                    includedReferences.contains(reference.getReferenceType())) {
                 switch (reference.getReferenceType()) {
                     case PurchaseOrderNumber:
                         maxRefCount--;
@@ -358,7 +371,6 @@ public class GISTransaction {
 
     }
 
-    ///TODO: resolve to alias, for given customer
     private String buildDSTSLOC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
 /* GIS Elements
           - name: DSTSLOC315_LocQua
@@ -371,12 +383,13 @@ public class GISTransaction {
           - name: DSTSLOC315_LocID2
           - name: DSTSLOC315_LocCodeQua2
 */
+
         Location eventLocation = containerEventInbound.getContainerEventSubmission().getEventLocation();
         Geography resolvedEventLocation = containerEventInbound.getEnrichedProperties().getEventLocationGeography();
         return String.format(GISFileSegmentFormat.DSTSLOC315.getStringFormat()
                 , GISFileSegmentFormat.DSTSLOC315.name()
                 , "175"
-                , resolvedEventLocation.getUnLocode()
+                , getLocationUnCode(containerEventOutbound, resolvedEventLocation)
                 , "139"
                 , "UN"
                 , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
@@ -427,7 +440,6 @@ public class GISTransaction {
         );
     }
 
-    //TODO: Resolve aliases for locations
     private String buildDTRANLOC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
 /* GIS Elements
           - name: DTRANLOC315_LocQua
@@ -439,61 +451,64 @@ public class GISTransaction {
           - name: DTRANLOC315_Date
           - name: DTRANLOC315_DateFormat
 */
-        TransportationDetail transportationDetail = containerEventInbound.getContainerEventSubmission().getTransportationDetails();
-        if (transportationDetail == null) {
-            return "";
-        }
-        Set<TransportationLocation> transportationLocations = transportationDetail.getTransportationLocations();
-        if (transportationLocations == null || transportationLocations.isEmpty()) {
-            return "";
-        }
-        StringBuilder sb = new StringBuilder();
-        for (TransportationLocation transportationLocation : transportationLocations) {
-            if (!transportationLocation.isIgnoreForOutbound()) {
-                Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getLocationType());
-                Set<TransportationDate> transportationDates = transportationLocation.getTransportationDates();
-                if (transportationDates == null || transportationDates.isEmpty()) {
-                    sb.append(
-                            String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
-                                    , GISFileSegmentFormat.DTRANLOC315.name()
-                                    , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
-                                    , (resolvedLocation != null) ? resolvedLocation.getUnLocode() : transportationLocation.getIdentifierValue()
-                                    , "139"
-                                    , "UN"
-                                    , (Strings.isNullOrEmpty(transportationLocation.getName()))
-                                            ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
-                                            : transportationLocation.getName()
-                                    , ""
-                                    , ""
-                                    , ""
-                            )
-                    ).append("\n");
-                } else {
-                    for (TransportationDate transportationDate : transportationDates) {
-                        String dateValue = transportationDate.getDateTime().getDateValue();
-                        LocalDateTime transportationDateTime = transportationDate.getDateTime().getDateFormat().toLocalDateTime(dateValue);
-                        String transportationDateTimeString = DateFormat.CCYYMMDDHHMMSS.toString(transportationDateTime) + "GMT";
 
-                        sb.append(
-                                String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
-                                        , GISFileSegmentFormat.DTRANLOC315.name()
-                                        , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
-                                        , (resolvedLocation != null) ? resolvedLocation.getUnLocode() : transportationLocation.getIdentifierValue()
-                                        , "139"
-                                        , "UN"
-                                        , (Strings.isNullOrEmpty(transportationLocation.getName()))
-                                                ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
-                                                : transportationLocation.getName()
-                                        , GIS_LOCATION_DATE_QUALIFIER.get(transportationDate.getDateType())
-                                        , transportationDateTimeString
-                                        , "303"
-                                )
-                        ).append("\n");
-                    }
-                }
-            }
+        if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() == null ||
+                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations() == null ||
+                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().isEmpty()) {
+            return "";
         }
-        return sb.substring(0, sb.length()-1);
+        return containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
+                .stream()
+                .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
+                .flatMap(transportationLocation -> {
+                    String locationPart = buildTransportationLocation(containerEventOutbound, containerEventInbound, transportationLocation);
+
+                    // Get valid transportation dates
+                    Set<TransportationDate> transportationDates = Objects.requireNonNullElse(transportationLocation.getTransportationDates(), new HashSet<TransportationDate>())
+                            .stream()
+                            .filter(transportationDate -> !transportationDate.isIgnoreForOutbound())
+                            .collect(Collectors.toSet());
+
+                    if (transportationDates.isEmpty()) {
+                        return Stream.of(locationPart +
+                                String.format(GISFileSegmentFormat.DTRANLOC315_DATE.getStringFormat()
+                                , ""
+                                , ""
+                                , ""));
+                    } else {
+                        return transportationDates.stream()
+                                .map(transportationDate -> {
+                                    return locationPart + buildTransportationLocationDate(transportationDate);
+                                });
+                    }
+                })
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String buildTransportationLocation(ContainerEventOutbound containerEventOutbound,
+                                               ContainerEvent containerEventInbound,
+                                               TransportationLocation transportationLocation) {
+        Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getLocationType());
+        return String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
+                , GISFileSegmentFormat.DTRANLOC315.name()
+                , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
+                , (resolvedLocation != null) ? getLocationUnCode(containerEventOutbound, resolvedLocation) : transportationLocation.getIdentifierValue()
+                , "139"
+                , "UN"
+                , (Strings.isNullOrEmpty(transportationLocation.getName()))
+                        ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
+                        : transportationLocation.getName());
+    }
+
+    private String buildTransportationLocationDate(TransportationDate transportationDate) {
+        String dateValue = transportationDate.getDateTime().getDateValue();
+        LocalDateTime transportationDateTime = transportationDate.getDateTime().getDateFormat().toLocalDateTime(dateValue);
+        String transportationDateTimeString = DateFormat.CCYYMMDDHHMMSS.toString(transportationDateTime) + "GMT";
+        return String.format(GISFileSegmentFormat.DTRANLOC315_DATE.getStringFormat()
+                , GIS_LOCATION_DATE_QUALIFIER.get(transportationDate.getDateType())
+                , transportationDateTimeString
+                , "303"
+        );
     }
 
     private String buildDEQUIPM315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
@@ -522,5 +537,27 @@ public class GISTransaction {
                         ? ""
                         : (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) ? "E" : "L"
         );
+    }
+
+    private String getScacCode(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        if (customer.isPresent()) {
+            Alias participantAlias = participantService.getAliasForParticipant(customer.get().getId(), containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+            if (participantAlias != null) {
+                return participantAlias.getAlias();
+            }
+        }
+        return containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode();
+    }
+
+    private String getLocationUnCode(ContainerEventOutbound containerEventOutbound, Geography geography) {
+        Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        if (customer.isPresent()) {
+            Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyAliasService.getByLocationIdAndOwnerId(geography.getLocationId(), customer.get().getId());
+            if (geoAlias.isPresent()) {
+                return geoAlias.get().getAlias();
+            }
+        }
+        return geography.getUnLocode();
     }
 }

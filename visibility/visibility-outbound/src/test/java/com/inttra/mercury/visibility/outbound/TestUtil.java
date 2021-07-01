@@ -1,5 +1,7 @@
 package com.inttra.mercury.visibility.outbound;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
@@ -56,7 +58,7 @@ public class TestUtil {
                 .activeFlag(true)
                 .hashKey(hashKey)
                 .inttraCompanyId(inttraCompanyId)
-                .actions(List.of(createAction()))
+                .actions(Lists.newArrayList(createAction()))
                 .preferences(createPreferences())
                 .build();
     }
@@ -114,7 +116,7 @@ public class TestUtil {
     public static String seal1 = "s1";
     public static String seal2 = "s2";
     public static String seal3 = "s3";
-    public static Set<String> sealNumbers = Set.of(seal1, seal2, seal3);
+    public static Set<String> sealNumbers = Sets.newHashSet(seal1, seal2, seal3);
     public static EquipmentDetail createEquipmentDetail() {
         return EquipmentDetail.builder()
                 .equipmentReference(equipmentReference)
@@ -131,7 +133,7 @@ public class TestUtil {
                 .referenceType(carrierRefType)
                 .referenceValue(carrierRefValue)
                 .build();
-        return Set.of(carrierRef);
+        return Sets.newHashSet(carrierRef);
     }
 
     public static String vesselName = "vessel";
@@ -164,7 +166,7 @@ public class TestUtil {
                 .identifierValue(locationIdentifier)
                 .identifierType(locationIdentifierType)
                 .locationType(locationType)
-                .transportationDates(Set.of(createTransportationDate()))
+                .transportationDates(Sets.newHashSet(createTransportationDate()))
                 .ignoreForOutbound(false)
                 .build();
     }
@@ -174,14 +176,14 @@ public class TestUtil {
         return TransportationDetail.builder()
                 .vesselDetails(createVesselDetail())
                 .voyageNumber(voyageNumber)
-                .transportationLocations(Set.of(createTransportationLocation()))
+                .transportationLocations(Sets.newHashSet(createTransportationLocation()))
                 .build();
     }
 
     public static String scac = "SCAC";
     public static String eventCode = "AA";
-    public static List<String> comments = List.of("comment 1");
-    public static Set<String> recipients = Set.of("recipient1", "recipient2");
+    public static List<String> comments = Lists.newArrayList("comment 1");
+    public static Set<String> recipients = Sets.newHashSet("recipient1", "recipient2");
     public static ContainerEventSubmission createContainerEventSubmission() {
         return ContainerEventSubmission.builder()
                 .carrierScac(scac)
@@ -220,8 +222,8 @@ public class TestUtil {
         );
     }
 
-    public static Set<MatchedBooking> matchedBookings = Set.of(MatchedBooking.builder().bookingNumber(carrierRefValue).nonInttraBooking(false).build());
-    public static Set<Reference> matchedReferences = Set.of(
+    public static Set<MatchedBooking> matchedBookings = Sets.newHashSet(MatchedBooking.builder().bookingNumber(carrierRefValue).nonInttraBooking(false).build());
+    public static Set<Reference> matchedReferences = Sets.newHashSet(
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.ConsigneeReferenceNumber).build(),
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.INTTRAReferenceNumber).build(),
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.ContractPartyReferenceNumber).build(),
@@ -231,7 +233,7 @@ public class TestUtil {
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.PurchaseOrderNumber).build(),
             Reference.builder().referenceValue("r1").referenceType(ReferenceType.ShipmentID).build()
             );
-    public static Set<Subscription> subscriptions = Set.of(createSubscription());
+    public static Set<Subscription> subscriptions = Sets.newHashSet(createSubscription());
 
     public static ContainerEventEnrichedProperties createContainerEventEnrichedProperties() {
         return ContainerEventEnrichedProperties.builder()
