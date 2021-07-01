@@ -17,6 +17,8 @@ import java.util.Comparator;
 @DynamoDBDocument
 public class Geography implements Comparable<Geography> {
 
+    private Integer locationId;
+
     private String locationName;
 
     private String countryName;

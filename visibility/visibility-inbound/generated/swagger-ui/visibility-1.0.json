@@ -360,6 +360,10 @@
     "Geography" : {
       "type" : "object",
       "properties" : {
+        "locationId" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
         "locationName" : {
           "type" : "string"
         },
