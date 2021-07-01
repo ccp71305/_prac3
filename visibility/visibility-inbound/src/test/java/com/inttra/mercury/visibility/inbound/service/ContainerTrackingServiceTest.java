@@ -53,7 +53,7 @@ public class ContainerTrackingServiceTest {
     public void testDynamoXMLPayloadTransferToExpectedContainers() throws Exception {
 
         // prepare test data
-        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography("New York", "US", "USNYC", null)));
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
         ContainerTrackingEventMessageConverter containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
 
         String xml1 = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/payloadMessage1.xml");
