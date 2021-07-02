@@ -14,7 +14,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -48,7 +48,7 @@ public class ContainerEventValidatorTest {
     private static final String ISO_CONTAINER_TYPE = "4500";
 
     @Mocked
-    private GeographyServiceImpl geographyService;
+    private GeographyResolutionService geographyResolutionService;
     @Mocked
     private ParticipantService participantService;
     @Mocked
@@ -60,7 +60,7 @@ public class ContainerEventValidatorTest {
 
     @Before
     public void setup() {
-        containerEventValidator = new ContainerEventValidator(geographyService, participantService, containerTypeService, statusEventCodeService);
+        containerEventValidator = new ContainerEventValidator(geographyResolutionService, participantService, containerTypeService, statusEventCodeService);
     }
 
     @Test
@@ -413,7 +413,7 @@ public class ContainerEventValidatorTest {
             participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
-            geographyService.getByAliasAndOwnerId(anyString, anyInt);
+            geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
             result = Optional.empty();
         }};
 
@@ -437,10 +437,10 @@ public class ContainerEventValidatorTest {
             participantService.getByScacCode(anyString);
             result = Optional.of(networkParticipant);
 
-            geographyService.getByAliasAndOwnerId(anyString, anyInt);
+            geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
             result = Optional.empty();
 
-            geographyService.getByLocationCode(anyString);
+            geographyResolutionService.getGeographyByUnlocCode(anyString);
             result = Optional.empty();
         }};
 
@@ -721,7 +721,7 @@ public class ContainerEventValidatorTest {
             }
 
             if (validLocation != null) {
-                geographyService.getByLocationCode(anyString);
+                geographyResolutionService.getGeographyByUnlocCode(anyString);
                 result = (validLocation) ? Optional.of(GEOGRAPHY) : Optional.empty();
             }
 
