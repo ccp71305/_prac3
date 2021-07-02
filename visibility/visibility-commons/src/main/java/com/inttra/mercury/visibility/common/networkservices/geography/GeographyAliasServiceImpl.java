@@ -17,20 +17,19 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
 
     private final NetworkServiceClient client;
     private final ServiceDefinition geoAliasDefinition;
-    private final String aliasNameUrl;
-    private final String aliasUrl;
+    private final String aliasByNameUrl;
+    private final String aliasByIdUrl;
 
     @Inject
     public GeographyAliasServiceImpl(@Named(GEO_ALIAS_SERVICE_KEY) ServiceDefinition geoAliasDefinition,
                                      NetworkServiceClient client) {
         this.client = client;
         this.geoAliasDefinition = geoAliasDefinition;
-        String url = geoAliasDefinition.getUri();
-        if (url.contains(ALIASES)) {
-            url = url.replaceAll(ALIASES, "").trim();
-        }
-        aliasUrl = url.replaceAll("/+$", "") + "/";
-        aliasNameUrl = aliasUrl + ALIASES + "/";
+
+        // assume url ends with /aliases as in
+        // (baseurl)/network/geography/aliases
+        aliasByNameUrl = geoAliasDefinition.getUri() + "/";
+        aliasByIdUrl = geoAliasDefinition.getUri().replaceAll(ALIASES +  "$", "");
     }
 
     @WithLocalCache(cacheName = "GEO_ALIAS_BY_ALIAS_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
@@ -40,7 +39,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         }
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", ownerId);
-        return client.get(aliasNameUrl + alias, params, Alias.class);
+        return client.get(aliasByNameUrl + alias, params, Alias.class);
     }
 
     @WithLocalCache(cacheName = "GEO_ALIAS_BY_ID_CACHE", maximumSize = 1000, expireAfterWriteInMinutes = 30, enableMetrics = true)
@@ -50,7 +49,7 @@ public class GeographyAliasServiceImpl implements GeographyAliasService {
         }
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.putSingle("ownerId", ownerId);
-        String serviceUri = aliasUrl + locationId + "/" + ALIASES;
+        String serviceUri = aliasByIdUrl + locationId + "/" + ALIASES;
         return client.get(serviceUri, params, Alias.class);
     }
 }
