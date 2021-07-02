@@ -19,7 +19,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyAliasService;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
@@ -70,13 +70,13 @@ public class GISTransaction {
     );
 
     private final ParticipantService participantService;
-    private final GeographyAliasService geographyAliasService;
+    private final GeographyResolutionService geographyResolutionService;
 
     @Inject
     public GISTransaction(ParticipantService participantService,
-                          GeographyAliasService geographyAliasService) {
+                          GeographyResolutionService geographyResolutionService) {
         this.participantService = participantService;
-        this.geographyAliasService = geographyAliasService;
+        this.geographyResolutionService = geographyResolutionService;
     }
 
     public String build(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
@@ -388,7 +388,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.DSTSLOC315.getStringFormat()
                 , GISFileSegmentFormat.DSTSLOC315.name()
                 , "175"
-                , getLocationUnCode(containerEventOutbound, resolvedEventLocation)
+                , getAliasOrLocationUnCode(containerEventOutbound, resolvedEventLocation.getUnLocode())
                 , "139"
                 , "UN"
                 , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
@@ -491,7 +491,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
                 , GISFileSegmentFormat.DTRANLOC315.name()
                 , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
-                , (resolvedLocation != null) ? getLocationUnCode(containerEventOutbound, resolvedLocation) : transportationLocation.getIdentifierValue()
+                , (resolvedLocation != null) ? getAliasOrLocationUnCode(containerEventOutbound, resolvedLocation.getUnLocode()) : transportationLocation.getIdentifierValue()
                 , "139"
                 , "UN"
                 , (Strings.isNullOrEmpty(transportationLocation.getName()))
@@ -549,14 +549,14 @@ public class GISTransaction {
         return containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode();
     }
 
-    private String getLocationUnCode(ContainerEventOutbound containerEventOutbound, Geography geography) {
+    private String getAliasOrLocationUnCode(ContainerEventOutbound containerEventOutbound, String unloc) {
         Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
-            Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyAliasService.getByLocationIdAndOwnerId(geography.getLocationId(), customer.get().getId());
+            Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyResolutionService.getAliasByUnlocCodeAndOwner(unloc, customer.get().getId());
             if (geoAlias.isPresent()) {
                 return geoAlias.get().getAlias();
             }
         }
-        return geography.getUnLocode();
+        return unloc;
     }
 }

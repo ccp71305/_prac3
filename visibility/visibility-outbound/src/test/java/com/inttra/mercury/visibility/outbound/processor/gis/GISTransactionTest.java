@@ -4,7 +4,7 @@ import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyAliasService;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import mockit.Mocked;
@@ -25,11 +25,11 @@ public class GISTransactionTest {
     private ParticipantService participantService;
 
     @Mocked
-    private GeographyAliasService geographyAliasService;
+    private GeographyResolutionService geographyResolutionService;
 
     @Before
     public void setup() {
-        gisTransaction = new GISTransaction(participantService, geographyAliasService);
+        gisTransaction = new GISTransaction(participantService, geographyResolutionService);
     }
 
     @Test
