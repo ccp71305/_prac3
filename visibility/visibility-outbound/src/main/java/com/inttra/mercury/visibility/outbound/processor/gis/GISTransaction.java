@@ -90,7 +90,7 @@ public class GISTransaction {
         if (preferences == null || preferences.isEmpty()) {
             return true;
         }
-        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "") + ",";
+        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "").toUpperCase() + ",";
         boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
                 && containerEventInbound.getEnrichedProperties().getMatchedBookings().iterator().next().isNonInttraBooking();
@@ -368,7 +368,6 @@ public class GISTransaction {
                 , "AAI"
                 , comments.get(0))
                 : "";
-
     }
 
     private String buildDSTSLOC315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
