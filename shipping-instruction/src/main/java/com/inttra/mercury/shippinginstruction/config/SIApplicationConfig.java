@@ -19,6 +19,10 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private ESConfiguration siElasticSearch;
 
+    @JsonProperty
+    @NotNull
+    private ESReindexConfiguration reindexESConfiguration;
+
     @Valid
     @NotNull
     @JsonProperty
