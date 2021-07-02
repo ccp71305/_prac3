@@ -164,10 +164,10 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 		JestClient client = JestModule.newClient(elasticConfig);
 
 		//alias
+		//JestResult result = client.execute(new ModifyAliases.Builder(
+				//new RemoveAliasMapping.Builder(siConfig.getReindexESConfiguration().getSourceIndex(),
+						//siConfig.getReindexESConfiguration().getAlias()).build()).build());
 		JestResult result = client.execute(new ModifyAliases.Builder(
-				new RemoveAliasMapping.Builder(siConfig.getReindexESConfiguration().getSourceIndex(),
-						siConfig.getReindexESConfiguration().getAlias()).build()).build());
-		result = client.execute(new ModifyAliases.Builder(
 				new AddAliasMapping.Builder(siConfig.getReindexESConfiguration().getTargetIndex(),
 						siConfig.getReindexESConfiguration().getAlias()).build()).build());
 
