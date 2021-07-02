@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.networkservices.geography.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +17,7 @@ import java.util.Comparator;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBDocument
 public class Geography implements Comparable<Geography> {
-
+    @JsonIgnore
     private Integer locationId;
 
     private String locationName;
