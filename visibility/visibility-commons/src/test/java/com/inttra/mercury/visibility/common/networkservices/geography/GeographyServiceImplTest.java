@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.common.networkservices.geography;
 
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -14,7 +13,6 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class GeographyServiceImplTest {
@@ -55,30 +53,5 @@ public class GeographyServiceImplTest {
         assertTrue(result.isEmpty());
     }
 
-    @Test
-    public void aliasNotFound() {
-        new Expectations() {{
-            geographyAliasService.getByAliasAndOwnerId(anyString, anyInt);
-            result = Optional.empty();
-        }};
-        Optional<Geography> result = geographyService.getByAliasAndOwnerId("alias", 1);
-        assertTrue(result.isEmpty());
-    }
 
-    @Test
-    public void aliasFound() {
-        Alias alias = new Alias();
-        alias.setRefId(2);
-
-        Geography geography = new Geography();
-        new Expectations() {{
-            geographyAliasService.getByAliasAndOwnerId(anyString, anyInt);
-            result = Optional.of(alias);
-
-            client.get(anyString, null, (GenericType<Geography>)any);
-            result = Optional.of(geography);
-        }};
-        Optional<Geography> result = geographyService.getByAliasAndOwnerId("alias", 1);
-        assertEquals(geography, result.get());
-    }
 }
