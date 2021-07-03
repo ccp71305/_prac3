@@ -7,10 +7,10 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
