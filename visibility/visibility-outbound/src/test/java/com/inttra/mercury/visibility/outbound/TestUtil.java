@@ -5,7 +5,6 @@ import com.google.common.collect.Sets;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -30,6 +29,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.converters.Stat
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;

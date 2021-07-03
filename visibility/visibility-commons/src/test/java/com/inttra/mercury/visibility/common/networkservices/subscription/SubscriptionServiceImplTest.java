@@ -1,9 +1,9 @@
 package com.inttra.mercury.visibility.common.networkservices.subscription;
 
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
