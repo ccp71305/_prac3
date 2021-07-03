@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -41,13 +42,15 @@ public class Subscription {
 
     @JsonIgnore
     public List<Action> getEDIActions(){
-        return actions.stream()
+        return (actions == null)
+                ? new ArrayList<>()
+                : actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.EDI))
                 .collect(Collectors.toList());
     }
 
     public Boolean getActiveFlag() {
-        return activeFlag == null ? true : activeFlag;
+        return activeFlag == null || activeFlag;
     }
 
 }
