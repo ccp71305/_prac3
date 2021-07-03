@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.common.networkservices.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Condition;
 import com.inttra.mercury.subscription.model.ConditionOperator;
@@ -47,40 +46,8 @@ public class Subscription {
                 .collect(Collectors.toList());
     }
 
-    @JsonIgnore
-    public List<Action> getEDIAndEDIWebHookActions(){
-        return actions.stream()
-                .filter(action -> (action.getActionType().equals(ActionType.EDI) ||action.getActionType().equals(ActionType.EDI_WEBHOOK)))
-                .collect(Collectors.toList());
-    }
-
-    @JsonIgnore
-    public List<Action> getEmailActions(){
-        return  actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.EMAIL))
-                .collect(Collectors.toList());
-    }
-
-    @JsonIgnore
-    public List<Action> getErrorEmailActions(){
-        return  actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
-                .collect(Collectors.toList());
-    }
-
-    public ConditionOperator getConditionOperator() {
-        return conditionOperator == null ? ConditionOperator.AND : conditionOperator;
-    }
-
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
-    }
-
-    @JsonIgnore
-    public List<Action> getWebHookActions() {
-        return actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.WEBHOOK))
-                .collect(Collectors.toList());
     }
 
 }
