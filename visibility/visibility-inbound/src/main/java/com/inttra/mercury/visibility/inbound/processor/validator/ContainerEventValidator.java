@@ -304,7 +304,9 @@ public class ContainerEventValidator {
         }
         return recipients.stream()
                 .filter(StringUtils::isNotBlank)
-                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient.trim()).orElse(null))
+                .map(String::trim)
+                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
+                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null)))
                 .filter((Objects::nonNull))
                 .collect(Collectors.toSet());
     }
