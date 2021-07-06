@@ -5,9 +5,11 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
 
 import java.util.List;
+import java.util.Optional;
 
 @ImplementedBy(IntegrationProfileFormatServiceImpl.class)
 public interface IntegrationProfileFormatService {
     List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params);
     IntegrationProfileFormat getIntegrationProfileFormat(String id);
+    IntegrationProfileFormat getAndSetDefaultValues(Optional<IntegrationProfileFormat> optionalIntegrationProfileFormat);
 }

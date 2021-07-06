@@ -271,8 +271,6 @@ public class IntegrationSubscriptionServiceTest {
                         .value("1")
                         .build()
         ));
-        IntegrationProfileFormat ipf4 = new IntegrationProfileFormat();
-        ipf4.setIntegrationProfileId(4);
         Format format = new Format();
         format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
         new Expectations() {{
@@ -282,8 +280,6 @@ public class IntegrationSubscriptionServiceTest {
             result = ipf2;
             integrationProfileFormatService.getIntegrationProfileFormat("3");
             result = ipf3;
-            integrationProfileFormatService.getIntegrationProfileFormat("4");
-            result = ipf4;
             formatService.getFormat(anyString);
             result = format;
         }};
@@ -294,7 +290,6 @@ public class IntegrationSubscriptionServiceTest {
         assertTrue(result.containsKey(ipf1));
         assertTrue(result.containsKey(ipf2));
         assertTrue(result.containsKey(ipf3));
-        assertTrue(result.containsKey(ipf4));
     }
 
 }

@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
@@ -14,7 +13,6 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -122,37 +120,22 @@ public class IntegrationSubscriptionService {
                 .stream()
                 .map(entry -> {
                     IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(entry.getKey());
-                    Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
-                    if (!OUTBOUND_FORMAT_DIRECTION.equalsIgnoreCase(format.getDirectionCode())) {
+                    if (integrationProfileFormat == null) {
+                        log.error("Invalid IPF Id {}, for Subscription Ids [{}]", entry.getKey(), entry.getValue().stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")));
                         return null;
                     }
-                    //Default values to 1 when not present, instead of failing
-                    if (integrationProfileFormat.getIntegrationProfileFormatAttributes() == null) {
-                        integrationProfileFormat.setIntegrationProfileFormatAttributes(new ArrayList<>());
+
+                    Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+                    if (format == null) {
+                        log.error("Invalid Format Id {}, for IPF Id {}", integrationProfileFormat.getFormatId(), entry.getKey());
+                        return null;
+                    } else if (!OUTBOUND_FORMAT_DIRECTION.equalsIgnoreCase(format.getDirectionCode())) {
+                        return null;
                     }
-                    if (integrationProfileFormat.getTransactionsPerFile() == null) {
-                        log.warn("IPF ID: {}, missing Transactions Per File. Defaulting to 1", integrationProfileFormat.getIntegrationProfileFormatId());
-                        integrationProfileFormat.getIntegrationProfileFormatAttributes().add(createTransactionsPerFileAttribute());
-                    }
-                    if (integrationProfileFormat.getTimeLimitInMinutes() == null) {
-                        log.warn("IPF ID: {}, missing Time Limit In Minutes. Defaulting to 1", integrationProfileFormat.getIntegrationProfileFormatId());
-                        integrationProfileFormat.getIntegrationProfileFormatAttributes().add(createRimeLimitInMinutesAttribute());
-                    }
+
                     return Map.entry(integrationProfileFormat, entry.getValue().iterator().next());
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    }
-
-    private IntegrationProfileFormatAttribute createTransactionsPerFileAttribute() {
-        return createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name(), "1");
-    }
-
-    private IntegrationProfileFormatAttribute createRimeLimitInMinutesAttribute() {
-        return createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name(), "1");
-    }
-
-    private IntegrationProfileFormatAttribute createIntegrationProfileFormatAttribute(String code, String value) {
-        return new IntegrationProfileFormatAttribute(-1, code, value, null, null, null, null);
     }
 }
