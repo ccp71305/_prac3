@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.external.msc.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.*;
 import lombok.Data;
 
 import java.util.List;
@@ -8,7 +8,14 @@ import java.util.List;
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TransactionType {
+    @JsonProperty("SeqNo")
     private int seqNo;
+
     private TransactionHeaderType transactionHeader;
+
+    @JsonProperty("Schedules")
     private List<ScheduleType> schedules;
+
+    @JsonProperty("SeqNoSpecified")
+    private String seqNoSpecified;
 }

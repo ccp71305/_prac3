@@ -151,7 +151,7 @@ public abstract class ExternalClient<T> extends CommonClient implements External
                     externalServiceDefinition.getUri(),
                     mergedCarrierQueryParams,
                     externalServiceDefinition.getRetry(),
-                    defaultHeaders,
+                    getHeaders(),
                     responseType);
         } catch (CommonClientException e) {
             log.error("{}, cause; {}", e.getMessage(), e.getCause().getMessage());
@@ -191,15 +191,17 @@ public abstract class ExternalClient<T> extends CommonClient implements External
 
     private void setDefaultMultivaluedMaps() {
         setDefaultQueryParams();
-        setDefaultHeaders();
+        getHeaders();
     }
 
     private void setDefaultQueryParams() {
         copyMapToMultivaluedMap(externalServiceDefinition.getQueryParams(), defaultQueryParams);
     }
 
-    private void setDefaultHeaders() {
-        copyMapToMultivaluedMap(externalServiceDefinition.getHeaders(), defaultHeaders);
+    protected MultivaluedMap<String, Object> getHeaders() {
+        MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
+        copyMapToMultivaluedMap(externalServiceDefinition.getHeaders(), headers);
+        return headers;
     }
 
     private void copyMapToMultivaluedMap(Map<String, ?> source, MultivaluedMap<String, Object> destination ) {
