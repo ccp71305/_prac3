@@ -60,7 +60,7 @@ public abstract class ExternalClient<T> extends CommonClient implements External
         super(client);
         this.externalServiceDefinition = externalServiceDefinition;
         this.elasticSearchClient = elasticSearchClient;
-        setDefaultMultivaluedMaps();
+        setDefaultQueryParams();
         externalApi = buildRequestApi();
     }
 
@@ -187,11 +187,6 @@ public abstract class ExternalClient<T> extends CommonClient implements External
         } else {
             throw new IllegalArgumentException(String.format("Invalid method type %s was given for External Service Config %s", method, externalServiceDefinition.getName()));
         }
-    }
-
-    private void setDefaultMultivaluedMaps() {
-        setDefaultQueryParams();
-        getHeaders();
     }
 
     private void setDefaultQueryParams() {
