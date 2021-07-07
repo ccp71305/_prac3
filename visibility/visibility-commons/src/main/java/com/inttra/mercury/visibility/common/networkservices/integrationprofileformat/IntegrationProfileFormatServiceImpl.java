@@ -6,15 +6,19 @@ import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
@@ -47,7 +51,15 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
             paramsMap.putSingle("active", params.isActive());
         }
         Optional<List<IntegrationProfileFormat>> integrationProfileFormatList = client.get(serviceDefinition.getUri(), paramsMap, new GenericType<List<IntegrationProfileFormat>>(){});
-        return integrationProfileFormatList.orElse(Collections.emptyList());
+        return integrationProfileFormatList
+                .map(ipfList ->{
+                    return ipfList
+                            .stream()
+                            .map(ipf -> {return getAndSetDefaultValues(Optional.ofNullable(ipf));})
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+                })
+                .orElse(Collections.emptyList());
     }
 
     @Override
@@ -57,6 +69,28 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
             log.warn("Integration Profile Format ID cannot be blank");
             return null;
         }
-        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfileFormat.class).orElse(null);
+        return getAndSetDefaultValues(client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfileFormat.class));
+    }
+
+    @Override
+    public IntegrationProfileFormat getAndSetDefaultValues(Optional<IntegrationProfileFormat> optionalIntegrationProfileFormat) {
+        return optionalIntegrationProfileFormat
+                .map(ipf -> {
+                    if (ipf.getIntegrationProfileFormatAttributes() == null) {
+                        ipf.setIntegrationProfileFormatAttributes(new ArrayList<>());
+                    }
+                    if (ipf.getTransactionsPerFile() == null) {
+                        ipf.getIntegrationProfileFormatAttributes().add(createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name(), "1"));
+                    }
+                    if (ipf.getTimeLimitInMinutes() == null) {
+                        ipf.getIntegrationProfileFormatAttributes().add(createIntegrationProfileFormatAttribute(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name(), "1"));
+                    }
+                    return ipf;
+                })
+                .orElse(null);
+    }
+
+    private IntegrationProfileFormatAttribute createIntegrationProfileFormatAttribute(String code, String value) {
+        return new IntegrationProfileFormatAttribute(-1, code, value, null, null, null, null);
     }
 }

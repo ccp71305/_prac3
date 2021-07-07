@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
-import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
@@ -36,8 +35,6 @@ public class GISOutboundGeneratorTest {
     private S3WorkspaceService s3WorkspaceService;
     @Mocked
     private IntegrationProfileFormatService integrationProfileFormatService;
-    @Mocked
-    private FormatService formatService;
 
     private OutboundProcessorConfig config;
     private GISOutboundGenerator gisOutboundGenerator;
@@ -53,8 +50,7 @@ public class GISOutboundGeneratorTest {
                 gisTransaction,
                 s3WorkspaceService,
                 config,
-                integrationProfileFormatService,
-                formatService
+                integrationProfileFormatService
         );
     }
 

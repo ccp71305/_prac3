@@ -5,8 +5,6 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
-import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
-import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -33,7 +31,6 @@ public class GISOutboundGenerator {
     private final OutboundProcessorConfig config;
     private final String s3KeyPrefix;
     private final IntegrationProfileFormatService integrationProfileFormatService;
-    private final FormatService formatService;
 
     @Inject
     public GISOutboundGenerator(ContainerEventOutboundDao containerEventOutboundDao,
@@ -41,8 +38,7 @@ public class GISOutboundGenerator {
                                 GISTransaction gisTransaction,
                                 S3WorkspaceService s3WorkspaceService,
                                 OutboundProcessorConfig config,
-                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService,
-                                FormatService formatService) {
+                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService) {
         this.containerEventOutboundDao = containerEventOutboundDao;
         this.containerEventDao = containerEventDao;
         this.gisTransaction = gisTransaction;
@@ -50,7 +46,6 @@ public class GISOutboundGenerator {
         this.config = config;
         this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
         this.integrationProfileFormatService = integrationProfileFormatService;
-        this.formatService = formatService;
     }
 
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
@@ -60,6 +55,7 @@ public class GISOutboundGenerator {
         AtomicInteger fileCount = new AtomicInteger(0);
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(this::createBatchFile)
+                .filter(Objects::nonNull)
                 .forEach(fileContents -> {
                     fileCount.incrementAndGet();
                     persistToS3(fileContents, String.valueOf(ipfId));
@@ -85,23 +81,31 @@ public class GISOutboundGenerator {
     }
 
     private String createBatchFile(List<ContainerEventOutbound> containerEventOutboundList) {
-        return containerEventOutboundList.stream()
-                .map(this::generateTransaction)
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining("\n"));
+        StringBuilder sb = new StringBuilder();
+        for (ContainerEventOutbound containerEventOutbound : containerEventOutboundList) {
+            try {
+                String result =  generateTransaction(containerEventOutbound);
+                if (result == null) {
+                    // log event
+                } else {
+                    sb.append(result).append("\n");
+                }
+            } catch (Exception e) {
+                log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
+                //log event
+            }
+        }
+        return (sb.length() > 0)
+                ? sb.substring(0, sb.length()-1)
+                :null;
     }
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
-        try {
-            if (containerEventOutbound.getGisOutboundDetails() == null) {
-                containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
-            }
-            ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
-            return gisTransaction.build(containerEventOutbound, containerEvent);
-        } catch (Exception e) {
-            log.error("Did not create outbound transaction for IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-            return null;
+        if (containerEventOutbound.getGisOutboundDetails() == null) {
+            containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
         }
+        ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
+        return gisTransaction.build(containerEventOutbound, containerEvent);
     }
 
     private ContainerEvent getInboundContainerEvent(String inboundContainerEventId) {
@@ -114,10 +118,9 @@ public class GISOutboundGenerator {
 
     private void persistToS3(String fileContents, String ipfId) {
         IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
-        Format format = formatService.getFormat(String.valueOf(ipf.getFormatId()));
         String s3Key = s3KeyPrefix +
                 ipf.getReceiverEdiId() + "_" +
-                format.getFormat()  + "_" +
+                ipf.getFormat()  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + ".txt";
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3Key, fileContents);
@@ -131,7 +134,13 @@ public class GISOutboundGenerator {
 
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
         String fileContent = generateTransaction(containerEventOutbound);
-        persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
+        if (fileContent != null) {
+            persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
+            // log event
+        } else {
+            log.warn("Preference settings prevented outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
+            // log event
+        }
     }
 
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {

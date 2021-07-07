@@ -127,7 +127,7 @@ public class ConnectionInvitationService {
             final int[] deleteCounter = {0};
 
             connectionDetailsList.forEach(connectionDetails ->
-                            {if (connectionDetails.getTargetNetworkParticipantId() == participantConnection.getTargetNetworkParticipantId()) {
+                            {if (connectionDetails.getTargetNetworkParticipantId().equals(participantConnection.getTargetNetworkParticipantId())) {
                                         connectionDetails.setModule(participantConnection.getModule().toString());
                                         connectionDetails.setType(participantConnection.getType());
                                         connectionDetails.setGlobalNetworkParticipantId(clientParentId);
