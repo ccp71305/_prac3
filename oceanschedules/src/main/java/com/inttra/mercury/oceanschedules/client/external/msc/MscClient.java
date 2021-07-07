@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.time.DateUtils;
 
 
 import javax.ws.rs.HttpMethod;
@@ -24,7 +23,6 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -83,11 +81,9 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         Integer weeksOut = (Integer)inputQueryParam.get(WEEKS_OUT);
         int days = weeksOut * 7;
 
-        Date date = DateUtils.addDays(java.sql.Date.valueOf(fromDate), days);
-        LocalDate toDate = LocalDate.ofInstant(date.toInstant(), ZoneId.systemDefault());
-
+        LocalDate toDate = fromDate.plusDays(days);
         mscRequest.add(MSC_SEARCH_FROM_DATE, fromDate);
-        mscRequest.add(MSC_SEARCH_TO_DATE, LocalDate.parse(toDate.toString(), MSC_REQUEST_DATE_FORMATTER));
+        mscRequest.add(MSC_SEARCH_TO_DATE, toDate);
     }
 
 
@@ -104,16 +100,14 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         }
 
         List<TransactionType> transactions = carrierResponse.getMscSchedule().getTransactions();
-        if (transactions.isEmpty()) {
+        if (null == transactions || transactions.isEmpty()) {
             return Collections.emptyList();
         }
 
-        List<InttraSchedule> schedules = new ArrayList<>();
-        for(TransactionType transaction : transactions) {
-            InttraSchedule schedule = createInttraSchedule(transaction);
-            schedules.add(schedule);
-        }
-        return schedules;
+        return transactions
+                .parallelStream()
+                .map(this::createInttraSchedule)
+                .collect(Collectors.toList());
     }
 
 
@@ -121,11 +115,13 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         InttraSchedule inttraSchedule = new InttraSchedule();
 
         if (transaction.getSchedules() != null && !transaction.getSchedules().isEmpty()) {
-            inttraSchedule.setScac(transaction.getSchedules().get(0).getCarrier().getCode());
-            inttraSchedule.setServiceName(transaction.getSchedules().get(0).getService().getDescription());
-            inttraSchedule.setVesselName(transaction.getSchedules().get(0).getTransportationMeansName());
-            inttraSchedule.setVoyageNumber(transaction.getSchedules().get(0).getVoyages().get(0).getDescription());
-            inttraSchedule.setImoNumber(transaction.getSchedules().get(0).getImoNumber());
+            ScheduleType scheduleType = transaction.getSchedules().get(0);
+
+            inttraSchedule.setScac(scheduleType.getCarrier().getCode());
+            inttraSchedule.setServiceName(scheduleType.getService().getDescription());
+            inttraSchedule.setVesselName(scheduleType.getTransportationMeansName());
+            inttraSchedule.setVoyageNumber(scheduleType.getVoyages().get(0).getDescription());
+            inttraSchedule.setImoNumber(scheduleType.getImoNumber());
             inttraSchedule.setLegs(createInttraLegs(transaction.getSchedules()));
             setOriginAndDestinationDetails(inttraSchedule, transaction.getSchedules());
         }
@@ -147,7 +143,7 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
 
     private InttraLeg setInttraLeg(ScheduleType schedule) {
         InttraLeg inttraLeg = new InttraLeg();
-        List<CallType> mscLegs = schedule.getCalls();
+        List<CallType> mscPorts = schedule.getCalls();
 
         inttraLeg.setSequence(schedule.getSeqNo());
         inttraLeg.setTransportID(schedule.getImoNumber());
@@ -155,9 +151,9 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         inttraLeg.setTransportName(schedule.getTransportationMeansName());
         inttraLeg.setConveyanceNumber(schedule.getVoyages().get(0).getDescription());
         inttraLeg.setTransportType(LINER);
-        if (mscLegs != null && !mscLegs.isEmpty()) {
+        if (mscPorts != null && !mscPorts.isEmpty()) {
             inttraLeg.setTransshipmentIndicator(true);
-            mscLegs.forEach(mscLeg -> setArrivalAndDepartureDetails(inttraLeg, mscLeg));
+            mscPorts.forEach(mscPort -> setArrivalAndDepartureDetails(inttraLeg, mscPort));
         } else {
             inttraLeg.setTransshipmentIndicator(false);
         }
@@ -172,11 +168,11 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
 
         CallType firstLastLeg = firstLegCalls.stream()
                 .filter(call -> ("POL".equalsIgnoreCase(call.getType())))
-                .findAny()
+                .findFirst()
                 .orElse(null);
         CallType mscLastLeg = lastLegCalls.stream()
                 .filter(call -> ("POD".equalsIgnoreCase(call.getType())))
-                .findAny()
+                .findFirst()
                 .orElse(null);
 
         if (firstLastLeg != null) {
