@@ -136,6 +136,10 @@ public class GISOutboundGenerator {
         String fileContent = generateTransaction(containerEventOutbound);
         if (fileContent != null) {
             persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
+            // log event
+        } else {
+            log.warn("Preference settings prevented outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
+            // log event
         }
     }
 
