@@ -59,7 +59,7 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
         MetaData metaData = null;
         try {
             metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            log.debug("Processing workflowId : {}", metaData.getWorkflowId());
+            log.info("Processing workflowId : {}", metaData.getWorkflowId());
             containerEventOutbound = getContainerEventOutboundFromMetaData(metaData);
 
             log.info("Processing Outbound DDB : {}-{}", containerEventOutbound.getHashKey(), containerEventOutbound.getSortKey());

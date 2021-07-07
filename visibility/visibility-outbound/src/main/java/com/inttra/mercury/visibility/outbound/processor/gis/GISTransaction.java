@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorC
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
@@ -90,10 +91,13 @@ public class GISTransaction {
         if (preferences == null || preferences.isEmpty()) {
             return true;
         }
-        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "").toUpperCase() + ",";
+        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "").toUpperCase();
+        if (!carrierList.endsWith(",")) {
+            carrierList = carrierList + ",";
+        }
         boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
-                && containerEventInbound.getEnrichedProperties().getMatchedBookings().iterator().next().isNonInttraBooking();
+                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().anyMatch(MatchedBooking::isNonInttraBooking);
         return excludeCarrier || excludeNonInttraBooking;
     }
 
