@@ -55,6 +55,7 @@ public class GISOutboundGenerator {
         AtomicInteger fileCount = new AtomicInteger(0);
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(this::createBatchFile)
+                .filter(Objects::nonNull)
                 .forEach(fileContents -> {
                     fileCount.incrementAndGet();
                     persistToS3(fileContents, String.valueOf(ipfId));
@@ -80,23 +81,31 @@ public class GISOutboundGenerator {
     }
 
     private String createBatchFile(List<ContainerEventOutbound> containerEventOutboundList) {
-        return containerEventOutboundList.stream()
-                .map(this::generateTransaction)
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining("\n"));
+        StringBuilder sb = new StringBuilder();
+        for (ContainerEventOutbound containerEventOutbound : containerEventOutboundList) {
+            try {
+                String result =  generateTransaction(containerEventOutbound);
+                if (result == null) {
+                    // log event
+                } else {
+                    sb.append(result).append("\n");
+                }
+            } catch (Exception e) {
+                log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
+                //log event
+            }
+        }
+        return (sb.length() > 0)
+                ? sb.substring(0, sb.length()-1)
+                :null;
     }
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
-        try {
-            if (containerEventOutbound.getGisOutboundDetails() == null) {
-                containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
-            }
-            ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
-            return gisTransaction.build(containerEventOutbound, containerEvent);
-        } catch (Exception e) {
-            log.error("Did not create outbound transaction for IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-            return null;
+        if (containerEventOutbound.getGisOutboundDetails() == null) {
+            containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
         }
+        ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
+        return gisTransaction.build(containerEventOutbound, containerEvent);
     }
 
     private ContainerEvent getInboundContainerEvent(String inboundContainerEventId) {
@@ -125,7 +134,13 @@ public class GISOutboundGenerator {
 
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound) {
         String fileContent = generateTransaction(containerEventOutbound);
-        persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
+        if (fileContent != null) {
+            persistToS3(fileContent, containerEventOutbound.getIntegrationProfileFormatId());
+            // log event
+        } else {
+            log.warn("Preference settings prevented outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
+            // log event
+        }
     }
 
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
