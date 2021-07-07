@@ -23,8 +23,6 @@ public class AuthenticationRequestUrlBuilder {
         if(Strings.isNullOrEmpty(authorizationEndpointUri)) {
            throw new IllegalArgumentException("Authorization Endpoint cannot be null");
         }
-        // validate authentication request for mandatory values.
-        validateAuthenticationRequest(authenticationRequest);
 
         URIBuilder uriBuilder = new URIBuilder(authorizationEndpointUri);
         Map<String, String> requestParams = buildPlainAuthenticationUriParams(authenticationRequest);
@@ -32,10 +30,6 @@ public class AuthenticationRequestUrlBuilder {
             uriBuilder.addParameter(entry.getKey(), entry.getValue());
         });
         return uriBuilder.build().toString();
-    }
-
-    private void validateAuthenticationRequest(AuthenticationRequest authenticationRequest) {
-
     }
 
     private Map<String, String> buildPlainAuthenticationUriParams(AuthenticationRequest authenticationRequest) {

@@ -128,15 +128,15 @@ public class RelyingPartyService {
                                                    AuthenticationRequest authenticationRequest) {
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(DESTINATION_URL, destinationUrl);
-        messageDetails.put(AuthenticationRequest.class.getName(), JsonSupport.toJson(authenticationRequest));
+        messageDetails.put(AuthenticationRequest.class.getSimpleName(), JsonSupport.toJson(authenticationRequest));
         Date expiresOn = new Date();
         expiresOn.toInstant().plusSeconds(SSO_MESSAGE_DETAIL_TTL_IN_SEC);
         return SSOMessageDetail.builder()
                 .hashKey(messageId)
                 .authenticationProviderId(issuer)
                 .ssoType(SSOType.OPENIDCONNECT)
-                .messageType(AuthenticationRequest.class.getName())
-                .messageType(messageId)
+                .messageType(AuthenticationRequest.class.getSimpleName())
+                .details(messageDetails)
                 .expiresOn(expiresOn)
                 .createdDateUtc(OffsetDateTime.now(Clock.systemUTC()))
                 .build();
