@@ -16,7 +16,6 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import lombok.extern.slf4j.Slf4j;
 
 
-import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -25,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
@@ -66,12 +66,8 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
     @Override
     protected MultivaluedMap<String, Object> getHeaders() {
         MultivaluedMap<String, Object> headers = super.getHeaders();
-        try {
-            MscToken token = mscAuthClient.getToken();
-            headers.add("Authorization", "Bearer " + token.getAccess_token());
-        } catch (Exception e) {
-            log.error("{} request made to MSC Auth API resulted in error {}", HttpMethod.GET, e.getMessage());
-        }
+        MscToken token = mscAuthClient.getToken();
+        headers.add("Authorization", "Bearer " + token.getAccess_token());
         return headers;
     }
 
@@ -107,6 +103,7 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         return transactions
                 .parallelStream()
                 .map(this::createInttraSchedule)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
@@ -123,9 +120,21 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
             inttraSchedule.setVoyageNumber(scheduleType.getVoyages().get(0).getDescription());
             inttraSchedule.setImoNumber(scheduleType.getImoNumber());
             inttraSchedule.setLegs(createInttraLegs(transaction.getSchedules()));
-            setOriginAndDestinationDetails(inttraSchedule, transaction.getSchedules());
+
+            setOriginAndDestinationDetails(inttraSchedule);
+            setCutOffDates(inttraSchedule, scheduleType);
+
+            if (inttraSchedule.getLegs() != null) {
+                if (inttraSchedule.getLegs().size() <= 1) {
+                    inttraSchedule.setLegs(null);
+                    inttraSchedule.setScheduleType("direct");
+                } else {
+                    inttraSchedule.setScheduleType("transshipment");
+                }
+            }
+            return inttraSchedule;
         }
-        return inttraSchedule;
+        return null;
     }
 
 
@@ -134,9 +143,16 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
             return Collections.emptyList();
         }
 
+        AtomicInteger counter = new AtomicInteger();
         return schedules
                 .stream()
-                .map(this::setInttraLeg)
+                .map(schedule -> {
+                    int sequence = counter.incrementAndGet();
+                    InttraLeg inttraLeg = setInttraLeg(schedule);
+                    inttraLeg.setSequence(sequence);
+                    inttraLeg.setTransshipmentIndicator(sequence > 1);
+                    return inttraLeg;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -145,77 +161,60 @@ public class MscClient extends ExternalClient<MSCScheduleRoot> {
         InttraLeg inttraLeg = new InttraLeg();
         List<CallType> mscPorts = schedule.getCalls();
 
-        inttraLeg.setSequence(schedule.getSeqNo());
         inttraLeg.setTransportID(schedule.getImoNumber());
         inttraLeg.setServiceName(schedule.getService().getDescription());
         inttraLeg.setTransportName(schedule.getTransportationMeansName());
         inttraLeg.setConveyanceNumber(schedule.getVoyages().get(0).getDescription());
         inttraLeg.setTransportType(LINER);
         if (mscPorts != null && !mscPorts.isEmpty()) {
-            inttraLeg.setTransshipmentIndicator(true);
             mscPorts.forEach(mscPort -> setArrivalAndDepartureDetails(inttraLeg, mscPort));
-        } else {
-            inttraLeg.setTransshipmentIndicator(false);
         }
         return inttraLeg;
     }
 
 
-    private void setOriginAndDestinationDetails(InttraSchedule inttraSchedule, List<ScheduleType> schedules) {
-        int lastLeg = schedules.size() - 1;
-        List<CallType> firstLegCalls = schedules.get(0).getCalls();
-        List<CallType> lastLegCalls = schedules.get(lastLeg).getCalls();
+    private void setOriginAndDestinationDetails(InttraSchedule inttraSchedule) {
+        int lastLeg = inttraSchedule.getLegs().size() - 1;
+        InttraLeg inttraFirstLeg = inttraSchedule.getLegs().get(0);
+        InttraLeg inttraLastLeg = inttraSchedule.getLegs().get(lastLeg);
 
-        CallType firstLastLeg = firstLegCalls.stream()
-                .filter(call -> ("POL".equalsIgnoreCase(call.getType())))
-                .findFirst()
-                .orElse(null);
-        CallType mscLastLeg = lastLegCalls.stream()
-                .filter(call -> ("POD".equalsIgnoreCase(call.getType())))
-                .findFirst()
-                .orElse(null);
-
-        if (firstLastLeg != null) {
-            inttraSchedule.setOriginUnloc(firstLastLeg.getCode());
-            inttraSchedule.setOriginTerminal(firstLastLeg.getEhf().getDescription());
-            for (CallDateType callDate: firstLastLeg.getCallDates()) {
-                setCallDateTimeForFields(inttraSchedule, callDate.getType(), callDate.getCallDateTime());
-            }
+        if (inttraFirstLeg != null) {
+            inttraSchedule.setOriginUnloc(inttraFirstLeg.getDepartureUnloc());
+            inttraSchedule.setOriginTerminal(inttraFirstLeg.getDepartureTerminal());
+            inttraSchedule.setOriginDepartureDate(inttraFirstLeg.getDepartureDate());
         }
 
-        if (mscLastLeg != null) {
-            inttraSchedule.setDestinationUnloc(mscLastLeg.getCode());
-            inttraSchedule.setDestinationTerminal(mscLastLeg.getEhf().getDescription());
-            for (CallDateType callDate: mscLastLeg.getCallDates()) {
-                if ("ETA".equalsIgnoreCase(callDate.getType())) {
-                    inttraSchedule.setDestinationArrivalDate(parseDate(callDate.getCallDateTime()));
-                }
-            }
+        if (inttraLastLeg != null) {
+            inttraSchedule.setDestinationUnloc(inttraLastLeg.getArrivalUnloc());
+            inttraSchedule.setDestinationTerminal(inttraLastLeg.getArrivalTerminal());
+            inttraSchedule.setDestinationArrivalDate(inttraLastLeg.getArrivalDate());
         }
-        inttraSchedule.setScheduleType((lastLeg > 0) ? "transshipment" : "direct");
     }
 
 
-    private void setCallDateTimeForFields(InttraSchedule inttraSchedule, String type, String callDateTime) {
-        switch (type) {
-            case "ETD":
-                inttraSchedule.setOriginDepartureDate(parseDate(callDateTime));
-                break;
-            case "CYCUTOFF":
-                inttraSchedule.setTerminalCutoff(parseDate(callDateTime));
-                break;
-            case "REFCUTOFF":
-                inttraSchedule.setReeferCutoff(parseDate(callDateTime));
-                break;
-            case "DCCUTOFF":
-                inttraSchedule.setHazBkCutoff(parseDate(callDateTime));
-                break;
-            case "SI":
-                inttraSchedule.setSiCutoff(parseDate(callDateTime));
-                break;
-            case "VGM":
-                inttraSchedule.setVgmCutoff(parseDate(callDateTime));
-                break;
+    private void setCutOffDates(InttraSchedule inttraSchedule, ScheduleType scheduleType) {
+        CallType call = scheduleType.getCalls().get(0);
+
+        if (call != null) {
+            for (CallDateType callDateType : call.getCallDates()) {
+                switch (callDateType.getType()) {
+                    case "CYCUTOFF":
+                        inttraSchedule.setTerminalCutoff(parseDate(callDateType.getCallDateTime()));
+                        break;
+                    case "REFCUTOFF":
+                        inttraSchedule.setReeferCutoff(parseDate(callDateType.getCallDateTime()));
+                        break;
+                    case "DCCUTOFF":
+                        inttraSchedule.setHazBkCutoff(parseDate(callDateType.getCallDateTime()));
+                        break;
+                    case "SI":
+                        inttraSchedule.setSiCutoff(parseDate(callDateType.getCallDateTime()));
+                        break;
+                    case "VGM":
+                        inttraSchedule.setVgmCutoff(parseDate(callDateType.getCallDateTime()));
+                        break;
+                }
+            }
         }
     }
 
