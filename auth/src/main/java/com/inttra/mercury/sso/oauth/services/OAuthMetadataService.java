@@ -11,6 +11,7 @@ import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadataType;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.ParseException;
@@ -193,10 +194,9 @@ public class OAuthMetadataService {
 
     private OAuthClientInfo decryptClientInfo(OAuthMetadata oAuthMetadata) {
         if(oAuthMetadata.getClientInfo() != null) {
-            return OAuthClientInfo.builder()
-                    .clientId(oAuthMetadata.getClientInfo().getClientId())
-                    .clientSecret(encryptor.decrypt(oAuthMetadata.getClientInfo().getClientSecret()))
-                    .build();
+            OAuthClientInfo copyObject = JsonSupport.deepCopy(oAuthMetadata.getClientInfo());
+            copyObject.setClientSecret(encryptor.decrypt(copyObject.getClientSecret()));
+            return copyObject;
         }
         return null;
     }
@@ -248,6 +248,11 @@ public class OAuthMetadataService {
 
     public Optional<OAuthMetadata> getAuthorizationProviderMetadataForHost(String hostName) {
         return getMetadataForHost(hostName, OAuthMetadataType.PROVIDER);
+    }
+
+    public Optional<OAuthMetadata> getAuthorizationProviderMetadata(String providerId) {
+        return oAuthMetadataDao.findOne(OAuthMetadata.builder().id(providerId)
+                .metadataType(OAuthMetadataType.PROVIDER).build());
     }
 
     private Optional<OAuthMetadata> getMetadataForHost(String hostName, OAuthMetadataType oAuthMetadataType) {

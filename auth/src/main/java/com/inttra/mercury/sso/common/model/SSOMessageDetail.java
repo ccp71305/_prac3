@@ -33,9 +33,9 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
 
     @DynamoDBHashKey(attributeName = "hashKey")
     @NotEmpty
-    private String hashKey;
+    private String messageId;
 
-    @DynamoDBRangeKey(attributeName = "authenticationProviderId")
+    @DynamoDBAttribute
     @NotEmpty
     private String authenticationProviderId;
 
@@ -43,7 +43,8 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
     @NotEmpty
     private SSOType ssoType;
 
-    @DynamoDBAttribute
+    @DynamoDBRangeKey(attributeName = "messageType")
+    @NotEmpty
     private String messageType;
 
     @DynamoDBAttribute
@@ -60,12 +61,22 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
 
 
     @Override
+    public String getHashKey() {
+        return messageId;
+    }
+
+    @Override
+    public void setHashKey(String hashKey) {
+        this.messageId = hashKey;
+    }
+
+    @Override
     public String getSortKey() {
-        return this.authenticationProviderId;
+        return this.messageType;
     }
 
     @Override
     public void setSortKey(String sortKey) {
-        this.setAuthenticationProviderId(sortKey);
+        this.messageType = sortKey;
     }
 }

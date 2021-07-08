@@ -1,11 +1,15 @@
 package com.inttra.mercury.sso.oauth.common;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.nimbusds.oauth2.sdk.GeneralException;
+import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.JSONParser;
 
+import java.io.IOException;
 import java.util.UUID;
 
 public class OAuthUtils {
@@ -26,6 +30,20 @@ public class OAuthUtils {
         } catch (com.nimbusds.oauth2.sdk.ParseException e) {
             return null;
         }
+    }
+
+    public static OIDCProviderMetadata getProviderMetadata(OAuthMetadata oAuthMetadata) throws GeneralException, IOException {
+        OIDCProviderMetadata providerMetadata = null;
+        if(oAuthMetadata.getIsDynamic()) {
+            providerMetadata = OIDCProviderMetadata.resolve(new Issuer(oAuthMetadata.getId()));
+        }
+        else {
+            providerMetadata = parseOIDCProviderMetadata(oAuthMetadata.getOidcMetadata());
+            if(providerMetadata == null) {
+                throw new IllegalArgumentException("Invalid metadata: Stored metadata is not of type OIDCProviderMetadata. Issuer: " + oAuthMetadata.getId());
+            }
+        }
+        return providerMetadata;
     }
 
     public static boolean isProviderMetadata(JSONObject jsonObject) {

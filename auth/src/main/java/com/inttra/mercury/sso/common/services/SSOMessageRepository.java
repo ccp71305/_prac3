@@ -17,8 +17,8 @@ public class SSOMessageRepository {
         this.ssoMessageDetailDao = ssoMessageDetailDao;
     }
 
-    public Optional<SSOMessageDetail> getSSOMessageDetail(String messageId, String providerId) {
-        SSOMessageDetail key = SSOMessageDetail.builder().hashKey(messageId).authenticationProviderId(providerId).build();
+    public Optional<SSOMessageDetail> getSSOMessageDetail(String messageId, String messageType) {
+        SSOMessageDetail key = SSOMessageDetail.builder().messageId(messageId).messageType(messageType).build();
         return ssoMessageDetailDao.findOne(key);
     }
 
