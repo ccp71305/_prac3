@@ -8,6 +8,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.msc.auth.MscAuthClient;
 import com.inttra.mercury.oceanschedules.client.external.msc.auth.model.MscToken;
 import com.inttra.mercury.oceanschedules.client.external.msc.model.*;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
