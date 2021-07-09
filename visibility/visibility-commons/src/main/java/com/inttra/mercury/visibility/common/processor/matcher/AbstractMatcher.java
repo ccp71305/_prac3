@@ -209,13 +209,13 @@ public abstract class AbstractMatcher {
     protected void sendToOutboundSqs(Map<String, String> tokens, MetaData metaData) {
         log.debug("Sending new workflow {} to outbound SQS {}", metaData.getWorkflowId(),  outboundSQS.getUrl());
         this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
-        tokens.put(ProcessingConstants.CE_OUT_PICKUP, outboundSQS.getUrl());
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, outboundSQS.getUrl());
     }
 
     protected void sendToOutboundTable(Map<String, String> tokens, IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
         log.debug("Incremented transaction count for IPF {}, result = {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
-        tokens.put(ProcessingConstants.CE_OUT_PICKUP, "containerEventOutboundDynamoDB");
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
     }
 
     protected MetaData getMetaData(ContainerEventOutbound containerEventOutbound) {

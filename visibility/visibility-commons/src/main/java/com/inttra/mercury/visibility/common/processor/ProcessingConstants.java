@@ -22,7 +22,7 @@ public class ProcessingConstants {
     public static final String CE_OUT_IPF = "containerEventOutboundIPFId";
     public static final String CE_OUT_CREATE_DATE_UTC = "containerEventOutboundCreateDate";
     public static final String CE_OUT_OUTBOUND_CUSTOMER = "containerEventOutboundCustomer";
-    public static final String CE_OUT_PICKUP = "containerEventOutboundPickup";
+    public static final String CE_OUT_DELIVERY = "containerEventOutboundDelivery";
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
