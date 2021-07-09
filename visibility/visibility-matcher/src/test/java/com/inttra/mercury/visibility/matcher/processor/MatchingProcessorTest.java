@@ -181,7 +181,7 @@ public class MatchingProcessorTest {
             result = containerEvents;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = Collections.emptySet();
         }};
         matchingProcessor.process(message);
@@ -227,7 +227,7 @@ public class MatchingProcessorTest {
             result = containerEvents;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
@@ -277,7 +277,7 @@ public class MatchingProcessorTest {
             result = containerEvents;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;

@@ -48,13 +48,13 @@ public class IntegrationSubscriptionServiceTest {
 
     @Test
     public void emptyCompanyIdSet() {
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Collections.emptySet());
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Collections.emptySet());
         assertTrue(result.isEmpty());
     }
 
     @Test
     public void nullCompanyIdSet() {
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(null);
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(null);
         assertTrue(result.isEmpty());
     }
 
@@ -71,12 +71,31 @@ public class IntegrationSubscriptionServiceTest {
                                         .actionType(ActionType.EDI)
                                         .build()))
                         .build());
+        IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
+        ipf1.setIntegrationProfileId(1);
+        ipf1.setFormatId(1);
+        ipf1.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
+        Format format = new Format();
+        format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
         new Expectations() {{
             subscriptionService.getSubscriptionsByCompanyId(anyString);
             result = subscriptions;
+            integrationProfileFormatService.getIntegrationProfileFormat("1");
+            result = ipf1;
+            formatService.getFormat(String.valueOf(1));
+            result = format;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
         assertEquals(1, result.size());
     }
 
@@ -98,7 +117,7 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -120,7 +139,7 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -141,8 +160,8 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
-        assertEquals(1, result.size());
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        assertEquals(0, result.size());
     }
 
     @Test
@@ -155,6 +174,7 @@ public class IntegrationSubscriptionServiceTest {
         List<Subscription> subscriptions = List.of(
                 Subscription
                         .builder()
+                        .activeFlag(true)
                         .actions(List.of(
                                 Action
                                         .builder()
@@ -162,6 +182,22 @@ public class IntegrationSubscriptionServiceTest {
                                         .actionType(ActionType.EDI)
                                         .build()))
                         .build());
+
+        IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
+        ipf1.setIntegrationProfileId(1);
+        ipf1.setFormatId(1);
+        ipf1.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
+        Format format = new Format();
+        format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
         new Expectations() {{
             subscriptionService.getSubscriptionsByCompanyId(anyString);
             returns(Collections.emptyList(), subscriptions);
@@ -169,9 +205,13 @@ public class IntegrationSubscriptionServiceTest {
             result = Optional.of(networkParticipant);
             networkParticipantService.getByGlobalId(anyString);
             result = Optional.of(parent);
+            integrationProfileFormatService.getIntegrationProfileFormat("1");
+            result = ipf1;
+            formatService.getFormat(String.valueOf(1));
+            result = format;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
         assertEquals(1, result.size());
     }
 
@@ -185,7 +225,7 @@ public class IntegrationSubscriptionServiceTest {
             result = participant;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -194,6 +234,7 @@ public class IntegrationSubscriptionServiceTest {
         Set<Subscription> subscriptions = Set.of(
                 Subscription
                         .builder()
+                        .activeFlag(true)
                         .actions(List.of(
                                 Action
                                         .builder()
@@ -208,6 +249,7 @@ public class IntegrationSubscriptionServiceTest {
                         .build(),
                 Subscription
                         .builder()
+                        .activeFlag(true)
                         .actions(List.of(
                                 Action
                                         .builder()
@@ -222,6 +264,7 @@ public class IntegrationSubscriptionServiceTest {
                         .build(),
                 Subscription
                         .builder()
+                        .activeFlag(true)
                         .actions(List.of(
                                 Action
                                         .builder()
@@ -237,6 +280,7 @@ public class IntegrationSubscriptionServiceTest {
         );
         IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
         ipf1.setIntegrationProfileId(1);
+        ipf1.setFormatId(1);
         ipf1.setIntegrationProfileFormatAttributes(List.of(
                 IntegrationProfileFormatAttribute.builder()
                         .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
@@ -249,6 +293,7 @@ public class IntegrationSubscriptionServiceTest {
         ));
         IntegrationProfileFormat ipf2 = new IntegrationProfileFormat();
         ipf2.setIntegrationProfileId(2);
+        ipf2.setFormatId(1);
         ipf2.setIntegrationProfileFormatAttributes(List.of(
                 IntegrationProfileFormatAttribute.builder()
                         .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
@@ -261,6 +306,7 @@ public class IntegrationSubscriptionServiceTest {
         ));
         IntegrationProfileFormat ipf3 = new IntegrationProfileFormat();
         ipf3.setIntegrationProfileId(3);
+        ipf3.setFormatId(1);
         ipf3.setIntegrationProfileFormatAttributes(List.of(
                 IntegrationProfileFormatAttribute.builder()
                         .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
@@ -271,8 +317,19 @@ public class IntegrationSubscriptionServiceTest {
                         .value("1")
                         .build()
         ));
-        Format format = new Format();
-        format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
+        IntegrationProfileFormat ipf4 = new IntegrationProfileFormat();
+        ipf4.setIntegrationProfileId(4);
+        ipf4.setFormatId(1);
+        ipf4.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
         new Expectations() {{
             integrationProfileFormatService.getIntegrationProfileFormat("1");
             result = ipf1;
@@ -280,16 +337,126 @@ public class IntegrationSubscriptionServiceTest {
             result = ipf2;
             integrationProfileFormatService.getIntegrationProfileFormat("3");
             result = ipf3;
-            formatService.getFormat(anyString);
-            result = format;
+            integrationProfileFormatService.getIntegrationProfileFormat("4");
+            result = ipf4;
         }};
-
 
         Map<IntegrationProfileFormat, Subscription> result = integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions);
         assertEquals(4, result.size());
         assertTrue(result.containsKey(ipf1));
         assertTrue(result.containsKey(ipf2));
         assertTrue(result.containsKey(ipf3));
+        assertTrue(result.containsKey(ipf4));
     }
 
+    @Test
+    public void findSubscriptionInvalidFormat() {
+        List<Subscription> subscriptions = List.of(
+                Subscription
+                        .builder()
+                        .activeFlag(Boolean.TRUE)
+                        .actions(List.of(
+                                Action
+                                        .builder()
+                                        .refId("1")
+                                        .actionType(ActionType.EDI)
+                                        .build()))
+                        .build());
+        IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
+        ipf1.setIntegrationProfileId(1);
+        ipf1.setFormatId(1);
+        ipf1.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
+        Format format = new Format();
+        format.setDirectionCode("inbound");
+        new Expectations() {{
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
+            result = subscriptions;
+            integrationProfileFormatService.getIntegrationProfileFormat("1");
+            result = ipf1;
+            formatService.getFormat(String.valueOf(1));
+            result = format;
+        }};
+
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    public void findSubscriptionOneInvalidFormatOneValidFormat() {
+        List<Subscription> subscriptions = List.of(
+                Subscription
+                        .builder()
+                        .activeFlag(Boolean.TRUE)
+                        .actions(List.of(
+                                Action
+                                        .builder()
+                                        .refId("1")
+                                        .actionType(ActionType.EDI)
+                                        .build(),
+                                Action
+                                        .builder()
+                                        .refId("2")
+                                        .actionType(ActionType.EDI)
+                                        .build())
+                                )
+                        .build());
+        IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
+        ipf1.setIntegrationProfileId(1);
+        ipf1.setFormatId(1);
+        ipf1.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
+
+        IntegrationProfileFormat ipf2 = new IntegrationProfileFormat();
+        ipf2.setIntegrationProfileId(2);
+        ipf2.setFormatId(2);
+        ipf2.setIntegrationProfileFormatAttributes(List.of(
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name())
+                        .value("1")
+                        .build(),
+                IntegrationProfileFormatAttribute.builder()
+                        .code(IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name())
+                        .value("1")
+                        .build()
+        ));
+        Format format1 = new Format();
+        format1.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
+
+        Format format2 = new Format();
+        format2.setDirectionCode("inbound");
+        assertEquals(2, subscriptions.get(0).getEDIActions().size());
+        new Expectations() {{
+            subscriptionService.getSubscriptionsByCompanyId(anyString);
+            result = subscriptions;
+            integrationProfileFormatService.getIntegrationProfileFormat("1");
+            result = ipf1;
+            formatService.getFormat(String.valueOf(1));
+            result = format1;
+            integrationProfileFormatService.getIntegrationProfileFormat("2");
+            result = ipf2;
+            formatService.getFormat(String.valueOf(2));
+            result = format2;
+        }};
+
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        assertEquals(1, result.size());
+        assertEquals(1, result.iterator().next().getEDIActions().size());
+    }
 }
