@@ -36,7 +36,7 @@ import java.util.Map;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
-    public static final String COMPONENT = "visibilityMatcher";
+    public static final String COMPONENT = "visibility-matcher";
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
 
     private final ObjectMapper objectMapper = MatcherObjectMapper.getObjectMapper();
@@ -145,7 +145,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .build();
         log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
         this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
-        tokens.put(ProcessingConstants.CE_OUT_PICKUP, this.config.getPendingSqsConfig().getUrl());
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, this.config.getPendingSqsConfig().getUrl());
         eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
     }
 }
