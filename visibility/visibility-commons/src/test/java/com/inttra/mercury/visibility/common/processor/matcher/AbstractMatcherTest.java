@@ -162,7 +162,7 @@ public class AbstractMatcherTest {
         Subscription subscription = new Subscription();
         Set<Subscription> subscriptions = Set.of(subscription);
         new Expectations() {{
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = null;
         }};
 
@@ -177,7 +177,7 @@ public class AbstractMatcherTest {
         Subscription subscription = new Subscription();
         Set<Subscription> subscriptions = Set.of(subscription);
         new Expectations() {{
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = subscriptions;
         }};
 

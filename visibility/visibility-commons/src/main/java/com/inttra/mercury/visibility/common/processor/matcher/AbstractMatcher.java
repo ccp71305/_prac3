@@ -147,7 +147,7 @@ public abstract class AbstractMatcher {
 
         // get set of subscriptions for company ids subscribed to receive T&T outbound
         containerEvent.getEnrichedProperties()
-                .setSubscriptions(integrationSubscriptionService.getSubscriptions(companyIds));
+                .setSubscriptions(integrationSubscriptionService.getOutboundSubscriptions(companyIds));
     }
 
     /**
