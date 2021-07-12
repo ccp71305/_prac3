@@ -38,7 +38,7 @@ public class ConditionEvaluator {
     public static final String CONDITION_REQUESTER_COUNTRY_CODE = "CONDITION_REQUESTER_CC";
     public static final String CONDITION_REQUESTER_UNLOC = "CONDITION_REQUESTER_UNLOC";
     public static final String CONDITION_REQUESTER_INTTRACOMPANYID = "CONDITION_REQUESTER_INTTRACOMPANYID";
-    public static final String CONDITION_REQUESTER_IDPPROVIDER = "CONDITION_REQUESTER_IDPPROVIDER";
+    public static final String CONDITION_CUSTOMER_IDPPROVIDER = "CONDITION_CUSTOMER_IDPPROVIDER";
 
     private static String keyNameFormat = "%s_%s";
 
@@ -118,7 +118,7 @@ public class ConditionEvaluator {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.REQUESTER, ValueType.COUNTRY_CODE), ConditionEvaluator.CONDITION_REQUESTER_COUNTRY_CODE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.REQUESTER, ValueType.UNLOC), ConditionEvaluator.CONDITION_REQUESTER_UNLOC);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.REQUESTER, ValueType.INTTRA_COMPANY_ID), ConditionEvaluator.CONDITION_REQUESTER_INTTRACOMPANYID);
-        conditionRuleNames.put(String.format(keyNameFormat, TargetType.IDP_PROVIDER, ValueType.IDP_PROVIDER), ConditionEvaluator.CONDITION_REQUESTER_IDPPROVIDER);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.IDP_PROVIDER, ValueType.IDP_PROVIDER), ConditionEvaluator.CONDITION_CUSTOMER_IDPPROVIDER);
 
         return conditionRuleNames;
     }
