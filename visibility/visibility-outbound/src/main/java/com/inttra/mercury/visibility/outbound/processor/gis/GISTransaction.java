@@ -214,7 +214,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.HNAMECC315.getStringFormat()
                 , GISFileSegmentFormat.HNAMECC315.name()
                 , "CA"
-                , getScacCode(containerEventOutbound, containerEventInbound)
+                , containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode()
                 , "160"
                 , "87"
                 , "EMPTY"
@@ -389,12 +389,13 @@ public class GISTransaction {
 
         Location eventLocation = containerEventInbound.getContainerEventSubmission().getEventLocation();
         Geography resolvedEventLocation = containerEventInbound.getEnrichedProperties().getEventLocationGeography();
+        Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedEventLocation.getUnLocode());
         return String.format(GISFileSegmentFormat.DSTSLOC315.getStringFormat()
                 , GISFileSegmentFormat.DSTSLOC315.name()
                 , "175"
-                , getAliasOrLocationUnCode(containerEventOutbound, resolvedEventLocation.getUnLocode())
+                , alias.orElse(resolvedEventLocation.getUnLocode())
                 , "139"
-                , "UN"
+                , alias.isEmpty()?"UN":"ZZZ"
                 , (Strings.isNullOrEmpty(eventLocation.getName())) ? resolvedEventLocation.getLocationName() : eventLocation.getName()
                 , ""
                 , "162"
@@ -492,14 +493,15 @@ public class GISTransaction {
                                                ContainerEvent containerEventInbound,
                                                TransportationLocation transportationLocation) {
         Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getLocationType());
+        Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedLocation.getUnLocode());
         return String.format(GISFileSegmentFormat.DTRANLOC315.getStringFormat()
                 , GISFileSegmentFormat.DTRANLOC315.name()
                 , GIS_LOCATION_QUALIFIER.get(transportationLocation.getLocationType())
-                , (resolvedLocation != null) ? getAliasOrLocationUnCode(containerEventOutbound, resolvedLocation.getUnLocode()) : transportationLocation.getIdentifierValue()
+                , alias.orElse(resolvedLocation.getUnLocode())
                 , "139"
-                , "UN"
+                , alias.isEmpty() ? "UN" : "ZZZ"
                 , (Strings.isNullOrEmpty(transportationLocation.getName()))
-                        ? (resolvedLocation != null) ? resolvedLocation.getLocationName() : ""
+                        ? resolvedLocation.getLocationName()
                         : transportationLocation.getName());
     }
 
@@ -542,6 +544,8 @@ public class GISTransaction {
         );
     }
 
+    /* May be re-used in the future, as of now method is depreated */
+    @Deprecated
     private String getScacCode(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
         Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
@@ -553,14 +557,14 @@ public class GISTransaction {
         return containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode();
     }
 
-    private String getAliasOrLocationUnCode(ContainerEventOutbound containerEventOutbound, String unloc) {
+    private Optional<String> getLocationAlias(ContainerEventOutbound containerEventOutbound, String unloc) {
         Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
             Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyResolutionService.getAliasByUnlocCodeAndOwner(unloc, customer.get().getId());
             if (geoAlias.isPresent()) {
-                return geoAlias.get().getAlias();
+                return Optional.of(geoAlias.get().getAlias());
             }
         }
-        return unloc;
+        return Optional.empty();
     }
 }
