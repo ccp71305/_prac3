@@ -5,6 +5,7 @@ import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 
 import java.util.List;
@@ -32,12 +33,12 @@ public class RewardsDao {
         return mapper.getGTAEnrollments(companyId, recordType);
     }
 
-    public void addGTAEnrollment(String inttraCompanyId, String recordType, String enrolledEmailAddress, String user){
-        mapper.addGTAEnrollment(inttraCompanyId,recordType,enrolledEmailAddress,user);
+    public void addGTAEnrollment(String inttraCompanyId, String recordType, GTAEnrollmentRequest gtaEnrollmentRequest, String user){
+        mapper.addGTAEnrollment(inttraCompanyId,recordType,gtaEnrollmentRequest,user);
     }
 
     public void updateGTAEnrollment(EnrolledEmailAddress enrolledEmailAddress, String loggedInUser){
-        mapper.updateGTAEnrollment(enrolledEmailAddress.getEnrollmentId(), enrolledEmailAddress.getEnrolledEmailAddress().trim(), loggedInUser);
+        mapper.updateGTAEnrollment(enrolledEmailAddress.getEnrollmentId(), enrolledEmailAddress, loggedInUser);
     }
 
     public List<GTAEnrollmentExport> getGTAEnrollment(Integer offset, Integer pagesize) {

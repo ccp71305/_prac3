@@ -3,6 +3,7 @@ package com.inttra.mercury.rewards.persistence;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
@@ -42,7 +43,8 @@ public class RewardsDaoTest {
 
     @Test
     public void addGTAEnrollment() throws Exception {
-        rewardsDao.addGTAEnrollment("1234",RewardType.InttraCompany.name(),"test@test.com","usert");
+        GTAEnrollmentRequest request = GTAEnrollmentRequest.builder().emailAddress("test@test.com").build();
+        rewardsDao.addGTAEnrollment("1234",RewardType.InttraCompany.name(),request,"usert");
     }
 
     @Test

@@ -26,7 +26,7 @@ public interface RewardsReadOnlyMapper {
             " limit 1")
     Reward getRewardsByInttraCompany(@Param("inttraCompanyId") String inttraCompanyId);
 
-    @Select(" select rg.enrollmentId, r.companyId, r.companyName, rg.enrolledEmailAddress , rg.createdBy, rg.createdDate, rg.lastModifiedBy, rg.lastModifiedDate " +
+    @Select(" select rg.enrollmentId,rg.firstName,rg.lastName, r.companyId, r.companyName, rg.enrolledEmailAddress , rg.createdBy, rg.createdDate, rg.lastModifiedBy, rg.lastModifiedDate " +
             "from Network.Rewards r inner join Network.RewardGTAEnrollment rg on r.companyId  = rg.companyId and r.recordType = rg.recordType " +
             "where DATEDIFF(CURRENT_DATE, rg.lastModifiedDate) <= 60 order by rg.enrollmentId desc " +
             "limit #{offset}, #{pagesize} ")

@@ -78,7 +78,7 @@ public class RewardsServiceTest {
         emailValidator = new EmailValidator();
         rewardsService = new RewardsService(rewardsDao, emailValidator);
         given(securityContext.getUserPrincipal()).willReturn(User.builder().companyId(1000).build());
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234").emailAddress("test2@test.com").build();
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234").emailAddress("test2@test.com").firstName("FN").lastName("LN").build();
         RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
         enrolledEmailAddress = EnrolledEmailAddress.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
         networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(456));
@@ -134,17 +134,24 @@ public class RewardsServiceTest {
 
     @Test
     public void addGTAEnrollmentForCompany() throws Exception {
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456").emailAddress("test1@test.com").build();
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456").emailAddress("test1@test.com").firstName("FirstName").
+                                                        lastName("LastName").build();
         RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
         assertEquals("test1@test.com", rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getEnrolledEmailAddress());
+        assertEquals("FirstName", rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getFirstName());
+        assertEquals("LastName", rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getLastName());
     }
 
     @Test
     public void updateGTAEnrollment() throws Exception {
         enrolledEmailAddress = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name()).get(0);
         enrolledEmailAddress.setEnrolledEmailAddress("updated@test.com");
+        enrolledEmailAddress.setFirstName("First Name");
+        enrolledEmailAddress.setLastName("Last Name");
         RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(),"1234",enrolledEmailAddress);
         assertEquals("updated@test.com",rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getEnrolledEmailAddress());
+        assertEquals("First Name",rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getFirstName());
+        assertEquals("Last Name",rewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getLastName());
     }
 
     @Test(expected = IllegalArgumentException.class)

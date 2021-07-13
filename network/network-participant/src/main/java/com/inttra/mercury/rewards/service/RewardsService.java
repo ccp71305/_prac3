@@ -73,7 +73,7 @@ public class RewardsService {
             throw new WebApplicationException("Duplicate email address for enrollment",Response.Status.BAD_REQUEST);
         }
         rewardsDao.addGTAEnrollment(existingRewardsEnrollment.getCompanyId(), existingRewardsEnrollment.getRecordType().name(),
-                enrollmentRequest.getEmailAddress().trim(), loggedInUser.getName());
+                enrollmentRequest, loggedInUser.getName());
         return getGTAEnrollmentForCompany(enrollmentRequest.getInttraCompanyId());
     }
 
@@ -120,7 +120,13 @@ public class RewardsService {
            if(matchedEnrolledEmailAddress.isPresent()) {
                String emailAddressToUpdate = enrolledEmailAddressToUpdate.getEnrolledEmailAddress().trim();
                String emailAddressInDB = matchedEnrolledEmailAddress.get().getEnrolledEmailAddress().trim();
-               return !emailAddressInDB.equalsIgnoreCase(emailAddressToUpdate);
+               String firstNameToUpdate = enrolledEmailAddressToUpdate.getFirstName().trim();
+               String lastNameToUpdate = enrolledEmailAddressToUpdate.getFirstName().trim();
+               String firstNameInDB = matchedEnrolledEmailAddress.get().getFirstName().trim();
+               String lastNameInDB = matchedEnrolledEmailAddress.get().getLastName().trim();
+
+               return !(emailAddressInDB.equalsIgnoreCase(emailAddressToUpdate) && firstNameInDB.equalsIgnoreCase(firstNameToUpdate)
+                                    && lastNameInDB.equalsIgnoreCase(lastNameToUpdate));
            }
            else {
                throw new IllegalArgumentException("Invalid enrollment id provided" + enrolledEmailAddressToUpdate.getEnrollmentId());
