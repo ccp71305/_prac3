@@ -1,0 +1,21 @@
+package com.inttra.mercury.oceanschedules.client.external.msc.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class VoyageType {
+    @JsonProperty("SeqNo")
+    private int seqNo;
+
+    @JsonProperty("Type")
+    private String type;
+
+    @JsonProperty("Description")
+    private String description;
+
+    @JsonProperty("SeqNoSpecified")
+    private String seqNoSpecified;
+}

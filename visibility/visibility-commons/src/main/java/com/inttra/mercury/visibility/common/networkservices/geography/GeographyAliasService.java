@@ -9,4 +9,5 @@ import java.util.Optional;
 @ImplementedBy(GeographyAliasServiceImpl.class)
 public interface GeographyAliasService {
     public Optional<Alias> getByAliasAndOwnerId(String alias, Integer ownerId);
+    public Optional<Alias> getByLocationIdAndOwnerId(Integer locationId, Integer ownerId);
 }

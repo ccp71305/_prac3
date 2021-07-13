@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.common.model.containerEvent.converters;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

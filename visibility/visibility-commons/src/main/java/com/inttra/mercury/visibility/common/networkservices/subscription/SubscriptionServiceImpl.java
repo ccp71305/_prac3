@@ -7,20 +7,20 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ContainerEventPreferences;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.GenericType;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -44,7 +44,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_ID_CACHE", maximumSize = 1500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<Subscription> getSubscriptionsByCompanyId(String inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
-        return sendRequest(serviceUri);
+        return sendRequest(serviceUri)
+                .stream()
+                .map(this::validateOutboundSubscriptionPreferences)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -61,8 +64,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             return null;
         }
         String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
-        Optional<Subscription> subscription = client.get(serviceUri, null, Subscription.class);
-        return subscription.map(this::validateSubscriptionPreferences).orElse(null);
+        return client.get(serviceUri, null, Subscription.class)
+                .map(this::validateOutboundSubscriptionPreferences)
+                .orElse(null);
     }
 
     @Override
@@ -73,26 +77,16 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     private List<Subscription> sendRequest(String serviceUri) {
-        Optional<List<Subscription>> subscriptions = client.get(serviceUri, null, new GenericType<List<Subscription>>(){});
-        if (subscriptions.isPresent()) {
-            List<Subscription> subscriptionList = subscriptions.get();
-            subscriptionList.forEach(this::validateSubscriptionPreferences);
-            return subscriptionList;
-        } else {
-            return Collections.emptyList();
-        }
-
+        return client.get(serviceUri, null, new GenericType<List<Subscription>>(){}).orElse(Collections.emptyList());
     }
 
-    private Subscription validateSubscriptionPreferences(Subscription subscription) {
-        Map<String, String> preferences = subscription.getPreferences();
-        if ( preferences != null) {
-            resolveBooleanValue(preferences, ContainerEventPreferences.includeSealNumbers.name(), false);
-            resolveBooleanValue(preferences, ContainerEventPreferences.isoContainerCodeToGroupCode.name(), false);
-            resolveBooleanValue(preferences, ContainerEventPreferences.sendOnlyInttraBooking.name(), false);
-            resolveCarrierList(preferences, ContainerEventPreferences.excludedCarrierList.name());
-            resolveReferenceList(preferences, ContainerEventPreferences.includeTransactionReferences.name());
-        }
+    public Subscription validateOutboundSubscriptionPreferences(Subscription subscription) {
+        Map<String, String> preferences = Objects.requireNonNullElse(subscription.getPreferences(), new HashMap<>());
+        resolveBooleanValue(preferences, ContainerEventPreferences.includeSealNumbers.name(), false);
+        resolveBooleanValue(preferences, ContainerEventPreferences.isoContainerCodeToGroupCode.name(), false);
+        resolveBooleanValue(preferences, ContainerEventPreferences.sendOnlyInttraBooking.name(), false);
+        resolveCarrierList(preferences, ContainerEventPreferences.excludedCarrierList.name());
+        resolveReferenceList(preferences, ContainerEventPreferences.includeTransactionReferences.name());
         return subscription;
     }
 
@@ -102,7 +96,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             preferences.put(key, defaultResult.toString());
         } else {
             try {
-                boolean validateBoolean = Boolean.parseBoolean(value);
+                Boolean.parseBoolean(value);
             } catch (Exception e) {
                 preferences.put(key, defaultResult.toString());
             }

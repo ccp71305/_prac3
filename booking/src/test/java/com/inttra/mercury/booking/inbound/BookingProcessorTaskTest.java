@@ -460,7 +460,7 @@ public class BookingProcessorTaskTest {
 
         try {
             f.get();
-            verify(outboundService).processBusinessErrors(any(), any(), any(), any(MetaData.class));
+            verify(outboundService).processTransformationErrors(any(), any(MetaData.class));
             verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
             verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {

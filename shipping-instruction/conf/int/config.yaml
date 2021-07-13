@@ -91,6 +91,11 @@ siElasticSearch:
   region: us-east-1
   service: es
 
+reindexESConfiguration:
+  sourceIndex: si
+  targetIndex: si_v2
+  alias: si
+
 dynamoDbTableConfig:
   - tableName: siDraft
     readThroughput: 5

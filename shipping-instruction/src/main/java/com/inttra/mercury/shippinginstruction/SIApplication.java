@@ -6,7 +6,7 @@ import com.inttra.mercury.shippinginstruction.config.DynamoSIDraftTableCommand;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationConfig;
 import com.inttra.mercury.shippinginstruction.config.SIApplicationInjector;
 import com.inttra.mercury.shippinginstruction.elasticsearch.CreateIndex;
-import com.inttra.mercury.shippinginstruction.model.dynamodb.DynamoDBSIDraft;
+import com.inttra.mercury.shippinginstruction.elasticsearch.ReIndexSI;
 import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource;
 import com.inttra.mercury.shippinginstruction.resources.SIResource;
 import com.inttra.mercury.util.CollectionSupport;
@@ -21,6 +21,7 @@ public class SIApplication {
         return InttraServer.<SIApplicationConfig>builder()
                 .configurationClass(SIApplicationConfig.class)
                 .command(new CreateIndex())
+                .command(new ReIndexSI())
                 .command(new CloudFormationCommand())
                 .command(new DynamoSIDraftTableCommand())
                 .moduleGenerator(SIApplicationInjector::generator)

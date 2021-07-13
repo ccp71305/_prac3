@@ -2,12 +2,15 @@ package com.inttra.mercury.visibility.common.processor.matcher;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
@@ -16,7 +19,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -27,17 +29,21 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 public class IntegrationSubscriptionService {
+    public static final String OUTBOUND_FORMAT_DIRECTION = "outbound";
     private final NetworkParticipantService networkParticipantService;
     private final IntegrationProfileFormatService integrationProfileFormatService;
     private final SubscriptionService subscriptionService;
+    private final FormatService formatService;
 
     @Inject
     public IntegrationSubscriptionService(NetworkParticipantService networkParticipantService,
                                           IntegrationProfileFormatService integrationProfileFormatService,
-                                          SubscriptionService subscriptionService) {
+                                          SubscriptionService subscriptionService,
+                                          FormatService formatService) {
         this.networkParticipantService = networkParticipantService;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.subscriptionService = subscriptionService;
+        this.formatService = formatService;
     }
 
     /**
@@ -47,24 +53,50 @@ public class IntegrationSubscriptionService {
      * @param companyIds List of INTTRA Company Ids
      * @return Set of Track & Trace Subscriptions associated with the list of INTTRA Company Ids
      */
-    public Set<Subscription> getSubscriptions(Set<String> companyIds) {
+    public Set<Subscription> getOutboundSubscriptions(Set<String> companyIds) {
         if (companyIds == null || companyIds.isEmpty()) {
             return Collections.emptySet();
         }
         return companyIds.stream()
-                .flatMap(companyId -> getSubscriptionsByCompany(companyId).stream())
-                .filter(Objects::nonNull)
-                .filter(subscription -> subscription.getActiveFlag()
-                        && !subscription.getEDIActions().isEmpty())
+                .flatMap(companyId -> getOutboundSubscriptionsByCompany(companyId).stream())
                 .collect(Collectors.toSet());
     }
 
-    /* Get Status Event Subscriptions for any level of a Company
+    /* Get Container Event Outbound Subscriptions for any level of a Company
     * Start with company on a transaction, then move up the company hierarchy (by Global Company Id)
+    * Ignore invalid configurations:
+    *  - Invalid IPF ID
+    *  - Format is not for Outbound Container Event
     */
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
-    private List<Subscription> getSubscriptionsByCompany(String inttraCompanyId) {
-        return getSubscriptionsByInttraCompanyId(inttraCompanyId);
+    private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
+        return getSubscriptionsByInttraCompanyId(inttraCompanyId)
+                .stream()
+                .filter(subscription ->  subscription.getActiveFlag()
+                        && !subscription.getEDIActions().isEmpty())
+                .peek(subscription -> {
+                    List<Action> actions = subscription.getEDIActions()
+                            .stream()
+                            .filter(action -> {
+                                IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+                                if (integrationProfileFormat == null) {
+                                    log.error("Invalid IPF Id {}, for Subscription Id {}", action.getRefId(), subscription.getHashKey());
+                                    return false;
+                                }
+
+                                Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
+                                if (format == null) {
+                                    log.error("Invalid Format Id {}, for IPF Id {}", integrationProfileFormat.getFormatId(), action.getRefId());
+                                    return false;
+                                } else {
+                                    return OUTBOUND_FORMAT_DIRECTION.equalsIgnoreCase(format.getDirectionCode());
+                                }
+                            })
+                            .collect(Collectors.toList());
+                    subscription.setActions(actions);
+                })
+                .filter(subscription -> !subscription.getEDIActions().isEmpty())
+                .collect(Collectors.toList());
     }
 
     // Recursive call to SubscriptionService for each company's hierarchy
@@ -114,14 +146,8 @@ public class IntegrationSubscriptionService {
                 .stream()
                 .map(entry -> {
                     IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(entry.getKey());
-                    if (integrationProfileFormat.getTransactionsPerFile() == null || integrationProfileFormat.getTimeLimitInMinutes() == null) {
-                        log.warn("Missing values for TransactionsPerFile and/or TimeLimitInMinutes for Integration Profile Format Id {}", entry.getKey());
-                        return null;
-                    } else {
-                        return Map.entry(integrationProfileFormat, entry.getValue().iterator().next());
-                    }
+                    return Map.entry(integrationProfileFormat, entry.getValue().iterator().next());
                 })
-                .filter(Objects::nonNull)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 }

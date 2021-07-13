@@ -14,6 +14,7 @@ import java.util.List;
 public class ApplicationConfiguration extends Configuration {
 
     @Valid
+    @NotNull
     private JerseyClientConfiguration jerseyClient = new JerseyClientConfiguration();
 
     @Valid

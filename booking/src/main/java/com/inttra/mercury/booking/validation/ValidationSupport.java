@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import java.util.ArrayList;

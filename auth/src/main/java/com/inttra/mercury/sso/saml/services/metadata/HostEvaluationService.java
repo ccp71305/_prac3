@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.inttra.mercury.auth.config.LocalCacheModule.REFERRER_HOSTS_CACHE;
-import static com.inttra.mercury.sso.saml.services.common.Constants.REFERRER_HOST_CACHE_KEY;
+import static com.inttra.mercury.sso.common.model.Constants.REFERRER_HOST_CACHE_KEY;
 
 @Slf4j
 public class HostEvaluationService {

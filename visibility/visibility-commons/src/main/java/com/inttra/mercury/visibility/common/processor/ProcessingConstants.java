@@ -22,12 +22,14 @@ public class ProcessingConstants {
     public static final String CE_OUT_IPF = "containerEventOutboundIPFId";
     public static final String CE_OUT_CREATE_DATE_UTC = "containerEventOutboundCreateDate";
     public static final String CE_OUT_OUTBOUND_CUSTOMER = "containerEventOutboundCustomer";
-    public static final String CE_OUT_PICKUP = "containerEventOutboundPickup";
+    public static final String CE_OUT_DELIVERY = "containerEventOutboundDelivery";
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
     public static final String EDI_ID = "ediId";
     public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
+    public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
+    public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
 
     // Receive EDI ID Code
     public static final String RECEIVER_EDI_ID = "receiverEDIId";
@@ -62,9 +64,14 @@ public class ProcessingConstants {
                     tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
                 }
             }
-            if (containerEvent.getEnrichedProperties() != null
-                    && containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
-                tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+            //Override input with resolved values
+            if (containerEvent.getEnrichedProperties() != null) {
+                if (containerEvent.getEnrichedProperties().getCarrierNetworkParticipant() != null) {
+                    tokens.put(SCAC, containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+                }
+                if (containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
+                    tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+                }
             }
         }
         return tokens;

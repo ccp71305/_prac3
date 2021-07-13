@@ -4,15 +4,17 @@ import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
+import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.Customization;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -27,8 +29,10 @@ import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -43,6 +47,8 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     private final InboundProcessorConfig config;
     private final InboundTransformerFactory inboundTransformerFactory;
     private final SubscriptionService subscriptionService;
+    private final Clock clock = Clock.systemUTC();
+    private final RandomGenerator randomGenerator = new RandomGenerator();
 
     @Inject
     public InboundEdiProcessor(SQSClient sqsClient,
@@ -95,7 +101,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             // Convert EDI message to Canonical version
             ContainerEventSubmission containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
 
-            // Validate and save
+            // create container event (validate and create)
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
@@ -129,8 +135,15 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         return containerEventSubmission.orElseThrow(() -> new ProcessingException(String.format("Could not convert inbound EDI to Canonical Container Event: %s", ediContainerEvent)));
     }
 
-    private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception failure) {
-        eventLogHandler.logEvent(metaData, content, COMPONENT, status, ProcessingConstants.buildContainerEventTokens(containerEvent), failure);
+    private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception exception) {
+        if (containerEvent != null) {
+            metaData.getProjections().put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
+        }
+
+        Map<String, String>  tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+        tokens.put(EventGenerator.PICK_UP_QUEUE, config.getInboundSqsConfig().getUrl());
+
+        eventLogHandler.logEvent(metaData, content, COMPONENT, status, tokens, exception);
     }
 
     private EdiContainerEvent getEdiContainerEventFromS3(String bucket, String key) throws IOException {

@@ -15,7 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
-import com.inttra.mercury.visibility.common.networkservices.geography.GeographyServiceImpl;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -46,17 +46,17 @@ public class ContainerEventValidator {
     private static final Comparator<ConstraintViolation<?>> nameComparator = Comparator.comparing(cv -> cv.getConstraintDescriptor().getAnnotation().annotationType().getName());
     private static final Comparator<ConstraintViolation<?>> propertyPathComparator = Comparator.comparing(cv -> Objects.toString(cv.getPropertyPath(), ""));
 
-    private final GeographyServiceImpl geographyService;
+    private final GeographyResolutionService geographyResolutionService;
     private final ParticipantService participantService;
     private final ContainerTypeService containerTypeService;
     private final StatusEventCodeService statusEventCodeService;
 
     @Inject
-    public ContainerEventValidator(GeographyServiceImpl geographyService,
+    public ContainerEventValidator(GeographyResolutionService geographyResolutionService,
                                    ParticipantService participantService,
                                    ContainerTypeService containerTypeService,
                                    StatusEventCodeService statusEventCodeService) {
-        this.geographyService = geographyService;
+        this.geographyResolutionService = geographyResolutionService;
         this.participantService = participantService;
         this.containerTypeService = containerTypeService;
         this.statusEventCodeService = statusEventCodeService;
@@ -192,15 +192,15 @@ public class ContainerEventValidator {
         Optional<Geography> geography;
         switch (locationIdentifierType) {
             case UNLOC:
-                geography = geographyService.getByLocationCode(locationIdentifierValue);
+                geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
                 break;
             case Alias:
-                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
                 break;
             case UnlocOrAlias:
-                geography = geographyService.getByAliasAndOwnerId(locationIdentifierValue, carrier.getId());
+                geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
                 if (geography.isEmpty()) {
-                    geography = geographyService.getByLocationCode(locationIdentifierValue);
+                    geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
                 }
                 break;
             default:
@@ -304,7 +304,9 @@ public class ContainerEventValidator {
         }
         return recipients.stream()
                 .filter(StringUtils::isNotBlank)
-                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient.trim()).orElse(null))
+                .map(String::trim)
+                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
+                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null)))
                 .filter((Objects::nonNull))
                 .collect(Collectors.toSet());
     }

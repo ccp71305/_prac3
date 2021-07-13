@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
 
 @Slf4j
 public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTime> {
@@ -40,10 +39,10 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
 
     @Override
     public void start()  {
-        IntStream.range(0, config.getExecutionThreads())
-                .forEach(i -> {
-                    executor.scheduleAtFixedRate(() -> this.process(LocalDateTime.now()), 0, config.getExecutionIntervalInSeconds(), TimeUnit.SECONDS);
-                });
+        // only start 1 thread every two minutes
+        // assumes processing of all files cna be done within two minutes
+        // may need to adjust
+        executor.scheduleAtFixedRate(() -> this.process(LocalDateTime.now()), 0, config.getExecutionIntervalInSeconds(), TimeUnit.SECONDS);
     }
 
     @Override
@@ -60,23 +59,24 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     public void process(LocalDateTime executionStart) throws ProcessingException {
         log.info("Execution start time: {}", executionStart);
         List<OutboundThreshold> thresholdList = containerEventOutboundThresholdDao.getOutboundThresholds();
-        thresholdList.stream()
+        // process each IPF in parallel
+        // TODO: Consider using custom thread pool
+        thresholdList.parallelStream()
                 .filter(this::canContinue)
                 .forEach(this::lockAndGenerateOutput);
-
     }
 
     // If IPF is unlocked then continue processing
-    // If IPF has been locked for more than 30 minutes, then assume error has occurred
-    // Unlock IPF and continue processing
+    // OR
+    // If IPF has been locked for more than 30 minutes and forced IPF Unlock is valid, then continue processing
     private boolean canContinue(OutboundThreshold threshold) {
-        return threshold.isNotLocked() ||
-            (getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
+        return (threshold.isNotLocked()  && threshold.getTransactionCount() > 0) ||
+                ((getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
                     containerEventOutboundThresholdDao.unlockThreshold(
                             threshold.getIntegrationProfileFormatId(),
                             0,
                             Instant.now().toEpochMilli(),
-                            threshold.getLastTransactionCreationDatetime());
+                            threshold.getLastTransactionCreationDatetime()));
     }
 
     private void lockAndGenerateOutput(OutboundThreshold threshold) {
@@ -91,7 +91,8 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
             log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
             log.debug("transactionsPerFile <= transactionCount -> {} <= {} -> {}", transactionsPerFile, threshold.getTransactionCount() , (transactionsPerFile <= threshold.getTransactionCount()));
-            if ((transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
+            if (threshold.getTransactionCount() > 0 &&
+                    (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
                 if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
                     locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);
@@ -99,7 +100,7 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
                     log.debug("IPF ID {} is already locked", ipfId);
                 }
             } else {
-                log.debug("Did not reach threshold. Skipping outbound");
+                log.debug("Did not reach threshold or no transactions to process. Skipping outbound");
             }
         } catch (Exception e) {
             log.error("Failed to process outbound for IPF: {}", ipfId, e);

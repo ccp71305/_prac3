@@ -7,7 +7,7 @@ import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
-import com.inttra.mercury.visibility.outbound.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
+import com.inttra.mercury.visibility.outbound.networkservices.integrationprofileformat.IntegrationProfileFormatServiceForOutboundImpl;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSqsProcessor;
 import com.inttra.mercury.visibility.outbound.processor.OutboundTimedProcessor;
 import io.dropwizard.setup.Environment;
@@ -42,7 +42,7 @@ public class VisibilityOutboundApplicationInjector extends VisibilityApplication
     @Provides
     @Named("IPFService")
     IntegrationProfileFormatService provideIntegrationProfileFormatService(
-            IntegrationProfileFormatServiceImpl ipfService) {
+            IntegrationProfileFormatServiceForOutboundImpl ipfService) {
         return ipfService;
     }
 }

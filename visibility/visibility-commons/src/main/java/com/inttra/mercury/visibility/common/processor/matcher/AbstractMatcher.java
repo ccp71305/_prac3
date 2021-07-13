@@ -5,7 +5,6 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -16,6 +15,7 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -147,7 +147,7 @@ public abstract class AbstractMatcher {
 
         // get set of subscriptions for company ids subscribed to receive T&T outbound
         containerEvent.getEnrichedProperties()
-                .setSubscriptions(integrationSubscriptionService.getSubscriptions(companyIds));
+                .setSubscriptions(integrationSubscriptionService.getOutboundSubscriptions(companyIds));
     }
 
     /**
@@ -159,15 +159,15 @@ public abstract class AbstractMatcher {
         Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(containerEvent.getEnrichedProperties().getSubscriptions())
                 .forEach( (integrationProfileFormat, subscription) -> {
-                    MetaData metaData = null;
                     ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
+                    log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
+                    containerEventOutboundDao.save(containerEventOutbound);
                     tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
+                    MetaData metaData =  getMetaData(containerEventOutbound);
                     if (integrationProfileFormat.getTransactionsPerFile() > 1) {
-                        metaData = sendToOutboundTable(containerEventOutbound, integrationProfileFormat);
-                        tokens.put(ProcessingConstants.CE_OUT_PICKUP, "containerEventOutboundDynamoDB");
+                        sendToOutboundTable(tokens, integrationProfileFormat);
                     } else {
-                        metaData = sendToOutboundSqs(containerEventOutbound);
-                        tokens.put(ProcessingConstants.CE_OUT_PICKUP, outboundSQS.getUrl());
+                        sendToOutboundSqs(tokens, metaData);
                     }
                     eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(), true, tokens, null);
                 });
@@ -206,19 +206,16 @@ public abstract class AbstractMatcher {
         }
     }
 
-    protected MetaData sendToOutboundSqs(ContainerEventOutbound containerEventOutbound) {
-        MetaData metaData =  getMetaData(containerEventOutbound);
+    protected void sendToOutboundSqs(Map<String, String> tokens, MetaData metaData) {
         log.debug("Sending new workflow {} to outbound SQS {}", metaData.getWorkflowId(),  outboundSQS.getUrl());
         this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
-        return metaData;
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, outboundSQS.getUrl());
     }
 
-    protected MetaData sendToOutboundTable(ContainerEventOutbound containerEventOutbound, IntegrationProfileFormat integrationProfileFormat) {
-        log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
-        containerEventOutboundDao.save(containerEventOutbound);
+    protected void sendToOutboundTable(Map<String, String> tokens, IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
         log.debug("Incremented transaction count for IPF {}, result = {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
-        return getMetaData(containerEventOutbound);
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
     }
 
     protected MetaData getMetaData(ContainerEventOutbound containerEventOutbound) {

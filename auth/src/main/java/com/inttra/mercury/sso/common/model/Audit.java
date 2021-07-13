@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.saml.model;
+package com.inttra.mercury.sso.common.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;

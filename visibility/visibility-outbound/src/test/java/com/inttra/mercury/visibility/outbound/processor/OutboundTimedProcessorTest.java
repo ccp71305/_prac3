@@ -77,7 +77,7 @@ public class OutboundTimedProcessorTest {
         }
         localOutboundTimedProcessor.stop();
         new Verifications() {{
-            localOutboundTimedProcessor.process((LocalDateTime) any); times = 2;
+            localOutboundTimedProcessor.process((LocalDateTime) any); times = 1;
         }};
     }
 
@@ -166,7 +166,7 @@ public class OutboundTimedProcessorTest {
         }
         outboundTimedProcessor.stop();
         new Verifications() {{
-            logger.debug("Did not reach threshold. Skipping outbound"); times=1;
+            logger.debug("Did not reach threshold. Skipping outbound"); times=0;
         }};
     }
 

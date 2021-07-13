@@ -17,6 +17,7 @@ public class ParticipantAliasServiceImpl implements ParticipantAliasService {
     private static final String ALIASES = "aliases";
 
     private final NetworkServiceClient client;
+    private final String aliasNameUrl;
     private final String aliasUrl;
 
     @Inject
@@ -28,6 +29,7 @@ public class ParticipantAliasServiceImpl implements ParticipantAliasService {
             url = url.replaceAll(ALIASES, "").trim();
         }
         aliasUrl = url.replaceAll("/+$", "") + "/";
+        aliasNameUrl = aliasUrl + ALIASES + "/";
     }
 
     @Override
@@ -35,7 +37,7 @@ public class ParticipantAliasServiceImpl implements ParticipantAliasService {
     public List<Alias> getByAliasName(String aliasName, int aliasOwnerParticipantId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", aliasOwnerParticipantId);
-        return client.get(aliasUrl + ALIASES + "/" + aliasName, params, new GenericType<List<Alias>>(){}).orElse(Collections.emptyList());
+        return client.get(aliasNameUrl + aliasName, params, new GenericType<List<Alias>>(){}).orElse(Collections.emptyList());
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.saml.services.metadata.MetadataHelper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

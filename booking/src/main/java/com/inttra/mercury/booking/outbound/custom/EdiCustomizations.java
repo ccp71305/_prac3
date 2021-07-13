@@ -196,7 +196,9 @@ public class EdiCustomizations {
 
                         if (heinekenCustomization != null) {
                             inttraCode = heinekenCustomization.getInttraCodeToHeineken();
-                            inttraAddress = StringUtils.isNotBlank(carrierSentAddress) ? carrierSentAddress : heinekenCustomization.getInttraAddressToHeineken();
+                            inttraAddress = StringUtils.isNotBlank(carrierSentAddress)
+                                    ? carrierSentAddress
+                                    : heinekenCustomization.getInttraAddressToHeineken();
 
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.PreCarriage);
                             setCountryForHeineken(contract, inttraCode, inttraAddress, TransportStageType.MainCarriage);
@@ -237,7 +239,7 @@ public class EdiCustomizations {
         }
 
         String address = carrierSentAddress.toString();
-        return address.length() > 70 ? address.substring(70) : address;
+        return address.length() > 70 ? address.substring(0, 70) : address;
     }
 
     private void appendAddressLine(StringBuilder carrierSentAddress, String addressLine) {

@@ -747,7 +747,6 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         if (inputContract == null) {
-            processStructuralError(errors, metaData);
             processAlertError(errors, metaData);
             return;
         }
@@ -922,7 +921,8 @@ public class OutboundServiceImpl implements OutboundService {
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
 
-    private void processStructuralError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+    @Override
+    public void processTransformationErrors(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
         Map<String, String> tokenAccumulator = new HashMap<>();
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
@@ -939,9 +939,8 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> actions = subscription.getErrorEmailActions();
                     if (actions != null && !actions.isEmpty()) {
                         List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                        // filter for blacklist emails 
                         recipients = filterBlackListEmails(recipients);
-                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendStructuralError(errors, metaData, format, profile, recipients);
+                        EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(null, errors, recipients, metaData, format, profile);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
                             final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
                             tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);

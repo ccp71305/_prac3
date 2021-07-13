@@ -2,13 +2,13 @@ package com.inttra.mercury.visibility.common.processor.matcher;
 
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -162,7 +162,7 @@ public class AbstractMatcherTest {
         Subscription subscription = new Subscription();
         Set<Subscription> subscriptions = Set.of(subscription);
         new Expectations() {{
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = null;
         }};
 
@@ -177,7 +177,7 @@ public class AbstractMatcherTest {
         Subscription subscription = new Subscription();
         Set<Subscription> subscriptions = Set.of(subscription);
         new Expectations() {{
-            integrationSubscriptionService.getSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = subscriptions;
         }};
 

@@ -28,6 +28,7 @@ import com.inttra.mercury.auth.model.DynamoTTL;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
+import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +66,10 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                     updateTimeToLiveIfNotExists(SamlMessageDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, SAMLMetadata.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+
+                    // Add table for SSO - OAuth Metadata configuration
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, OAuthMetadata.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+
                 },
                 config.getDynamoDbConfig()
         );

@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.subscription.model.Action;
 
@@ -21,6 +20,8 @@ public interface OutboundService {
 	
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData);
+
+    public void processTransformationErrors(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData);
 
 	public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData);
 

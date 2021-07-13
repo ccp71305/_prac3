@@ -3,7 +3,9 @@ package com.inttra.mercury.visibility.common.networkservices.integrationprofilef
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
+import jersey.repackaged.com.google.common.collect.Lists;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -63,5 +65,42 @@ public class IntegrationProfileFormatServiceImplTest {
             result = optIpfs;
         }};
         assertEquals(ipfs, integrationProfileFormatService.getIntegrationProfileFormat(params));
+    }
+
+    @Test
+    public void missingAllFormatAttributes() {
+        String ipfId = "123";
+        String url = serviceDefinition.getUri() + "/" + ipfId;
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        Optional<IntegrationProfileFormat> optIpf = Optional.of(ipf);
+        new Expectations() {{
+            client.get(url, null, IntegrationProfileFormat.class);
+            result = optIpf;
+        }};
+        assertEquals(2, integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().size());
+    }
+
+    @Test
+    public void missingTransactionsPerFileAttribute() {
+        String ipfId = "123";
+        String url = serviceDefinition.getUri() + "/" + ipfId;
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        IntegrationProfileFormatAttribute timeLimitInMinutes = new IntegrationProfileFormatAttribute(
+                1,
+                IntegrationProfileFormatAttribute.ATTRIBUTES.timeLimitInMinutes.name(),
+                "5",
+                null,
+                null,
+                null,
+                null
+        );
+        ipf.setIntegrationProfileFormatAttributes(Lists.newArrayList(timeLimitInMinutes));
+        Optional<IntegrationProfileFormat> optIpf = Optional.of(ipf);
+        new Expectations() {{
+            client.get(url, null, IntegrationProfileFormat.class);
+            result = optIpf;
+        }};
+        assertEquals("5", integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().get(0).getValue());
+        assertEquals("1", integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().get(1).getValue());        assertEquals(2, integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().size());
     }
 }

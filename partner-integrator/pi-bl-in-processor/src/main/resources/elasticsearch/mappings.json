@@ -106,82 +106,56 @@
       "search_analyzer":"text_search_analyzer"
     },
     "carrierBookingNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "shipperReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "forwarderReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "blReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "inttraSINumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "letterOfCreditNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "purchaseOrderNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "brokerReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "govtReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "houseBillOfLadingNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "vehicleIdentificationNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "tariffNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "invoiceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "carrierScac":{
       "type":"keyword",
@@ -254,28 +228,20 @@
       "copy_to":"simple"
     },
     "exportReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "contractReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "consigneeOrderReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "transactionReferenceNumbers":{
-      "type":"text",
-      "copy_to":"simple",
-      "analyzer":"text_field_analyzer",
-      "search_analyzer":"text_search_analyzer"
+      "type":"keyword",
+      "copy_to":"simple"
     },
     "lastModifiedBy":{
       "type":"keyword",

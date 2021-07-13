@@ -22,7 +22,7 @@ public class TransactionScrollSearch extends GenericResultAbstractAction {
         super(builder);
         this.restMethodName = "POST";
         JsonObject scrollObject = new JsonObject();
-        scrollObject.addProperty("scroll_id", builder.getScrollId());
+        scrollObject.addProperty(SCROLL_ID, builder.getScrollId());
         this.payload = scrollObject.toString();
         this.setURI(this.buildURI());
     }
@@ -45,7 +45,7 @@ public class TransactionScrollSearch extends GenericResultAbstractAction {
         public Builder(String scrollId, String scroll) {
             this.scrollId = scrollId;
             if (scrollId.length() <= 1900) {
-                this.setParameter("scroll_id", scrollId);
+                this.setParameter(SCROLL_ID, scrollId);
             }
 
             this.setParameter("scroll", scroll);

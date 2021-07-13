@@ -21,7 +21,6 @@ public class GeographyServiceImpl implements GeographyService {
 
     private final NetworkServiceClient client;
     private final ServiceDefinition geoDefinition;
-    private final GeographyAliasServiceImpl geographyAliasService;
     private final String searchByIdURL;
 
 
@@ -31,7 +30,6 @@ public class GeographyServiceImpl implements GeographyService {
                                 GeographyAliasServiceImpl geographyAliasService) {
         this.client = client;
         this.geoDefinition = geoDefinition;
-        this.geographyAliasService = geographyAliasService;
         this.searchByIdURL = geoDefinition.getUri() + "/search/";
     }
 
@@ -48,9 +46,4 @@ public class GeographyServiceImpl implements GeographyService {
         return client.get(searchByIdURL + id, null, new GenericType<Geography>(){});
     }
 
-    @Override
-    public Optional<Geography> getByAliasAndOwnerId(String alias, Integer ownerId) {
-        Optional<Alias> optionalAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
-        return optionalAlias.isEmpty() ? Optional.empty() : getById(optionalAlias.get().getRefId());
-    }
 }

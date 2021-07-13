@@ -177,7 +177,7 @@ public class ParticipantServiceTest {
             networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
             result = Optional.of(ownerCompany);
             participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias1, companyAlias2);
+            result = List.of(companyAlias2, companyAlias1);
             networkParticipantService.getById(company2.getId());
             result = Optional.of(company2);
         }};
