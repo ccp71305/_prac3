@@ -26,6 +26,7 @@ import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.sort.SortOrder;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -45,6 +46,7 @@ public class ErrorReportProcessor {
         SCAC,
         EDI
     }
+
     private static final String EDI_ID_KEY = "ediId";
     private static final String EDI_EMAIL_KEY = "ediIdEmailAddress";
     private static final String SCAC_KEY = "scacCode";
@@ -57,8 +59,7 @@ public class ErrorReportProcessor {
     private static final BoolQueryBuilder COMPONENT_SEARCH =
             QueryBuilders.boolQuery()
                     .should(QueryBuilders.matchQuery("component", "ce-"))
-                    .should(QueryBuilders.matchQuery("component", "visibility-"))
-                    .minimumShouldMatch(2);
+                    .should(QueryBuilders.matchQuery("component", "visibility-"));
     private static final BoolQueryBuilder NOT_SUCCESS_SEARCH =
             QueryBuilders.boolQuery()
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
@@ -88,15 +89,19 @@ public class ErrorReportProcessor {
                             errorReportParameters.setEdiIdEmailAddress(requestParams.get(EDI_EMAIL_KEY));
                             errorReportParameters.setScacCode(requestParams.get(SCAC_KEY));
                             errorReportParameters.setScacEmailAddress(requestParams.get(SCAC_EMAIL_KEY));
+
                             String startDate = requestParams.getOrDefault(START_DATE_KEY, LocalDate.now(Clock.systemUTC()).minusDays(1).format(DateTimeFormatter.ISO_DATE));
                             errorReportParameters.setStartDatetime(startDate + " 08:00:00.00");
+
                             String endDate = requestParams.getOrDefault(END_DATE_KEY, LocalDate.now(Clock.systemUTC()).format(DateTimeFormatter.ISO_DATE));
-                            errorReportParameters.setStartDatetime(endDate + " 08:00:00.00");
+                            errorReportParameters.setEndDatetime(endDate + " 08:00:00.00");
 
                             String esIndex = requestParams.getOrDefault(ES_INDEX_KEY, "txtrack-event-" + startDate);
                             errorReportParameters.setElasticSearchIndex(esIndex);
                             if (sendReports(errorReportParameters, esClient, logger)) {
-                                logger.log(String.format("Send T&T Errror report for SCAC CODE %s or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
+                                logger.log(String.format("Sent T&T Error report for SCAC CODE %s and/or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
+                            } else {
+                                logger.log(String.format("FAILED to Send T&T Error report for SCAC CODE %s or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
                             }
                         }
                     }
@@ -192,7 +197,8 @@ public class ErrorReportProcessor {
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
                 .query(boolQuery)
-                .size(BATCH_SIZE);
+                .size(BATCH_SIZE)
+                .sort("timestamp", SortOrder.ASC);
         return new SearchRequest()
                 .source(searchSourceBuilder)
                 .indices(errorReportParameters.getElasticSearchIndex())
