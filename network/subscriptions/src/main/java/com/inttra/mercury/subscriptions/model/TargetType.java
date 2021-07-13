@@ -20,7 +20,8 @@ public enum TargetType {
     TRANSACTION_PARTY("Transaction Party", ValueType.INTTRA_COMPANY_ID),
     BOOKING_ORIGINATED_CHANNEL("Booking Originated Channel", ValueType.CHANNEL),
     CARRIER("Carrier", ValueType.INTTRA_COMPANY_ID),
-    REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID);
+    REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID),
+    IDP_PROVIDER("IDP Provider", ValueType.IDP_PROVIDER);;
 
     @Getter
     private String description;
