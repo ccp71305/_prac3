@@ -85,13 +85,14 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
+        ContainerEvent containerEvent = null;
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
             if (Strings.isNullOrEmpty(containerEventId)) {
                 log.debug("Ignoring SNS notification");
                 return;
             }
-            ContainerEvent containerEvent = getContainerEvent(containerEventId);
+            containerEvent = getContainerEvent(containerEventId);
             if (containerEvent != null) {
                 log.info("Processing DDB Container Event ID : {}", containerEventId);
                 // Match transactions
@@ -105,6 +106,12 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             }
         } catch (Exception e) {
             log.error("Failed Matching Processor", e);
+            try {
+                MetaData metaData = createMetaData(null, false);
+                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), getMetadataComponentName(),false, ProcessingConstants.buildContainerEventTokens(containerEvent), e);
+            } catch (Exception logExp) {
+                log.error("Could not write event ", logExp);
+            }
             throw new ProcessingException(e);
         }
     }
@@ -127,12 +134,22 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
     protected void processPending(ContainerEvent containerEvent) throws IOException {
         log.info("Did not match container event Id: {}", containerEvent.getHashKey());
         Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-        String rootWorkflowId = randomGenerator.randomUUID();
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, this.config.getPendingSqsConfig().getUrl());
+
         Map<String, String> projections = new HashMap<>();
         projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
         projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        projections.put(ProcessingConstants.ATTEMPTS, String.valueOf(1));
-        MetaData metaData = new MetaData.Builder(
+        projections.put(ProcessingConstants.ATTEMPTS, "1");
+        MetaData metaData = createMetaData(projections, true);
+
+        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
+        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
+        eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
+    }
+
+    private MetaData createMetaData(Map<String, String> projections, boolean exitStatus) {
+        String rootWorkflowId = randomGenerator.randomUUID();
+        return new MetaData.Builder(
                 rootWorkflowId,
                 rootWorkflowId,
                 rootWorkflowId,
@@ -140,12 +157,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 null,
                 getMetadataComponentName(),
                 LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
                 .setProjections(projections)
                 .build();
-        log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
-        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
-        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, this.config.getPendingSqsConfig().getUrl());
-        eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
     }
 }

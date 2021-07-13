@@ -6,14 +6,12 @@ import com.inttra.mercury.messaging.logging.ErrorHelper;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.Annotations;
 import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -40,15 +38,7 @@ public class EventLogHandler {
                          boolean success,
                          Map<String, String> tokens,
                          Exception exception) {
-        //TODO: Remove if annotations can be added directly to Event
-        if (exception != null) {
-            Annotations annotations =ErrorHelper.createAnnotations(exception, componentName);
-            if (tokens == null) {
-                tokens = new HashMap<>();
-            }
-            tokens.put("EXCEPTION", Json.toJsonString(annotations));
-        }
-
+        Annotations annotations = exception == null ? null : ErrorHelper.createAnnotations(exception, componentName);
         MetaData updatedMetaData = new MetaData.Builder(
                 randomGenerator.randomUUID(),
                 metaData.getParentWorkflowId(),
@@ -70,6 +60,6 @@ public class EventLogHandler {
                 , LocalDateTime.now(Clock.systemUTC())
                 , success
                 , tokens
-                , null);
+                , annotations);
     }
 }

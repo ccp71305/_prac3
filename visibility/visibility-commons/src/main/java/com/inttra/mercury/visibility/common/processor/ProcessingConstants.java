@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.common.processor;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 
@@ -38,32 +39,8 @@ public class ProcessingConstants {
         Map<String, String> tokens = new HashMap<>();
         if (containerEvent != null) {
             tokens.put(CE_DYNAMO_ID, containerEvent.getHashKey());
-            if (containerEvent.getContainerEventSubmission() != null) {
-                tokens.put(SCAC, containerEvent.getContainerEventSubmission().getCarrierScac());
-                if (containerEvent.getContainerEventSubmission().getReferences() != null) {
-                    tokens.put(CARRIER_BK_REF, containerEvent.getContainerEventSubmission().getReferences()
-                            .stream()
-                            .filter(reference -> {
-                                return ReferenceType.CarrierBookingReference == reference.getReferenceType();
-                            })
-                            .map(Reference::getReferenceValue)
-                            .collect(Collectors.joining(",")));
-                    tokens.put(BILL_OF_LADING_REF, containerEvent.getContainerEventSubmission().getReferences()
-                            .stream()
-                            .filter(reference -> {
-                                return ReferenceType.BillOfLadingNumber == reference.getReferenceType();
-                            })
-                            .map(Reference::getReferenceValue)
-                            .collect(Collectors.joining(",")));
-                }
-                tokens.put(STATUS_EVENT_CODE, containerEvent.getContainerEventSubmission().getEventTypeCode());
-                if (containerEvent.getContainerEventSubmission().getEventDateTime() != null) {
-                    tokens.put(STATUS_EVENT_DATE, containerEvent.getContainerEventSubmission().getEventDateTime().getDateValue());
-                }
-                if (containerEvent.getContainerEventSubmission().getEventLocation() != null) {
-                    tokens.put(STATUS_EVENT_LOCATION, containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
-                }
-            }
+            tokens.putAll(buildContainerEventSubmissionTokens(containerEvent.getContainerEventSubmission()));
+
             //Override input with resolved values
             if (containerEvent.getEnrichedProperties() != null) {
                 if (containerEvent.getEnrichedProperties().getCarrierNetworkParticipant() != null) {
@@ -72,6 +49,37 @@ public class ProcessingConstants {
                 if (containerEvent.getEnrichedProperties().getEventLocationGeography() != null) {
                     tokens.put(STATUS_EVENT_LOCATION, containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
                 }
+            }
+        }
+        return tokens;
+    }
+
+    public static Map<String, String> buildContainerEventSubmissionTokens(ContainerEventSubmission containerEventSubmission) {
+        Map<String, String> tokens = new HashMap<>();
+        if (containerEventSubmission != null) {
+            tokens.put(SCAC, containerEventSubmission.getCarrierScac());
+            if (containerEventSubmission.getReferences() != null) {
+                tokens.put(CARRIER_BK_REF, containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> {
+                            return ReferenceType.CarrierBookingReference == reference.getReferenceType();
+                        })
+                        .map(Reference::getReferenceValue)
+                        .collect(Collectors.joining(",")));
+                tokens.put(BILL_OF_LADING_REF, containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> {
+                            return ReferenceType.BillOfLadingNumber == reference.getReferenceType();
+                        })
+                        .map(Reference::getReferenceValue)
+                        .collect(Collectors.joining(",")));
+            }
+            tokens.put(STATUS_EVENT_CODE, containerEventSubmission.getEventTypeCode());
+            if (containerEventSubmission.getEventDateTime() != null) {
+                tokens.put(STATUS_EVENT_DATE, containerEventSubmission.getEventDateTime().getDateValue());
+            }
+            if (containerEventSubmission.getEventLocation() != null) {
+                tokens.put(STATUS_EVENT_LOCATION, containerEventSubmission.getEventLocation().getIdentifierValue());
             }
         }
         return tokens;
