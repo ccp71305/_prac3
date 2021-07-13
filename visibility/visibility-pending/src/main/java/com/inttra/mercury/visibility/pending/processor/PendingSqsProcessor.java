@@ -32,7 +32,7 @@ import java.util.Map;
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-pending";
     // Maximum number of weeks to retry matching
-    private static final int MAX_WEEKS = 6;
+    private static final int MAX_WEEKS = 2;
     // With a 12 hour visibility timeout: 2 times per day * 7 days per week * # weeks
     private static final int MAX_READ_ATTEMPTS = 2 * 7 * MAX_WEEKS;
     private final PendingProcessorConfig config;
@@ -141,7 +141,11 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
         } catch (Exception e) {
             log.error("Failed Pending Processor", e);
-            logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+            try {
+                logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+            } catch (Exception logExp) {
+                log.error("Could not write event ", logExp);
+            }
             throw new ProcessingException(e);
         }
     }

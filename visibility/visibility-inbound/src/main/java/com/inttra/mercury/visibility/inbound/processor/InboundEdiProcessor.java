@@ -31,8 +31,10 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -88,6 +90,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
     public void process(Message sqsMessage) throws ProcessingException {
         MetaData metaData = null;
         ContainerEvent containerEvent = null;
+        ContainerEventSubmission containerEventSubmission = null;
         try {
             metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
             log.info("Processing workflowId : {}", metaData.getWorkflowId());
@@ -99,17 +102,17 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             applyCustomizations(metaData, ediContainerEvent);
 
             // Convert EDI message to Canonical version
-            ContainerEventSubmission containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
+            containerEventSubmission = createContainerEventSubmission(ediContainerEvent);
 
             // create container event (validate and create)
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
             log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
-            logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
+            logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
         } catch (Exception e) {
             log.error("Failed inbound EDI processing", e);
             try {
-                logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+                logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, containerEventSubmission), false, e);
             } catch (Exception logExp) {
                 log.error("Could not write event ", logExp);
             }
@@ -135,14 +138,19 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         return containerEventSubmission.orElseThrow(() -> new ProcessingException(String.format("Could not convert inbound EDI to Canonical Container Event: %s", ediContainerEvent)));
     }
 
-    private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception exception) {
+    private Map<String, String> createTokens(ContainerEvent containerEvent, ContainerEventSubmission containerEventSubmission) {
         if (containerEvent != null) {
-            metaData.getProjections().put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
+            return ProcessingConstants.buildContainerEventTokens(containerEvent);
+        } else if (containerEventSubmission != null) {
+            return ProcessingConstants.buildContainerEventSubmissionTokens(containerEventSubmission);
+        } else {
+            return new HashMap<>();
         }
+    }
 
-        Map<String, String>  tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+    private void logEvent(MetaData metaData, String content, Map<String, String>  tokens, boolean status, Exception exception) {
+        tokens = Objects.requireNonNullElse(tokens, new HashMap<>());
         tokens.put(EventGenerator.PICK_UP_QUEUE, config.getInboundSqsConfig().getUrl());
-
         eventLogHandler.logEvent(metaData, content, COMPONENT, status, tokens, exception);
     }
 
