@@ -25,6 +25,14 @@ import java.io.InputStream;
 import java.util.Properties;
 import java.util.Scanner;
 
+/*
+Copy the shipping-instruction-1.0.jar & config.yaml(env specific) to Jenkins/bridge server.
+Step 1 : java -jar -Dcommand=create_index  shipping-instruction-1.0.jar  re-index config.yaml
+Step 2 : java -jar -Dcommand=copy_index  shipping-instruction-1.0.jar  re-index config.yaml
+Step 3 : java -jar -Dcommand=delete_index  shipping-instruction-1.0.jar  re-index config.yaml
+Step 4 : java -jar -Dcommand=alias_index  shipping-instruction-1.0.jar  re-index config.yaml
+ */
+
 public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 
 	private static final Logger logger = LoggerFactory.getLogger(CreateIndex.class);
@@ -39,8 +47,12 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 
 		Properties properties = System.getProperties();
 		String command = (String)properties.get("command");
-		if("copy_index".equals(command)){
+		if("create_index".equals(command)) {
+			createIndex(bootstrap, namespace, siConfig);
+		} else if("copy_index".equals(command)){
 			copyIndex(bootstrap, namespace, siConfig);
+		} else if("validate_index".equals(command)){
+			validateIndex(bootstrap, namespace, siConfig);
 		} else if("delete_index".equals(command)){
 			deleteIndex(bootstrap, namespace, siConfig);
 		} else if("alias_index".equals(command)){
@@ -50,8 +62,8 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 		}
 	}
 
-	protected void copyIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
-					   SIApplicationConfig siConfig) throws Exception {
+	protected void createIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
+							   SIApplicationConfig siConfig) throws Exception {
 		ESConfiguration elasticConfig = siConfig.getSiElasticSearch();
 		String indexName = siConfig.getReindexESConfiguration().getTargetIndex();
 
@@ -108,19 +120,12 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 		}
 
 		logger.info(String.format("Created mapping %s", ElasticsearchSupport.MAPPING_NAME));
+	}
 
-		//copy to index
-		ImmutableMap<String, Object> source = ImmutableMap.of("index", siConfig.getReindexESConfiguration().getSourceIndex());
-		ImmutableMap<String, Object> dest = ImmutableMap.of("index", siConfig.getReindexESConfiguration().getTargetIndex());
-		Reindex reIndexES = new Reindex.Builder(source,dest).build();
-		JestResult result = client.execute(reIndexES);
-		if (!result.isSucceeded()) {
-			throw new Exception(String.format("Unable to load index: %s", mappingResult.getErrorMessage()));
-		}
-		logger.info(String.format("Copied from Source Index :%s to Target Index :%s ",
-				siConfig.getReindexESConfiguration().getSourceIndex(),
-				siConfig.getReindexESConfiguration().getTargetIndex()));
-
+	protected boolean validateIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
+									SIApplicationConfig siConfig) throws Exception {
+		ESConfiguration elasticConfig = siConfig.getSiElasticSearch();
+		JestClient client = JestModule.newClient(elasticConfig);
 
 		//validate
 		CountResult sourceCount = client.execute(new Count.Builder()
@@ -128,25 +133,48 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 		CountResult targetCount = client.execute(new Count.Builder()
 				.addIndex(siConfig.getReindexESConfiguration().getTargetIndex()).build());
 
-		while(sourceCount.getCount().intValue() != targetCount.getCount().intValue()){
-			logger.info(String.format("Index %s count : %s ",siConfig.getReindexESConfiguration().getSourceIndex() , sourceCount.getCount()));
-			logger.info(String.format("Index %s count : %s ",siConfig.getReindexESConfiguration().getTargetIndex() , targetCount.getCount()));
-			Thread.sleep(5000);
-			sourceCount = client.execute(new Count.Builder()
-					.addIndex(siConfig.getReindexESConfiguration().getSourceIndex()).build());
-			targetCount = client.execute(new Count.Builder()
-					.addIndex(siConfig.getReindexESConfiguration().getTargetIndex()).build());
-		}
 		logger.info(String.format("Index %s count : %s ",siConfig.getReindexESConfiguration().getSourceIndex() , sourceCount.getCount()));
 		logger.info(String.format("Index %s count : %s ",siConfig.getReindexESConfiguration().getTargetIndex() , targetCount.getCount()));
 
-		logger.info("Validation successful !");
+		if(sourceCount.getCount().intValue() == targetCount.getCount().intValue()){
+			logger.info("Validation successful !");
+			return true;
+		} else {
+			logger.info("Validation failed !");
+			return false;
+		}
+	}
 
+	protected void copyIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
+							 SIApplicationConfig siConfig) throws Exception {
+		ESConfiguration elasticConfig = siConfig.getSiElasticSearch();
+
+		long start = System.currentTimeMillis();
+		JestClient client = JestModule.newClient(elasticConfig);
+
+		//copy to index
+		ImmutableMap<String, Object> source = ImmutableMap.of("index", siConfig.getReindexESConfiguration().getSourceIndex());
+		ImmutableMap<String, Object> dest = ImmutableMap.of("index", siConfig.getReindexESConfiguration().getTargetIndex());
+		Reindex reIndexES = new Reindex.Builder(source,dest).waitForCompletion(false).build();
+		JestResult result = client.execute(reIndexES);
+		if (!result.isSucceeded()) {
+			throw new Exception(String.format("Unable to load index: %s", result.getErrorMessage()));
+		}
+		logger.info(String.format("Request submitted (waitForCompletion=false) for reindex - Source Index :%s to Target Index :%s ",
+				siConfig.getReindexESConfiguration().getSourceIndex(),
+				siConfig.getReindexESConfiguration().getTargetIndex()));
+
+		while(!validateIndex(bootstrap, namespace, siConfig)) {
+			logger.info("Check after 10 seconds");
+			Thread.sleep(10000);
+		}
+
+		logger.info(String.format("Reindex successful index : %s", 	siConfig.getReindexESConfiguration().getTargetIndex()));
+		logger.info("ReIndex Time taken(ms) :" + (System.currentTimeMillis()- start));
 	}
 
 	protected void deleteIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
-							 SIApplicationConfig siConfig) throws Exception {
-
+							   SIApplicationConfig siConfig) throws Exception {
 		ESConfiguration elasticConfig = siConfig.getSiElasticSearch();
 		JestClient client = JestModule.newClient(elasticConfig);
 
@@ -159,14 +187,14 @@ public class ReIndexSI extends ConfiguredCommand<SIApplicationConfig> {
 	}
 
 	protected void aliasIndex(Bootstrap<SIApplicationConfig> bootstrap, Namespace namespace,
-							   SIApplicationConfig siConfig) throws Exception {
+							  SIApplicationConfig siConfig) throws Exception {
 		ESConfiguration elasticConfig = siConfig.getSiElasticSearch();
 		JestClient client = JestModule.newClient(elasticConfig);
 
 		//alias
 		//JestResult result = client.execute(new ModifyAliases.Builder(
-				//new RemoveAliasMapping.Builder(siConfig.getReindexESConfiguration().getSourceIndex(),
-						//siConfig.getReindexESConfiguration().getAlias()).build()).build());
+		//new RemoveAliasMapping.Builder(siConfig.getReindexESConfiguration().getSourceIndex(),
+		//siConfig.getReindexESConfiguration().getAlias()).build()).build());
 		JestResult result = client.execute(new ModifyAliases.Builder(
 				new AddAliasMapping.Builder(siConfig.getReindexESConfiguration().getTargetIndex(),
 						siConfig.getReindexESConfiguration().getAlias()).build()).build());

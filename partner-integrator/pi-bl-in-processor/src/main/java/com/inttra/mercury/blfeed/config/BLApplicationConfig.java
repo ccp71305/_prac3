@@ -22,6 +22,10 @@ public class BLApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private ESConfiguration blElasticSearch;
 
+    @JsonProperty
+    @NotNull
+    private ESReindexConfiguration reindexESConfiguration;
+
     @Valid
     @NotNull
     @JsonProperty

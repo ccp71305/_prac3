@@ -92,6 +92,11 @@ siElasticSearch:
   region: us-east-1
   service: es
 
+reindexESConfiguration:
+  sourceIndex: si
+  targetIndex: si_v2
+  alias: si
+
 cloudFormationConfig:
   stackName: pr-si-ddb-to-s3-lambda
   templateFileResource: cloudFormatiom/template.json
