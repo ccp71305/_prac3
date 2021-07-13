@@ -2,7 +2,7 @@ package com.inttra.mercury.rewards.resource;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
@@ -64,9 +64,9 @@ public class RewardsResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     @Path("/enrollment/gta/{inttraCompanyId}")
     public RewardEnrollment updateGTAEnrollmentForCompany(@Context SecurityContext context, @PathParam("inttraCompanyId") String inttraCompanyId,
-                                                          @NotNull @Valid EnrolledEmailAddress enrolledEmailAddressToUpdate) {
+                                                          @NotNull @Valid EnrollmentDetail enrollmentDetailToUpdate) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        return rewardsService.updateGTAEnrollment(loggedInUser, inttraCompanyId, enrolledEmailAddressToUpdate);
+        return rewardsService.updateGTAEnrollment(loggedInUser, inttraCompanyId, enrollmentDetailToUpdate);
     }
 
     @GET

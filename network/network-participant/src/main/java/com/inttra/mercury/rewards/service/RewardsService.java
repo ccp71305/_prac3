@@ -2,7 +2,7 @@ package com.inttra.mercury.rewards.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
-import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.GTATrainingEnrollment;
@@ -57,7 +57,7 @@ public class RewardsService {
 
         RewardEnrollment existingRewardsEnrollment = getGTAEnrollmentForCompany(enrollmentRequest.getInttraCompanyId());
         int maxGTAEnrollmentCount = existingRewardsEnrollment.getGtaTrainingEnrollment().getMaxRegistrationCount();
-        int enrolledEmailAddressCount = existingRewardsEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses().size();
+        int enrolledEmailAddressCount = existingRewardsEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().size();
 
         // Validate Max GTA EnrollmentCount
         if(enrolledEmailAddressCount >= maxGTAEnrollmentCount) {
@@ -65,7 +65,7 @@ public class RewardsService {
         }
 
         // check for duplicate email address.
-        boolean duplicateEmailAddressFound = existingRewardsEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses()
+        boolean duplicateEmailAddressFound = existingRewardsEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails()
                 .stream().anyMatch(enrolledEmailAddress -> enrolledEmailAddress
                         .getEnrolledEmailAddress().equalsIgnoreCase(enrollmentRequest.getEmailAddress().trim()));
 
@@ -77,12 +77,12 @@ public class RewardsService {
         return getGTAEnrollmentForCompany(enrollmentRequest.getInttraCompanyId());
     }
 
-    public RewardEnrollment updateGTAEnrollment(InttraPrincipal loggedInUser, String inttraCompanyId, EnrolledEmailAddress enrolledEmailAddressToUpdate) {
+    public RewardEnrollment updateGTAEnrollment(InttraPrincipal loggedInUser, String inttraCompanyId, EnrollmentDetail enrollmentDetailToUpdate) {
         RewardEnrollment existingRewardEnrollment = getGTAEnrollmentForCompany(inttraCompanyId);
-        validateRewardEnrollmentForUpdate(existingRewardEnrollment, enrolledEmailAddressToUpdate);
-        final List<EnrolledEmailAddress> enrolledEmailAddressFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses();
-        if(isUpdateRequired(enrolledEmailAddressToUpdate, enrolledEmailAddressFromDB)) {
-            rewardsDao.updateGTAEnrollment(enrolledEmailAddressToUpdate, loggedInUser.getName());
+        validateRewardEnrollmentForUpdate(existingRewardEnrollment, enrollmentDetailToUpdate);
+        final List<EnrollmentDetail> enrollmentDetailFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails();
+        if(isUpdateRequired(enrollmentDetailToUpdate, enrollmentDetailFromDB)) {
+            rewardsDao.updateGTAEnrollment(enrollmentDetailToUpdate, loggedInUser.getName());
         }
         return getGTAEnrollmentForCompany(inttraCompanyId);
     }
@@ -110,18 +110,18 @@ public class RewardsService {
         return resultExportList;
     }
 
-    private boolean isUpdateRequired(EnrolledEmailAddress enrolledEmailAddressToUpdate, List<EnrolledEmailAddress> enrolledEmailAddressesFromDB) {
+    private boolean isUpdateRequired(EnrollmentDetail enrollmentDetailToUpdate, List<EnrollmentDetail> enrolledEmailAddressesFromDB) {
         if(enrolledEmailAddressesFromDB != null &&
-                !enrolledEmailAddressesFromDB.isEmpty() && enrolledEmailAddressToUpdate != null) {
-           Optional<EnrolledEmailAddress> matchedEnrolledEmailAddress = enrolledEmailAddressesFromDB.stream()
+                !enrolledEmailAddressesFromDB.isEmpty() && enrollmentDetailToUpdate != null) {
+           Optional<EnrollmentDetail> matchedEnrolledEmailAddress = enrolledEmailAddressesFromDB.stream()
                    .filter(Objects::nonNull)
-                   .filter(enrolledEmailAddress -> enrolledEmailAddress.getEnrollmentId() == enrolledEmailAddressToUpdate.getEnrollmentId())
+                   .filter(enrolledEmailAddress -> enrolledEmailAddress.getEnrollmentId() == enrollmentDetailToUpdate.getEnrollmentId())
                    .findFirst();
            if(matchedEnrolledEmailAddress.isPresent()) {
-               String emailAddressToUpdate = enrolledEmailAddressToUpdate.getEnrolledEmailAddress().trim();
+               String emailAddressToUpdate = enrollmentDetailToUpdate.getEnrolledEmailAddress().trim();
                String emailAddressInDB = matchedEnrolledEmailAddress.get().getEnrolledEmailAddress().trim();
-               String firstNameToUpdate = enrolledEmailAddressToUpdate.getFirstName().trim();
-               String lastNameToUpdate = enrolledEmailAddressToUpdate.getFirstName().trim();
+               String firstNameToUpdate = enrollmentDetailToUpdate.getFirstName().trim();
+               String lastNameToUpdate = enrollmentDetailToUpdate.getFirstName().trim();
                String firstNameInDB = matchedEnrolledEmailAddress.get().getFirstName().trim();
                String lastNameInDB = matchedEnrolledEmailAddress.get().getLastName().trim();
 
@@ -129,15 +129,15 @@ public class RewardsService {
                                     && lastNameInDB.equalsIgnoreCase(lastNameToUpdate));
            }
            else {
-               throw new IllegalArgumentException("Invalid enrollment id provided" + enrolledEmailAddressToUpdate.getEnrollmentId());
+               throw new IllegalArgumentException("Invalid enrollment id provided" + enrollmentDetailToUpdate.getEnrollmentId());
            }
         }
         return false;
     }
 
-    private void validateRewardEnrollmentForUpdate(RewardEnrollment existingRewardEnrollment, EnrolledEmailAddress enrolledEmailAddressToUpdate) {
+    private void validateRewardEnrollmentForUpdate(RewardEnrollment existingRewardEnrollment, EnrollmentDetail enrollmentDetailToUpdate) {
         // Validate existing
-        List<EnrolledEmailAddress> enrolledEmailAddressesFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrolledEmailAddresses();
+        List<EnrollmentDetail> enrolledEmailAddressesFromDB = existingRewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails();
         if(enrolledEmailAddressesFromDB == null || enrolledEmailAddressesFromDB.isEmpty()){
             throw new NotFoundException("No enrollments found to update");
         }
@@ -145,34 +145,34 @@ public class RewardsService {
         // validate for duplicate emailAddress (same email address is present with other enrollmentid
         boolean duplicateFound = enrolledEmailAddressesFromDB.stream().filter(Objects::nonNull)
                 .anyMatch(enrolledEmailAddressFromDB ->
-                        enrolledEmailAddressFromDB.getEnrollmentId() != enrolledEmailAddressToUpdate.getEnrollmentId() &&
-                        enrolledEmailAddressFromDB.getEnrolledEmailAddress().equalsIgnoreCase(enrolledEmailAddressToUpdate.getEnrolledEmailAddress()));
+                        enrolledEmailAddressFromDB.getEnrollmentId() != enrollmentDetailToUpdate.getEnrollmentId() &&
+                        enrolledEmailAddressFromDB.getEnrolledEmailAddress().equalsIgnoreCase(enrollmentDetailToUpdate.getEnrolledEmailAddress()));
         if(duplicateFound) {
-            throw new IllegalArgumentException("This email address is already present " + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
+            throw new IllegalArgumentException("This email address is already present " + enrollmentDetailToUpdate.getEnrolledEmailAddress());
         }
 
         // validate email addresses
-        if(!emailValidator.validate(enrolledEmailAddressToUpdate.getEnrolledEmailAddress())) {
-            throw new IllegalArgumentException("Invalid email address found. " + enrolledEmailAddressToUpdate.getEnrolledEmailAddress());
+        if(!emailValidator.validate(enrollmentDetailToUpdate.getEnrolledEmailAddress())) {
+            throw new IllegalArgumentException("Invalid email address found. " + enrollmentDetailToUpdate.getEnrolledEmailAddress());
         }
 
         // validate for invalid enrollment id
         boolean validEnrollmentIdFound = enrolledEmailAddressesFromDB.stream()
-                .anyMatch(enrolledEmailAddressFromDB -> enrolledEmailAddressToUpdate.getEnrollmentId() == enrolledEmailAddressFromDB.getEnrollmentId());
+                .anyMatch(enrolledEmailAddressFromDB -> enrollmentDetailToUpdate.getEnrollmentId() == enrolledEmailAddressFromDB.getEnrollmentId());
         if(!validEnrollmentIdFound) {
-            throw new IllegalArgumentException("Invalid enrollmentId found in the updated list " + enrolledEmailAddressToUpdate.getEnrollmentId());
+            throw new IllegalArgumentException("Invalid enrollmentId found in the updated list " + enrollmentDetailToUpdate.getEnrollmentId());
         }
     }
 
     private RewardEnrollment getGTAEnrollment(Reward reward) {
-        List<EnrolledEmailAddress> enrolledEmailAddresses = rewardsDao.getGTAEnrollments(reward.getCompanyId(), reward.getRecordType().name());
-        enrolledEmailAddresses = (enrolledEmailAddresses != null && !enrolledEmailAddresses.isEmpty()) ? enrolledEmailAddresses : Collections.emptyList();
+        List<EnrollmentDetail> enrollmentDetails = rewardsDao.getGTAEnrollments(reward.getCompanyId(), reward.getRecordType().name());
+        enrollmentDetails = (enrollmentDetails != null && !enrollmentDetails.isEmpty()) ? enrollmentDetails : Collections.emptyList();
         return RewardEnrollment.builder()
                 .companyId(reward.getCompanyId())
                 .recordType(reward.getRecordType())
                 .gtaTrainingEnrollment(GTATrainingEnrollment.builder()
                         .maxRegistrationCount(reward.getMaxGTARegistrationCount())
-                        .enrolledEmailAddresses(enrolledEmailAddresses)
+                        .enrollmentDetails(enrollmentDetails)
                         .build())
                 .build();
     }

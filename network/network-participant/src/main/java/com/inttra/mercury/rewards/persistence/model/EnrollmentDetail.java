@@ -15,7 +15,7 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EnrolledEmailAddress {
+public class EnrollmentDetail {
 
     @NotNull
     private int enrollmentId;
