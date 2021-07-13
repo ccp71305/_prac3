@@ -9,46 +9,61 @@ import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.visibility.report.Utils;
+import com.inttra.mercury.visibility.report.error.model.Annotation;
 import com.inttra.mercury.visibility.report.error.model.ErrorReportParameters;
-import org.elasticsearch.action.DocWriteResponse;
-import org.elasticsearch.action.bulk.BulkResponse;
-import org.elasticsearch.action.delete.DeleteResponse;
 import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.ClearScrollResponse;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.search.SearchScrollRequest;
-import org.elasticsearch.action.search.SearchType;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.common.unit.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.Operator;
-import org.elasticsearch.index.query.QueryBuilder;
+import org.elasticsearch.index.query.MatchQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.index.query.RangeQueryBuilder;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ErrorReportProcessor {
+    private enum ERROR_REPORT {
+        SCAC,
+        EDI
+    }
     private static final String EDI_ID_KEY = "ediId";
+    private static final String EDI_EMAIL_KEY = "ediIdEmailAddress";
     private static final String SCAC_KEY = "scacCode";
-    private static final String EMAIL_KEY = "emailAddress";
-    private static final String START_DATETIME_KEY = "startDatetime";
-    private static final String END_DATETIME_KEY = "endDatetime";
+    private static final String SCAC_EMAIL_KEY = "scacEmailAddress";
+    private static final String ES_INDEX_KEY = "esIndex";
+    private static final String START_DATE_KEY = "startDate";
+    private static final String END_DATE_KEY = "endDate";
+    private static final int BATCH_SIZE = 3000;
+    private static final int ES_REQUEST_LIMIT = 100;
+    private static final BoolQueryBuilder COMPONENT_SEARCH =
+            QueryBuilders.boolQuery()
+                    .should(QueryBuilders.matchQuery("component", "ce-"))
+                    .should(QueryBuilders.matchQuery("component", "visibility-"))
+                    .minimumShouldMatch(2);
+    private static final BoolQueryBuilder NOT_SUCCESS_SEARCH =
+            QueryBuilders.boolQuery()
+                    .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
+                    .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success")))
+                    .minimumShouldMatch(2);
 
     private String elasticSearchUrl = Utils.getenv("elasticsearchendpointurl", x -> x);
     private String awsRegion = Utils.getenv("awsregion", x -> x, "us-east-1");
@@ -61,9 +76,7 @@ public class ErrorReportProcessor {
         LambdaLogger logger = context.getLogger();
         if (snsEvent != null && snsEvent.getRecords() != null) {
             try (RestHighLevelClient esClient = Utils.createElasticSearchClient(elasticSearchUrl, interceptor);) {
-
-                 /* TODO: Include parameters for date ranges */
-                snsEvent.getRecords().forEach(snsRecord -> {
+                for (SNSEvent.SNSRecord snsRecord: snsEvent.getRecords()) {
                     if (snsRecord != null &&
                             snsRecord.getSNS() != null &&
                             snsRecord.getSNS().getMessage() != null &&
@@ -72,51 +85,82 @@ public class ErrorReportProcessor {
                         if (requestParams != null) {
                             ErrorReportParameters errorReportParameters = new ErrorReportParameters();
                             errorReportParameters.setEdiId(requestParams.get(EDI_ID_KEY));
+                            errorReportParameters.setEdiIdEmailAddress(requestParams.get(EDI_EMAIL_KEY));
                             errorReportParameters.setScacCode(requestParams.get(SCAC_KEY));
-                            errorReportParameters.setEmailAddress(requestParams.get(EMAIL_KEY));
-                            errorReportParameters.setElasticSearchIndex("txtrack-event-" + LocalDate.now(Clock.systemUTC()).minusDays(1).format(DateTimeFormatter.ISO_DATE));
-                            errorReportParameters.setEmailAddress(requestParams.get(EMAIL_KEY));
-                            sendReport(errorReportParameters, esClient, logger);
+                            errorReportParameters.setScacEmailAddress(requestParams.get(SCAC_EMAIL_KEY));
+                            String startDate = requestParams.getOrDefault(START_DATE_KEY, LocalDate.now(Clock.systemUTC()).minusDays(1).format(DateTimeFormatter.ISO_DATE));
+                            errorReportParameters.setStartDatetime(startDate + " 08:00:00.00");
+                            String endDate = requestParams.getOrDefault(END_DATE_KEY, LocalDate.now(Clock.systemUTC()).format(DateTimeFormatter.ISO_DATE));
+                            errorReportParameters.setStartDatetime(endDate + " 08:00:00.00");
+
+                            String esIndex = requestParams.getOrDefault(ES_INDEX_KEY, "txtrack-event-" + startDate);
+                            errorReportParameters.setElasticSearchIndex(esIndex);
+                            if (sendReports(errorReportParameters, esClient, logger)) {
+                                logger.log(String.format("Send T&T Errror report for SCAC CODE %s or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
+                            }
                         }
                     }
-                });
-
-                logger.log("Closing scroll :" + succeeded);
-
-
+                };
             } catch (Exception ex) {
-                logger.log("Error during processing: " + ex.toString());
+                StringWriter sw = new StringWriter();
+                PrintWriter pw = new PrintWriter(sw);
+                ex.printStackTrace(pw);
+                logger.log("Failed to process SNS event: " + sw);
             }
         }
     }
 
-    private void sendReport(ErrorReportParameters errorReportParameters, RestHighLevelClient esClient, LambdaLogger logger) {
+    private boolean sendReports(ErrorReportParameters errorReportParameters, RestHighLevelClient esClient, LambdaLogger logger) throws IOException {
+        List<String> errors = collectErrors(errorReportParameters, esClient, logger, ERROR_REPORT.SCAC);
+        if (errors.size() > 0) {
+            emailReport(errors, errorReportParameters.getScacEmailAddress());
+        }
+
+        errors = collectErrors(errorReportParameters, esClient, logger, ERROR_REPORT.EDI);
+        if (errors.size() > 0) {
+            emailReport(errors, errorReportParameters.getEdiIdEmailAddress());
+        }
+        return true;
+    }
+
+    private List<String> collectErrors(ErrorReportParameters errorReportParameters, RestHighLevelClient esClient, LambdaLogger logger, ERROR_REPORT errorReport) throws IOException {
+        List<String> errors = new ArrayList<>();
         SearchScrollRequest scrollRequest;
         final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
-        logger.log(String.format("Collecting report data for EDI ID: %s, SCAC CODE: %s", errorReportParameters.getEdiId(), errorReportParameters.getScacCode()));
+        String reportType = String.format("%s %s",
+                (ERROR_REPORT.SCAC == errorReport)?"SCAC CODE:":"EDI ID:",
+                (ERROR_REPORT.SCAC == errorReport)?errorReportParameters.getScacCode():errorReportParameters.getEdiId());
+        logger.log("Collecting report data for " + reportType);
 
-        SearchRequest searchRequest = getSearchRequest(maxBatchSize, dateTimeUpperLimt, scroll);
+        SearchRequest searchRequest = createSearchRequest(errorReportParameters, scroll, errorReport);
         SearchResponse response = esClient.search(searchRequest, RequestOptions.DEFAULT);
         SearchHit[] searchHits = response.getHits().getHits();
         String scrollId = response.getScrollId();
         logger.log("total hits: " + response.getHits().totalHits);
 
         int counter = 1;
-        while (searchHits != null && searchHits.length > 0 && counter <= maxNumberOfBatches) {
-            counter++;
-            Set<String> idSet = getIdSetFromSearchHits(searchHits, dateTimeUpperLimt, logger);
-            logger.log("Deleting from search: count: " + idSet.size());
-            if (!idSet.isEmpty()) {
-                BulkResponse bulkDeleteItemResponses = esClient.bulk(getBulkDeleteRequest(idSet), RequestOptions.DEFAULT);
-                List<DeleteResponse> deleteResponseList = Arrays.stream(bulkDeleteItemResponses.getItems())
-                        .map(bulkItemResponse -> (DeleteResponse) bulkItemResponse.getResponse()).collect(Collectors.toList());
-                long deletedCount = deleteResponseList.stream().filter(deleteResponse -> DocWriteResponse.Result.DELETED.equals(deleteResponse.getResult()))
-                        .count();
-                long notFoundCount = deleteResponseList.stream().filter(deleteResponse -> DocWriteResponse.Result.NOT_FOUND.equals(deleteResponse.getResult()))
-                        .count();
-                logger.log(LocalDateTime.now() + ": DeletedCount: " + deletedCount + " NotFound: " + notFoundCount);
-            }
-
+        while (searchHits != null && searchHits.length > 0 && ++counter <= ES_REQUEST_LIMIT) {
+            errors.addAll(Arrays.stream(searchHits)
+                    .flatMap(hit -> {
+                        Map<String, Object> source = hit.getSourceAsMap();
+                        if (source == null
+                                || !source.containsKey("annotations")
+                                || !((Map<String, Object>)source.get("annotations")).containsKey("Annotations")
+                        ) {
+                            return Stream.empty();
+                        }
+                        List<Object> annotationList = (List<Object>)((Map<String, Object>)source.get("annotations")).get("Annotations");
+                        if (annotationList != null && annotationList.size() > 1) {
+                            List<Annotation> annotations = Utils.OBJECT_MAPPER.convertValue(annotationList, new TypeReference<List<Annotation>>() {});
+                            if (annotations != null && annotations.size() > 1) {
+                                return annotations.stream();
+                            }
+                        }
+                        return Stream.empty();
+                    })
+                    .map(Annotation::getValue)
+                    .collect(Collectors.toList())
+            );
             scrollRequest = new SearchScrollRequest(scrollId);
             scrollRequest.scroll(scroll);
             response = esClient.scroll(scrollRequest, RequestOptions.DEFAULT);
@@ -124,65 +168,39 @@ public class ErrorReportProcessor {
             searchHits = response.getHits().getHits();
         }
 
+        logger.log(String.format("Found %s errors for %s", errors.size(), reportType));
+
         ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
         clearScrollRequest.addScrollId(scrollId);
         ClearScrollResponse clearScrollResponse = esClient.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-        boolean succeeded = clearScrollResponse.isSucceeded();
-
+        logger.log(String.format("Cleared scroll status %s for %s", clearScrollResponse.isSucceeded(), reportType));
+        return errors;
     }
 
-    private SearchRequest getSearchRequest(int batchSize, OffsetDateTime dateTime, Scroll scroll) {
+    private SearchRequest createSearchRequest(ErrorReportParameters errorReportParameters, Scroll scroll, ERROR_REPORT errorReport) {
+        RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
+                .from(errorReportParameters.getStartDatetime(), true)
+                .to(errorReportParameters.getEndDatetime(), false);
+        MatchQueryBuilder customerMatch = (ERROR_REPORT.SCAC == errorReport)
+                ? QueryBuilders.matchQuery("tokens.scac", errorReportParameters.getScacCode())
+                : QueryBuilders.matchQuery("eventContent.projections.ediId", errorReportParameters.getEdiId());
+        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery()
+                .must(startDateRange)
+                .must(customerMatch)
+                .must(COMPONENT_SEARCH)
+                .must(NOT_SUCCESS_SEARCH);
+
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
-                .query(QueryBuilders.rangeQuery(CREATED_DATE_UTC_FIELD).gte(null).lte(dateTime))
-                .explain(false)
-                .fetchSource(new FetchSourceContext(true, new String[] {CREATED_DATE_UTC_FIELD}, new String[]{}))
-                .size(batchSize);
+                .query(boolQuery)
+                .size(BATCH_SIZE);
         return new SearchRequest()
-                .searchType(SearchType.DFS_QUERY_THEN_FETCH)
                 .source(searchSourceBuilder)
-                .indices(BOOKING_INDICES)
-                .types(BOOKING_TYPES)
+                .indices(errorReportParameters.getElasticSearchIndex())
                 .scroll(scroll);
     }
 
-    private void test(RestHighLevelClient esClient, ErrorReportParameters errorReportParameters) throws IOException {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        String scacCode = errorReportParameters.getScacCode();
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery().must(QueryBuilders.matchQuery("component", "visibility-inbound").operator(Operator.OR));
+    //TODO: implement email
+    private void emailReport(List<String> errors, String emailAddress) {
 
-        // If not searching by SCAC CODE, then add another match
-        if (scacCode == null || scacCode.trim().length() == 0) {
-            boolQuery = boolQuery.must(QueryBuilders.matchQuery("component", "ce-transformer").operator(Operator.OR));
-        }
-
-        BoolQueryBuilder failedStatus = QueryBuilders.boolQuery()
-                .should(QueryBuilders.matchQuery("status", "success").operator(Operator.OR))
-                .should(QueryBuilders.matchQuery("eventContent.exitStatus", "success").operator(Operator.OR));
-
-        boolQuery = boolQuery.mustNot(failedStatus);
-        searchSourceBuilder.query(boolQuery);
-
-        final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
-        SearchRequest searchRequest = new SearchRequest("posts");
-        searchRequest.scroll(scroll);
-        searchRequest.source(searchSourceBuilder);
-
-        SearchResponse searchResponse = esClient.search(searchRequest, RequestOptions.DEFAULT);
-        String scrollId = searchResponse.getScrollId();
-        SearchHit[] searchHits = searchResponse.getHits().getHits();
-
-        while (searchHits != null && searchHits.length > 0) {
-
-            SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-            scrollRequest.scroll(scroll);
-            searchResponse = esClient.scroll(scrollRequest, RequestOptions.DEFAULT);
-            scrollId = searchResponse.getScrollId();
-            searchHits = searchResponse.getHits().getHits();
-        }
-
-        ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
-        clearScrollRequest.addScrollId(scrollId);
-        ClearScrollResponse clearScrollResponse = esClient.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-        boolean succeeded = clearScrollResponse.isSucceeded();
     }
 }

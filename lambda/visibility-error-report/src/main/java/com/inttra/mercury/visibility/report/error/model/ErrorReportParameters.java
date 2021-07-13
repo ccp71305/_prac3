@@ -8,6 +8,7 @@ public class ErrorReportParameters {
     private String startDatetime;
     private String endDatetime;
     private String scacCode;
+    private String scacEmailAddress;
     private String ediId;
-    private String emailAddress;
+    private String ediIdEmailAddress;
 }
