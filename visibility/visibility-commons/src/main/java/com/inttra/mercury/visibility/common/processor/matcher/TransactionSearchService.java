@@ -9,7 +9,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchFields;
-import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchIndex;
+import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchTypeName;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -32,10 +32,10 @@ public class TransactionSearchService {
     private final static int RESULT_SIZE = 10000;
     private final static String SCROLL_TIMEOUT = "1m";
     private final JestClient jestClient;
-    private final Map<ElasticsearchIndex, ElasticsearchFields> fieldsMap = Map.of(
-            ElasticsearchIndex.booking, ElasticsearchFields.getFields(ElasticsearchIndex.booking),
-            ElasticsearchIndex.si, ElasticsearchFields.getFields(ElasticsearchIndex.si),
-            ElasticsearchIndex.bl, ElasticsearchFields.getFields(ElasticsearchIndex.bl)
+    private final Map<ElasticsearchTypeName, ElasticsearchFields> fieldsMap = Map.of(
+            ElasticsearchTypeName.Booking, ElasticsearchFields.getFields(ElasticsearchTypeName.Booking),
+            ElasticsearchTypeName.si, ElasticsearchFields.getFields(ElasticsearchTypeName.si),
+            ElasticsearchTypeName.bl, ElasticsearchFields.getFields(ElasticsearchTypeName.bl)
     );
 
     @Inject
@@ -169,7 +169,7 @@ public class TransactionSearchService {
         Set<Reference> references = new HashSet<>();
 
         hits.forEach(hit -> {
-            ElasticsearchIndex index = ElasticsearchIndex.valueOf((String) hit.get("_index"));
+            ElasticsearchTypeName index = ElasticsearchTypeName.valueOf((String) hit.get("_type"));
             Map<String, Object> source = (Map<String, Object>) hit.get("_source");
             if (source != null) {
                 addReference(index, source, ReferenceType.CarrierBookingReference, references);
@@ -189,7 +189,7 @@ public class TransactionSearchService {
         enrichedProperties.getMatchedReferences().addAll(references);
     }
 
-    private void addReference(ElasticsearchIndex index, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
+    private void addReference(ElasticsearchTypeName index, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
         String key = fieldsMap.get(index).getReference(referenceType);
         Object value;
         if ( key != null && ( (value = source.get(key)) != null)) {
@@ -207,25 +207,25 @@ public class TransactionSearchService {
         }
     }
 
-    private void addInttraReference(ElasticsearchIndex index, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
+    private void addInttraReference(ElasticsearchTypeName index, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
         String key = fieldsMap.get(index).getReference(ReferenceType.INTTRAReferenceNumber);
         Object value;
         if ( key != null && ( (value = source.get(key)) != null)) {
-            if (index == ElasticsearchIndex.booking) {
+            if (index == ElasticsearchTypeName.Booking) {
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
                         .nonInttraBooking((Boolean)source.getOrDefault("nonInttraBooking", Boolean.FALSE))
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);
-            } else if (index == ElasticsearchIndex.si) {
+            } else if (index == ElasticsearchTypeName.si) {
                 enrichedProperties.getMatchedShippingInstructions().add((String) value);
-            } else if (index == ElasticsearchIndex.bl) {
+            } else if (index == ElasticsearchTypeName.bl) {
                 enrichedProperties.getMatchedBillOfLadings().add((String) value);
             }
         }
     }
 
-    private void addCompanyId(ElasticsearchIndex index, Map<String, Object> source, Set<String> companyIds) {
+    private void addCompanyId(ElasticsearchTypeName index, Map<String, Object> source, Set<String> companyIds) {
         String key = fieldsMap.get(index).getCompanyIds();
         if (key != null && source.get(key) != null) {
             companyIds.addAll( (List<String>)source.get(key)  );

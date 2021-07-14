@@ -14,8 +14,8 @@ public class ReferenceQuery {
     private final ElasticsearchFields elasticsearchFields;
     private final BoolQueryBuilder referenceBoolQuery;
 
-    public ReferenceQuery(ElasticsearchIndex elasticsearchIndex) {
-        elasticsearchFields = ElasticsearchFields.getFields(elasticsearchIndex);
+    public ReferenceQuery(ElasticsearchTypeName elasticsearchTypeName) {
+        elasticsearchFields = ElasticsearchFields.getFields(elasticsearchTypeName);
         referenceBoolQuery = new BoolQueryBuilder();
     }
 

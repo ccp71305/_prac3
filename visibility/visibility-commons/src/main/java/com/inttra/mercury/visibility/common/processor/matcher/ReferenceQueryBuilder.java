@@ -1,6 +1,6 @@
 package com.inttra.mercury.visibility.common.processor.matcher;
 
-import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchIndex;
+import com.inttra.mercury.visibility.common.processor.matcher.model.ElasticsearchTypeName;
 import com.inttra.mercury.visibility.common.processor.matcher.model.ReferenceQuery;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
@@ -14,7 +14,7 @@ public class ReferenceQueryBuilder {
     private boolean addedReference = false;
 
     public ReferenceQueryBuilder() {
-        referenceQueries = Arrays.stream(ElasticsearchIndex.values())
+        referenceQueries = Arrays.stream(ElasticsearchTypeName.values())
                 .map(ReferenceQuery::new)
                 .collect(Collectors.toSet());
     }
