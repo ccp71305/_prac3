@@ -32,9 +32,9 @@ public class ElasticsearchFields {
         return references.get(referenceType);
     }
 
-    public static ElasticsearchFields getFields(ElasticsearchIndex elasticsearchIndex) {
+    public static ElasticsearchFields getFields(ElasticsearchTypeName elasticsearchTypeName) {
         ElasticsearchFields elasticsearchFields;
-        if (ElasticsearchIndex.booking == elasticsearchIndex) {
+        if (ElasticsearchTypeName.Booking == elasticsearchTypeName) {
             elasticsearchFields = new ElasticsearchFields(
                     "lastModifiedDateUtc",
                     "carrierId",
@@ -48,7 +48,7 @@ public class ElasticsearchFields {
             elasticsearchFields.references.put(ReferenceType.FreightForwarderRefNumber, "forwarderReferenceNumbers");
             elasticsearchFields.references.put(ReferenceType.INTTRAReferenceNumber, "inttraReferenceNumber");
             elasticsearchFields.references.put(ReferenceType.ShipmentID, "shipmentId");
-        } else if (ElasticsearchIndex.si == elasticsearchIndex) {
+        } else if (ElasticsearchTypeName.si == elasticsearchTypeName) {
             elasticsearchFields = new ElasticsearchFields(
                     "lastModifiedDateUtc",
                     "carrierId",
@@ -62,7 +62,7 @@ public class ElasticsearchFields {
             elasticsearchFields.references.put(ReferenceType.FreightForwarderRefNumber, "forwarderReferenceNumbers");
             elasticsearchFields.references.put(ReferenceType.INTTRAReferenceNumber, "inttraReferenceNumber");
             elasticsearchFields.references.put(ReferenceType.ShipmentID, "shipmentId");
-        } else if (ElasticsearchIndex.bl == elasticsearchIndex) {
+        } else if (ElasticsearchTypeName.bl == elasticsearchTypeName) {
             elasticsearchFields = new ElasticsearchFields(
                     "lastModifiedDateUtc",
                     "carrierId",
@@ -77,7 +77,7 @@ public class ElasticsearchFields {
             elasticsearchFields.references.put(ReferenceType.INTTRAReferenceNumber, "inttraReferenceNumber");
             elasticsearchFields.references.put(ReferenceType.ShipmentID, "shipmentId");
         } else {
-            throw new IllegalArgumentException("Invalid enum " + elasticsearchIndex);
+            throw new IllegalArgumentException("Invalid enum " + elasticsearchTypeName);
         }
         return elasticsearchFields;
     }

@@ -80,7 +80,7 @@ public class ReferenceQueryTest {
             "}";
     @Test
     public void bookingReferenceQuery() throws Exception{
-        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchIndex.booking);
+        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchTypeName.Booking);
         bookingQuery.addCarrierRef("carrier-ref");
         bookingQuery.addBillOfLadingRef("bl-ref");
         String query =  bookingQuery.getReferenceQuery("101").toString();
@@ -95,7 +95,7 @@ public class ReferenceQueryTest {
 
     @Test
     public void bookingQueryWithoutReferences() throws Exception{
-        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchIndex.booking);
+        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchTypeName.Booking);
         String query =  bookingQuery.getReferenceQuery("101").toString();
         assertTrue(query.contains("lastModifiedDateUtc"));
         assertTrue(query.contains("carrierId"));
@@ -109,7 +109,7 @@ public class ReferenceQueryTest {
 
     @Test
     public void bookingQueryNullReferences() throws Exception{
-        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchIndex.booking);
+        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchTypeName.Booking);
         bookingQuery.addCarrierRef(null);
         String query =  bookingQuery.getReferenceQuery("101").toString();
         assertTrue(query.contains("lastModifiedDateUtc"));
@@ -124,7 +124,7 @@ public class ReferenceQueryTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void bookingQueryInvalidCarrierId() throws Exception{
-        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchIndex.booking);
+        ReferenceQuery bookingQuery = new ReferenceQuery(ElasticsearchTypeName.Booking);
         bookingQuery.addCarrierRef(null);
         String query =  bookingQuery.getReferenceQuery("").toString();
     }

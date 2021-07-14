@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.common.processor.matcher.model;
 
-public enum ElasticsearchIndex {
-    booking,
+public enum ElasticsearchTypeName {
+    Booking,
     si,
     bl
 }

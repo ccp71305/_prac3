@@ -10,26 +10,26 @@ public class ElasticsearchFieldsTest {
 
     @Test
     public void getBooking() {
-        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchIndex.booking);
+        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchTypeName.Booking);
         assertEquals("carrierReferenceNumber", elasticsearchFields.getReference(ReferenceType.CarrierBookingReference));
     }
 
     @Test
     public void getSi() {
-        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchIndex.si);
+        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchTypeName.si);
         assertEquals("carrierBookingNumbers", elasticsearchFields.getReference(ReferenceType.CarrierBookingReference));
     }
 
     @Test
     public void getBl() {
-        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchIndex.bl);
+        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(ElasticsearchTypeName.bl);
         assertEquals("carrierBookingNumbers", elasticsearchFields.getReference(ReferenceType.CarrierBookingReference));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void geNull() {
-        ElasticsearchIndex elasticsearchIndex = null;
-        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(elasticsearchIndex);
+        ElasticsearchTypeName elasticsearchTypeName = null;
+        ElasticsearchFields elasticsearchFields = ElasticsearchFields.getFields(elasticsearchTypeName);
         fail("Did not throw exception");
     }
 }
