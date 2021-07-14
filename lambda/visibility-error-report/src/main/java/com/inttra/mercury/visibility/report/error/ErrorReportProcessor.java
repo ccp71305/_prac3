@@ -8,6 +8,7 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.base.Strings;
 import com.inttra.mercury.visibility.report.Utils;
 import com.inttra.mercury.visibility.report.error.model.Annotation;
 import com.inttra.mercury.visibility.report.error.model.ErrorReportParameters;
@@ -33,6 +34,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,6 +67,8 @@ public class ErrorReportProcessor {
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success")))
                     .minimumShouldMatch(2);
+    private static final DateTimeFormatter REPORT_DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
+    private static final String REPORT_ES_INDEX = "txtrack-event-*";
 
     private String elasticSearchUrl = Utils.getenv("elasticsearchendpointurl", x -> x);
     private String awsRegion = Utils.getenv("awsregion", x -> x, "us-east-1");
@@ -90,15 +94,12 @@ public class ErrorReportProcessor {
                             errorReportParameters.setScacCode(requestParams.get(SCAC_KEY));
                             errorReportParameters.setScacEmailAddress(requestParams.get(SCAC_EMAIL_KEY));
 
-                            String startDate = requestParams.getOrDefault(START_DATE_KEY, LocalDate.now(Clock.systemUTC()).minusDays(1).format(DateTimeFormatter.ISO_DATE));
-                            errorReportParameters.setStartDatetime(startDate + " 08:00:00.00");
+                            errorReportParameters.setStartDatetime(getDateTime(requestParams.get(START_DATE_KEY), -1));
+                            errorReportParameters.setEndDatetime(getDateTime(requestParams.get(START_DATE_KEY), 0));
 
-                            String endDate = requestParams.getOrDefault(END_DATE_KEY, LocalDate.now(Clock.systemUTC()).format(DateTimeFormatter.ISO_DATE));
-                            errorReportParameters.setEndDatetime(endDate + " 08:00:00.00");
+                            errorReportParameters.setElasticSearchIndex(requestParams.getOrDefault(ES_INDEX_KEY, REPORT_ES_INDEX));
 
-                            String esIndex = requestParams.getOrDefault(ES_INDEX_KEY, "txtrack-event-" + startDate);
-                            errorReportParameters.setElasticSearchIndex(esIndex);
-                            if (sendReports(errorReportParameters, esClient, logger)) {
+                            if (isValidInput(errorReportParameters) && sendReports(errorReportParameters, esClient, logger)) {
                                 logger.log(String.format("Sent T&T Error report for SCAC CODE %s and/or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
                             } else {
                                 logger.log(String.format("FAILED to Send T&T Error report for SCAC CODE %s or EDI ID %s",errorReportParameters.getScacCode(), errorReportParameters.getEdiId()));
@@ -113,6 +114,61 @@ public class ErrorReportProcessor {
                 logger.log("Failed to process SNS event: " + sw);
             }
         }
+    }
+
+    private String getDateTime(String inputDate, int minusDays) {
+        LocalDateTime dateTime;
+        if (Strings.isNullOrEmpty(inputDate)) {
+            dateTime = LocalDate.now(Clock.systemUTC()).minusDays(minusDays).atStartOfDay();
+        } else {
+            try {
+                dateTime = LocalDateTime.parse(inputDate, REPORT_DATE_TIME);
+            } catch (Exception e) {
+                String dateType =  (minusDays == 0) ? "start" : "end";
+                throw new IllegalArgumentException(String.format("Invalid %s datetime %s - %s", dateType, inputDate, e.getMessage()), e);
+            }
+        }
+        return dateTime.format(REPORT_DATE_TIME);
+    }
+
+    private void setEndDateTime(Map<String, String> requestParams, ErrorReportParameters errorReportParameters) {
+        String inputEndDateTime = requestParams.get(END_DATE_KEY);
+        LocalDateTime endDateTime;
+        if (Strings.isNullOrEmpty(inputEndDateTime)) {
+            endDateTime = LocalDate.now(Clock.systemUTC()).atStartOfDay();
+        } else {
+            try {
+                endDateTime = LocalDateTime.parse(inputEndDateTime, REPORT_DATE_TIME);
+            } catch (Exception e) {
+                throw new IllegalArgumentException(String.format("Invalid end datetime %s - %s", inputEndDateTime, e.getMessage()), e);
+            }
+        }
+        errorReportParameters.setEndDatetime(endDateTime.format(REPORT_DATE_TIME));
+    }
+
+    private boolean isValidInput(ErrorReportParameters errorReportParameters) {
+        boolean missingScac = true;
+        boolean missingEdiid = true;
+
+        if (!Strings.isNullOrEmpty(errorReportParameters.getScacCode())) {
+            missingScac = false;
+            if (Strings.isNullOrEmpty(errorReportParameters.getScacEmailAddress())) {
+                throw new IllegalArgumentException("Missing SCAC email address");
+            }
+        }
+
+        if (!Strings.isNullOrEmpty(errorReportParameters.getEdiId())) {
+            missingEdiid = false;
+            if (Strings.isNullOrEmpty(errorReportParameters.getEdiIdEmailAddress())) {
+                throw new IllegalArgumentException("Missing EDI ID email address");
+            }
+        }
+
+        if (missingEdiid && missingScac) {
+            throw new IllegalArgumentException("Must provide a value for EDI ID ir SCAC. Both were not provided");
+        }
+
+        return true;
     }
 
     private boolean sendReports(ErrorReportParameters errorReportParameters, RestHighLevelClient esClient, LambdaLogger logger) throws IOException {
@@ -199,6 +255,7 @@ public class ErrorReportProcessor {
                 .query(boolQuery)
                 .size(BATCH_SIZE)
                 .sort("timestamp", SortOrder.ASC);
+
         return new SearchRequest()
                 .source(searchSourceBuilder)
                 .indices(errorReportParameters.getElasticSearchIndex())
