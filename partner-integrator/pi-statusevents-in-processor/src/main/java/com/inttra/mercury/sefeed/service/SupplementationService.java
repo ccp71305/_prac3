@@ -16,22 +16,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionContentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionPropertiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIShortLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import com.inttra.mercury.sefeed.dao.StatusEventHeaderInfo;
+import com.inttra.mercury.sefeed.elasticsearch.BLESSearch;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -43,11 +30,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SupplementationService {
 
+    private final BLESSearch blESSearch;
     @Inject
-    public SupplementationService() {
+    public SupplementationService(BLESSearch blESSearch) {
+        this.blESSearch = blESSearch;
     }
 
-    public void supplementStatusEventsExport(ExportSEPartInt exportSEPartInt, Booking booking) {
+    public void supplementStatusEventsExport(ExportSEPartInt exportSEPartInt, StatusEventHeaderInfo statusEventHeaderInfo,
+                                             Booking booking) {
         try {
             if (exportSEPartInt != null) {
 
@@ -68,6 +58,44 @@ public class SupplementationService {
                     // set frieghtForwarderReferenceNumber
                     setReferences(booking, content);
 
+
+                    // ES Get start
+                    List<PIEventReferenceType> references =
+                            content.getDetails().getEventDetails().getEventReferences().getReference();
+                    String bookingNumber=null;
+                    String blNumber=null;
+                    for(PIEventReferenceType reference : references) {
+                        if(PIEventReferenceTypeValues.BOOKING_NUMBER.equals(reference.getValue())) {
+                            bookingNumber = reference.getValue();
+                        } else  if(PIEventReferenceTypeValues.BILL_OF_LADING_NUMBER.equals(reference.getValue())) {
+                            blNumber = reference.getValue();
+                        }
+                    }
+                    log.info("carrierId =>" + statusEventHeaderInfo.getCarrierId());
+                    log.info("bookingNumber =>" + bookingNumber);
+                    log.info("blNumber =>" + blNumber);
+                    List<String> blCompanies = blESSearch.getBLCompanies(statusEventHeaderInfo.getCarrierId(),
+                            bookingNumber, blNumber);
+                    log.info("blCompanies =>" + blCompanies);
+                    // ES Get end
+
+                    List<PIPartyIdentifierType> list = content.getProperties().getPartiesWithAccess().getPartyIdentifier();
+
+                    //append bl companies
+                    for(String company : blCompanies){
+                        boolean found= false;
+                        for(PIPartyIdentifierType partyIdentifierType : list){
+                            if(partyIdentifierType.getType() == null && company.equals(partyIdentifierType.getValue())) {
+                                found = true;
+                            }
+                        }
+                        if(!found) {
+                            PIPartyIdentifierType partyIdentifierType = new PIPartyIdentifierType();
+                            partyIdentifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                            partyIdentifierType.setValue(company);
+                            list.add(partyIdentifierType);
+                        }
+                    }
 
                     // set final destination flag
                     setFinalDestination(booking, content);
@@ -238,3 +266,4 @@ public class SupplementationService {
     }
 
 }
+

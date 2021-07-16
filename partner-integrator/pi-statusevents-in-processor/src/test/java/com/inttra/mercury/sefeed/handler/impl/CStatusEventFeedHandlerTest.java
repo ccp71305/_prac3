@@ -92,7 +92,7 @@ public class CStatusEventFeedHandlerTest {
         messageContext.setTransactionId(new BigDecimal("2147483647"));
         messageContext.setDataFeedType(NDataFeedType.SE);
 
-        (new SEFeedHandler(seFeedService, new SupplementationService())).processMessage(messageContext);
+        (new SEFeedHandler(seFeedService, new SupplementationService(null))).processMessage(messageContext);
         verify(seFeedService).save(ceCaptor.capture());
         final ContainerEvent containerEvent = ceCaptor.getValue();
         System.out.println(containerEvent);
