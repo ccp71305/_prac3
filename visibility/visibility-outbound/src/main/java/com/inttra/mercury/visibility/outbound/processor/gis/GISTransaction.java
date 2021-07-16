@@ -70,6 +70,7 @@ public class GISTransaction {
             TransportationDateType.ActualDepartureDate, "186"
     );
 
+    private static final String DEFAULT_TRANSPORT_ID = "NONE";
     private final ParticipantService participantService;
     private final GeographyResolutionService geographyResolutionService;
 
@@ -423,26 +424,31 @@ public class GISTransaction {
         VesselDetail vesselDetail = transportationDetail.getVesselDetails();
         String transportId = "";
         String transportIdQualifier = "";
+        String voyageNumber = transportationDetail.getVoyageNumber();
         if (!Strings.isNullOrEmpty(vesselDetail.getImoNumber())) {
             transportId = vesselDetail.getImoNumber();
             transportIdQualifier = "L";
         } else if (!Strings.isNullOrEmpty(vesselDetail.getMmsiNumber())) {
             transportId = vesselDetail.getMmsiNumber();
             transportIdQualifier = "C";
-        } else {
+        } else if (!(Strings.isNullOrEmpty(transportationDetail.getVesselDetails().getVesselName()) && Strings.isNullOrEmpty(voyageNumber))) {
             transportId = "NONE";
         }
+        if (Strings.isNullOrEmpty(voyageNumber) && !DEFAULT_TRANSPORT_ID.equalsIgnoreCase(transportId)) {
+            voyageNumber = "-----";
+        }
+
         return String.format(GISFileSegmentFormat.DTRANSMV315.getStringFormat()
                 , GISFileSegmentFormat.DTRANSMV315.name()
                 , "20"
-                , transportationDetail.getVoyageNumber()
+                , voyageNumber
                 , ""
-                , Objects.toString(vesselDetail.getVesselOperator(), "")
+                , Strings.isNullOrEmpty(vesselDetail.getVesselOperator()) ? "": vesselDetail.getVesselOperator()
                 , ""
                 , transportId
                 , transportIdQualifier
-                , Objects.toString(vesselDetail.getVesselName(), "")
-                , Objects.toString(vesselDetail.getVesselCountryFlag(), "")
+                , Strings.isNullOrEmpty(vesselDetail.getVesselName()) ? "" :vesselDetail.getVesselName()
+                , Strings.isNullOrEmpty(vesselDetail.getVesselCountryFlag()) ? "" : vesselDetail.getVesselCountryFlag()
         );
     }
 

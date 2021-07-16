@@ -5,6 +5,7 @@ import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +32,9 @@ public class ParticipantService {
     }
 
     public Optional<NetworkParticipant> getByInntraCompanyId(String inttraCompanyId) {
-        return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+        return (StringUtils.isNumeric(inttraCompanyId))
+                ? networkParticipantService.getByInttraCompanyId(inttraCompanyId)
+                : Optional.empty();
     }
 
     public Optional<NetworkParticipant> getByScacCode(String scacCode) {
