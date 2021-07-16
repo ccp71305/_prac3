@@ -429,6 +429,8 @@ public class GISTransaction {
         } else if (!Strings.isNullOrEmpty(vesselDetail.getMmsiNumber())) {
             transportId = vesselDetail.getMmsiNumber();
             transportIdQualifier = "C";
+        } else {
+            transportId = "NONE";
         }
         return String.format(GISFileSegmentFormat.DTRANSMV315.getStringFormat()
                 , GISFileSegmentFormat.DTRANSMV315.name()
