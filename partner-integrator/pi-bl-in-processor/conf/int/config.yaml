@@ -92,6 +92,11 @@ blElasticSearch:
   region: us-east-1
   service: es
 
+reindexESConfiguration:
+  sourceIndex: bl
+  targetIndex: bl_v2
+  alias: bl
+
 dynamoDbConfig:
   # specify read/write capacity, will be applied to all
   readCapacityUnits: 25

@@ -9,6 +9,7 @@ import com.inttra.mercury.blfeed.command.DeleteTables;
 import com.inttra.mercury.blfeed.config.BLApplicationConfig;
 import com.inttra.mercury.blfeed.config.BLApplicationInjector;
 import com.inttra.mercury.blfeed.elasticsearch.CreateIndex;
+import com.inttra.mercury.blfeed.elasticsearch.ReIndexBL;
 import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.ListenerManager;
 import com.inttra.mercury.common.networkservices.LocalCacheModule;
@@ -26,6 +27,7 @@ public class BLPIApplication {
         return InttraServer.<BLApplicationConfig>builder()
                 .configurationClass(BLApplicationConfig.class)
                 .command(new CreateTables())
+                .command(new ReIndexBL())
                 .command(new DeleteTables())
                 .command(new CreateIndex())
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
