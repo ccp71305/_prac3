@@ -868,7 +868,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 21 with this value (1 record * 7 states * 3 carriers)
 		
 		SearchFilters searchFilters0 = SearchFilters.builder()
-				.lastModifiedDateUtc(Searcher.LAST_15_DAYS_EXPRESSION)
+				.lastModifiedDateUtc(Arrays.asList(Searcher.LAST_15_DAYS_EXPRESSION, null))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters0, new Long(21));
@@ -876,7 +876,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 42 with this value (2 records * 7 states * 3 carriers)
 		
 		SearchFilters searchFilters1 = SearchFilters.builder()
-				.lastModifiedDateUtc(Searcher.LAST_30_DAYS_EXPRESSION)
+				.lastModifiedDateUtc(Arrays.asList(Searcher.LAST_30_DAYS_EXPRESSION, null))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters1, new Long(42));
@@ -884,7 +884,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		// expect 63 with this value (3 records * 7 states * 3 carriers)
 		
 		SearchFilters searchFilters2 = SearchFilters.builder()
-				.lastModifiedDateUtc(Searcher.LAST_60_DAYS_EXPRESSION)
+				.lastModifiedDateUtc(Arrays.asList(Searcher.LAST_60_DAYS_EXPRESSION, null))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(63));
@@ -918,7 +918,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		SearchFilters searchFilters1 = SearchFilters.builder()
 				.carrierId(CollectionSupport.list(spec.getCarrierIds().get(1), spec.getCarrierIds().get(2)))
 				.state(CollectionSupport.list(BookingState.REQUEST.getDisplayCode(), BookingState.AMEND.getDisplayCode()))
-				.lastModifiedDateUtc(Searcher.LAST_15_DAYS_EXPRESSION)
+				.lastModifiedDateUtc(Arrays.asList(Searcher.LAST_15_DAYS_EXPRESSION, null))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters1, new Long(4));
@@ -927,7 +927,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		
 		SearchFilters searchFilters2 = SearchFilters.builder()
 				.carrierId(CollectionSupport.list(spec.getCarrierIds().get(1)))
-				.lastModifiedDateUtc(Searcher.LAST_30_DAYS_EXPRESSION)
+				.lastModifiedDateUtc(Arrays.asList(Searcher.LAST_30_DAYS_EXPRESSION, null))
 				.build();
 		
 		assertSimpleSearchWithFiltersFinds(searcher, actor, spec.getShipperName(), searchFilters2, new Long(14));

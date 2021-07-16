@@ -144,7 +144,8 @@ public class Searcher {
 		}
 
 		if (searchFilters.getLastModifiedDateUtc() != null) {
-			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc(), null));
+			// [0] element is From Date and [1] element is To Date			
+			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc().get(0), searchFilters.getLastModifiedDateUtc().get(1)));
 		}
 
 		if (searchFilters.getCreatedBy() != null) {
@@ -168,7 +169,34 @@ public class Searcher {
 						null)));
 			}
 		}
-
+		
+		if(searchFilters.getPlaceOfCarrierReceipt() != null) {
+			if (searchFilters.getPlorMode() == FilterMode.IN) {
+				must.add(new Nested("placeOfCarrierReceipt", new CompositeQuery(
+					new Bool(
+						null,
+						searchFilters.getPlaceOfCarrierReceipt()
+						.stream()
+						.map(y -> new Term<String>("placeOfCarrierReceipt.identifierValue", y))
+						.collect(Collectors.toList()),
+						null,
+						null))));
+			}				
+		}
+		
+		if(searchFilters.getPlaceOfCarrierDelivery() != null) {
+			if (searchFilters.getPlodMode() == FilterMode.IN) {
+				must.add(new Nested("placeOfCarrierDelivery", new CompositeQuery(
+					new Bool(
+						null,
+						searchFilters.getPlaceOfCarrierDelivery()
+							.stream()
+							.map(y -> new Term<String>("placeOfCarrierDelivery.identifierValue", y))
+							.collect(Collectors.toList()),
+						null,
+						null))));
+			}
+		}
 		return must;
 	}
 
