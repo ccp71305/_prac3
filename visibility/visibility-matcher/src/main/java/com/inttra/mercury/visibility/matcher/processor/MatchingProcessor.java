@@ -14,6 +14,7 @@ import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -33,6 +34,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -95,10 +97,18 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             containerEvent = getContainerEvent(containerEventId);
             if (containerEvent != null) {
                 log.info("Processing DDB Container Event ID : {}", containerEventId);
-                // Match transactions
-                if (updateContainerEventWithMatchedTransactions(containerEvent)) {
-                    processMatchedContainer(containerEvent);
-                } else {
+                // find matching transactions
+                boolean foundMatchedTransactions = updateContainerEventWithMatchedTransactions(containerEvent);
+
+                // Get Subscriptions for Requested Recipients and Recipients from matched products
+                Set<Subscription> subscriptions = getSubscriptionForRequestedRecipients(containerEvent.getEnrichedProperties().getRequestedRecipients());
+                subscriptions.addAll(getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
+
+                // Send outbound transactions for Requested Recipients or Recipients from matched products
+                processOutbound(containerEvent, subscriptions);
+
+                // If not matched, then send to pending SQS to be retried
+                if (!foundMatchedTransactions) {
                     processPending(containerEvent);
                 }
             } else {
@@ -161,4 +171,5 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 .setProjections(projections)
                 .build();
     }
+
 }

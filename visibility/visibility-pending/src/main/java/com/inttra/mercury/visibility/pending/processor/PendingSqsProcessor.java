@@ -10,6 +10,7 @@ import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
@@ -27,6 +28,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -132,9 +134,13 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             log.info("Processing DDB Container Event ID : {}", containerEventId);
 
             containerEvent = getContainerEvent(containerEventId);
-            // Match transactions
-            if ( (matched = updateContainerEventWithMatchedTransactions(containerEvent))) {
-                processMatchedContainer(containerEvent);
+            // find matching transactions
+            if (updateContainerEventWithMatchedTransactions(containerEvent)) {
+
+                // Get Subscriptions for Recipients from matched products
+                Set<Subscription> subscriptions = getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
+                processOutbound(containerEvent, subscriptions);
+
             } else {
                 log.debug("Reprocess Inbound container Event Id: {}", containerEventId);
             }
