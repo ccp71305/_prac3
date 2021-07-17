@@ -55,11 +55,11 @@ public class IntegrationSubscriptionService {
      */
     public Set<Subscription> getOutboundSubscriptions(Set<String> companyIds) {
         if (companyIds == null || companyIds.isEmpty()) {
-            return Collections.emptySet();
+            return new HashSet<>();
         }
         return companyIds.stream()
                 .flatMap(companyId -> getOutboundSubscriptionsByCompany(companyId).stream())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(HashSet::new));
     }
 
     /* Get Container Event Outbound Subscriptions for any level of a Company

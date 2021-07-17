@@ -12,6 +12,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
+import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
@@ -148,7 +149,11 @@ public class AbstractMatcherTest {
 
     @Test
     public void matchFound() throws Exception {
-        ContainerEvent ce = ContainerEvent.builder().hashKey("1").build();
+        ContainerEvent ce = ContainerEvent
+                .builder()
+                .hashKey("1")
+                .enrichedProperties( new ContainerEventEnrichedProperties())
+                .build();
         new Expectations() {{
             transactionSearchService.findMatchingTransactions(ce);
             result = true;
@@ -157,32 +162,32 @@ public class AbstractMatcherTest {
     }
 
     @Test
-    public void foundNodSubscriptions() throws Exception {
-        ContainerEvent ce = createContainerEvent("1");
-        Subscription subscription = new Subscription();
-        Set<Subscription> subscriptions = Set.of(subscription);
+    public void foundNodSubscriptionsForMatchedRecipients() throws Exception {
         new Expectations() {{
             integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
-            result = null;
+            result = Sets.newHashSet();
         }};
 
-        testAbstractMatcher.getSubscriptions(ce);
-        assertNull(ce.getEnrichedProperties().getSubscriptions());
+        Set<Subscription> result = testAbstractMatcher.getSubscriptionsForMatchedRecipients(Sets.newHashSet());
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    public void findSubscriptions() throws Exception {
-        ContainerEvent ce = createContainerEvent("1");
-        ce.getContainerEventSubmission().setRecipients(ce.getEnrichedProperties().getRecipientCompanyIds());
-        Subscription subscription = new Subscription();
-        Set<Subscription> subscriptions = Set.of(subscription);
+    public void foundNodSubscriptionsForRequestedRecipients() throws Exception {
+        Set<Subscription> result = testAbstractMatcher.getSubscriptionsForMatchedRecipients(null);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void findSubscriptionsForMatchedRecipients() throws Exception {
+        Set<Subscription> subscriptions = Set.of(new Subscription());
         new Expectations() {{
             integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
             result = subscriptions;
         }};
-
-        testAbstractMatcher.getSubscriptions(ce);
-        assertEquals(subscription, ce.getEnrichedProperties().getSubscriptions().iterator().next());
+        Set<String> matchedCompanyId = Set.of("i", "2");
+        Set<Subscription> result = testAbstractMatcher.getSubscriptionsForMatchedRecipients(matchedCompanyId);
+        assertEquals(result, subscriptions);
     }
 
     private ContainerEvent createContainerEvent(String id) {

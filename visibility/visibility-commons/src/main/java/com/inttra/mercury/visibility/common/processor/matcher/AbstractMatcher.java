@@ -98,66 +98,56 @@ public abstract class AbstractMatcher {
      * @throws ProcessingException - If not found
      */
     protected boolean updateContainerEventWithMatchedTransactions(ContainerEvent containerEvent) throws IOException {
-        return containerEvent != null && transactionSearchService.findMatchingTransactions(containerEvent);
+        if ( containerEvent != null && transactionSearchService.findMatchingTransactions(containerEvent) ) {
+            String matchedTransactions = String.join("",
+                    (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                            containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                    (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                            containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                    (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                            containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                    .replaceAll("..$", "");
+            log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+            return true;
+        }
+        return false;
     }
 
     /**
-     * Process Container Event which has matched transactions
-     * - Find subscriptions for unique list of company's
-     * - Save enriched data to Container Event DDB
-     * - Send Inbound Container Event to subscribed customers
-     * @param containerEvent - Inbound Container Event with matched transactions
+     * Find subscriptions for requested customers (4F references)
+     * @param recipients List of requested recipients to receive an outbound status event notification
+     * @return List of Outbound Container Event Subscriptions for subscribed customers
      */
-    protected void processMatchedContainer(ContainerEvent containerEvent) {
-        String matchedTransactions = String.join("",
-                (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
-                        containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
-                (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
-                        containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
-                (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
-                        containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
-                .replaceAll("..$", "");
-        log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
-        getSubscriptions(containerEvent);
-        containerEventDao.update(containerEvent);
-        processOutbound(containerEvent);
+    protected Set<Subscription> getSubscriptionForRequestedRecipients(Set<NetworkParticipant> recipients) {
+        Set<String> companyIds = (recipients != null)
+                ? recipients
+                    .stream()
+                    .map(NetworkParticipant::getInttraCompanyId)
+                    .collect(Collectors.toSet())
+                : Collections.emptySet();
+        return integrationSubscriptionService.getOutboundSubscriptions(companyIds);
     }
 
     /**
-     * Find subscriptions for each unique company (matched and 4F)
-     * @param containerEvent - Inbound Container Event with matched transactions and 4F references
+     * Find subscriptions for customers from matched products (BK, SI, BL)
+     * @param recipientCompanyIds List of INTTRA Company Ids from matched products
+     * @return List of Outbound Container Event Subscriptions for subscribed customers
      */
-    protected void getSubscriptions(ContainerEvent containerEvent) {
-        Set<String> companyIds = new HashSet<>();
-        // get resolved "4F" recipients from inbound message
-        companyIds.addAll(
-                (containerEvent.getEnrichedProperties().getRequestedRecipients() != null)
-                        ? containerEvent.getEnrichedProperties().getRequestedRecipients()
-                            .stream()
-                            .map(NetworkParticipant::getInttraCompanyId)
-                            .collect(Collectors.toSet())
-                        : Collections.emptySet()
-        );
-        // get company ids from matched transactions
-        companyIds.addAll(
-                (containerEvent.getEnrichedProperties().getRecipientCompanyIds() != null)
-                        ? containerEvent.getEnrichedProperties().getRecipientCompanyIds()
-                        : Collections.emptySet()
-        );
-
-        // get set of subscriptions for company ids subscribed to receive T&T outbound
-        containerEvent.getEnrichedProperties()
-                .setSubscriptions(integrationSubscriptionService.getOutboundSubscriptions(companyIds));
+    protected Set<Subscription> getSubscriptionsForMatchedRecipients(Set<String> recipientCompanyIds) {
+        return (recipientCompanyIds != null)
+                ? integrationSubscriptionService.getOutboundSubscriptions(recipientCompanyIds)
+                : new HashSet<>();
     }
 
     /**
-     * Save inbound container event to outbound container event, for company's wanting batched transactions
-     * Send inbound container event to Outbound SQS, for company's wanting single transaction files
+     * Find unique list of integration profiles formats from given set of subscriptions
+     * For each IPF, save inbound container event to outbound container event
      * @param containerEvent - Inbound container event
+     * @param subscriptions - List of subscriptions
      */
-    protected void processOutbound(ContainerEvent containerEvent) {
+    protected void processOutbound(ContainerEvent containerEvent, Set<Subscription> subscriptions) {
         Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-        integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(containerEvent.getEnrichedProperties().getSubscriptions())
+        integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
                 .forEach( (integrationProfileFormat, subscription) -> {
                     ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
                     log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
@@ -235,3 +225,4 @@ public abstract class AbstractMatcher {
                 .build();
     }
 }
+
