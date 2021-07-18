@@ -30,6 +30,7 @@ import com.inttra.mercury.common.threaddispatcher.AsyncDispatcher;
 import com.inttra.mercury.common.threaddispatcher.Dispatcher;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.sefeed.listener.StatusEventFeedTask;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -108,6 +109,7 @@ public class SEFeedApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
+        install(new JestModule(sePIApplicationConfig.getBlElasticSearch()));
     }
 
     public DynamoDBMapperConfig newDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
