@@ -55,10 +55,6 @@ public class SupplementationService {
                     //String bookingInttraReferenceNumber = getInttraReferenceNumber(transactionTypeList, PIMatchedTransactionTypeValues.BOOKING);
                     //Booking booking = getBooking(bookingInttraReferenceNumber);
 
-                    // set frieghtForwarderReferenceNumber
-                    setReferences(booking, content);
-
-
                     // ES Get start
                     List<PIEventReferenceType> references =
                             content.getDetails().getEventDetails().getEventReferences().getReference();
@@ -96,6 +92,9 @@ public class SupplementationService {
                             list.add(partyIdentifierType);
                         }
                     }
+
+                    // set frieghtForwarderReferenceNumber
+                    setReferences(booking, content);
 
                     // set final destination flag
                     setFinalDestination(booking, content);
