@@ -61,9 +61,9 @@ public class SupplementationService {
                     String bookingNumber=null;
                     String blNumber=null;
                     for(PIEventReferenceType reference : references) {
-                        if(PIEventReferenceTypeValues.BOOKING_NUMBER.equals(reference.getValue())) {
+                        if(PIEventReferenceTypeValues.BOOKING_NUMBER.equals(reference.getType())) {
                             bookingNumber = reference.getValue();
-                        } else  if(PIEventReferenceTypeValues.BILL_OF_LADING_NUMBER.equals(reference.getValue())) {
+                        } else  if(PIEventReferenceTypeValues.BILL_OF_LADING_NUMBER.equals(reference.getType())) {
                             blNumber = reference.getValue();
                         }
                     }
