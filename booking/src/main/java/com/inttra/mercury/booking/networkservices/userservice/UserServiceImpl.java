@@ -13,6 +13,7 @@ import java.util.Optional;
 
 public class UserServiceImpl implements UserService {
 
+    private static final String USERS = "/users/";
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
     private final ServiceDefinition authService;
@@ -45,6 +46,6 @@ public class UserServiceImpl implements UserService {
     @ExternalCall
     @Override
     public User getUserById(String userId) {
-        return  client.get(authService.getUri() + "/users/"+ userId, null, User.class).orElse(null);
+        return client.get(authService.getUri() + USERS + userId, null, User.class).orElse(null);
     }
 }

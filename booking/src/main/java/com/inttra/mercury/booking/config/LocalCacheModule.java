@@ -410,10 +410,10 @@ public class LocalCacheModule extends AbstractModule {
             public Optional<User> load(final String userId) {
                 log.debug("Loading {} with key {}", OV_CACHE, userId);
                 User user = userService.getUserById(userId);
-                if(user == null) {
-                  return Optional.empty();
+                if (user == null) {
+                    return Optional.empty();
                 }
-               return Optional.of(user);
+                return Optional.of(user);
             }
         };
 
