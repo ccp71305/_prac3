@@ -333,7 +333,7 @@ public class SubscriptionConditionEvaluator {
 
         if (latestCustomerVersion != null) {
             Audit audit = latestCustomerVersion.getAudit();
-            if (StringUtils.isNotBlank(audit.getCreatedById()) && USER.equalsIgnoreCase(audit.getCreatedByType())) {
+            if ( audit != null && StringUtils.isNotBlank(audit.getCreatedById()) && USER.equalsIgnoreCase(audit.getCreatedByType())) {
                 User user = this.userService.getUserById(audit.getCreatedById());
                 if (user != null) {
                     return StringUtils.isBlank(user.getIdpProvider()) ? INTTRA : user.getIdpProvider();

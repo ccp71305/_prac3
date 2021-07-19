@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
@@ -8,6 +10,8 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.userservice.UserService;
+import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.model.BookingSource;
 import com.inttra.mercury.subscription.model.Condition;
@@ -15,6 +19,7 @@ import com.inttra.mercury.subscription.model.Operator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
+import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -23,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -31,18 +37,24 @@ public class SubscriptionConditionEvaluatorTest {
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     GeographyService geographyService;
     NetworkParticipantServiceImpl networkParticipantService;
+    UserService userService;
     Booking booking;
     Condition contextCondition;
     BookingDetail bookingDetail;
+    Audit audit;
+    User user;
 
     @BeforeMethod
     private void setUp(){
         geographyService = mock(GeographyService.class);
         networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService);
+        userService = Mockito.mock(UserServiceImpl.class);
+        subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService, userService);
         booking = mock(Booking.class);
         contextCondition = getCondition(TargetType.CONTEXT_CODE, Operator.EQ, ValueType.CONTEXT_CODE, Arrays.asList("requestBooking", "confirmBooking"));
         bookingDetail = mock(BookingDetail.class);
+        audit = mock(Audit.class);
+        user = mock(User.class);
 
         TransactionParty party = TransactionParty.builder().partyINTTRACompanyId("888888").build();
         TransactionParty party2 = TransactionParty.builder().partyINTTRACompanyId("666666").build();
@@ -157,5 +169,41 @@ public class SubscriptionConditionEvaluatorTest {
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),1);
+    }
+
+    @Test
+    public void testForIdpProviderCondition() {
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        when(bookingDetail.getAudit()).thenReturn(audit);
+        when(audit.getCreatedById()).thenReturn("1234");
+        when(audit.getCreatedByType()).thenReturn("User");
+        when(userService.getUserById(any())).thenReturn(user);
+        when(user.getIdpProvider()).thenReturn("TRADELENS");
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.EQ,
+                ValueType.IDP_PROVIDER, Collections.singletonList("TRADELENS"));
+        Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Collections.singletonList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(), 1);
+    }
+
+    @Test
+    public void testForIdpProviderCondition_NoIdpSetToUser() {
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        when(bookingDetail.getAudit()).thenReturn(audit);
+        when(audit.getCreatedById()).thenReturn("1234");
+        when(audit.getCreatedByType()).thenReturn("User");
+        when(userService.getUserById(any())).thenReturn(user);
+        when(user.getIdpProvider()).thenReturn(null);
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.EQ,
+                ValueType.IDP_PROVIDER, Arrays.asList("TRADELENS", "INTTRA"));
+        Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Collections.singletonList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(), 1);
     }
 }

@@ -408,7 +408,7 @@ public class LocalCacheModule extends AbstractModule {
         CacheLoader<String, Optional<User>> cacheLoader = new CacheLoader<String, Optional<User>>() {
             @Override
             public Optional<User> load(final String userId) {
-                log.debug("Loading {} with key {}", OV_CACHE, userId);
+                log.debug("Loading {} with key {}", USER_CACHE , userId);
                 User user = userService.getUserById(userId);
                 if (user == null) {
                     return Optional.empty();
@@ -422,7 +422,7 @@ public class LocalCacheModule extends AbstractModule {
                         .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
                         .recordStats()
                         .build(cacheLoader),
-                OV_CACHE);
+                USER_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(userCache));
 

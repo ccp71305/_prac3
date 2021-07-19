@@ -15,6 +15,8 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.networkservices.userservice.UserService;
+import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -40,6 +42,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     GeographyService geographyService;
     NetworkParticipantServiceImpl networkParticipantService;
+    UserService userService;
     String unlocCode;
     String countryCode;
     Condition contextCodeCondition;
@@ -47,7 +50,8 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
   public void setUp() {
       geographyService = Mockito.mock(GeographyService.class);
       networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService);
+      userService = Mockito.mock(UserServiceImpl.class);
+      subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService, userService);
       unlocCode = "ADSCO";
       countryCode = "AD";
       Geography geography = Geography.builder().locationId(TestSupport.getRandomNumber())
