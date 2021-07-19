@@ -54,7 +54,7 @@ import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import com.inttra.mercury.hscode.resources.HSCodeResource;
 import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
-import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatInttraMapper;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.IntegrationProfileFormatInttraMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
