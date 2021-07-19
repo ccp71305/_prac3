@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.persistence.mapper.ContainerEventOut
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
 import com.inttra.mercury.visibility.inbound.config.CreateTables;
+import com.inttra.mercury.visibility.inbound.config.ElasticSearchClientModule;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationInjector;
 import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResource;
@@ -52,6 +53,7 @@ public class VisibilityInboundApplication {
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator((c, e) -> new SQSModule(e))
                 .moduleGenerator((c, e) -> new SNSModule(e))
+                .moduleGenerator((c, e) -> new ElasticSearchClientModule(c.getEsConfiguration()))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-containerEvent")
                         .jdbcHelper(JdbcHelper.MySQL)
