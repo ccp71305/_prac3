@@ -104,6 +104,9 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 Set<Subscription> subscriptions = getSubscriptionForRequestedRecipients(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
+                // Save container event before continuing
+                containerEventDao.save(containerEvent);
+
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions);
 
