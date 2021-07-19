@@ -23,6 +23,10 @@ public class GTAEnrollmentExport {
 
     private String companyName;
 
+    private String firstName;
+
+    private String lastName;
+
     @NotEmpty
     private String enrolledEmailAddress;
 

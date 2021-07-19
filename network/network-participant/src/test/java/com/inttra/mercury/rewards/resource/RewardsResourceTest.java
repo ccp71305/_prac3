@@ -2,7 +2,7 @@ package com.inttra.mercury.rewards.resource;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
-import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
@@ -53,7 +53,8 @@ public class RewardsResourceTest {
 
     @Test
     public void getGTAEnrollmentForCompany() throws Exception {
-        Reward reward = Reward.builder().companyId("1234").companyName("test company").currentTier(RewardTier.Silver).recordType(RewardType.InttraCompany).earnedRewards(20).build();
+        Reward reward = Reward.builder().companyId("1234").companyName("test company").currentTier(RewardTier.Silver).recordType(RewardType.InttraCompany).
+                                                            earnedRewards(20).build();
         when(rewardsDao.getRewardsForCompany("1234")).thenReturn(reward);
         RewardEnrollment actualRewardRecord = resource.getGTAEnrollmentForCompany("1234");
         assertEquals(reward.getMaxGTARegistrationCount(),actualRewardRecord.getGtaTrainingEnrollment().getMaxRegistrationCount());
@@ -74,10 +75,11 @@ public class RewardsResourceTest {
         Reward reward = Reward.builder().companyId("1234").companyName("test company").currentTier(RewardTier.Silver).recordType(RewardType.InttraCompany).
                 maxGTARegistrationCount(1).earnedRewards(20).build();
         when(rewardsDao.getRewardsForCompany("1234")).thenReturn(reward);
-        EnrolledEmailAddress enrolledEmailAddress = EnrolledEmailAddress.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
-        when(rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name())).thenReturn(Arrays.asList(enrolledEmailAddress));
-        EnrolledEmailAddress enrolledEmailAddressUpdated = EnrolledEmailAddress.builder().enrollmentId(5).enrolledEmailAddress("test_updated@test.com").build();
-        RewardEnrollment actualRewardRecord = resource.updateGTAEnrollmentForCompany(securityContext,"1234",enrolledEmailAddress);
-        assertEquals("test@test.com",actualRewardRecord.getGtaTrainingEnrollment().getEnrolledEmailAddresses().get(0).getEnrolledEmailAddress());
+        EnrollmentDetail enrollmentDetail = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).firstName("FN").lastName("LN").build();
+        when(rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name())).thenReturn(Arrays.asList(enrollmentDetail));
+        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrollmentId(5).enrolledEmailAddress("test_updated@test.com").
+                                                        firstName("FN").lastName("LN").build();
+        RewardEnrollment actualRewardRecord = resource.updateGTAEnrollmentForCompany(securityContext,"1234", enrollmentDetail);
+        assertEquals("test@test.com",actualRewardRecord.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
     }
 }

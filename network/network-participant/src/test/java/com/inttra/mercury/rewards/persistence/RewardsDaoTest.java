@@ -2,7 +2,8 @@ package com.inttra.mercury.rewards.persistence;
 
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
-import com.inttra.mercury.rewards.persistence.model.EnrolledEmailAddress;
+import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
+import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
@@ -42,22 +43,23 @@ public class RewardsDaoTest {
 
     @Test
     public void addGTAEnrollment() throws Exception {
-        rewardsDao.addGTAEnrollment("1234",RewardType.InttraCompany.name(),"test@test.com","usert");
+        GTAEnrollmentRequest request = GTAEnrollmentRequest.builder().emailAddress("test@test.com").build();
+        rewardsDao.addGTAEnrollment("1234",RewardType.InttraCompany.name(),request,"usert");
     }
 
     @Test
     public void updateGTAEnrollment() throws Exception {
-        EnrolledEmailAddress enrolledEmailAddress = EnrolledEmailAddress.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
-        rewardsDao.updateGTAEnrollment(enrolledEmailAddress,"usert");
+        EnrollmentDetail enrollmentDetail = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
+        rewardsDao.updateGTAEnrollment(enrollmentDetail,"usert");
     }
 
     @Test
     public void getGTAEnrollments() throws Exception {
-        List<EnrolledEmailAddress> enrolledEmailAddressList = new ArrayList<EnrolledEmailAddress>();
-        EnrolledEmailAddress enrolledEmailAddress = EnrolledEmailAddress.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
-        enrolledEmailAddressList.add(enrolledEmailAddress);
-        when(rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name())).thenReturn(enrolledEmailAddressList);
-        List<EnrolledEmailAddress> enrolledEmailAddresses = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name());
-        assertEquals("test@test.com",enrolledEmailAddresses.get(0).getEnrolledEmailAddress());
+        List<EnrollmentDetail> enrollmentDetailList = new ArrayList<EnrollmentDetail>();
+        EnrollmentDetail enrollmentDetail = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
+        enrollmentDetailList.add(enrollmentDetail);
+        when(rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name())).thenReturn(enrollmentDetailList);
+        List<EnrollmentDetail> enrollmentDetails = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name());
+        assertEquals("test@test.com", enrollmentDetails.get(0).getEnrolledEmailAddress());
     }
 }

@@ -8,19 +8,28 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.util.Date;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class EnrolledEmailAddress {
+public class EnrollmentDetail {
 
     @NotNull
     private int enrollmentId;
 
     @NotEmpty
     private String enrolledEmailAddress;
+
+    @NotEmpty
+    @Size(max = 80)
+    private String firstName;
+
+    @NotEmpty
+    @Size(max = 80)
+    private String lastName;
 
     private String createdBy;
 

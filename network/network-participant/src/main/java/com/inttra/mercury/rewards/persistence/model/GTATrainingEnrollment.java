@@ -13,5 +13,5 @@ import java.util.List;
 @AllArgsConstructor
 public class GTATrainingEnrollment {
    private int maxRegistrationCount;
-   private List<EnrolledEmailAddress> enrolledEmailAddresses;
+   private List<EnrollmentDetail> enrollmentDetails;
 }
