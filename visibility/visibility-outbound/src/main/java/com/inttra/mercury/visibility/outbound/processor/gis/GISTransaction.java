@@ -98,6 +98,7 @@ public class GISTransaction {
         }
         boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
         boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
+                && containerEventInbound.getEnrichedProperties().getMatchedBookings() != null
                 && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().anyMatch(MatchedBooking::isNonInttraBooking);
         return excludeCarrier || excludeNonInttraBooking;
     }
@@ -271,8 +272,10 @@ public class GISTransaction {
         Iterator<Reference> references = containerEventInbound.getContainerEventSubmission().getReferences().iterator();
         maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
 
-        references = containerEventInbound.getEnrichedProperties().getMatchedReferences().iterator();
-        maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
+        if ( containerEventInbound.getEnrichedProperties().getMatchedReferences() != null) {
+            references = containerEventInbound.getEnrichedProperties().getMatchedReferences().iterator();
+            maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
+        }
 
         if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null &&
                 Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false"))) {

@@ -108,6 +108,7 @@ public abstract class AbstractMatcher {
                             containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
                     .replaceAll("..$", "");
             log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+            containerEventDao.save(containerEvent);
             return true;
         }
         return false;
