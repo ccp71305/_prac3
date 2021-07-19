@@ -8,11 +8,7 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlType;
-import javax.xml.bind.annotation.XmlValue;
+import javax.xml.bind.annotation.*;
 
 
 /**
@@ -89,6 +85,10 @@ public class PIPartyIdentifierType {
 
     public void setRole(PIPartyIdentifierRoleValues value) {
         this.role = value;
+    }
+
+    public PIPartyIdentifierRoleValues getRole() {
+        return this.role;
     }
 
     public void setTransactionType(PIPartyIdentifierTransactionTypeValues value) {

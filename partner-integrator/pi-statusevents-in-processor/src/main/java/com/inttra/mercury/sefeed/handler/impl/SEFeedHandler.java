@@ -82,7 +82,7 @@ public class SEFeedHandler extends CFeedHandler {
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
         log.info("Time to Build ExportSEPartInt: {}ms",(System.currentTimeMillis() - startTime));
         startTime = System.currentTimeMillis();
-        supplementationService.supplementStatusEventsExport(exportData, booking);
+        supplementationService.supplementStatusEventsExport(exportData, statusEventHeaderInfo, booking);
         log.info("Time for SupplementStatusEventsExport: {}ms",(System.currentTimeMillis() - startTime));
         messageContext.setPartnerObject(exportData);
         startTime = System.currentTimeMillis();

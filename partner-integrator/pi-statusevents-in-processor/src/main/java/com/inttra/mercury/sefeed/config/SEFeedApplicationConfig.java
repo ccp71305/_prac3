@@ -22,6 +22,11 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration implements
 
     @JsonProperty
     @NotNull
+    private ESConfiguration blElasticSearch;
+
+
+    @JsonProperty
+    @NotNull
     private int listenerThreads;
 
     @Valid
