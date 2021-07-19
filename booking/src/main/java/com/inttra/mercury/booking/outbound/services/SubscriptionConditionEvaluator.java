@@ -2,11 +2,17 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -18,6 +24,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
@@ -39,13 +46,19 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SubscriptionConditionEvaluator {
 
+    private static final String INTTRA = "INTTRA";
+    private static final String USER = "User";
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
+    private UserService userService;
 
     @Inject
-    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantService networkParticipantService) {
+    public SubscriptionConditionEvaluator(GeographyService geographyService,
+                                          NetworkParticipantService networkParticipantService,
+                                          UserService userService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
+        this.userService = userService;
     }
 
     public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Booking booking, Function<List<Action>, Boolean> actionPredicate) {
@@ -134,6 +147,9 @@ public class SubscriptionConditionEvaluator {
                 bookingState != null && BookingProcessorTask.CPD.equalsIgnoreCase(bookingState.getContextCode())) {
             valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
         }
+
+        //idp Provider of booker
+        valuesMap.put(ConditionEvaluator.CONDITION_CUSTOMER_IDPPROVIDER, getIdpProvider(booking));
         return valuesMap;
     }
 
@@ -310,5 +326,21 @@ public class SubscriptionConditionEvaluator {
 
     private String getBookingChannel(Booking booking) {
         return booking.getEarliestCustomerBookingDetail().getChannel().name();
+    }
+
+    private String getIdpProvider(Booking booking){
+        BookingDetail latestCustomerVersion = booking.getLatestCustomerBookingDetail();
+
+        if (latestCustomerVersion != null) {
+            Audit audit = latestCustomerVersion.getAudit();
+            if(StringUtils.isNotBlank(audit.getCreatedById()) && USER.equalsIgnoreCase(audit.getCreatedByType())) {
+                User user = this.userService.getUserById(audit.getCreatedById());
+                if (user != null) {
+                    return StringUtils.isBlank(user.getIdpProvider()) ? INTTRA: user.getIdpProvider();
+                }
+            }
+        }
+
+        return "";
     }
 }
