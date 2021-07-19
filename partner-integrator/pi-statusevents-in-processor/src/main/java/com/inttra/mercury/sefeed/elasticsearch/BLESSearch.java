@@ -7,6 +7,7 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.io.RuntimeIOException;
+import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -28,17 +29,19 @@ public class BLESSearch {
     }
 
     public List<String> getBLCompanies(String carrierId, String carrierBookingNumber, String blReferenceNumber) {
-        if(carrierId == null || (carrierBookingNumber == null && blReferenceNumber == null)) {
+        if (carrierId == null || (carrierBookingNumber == null && blReferenceNumber == null)) {
             return Collections.emptyList();
         }
         QueryBuilder carrierIdMatchQueryBuilder = QueryBuilders.matchQuery(ElasticsearchSupport.CARRIER_ID, carrierId);
-        QueryBuilder carrierBookingNumbersMatchQueryBuilder = QueryBuilders.matchQuery(ElasticsearchSupport.CARRIER_BOOKING_NUMBERS, carrierBookingNumber);
-        QueryBuilder blReferenceNumbersMatchQueryBuilder = QueryBuilders.matchQuery(ElasticsearchSupport.BL_REFERENCE_NUMBERS, blReferenceNumber);
-
-        QueryBuilder queryBuilder = QueryBuilders.boolQuery()
-                .must(carrierIdMatchQueryBuilder)
-                .must(carrierBookingNumbersMatchQueryBuilder)
-                .must(blReferenceNumbersMatchQueryBuilder);
+        BoolQueryBuilder queryBuilder = QueryBuilders.boolQuery()
+                .must(carrierIdMatchQueryBuilder);
+        if (carrierBookingNumber != null) {
+            QueryBuilder carrierBookingNumbersMatchQueryBuilder = QueryBuilders.matchQuery(ElasticsearchSupport.CARRIER_BOOKING_NUMBERS, carrierBookingNumber);
+            queryBuilder.must(carrierBookingNumbersMatchQueryBuilder);
+        } else {
+            QueryBuilder blReferenceNumbersMatchQueryBuilder = QueryBuilders.matchQuery(ElasticsearchSupport.BL_REFERENCE_NUMBERS, blReferenceNumber);
+            queryBuilder.must(blReferenceNumbersMatchQueryBuilder);
+        }
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.query(queryBuilder);

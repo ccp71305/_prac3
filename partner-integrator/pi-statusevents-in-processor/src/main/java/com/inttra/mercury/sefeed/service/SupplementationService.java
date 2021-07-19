@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 public class SupplementationService {
 
     private final BLESSearch blESSearch;
+
     @Inject
     public SupplementationService(BLESSearch blESSearch) {
         this.blESSearch = blESSearch;
@@ -58,12 +59,12 @@ public class SupplementationService {
                     // ES Get start
                     List<PIEventReferenceType> references =
                             content.getDetails().getEventDetails().getEventReferences().getReference();
-                    String bookingNumber=null;
-                    String blNumber=null;
-                    for(PIEventReferenceType reference : references) {
-                        if(PIEventReferenceTypeValues.BOOKING_NUMBER.equals(reference.getType())) {
+                    String bookingNumber = null;
+                    String blNumber = null;
+                    for (PIEventReferenceType reference : references) {
+                        if (PIEventReferenceTypeValues.BOOKING_NUMBER.equals(reference.getType())) {
                             bookingNumber = reference.getValue();
-                        } else  if(PIEventReferenceTypeValues.BILL_OF_LADING_NUMBER.equals(reference.getType())) {
+                        } else if (PIEventReferenceTypeValues.BILL_OF_LADING_NUMBER.equals(reference.getType())) {
                             blNumber = reference.getValue();
                         }
                     }
@@ -78,14 +79,14 @@ public class SupplementationService {
                     List<PIPartyIdentifierType> list = content.getProperties().getPartiesWithAccess().getPartyIdentifier();
 
                     //append bl companies
-                    for(String company : blCompanies){
-                        boolean found= false;
-                        for(PIPartyIdentifierType partyIdentifierType : list){
-                            if(partyIdentifierType.getType() == null && company.equals(partyIdentifierType.getValue())) {
+                    for (String company : blCompanies) {
+                        boolean found = false;
+                        for (PIPartyIdentifierType partyIdentifierType : list) {
+                            if (partyIdentifierType.getRole() == null && company.equals(partyIdentifierType.getValue())) {
                                 found = true;
                             }
                         }
-                        if(!found) {
+                        if (!found) {
                             PIPartyIdentifierType partyIdentifierType = new PIPartyIdentifierType();
                             partyIdentifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                             partyIdentifierType.setValue(company);
@@ -204,7 +205,7 @@ public class SupplementationService {
         }
     }
 
-    private void setFrieghtForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract){
+    private void setFrieghtForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract) {
         String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
         if (!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
             if (referenceList != null) {
@@ -224,8 +225,8 @@ public class SupplementationService {
         }
     }
 
-    private void setShipmentID(List<PIEventReferenceType> referenceList, Booking booking){
-        if(booking.getShipmentId() != null){
+    private void setShipmentID(List<PIEventReferenceType> referenceList, Booking booking) {
+        if (booking.getShipmentId() != null) {
             PIEventReferenceType shipmentIdReference = new PIEventReferenceType();
             shipmentIdReference.setType(PIEventReferenceTypeValues.SHIPMENT_ID);
             shipmentIdReference.setValue(booking.getShipmentId());
