@@ -197,7 +197,7 @@ public class SubscriptionConditionEvaluatorTest {
         when(audit.getCreatedByType()).thenReturn("User");
         when(userService.getUserById(any())).thenReturn(user);
         when(user.getIdpProvider()).thenReturn(null);
-        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.EQ,
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.IN,
                 ValueType.IDP_PROVIDER, Arrays.asList("TRADELENS", "INTTRA"));
         Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
                 .actions(Collections.emptyList()).build();
@@ -206,4 +206,50 @@ public class SubscriptionConditionEvaluatorTest {
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(), 1);
     }
+
+    @Test
+    public void testForIdpProviderCondition_NoUser() {
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        when(bookingDetail.getAudit()).thenReturn(audit);
+        when(audit.getCreatedById()).thenReturn(null);
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.IN,
+                ValueType.IDP_PROVIDER, Arrays.asList("TRADELENS", "INTTRA"));
+        Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Collections.singletonList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(), 0);
+    }
+
+    @Test
+    public void testForIdpProviderCondition_CreatedByType_Client() {
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        when(bookingDetail.getAudit()).thenReturn(audit);
+        when(audit.getCreatedById()).thenReturn("1234");
+        when(audit.getCreatedByType()).thenReturn("Client");
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.IN,
+                ValueType.IDP_PROVIDER, Arrays.asList("TRADELENS", "INTTRA"));
+        Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Collections.singletonList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(), 0);
+    }
+
+
+    @Test
+    public void testForIdpProviderCondition_NonInttra() {
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(null);
+        Condition condition = getCondition(TargetType.IDP_PROVIDER, Operator.IN,
+                ValueType.IDP_PROVIDER, Arrays.asList("TRADELENS", "INTTRA"));
+        Subscription testSubscription = Subscription.builder().conditions(Collections.singletonList(condition))
+                .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Collections.singletonList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(), 0);
+    }
+
 }
