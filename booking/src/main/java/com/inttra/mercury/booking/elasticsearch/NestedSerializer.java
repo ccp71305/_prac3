@@ -11,24 +11,20 @@ public class NestedSerializer extends StdSerializer<Nested> {
     
     private static final long serialVersionUID = 1L;
     
-    public NestedSerializer(){
-        this(null);        
-    }
-    
     public NestedSerializer(Class<Nested> clazz){
         super(clazz);
     }
     
     @Override
-    public void serialize(Nested nested, JsonGenerator jg, SerializerProvider sp) throws IOException, JsonProcessingException {
-        jg.writeStartObject();
-        jg.writeFieldName("nested");
-        jg.writeStartObject();
-        jg.writeObjectField("path", nested.getPath());
+    public void serialize(Nested nested, JsonGenerator jsonGenerator, SerializerProvider provider) throws IOException, JsonProcessingException {
+        jsonGenerator.writeStartObject();
+        jsonGenerator.writeFieldName("nested");
+        jsonGenerator.writeStartObject();
+        jsonGenerator.writeObjectField("path", nested.getPath());
         if (nested.getQuery() != null) {
-            jg.writeObjectField("query", nested.getQuery());
+            jsonGenerator.writeObjectField("query", nested.getQuery());
         }        
-        jg.writeEndObject();
-        jg.writeEndObject();
+        jsonGenerator.writeEndObject();
+        jsonGenerator.writeEndObject();
     }
 }

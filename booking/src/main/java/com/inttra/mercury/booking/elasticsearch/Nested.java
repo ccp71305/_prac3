@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.elasticsearch;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 @JsonSerialize(using = NestedSerializer.class)
+@SuppressWarnings("rawtypes")
 public class Nested implements QueryComponent {
 
 	private String path;
