@@ -11,6 +11,10 @@ public class NestedSerializer extends StdSerializer<Nested> {
     
     private static final long serialVersionUID = 1L;
     
+    public NestedSerializer(){
+        this(null);
+    }
+    
     public NestedSerializer(Class<Nested> clazz){
         super(clazz);
     }
