@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
+import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -144,7 +145,17 @@ public class Searcher {
 		}
 
 		if (searchFilters.getLastModifiedDateUtc() != null) {
-			must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc(), null));
+			// [0] element is From Date and [1] element is To Date			
+			if(searchFilters.getLastModifiedDateUtc().size() == 1)
+			{
+				must.add(new Range<String>("lastModifiedDateUtc", searchFilters.getLastModifiedDateUtc().get(0), null));
+			}
+			if(searchFilters.getLastModifiedDateUtc().size() == 2)
+			{
+				must.add(new Range<String>("lastModifiedDateUtc", 
+					searchFilters.getLastModifiedDateUtc().get(0), 
+					searchFilters.getLastModifiedDateUtc().get(1)));
+			}
 		}
 
 		if (searchFilters.getCreatedBy() != null) {
@@ -168,10 +179,31 @@ public class Searcher {
 						null)));
 			}
 		}
-
+		
+		if(searchFilters.getPlaceOfCarrierReceipt() != null && searchFilters.getPlorMode() == FilterMode.IN) {
+			extractNestedQueryComponent(searchFilters.getPlaceOfCarrierReceipt(), "placeOfCarrierReceipt",
+				"placeOfCarrierReceipt.identifierValue", must);			
+		}
+		
+		if(searchFilters.getPlaceOfCarrierDelivery() != null && searchFilters.getPlodMode() == FilterMode.IN) {
+			extractNestedQueryComponent(searchFilters.getPlaceOfCarrierDelivery(), "placeOfCarrierDelivery",
+				"placeOfCarrierDelivery.identifierValue", must);
+		}
 		return must;
 	}
-
+	
+	private static void extractNestedQueryComponent(@NotNull List<String> locationFilter, @NotNull String path, 
+													@NotNull String nestedAttribute, @NotNull List<QueryComponent<?>> must) {
+		must.add(new Nested(path, new CompositeQuery(
+			new Bool(
+				null,
+				locationFilter
+					.stream()
+					.map(y -> new Term<String>(nestedAttribute, y))
+					.collect(Collectors.toList()),
+				null,
+				null))));
+	}	
 	
 	static final DateRangeAggregation newDateRangeAggregation(String field) {
 		DateRangeAggregationRange last15Days = new DateRangeAggregationRange(LAST_15_DAYS_BUCKET_NAME, LAST_15_DAYS_EXPRESSION, null);

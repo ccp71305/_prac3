@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.elasticsearch;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+
+@JsonSerialize(using = NestedSerializer.class)
 @SuppressWarnings("rawtypes")
 public class Nested implements QueryComponent {
 
@@ -16,6 +19,11 @@ public class Nested implements QueryComponent {
 	public Nested(String path, String score_mode, CompositeQuery query) {
 		this.path = path;
 		this.score_mode = score_mode;
+		this.query = query;
+	}
+	
+	public Nested(String path, CompositeQuery query) {
+		this.path = path;
 		this.query = query;
 	}
 
