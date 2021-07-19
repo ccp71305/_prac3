@@ -2,6 +2,8 @@ package com.inttra.mercury.visibility.common.processor.matcher;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
+import com.inttra.mercury.subscription.ContainerEventPreferences;
+import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
@@ -12,13 +14,16 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.Subscri
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -75,6 +80,10 @@ public class IntegrationSubscriptionService {
                 .filter(subscription ->  subscription.getActiveFlag()
                         && !subscription.getEDIActions().isEmpty())
                 .peek(subscription -> {
+                    // Update outbound preferences
+                    subscription.setPreferences(validateOutboundPreferences(subscription.getPreferences()));
+
+                    // only collect valid IPF with Container Event Outbound formats
                     List<Action> actions = subscription.getEDIActions()
                             .stream()
                             .filter(action -> {
@@ -97,6 +106,60 @@ public class IntegrationSubscriptionService {
                 })
                 .filter(subscription -> !subscription.getEDIActions().isEmpty())
                 .collect(Collectors.toList());
+    }
+
+    private Map<String, String> validateOutboundPreferences(Map<String, String> preferences) {
+        preferences = Objects.requireNonNullElse(preferences, new HashMap<>());
+        resolveBooleanValue(preferences, ContainerEventPreferences.includeSealNumbers.name(), false);
+        resolveBooleanValue(preferences, ContainerEventPreferences.isoContainerCodeToGroupCode.name(), false);
+        resolveBooleanValue(preferences, ContainerEventPreferences.sendOnlyInttraBooking.name(), false);
+        resolveCarrierList(preferences, ContainerEventPreferences.excludedCarrierList.name());
+        resolveReferenceList(preferences, ContainerEventPreferences.includeTransactionReferences.name());
+        return preferences;
+    }
+
+    private void resolveBooleanValue(Map<String, String> preferences, String key, Boolean defaultResult) {
+        String value = preferences.get(key);
+        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+            preferences.put(key, defaultResult.toString());
+        } else {
+            try {
+                Boolean.parseBoolean(value);
+            } catch (Exception e) {
+                preferences.put(key, defaultResult.toString());
+            }
+        }
+    }
+
+    private void resolveCarrierList(Map<String, String> preferences, String key) {
+        String value = preferences.get(key);
+        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+            preferences.put(key, "");
+        } else {
+            preferences.put(key, value.toUpperCase().replaceAll(" ", "") + ",");
+        }
+    }
+
+    private void resolveReferenceList(Map<String, String> preferences, String key) {
+        String value = preferences.get(key);
+        if (com.google.common.base.Strings.isNullOrEmpty(value)) {
+            preferences.put(key, null);
+        } else {
+            String validatedReferences =
+                    Arrays.stream(value.replaceAll(" ", "").split(","))
+                            .filter(StringUtils::isNotBlank)
+                            .map(referenceName -> {
+                                try {
+                                    return ReferenceType.valueOf(referenceName);
+                                } catch (Exception e) {
+                                    return null;
+                                }
+                            })
+                            .filter(Objects::nonNull)
+                            .map(ReferenceType::name)
+                            .collect(Collectors.joining(","));
+            preferences.put(key, validatedReferences);
+        }
     }
 
     // Recursive call to SubscriptionService for each company's hierarchy

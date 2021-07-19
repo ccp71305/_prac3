@@ -42,10 +42,20 @@ public class Subscription {
 
     @JsonIgnore
     public List<Action> getEDIActions(){
+        return getFilteredAction(ActionType.EDI);
+    }
+
+    @JsonIgnore
+    public List<Action> getErrorEmailActions(){
+        return getFilteredAction(ActionType.ERROR_EMAIL);
+    }
+
+    @JsonIgnore
+    private List<Action> getFilteredAction(ActionType actionType) {
         return (actions == null)
                 ? new ArrayList<>()
                 : actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.EDI))
+                .filter(action -> actionType == action.getActionType())
                 .collect(Collectors.toList());
     }
 
