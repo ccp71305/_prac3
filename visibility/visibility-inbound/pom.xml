@@ -40,13 +40,7 @@
             <version>${jmockit.version}</version>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.github.awslabs</groupId>
-            <artifactId>aws-request-signing-apache-interceptor</artifactId>
-            <version>b3772780da</version>
-        </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
