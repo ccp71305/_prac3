@@ -42,6 +42,7 @@ import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
@@ -943,5 +944,10 @@ public class UserService {
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+    }
+
+    public Token generateToken(User user, String grantType) {
+        String scope = getScope(user);
+        return tokenService.generateToken(user, grantType, JsonHelper.toJson(user), scope);
     }
 }
