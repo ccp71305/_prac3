@@ -65,9 +65,9 @@ public class SecretBasicAccessTokenService extends AccessTokenService{
     @Override
     protected Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
         Map<String, String> requestParameters = new HashMap<>();
-        requestParameters.put("grant_type", "authorization_code");
-        requestParameters.put("code", authorizationCode);
-        requestParameters.put("redirect_uri", clientInfo.getRedirectUri());
+        requestParameters.put(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
+        requestParameters.put(KEY_CODE, authorizationCode);
+        requestParameters.put(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
         return requestParameters;
     }
 }
