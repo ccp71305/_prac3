@@ -53,10 +53,6 @@ public class ContainerEventService {
         return containerEventDao.update(containerEvent);
     }
 
-    public ContainerEvent add(ContainerEvent containerEvent) {
-        return containerEventDao.save(containerEvent);
-    }
-
     public ContainerEventResponse createContainerEventResponse(ContainerEventSubmission containerEventSubmission) {
         ContainerEvent containerEvent = validateAndPersist(containerEventSubmission);
         MetaData metaData = createMetadata();

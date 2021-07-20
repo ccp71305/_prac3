@@ -97,14 +97,4 @@ public class ContainerEventServiceTest {
         }};
         assertEquals(containerEvent, containerEventService.update(containerEvent));
     }
-
-    @Test
-    public void addContainer() {
-        ContainerEvent containerEvent = new ContainerEvent();
-        new Expectations() {{
-            containerEventDao.save(containerEvent);
-            result = containerEvent;
-        }};
-        assertEquals(containerEvent, containerEventService.add(containerEvent));
-    }
 }

@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.aws;
+package com.inttra.mercury.visibility.inbound.elasticsearch;
 
 import com.amazonaws.DefaultRequest;
 import com.amazonaws.auth.AWSCredentialsProvider;
