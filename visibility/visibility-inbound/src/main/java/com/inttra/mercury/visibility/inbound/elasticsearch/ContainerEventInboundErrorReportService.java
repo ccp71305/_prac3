@@ -156,8 +156,7 @@ public class ContainerEventInboundErrorReportService {
         String eventLoc = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_LOCATION, "");
         String eventStatus = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_CODE, "");
         String eventDate = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_DATE, "");
-        //TODO: Add container details
-        //String container = tokens.getOrDefault(ProcessingConstants.E, "");
+        String container = tokens.getOrDefault(ProcessingConstants.EQUIPMENT_IDENTIFIER, "");
 
         List<Annotation> getAnnotationList = getAnnotationList(source);
         return getAnnotationList
@@ -169,6 +168,7 @@ public class ContainerEventInboundErrorReportService {
                         senderEdiId,
                         processedDateTime,
                         scac,
+                        container,
                         bookingRef,
                         blRef,
                         eventLoc,

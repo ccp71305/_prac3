@@ -88,6 +88,7 @@ public class ContainerEventInboundErrorReportServiceTest {
             "  \"statusEventCode\": \"A\",\n" +
             "  \"statusEventDate\": \"202109191815\",\n" +
             "  \"statusEventLocation\": \"INDEL\",\n" +
+            "  \"equipmentIdentifier\": \"ABDC123456\",\n" +
             "  \"scac\": \"CA20\",\n" +
             "  \"billOfLadingReferences\": \"BM-SI_JULY1902\",\n" +
             "  \"carrierBookingReference\": \"BK-SI_JULY1902\"\n" +
@@ -133,6 +134,7 @@ public class ContainerEventInboundErrorReportServiceTest {
                 "CA2000",
                 "2021-07-19 20:20:10.59",
                 "CA20",
+                "ABDC123456",
                 "BK-SI_JULY1902",
                 "BM-SI_JULY1902",
                 "INDEL",
