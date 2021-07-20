@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.common.services;
 
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.sso.oauth.services.common.OAuthSessionService;
 import com.inttra.mercury.sso.saml.services.common.SamlSessionService;
 import org.junit.Assert;
 import org.junit.Before;
@@ -26,16 +27,18 @@ public class SSOServiceTest {
     private UrlMappingService urlMappingService;
     private EnvironmentConfig environmentConfig;
     private SamlSessionService samlSessionService;
+    private OAuthSessionService oAuthSessionService;
 
     @Before
     public void setUp() throws Exception {
         urlMappingService = mock(UrlMappingService.class);
         samlSessionService = mock(SamlSessionService.class);
+        oAuthSessionService = mock(OAuthSessionService.class);
         environmentConfig = EnvironmentConfig.builder()
                 .loginPortalUrl("https://login.inttra.com")
                 .build();
         when(urlMappingService.getMappedUrl(anyString())).thenReturn("https://my.inttra.com/dashboard");
-        ssoService = new SSOService(samlSessionService, urlMappingService, environmentConfig);
+        ssoService = new SSOService(samlSessionService, urlMappingService, oAuthSessionService, environmentConfig);
     }
 
     @Test
