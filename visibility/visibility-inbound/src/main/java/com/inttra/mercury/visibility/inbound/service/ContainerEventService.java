@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -65,6 +66,8 @@ public class ContainerEventService {
 
     private MetaData createMetadata() {
         String rootWorkflowId = UUID.randomUUID().toString();
+        Map<String, String> projections = new HashMap<>();
+
         return new MetaData.Builder(
                 rootWorkflowId,
                 rootWorkflowId,
@@ -74,7 +77,7 @@ public class ContainerEventService {
                 COMPONENT,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(new HashMap<>())
+                .setProjections(projections)
                 .build();
     }
 

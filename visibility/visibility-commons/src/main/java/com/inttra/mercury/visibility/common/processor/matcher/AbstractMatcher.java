@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
@@ -146,20 +147,22 @@ public abstract class AbstractMatcher {
      * @param subscriptions - List of subscriptions
      */
     protected void processOutbound(ContainerEvent containerEvent, Set<Subscription> subscriptions) {
-        Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+        Map<String, String> inboundTokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
                 .forEach( (integrationProfileFormat, subscription) -> {
                     ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
                     log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
                     containerEventOutboundDao.save(containerEventOutbound);
+                    Map<String, String> tokens = new HashMap<>(inboundTokens);
                     tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
+                    tokens.put(ProcessingConstants.SUBSCRIPTION_KEY, subscription.getHashKey());
                     MetaData metaData =  getMetaData(containerEventOutbound);
                     if (integrationProfileFormat.getTransactionsPerFile() > 1) {
                         sendToOutboundTable(tokens, integrationProfileFormat);
                     } else {
                         sendToOutboundSqs(tokens, metaData);
                     }
-                    eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(), true, tokens, null);
+                    eventLogHandler.logEvent(metaData, Json.toJsonString(new ContainerEventResponse(containerEvent.getHashKey())), getMetadataComponentName(), true, tokens, null);
                 });
     }
 

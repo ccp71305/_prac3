@@ -29,6 +29,8 @@ public class ProcessingConstants {
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
     public static final String EDI_ID = "ediId";
     public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
+    public static final String EQUIPMENT_IDENTIFIER = "equipmentIdentifier";
+    public static final String SUBSCRIPTION_KEY = "subscriptionHashKey";
     public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
     public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
 
@@ -80,6 +82,9 @@ public class ProcessingConstants {
             }
             if (containerEventSubmission.getEventLocation() != null) {
                 tokens.put(STATUS_EVENT_LOCATION, containerEventSubmission.getEventLocation().getIdentifierValue());
+            }
+            if (containerEventSubmission.getEquipmentDetails() != null) {
+                tokens.put(EQUIPMENT_IDENTIFIER, containerEventSubmission.getEquipmentDetails().getEquipmentReference());
             }
         }
         return tokens;
