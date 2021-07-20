@@ -9,8 +9,14 @@ import com.nimbusds.openid.connect.sdk.rp.OIDCClientInformation;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.JSONParser;
 
+import javax.servlet.http.Cookie;
 import java.io.IOException;
 import java.util.UUID;
+
+import static com.inttra.mercury.sso.oauth.common.Constants.COOKIE_DOMAIN;
+import static com.inttra.mercury.sso.oauth.common.Constants.COOKIE_EXPIRY_IN_SECONDS;
+import static com.inttra.mercury.sso.oauth.common.Constants.COOKIE_NAME_TOKEN;
+import static com.inttra.mercury.sso.oauth.common.Constants.COOKIE_PATH;
 
 public class OAuthUtils {
 
@@ -64,5 +70,13 @@ public class OAuthUtils {
 
     public static String getRandomString() {
         return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    public static Cookie getTokenCookie(String tokenString) {
+        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, tokenString);
+        cookie.setDomain(COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        return cookie;
     }
 }
