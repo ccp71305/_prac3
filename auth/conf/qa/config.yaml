@@ -112,6 +112,7 @@ environmentConfig:
   authApiURL: https://api-beta.inttra.com/auth
   visibilityPortalUrl: https://visibility-beta.inttra.com
   loginPortalUrl: https://login-beta.inttra.com
+  ssoErrorUrl: https://my-beta.inttra.com/error
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -201,5 +202,3 @@ rpsServiceDefinition:
 textEncryptionConfig:
   salt: ${awsps:/inttra2/qa/mercuryservices/auth/encryption/salt}
   password: ${awsps:/inttra2/qa/mercuryservices/auth/encryption/password}
-
-ssoErrorUrl: https://my-beta.inttra.com/error
