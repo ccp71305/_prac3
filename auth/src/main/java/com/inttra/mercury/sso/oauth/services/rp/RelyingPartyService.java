@@ -172,7 +172,7 @@ public class RelyingPartyService {
                 throw new OIDAuthenticationException("Invalid IDTokenClaimsSet.");
             }
 
-            String userId = idTokenClaimsSet.getSubject().getValue();
+            String userId = getUserId(oAuthMetadata.getClientInfo(), idTokenClaimsSet);
             log.info(String.format("StateId: %s - User: %s", state, userId));
 
             User oauthUser = userService.getUserByLogin(userId);
@@ -190,6 +190,16 @@ public class RelyingPartyService {
         } else {
             accessTokenService.processErrorTokenResponse(tokenResponse.toErrorResponse());
         }
+    }
+
+    private String getUserId(OAuthClientInfo clientInfo, IDTokenClaimsSet idTokenClaimsSet) {
+        String userId = Strings.isNullOrEmpty(clientInfo.getUserIdentifierKeyName()) ?
+                idTokenClaimsSet.getSubject().getValue() :
+                idTokenClaimsSet.getClaim(clientInfo.getUserIdentifierKeyName(), String.class);
+        if(Strings.isNullOrEmpty(userId)) {
+            throw new OIDAuthenticationException("UserId not found in token claimset. UserIdentifierKeyName: " + clientInfo.getUserIdentifierKeyName());
+        }
+        return userId;
     }
 
     private boolean isValidUser(User user) {

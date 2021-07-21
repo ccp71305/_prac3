@@ -46,6 +46,9 @@ public class OAuthClientInfo {
     @DynamoDBAttribute
     private String idTokenSigningAlgorithmSupported;
 
+    @DynamoDBAttribute
+    private String userIdentifierKeyName;
+
 
     @DynamoDBIgnore
     @JsonIgnore

@@ -22,6 +22,7 @@ public class Utils {
                 .idTokenSigningAlgorithmSupported("RS256")
                 .authenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC)
                 .scope("openid")
+                .userIdentifierKeyName("sub")
                 .build();
         return OAuthMetadata.builder()
                 .id(OAuthUtils.parseOIDCProviderMetadata(metadata).getIssuer().getValue())
