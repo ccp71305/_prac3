@@ -177,3 +177,5 @@ rpsServiceDefinition:
 textEncryptionConfig:
   salt: ${awsps:/inttra/int/mercuryservices/auth/encryption/salt}
   password: ${awsps:/inttra/int/mercuryservices/auth/encryption/password}
+
+ssoErrorUrl: https://my-alpha.inttra.com/error

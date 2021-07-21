@@ -26,4 +26,6 @@ public class EnvironmentConfig {
     private String visibilityPortalUrl;
 
     private String loginPortalUrl;
+
+    private String ssoErrorUrl;
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.oauth.services.rp;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.sso.common.model.SSOMessageDetail;
@@ -64,6 +65,7 @@ public class RelyingPartyService {
     private SSOMessageRepository ssoMessageRepository;
     private AccessTokenServiceProvider accessTokenServiceProvider;
     private UserService userService;
+    private EnvironmentConfig environmentConfig;
     private static final int SSO_MESSAGE_DETAIL_TTL_IN_SEC = 60 * 10; // 10 minutes
     private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
@@ -75,13 +77,15 @@ public class RelyingPartyService {
                                AuthenticationRequestUrlBuilder authenticationRequestUrlBuilder,
                                SSOMessageRepository ssoMessageRepository,
                                AccessTokenServiceProvider accessTokenServiceProvider,
-                               UserService userService) {
+                               UserService userService,
+                               EnvironmentConfig environmentConfig) {
         this.oAuthMetadataService = oAuthMetadataService;
         this.base64Decoder = Base64.getDecoder();
         this.authenticationRequestUrlBuilder = authenticationRequestUrlBuilder;
         this.ssoMessageRepository = ssoMessageRepository;
         this.accessTokenServiceProvider = accessTokenServiceProvider;
         this.userService = userService;
+        this.environmentConfig = environmentConfig;
     }
 
     public void sendAuthorizationRequest(HttpServletResponse response,
@@ -137,6 +141,10 @@ public class RelyingPartyService {
             log.error(String.format("StateId: %s - Error while processing Authentication response: %s", state, ex.getMessage()), ex);
             throw new RelyingPartyServiceException(ex.getMessage(), ex);
         }
+    }
+
+    public void handleRelyingPartyServiceException(HttpServletResponse httpServletResponse, RelyingPartyServiceException relyingPartyServiceException) throws IOException {
+        httpServletResponse.sendRedirect(environmentConfig.getSsoErrorUrl());
     }
 
     private void processAuthenticationSuccessResponse(AuthenticationSuccessResponse response, HttpServletResponse httpServletResponse) throws GeneralException, IOException, ParseException, BadJOSEException, JOSEException {

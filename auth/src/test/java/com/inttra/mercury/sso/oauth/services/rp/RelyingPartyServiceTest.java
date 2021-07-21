@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.oauth.services.rp;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -74,7 +75,7 @@ public class RelyingPartyServiceTest {
         userService = mock(UserService.class);
         accessTokenServiceProvider = mock(AccessTokenServiceProvider.class);
         relyingPartyService = new RelyingPartyService(oAuthMetadataService, authenticationRequestUrlBuilder, ssoMessageRepository,
-                accessTokenServiceProvider, userService);
+                accessTokenServiceProvider, userService, mock(EnvironmentConfig.class));
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")
