@@ -144,7 +144,8 @@ public class GISOutboundGenerator {
     }
 
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
-        long dateInMillis = Long.parseLong(containerEventOutbound.getSequenceNumber());
+        String timeInMs = containerEventOutbound.getSequenceNumber().split("_")[0];
+        long dateInMillis = Long.parseLong(timeInMs);
         return new Date(dateInMillis);
     }
 }

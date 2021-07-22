@@ -52,7 +52,7 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
                 .inboundContainerEventId(inboundContainerEventId)
                 .subscription(subscription)
                 .gisOutboundDetails(gisOutboundDetails)
-                .sequenceNumber(String.valueOf(Date.from(now).getTime()))
+                .sequenceNumber(Date.from(now).getTime() + "_" + inboundContainerEventId)
                 .expiresOn(Date.from(now.plus(DAYS_BEFORE_EXPIRING, ChronoUnit.DAYS)))
                 .build();
     }
