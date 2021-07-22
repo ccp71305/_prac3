@@ -150,19 +150,41 @@ public abstract class AbstractMatcher {
         Map<String, String> inboundTokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
         integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions)
                 .forEach( (integrationProfileFormat, subscription) -> {
-                    ContainerEventOutbound containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
-                    log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId()) ;
-                    containerEventOutboundDao.save(containerEventOutbound);
+                    MetaData metaData = null;
+                    ContainerEventOutbound containerEventOutbound = null;
                     Map<String, String> tokens = new HashMap<>(inboundTokens);
-                    tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
-                    tokens.put(ProcessingConstants.SUBSCRIPTION_KEY, subscription.getHashKey());
-                    MetaData metaData =  getMetaData(containerEventOutbound);
-                    if (integrationProfileFormat.getTransactionsPerFile() > 1) {
-                        sendToOutboundTable(tokens, integrationProfileFormat);
-                    } else {
-                        sendToOutboundSqs(tokens, metaData);
+                    try {
+                        containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
+                        log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId());
+                        containerEventOutboundDao.save(containerEventOutbound);
+                        tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
+                        tokens.put(ProcessingConstants.SUBSCRIPTION_KEY, subscription.getHashKey());
+                        metaData = getMetaData(containerEventOutbound);
+                        if (integrationProfileFormat.getTransactionsPerFile() > 1) {
+                            sendToOutboundTable(tokens, integrationProfileFormat);
+                        } else {
+                            sendToOutboundSqs(tokens, metaData);
+                        }
+                        eventLogHandler.logEvent(metaData, Json.toJsonString(new ContainerEventResponse(containerEvent.getHashKey())), getMetadataComponentName(), true, tokens, null);
+                    } catch (Exception e) {
+                        if (metaData == null) {
+                            String rootWorkflowId = randomGenerator.randomUUID();
+                            metaData = new MetaData.Builder(
+                                    rootWorkflowId,
+                                    rootWorkflowId,
+                                    rootWorkflowId,
+                                    null,
+                                    null,
+                                    getMetadataComponentName(),
+                                    LocalDateTime.now(Clock.systemUTC()))
+                                    .setExitStatus(MetaData.EXIT_STATUS_FAILURE)
+                                    .build();
+                        }
+                        String message = (containerEvent != null)
+                                ? Json.toJsonString(new ContainerEventResponse(containerEvent.getHashKey()))
+                                : Json.toJsonString(Map.of("id", "missing inbound container event id"));
+                        eventLogHandler.logEvent(metaData, message, getMetadataComponentName(), false, tokens, e);
                     }
-                    eventLogHandler.logEvent(metaData, Json.toJsonString(new ContainerEventResponse(containerEvent.getHashKey())), getMetadataComponentName(), true, tokens, null);
                 });
     }
 
