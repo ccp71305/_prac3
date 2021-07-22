@@ -308,7 +308,7 @@ public class MercuryUserService {
         userDao.updateUserOfacStatus(ofacStatus);
     }
 
-    public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
+    private Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
 
         List<String> companyFunctions = getUserCompanyFunctions(companyId);
 
@@ -337,7 +337,7 @@ public class MercuryUserService {
         return roles;
     }
 
-    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+    private List<String> getUserCompanyFunctions(Integer inttraCompanyId){
         List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
         if (INTTRA_COMPANY_ID.equalsIgnoreCase(inttraCompanyId.toString())) {
             userCompanyFunctions.add("INTTRA");
@@ -345,7 +345,7 @@ public class MercuryUserService {
         return userCompanyFunctions;
     }
 
-    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+    private List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return userDao.getMigratedModulesForCompany(inttraCompanyId);
     }
 }
