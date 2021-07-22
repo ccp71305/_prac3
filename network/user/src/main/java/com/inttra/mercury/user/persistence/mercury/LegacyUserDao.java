@@ -59,7 +59,7 @@ public class LegacyUserDao {
         return legacyUserDetails;
     }
 
-    private LegacyUserDetails getUserDetails(int userId) {
+    public LegacyUserDetails getUserDetails(int userId) {
         LegacyUserDetails legacyUserDetails = mapper.getUserDetailsById(userId);
         if (legacyUserDetails != null && legacyUserDetails.getNetworkParticipantId() != null) {
             Address address = mapper.getAddress(legacyUserDetails.getNetworkParticipantId());

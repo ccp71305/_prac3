@@ -28,6 +28,18 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.user.utils.Constants.BOOKING_CPD_ROLE;
+import static com.inttra.mercury.user.utils.Constants.BOOKING_MODULE;
+import static com.inttra.mercury.user.utils.Constants.BOOKING_RAC_ROLE;
+import static com.inttra.mercury.user.utils.Constants.CARRIER_NVO_FUNCTION;
+import static com.inttra.mercury.user.utils.Constants.CARRIER_VO_FUNCTION;
+import static com.inttra.mercury.user.utils.Constants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+import static com.inttra.mercury.user.utils.Constants.NETWORK_ADMIN_ROLE;
+import static com.inttra.mercury.user.utils.Constants.NETWORK_USER_ROLE;
+import static com.inttra.mercury.user.utils.Constants.OCEANSCHEDULE_USER_ROLE;
+import static com.inttra.mercury.user.utils.Constants.SUDO_ADMIN_ROLE;
+
 @Slf4j
 public class MercuryUserService {
 
@@ -154,7 +166,7 @@ public class MercuryUserService {
                 .legacyAdmin(legacyUserDetails.isAdmin())
                 .forceSecurityUpgrade(legacyUserDetails.isForceMigration())
                 .build();
-        return prepareUser(inttraUser);
+        return prepareLegacyUser(inttraUser);
     }
 
     private String getUserStatus(String userAccountStatus) {
@@ -173,7 +185,7 @@ public class MercuryUserService {
         throw new InputMismatchException();
     }
 
-    private User prepareUser(User inttraUser) {
+    private User prepareLegacyUser(User inttraUser) {
         Set<String> entitlementSet = new HashSet<>();
 
         List<Entitlement> entitlementListForCompanyId = userDao.getEntitlements(inttraUser.getCompanyId().toString());
@@ -240,11 +252,100 @@ public class MercuryUserService {
         return userDao.getLatestUserOfacStatusForUserId(userId);
     }
 
+
+    public User getUserById(int userId) {
+        User user;
+        LegacyUserDetails legacyUserDetails = legacyUserDao.getUserDetails(userId);
+        if(legacyUserDetails != null) {
+            user = buildUserFromLegacyUser(legacyUserDetails);
+            user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+            user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
+            return user;
+        } else {
+            user = userDao.getUserById(userId);
+            if (user == null) {
+                throw new WebApplicationException(Response.Status.NOT_FOUND);
+            }
+            prepareUser(user);
+        }
+        return user;
+    }
+
+    // Only used for Email Based Users.
+    private User prepareUser(User user) {
+        setPreferredCompany(user);
+        setUserEntitlementsAndRoles(user);
+        user.setPassword(null);
+        user.setId(user.getUserId().toString());
+        user.setChannel(WEB_CHANNEL);
+        user.setPrincipalType(USER_PRINCIPAL_TYPE);
+        return user;
+    }
+
+    private void setPreferredCompany(User user) {
+        List<UserCompany> userCompanies = userDao.getUserCompanies(user.getUserId(), false);
+        UserCompany preferredCompany = userCompanies.stream().filter((userCompany -> userCompany.getPreferred().equals(true))).findFirst().get();
+        user.setCompanyId(preferredCompany.getInttraCompanyId());
+        user.setNetworkParticipantId(preferredCompany.getNetworkParticipantId());
+        user.setLegacyUserId(preferredCompany.getLegacyUserId());
+    }
+
+    private User setUserEntitlementsAndRoles(User user) {
+        user.setEntitlements(userDao.getEntitlementModules(user.getCompanyId().toString()));
+        List<UserRole> userRoles = userDao.getUserRoles(user.getUserId());
+        if (userRoles != null) {
+            user.setRoles(userRoles.stream().map(UserRole::getRole).collect(Collectors.toSet()));
+        }
+        user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
+        return user;
+    }
+
     public void addUserOfacStatus(UserOfacStatus ofacStatus) {
         userDao.addUserOfacStatus(ofacStatus);
     }
 
     public void updateUserOfacStatus(UserOfacStatus ofacStatus) {
         userDao.updateUserOfacStatus(ofacStatus);
+    }
+
+    public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
+
+        List<String> companyFunctions = getUserCompanyFunctions(companyId);
+
+        Set<String> roles;
+        roles = new HashSet<>(Arrays.asList(NETWORK_USER_ROLE, OCEANSCHEDULE_USER_ROLE));
+
+        if (companyFunctions != null && companyFunctions.size() > 0
+                && (companyFunctions.contains(CARRIER_VO_FUNCTION) || companyFunctions.contains(CARRIER_NVO_FUNCTION))) {
+            roles.add(BOOKING_CPD_ROLE);
+        } else {
+            List<String> migratedModules = getMigratedModulesForCompany(companyId);
+            if ((migratedModules != null && migratedModules.size() > 0 && migratedModules.contains(BOOKING_MODULE)) || (INTTRA_COMPANY_ID.equalsIgnoreCase(companyId.toString()))) {
+                roles.add(BOOKING_RAC_ROLE);
+            }
+        }
+
+        if (INTTRA_COMPANY_ID.equalsIgnoreCase(companyId.toString())) {
+            roles.add(NETWORK_ADMIN_ROLE);
+            roles.add(SUDO_ADMIN_ROLE);
+        }
+
+        if (isLegacyAdmin) {
+            roles.add(COMPANY_USER_ADMIN_ROLE);
+        }
+
+        return roles;
+    }
+
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+        List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
+        if (INTTRA_COMPANY_ID.equalsIgnoreCase(inttraCompanyId.toString())) {
+            userCompanyFunctions.add("INTTRA");
+        }
+        return userCompanyFunctions;
+    }
+
+    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+        return userDao.getMigratedModulesForCompany(inttraCompanyId);
     }
 }

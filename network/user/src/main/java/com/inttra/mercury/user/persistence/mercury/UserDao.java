@@ -81,7 +81,7 @@ public class UserDao {
         return userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
     }
 
-    private Set<String> getEntitlementModules(String inttraCompanyId) {
+    public Set<String> getEntitlementModules(String inttraCompanyId) {
         List<Entitlement> entitlements = userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
         if (entitlements != null && entitlements.size() > 0) {
             return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
@@ -130,6 +130,27 @@ public class UserDao {
 
     public void updateUserOfacStatus(UserOfacStatus userOfacStatus) {
         userMapper.updateOfacStatusForUser(userOfacStatus);
+    }
+
+    public User getUserById(int userId) {
+        User user = userReadOnlyMapper.getUserById(userId);
+        if (user != null && user.getNetworkParticipantId() != null) {
+            Address address = userReadOnlyMapper.getAddressByNetworkParticipantId(user.getNetworkParticipantId());
+            user.setAddress(address);
+        }
+        return user;
+    }
+
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+        return userReadOnlyMapper.getUserCompanyFunctions(inttraCompanyId);
+    }
+
+    public List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
+        return userReadOnlyMapper.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public List<UserRole> getUserRoles(int userId) {
+        return userReadOnlyMapper.getUserRoles(UserCompany.builder().userId(userId).build());
     }
 
 }

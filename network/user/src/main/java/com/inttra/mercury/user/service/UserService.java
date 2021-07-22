@@ -29,13 +29,16 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.user.utils.Constants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+import static com.inttra.mercury.user.utils.Constants.NETWORK_ADMIN_ROLE;
+
 @Slf4j
 public class UserService {
 
     public static final List<String> EMAIL_TEMPLATE_LIST = Arrays.asList("ActivateUserEmailTemplate.json", "ChangePasswordConfirmationEmailTemplate.json",
             "MigrateUserEmailTemplate.json", "MigrationConfirmationEmailTemplate.json", "ResetPasswordEmailTemplate.json");
 
-    public static final int INTTRA_COMPANY_ID = 1000;
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE = "Email Address should be valid";
@@ -220,7 +223,7 @@ public class UserService {
      */
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+        if ((!INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString())) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }
@@ -290,6 +293,25 @@ public class UserService {
                 throw new RuntimeException(ex);
             }
         }
+    }
+
+    public User getUser(InttraPrincipal loggedInUser, int userId) {
+        if (loggedInUser.getId().equals(String.valueOf(userId))) {
+            return mercuryUserService.getUserById(userId);
+        }
+
+        if (INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString())
+                && (loggedInUser.getRoles().contains(NETWORK_ADMIN_ROLE) || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN_ROLE))) {
+            return mercuryUserService.getUserById(userId);
+        }
+
+        if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN_ROLE)) {
+            User user = mercuryUserService.getUserById(userId);
+            if (loggedInUser.getCompanyId().equals(user.getCompanyId())) {
+                return user;
+            }
+        }
+        throw new WebApplicationException(Response.Status.FORBIDDEN);
     }
 
 }
