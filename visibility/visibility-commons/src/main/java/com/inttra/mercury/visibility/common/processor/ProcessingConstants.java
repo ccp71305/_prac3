@@ -21,6 +21,7 @@ public class ProcessingConstants {
     public static final String STATUS_EVENT_LOCATION =  "statusEventLocation";
     public static final String CE_DYNAMO_ID = "containerEventId";
     public static final String CE_OUT_IPF = "containerEventOutboundIPFId";
+    public static final String CE_OUT_SORT = "containerEventOutboundSortKey";
     public static final String CE_OUT_CREATE_DATE_UTC = "containerEventOutboundCreateDate";
     public static final String CE_OUT_OUTBOUND_CUSTOMER = "containerEventOutboundCustomer";
     public static final String CE_OUT_DELIVERY = "containerEventOutboundDelivery";
@@ -94,12 +95,11 @@ public class ProcessingConstants {
         Map<String, String> tokens = new HashMap<>();
         if (containerEventOutbound != null) {
             tokens.put(CE_OUT_IPF, containerEventOutbound.getHashKey());
-            if (containerEventOutbound.getSortKey() != null) {
-                tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey())).toString());
-            }
+            tokens.put(CE_OUT_SORT, containerEventOutbound.getSortKey());
+            tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0])).toString());
             tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
             if (containerEventOutbound.getSubscription() != null) {
-                tokens.put(CE_OUT_OUTBOUND_CUSTOMER, containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+                tokens.put(CE_OUT_OUTBOUND_CUSTOMER, String.valueOf(containerEventOutbound.getSubscription().getInttraCompanyId()));
             }
         }
         return tokens;
