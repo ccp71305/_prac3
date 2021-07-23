@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.ClientAuthenticationMethodType;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import com.nimbusds.oauth2.sdk.TokenResponse;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
@@ -23,7 +24,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -86,11 +86,12 @@ public class AccessTokenServiceTest {
         Assert.assertTrue(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toSuccessResponse());
         Assert.assertEquals(providerMetadata.getTokenEndpointURI().toString(), tokeurlArgumentCapture.getValue());
-        Map<String, List<Object>> params = (Map) entityArgumentCaptor.getValue().getEntity();
+        String payload = (String) entityArgumentCaptor.getValue().getEntity();
+        Map<String, String> params = JsonSupport.fromJson(payload, Map.class);
         Assert.assertEquals(3, params.size());
-        Assert.assertEquals(authorizationCode, params.get("code").get(0));
-        Assert.assertEquals("authorization_code", params.get("grant_type").get(0));
-        Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri").get(0));
+        Assert.assertEquals(authorizationCode, params.get("code"));
+        Assert.assertEquals("authorization_code", params.get("grant_type"));
+        Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri"));
         Assert.assertEquals("Authorization", headerKeyArgumentCapture.getValue());
         Assert.assertFalse(Strings.isNullOrEmpty(headerValueArgumentCapture.getValue()));
         verifyNoMoreInteractions(jerseyClient, invocationBuilder);
@@ -117,13 +118,14 @@ public class AccessTokenServiceTest {
         Assert.assertTrue(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toSuccessResponse());
         Assert.assertEquals(providerMetadata.getTokenEndpointURI().toString(), tokeurlArgumentCapture.getValue());
-        Map<String, List<Object>> params = (Map) entityArgumentCaptor.getValue().getEntity();
+        String payload = (String) entityArgumentCaptor.getValue().getEntity();
+        Map<String, String> params = JsonSupport.fromJson(payload, Map.class);
         Assert.assertEquals(5, params.size());
-        Assert.assertEquals(authorizationCode, params.get("code").get(0));
-        Assert.assertEquals("authorization_code", params.get("grant_type").get(0));
-        Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri").get(0));
-        Assert.assertEquals(oAuthMetadata.getClientInfo().getClientId(), params.get("client_id").get(0));
-        Assert.assertEquals(oAuthMetadata.getClientInfo().getClientSecret(), params.get("client_secret").get(0));
+        Assert.assertEquals(authorizationCode, params.get("code"));
+        Assert.assertEquals("authorization_code", params.get("grant_type"));
+        Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri"));
+        Assert.assertEquals(oAuthMetadata.getClientInfo().getClientId(), params.get("client_id"));
+        Assert.assertEquals(oAuthMetadata.getClientInfo().getClientSecret(), params.get("client_secret"));
         verifyNoMoreInteractions(jerseyClient, invocationBuilder);
     }
 
