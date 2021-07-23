@@ -24,11 +24,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.user.service.UserService.EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE;
 import static com.inttra.mercury.user.service.UserService.MISSING_COMPANY_ID_ERROR_MESSAGE;
 import static com.inttra.mercury.user.service.UserService.SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE;
 import static com.inttra.mercury.user.service.UserService.USER_ALREADY_EXISTS_ERROR_MESSAGE;
+import static com.inttra.mercury.user.utils.Constants.*;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -263,4 +265,59 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).deleteUserCompany(anyInt(), anyInt());
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
+
+  @Test
+  public void getUserSelf() {
+    User testUser = ResourceHelper.getJsonResource("user.json", User.class);
+    when(mercuryUserService.getUserById(100025)).thenReturn(testUser);
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    when(loggedInUser.getId()).thenReturn("100025");
+    User user = userService.getUser(loggedInUser, 100025);
+    Assert.assertNotNull(user);
+    Assert.assertEquals(testUser.getUserId(), user.getUserId());
+    verify(mercuryUserService, times(1)).getUserById(100025);
+    verifyNoMoreInteractions(mercuryUserService);
+  }
+
+  @Test
+  public void getUserAdmin() {
+    User testUser = ResourceHelper.getJsonResource("user.json", User.class);
+    when(mercuryUserService.getUserById(100025)).thenReturn(testUser);
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    when(loggedInUser.getId()).thenReturn("100026");
+    when(loggedInUser.getRoles()).thenReturn(Arrays.asList(NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE).stream().collect(Collectors.toSet()));
+    when(loggedInUser.getCompanyId()).thenReturn(Integer.parseInt(INTTRA_COMPANY_ID));
+    User user = userService.getUser(loggedInUser, 100025);
+    Assert.assertNotNull(user);
+    Assert.assertEquals(testUser.getUserId(), user.getUserId());
+    verify(mercuryUserService, times(1)).getUserById(100025);
+    verifyNoMoreInteractions(mercuryUserService);
+  }
+
+  @Test
+  public void getUserCompanyAdmin() {
+    User testUser = ResourceHelper.getJsonResource("user.json", User.class);
+    when(mercuryUserService.getUserById(100025)).thenReturn(testUser);
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    when(loggedInUser.getId()).thenReturn("100026");
+    when(loggedInUser.getRoles()).thenReturn(Arrays.asList(COMPANY_USER_ADMIN_ROLE).stream().collect(Collectors.toSet()));
+    when(loggedInUser.getCompanyId()).thenReturn(Integer.parseInt("802441"));
+    User user = userService.getUser(loggedInUser, 100025);
+    Assert.assertNotNull(user);
+    Assert.assertEquals(testUser.getUserId(), user.getUserId());
+    verify(mercuryUserService, times(1)).getUserById(100025);
+    verifyNoMoreInteractions(mercuryUserService);
+  }
+
+  @Test(expected = WebApplicationException.class)
+  public void getUser() {
+    User testUser = ResourceHelper.getJsonResource("user.json", User.class);
+    when(mercuryUserService.getUserById(100025)).thenReturn(testUser);
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    when(loggedInUser.getId()).thenReturn("100026");
+    when(loggedInUser.getRoles()).thenReturn(Arrays.asList(NETWORK_USER_ROLE).stream().collect(Collectors.toSet()));
+    when(loggedInUser.getCompanyId()).thenReturn(Integer.parseInt("802441"));
+    User user = userService.getUser(loggedInUser, 100025);
+  }
+
 }

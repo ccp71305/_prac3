@@ -66,4 +66,12 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return userService.createUser(loggedInUser, newUser, authorization);
     }
+
+    @GET
+    @Timed
+    @Path("/{userId}")
+    public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return userService.getUser(loggedInUser, userId);
+    }
 }

@@ -31,6 +31,9 @@ public interface UserReadOnlyMapper {
   @Select(SELECT_USER + "where u.login = #{loginName}")
   User getUserByLoginName(String loginName);
 
+  @Select(SELECT_USER + "where u.userId = #{userId}")
+  User getUserById(int userId);
+
   @Select(SELECT_USER + "where u.login = #{loginName}")
   User validateUserLoginName(String loginName);
 
@@ -87,5 +90,28 @@ public interface UserReadOnlyMapper {
           "from UserOfacStatus where userId=#{userId} and lastModifiedDate = (select max(lastModifiedDate) from UserOfacStatus where userId=#{userId})")
   @ResultMap("UserOfacResult")
   UserOfacStatus getLatestUserOfacStatusForUser(int userId);
+
+  @Select("select nf.functionCode from NetworkFunction nf " +
+          "JOIN NetworkParticipant np on np.Id = nf.networkParticipantId " +
+          "where np.inttraCompanyId = #{inttraCompanyId}")
+  List<String> getUserCompanyFunctions(Integer inttraCompanyId);
+
+  @Select("SELECT pmm.module FROM Network.ParticipantModuleMigration pmm " +
+          "JOIN NetworkParticipant np on np.Id = pmm.networkParticipantId " +
+          "where np.inttraCompanyId = #{inttraCompanyId} and pmm.migratedDate <= CURRENT_TIMESTAMP")
+  List<String> getMigratedModulesForCompany(Integer inttraCompanyId);
+
+  @Select("SELECT ur.userId, ur.inttraCompanyId, ur.role, r.description, r.category, 'new' as type, ur.effectiveStartDt, ur.effectiveEndDt , ur.lastModifiedBy, ur.lastModifiedDt " +
+          "FROM UserRole ur JOIN Role r on r.role = ur.role where userId = #{userId}")
+  @Results(id="UserRoleResult", value = {
+          @Result(column = "userId", property = "userId"),
+          @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+          @Result(column = "role", property = "role"),
+          @Result(column = "effectiveStartDt", property = "effectiveStartDateUtc"),
+          @Result(column = "effectiveEndDt", property = "effectiveEndDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
+  })
+  List<UserRole> getUserRoles(UserCompany userCompany);
 
 }
