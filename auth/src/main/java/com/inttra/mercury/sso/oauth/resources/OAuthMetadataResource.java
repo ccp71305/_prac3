@@ -23,6 +23,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
+import java.util.Base64;
 import java.util.List;
 
 @Singleton
@@ -32,10 +33,12 @@ import java.util.List;
 public class OAuthMetadataResource {
 
     private OAuthMetadataService oAuthMetadataService;
+    private Base64.Decoder base64decoder;
 
     @Inject
     public OAuthMetadataResource(OAuthMetadataService oAuthMetadataService) {
         this.oAuthMetadataService = oAuthMetadataService;
+        this.base64decoder = Base64.getDecoder();
     }
 
     @POST
@@ -62,8 +65,9 @@ public class OAuthMetadataResource {
     @Timed
     @RolesAllowed({"SSO_ADMIN"})
     @Path("/{metadataType}/{id}")
-    public OAuthMetadata getMetadata(@NotNull @PathParam("id") String id, @NotNull @PathParam("metadataType") String metadataType) {
-        return oAuthMetadataService.get(id, metadataType);
+    public OAuthMetadata getMetadata(@NotNull @PathParam("id") String id, @NotNull @PathParam("metadataType") String metadataType, @QueryParam("idEncoded") boolean idEncoded) {
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        return oAuthMetadataService.get(requestId, metadataType);
     }
 
     @POST
@@ -79,18 +83,26 @@ public class OAuthMetadataResource {
     @Timed
     @RolesAllowed({"SSO_ADMIN"})
     @Path("/enable/{metadataType}/{id}")
-    public OAuthMetadata enableMetadata(@Context SecurityContext securityContext , @NotNull @PathParam("id") String id, @NotNull @PathParam("metadataType") String metadataType) {
+    public OAuthMetadata enableMetadata(@Context SecurityContext securityContext ,
+                                        @NotNull @PathParam("id") String id,
+                                        @NotNull @PathParam("metadataType") String metadataType,
+                                        @QueryParam("idEncoded") boolean idEncoded) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        return oAuthMetadataService.updateStatus(loggedInUser, id, metadataType, true);
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        return oAuthMetadataService.updateStatus(loggedInUser, requestId, metadataType, true);
     }
 
     @POST
     @Timed
     @RolesAllowed({"SSO_ADMIN"})
     @Path("/disable/{metadataType}/{id}")
-    public OAuthMetadata disableMetadata(@Context SecurityContext securityContext ,@NotNull @PathParam("id") String id, @NotNull @PathParam("metadataType") String metadataType) {
+    public OAuthMetadata disableMetadata(@Context SecurityContext securityContext ,
+                                         @NotNull @PathParam("id") String id,
+                                         @NotNull @PathParam("metadataType") String metadataType,
+                                         @QueryParam("idEncoded") boolean idEncoded) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        return oAuthMetadataService.updateStatus(loggedInUser, id, metadataType, false);
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        return oAuthMetadataService.updateStatus(loggedInUser, requestId, metadataType, false);
     }
 
     @GET
@@ -108,9 +120,11 @@ public class OAuthMetadataResource {
     public OAuthMetadata addClientInfo(@Context SecurityContext securityContext,
                                        @NotNull @PathParam("id") String id,
                                        @NotNull @PathParam("metadataType") String metadataType,
-                                       @Valid @NotNull OAuthClientInfo clientInfo) {
+                                       @Valid @NotNull OAuthClientInfo clientInfo,
+                                       @QueryParam("idEncoded") boolean idEncoded) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        return oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, id, metadataType);
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        return oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, requestId, metadataType);
     }
 
     @GET
@@ -118,9 +132,11 @@ public class OAuthMetadataResource {
     @RolesAllowed({"SSO_ADMIN"})
     @Path("/clientinfo/{metadataType}/{id}")
     public OAuthClientInfo getClientInfo(@Context SecurityContext securityContext,
-                                       @NotNull @PathParam("id") String id,
-                                       @NotNull @PathParam("metadataType") String metadataType) {
-        return oAuthMetadataService.getClientInfo(id, metadataType);
+                                         @NotNull @PathParam("id") String id,
+                                         @NotNull @PathParam("metadataType") String metadataType,
+                                         @QueryParam("idEncoded") boolean idEncoded  ) {
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        return oAuthMetadataService.getClientInfo(requestId, metadataType);
     }
 
 

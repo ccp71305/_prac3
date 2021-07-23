@@ -28,6 +28,7 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.Map;
@@ -53,7 +54,7 @@ public abstract class AccessTokenService {
         try {
             validateAuthenticationMethodType(oAuthMetadata.getClientInfo());
             OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
-            Map<String, String> form = getTokenRequestParameters(authorizationCode, oAuthMetadata.getClientInfo());
+            MultivaluedHashMap<String, Object> form = getTokenRequestParameters(authorizationCode, oAuthMetadata.getClientInfo());
             WebTarget webResource = jerseyClient.target(providerMetadata.getTokenEndpointURI().toString());
             Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_FORM_URLENCODED);
 
@@ -132,5 +133,5 @@ public abstract class AccessTokenService {
      * @param clientInfo Client Info details
      * @return Token parameters
      */
-    protected abstract Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo);
+    protected abstract MultivaluedHashMap<String, Object> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo);
 }

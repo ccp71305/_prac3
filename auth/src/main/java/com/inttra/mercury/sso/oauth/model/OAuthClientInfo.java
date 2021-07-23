@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.oauth.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.google.common.base.Strings;
@@ -14,12 +15,17 @@ import net.minidev.json.annotate.JsonIgnore;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
 @EqualsAndHashCode
 @Builder
+@DynamoDBDocument
 public class OAuthClientInfo {
 
     @DynamoDBAttribute
@@ -55,5 +61,14 @@ public class OAuthClientInfo {
     public JWSAlgorithm getIdTokenSigningAlgorithm() {
         return !Strings.isNullOrEmpty(idTokenSigningAlgorithmSupported) ?
                 JWSAlgorithm.parse(idTokenSigningAlgorithmSupported) : null;
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<String> getScopes() {
+        if(!Strings.isNullOrEmpty(this.scope)) {
+            return Arrays.stream(scope.split(",")).collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }

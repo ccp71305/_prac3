@@ -29,11 +29,7 @@ import java.util.UUID;
 import static com.inttra.mercury.sso.oauth.services.misc.Utils.getTestOAuthMetadata;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class AccessTokenServiceTest {
 
@@ -70,6 +66,7 @@ public class AccessTokenServiceTest {
         ArgumentCaptor<String> headerValueArgumentCapture = ArgumentCaptor.forClass(String.class);
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC);
+        //System.out.println(JsonSupport.toJson(oAuthMetadata));
 
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
 

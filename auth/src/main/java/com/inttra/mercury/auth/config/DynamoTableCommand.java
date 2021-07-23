@@ -28,6 +28,7 @@ import com.inttra.mercury.auth.model.DynamoTTL;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
+import com.inttra.mercury.sso.common.model.SSOMessageDetail;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import io.dropwizard.setup.Bootstrap;
@@ -68,7 +69,11 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                     createTableAndWaitUntilActive(client, dynamoDBMapper, SAMLMetadata.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
 
                     // Add table for SSO - OAuth Metadata configuration
-                    createTableAndWaitUntilActive(client, dynamoDBMapper, OAuthMetadata.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, OAuthMetadata.class, 10L, 10L, config.getDynamoDbConfig().isSseEnabled());
+
+                    // Add new Table SSOMessageDetail , also enable TTL
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, SSOMessageDetail.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+                    updateTimeToLiveIfNotExists(SSOMessageDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                 },
                 config.getDynamoDbConfig()

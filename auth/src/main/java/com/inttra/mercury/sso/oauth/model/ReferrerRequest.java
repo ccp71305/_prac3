@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
 
@@ -18,7 +19,7 @@ public class ReferrerRequest {
     @NotEmpty
     private String id;
 
-    @NotEmpty
+    @NotNull
     private OAuthMetadataType metadataType;
 
     @Size(min = 1)

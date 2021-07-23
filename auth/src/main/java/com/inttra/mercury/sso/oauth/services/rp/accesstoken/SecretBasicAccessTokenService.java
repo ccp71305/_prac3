@@ -8,7 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.util.UriUtils;
 
 import javax.ws.rs.client.Client;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.UnsupportedEncodingException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -63,11 +65,11 @@ public class SecretBasicAccessTokenService extends AccessTokenService{
      * @return
      */
     @Override
-    protected Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
-        Map<String, String> requestParameters = new HashMap<>();
-        requestParameters.put(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
-        requestParameters.put(KEY_CODE, authorizationCode);
-        requestParameters.put(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
+    protected MultivaluedHashMap<String, Object> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
+        MultivaluedHashMap<String, Object> requestParameters = new MultivaluedHashMap<>(5);
+        requestParameters.put(KEY_GRANT_TYPE, Collections.singletonList(VALUE_AUTHORIZATION_CODE));
+        requestParameters.put(KEY_CODE, Collections.singletonList(authorizationCode));
+        requestParameters.put(KEY_REDIRECT_URI, Collections.singletonList(clientInfo.getRedirectUri()));
         return requestParameters;
     }
 }

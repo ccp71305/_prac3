@@ -236,7 +236,8 @@ public class RelyingPartyService {
             throw new IllegalStateException("ClientInfo cannot be empty. please check the configuration");
         }
         ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
-        Scope scope = new Scope(clientInfo.getScope());
+        Scope scope = new Scope();
+        clientInfo.getScopes().forEach(scopeStr -> scope.add(scopeStr));
         URI redirectUri = new URI(clientInfo.getRedirectUri());
         ClientID clientID = new ClientID(clientInfo.getClientId());
         AuthenticationRequest.Builder builder  = new AuthenticationRequest
