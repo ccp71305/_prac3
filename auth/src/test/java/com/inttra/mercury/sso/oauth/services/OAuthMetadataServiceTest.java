@@ -71,7 +71,7 @@ public class OAuthMetadataServiceTest {
                   OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
                   Assert.assertNotNull(oAuthMetadata);
                   Assert.assertNotNull(oAuthMetadata.getOidcMetadata());
-                  Assert.assertEquals(OAuthMetadataType.PROVIDER, oAuthMetadata.getMetadataType());
+                  Assert.assertEquals(OAuthMetadataType.PROVIDER.name(), oAuthMetadata.getMetadataType());
                   Assert.assertFalse(Strings.isNullOrEmpty(oAuthMetadata.getId()));
                   Assert.assertNotNull(oAuthMetadata.getAudit());
                   Assert.assertTrue(oAuthMetadata.getActiveFlag());
@@ -113,7 +113,7 @@ public class OAuthMetadataServiceTest {
                           OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
                           Assert.assertNotNull(oAuthMetadata);
                           Assert.assertNull(oAuthMetadata.getOidcMetadata());
-                          Assert.assertEquals(OAuthMetadataType.PROVIDER, oAuthMetadata.getMetadataType());
+                          Assert.assertEquals(OAuthMetadataType.PROVIDER.name(), oAuthMetadata.getMetadataType());
                           Assert.assertFalse(Strings.isNullOrEmpty(oAuthMetadata.getId()));
                           Assert.assertNotNull(oAuthMetadata.getAudit());
                           Assert.assertTrue(oAuthMetadata.getActiveFlag());
