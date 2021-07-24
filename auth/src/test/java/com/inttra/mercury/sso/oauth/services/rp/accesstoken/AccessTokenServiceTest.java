@@ -71,13 +71,11 @@ public class AccessTokenServiceTest {
         ArgumentCaptor<String> headerValueArgumentCapture = ArgumentCaptor.forClass(String.class);
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC);
-        //System.out.println(JsonSupport.toJson(oAuthMetadata));
-
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
 
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtoken.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata, authorizationCode);
+        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), providerMetadata.getTokenEndpointURI().toString(), authorizationCode);
         verify(jerseyClient, times(1)).target(tokeurlArgumentCapture.capture());
         verify(invocationBuilder, times(1)).post(entityArgumentCaptor.capture(), ArgumentMatchers.eq(String.class));
         verify(invocationBuilder, times(1)).header(headerKeyArgumentCapture.capture(), headerValueArgumentCapture.capture());
@@ -110,7 +108,7 @@ public class AccessTokenServiceTest {
 
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtoken.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretPostAccessTokenService.getAccessToken(oAuthMetadata, authorizationCode);
+        TokenResponse tokenResponse = secretPostAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), providerMetadata.getTokenEndpointURI().toString(), authorizationCode);
         verify(jerseyClient, times(1)).target(tokeurlArgumentCapture.capture());
         verify(invocationBuilder, times(1)).post(entityArgumentCaptor.capture(), ArgumentMatchers.eq(String.class));
 
@@ -134,7 +132,7 @@ public class AccessTokenServiceTest {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtokenerror.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
         Assert.assertNotNull(tokenResponse);
         Assert.assertFalse(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toErrorResponse());
@@ -144,14 +142,14 @@ public class AccessTokenServiceTest {
     public void getAccessTokenValidateClientAuthenticationMethod1() throws Exception {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC);
-        secretPostAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        secretPostAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
     }
 
     @Test(expected = IllegalStateException.class)
     public void getAccessTokenValidateClientAuthenticationMethod2() throws Exception {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_POST);
-        secretBasicAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
     }
 
 }

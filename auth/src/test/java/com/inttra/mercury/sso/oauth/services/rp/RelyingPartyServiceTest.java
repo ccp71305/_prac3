@@ -156,12 +156,13 @@ public class RelyingPartyServiceTest {
         OAuthMetadata providerMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         providerMetadata.getClientInfo().setClientId("229886501626-9ipi8jkv64irpk2ula1lqj71o1f4nepi.apps.googleusercontent.com");
         when(oAuthMetadataService.getAuthorizationProviderMetadata(anyString())).thenReturn(Optional.of(providerMetadata));
+        when(oAuthMetadataService.decryptClientInfo(any(OAuthClientInfo.class))).thenReturn(providerMetadata.getClientInfo());
 
         AccessTokenService accessTokenService = mock(AccessTokenService.class);
         when(accessTokenServiceProvider.getAccessTokenService(any(OAuthClientInfo.class))).thenReturn(accessTokenService);
 
         TokenResponse tokenResponse = getSuccessTokenResponse();
-        when(accessTokenService.getAccessToken(eq(providerMetadata), eq(authCode))).thenReturn(tokenResponse);
+        when(accessTokenService.getAccessToken(any(OAuthClientInfo.class), anyString(), eq(authCode))).thenReturn(tokenResponse);
         IDTokenClaimsSet claimsSet = getIDTokenClaimSet();
         when(accessTokenService.validateSuccessTokenResponse(any(AccessTokenResponse.class), any(OIDCProviderMetadata.class),
                 any(OAuthClientInfo.class))).thenReturn(claimsSet);
@@ -169,8 +170,10 @@ public class RelyingPartyServiceTest {
 
         verify(ssoMessageRepository, times(1)).getSSOMessageDetail(anyString(), anyString());
         verify(oAuthMetadataService, times(1)).getAuthorizationProviderMetadata(anyString());
+        verify(oAuthMetadataService, times(1)).decryptClientInfo(any(OAuthClientInfo.class));
+
         verify(accessTokenServiceProvider, times(1)).getAccessTokenService(any(OAuthClientInfo.class));
-        verify(accessTokenService, times(1)).getAccessToken(eq(providerMetadata), eq(authCode));
+        verify(accessTokenService, times(1)).getAccessToken(any(OAuthClientInfo.class), anyString(), eq(authCode));
         verify(accessTokenService, times(1)).validateSuccessTokenResponse(any(AccessTokenResponse.class),
                 any(OIDCProviderMetadata.class), any(OAuthClientInfo.class));
         verify(userService, times(1)).getUserByLogin(eq(claimsSet.getSubject().getValue()));
@@ -223,14 +226,14 @@ public class RelyingPartyServiceTest {
         when(accessTokenServiceProvider.getAccessTokenService(any(OAuthClientInfo.class))).thenReturn(accessTokenService);
 
         TokenResponse tokenResponse = getErrorTokenResponse();
-        when(accessTokenService.getAccessToken(eq(providerMetadata), eq(authCode))).thenReturn(tokenResponse);
+        when(accessTokenService.getAccessToken(any(OAuthClientInfo.class), anyString(), eq(authCode))).thenReturn(tokenResponse);
         doCallRealMethod().when(accessTokenService).processErrorTokenResponse(any(TokenErrorResponse.class));
         relyingPartyService.processAuthorizationResponse(httpServletRequest, httpServletResponse);
 
         verify(ssoMessageRepository, times(1)).getSSOMessageDetail(anyString(), anyString());
         verify(oAuthMetadataService, times(1)).getAuthorizationProviderMetadata(anyString());
         verify(accessTokenServiceProvider, times(1)).getAccessTokenService(any(OAuthClientInfo.class));
-        verify(accessTokenService, times(1)).getAccessToken(eq(providerMetadata), eq(authCode));
+        verify(accessTokenService, times(1)).getAccessToken(any(OAuthClientInfo.class), anyString(), eq(authCode));
         verifyNoMoreInteractions(oAuthMetadataService, ssoMessageRepository, userService, accessTokenServiceProvider, httpServletResponse);
     }
 

@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
 import com.nimbusds.jose.JWSAlgorithm;
 import lombok.AllArgsConstructor;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 @EqualsAndHashCode
 @Builder
 @DynamoDBDocument
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class OAuthClientInfo {
 
     @DynamoDBAttribute

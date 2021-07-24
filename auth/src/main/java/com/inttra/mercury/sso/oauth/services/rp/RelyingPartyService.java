@@ -159,8 +159,11 @@ public class RelyingPartyService {
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
         log.info(String.format("StateId: %s - Fetch provider Metadata", state));
 
-        AccessTokenService accessTokenService = accessTokenServiceProvider.getAccessTokenService(oAuthMetadata.getClientInfo());
-        TokenResponse tokenResponse = accessTokenService.getAccessToken(oAuthMetadata, response.getAuthorizationCode().getValue());
+        OAuthClientInfo decryptedClientInfo = oAuthMetadataService.decryptClientInfo(oAuthMetadata.getClientInfo());
+        log.info(String.format("StateId: %s - Decrypted ClientInfo", state));
+
+        AccessTokenService accessTokenService = accessTokenServiceProvider.getAccessTokenService(decryptedClientInfo);
+        TokenResponse tokenResponse = accessTokenService.getAccessToken(decryptedClientInfo, providerMetadata.getTokenEndpointURI().toString(), response.getAuthorizationCode().getValue());
         log.info(String.format("StateId: %s - Access Token response received", state));
 
         if(tokenResponse.indicatesSuccess()) {

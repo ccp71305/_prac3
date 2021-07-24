@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.google.inject.Inject;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
-import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OIDAuthenticationException;
 import com.inttra.mercury.util.JsonSupport;
 import com.nimbusds.jose.JOSEException;
@@ -51,15 +50,14 @@ public abstract class AccessTokenService {
         this.jerseyClient = jerseyClient;
     }
 
-    public TokenResponse getAccessToken(OAuthMetadata oAuthMetadata, String authorizationCode) throws GeneralException, IOException, net.minidev.json.parser.ParseException {
+    public TokenResponse getAccessToken(OAuthClientInfo decryptedClientInfo, String tokenEndpointUri, String authorizationCode) throws GeneralException, IOException, net.minidev.json.parser.ParseException {
         try {
-            validateAuthenticationMethodType(oAuthMetadata.getClientInfo());
-            OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
-            Map<String, String> form = getTokenRequestParameters(authorizationCode, oAuthMetadata.getClientInfo());
-            WebTarget webResource = jerseyClient.target(providerMetadata.getTokenEndpointURI().toString());
+            validateAuthenticationMethodType(decryptedClientInfo);
+            Map<String, String> form = getTokenRequestParameters(authorizationCode, decryptedClientInfo);
+            WebTarget webResource = jerseyClient.target(tokenEndpointUri);
             Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_FORM_URLENCODED);
 
-            Map<String, String> headers = getHeaders(oAuthMetadata.getClientInfo());
+            Map<String, String> headers = getHeaders(decryptedClientInfo);
             if(headers != null && !headers.isEmpty()) {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     invocationBuilder = invocationBuilder.header(entry.getKey(), entry.getValue());
