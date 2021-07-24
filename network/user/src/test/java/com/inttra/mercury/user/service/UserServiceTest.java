@@ -14,6 +14,7 @@ import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -320,4 +321,43 @@ public class UserServiceTest {
     User user = userService.getUser(loggedInUser, 100025);
   }
 
+  @Test
+  public void createSSOUser() {
+    User user = ResourceHelper.getJsonResource("newuser.json", User.class);
+    user.setIdpProvider("TESTIDPPROVIDER");
+    when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(0);
+        createdUser.setLegacyUserId(1001);
+        return createdUser;
+      }
+    });
+
+    when(mercuryUserService.createUser(any(InttraPrincipal.class), any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(1);
+        createdUser.setUserId(1002);
+        return createdUser;
+      }
+    });
+    when(userComplianceService.doCompliance(any(User.class))).thenReturn(true);
+    userService.createSSOUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
+    ArgumentCaptor<User> userArgumentCaptor = ArgumentCaptor.forClass(User.class);
+    verify(mercuryUserService, times(1)).activateUser(userArgumentCaptor.capture());
+    User newUser = userArgumentCaptor.getValue();
+    Assert.assertNotNull(newUser);
+    Assert.assertEquals(1001, (int) newUser.getLegacyUserId());
+    Assert.assertEquals(1002, (int) newUser.getUserId());
+
+    verify(inttraUserService, times(1)).createUser(any(User.class));
+    verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
+    verify(mercuryUserService, times(1)).checkLoginExists(anyString());
+    verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
+    verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
+    verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
+    verify(mercuryUserService, times(1)).getUserById(1002);
+    verifyNoMoreInteractions(mercuryUserService, inttraUserService);
+  }
 }

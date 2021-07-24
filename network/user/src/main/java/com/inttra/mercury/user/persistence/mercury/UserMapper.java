@@ -75,4 +75,7 @@ public interface UserMapper {
             "ofacStatus=#{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, lastModifiedDate=#{lastModifiedDateUtc}, lastModifiedBy=#{lastModifiedBy} " +
             "WHERE id=#{id}"})
     void updateOfacStatusForUser(UserOfacStatus userOfacStatus);
+
+    @Update("Update Network.`User` set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
+    void activateUser(int userId);
 }

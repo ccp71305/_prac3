@@ -67,6 +67,14 @@ public class UserResource {
         return userService.createUser(loggedInUser, newUser, authorization);
     }
 
+    @POST
+    @Path("/sso/create")
+    @RolesAllowed({"SSO_ADMIN", })
+    public User createSSOUser(@Context SecurityContext securityContext, @NotNull User newUser, @NotNull @HeaderParam("Authorization") String authorization) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return userService.createSSOUser(loggedInUser, newUser, authorization);
+    }
+
     @GET
     @Timed
     @Path("/{userId}")

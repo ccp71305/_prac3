@@ -89,13 +89,32 @@ public class UserService {
         return newUser;
     }
 
+    public User createSSOUser(InttraPrincipal inttraPrincipal, User user, String token) {
+
+        verifyUserCompany(inttraPrincipal, user);
+
+        //prep user
+        if (Strings.isNullOrEmpty(user.getIdpProvider()) || IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
+            throw new IllegalArgumentException("Invalid or empty IDPProvider ID.");
+        }
+        user.setUserType(NEW_USER);
+        user.setCreatedBy(inttraPrincipal.getId());
+        validateUserBeforeAdd(user);
+        User newUser = createUser(inttraPrincipal, user);
+        if(complianceCheckPassed(inttraPrincipal, newUser)) {
+            mercuryUserService.activateUser(newUser);
+        }
+        CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
+        return getUser(inttraPrincipal, user.getUserId());
+    }
+
     private boolean complianceCheckPassed(InttraPrincipal loggedInUser, User user) {
 
         OfacStatusType statusType = OfacStatusType.USER_REJECTED;
         boolean passed = false;
         try {
             if(userComplianceService.doCompliance(user)) {
-                statusType = OfacStatusType.USER_STAGED;
+                statusType = OfacStatusType.USER_APPROVED;
                 passed = true;
             }
         }
