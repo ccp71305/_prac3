@@ -1,0 +1,12 @@
+{
+  "messageId": "86e7d11ef91b4c5a8ca7b11e251ea76b",
+  "authenticationProviderId": "https://accounts.google.com",
+  "ssoType": "OPENIDCONNECT",
+  "messageType": "AuthenticationRequest",
+  "details": {
+    "Destination_Url": "https://test.inttra.com",
+    "AuthenticationRequest": "{\"clientID\":{\"value\":\"testClientId\"},\"scope\":[{\"value\":\"openid\"}],\"state\":{\"value\":\"86e7d11ef91b4c5a8ca7b11e251ea76b\"},\"nonce\":{\"value\":\"6f8e553a20524c1a8947836fce90a6f1\"},\"maxAge\":-1,\"responseType\":[{\"value\":\"code\"}],\"customParameters\":{},\"redirectionURI\":\"https://api-alpha.inttra.com/auth/oauth2\"}"
+  },
+  "expiresOn": "2021-07-20T05:13:46.276+0000",
+  "createdDateUtc": "2021-07-20T05:03:46.278+0000"
+}

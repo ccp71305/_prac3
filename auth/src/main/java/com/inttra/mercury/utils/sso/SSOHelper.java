@@ -3,7 +3,10 @@ package com.inttra.mercury.utils.sso;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.HttpServletRequest;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 
 import static com.inttra.mercury.sso.common.model.Constants.HOST_WWW;
@@ -33,4 +36,16 @@ public class SSOHelper {
         }
         return Strings.nullToEmpty(host);
     }
+
+    public static URI getURI(HttpServletRequest request) throws URISyntaxException {
+        StringBuilder requestURL = new StringBuilder(request.getRequestURL().toString());
+        String queryString = request.getQueryString();
+
+        if (queryString == null) {
+            return new URI(requestURL.toString());
+        } else {
+            return new URI(requestURL.append('?').append(queryString).toString());
+        }
+    }
+
 }

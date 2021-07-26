@@ -69,4 +69,9 @@ public final class JsonSupport {
 		}
 	}
 
+	public static final <E> E deepCopy(E objectToCopy) {
+		String serializedString = toJson(objectToCopy);
+		return (E) fromJson(serializedString, objectToCopy.getClass());
+	}
+
 }

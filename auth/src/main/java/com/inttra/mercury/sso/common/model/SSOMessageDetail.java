@@ -2,13 +2,16 @@ package com.inttra.mercury.sso.common.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
+import com.inttra.mercury.dynamo.converter.OffsetDateTimeSerializer;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.dynamo.respository.TimeToLive;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -23,6 +26,8 @@ import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Map;
 
+import static com.inttra.mercury.sso.oauth.common.Constants.DESTINATION_URL;
+
 @Data
 @JsonIgnoreProperties(ignoreUnknown=true)
 @AllArgsConstructor
@@ -33,9 +38,9 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
 
     @DynamoDBHashKey(attributeName = "hashKey")
     @NotEmpty
-    private String hashKey;
+    private String messageId;
 
-    @DynamoDBRangeKey(attributeName = "authenticationProviderId")
+    @DynamoDBAttribute
     @NotEmpty
     private String authenticationProviderId;
 
@@ -43,7 +48,8 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
     @NotEmpty
     private SSOType ssoType;
 
-    @DynamoDBAttribute
+    @DynamoDBRangeKey(attributeName = "messageType")
+    @NotEmpty
     private String messageType;
 
     @DynamoDBAttribute
@@ -55,17 +61,38 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
     private Date expiresOn;
 
     @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
     private OffsetDateTime createdDateUtc;
 
 
     @Override
+    @JsonIgnore
+    public String getHashKey() {
+        return messageId;
+    }
+
+    @Override
+    public void setHashKey(String hashKey) {
+        this.messageId = hashKey;
+    }
+
+    @Override
+    @JsonIgnore
     public String getSortKey() {
-        return this.authenticationProviderId;
+        return this.messageType;
     }
 
     @Override
     public void setSortKey(String sortKey) {
-        this.setAuthenticationProviderId(sortKey);
+        this.messageType = sortKey;
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getDestinationUrl() {
+        if(details != null && !details.isEmpty()) {
+            return details.getOrDefault(DESTINATION_URL, null);
+        }
+        return null;
     }
 }

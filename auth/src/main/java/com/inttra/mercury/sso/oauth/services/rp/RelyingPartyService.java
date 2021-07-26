@@ -1,34 +1,55 @@
 package com.inttra.mercury.sso.oauth.services.rp;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.sso.common.model.SSOMessageDetail;
 import com.inttra.mercury.sso.common.model.SSOType;
 import com.inttra.mercury.sso.common.services.SSOMessageRepository;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.inttra.mercury.sso.oauth.model.OIDAuthenticationException;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
+import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenService;
+import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenServiceProvider;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.utils.sso.SSOHelper;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.proc.BadJOSEException;
+import com.nimbusds.oauth2.sdk.ErrorObject;
 import com.nimbusds.oauth2.sdk.GeneralException;
 import com.nimbusds.oauth2.sdk.ResponseType;
 import com.nimbusds.oauth2.sdk.Scope;
+import com.nimbusds.oauth2.sdk.TokenResponse;
+import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
-import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.State;
+import com.nimbusds.openid.connect.sdk.AuthenticationErrorResponse;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
+import com.nimbusds.openid.connect.sdk.AuthenticationResponse;
+import com.nimbusds.openid.connect.sdk.AuthenticationResponseParser;
+import com.nimbusds.openid.connect.sdk.AuthenticationSuccessResponse;
 import com.nimbusds.openid.connect.sdk.Nonce;
+import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import lombok.extern.slf4j.Slf4j;
+import net.minidev.json.parser.ParseException;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.sql.Date;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.Base64;
-import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -41,16 +62,26 @@ public class RelyingPartyService {
     private OAuthMetadataService oAuthMetadataService;
     private AuthenticationRequestUrlBuilder authenticationRequestUrlBuilder;
     private SSOMessageRepository ssoMessageRepository;
-    private static final int SSO_MESSAGE_DETAIL_TTL_IN_SEC = 60 * 60; // 1 hour
+    private AccessTokenServiceProvider accessTokenServiceProvider;
+    private UserService userService;
+    private static final int SSO_MESSAGE_DETAIL_TTL_IN_SEC = 60 * 10; // 10 minutes
+    private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
+    private static final String USER_STATUS_ACTIVE = "ACTIVE";
+    private static final String AUTHORIZATION_CODE = "authorization_code";
+
 
     @Inject
     public RelyingPartyService(OAuthMetadataService oAuthMetadataService,
                                AuthenticationRequestUrlBuilder authenticationRequestUrlBuilder,
-                               SSOMessageRepository ssoMessageRepository) {
+                               SSOMessageRepository ssoMessageRepository,
+                               AccessTokenServiceProvider accessTokenServiceProvider,
+                               UserService userService) {
         this.oAuthMetadataService = oAuthMetadataService;
         this.base64Decoder = Base64.getDecoder();
         this.authenticationRequestUrlBuilder = authenticationRequestUrlBuilder;
         this.ssoMessageRepository = ssoMessageRepository;
+        this.accessTokenServiceProvider = accessTokenServiceProvider;
+        this.userService = userService;
     }
 
     public void sendAuthorizationRequest(HttpServletResponse response,
@@ -66,7 +97,7 @@ public class RelyingPartyService {
             OAuthMetadata metadata = getOAuthMetadata(referrerUrl);
             log.info(String.format("StateId: %s - Fetch Configured metadata for ReferrerUrl %s", state, referrerUrl));
 
-            OIDCProviderMetadata providerMetadata = getProviderMetadata(metadata);
+            OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(metadata);
             log.info(String.format("StateId: %s - Fetch OIDCProviderData %s (Issuer)", state, providerMetadata.getIssuer().getValue()));
 
             AuthenticationRequest authenticationRequest = buildAuthenticationRequest(metadata.getClientInfo(), state);
@@ -86,25 +117,100 @@ public class RelyingPartyService {
         }
     }
 
+    public void processAuthorizationResponse(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        String state = "";
+        try{
+            URI requestUri = SSOHelper.getURI(httpServletRequest);
+            HTTPRequest httpRequest = new HTTPRequest(HTTPRequest.Method.GET, requestUri);
+            httpRequest.setQuery(requestUri.getRawQuery());
+            AuthenticationResponse authenticationResponse = AuthenticationResponseParser.parse(httpRequest);
+            state = authenticationResponse.getState().getValue();
+            if(authenticationResponse instanceof AuthenticationSuccessResponse) {
+                log.info(String.format("StateId: %s -  Authentication Success Response received.", state));
+                processAuthenticationSuccessResponse(authenticationResponse.toSuccessResponse(), httpServletResponse);
+            }else {
+                log.info(String.format("StateId: %s -  Authentication Error Response received.", state));
+                processAuthenticationErrorResponse(authenticationResponse.toErrorResponse());
+            }
+        }
+        catch (Exception ex) {
+            log.error(String.format("StateId: %s - Error while processing Authentication response: %s", state, ex.getMessage()), ex);
+            throw new RelyingPartyServiceException(ex.getMessage(), ex);
+        }
+    }
+
+    private void processAuthenticationSuccessResponse(AuthenticationSuccessResponse response, HttpServletResponse httpServletResponse) throws GeneralException, IOException, ParseException, BadJOSEException, JOSEException {
+        String state = response.getState().getValue();
+        // validate state
+        SSOMessageDetail ssoMessageDetail = getSSOMessageDetailFromDB(response.getState(), AuthenticationRequest.class.getSimpleName());
+        log.info(String.format("StateId: %s - State value validated and Message detail (persisted) obtained", state));
+
+        // initiate
+        OAuthMetadata oAuthMetadata = oAuthMetadataService.getAuthorizationProviderMetadata(ssoMessageDetail.getAuthenticationProviderId())
+                .orElseThrow(() -> new IllegalArgumentException("No metadata found for providerId: " + ssoMessageDetail.getAuthenticationProviderId()));
+        OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
+        log.info(String.format("StateId: %s - Fetch provider Metadata", state));
+
+        AccessTokenService accessTokenService = accessTokenServiceProvider.getAccessTokenService(oAuthMetadata.getClientInfo());
+        TokenResponse tokenResponse = accessTokenService.getAccessToken(oAuthMetadata, response.getAuthorizationCode().getValue());
+        log.info(String.format("StateId: %s - Access Token response received", state));
+
+        if(tokenResponse.indicatesSuccess()) {
+            log.info(String.format("StateId: %s - Token response success", state));
+            IDTokenClaimsSet idTokenClaimsSet = accessTokenService.validateSuccessTokenResponse(tokenResponse.toSuccessResponse(), providerMetadata, oAuthMetadata.getClientInfo());
+            log.info(String.format("StateId: %s - IDTokenClaimsSet obtained from Token response", state));
+
+            if(idTokenClaimsSet == null || idTokenClaimsSet.getSubject() == null) {
+                throw new OIDAuthenticationException("Invalid IDTokenClaimsSet.");
+            }
+
+            String userId = idTokenClaimsSet.getSubject().getValue();
+            log.info(String.format("StateId: %s - User: %s", state, userId));
+
+            User oauthUser = userService.getUserByLogin(userId);
+            if(!isValidUser(oauthUser)) {
+                throw new OIDAuthenticationException("Invalid user id " + userId);
+            }
+            log.info(String.format("StateId: %s - Valid User Fetched- userId: %s ", state, oauthUser.getUserId()));
+
+            Token userToken = userService.generateToken(oauthUser, AUTHORIZATION_CODE);
+            log.info(String.format("StateId: %s - Token Generated", state));
+            // set cookie and redirect
+            httpServletResponse.addCookie(OAuthUtils.getTokenCookie(userToken.getAccessToken()));
+            httpServletResponse.sendRedirect(ssoMessageDetail.getDestinationUrl());
+
+        } else {
+            accessTokenService.processErrorTokenResponse(tokenResponse.toErrorResponse());
+        }
+    }
+
+    private boolean isValidUser(User user) {
+        // UserOfacStatus is empty if the user is ofac-approved at the first attempt.
+        return user != null &&  (Strings.isNullOrEmpty(user.getUserOfacStatus()) || ACCEPTED_OFAC_STATUSES.contains(user.getUserOfacStatus()))
+                && USER_STATUS_ACTIVE.equalsIgnoreCase(user.getUserStatus());
+    }
+
+    private void processAuthenticationErrorResponse(AuthenticationErrorResponse response) {
+        if(response != null) {
+            ErrorObject errObject = response.getErrorObject();
+            String errorMessage = String.format("Authentication error response: Code: %s , Description: %s , HttpStatusCode: %s", errObject.getCode(), errObject.getDescription(), errObject.getHTTPStatusCode());
+            throw new OIDAuthenticationException(errorMessage);
+        }
+    }
+
+    private SSOMessageDetail getSSOMessageDetailFromDB(State state, String messageType) {
+        if(state == null || Strings.isNullOrEmpty(state.getValue())) {
+            throw new IllegalArgumentException("State value cannot be empty");
+        }
+        return ssoMessageRepository.getSSOMessageDetail(state.getValue(), messageType)
+                .orElseThrow(() -> new IllegalArgumentException("SSO message was not found for State: " + state.getValue()));
+    }
+
     private OAuthMetadata getOAuthMetadata(String referrerUrl) {
         return oAuthMetadataService.getAuthorizationProviderMetadataForHost(referrerUrl)
                 .filter(Objects::nonNull)
                 .filter(OAuthMetadata::getActiveFlag)
                 .orElseThrow(() -> new IllegalArgumentException("No Metadata found for referrer: " + referrerUrl));
-    }
-
-    private OIDCProviderMetadata getProviderMetadata(OAuthMetadata oAuthMetadata) throws GeneralException, IOException {
-        OIDCProviderMetadata providerMetadata = null;
-        if(oAuthMetadata.getIsDynamic()) {
-            providerMetadata = OIDCProviderMetadata.resolve(new Issuer(oAuthMetadata.getId()));
-        }
-        else {
-            providerMetadata = OAuthUtils.parseOIDCProviderMetadata(oAuthMetadata.getOidcMetadata());
-            if(providerMetadata == null) {
-                throw new IllegalArgumentException("Invalid metadata: Stored metadata is not of type OIDCProviderMetadata. Issuer: " + oAuthMetadata.getId());
-            }
-        }
-        return providerMetadata;
     }
 
     private AuthenticationRequest buildAuthenticationRequest(OAuthClientInfo clientInfo, String state) throws URISyntaxException {
@@ -129,15 +235,13 @@ public class RelyingPartyService {
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(DESTINATION_URL, destinationUrl);
         messageDetails.put(AuthenticationRequest.class.getSimpleName(), JsonSupport.toJson(authenticationRequest));
-        Date expiresOn = new Date();
-        expiresOn.toInstant().plusSeconds(SSO_MESSAGE_DETAIL_TTL_IN_SEC);
         return SSOMessageDetail.builder()
-                .hashKey(messageId)
+                .messageId(messageId)
                 .authenticationProviderId(issuer)
                 .ssoType(SSOType.OPENIDCONNECT)
                 .messageType(AuthenticationRequest.class.getSimpleName())
                 .details(messageDetails)
-                .expiresOn(expiresOn)
+                .expiresOn(Date.from(OffsetDateTime.now().plusSeconds(SSO_MESSAGE_DETAIL_TTL_IN_SEC).toInstant()))
                 .createdDateUtc(OffsetDateTime.now(Clock.systemUTC()))
                 .build();
     }
