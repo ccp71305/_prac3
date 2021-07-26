@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -27,6 +28,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.subscription.model.Subscription;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +54,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String SUBSCRIPTION_CACHE = "SUBSCRIPTION_CACHE";
     public static final String EDIID_SUBSCRIPTION_CACHE = "EDIID_SUBSCRIPTION_CACHE";
     public static final String OV_CACHE = "OV_CACHE";
+    public static final String USER_CACHE = "USER_CACHE";
     private final int EXPIRE_DURATION = 5;
     private final int EXPIRE_DURATION_30 = 30;
 
@@ -397,6 +400,35 @@ public class LocalCacheModule extends AbstractModule {
         
         return cache;
     }
+
+    @Provides
+    @Named(USER_CACHE)
+    @Singleton
+    public ServiceCache<String, User> provideUserCache(UserServiceImpl userService) {
+        CacheLoader<String, Optional<User>> cacheLoader = new CacheLoader<String, Optional<User>>() {
+            @Override
+            public Optional<User> load(final String userId) {
+                log.debug("Loading {} with key {}", USER_CACHE , userId);
+                User user = userService.getUserById(userId);
+                if (user == null) {
+                    return Optional.empty();
+                }
+                return Optional.of(user);
+            }
+        };
+
+        ServiceCache<String, User> userCache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                USER_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(userCache));
+
+        return userCache;
+    }
+
 
     @Override
     protected void configure() {
