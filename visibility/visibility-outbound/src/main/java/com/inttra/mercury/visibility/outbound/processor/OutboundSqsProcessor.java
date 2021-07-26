@@ -63,8 +63,7 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
             containerEventOutbound = getContainerEventOutboundFromMetaData(metaData);
 
             log.info("Processing Outbound DDB : {}-{}", containerEventOutbound.getHashKey(), containerEventOutbound.getSortKey());
-            gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutbound);
-            logEvent(metaData, sqsMessage.getBody(), containerEventOutbound, true, null);
+            gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutbound, metaData);
         } catch (Exception e) {
             log.error("Failed Outbound SQS Processor", e);
             logEvent(metaData, sqsMessage.getBody(), containerEventOutbound, false, e);
