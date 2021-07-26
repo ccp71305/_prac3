@@ -308,6 +308,12 @@ public class MercuryUserService {
         userDao.updateUserOfacStatus(ofacStatus);
     }
 
+    public void activateUser(User user) {
+        if(user.getUserId() != null) {
+            userDao.activateUser(user.getUserId());
+        }
+    }
+
     private Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
 
         List<String> companyFunctions = getUserCompanyFunctions(companyId);

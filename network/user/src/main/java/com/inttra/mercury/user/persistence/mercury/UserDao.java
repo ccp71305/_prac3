@@ -153,4 +153,8 @@ public class UserDao {
         return userReadOnlyMapper.getUserRoles(UserCompany.builder().userId(userId).build());
     }
 
+    public void activateUser(int userId) {
+        userMapper.activateUser(userId);
+    }
+
 }
