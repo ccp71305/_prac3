@@ -110,13 +110,14 @@ public class GlobalCompanyResource {
                                              @PathParam("id") int globalCompanyId, @PathParam("participantid") int participantId) {
             Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantById(participantId);
             if(!networkParticipant.isEmpty()){
-                NetworkParticipant participant = networkParticipant.get();
-                participant.setGlobalId(String.valueOf(globalCompanyId));
+                NetworkParticipant participantOld = networkParticipant.get();
                 InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
                 User user = (User)context.getUserPrincipal();
-                participant.setLastModifiedBy(String.valueOf(user.getLegacyUserId()));
-                participant.setLastModifiedDateUtc(new Date());
-                globalCompanyService.mapGlobalCompany(participant);
+                NetworkParticipant participantNew = NetworkParticipant.builder()
+                        .id(participantOld.getId()).globalId(String.valueOf(globalCompanyId))
+                        .inttraCompanyId(participantOld.getInttraCompanyId())
+                        .lastModifiedBy(String.valueOf(user.getLegacyUserId())).lastModifiedDateUtc(new Date()).build();
+                globalCompanyService.mapGlobalCompany(participantOld,participantNew);
             }else{
                 throw new WebApplicationException("Company not found", Response.Status.NOT_FOUND);
             }
@@ -130,13 +131,14 @@ public class GlobalCompanyResource {
                                  @PathParam("participantid") int participantId) {
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantById(participantId);
         if(!networkParticipant.isEmpty()){
-            NetworkParticipant participant = networkParticipant.get();
-            participant.setGlobalId(null);
+            NetworkParticipant participantOld = networkParticipant.get();
             InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
             User user = (User)context.getUserPrincipal();
-            participant.setLastModifiedBy(String.valueOf(user.getLegacyUserId()));
-            participant.setLastModifiedDateUtc(new Date());
-            globalCompanyService.mapGlobalCompany(participant);
+            NetworkParticipant participantNew = NetworkParticipant.builder()
+                    .id(participantOld.getId()).globalId(null)
+                    .inttraCompanyId(participantOld.getInttraCompanyId())
+                    .lastModifiedBy(String.valueOf(user.getLegacyUserId())).lastModifiedDateUtc(new Date()).build();
+            globalCompanyService.mapGlobalCompany(participantOld,participantNew);
         }else{
             throw new WebApplicationException("Company not found", Response.Status.NOT_FOUND);
         }

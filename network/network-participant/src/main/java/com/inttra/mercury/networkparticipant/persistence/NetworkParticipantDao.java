@@ -228,4 +228,10 @@ public class NetworkParticipantDao {
     public Reward getReward(String inttraCompanyId) {
         return mapper.getReward(inttraCompanyId);
     }
+
+    public void updateGlobalId(NetworkParticipant networkParticipant) {
+        mapper.updateGlobalId(networkParticipant);
+    }
+
+
 }

@@ -78,19 +78,12 @@ public class GlobalCompanyService {
         }
     }
 
-    public void mapGlobalCompany(NetworkParticipant networkParticipant) {
-        NetworkParticipant networkParticipantRecord = networkparticipantDao.getNetworkParticipantById(networkParticipant.getId());
-        if (networkParticipantRecord != null) {
-            networkParticipant.setInttraCompanyId(networkParticipantRecord.getInttraCompanyId());
-            networkparticipantDao.upsertNetworkParticipant(networkParticipant);
-            try {
-                globalCompanyInttraService.mapGlobalCompany(networkParticipant);
-            }catch (Exception e){
-                networkParticipant.setGlobalId(networkParticipantRecord.getGlobalId());
-                networkparticipantDao.upsertNetworkParticipant(networkParticipant);
-            }
-        }  else {
-            throw new WebApplicationException("Inttra company doesnt exists", Response.Status.BAD_REQUEST);
+    public void mapGlobalCompany(NetworkParticipant networkParticipantOld, NetworkParticipant networkParticipantNew) {
+        networkparticipantDao.updateGlobalId(networkParticipantNew);
+        try {
+            globalCompanyInttraService.mapGlobalCompany(networkParticipantNew);
+        }catch (Exception e) {
+            networkparticipantDao.updateGlobalId(networkParticipantOld);
         }
     }
 
