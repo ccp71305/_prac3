@@ -196,6 +196,16 @@ public class NetworkParticipantDaoTest {
         assertEquals("Sample Update" , networkParticipant1.getName());
     }
 
+    @Test
+    public void updateNetworkParticipantWithGlobalId() throws Exception {
+        NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
+        networkParticipant.setGlobalId("12345");
+        networkParticipant.setName("Sample Update");
+        persistenceLayer.updateGlobalId(networkParticipant);
+        NetworkParticipant updatedNP = persistenceLayer.getNetworkParticipantById(networkParticipant.getId());
+        assertEquals("12345" , updatedNP.getGlobalId());
+    }
+
     protected static NetworkParticipant buildNetworkParticipant(String name) {
         Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
 
