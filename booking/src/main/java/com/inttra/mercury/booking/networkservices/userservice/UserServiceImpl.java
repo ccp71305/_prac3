@@ -13,20 +13,20 @@ import java.util.Optional;
 
 public class UserServiceImpl implements UserService {
 
-    private static final String USERS = "/users/";
+
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
-    private final ServiceDefinition authService;
+    private final ServiceDefinition userService;
     private final String NETWORK_SERVICE_KEY = "user-service";
-    private final String AUTH_SERVICE_KEY = "auth";
+    private final String USER_SERVICE_KEY = "user";
 
     @Inject
     public UserServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
-                           @Named(AUTH_SERVICE_KEY) final ServiceDefinition authService,
+                           @Named(USER_SERVICE_KEY) final ServiceDefinition userService,
                                  final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
-        this.authService = authService;
+        this.userService = userService;
     }
 
 
@@ -46,6 +46,6 @@ public class UserServiceImpl implements UserService {
     @ExternalCall
     @Override
     public User getUserById(String userId) {
-        return client.get(authService.getUri() + USERS + userId, null, User.class).orElse(null);
+        return client.get(userService.getUri() + "/" + userId, null, User.class).orElse(null);
     }
 }

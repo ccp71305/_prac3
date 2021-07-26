@@ -83,6 +83,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/integrationProfile/format
   - name: user-service
     uri: https://api-test.inttra.com/network/userservice
+  - name: user
+    uri: https://api-test.inttra.com/network/user
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
