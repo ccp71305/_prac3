@@ -95,6 +95,7 @@ public class DataFormatter {
     public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key, InformationLogger informationLogger, Integer inttraCompanyId) {
         if (preferencesMap.containsKey(key)) {
             String weeksOut = preferencesMap.get(key);
+
             if (weeksOut != null) {
                 if (weeksOut.equalsIgnoreCase("NONE")) {
                     return 0;
