@@ -96,20 +96,24 @@ public class DataFormatter {
         if (preferencesMap.containsKey(key)) {
             String weeksOut = preferencesMap.get(key);
             if (weeksOut != null) {
-                int weeksOutCount = Integer.parseInt(preferencesMap.get(key));
-                if (weeksOutCount % 2 != 0) {
-                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) cannot be odd, setting it to %s", inttraCompanyId, weeksOutCount, (weeksOutCount+1)));
-                    weeksOutCount = weeksOutCount + 1;
+                if (weeksOut.equalsIgnoreCase("NONE")) {
+                    return 0;
+                } else {
+                    int weeksOutCount = Integer.parseInt(preferencesMap.get(key));
+                    if (weeksOutCount % 2 != 0) {
+                        informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) cannot be odd, setting it to %s", inttraCompanyId, weeksOutCount, (weeksOutCount+1)));
+                        weeksOutCount = weeksOutCount + 1;
+                    }
+                    if (weeksOutCount < MIN_WEEKS_OUT) {
+                        informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is less than min limit, setting it to %s", inttraCompanyId, weeksOutCount, MIN_WEEKS_OUT));
+                        weeksOutCount = MIN_WEEKS_OUT;
+                    }
+                    if (weeksOutCount > MAX_WEEKS_OUT) {
+                        informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is greater than max limit, setting it to %s", inttraCompanyId, weeksOutCount, MAX_WEEKS_OUT));
+                        weeksOutCount = MAX_WEEKS_OUT;
+                    }
+                    return weeksOutCount;
                 }
-                if (weeksOutCount < MIN_WEEKS_OUT) {
-                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is less than min limit, setting it to %s", inttraCompanyId, weeksOutCount, MIN_WEEKS_OUT));
-                    weeksOutCount = MIN_WEEKS_OUT;
-                }
-                if (weeksOutCount > MAX_WEEKS_OUT) {
-                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is greater than max limit, setting it to %s", inttraCompanyId, weeksOutCount, MAX_WEEKS_OUT));
-                    weeksOutCount = MAX_WEEKS_OUT;
-                }
-                return weeksOutCount;
             }
         }
         return MAX_WEEKS_OUT;
