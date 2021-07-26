@@ -146,9 +146,9 @@ public interface NetworkParticipantMapper {
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
 
-    @Insert({"INSERT INTO ParticipantModuleMigration (networkParticipantId, module, migrated, migratedDate, lastModifiedBy) ",
-            "VALUES (#{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})",
-            "ON DUPLICATE KEY UPDATE module = #{module}, lastModifiedBy = #{lastModifiedBy}"})
+    @Insert({"INSERT INTO ParticipantModuleMigration (id, networkParticipantId, module, migrated, migratedDate, lastModifiedBy) ",
+            "VALUES (#{id}, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})",
+            "ON DUPLICATE KEY UPDATE module = #{module}, lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = #{lastModifiedDateUtc}"})
     int upsertParticipantModule(ParticipantModule participantModule);
 
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
@@ -238,4 +238,9 @@ public interface NetworkParticipantMapper {
             "r.lastCalculatedDate as lastCalculatedDate from Rewards r right join NetworkParticipant n on " +
             "(r.globalCompanyId = n.globalId or r.globalCompanyId = n.inttracompanyId) where n.inttracompanyId = #{inttraCompanyId}")
     Reward getReward(String inttraCompanyId);
+
+    @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
+            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
+            "WHERE Id = #{id}"})
+    int updateGlobalId(NetworkParticipant networkParticipant);
 }
