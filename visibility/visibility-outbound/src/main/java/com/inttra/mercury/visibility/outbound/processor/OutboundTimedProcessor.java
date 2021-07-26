@@ -59,10 +59,20 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     public void process(LocalDateTime executionStart) throws ProcessingException {
         log.info("Execution start time: {}", executionStart);
         List<OutboundThreshold> thresholdList = containerEventOutboundThresholdDao.getOutboundThresholds();
+        log.debug("IPFs to be processed: {}", thresholdList.size());
+
         // process each IPF in parallel
         // TODO: Consider using custom thread pool
         thresholdList.parallelStream()
-                .filter(this::canContinue)
+                .filter(threshold-> {
+                    boolean canContinue = this.canContinue(threshold);
+                    if (canContinue) {
+                        log.debug("Processing {}", threshold);
+                    } else {
+                        log.debug("Skipping {}", threshold);
+                    }
+                    return canContinue;
+                })
                 .forEach(this::lockAndGenerateOutput);
     }
 
