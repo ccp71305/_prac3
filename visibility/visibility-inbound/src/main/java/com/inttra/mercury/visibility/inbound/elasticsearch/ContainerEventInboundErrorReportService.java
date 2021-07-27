@@ -6,6 +6,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.Annotation;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
+import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
+import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.ClearScrollResponse;
@@ -40,8 +42,6 @@ import java.util.stream.Stream;
 @Slf4j
 public class ContainerEventInboundErrorReportService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    private static final int BATCH_SIZE = 3000;
-    private static final int ES_REQUEST_LIMIT = 100;
     private static final BoolQueryBuilder COMPONENT_SEARCH =
             QueryBuilders.boolQuery()
                     .should(QueryBuilders.matchQuery("component", "ce-"))
@@ -51,14 +51,15 @@ public class ContainerEventInboundErrorReportService {
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success")))
                     .minimumShouldMatch(2);
-    private static final String REPORT_ES_INDEX = "txtrack-event-*";
     private static final DateTimeFormatter ES_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
     private final RestHighLevelClient restHighLevelClient;
+    private final ESTrackingConfig esTrackingConfig;
 
     @Inject
-    public ContainerEventInboundErrorReportService(RestHighLevelClient restHighLevelClient) {
+    public ContainerEventInboundErrorReportService(RestHighLevelClient restHighLevelClient,
+                                                   VisibilityInboundApplicationConfig visibilityInboundApplicationConfig) {
         this.restHighLevelClient = restHighLevelClient;
-
+        esTrackingConfig = visibilityInboundApplicationConfig.getEsTrackingConfig();
     }
 
     public List<String> getCarrierInboundErrors(String scacCode) throws IOException {
@@ -74,7 +75,7 @@ public class ContainerEventInboundErrorReportService {
         log.debug("total hits: " + response.getHits().totalHits);
 
         int counter = 1;
-        while (searchHits != null && searchHits.length > 0 && ++counter <= ES_REQUEST_LIMIT) {
+        while (searchHits != null && searchHits.length > 0 && ++counter <= esTrackingConfig.getMaxResults()) {
             errors.addAll(Arrays.stream(searchHits)
                     .filter(this::hasAnnotations)
                     .flatMap(this::getErrorReportRows)
@@ -111,12 +112,12 @@ public class ContainerEventInboundErrorReportService {
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
                 .query(boolQuery)
-                .size(BATCH_SIZE)
+                .size(esTrackingConfig.getMaxResultSize())
                 .sort("timestamp", SortOrder.ASC);
 
         return new SearchRequest()
                 .source(searchSourceBuilder)
-                .indices(REPORT_ES_INDEX)
+                .indices(esTrackingConfig.getIndex())
                 .scroll(scroll);
     }
 

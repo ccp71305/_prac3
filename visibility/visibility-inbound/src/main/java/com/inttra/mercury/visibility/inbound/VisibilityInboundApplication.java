@@ -53,7 +53,7 @@ public class VisibilityInboundApplication {
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator((c, e) -> new SQSModule(e))
                 .moduleGenerator((c, e) -> new SNSModule(e))
-                .moduleGenerator((c, e) -> new ElasticSearchClientModule(c.getEsConfiguration()))
+                .moduleGenerator((c, e) -> new ElasticSearchClientModule(c.getEsTrackingConfig()))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-containerEvent")
                         .jdbcHelper(JdbcHelper.MySQL)

@@ -2,6 +2,8 @@ package com.inttra.mercury.visibility.inbound.elasticsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
+import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -107,12 +109,19 @@ public class ContainerEventInboundErrorReportServiceTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private Map<String, Object> sourceMap;
     private ContainerEventInboundErrorReportService containerEventInboundErrorReportService;
+    private VisibilityInboundApplicationConfig visibilityInboundApplicationConfig;
 
     @Before
     public void setup() throws IOException {
+        visibilityInboundApplicationConfig = new VisibilityInboundApplicationConfig();
+        ESTrackingConfig esTrackingConfig = new ESTrackingConfig();
+        esTrackingConfig.setIndex("index");
+        esTrackingConfig.setMaxResults(100);
+        esTrackingConfig.setMaxResultSize(100);
+        visibilityInboundApplicationConfig.setEsTrackingConfig(esTrackingConfig);
         searchHitsArray[0] = searchHit;
         sourceMap = objectMapper.readValue(sourceMapJson, new TypeReference<Map<String, Object>>(){});
-        containerEventInboundErrorReportService = new ContainerEventInboundErrorReportService(restHighLevelClient);
+        containerEventInboundErrorReportService = new ContainerEventInboundErrorReportService(restHighLevelClient, visibilityInboundApplicationConfig);
     }
 
     @Test
