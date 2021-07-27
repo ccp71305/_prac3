@@ -37,7 +37,7 @@ public class FutureDepartureDateRangePreference implements ExportPreference<Delt
 
     private boolean checkScheduleWithinValidDateRange(DeltaPortPairSchedule schedulePortPair) {
         LocalDateTime loadPortDepartureDate = DataFormatter.parsePortPairDateString(schedulePortPair.getLoadPortDepartureDate());
-        if (loadPortDepartureDate != null && loadPortDepartureDate.isBefore(latestFutureDepartureDate)) {
+        if ((scheduleExportRequest.getFutureDepartureDateWeeksOut() == 0) || loadPortDepartureDate.isBefore(latestFutureDepartureDate)) {
             return true;
         }
         reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
