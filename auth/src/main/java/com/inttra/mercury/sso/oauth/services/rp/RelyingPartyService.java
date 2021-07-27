@@ -143,6 +143,12 @@ public class RelyingPartyService {
         }
     }
 
+    /**
+     * Handle RelyingParty Service Exception.
+     * @param httpServletResponse
+     * @param relyingPartyServiceException
+     * @throws IOException
+     */
     public void handleRelyingPartyServiceException(HttpServletResponse httpServletResponse, RelyingPartyServiceException relyingPartyServiceException) throws IOException {
         httpServletResponse.sendRedirect(environmentConfig.getSsoErrorUrl());
     }
