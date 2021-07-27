@@ -113,6 +113,7 @@ environmentConfig:
   authApiURL: https://api-test.inttra.com/auth
   visibilityPortalUrl: https://visibility-test.inttra.com
   loginPortalUrl: https://login-test.inttra.com
+  ssoErrorUrl: https://my-test.inttra.com/error
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService

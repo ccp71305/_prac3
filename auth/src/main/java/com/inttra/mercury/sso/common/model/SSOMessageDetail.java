@@ -36,7 +36,7 @@ import static com.inttra.mercury.sso.oauth.common.Constants.DESTINATION_URL;
 @DynamoDBTable(tableName = "sso_message_detail")
 public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String, String> {
 
-    @DynamoDBHashKey(attributeName = "hashKey")
+    @DynamoDBHashKey(attributeName = "messageId")
     @NotEmpty
     private String messageId;
 

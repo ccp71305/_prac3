@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.oauth.services.rp;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.sso.common.model.SSOMessageDetail;
@@ -64,6 +65,7 @@ public class RelyingPartyService {
     private SSOMessageRepository ssoMessageRepository;
     private AccessTokenServiceProvider accessTokenServiceProvider;
     private UserService userService;
+    private EnvironmentConfig environmentConfig;
     private static final int SSO_MESSAGE_DETAIL_TTL_IN_SEC = 60 * 10; // 10 minutes
     private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
@@ -75,13 +77,15 @@ public class RelyingPartyService {
                                AuthenticationRequestUrlBuilder authenticationRequestUrlBuilder,
                                SSOMessageRepository ssoMessageRepository,
                                AccessTokenServiceProvider accessTokenServiceProvider,
-                               UserService userService) {
+                               UserService userService,
+                               EnvironmentConfig environmentConfig) {
         this.oAuthMetadataService = oAuthMetadataService;
         this.base64Decoder = Base64.getDecoder();
         this.authenticationRequestUrlBuilder = authenticationRequestUrlBuilder;
         this.ssoMessageRepository = ssoMessageRepository;
         this.accessTokenServiceProvider = accessTokenServiceProvider;
         this.userService = userService;
+        this.environmentConfig = environmentConfig;
     }
 
     public void sendAuthorizationRequest(HttpServletResponse response,
@@ -139,6 +143,16 @@ public class RelyingPartyService {
         }
     }
 
+    /**
+     * Handle RelyingParty Service Exception.
+     * @param httpServletResponse
+     * @param relyingPartyServiceException
+     * @throws IOException
+     */
+    public void handleRelyingPartyServiceException(HttpServletResponse httpServletResponse, RelyingPartyServiceException relyingPartyServiceException) throws IOException {
+        httpServletResponse.sendRedirect(environmentConfig.getSsoErrorUrl());
+    }
+
     private void processAuthenticationSuccessResponse(AuthenticationSuccessResponse response, HttpServletResponse httpServletResponse) throws GeneralException, IOException, ParseException, BadJOSEException, JOSEException {
         String state = response.getState().getValue();
         // validate state
@@ -151,8 +165,11 @@ public class RelyingPartyService {
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
         log.info(String.format("StateId: %s - Fetch provider Metadata", state));
 
-        AccessTokenService accessTokenService = accessTokenServiceProvider.getAccessTokenService(oAuthMetadata.getClientInfo());
-        TokenResponse tokenResponse = accessTokenService.getAccessToken(oAuthMetadata, response.getAuthorizationCode().getValue());
+        OAuthClientInfo decryptedClientInfo = oAuthMetadataService.decryptClientInfo(oAuthMetadata.getClientInfo());
+        log.info(String.format("StateId: %s - Decrypted ClientInfo", state));
+
+        AccessTokenService accessTokenService = accessTokenServiceProvider.getAccessTokenService(decryptedClientInfo);
+        TokenResponse tokenResponse = accessTokenService.getAccessToken(decryptedClientInfo, providerMetadata.getTokenEndpointURI().toString(), response.getAuthorizationCode().getValue());
         log.info(String.format("StateId: %s - Access Token response received", state));
 
         if(tokenResponse.indicatesSuccess()) {
@@ -164,7 +181,7 @@ public class RelyingPartyService {
                 throw new OIDAuthenticationException("Invalid IDTokenClaimsSet.");
             }
 
-            String userId = idTokenClaimsSet.getSubject().getValue();
+            String userId = getUserId(oAuthMetadata.getClientInfo(), idTokenClaimsSet);
             log.info(String.format("StateId: %s - User: %s", state, userId));
 
             User oauthUser = userService.getUserByLogin(userId);
@@ -182,6 +199,16 @@ public class RelyingPartyService {
         } else {
             accessTokenService.processErrorTokenResponse(tokenResponse.toErrorResponse());
         }
+    }
+
+    private String getUserId(OAuthClientInfo clientInfo, IDTokenClaimsSet idTokenClaimsSet) {
+        String userId = Strings.isNullOrEmpty(clientInfo.getUserIdentifierKeyName()) ?
+                idTokenClaimsSet.getSubject().getValue() :
+                idTokenClaimsSet.getClaim(clientInfo.getUserIdentifierKeyName(), String.class);
+        if(Strings.isNullOrEmpty(userId)) {
+            throw new OIDAuthenticationException("UserId not found in token claimset. UserIdentifierKeyName: " + clientInfo.getUserIdentifierKeyName());
+        }
+        return userId;
     }
 
     private boolean isValidUser(User user) {
@@ -218,7 +245,8 @@ public class RelyingPartyService {
             throw new IllegalStateException("ClientInfo cannot be empty. please check the configuration");
         }
         ResponseType responseType = new ResponseType(ResponseType.Value.CODE);
-        Scope scope = new Scope(clientInfo.getScope());
+        Scope scope = new Scope();
+        clientInfo.getScopes().forEach(scopeStr -> scope.add(scopeStr));
         URI redirectUri = new URI(clientInfo.getRedirectUri());
         ClientID clientID = new ClientID(clientInfo.getClientId());
         AuthenticationRequest.Builder builder  = new AuthenticationRequest

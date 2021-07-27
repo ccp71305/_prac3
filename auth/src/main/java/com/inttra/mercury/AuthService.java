@@ -25,6 +25,7 @@ import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapper;
 import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapperReadOnly;
 import com.inttra.mercury.sso.common.resources.SSOResource;
 import com.inttra.mercury.sso.oauth.resources.OAuthMetadataResource;
+import com.inttra.mercury.sso.oauth.resources.OAuthResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import com.inttra.mercury.sso.saml.resources.MetadataResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
@@ -93,7 +94,8 @@ public class AuthService {
                 SpServiceResource.class,
                 MetadataResource.class,
                 SSOResource.class,
-                OAuthMetadataResource.class));
+                OAuthMetadataResource.class,
+                OAuthResource.class));
 
         Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
 

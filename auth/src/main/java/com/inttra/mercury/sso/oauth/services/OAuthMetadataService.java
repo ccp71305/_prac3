@@ -201,6 +201,15 @@ public class OAuthMetadataService {
         return null;
     }
 
+    public OAuthClientInfo decryptClientInfo(OAuthClientInfo oAuthClientInfo) {
+        if(oAuthClientInfo != null) {
+            OAuthClientInfo copyObject = JsonSupport.deepCopy(oAuthClientInfo);
+            copyObject.setClientSecret(encryptor.decrypt(copyObject.getClientSecret()));
+            return copyObject;
+        }
+        return null;
+    }
+
     public OAuthMetadata updateStatus(InttraPrincipal loggedInUser, String id , String metadataType, boolean activate) {
         OAuthMetadata oAuthMetadataToUpdate = OAuthMetadata.builder()
                 .id(id)

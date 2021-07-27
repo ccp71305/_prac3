@@ -1,17 +1,11 @@
 package com.inttra.mercury.sso.oauth.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.sso.common.model.Audit;
+import com.inttra.mercury.validator.EnumValidator;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import net.minidev.json.JSONObject;
@@ -23,7 +17,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-@Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "OAuthMetadata")
 public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
@@ -35,10 +28,11 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
     @DynamoDBAttribute
     private List<String> referrerHostList;
 
-    @DynamoDBTypeConvertedEnum
     @NotNull
     @DynamoDBRangeKey(attributeName = "metadataType")
-    private OAuthMetadataType metadataType;
+    @DynamoDBAttribute
+    @EnumValidator(enumType = OAuthMetadataType.class, message = "Invalid OAuthMetadataType")
+    private String metadataType;
 
     @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean isDynamic;
@@ -55,6 +49,11 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
     @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean activeFlag;
 
+    @DynamoDBIgnore
+    public static OAuthMetadataBuilder builder() {
+        return new OAuthMetadataBuilder();
+    }
+
     @Override
     public String getHashKey() {
         return id;
@@ -67,11 +66,78 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
 
     @Override
     public String getSortKey() {
-        return this.metadataType.name();
+        return this.metadataType;
     }
 
     @Override
     public void setSortKey(String sortKey) {
-        this.setMetadataType(OAuthMetadataType.valueOf(sortKey.trim().toUpperCase()));
+        this.setMetadataType(sortKey);
+    }
+
+    public static class OAuthMetadataBuilder {
+        private @NotBlank String id;
+        private List<String> referrerHostList;
+        private @NotNull String metadataType;
+        private Boolean isDynamic;
+        private JSONObject oidcMetadata;
+        private OAuthClientInfo clientInfo;
+        private Audit audit;
+        private Boolean activeFlag;
+
+        OAuthMetadataBuilder() {
+        }
+
+        public OAuthMetadataBuilder id(@NotBlank String id) {
+            this.id = id;
+            return this;
+        }
+
+        public OAuthMetadataBuilder referrerHostList(List<String> referrerHostList) {
+            this.referrerHostList = referrerHostList;
+            return this;
+        }
+
+        public OAuthMetadataBuilder metadataType(@NotNull String metadataType) {
+            this.metadataType = OAuthMetadataType.valueOf(metadataType).name();
+            return this;
+        }
+
+        public OAuthMetadataBuilder metadataType(@NotNull OAuthMetadataType metadataType) {
+            this.metadataType = metadataType.name();
+            return this;
+        }
+
+        public OAuthMetadataBuilder isDynamic(Boolean isDynamic) {
+            this.isDynamic = isDynamic;
+            return this;
+        }
+
+        public OAuthMetadataBuilder oidcMetadata(JSONObject oidcMetadata) {
+            this.oidcMetadata = oidcMetadata;
+            return this;
+        }
+
+        public OAuthMetadataBuilder clientInfo(OAuthClientInfo clientInfo) {
+            this.clientInfo = clientInfo;
+            return this;
+        }
+
+        public OAuthMetadataBuilder audit(Audit audit) {
+            this.audit = audit;
+            return this;
+        }
+
+        public OAuthMetadataBuilder activeFlag(Boolean activeFlag) {
+            this.activeFlag = activeFlag;
+            return this;
+        }
+
+        public OAuthMetadata build() {
+            return new OAuthMetadata(id, referrerHostList, metadataType, isDynamic, oidcMetadata, clientInfo, audit, activeFlag);
+        }
+
+        public String toString() {
+            return "OAuthMetadata.OAuthMetadataBuilder(id=" + this.id + ", referrerHostList=" + this.referrerHostList + ", metadataType=" + this.metadataType + ", isDynamic=" + this.isDynamic + ", oidcMetadata=" + this.oidcMetadata + ", clientInfo=" + this.clientInfo + ", audit=" + this.audit + ", activeFlag=" + this.activeFlag + ")";
+        }
     }
 }

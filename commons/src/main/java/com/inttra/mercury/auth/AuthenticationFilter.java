@@ -180,7 +180,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 "/auth/sso/mappedurl",
                 "/auth/sso/usersession",
                 "/auth/validate-user",
-                "/auth/principal"
+                "/auth/principal",
+                "/auth/sso/oauth2/oid"
         );
     }
 

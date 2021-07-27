@@ -61,12 +61,14 @@ public class SSOModule extends AbstractModule {
 
     private StaticBasicParserPool parserPool;
     private MetadataManager metadataManager = null;
+    private AuthServiceConfig authServiceConfig;
 
     public SSOModule(AuthServiceConfig authServiceConfig, Environment environment) {
         this.samlConfig = authServiceConfig.getSamlConfig();
         this.dynamoDbConfig = authServiceConfig.getDynamoDbConfig();
         this.environment = environment;
         this.parserPool = new StaticBasicParserPool();
+        this.authServiceConfig = authServiceConfig;
     }
 
     /**
@@ -79,6 +81,7 @@ public class SSOModule extends AbstractModule {
         JKSKeyManager keyManager = getNewKeyManager();
         bind(KeyManager.class).toInstance(keyManager);
         bind(SamlConfig.class).toInstance(samlConfig);
+        bind(EnvironmentConfig.class).toInstance(authServiceConfig.getEnvironmentConfig());
 
         try {
             log.info("Default bootstrap");

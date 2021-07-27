@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.ClientAuthenticationMethodType;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import com.nimbusds.oauth2.sdk.TokenResponse;
 import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
@@ -70,12 +71,11 @@ public class AccessTokenServiceTest {
         ArgumentCaptor<String> headerValueArgumentCapture = ArgumentCaptor.forClass(String.class);
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC);
-
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
 
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtoken.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata, authorizationCode);
+        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), providerMetadata.getTokenEndpointURI().toString(), authorizationCode);
         verify(jerseyClient, times(1)).target(tokeurlArgumentCapture.capture());
         verify(invocationBuilder, times(1)).post(entityArgumentCaptor.capture(), ArgumentMatchers.eq(String.class));
         verify(invocationBuilder, times(1)).header(headerKeyArgumentCapture.capture(), headerValueArgumentCapture.capture());
@@ -84,7 +84,8 @@ public class AccessTokenServiceTest {
         Assert.assertTrue(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toSuccessResponse());
         Assert.assertEquals(providerMetadata.getTokenEndpointURI().toString(), tokeurlArgumentCapture.getValue());
-        Map<String, String> params = (Map) entityArgumentCaptor.getValue().getEntity();
+        String payload = (String) entityArgumentCaptor.getValue().getEntity();
+        Map<String, String> params = JsonSupport.fromJson(payload, Map.class);
         Assert.assertEquals(3, params.size());
         Assert.assertEquals(authorizationCode, params.get("code"));
         Assert.assertEquals("authorization_code", params.get("grant_type"));
@@ -107,7 +108,7 @@ public class AccessTokenServiceTest {
 
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtoken.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretPostAccessTokenService.getAccessToken(oAuthMetadata, authorizationCode);
+        TokenResponse tokenResponse = secretPostAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), providerMetadata.getTokenEndpointURI().toString(), authorizationCode);
         verify(jerseyClient, times(1)).target(tokeurlArgumentCapture.capture());
         verify(invocationBuilder, times(1)).post(entityArgumentCaptor.capture(), ArgumentMatchers.eq(String.class));
 
@@ -115,7 +116,8 @@ public class AccessTokenServiceTest {
         Assert.assertTrue(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toSuccessResponse());
         Assert.assertEquals(providerMetadata.getTokenEndpointURI().toString(), tokeurlArgumentCapture.getValue());
-        Map<String, String> params = (Map) entityArgumentCaptor.getValue().getEntity();
+        String payload = (String) entityArgumentCaptor.getValue().getEntity();
+        Map<String, String> params = JsonSupport.fromJson(payload, Map.class);
         Assert.assertEquals(5, params.size());
         Assert.assertEquals(authorizationCode, params.get("code"));
         Assert.assertEquals("authorization_code", params.get("grant_type"));
@@ -130,7 +132,7 @@ public class AccessTokenServiceTest {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         String idtokenStr = ResourceHelper.getResourceAsString("sso/oauth/openid/idtokenerror.json");
         when(invocationBuilder.post(any(Entity.class), ArgumentMatchers.eq(String.class))).thenReturn(idtokenStr);
-        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
         Assert.assertNotNull(tokenResponse);
         Assert.assertFalse(tokenResponse.indicatesSuccess());
         Assert.assertNotNull(tokenResponse.toErrorResponse());
@@ -140,14 +142,14 @@ public class AccessTokenServiceTest {
     public void getAccessTokenValidateClientAuthenticationMethod1() throws Exception {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_BASIC);
-        secretPostAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        secretPostAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
     }
 
     @Test(expected = IllegalStateException.class)
     public void getAccessTokenValidateClientAuthenticationMethod2() throws Exception {
         OAuthMetadata oAuthMetadata = getTestOAuthMetadata((InttraPrincipal) securityContext.getUserPrincipal());
         oAuthMetadata.getClientInfo().setAuthenticationMethodType(ClientAuthenticationMethodType.SECRET_POST);
-        secretBasicAccessTokenService.getAccessToken(oAuthMetadata, UUID.randomUUID().toString());
+        secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), "", UUID.randomUUID().toString());
     }
 
 }

@@ -110,6 +110,7 @@ environmentConfig:
   authApiURL: https://api-alpha.inttra.com/auth
   visibilityPortalUrl: https://visibility-alpha.inttra.com
   loginPortalUrl: https://login-alpha.inttra.com
+  ssoErrorUrl: https://my-alpha.inttra.com/error
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create

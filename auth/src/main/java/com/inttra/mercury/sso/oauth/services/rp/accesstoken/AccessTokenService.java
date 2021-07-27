@@ -1,10 +1,11 @@
 package com.inttra.mercury.sso.oauth.services.rp.accesstoken;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.inject.Inject;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
-import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OIDAuthenticationException;
+import com.inttra.mercury.util.JsonSupport;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.proc.BadJOSEException;
@@ -49,22 +50,23 @@ public abstract class AccessTokenService {
         this.jerseyClient = jerseyClient;
     }
 
-    public TokenResponse getAccessToken(OAuthMetadata oAuthMetadata, String authorizationCode) throws GeneralException, IOException, net.minidev.json.parser.ParseException {
+    public TokenResponse getAccessToken(OAuthClientInfo decryptedClientInfo, String tokenEndpointUri, String authorizationCode) throws GeneralException, IOException, net.minidev.json.parser.ParseException {
         try {
-            validateAuthenticationMethodType(oAuthMetadata.getClientInfo());
-            OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
-            Map<String, String> form = getTokenRequestParameters(authorizationCode, oAuthMetadata.getClientInfo());
-            WebTarget webResource = jerseyClient.target(providerMetadata.getTokenEndpointURI().toString());
+            validateAuthenticationMethodType(decryptedClientInfo);
+            Map<String, String> form = getTokenRequestParameters(authorizationCode, decryptedClientInfo);
+            WebTarget webResource = jerseyClient.target(tokenEndpointUri);
             Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_FORM_URLENCODED);
 
-            Map<String, String> headers = getHeaders(oAuthMetadata.getClientInfo());
+            Map<String, String> headers = getHeaders(decryptedClientInfo);
             if(headers != null && !headers.isEmpty()) {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     invocationBuilder = invocationBuilder.header(entry.getKey(), entry.getValue());
                 }
             }
-
-            String resultResponse = invocationBuilder.post(Entity.entity(form, MediaType.APPLICATION_FORM_URLENCODED_TYPE), String.class);
+            JsonNode jsonNode = JsonSupport.OBJECT_MAPPER.convertValue(form, JsonNode.class);
+            String payload = JsonSupport.toJson(jsonNode);
+            log.debug(payload);
+            String resultResponse = invocationBuilder.post(Entity.entity(payload, MediaType.APPLICATION_JSON), String.class);
             JSONObject resultObject = OAuthUtils.getJsonParser().parse(resultResponse, JSONObject.class);
             return OIDCTokenResponseParser.parse(resultObject);
         }
