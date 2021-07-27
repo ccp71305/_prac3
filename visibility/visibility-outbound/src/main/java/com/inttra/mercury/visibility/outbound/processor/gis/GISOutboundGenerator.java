@@ -189,11 +189,15 @@ public class GISOutboundGenerator {
 
     private void logEvent(MetaData metaData, String content, ContainerEventOutbound containerEventOutbound, boolean status, Exception failure, String s3FileName) {
         Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
-        String outboundKey = containerEventOutbound.getHashKey() + "_" + containerEventOutbound.getSortKey();
         if (status) {
-            tokens.put(outboundKey, Objects.requireNonNullElse(s3FileName, "ignored - no outbound generated"));
+            if (s3FileName == null) {
+                tokens.put(ProcessingConstants.CE_OUT_FILE, "IGNORED - no outbound generated");
+            } else {
+                tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
+                tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
+            }
         } else {
-            tokens.put(outboundKey, "FAILED - no outbound generated");
+            tokens.put(ProcessingConstants.CE_OUT_FILE, "FAILED - no outbound generated");
         }
         eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
     }

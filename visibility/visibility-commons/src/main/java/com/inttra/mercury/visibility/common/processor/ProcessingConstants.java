@@ -32,6 +32,8 @@ public class ProcessingConstants {
     public static final String INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
     public static final String EQUIPMENT_IDENTIFIER = "equipmentIdentifier";
     public static final String SUBSCRIPTION_KEY = "subscriptionHashKey";
+    public static final String CE_OUT_FILE = "containerEventOutboundS3FileName";
+    public static final String CE_OUT_BUCKET = "containerEventOutboundS3Bucket";
     public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
     public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
 
