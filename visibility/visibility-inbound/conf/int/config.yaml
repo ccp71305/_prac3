@@ -181,3 +181,11 @@ esConfiguration:
   endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
+
+esTrackingConfig:
+  endpointUrl: https://search-inttra-int-es-tx-tracker-dpoim7r77u3gen62ptekcw3tau.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+  index: txtrack-event-*
+  maxResultSize: 1000
+  maxResults: 100

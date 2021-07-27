@@ -5,7 +5,7 @@ import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
-import com.inttra.mercury.visibility.inbound.elasticsearch.AwsRequestSigner;
+import com.inttra.mercury.visibility.inbound.aws.AwsRequestSigner;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpHost;
 import org.elasticsearch.client.RestClient;

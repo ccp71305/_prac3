@@ -2,6 +2,10 @@ package com.inttra.mercury.visibility.inbound.elasticsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
+import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
+import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
+import com.inttra.mercury.visibility.inbound.reporting.model.ErrorReportRequest;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -107,12 +111,19 @@ public class ContainerEventInboundErrorReportServiceTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private Map<String, Object> sourceMap;
     private ContainerEventInboundErrorReportService containerEventInboundErrorReportService;
+    private VisibilityInboundApplicationConfig visibilityInboundApplicationConfig;
 
     @Before
     public void setup() throws IOException {
+        visibilityInboundApplicationConfig = new VisibilityInboundApplicationConfig();
+        ESTrackingConfig esTrackingConfig = new ESTrackingConfig();
+        esTrackingConfig.setIndex("index");
+        esTrackingConfig.setMaxResults(100);
+        esTrackingConfig.setMaxResultSize(100);
+        visibilityInboundApplicationConfig.setEsTrackingConfig(esTrackingConfig);
         searchHitsArray[0] = searchHit;
         sourceMap = objectMapper.readValue(sourceMapJson, new TypeReference<Map<String, Object>>(){});
-        containerEventInboundErrorReportService = new ContainerEventInboundErrorReportService(restHighLevelClient);
+        containerEventInboundErrorReportService = new ContainerEventInboundErrorReportService(restHighLevelClient, visibilityInboundApplicationConfig);
     }
 
     @Test
@@ -141,7 +152,8 @@ public class ContainerEventInboundErrorReportServiceTest {
                 "A",
                 "202109191815",
                 "Transformation failed");
-        List<String> result = containerEventInboundErrorReportService.getCarrierInboundErrors("test");
+        ErrorReportRequest errorReportRequest = new ErrorReportRequest("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrors(errorReportRequest);
         Assert.assertEquals(1, result.size());
         Assert.assertEquals(expected, result.get(0));
     }
@@ -160,7 +172,8 @@ public class ContainerEventInboundErrorReportServiceTest {
             searchHit.getSourceAsMap();
             result = sourceMap;
         }};
-        List<String> result = containerEventInboundErrorReportService.getCarrierInboundErrors("test");
+        ErrorReportRequest errorReportRequest = new ErrorReportRequest("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrors(errorReportRequest);
         Assert.assertEquals(0, result.size());
     }
 
@@ -176,7 +189,8 @@ public class ContainerEventInboundErrorReportServiceTest {
             response.getScrollId();
             result = "1";
         }};
-        List<String> result = containerEventInboundErrorReportService.getCarrierInboundErrors("test");
+        ErrorReportRequest errorReportRequest = new ErrorReportRequest("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrors(errorReportRequest);
         Assert.assertEquals(0, result.size());
     }
 

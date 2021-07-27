@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.elasticsearch;
+package com.inttra.mercury.visibility.inbound.reporting;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -6,6 +6,9 @@ import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.Annotation;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
+import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
+import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
+import com.inttra.mercury.visibility.inbound.reporting.model.ErrorReportRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.ClearScrollResponse;
@@ -40,8 +43,6 @@ import java.util.stream.Stream;
 @Slf4j
 public class ContainerEventInboundErrorReportService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    private static final int BATCH_SIZE = 3000;
-    private static final int ES_REQUEST_LIMIT = 100;
     private static final BoolQueryBuilder COMPONENT_SEARCH =
             QueryBuilders.boolQuery()
                     .should(QueryBuilders.matchQuery("component", "ce-"))
@@ -51,30 +52,31 @@ public class ContainerEventInboundErrorReportService {
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
                     .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success")))
                     .minimumShouldMatch(2);
-    private static final String REPORT_ES_INDEX = "txtrack-event-*";
     private static final DateTimeFormatter ES_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
     private final RestHighLevelClient restHighLevelClient;
+    private final ESTrackingConfig esTrackingConfig;
 
     @Inject
-    public ContainerEventInboundErrorReportService(RestHighLevelClient restHighLevelClient) {
+    public ContainerEventInboundErrorReportService(RestHighLevelClient restHighLevelClient,
+                                                   VisibilityInboundApplicationConfig visibilityInboundApplicationConfig) {
         this.restHighLevelClient = restHighLevelClient;
-
+        esTrackingConfig = visibilityInboundApplicationConfig.getEsTrackingConfig();
     }
 
-    public List<String> getCarrierInboundErrors(String scacCode) throws IOException {
+    public List<String> getInboundErrors(ErrorReportRequest errorReportRequest) throws IOException {
         List<String> errors = new ArrayList<>();
         SearchScrollRequest scrollRequest;
         final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
-        log.debug("Collecting report data for SCAC Code {}", scacCode);
+        log.debug("Collecting report data for SCAC Code {}", errorReportRequest.getScacCode());
 
-        SearchRequest searchRequest = createSearchRequest(scacCode, scroll);
+        SearchRequest searchRequest = createSearchRequest(errorReportRequest, scroll);
         SearchResponse response = restHighLevelClient.search(searchRequest, RequestOptions.DEFAULT);
         SearchHit[] searchHits = response.getHits().getHits();
         String scrollId = response.getScrollId();
         log.debug("total hits: " + response.getHits().totalHits);
 
         int counter = 1;
-        while (searchHits != null && searchHits.length > 0 && ++counter <= ES_REQUEST_LIMIT) {
+        while (searchHits != null && searchHits.length > 0 && ++counter <= esTrackingConfig.getMaxResults()) {
             errors.addAll(Arrays.stream(searchHits)
                     .filter(this::hasAnnotations)
                     .flatMap(this::getErrorReportRows)
@@ -87,22 +89,26 @@ public class ContainerEventInboundErrorReportService {
             searchHits = response.getHits().getHits();
         }
 
-        log.debug(String.format("Found %s errors for SCAC Code %s", errors.size(), scacCode));
+        log.debug(String.format("Found %s errors for SCAC Code %s", errors.size(), errorReportRequest.getScacCode()));
 
         ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
         clearScrollRequest.addScrollId(scrollId);
         ClearScrollResponse clearScrollResponse = restHighLevelClient.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-        log.debug(String.format("Cleared scroll status %s for SCAC Codes %s", clearScrollResponse.isSucceeded(), scacCode));
+        log.debug(String.format("Cleared scroll status %s for SCAC Codes %s", clearScrollResponse.isSucceeded(), errorReportRequest.getScacCode()));
         return errors;
     }
 
-    private SearchRequest createSearchRequest(String scacCode, Scroll scroll) {
-        String yesterday = LocalDate.now(Clock.systemUTC()).minusDays(1).atStartOfDay().format(ES_DATE_TIME_FORMAT);
-        String today = LocalDate.now(Clock.systemUTC()).atStartOfDay().format(ES_DATE_TIME_FORMAT);
+    private SearchRequest createSearchRequest(ErrorReportRequest errorReportRequest, Scroll scroll) {
+        LocalDateTime endDateTime = (errorReportRequest.getEndDate() == null)
+                ? LocalDate.now(Clock.systemUTC()).atStartOfDay()
+                : errorReportRequest.getEndDate().atStartOfDay();
+        LocalDateTime startDateTime = (errorReportRequest.getStartDate() == null)
+                ? endDateTime.minusDays(1)
+                : errorReportRequest.getStartDate().atStartOfDay();
         RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
-                .from(yesterday, true)
-                .to(today, false);
-        MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", scacCode);
+                .from(startDateTime.format(ES_DATE_TIME_FORMAT), true)
+                .to(endDateTime.format(ES_DATE_TIME_FORMAT), false);
+        MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", errorReportRequest.getScacCode());
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery()
                 .must(startDateRange)
                 .must(customerMatch)
@@ -111,12 +117,12 @@ public class ContainerEventInboundErrorReportService {
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
                 .query(boolQuery)
-                .size(BATCH_SIZE)
+                .size(esTrackingConfig.getMaxResultSize())
                 .sort("timestamp", SortOrder.ASC);
 
         return new SearchRequest()
                 .source(searchSourceBuilder)
-                .indices(REPORT_ES_INDEX)
+                .indices(esTrackingConfig.getIndex())
                 .scroll(scroll);
     }
 
