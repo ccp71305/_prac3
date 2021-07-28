@@ -142,6 +142,7 @@ public class GISOutboundGenerator {
     }
 
     private void persistToS3(String fileContents, String s3FileName) {
+        log.debug("Writing to S3: {}/{}", config.getOutboundS3Bucket(), s3FileName);
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3FileName, fileContents);
     }
 
