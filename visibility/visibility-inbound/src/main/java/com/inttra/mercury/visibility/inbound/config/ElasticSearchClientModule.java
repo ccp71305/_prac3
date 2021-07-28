@@ -21,7 +21,9 @@ public class ElasticSearchClientModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(RestHighLevelClient.class).toInstance(newClient(config));
+        if (config != null) {
+            bind(RestHighLevelClient.class).toInstance(newClient(config));
+        }
     }
 
     private RestHighLevelClient newClient(ElasticSearchServiceConfig config) {
