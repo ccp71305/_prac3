@@ -32,13 +32,16 @@ public class ContainerEventOutboundDao extends DynamoDBCrudRepository<ContainerE
 
     /**
      * Get outbound transactions where hash key = integrationProfileId) and sort key > creationTimestamp
+     * NOTE: sort_key is a composite of "unix timestamp"_"inbound container event hash key"
+     * To ignore _"inbound container event hash key" from the query, append "_g" to the creationTimestamp
+     * This will functionally ignore the trailing hash key
      * @param integrationProfileFormatId Integration Profile Format Id
      * @param creationTimestamp Earliest create time stamp
      * @return List of rows to be sent as outbound transactions
      */
     public List<ContainerEventOutbound> getUnprocessedTransactions(Integer integrationProfileFormatId, Date creationTimestamp) {
         String ipfId = String.valueOf(integrationProfileFormatId);
-        String dateAsString = String.valueOf(creationTimestamp.getTime());
+        String dateAsString = String.valueOf(creationTimestamp.getTime()) + "_g";
         return query(null, ipfId, dateAsString,"integrationProfileFormatId = :hashKeyValue and sequenceNumber > :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
