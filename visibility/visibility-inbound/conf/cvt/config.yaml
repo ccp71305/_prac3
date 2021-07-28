@@ -160,7 +160,7 @@ inboundProcessorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_ce_validate_dlq
 
 eventLoggingConfig:
-  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
+  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event_ce
   enabled: false
 
 esConfiguration:
