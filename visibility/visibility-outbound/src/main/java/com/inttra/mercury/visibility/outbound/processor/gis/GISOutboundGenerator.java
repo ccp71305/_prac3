@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -24,7 +25,6 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -69,7 +69,6 @@ public class GISOutboundGenerator {
         String s3FileName = createS3FileName(String.valueOf(ipfId));
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(listOfContainerEventOutbound -> createBatchFileContents(listOfContainerEventOutbound, s3FileName))
-                .filter(Objects::nonNull)
                 .forEach(fileContents -> {
                     fileCount.incrementAndGet();
                     persistToS3(fileContents, s3FileName);
@@ -142,8 +141,10 @@ public class GISOutboundGenerator {
     }
 
     private void persistToS3(String fileContents, String s3FileName) {
-        log.debug("Writing to S3: {}/{}", config.getOutboundS3Bucket(), s3FileName);
-        s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3FileName, fileContents);
+        if (!Strings.isNullOrEmpty(fileContents)) {
+            log.debug("Writing to S3: {}/{}", config.getOutboundS3Bucket(), s3FileName);
+            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3FileName, fileContents);
+        }
     }
 
     private String appendSlash(String input) {
