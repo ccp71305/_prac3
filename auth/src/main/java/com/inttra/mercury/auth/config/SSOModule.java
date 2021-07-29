@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.config;
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
 import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
@@ -37,8 +38,6 @@ import org.opensaml.xml.security.keyinfo.KeyInfoHelper;
 import org.opensaml.xml.signature.KeyInfo;
 import org.opensaml.xml.signature.SignatureTrustEngine;
 import org.opensaml.xml.signature.impl.ExplicitKeySignatureTrustEngine;
-import org.springframework.security.saml.key.JKSKeyManager;
-import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
 import java.io.IOException;
@@ -78,8 +77,8 @@ public class SSOModule extends AbstractModule {
     protected void configure() {
         log.info("creating keymanager");
         // Create and bind KeyManager.
-        JKSKeyManager keyManager = getNewKeyManager();
-        bind(KeyManager.class).toInstance(keyManager);
+        AuthKeyManager keyManager = getNewKeyManager();
+        bind(AuthKeyManager.class).toInstance(keyManager);
         bind(SamlConfig.class).toInstance(samlConfig);
         bind(EnvironmentConfig.class).toInstance(authServiceConfig.getEnvironmentConfig());
 
@@ -123,7 +122,7 @@ public class SSOModule extends AbstractModule {
         bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
     }
 
-    private JKSKeyManager getNewKeyManager() {
+    private AuthKeyManager getNewKeyManager() {
 
         Map<String, String> entityIdPasswordMap = new HashMap<>();
 
@@ -131,10 +130,11 @@ public class SSOModule extends AbstractModule {
         try {
             KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
             KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
             KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
             entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
             entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
-            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
+            return new AuthKeyManager(keyStore, entityIdPasswordMap, null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }

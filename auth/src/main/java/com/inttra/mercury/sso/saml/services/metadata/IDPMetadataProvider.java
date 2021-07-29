@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import org.joda.time.DateTime;
@@ -20,7 +21,6 @@ import org.opensaml.xml.signature.Signature;
 import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
-import org.springframework.security.saml.key.KeyManager;
 
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
@@ -34,14 +34,14 @@ import static com.inttra.mercury.sso.saml.services.metadata.MetadataHelper.getKe
 
 public class IDPMetadataProvider extends AbstractMetadataProvider {
 
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
 
     private static final String SAML_IDP_BASE_PATH = "/saml/idp";
     private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s/%s";
 
-    public IDPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
+    public IDPMetadataProvider(AuthKeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
         this.samlConfig = samlConfig;
     }

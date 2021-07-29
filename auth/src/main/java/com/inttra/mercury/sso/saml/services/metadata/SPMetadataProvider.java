@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
@@ -22,7 +23,6 @@ import org.opensaml.xml.signature.Signature;
 import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
-import org.springframework.security.saml.key.KeyManager;
 
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
@@ -40,14 +40,14 @@ import static com.inttra.mercury.sso.saml.services.metadata.MetadataHelper.getKe
  */
 public class SPMetadataProvider extends AbstractMetadataProvider {
 
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
 
     private static final String SAML_SP_BASE_PATH = "/saml/sp";
     private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s%s";
 
-    public SPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
+    public SPMetadataProvider(AuthKeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
         this.samlConfig = samlConfig;
     }
