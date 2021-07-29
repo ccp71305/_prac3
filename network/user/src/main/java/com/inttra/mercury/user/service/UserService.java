@@ -46,6 +46,8 @@ public class UserService {
     public static final String MISSING_USER_NAME = "Missing User's First or Sur Name";
     public static final String IDP_PROVIDER_INTTRA = "INTTRA";
     public static final String NEW_USER = "New";
+    public static final String CLIENT_PRINCIPAL_TYPE = "Client";
+
     private EmailValidator emailValidator;
     private MercuryUserService mercuryUserService;
     private InttraUserService inttraUserService;
@@ -321,6 +323,11 @@ public class UserService {
 
         if (INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString())
                 && (loggedInUser.getRoles().contains(NETWORK_ADMIN_ROLE) || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN_ROLE))) {
+            return mercuryUserService.getUserById(userId);
+        }
+
+        if(INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString()) &&
+            loggedInUser.getPrincipalType().equalsIgnoreCase(CLIENT_PRINCIPAL_TYPE)) {
             return mercuryUserService.getUserById(userId);
         }
 
