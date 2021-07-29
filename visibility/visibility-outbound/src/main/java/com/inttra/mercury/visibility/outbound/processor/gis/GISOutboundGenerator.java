@@ -66,7 +66,7 @@ public class GISOutboundGenerator {
         int transactionCount = containerEventOutboundList.size();
         log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
         AtomicInteger fileCount = new AtomicInteger(0);
-        String s3FileName = createS3FileName(String.valueOf(ipfId));
+        String s3FileName = createS3FileName(lastTransactionCreateDate.getTime(), String.valueOf(ipfId));
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(listOfContainerEventOutbound -> createBatchFileContents(listOfContainerEventOutbound, s3FileName))
                 .forEach(fileContents -> {
@@ -154,7 +154,7 @@ public class GISOutboundGenerator {
     }
 
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData) {
-        String s3FileName = createS3FileName(containerEventOutbound.getIntegrationProfileFormatId());
+        String s3FileName = createS3FileName(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0]), containerEventOutbound.getIntegrationProfileFormatId());
         String fileContent = generateTransaction(containerEventOutbound, metaData.getRootWorkflowId(), s3FileName);
         if (fileContent != null) {
             persistToS3(fileContent, s3FileName);
@@ -167,7 +167,7 @@ public class GISOutboundGenerator {
         return new Date(dateInMillis);
     }
 
-    private String createS3FileName(String ipfId) {
+    private String createS3FileName(long timeInMillis, String ipfId) {
         IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(String.valueOf(ipfId));
         if (ipf == null) {
             throw new IllegalArgumentException(String.format("Could not find IntegrationProfileFormat: %s", ipfId));
@@ -175,7 +175,7 @@ public class GISOutboundGenerator {
         return s3KeyPrefix +
                 ipf.getReceiverEdiId() + "_" +
                 ipf.getFormat()  + "_" +
-                Clock.systemUTC().instant().toEpochMilli()  + "_" +
+                timeInMillis  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + ".txt";
     }
 
