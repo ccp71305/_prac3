@@ -104,26 +104,21 @@ public class GISTransaction {
     }
 
     private String buildTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
-        try {
-            StringBuilder sb = new StringBuilder();
-            addLine(buildHDR315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildHSTATUSR315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildHDATETIM315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildHNAMECC315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDCONSIGN315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDSTATUS315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDSTSREF315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDSTSDT315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDSTSTXT315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDSTSLOC315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDTRANSMV315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDTRANLOC315(containerEventOutbound, containerEventInbound), sb);
-            addLine(buildDEQUIPM315(containerEventOutbound, containerEventInbound), sb);
-            return sb.toString();
-        } catch (Exception e) {
-            log.error("Failed to create outbound transaction for IPF ID: {}, Sort Key: {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-            return null;
-        }
+        StringBuilder sb = new StringBuilder();
+        addLine(buildHDR315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildHSTATUSR315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildHDATETIM315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildHNAMECC315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDCONSIGN315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDSTATUS315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDSTSREF315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDSTSDT315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDSTSTXT315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDSTSLOC315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDTRANSMV315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDTRANLOC315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDEQUIPM315(containerEventOutbound, containerEventInbound), sb);
+        return sb.toString();
     }
 
     private void addLine(String line, StringBuilder sb) {
@@ -289,7 +284,9 @@ public class GISTransaction {
                 ).append("\n");
             }
         }
-        return sb.substring(0, sb.length()-1);
+        return (sb.length() > 0)
+                ? sb.substring(0, sb.length()-1)
+                : null;
     }
 
     private Set<ReferenceType> getIncludedReferences(ContainerEventOutbound containerEventOutbound) {
