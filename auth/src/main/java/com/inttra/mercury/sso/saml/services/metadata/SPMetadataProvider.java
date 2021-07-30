@@ -81,8 +81,8 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         String entityId = samlConfig.getSp().getEntityId();
 
         X509Certificate certificate = keyManager.getCertificate(entityId);
-        Credential credential = keyManager.getCredential(entityId);
-        Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
+        Credential signatureCredential = keyManager.getCredential(entityId);
+        Signature signature = getSignature(signatureCredential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
         nameIDFormat.setFormat(NameIDType.UNSPECIFIED);
@@ -90,7 +90,10 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         SPSSODescriptor spssoDescriptor = buildSAMLObject(SPSSODescriptor.class, SPSSODescriptor.DEFAULT_ELEMENT_NAME);
         spssoDescriptor.getNameIDFormats().add(nameIDFormat);
         spssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
-        spssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+
+        for (Credential credential : keyManager.getAllCredential(entityId)) {
+            spssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        }
         spssoDescriptor.setAuthnRequestsSigned(true);
         spssoDescriptor.getSingleLogoutServices().addAll(getSingleLogoutServiceList(samlConfig.getSp()));
         spssoDescriptor.getAssertionConsumerServices().addAll(getAssertionConsumerServiceList(samlConfig.getSp()));

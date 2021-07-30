@@ -75,8 +75,8 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         String entityId = samlConfig.getIdp().getEntityId();
 
         X509Certificate certificate = keyManager.getCertificate(entityId);
-        Credential credential = keyManager.getCredential(entityId);
-        Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
+        Credential signatureCredential = keyManager.getCredential(entityId);
+        Signature signature = getSignature(signatureCredential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
         nameIDFormat.setFormat(NameIDType.UNSPECIFIED);
@@ -85,7 +85,10 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         idpssoDescriptor.getNameIDFormats().add(nameIDFormat);
         idpssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
         idpssoDescriptor.getSingleSignOnServices().addAll(getSingleSignOnServiceList(samlConfig));
-        idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+
+        for (Credential credential : keyManager.getAllCredential(entityId)) {
+            idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        }
         idpssoDescriptor.getSingleLogoutServices().addAll(getSingleLogOutService(samlConfig));
         idpssoDescriptor.setWantAuthnRequestsSigned(true);
 

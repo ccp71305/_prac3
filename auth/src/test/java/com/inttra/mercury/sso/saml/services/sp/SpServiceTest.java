@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.Token;
@@ -37,7 +38,6 @@ import org.opensaml.xml.parse.XMLParserException;
 import org.opensaml.xml.security.SecurityException;
 import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
-import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
 import javax.servlet.ServletOutputStream;
@@ -72,7 +72,7 @@ public class SpServiceTest {
 
     private SamlConfig samlConfig;
     private SpService spService;
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private DecoderService mockDecoderService = mock(DecoderService.class);
     private SAMLMessageDecoder mockMessageDecoder = mock(SAMLMessageDecoder.class);
     private EncoderService encoderService = new EncoderService();

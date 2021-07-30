@@ -1,8 +1,9 @@
 package com.inttra.mercury.sso.saml;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
+import com.inttra.mercury.auth.common.AuthKeyStore;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.IdpConfig;
-import com.inttra.mercury.auth.config.KeyStoreLocator;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
 import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
@@ -44,8 +45,6 @@ import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.io.Unmarshaller;
 import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.parse.XMLParserException;
-import org.springframework.security.saml.key.JKSKeyManager;
-import org.springframework.security.saml.key.KeyManager;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
@@ -64,7 +63,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.KeyStore;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.Security;
@@ -253,17 +251,10 @@ public class SamlTestHelper {
         return new ResourceMetadataProvider("sso/saml/sp/" + fileName, parserPool).getEntityDescriptor();
     }
 
-    public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
-
-        Map<String, String> entityIdPasswordMap = new HashMap<>();
-
+    public static AuthKeyManager getNewKeyManager(SamlConfig samlConfig) {
         try {
-            KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
-            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
-            entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
-            entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
-            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
+            AuthKeyStore keyStore = new AuthKeyStore(samlConfig);
+            return new AuthKeyManager(keyStore.getKeyStore(), keyStore.getEntityIdPasswordMap(), null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }
