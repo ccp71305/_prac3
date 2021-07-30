@@ -62,17 +62,16 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
                     for (int i=0;i<lines.length;i++) {
                         String line = lines[i];
                         String[] attr = line.split(",");
-                        logger.log("inttraReferenceNumber->" + attr[0]);
-                        logger.log("sequenceNr->" + attr[1]);
-                        logger.log("rootWorkflowId->" + attr[4]);
-                        logger.log("parentWorkflowId->" + attr[3]);
-                        logger.log("workflowId->" +  attr[2]);
-
-                        int response = bookingOutboundService.postReprocessRequest(attr[0],
-                                attr[1],
-                                attr[4],
-                                attr[3],
-                                attr[2]);
+                        String inttraReferenceNumber = attr[0];
+                        String sequenceNr = attr[1];
+                        String rootWorkflowId = attr[4];
+                        String parentWorkflowId = attr[3];
+                        String workflowId = attr[2];
+                        int response = bookingOutboundService.postReprocessRequest(inttraReferenceNumber,
+                                sequenceNr,
+                                rootWorkflowId,
+                                parentWorkflowId,
+                                workflowId);
                         if (logger != null) {
                             logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", attr[0], attr[4], response));
                         }
