@@ -6,7 +6,6 @@ import org.springframework.security.saml.key.JKSKeyManager;
 
 import java.security.KeyStore;
 import java.security.cert.X509Certificate;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -14,9 +13,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.inttra.mercury.auth.common.AuthKeyStore.KEY_ALIAS_SUFFIX_FORMAT;
-import static com.inttra.mercury.auth.common.AuthKeyStore.MAX_KEY_COUNT_FOR_SAME_ALIAS;
-import static com.inttra.mercury.auth.common.AuthKeyStore.SPLIT_CHAR_PIPE;
+import static com.inttra.mercury.auth.common.AuthKeyStore.*;
 
 public class AuthKeyManager extends JKSKeyManager {
 
@@ -49,14 +46,13 @@ public class AuthKeyManager extends JKSKeyManager {
     }
 
     public List<X509Certificate> getAllCertificates(String alias) {
-        List<X509Certificate> certificateList = new ArrayList<>();
-        int counter = 1;
-        while (counter <= MAX_KEY_COUNT_FOR_SAME_ALIAS) {
-            String tempAlias = String.format(KEY_ALIAS_SUFFIX_FORMAT, alias, counter);
-            certificateList.add(getCertificate(tempAlias));
-            counter++;
-        }
-        return certificateList;
+        List<String> filteredAliasList = SUFFIX_LIST.stream()
+                .map(str -> String.format(KEY_ALIAS_SUFFIX_FORMAT, alias, str))
+                .filter(this::containsAlias)
+                .collect(Collectors.toList());
+        return filteredAliasList.stream().map(tempAlias -> super.getCertificate(tempAlias))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.inttra.mercury.auth.common;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.config.SamlComponentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import lombok.Getter;
@@ -52,7 +53,6 @@ public class AuthKeyStore {
         this.keyStore.load(null, samlConfig.getKeyStorePassPhrase().toCharArray());
 
         addPrivateKeyFromConfig(samlConfig.getIdp());
-        addPrivateKeyFromConfig(samlConfig.getIdp());
         addPrivateKeyFromConfig(samlConfig.getSp());
     }
 
@@ -84,6 +84,11 @@ public class AuthKeyStore {
             CertificateException, NoSuchAlgorithmException, KeyStoreException, IOException {
         addPrivateKey(samlComponentConfig.getEntityId(), samlComponentConfig.getPrivateKey(),
                 samlComponentConfig.getCertificate(), samlComponentConfig.getKeyStorePassword());
+        if(!Strings.isNullOrEmpty(samlComponentConfig.getPrivateKey2()) &&
+                !Strings.isNullOrEmpty(samlComponentConfig.getCertificate2())) {
+            addPrivateKey(samlComponentConfig.getEntityId(), samlComponentConfig.getPrivateKey2(),
+                    samlComponentConfig.getCertificate2(), samlComponentConfig.getKeyStorePassword());
+        }
     }
 
     private void addPrivateKey(String alias, String privateKey, String certificate, String password)

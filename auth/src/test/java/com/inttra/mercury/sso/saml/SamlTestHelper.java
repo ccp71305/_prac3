@@ -138,7 +138,9 @@ public class SamlTestHelper {
         KeyPair keyPair = getKeyPair();
         return IdpConfig.builder()
                 .privateKey(getEncodedPrivateKey(keyPair))
-                .certificate(getEncodedCertificate(keyPair))
+                .certificate(getEncodedCertificate(keyPair, -5))
+                .privateKey2(getEncodedPrivateKey(keyPair))
+                .certificate2(getEncodedCertificate(keyPair, 100))
                 .clockSkew(300)
                 .expiresAfter(300)
                 .entityId(INTTRA_IDP_ENTITY_ID)
@@ -151,7 +153,7 @@ public class SamlTestHelper {
         KeyPair keyPair = getKeyPair();
         return IdpConfig.builder()
                 .privateKey(getEncodedPrivateKey(keyPair))
-                .certificate(getEncodedCertificate(keyPair))
+                .certificate(getEncodedCertificate(keyPair, 100))
                 .clockSkew(300)
                 .expiresAfter(300)
                 .entityId(INTTRA_IDP_ENTITY_ID)
@@ -176,7 +178,7 @@ public class SamlTestHelper {
         KeyPair keyPair = getKeyPair();
         return SpConfig.builder()
                 .privateKey(getEncodedPrivateKey(keyPair))
-                .certificate(getEncodedCertificate(keyPair))
+                .certificate(getEncodedCertificate(keyPair, 100))
                 .clockSkew(300)
                 .expiresAfter(300)
                 .entityId(INTTRA_SP_ENTITY_ID)
@@ -201,13 +203,13 @@ public class SamlTestHelper {
         return sw1.toString().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll("\n", "");
     }
 
-    private static String getEncodedCertificate(KeyPair keyPair) throws Exception {
+    private static String getEncodedCertificate(KeyPair keyPair, int expiresInDays) throws Exception {
 
-        Certificate certificate = createSelfSignedCert(keyPair);
+        Certificate certificate = createSelfSignedCert(keyPair, expiresInDays);
         return new String(Base64.getEncoder().encode(certificate.getEncoded()));
     }
 
-    public static X509Certificate createSelfSignedCert(KeyPair keyPair)
+    public static X509Certificate createSelfSignedCert(KeyPair keyPair, int expiresInDays)
             throws Exception
     {
         Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
@@ -217,12 +219,14 @@ public class SamlTestHelper {
         V1TBSCertificateGenerator certGen = new V1TBSCertificateGenerator();
 
         long time = System.currentTimeMillis();
+        Date startDate = new Date(time - 5000);
+        Date endDate = new Date(startDate.getTime() + expiresInDays * 86400000l);
 
         certGen.setSerialNumber(new ASN1Integer(BigInteger.valueOf(System.currentTimeMillis())));
         certGen.setIssuer(dn);
         certGen.setSubject(dn);
-        certGen.setStartDate(new Time(new Date(time - 5000)));
-        certGen.setEndDate(new Time(new Date(time + 30 * 60 * 1000)));
+        certGen.setStartDate(new Time(startDate));
+        certGen.setEndDate(new Time(endDate));
         certGen.setSignature(algorithmIdentifier);
         certGen.setSubjectPublicKeyInfo(SubjectPublicKeyInfo.getInstance(keyPair.getPublic().getEncoded()));
 
