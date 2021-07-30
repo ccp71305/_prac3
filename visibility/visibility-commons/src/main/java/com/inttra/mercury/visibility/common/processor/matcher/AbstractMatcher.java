@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -155,8 +156,13 @@ public abstract class AbstractMatcher {
                     Map<String, String> tokens = new HashMap<>(inboundTokens);
                     try {
                         containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
+                        LocalDateTime beforeSave = LocalDateTime.now(Clock.systemUTC());
                         log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId());
                         containerEventOutboundDao.save(containerEventOutbound);
+                        long delayInMills = ChronoUnit.MILLIS.between(beforeSave, LocalDateTime.now(Clock.systemUTC()));
+                        if (delayInMills/1000.0 > 30.0) {
+                            log.warn("Took {} seconds to save Container Event Outbound to DDB - {}", (delayInMills/1000.0), containerEventOutbound);
+                        }
                         tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
                         tokens.put(ProcessingConstants.SUBSCRIPTION_KEY, subscription.getHashKey());
                         metaData = getMetaData(containerEventOutbound);
@@ -222,14 +228,17 @@ public abstract class AbstractMatcher {
     }
 
     protected void sendToOutboundSqs(Map<String, String> tokens, MetaData metaData) {
-        log.debug("Sending new workflow {} to outbound SQS {}", metaData.getWorkflowId(),  outboundSQS.getUrl());
+        log.info("Sending outbound event IPF ID: {} Sort Key: {} to outbound SQS {}",
+                metaData.getProjections().getOrDefault(ProcessingConstants.CE_OUT_IPF, "<No IPF>"),
+                metaData.getProjections().getOrDefault(ProcessingConstants.CE_OUT_SORT, "<No Sort>"),
+                outboundSQS.getUrl());
         this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(metaData));
         tokens.put(ProcessingConstants.CE_OUT_DELIVERY, outboundSQS.getUrl());
     }
 
     protected void sendToOutboundTable(Map<String, String> tokens, IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
-        log.debug("Incremented transaction count for IPF {}, result = {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
+        log.info("Incremented transaction count for IPF {} to {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
         tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
     }
 
