@@ -57,7 +57,7 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
-                    String str = snsMessage.toString();
+                    String str = snsMessage.getMessage();
                     String[] lines = str.split("\n");
                     for (int i=0;i<lines.length;i++) {
                         String line = lines[i];
