@@ -9,7 +9,6 @@ import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
@@ -40,16 +39,13 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @WithLocalCache(cacheName = "PARTICIPANT_BY_QUERY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
-        try {
-            final Optional<List<NetworkParticipant>> participants = client.get(
-                    serviceDefinition.getUri(),
-                    params,
-                    new GenericType<List<NetworkParticipant>>() {
-                    });
-            return participants.orElse(Collections.emptyList());
-        } catch (BadRequestException badRequest) {
-            return Collections.emptyList();
-        }
+
+        final Optional<List<NetworkParticipant>> participants = client.get(
+                serviceDefinition.getUri(),
+                params,
+                new GenericType<List<NetworkParticipant>>() {
+                });
+        return participants.orElse(Collections.emptyList());
     }
 
     /**
@@ -96,10 +92,6 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @WithLocalCache(cacheName = "PARTICIPANT_BY_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Optional<NetworkParticipant> getById(int id) {
         String url = serviceUrl + id;
-        try {
-            return client.get(url, null, NetworkParticipant.class);
-        } catch (BadRequestException badRequest) {
-            return Optional.empty();
-        }
+        return client.get(url,null, NetworkParticipant.class);
     }
 }
