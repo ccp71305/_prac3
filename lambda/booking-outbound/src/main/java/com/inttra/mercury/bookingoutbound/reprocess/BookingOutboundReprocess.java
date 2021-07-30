@@ -8,6 +8,7 @@ import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.inttra.mercury.authhelper.Authorizer;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolean> {
     private final static ObjectMapper om = new ObjectMapper();
     private final Authorizer authorizer;
@@ -34,10 +36,12 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
 
     @Override
       public Boolean handleRequest(SNSEvent snsEvent,Context context) {
+        LambdaLogger lambdaLogger = context.getLogger();
+        lambdaLogger.log("Inside...." + snsEvent.toString());
         if(snsEvent != null && snsEvent.getRecords() != null) {
             List<SNSEvent.SNS> snsMessageList = snsEvent.getRecords().stream().filter(Objects::nonNull)
                     .map(SNSEvent.SNSRecord::getSNS).collect(Collectors.toList());
-            LambdaLogger lambdaLogger = context.getLogger();
+
             try {
                 BookingOutboundService bookingOutboundService = new BookingOutboundService(authorizer, lambdaLogger);
                 for (SNSEvent.SNS snsMessage : snsMessageList ) {
@@ -54,7 +58,9 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
+                    logger.log("Inside>>>>>>" + snsMessage.toString());
                     Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
+                    logger.log("Map>>>>>>" + attributemap);
                     String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
                     String workflowId = attributemap.get(WORKFLOW_ID).getValue();
                     int response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
