@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-@Slf4j
 public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolean> {
     private final static ObjectMapper om = new ObjectMapper();
     private final Authorizer authorizer;
