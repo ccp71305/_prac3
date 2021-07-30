@@ -57,18 +57,25 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
-                    logger.log("Inside>>>>>>" + snsMessage.toString());
-                    Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
-                    logger.log("Map>>>>>>" + attributemap);
-                    String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
-                    String workflowId = attributemap.get(WORKFLOW_ID).getValue();
-                    int response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
-                            attributemap.get(SEQUENCE_NUMBER).getValue(),
-                            workflowId,
-                            attributemap.get(PARENT_WORKFLOW_ID).getValue(),
-                            attributemap.get(ROOT_WORKFLOW_ID).getValue());
-                    if (logger != null) {
-                        logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", inttraRefNumber, workflowId, response));
+                    String str = snsMessage.toString();
+                    String[] lines = str.split("\n");
+                    for (int i=0;i<lines.length;i++) {
+                        String line = lines[i];
+                        String[] attr = line.split(",");
+                        logger.log("inttraReferenceNumber->" + attr[0]);
+                        logger.log("sequenceNr->" + attr[1]);
+                        logger.log("rootWorkflowId->" + attr[4]);
+                        logger.log("parentWorkflowId->" + attr[3]);
+                        logger.log("workflowId->" +  attr[2]);
+
+                        int response = bookingOutboundService.postReprocessRequest(attr[0],
+                                attr[1],
+                                attr[4],
+                                attr[3],
+                                attr[2]);
+                        if (logger != null) {
+                            logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", attr[0], attr[4], response));
+                        }
                     }
                 } catch (Exception e) {
                     if (logger != null) {
