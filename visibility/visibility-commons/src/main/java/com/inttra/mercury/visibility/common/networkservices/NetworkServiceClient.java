@@ -85,9 +85,6 @@ public class NetworkServiceClient {
                 lastException = wae;
             } catch (WebApplicationException wae) {
                 log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
-                if (wae.getResponse() != null && wae.getResponse().getStatus() == 400) {
-                    return null;
-                }
                 throw wae;
             }
         }
