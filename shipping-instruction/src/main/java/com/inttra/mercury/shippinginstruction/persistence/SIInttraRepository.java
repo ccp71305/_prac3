@@ -18,16 +18,14 @@ public class SIInttraRepository {
         this.inttraMapper = inttraMapper;
     }
 
-    public List<PackageType> getPackageTypeByCode(Set<String> packageTypeCode) {
-       return inttraMapper.getPackageType(packageTypeCode);
+    public List<PackageType> getPackageTypesByCodes(Set<String> packageTypeCode) {
+       return inttraMapper.getPackageTypes(packageTypeCode);
     }
 
     public PackageType getPackageType(String packageTypeCode){
-        Set<String> packageTypeCodeSet = new HashSet<String>();
-        packageTypeCodeSet.add(packageTypeCode);
-        List<PackageType> packageTypes = inttraMapper.getPackageType(packageTypeCodeSet);
-        if(packageTypes != null && packageTypes.size() > 0){
-            return packageTypes.get(0);
+        PackageType packageType = inttraMapper.getPackageTypeByCode(packageTypeCode);
+        if(packageType != null){
+            return packageType;
         }
         return PackageType.builder().build();
     }

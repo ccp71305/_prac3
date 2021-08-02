@@ -66,29 +66,7 @@ public class SIResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response saveDraft(@Context SecurityContext sc, SIDraft siDraft) {
-        Set<String> packageTypeCodes = new HashSet<String>();
-
-        if(siDraft.getCargo() != null){
-            siDraft.getCargo().forEach (x->{
-                if(x.getPackageTypeCode() != null){
-                    packageTypeCodes.add(x.getPackageTypeCode());
-                }
-            });
-        }
-
-        Map<String,PackageType> packageTypeMap = siInttraService.getPackageTypeByCode(packageTypeCodes);
-
-        if(siDraft.getCargo() != null){
-            siDraft.getCargo().forEach (x->{
-                if(x.getPackageTypeCode() != null){
-                    PackageType packageType = packageTypeMap.get(x.getPackageTypeCode());
-                    if(packageType != null) {
-                        x.setPackageTypeCode(String.valueOf(packageType.getPackageTypeId()));
-                        x.setPackageTypeDescription(packageType.getDescription());
-                    }
-                }
-            });
-        }
+        resolvePackageTypes(siDraft);
         SIDraftResponse response = siService.save(siDraft);
         return Response.ok(response).build();
     }
@@ -125,6 +103,32 @@ public class SIResource {
             }
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+    }
+
+    private void resolvePackageTypes(SIDraft siDraft) {
+        Set<String> packageTypeCodes = new HashSet<String>();
+
+        if (siDraft.getCargo() != null) {
+            siDraft.getCargo().forEach(x -> {
+                if (x.getPackageTypeCode() != null) {
+                    packageTypeCodes.add(x.getPackageTypeCode());
+                }
+            });
+        }
+
+        Map<String, PackageType> packageTypeMap = siInttraService.getPackageTypesByCodes(packageTypeCodes);
+
+        if (siDraft.getCargo() != null) {
+            siDraft.getCargo().forEach(x -> {
+                if (x.getPackageTypeCode() != null) {
+                    PackageType packageType = packageTypeMap.get(x.getPackageTypeCode());
+                    if (packageType != null) {
+                        x.setPackageTypeCode(String.valueOf(packageType.getPackageTypeId()));
+                        x.setPackageTypeDescription(packageType.getDescription());
+                    }
+                }
+            });
         }
     }
 }

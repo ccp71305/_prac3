@@ -19,9 +19,9 @@ public class SIInttraService {
        this.siInttraRepository = siInttraRepository;
     }
 
-    public Map<String,PackageType> getPackageTypeByCode(Set<String> codes){
+    public Map<String,PackageType> getPackageTypesByCodes(Set<String> codes){
         Map<String,PackageType> packageTypeCodeMap = new HashMap<String,PackageType>();
-        List<PackageType> packageTypeList = siInttraRepository.getPackageTypeByCode(codes);
+        List<PackageType> packageTypeList = siInttraRepository.getPackageTypesByCodes(codes);
         if(packageTypeList != null){
             packageTypeList.forEach(x->{
                 if(x.getAnsiCode() != null){
