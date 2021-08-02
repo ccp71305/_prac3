@@ -7,6 +7,8 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -51,5 +53,11 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     }
 
     private List<DynamoDbTableCreationCommandConfig> dynamoDbTableConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory inttraDatabase;
 }
 

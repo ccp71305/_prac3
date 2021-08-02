@@ -33,6 +33,7 @@
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
+        <mybatis.version>3.4.5</mybatis.version>
     </properties>
 
     <distributionManagement>
@@ -87,6 +88,11 @@
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-sqs</artifactId>
             <version>${aws.java.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mybatis</groupId>
+            <artifactId>mybatis</artifactId>
+            <version>${mybatis.version}</version>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
