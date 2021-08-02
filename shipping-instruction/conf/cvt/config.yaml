@@ -121,9 +121,9 @@ inttraDatabase:
   # the name of the JDBC driver, oracle DB
   driverClass: oracle.jdbc.driver.OracleDriver
   # the username
-  user: ${awsps:/inttra2/cvt/mercuryservices/inttradb/user}
+  user: ${awsps:/inttra2/cvt/mercuryservices/coredb/user}
   # the password
-  password: ${awsps:/inttra2/cvt/mercuryservices/inttradb/password}
+  password: ${awsps:/inttra2/cvt/mercuryservices/coredb/password}
   # the JDBC URL;
   url: jdbc:oracle:thin:@10.130.233.120:1521/cvt.nj.inttra.com
   # Connection pool Settings
