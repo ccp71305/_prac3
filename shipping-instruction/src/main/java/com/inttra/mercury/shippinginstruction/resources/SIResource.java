@@ -116,9 +116,7 @@ public class SIResource {
                 }
             });
         }
-
         Map<String, PackageType> packageTypeMap = siInttraService.getPackageTypesByCodes(packageTypeCodes);
-
         if (siDraft.getCargo() != null) {
             siDraft.getCargo().forEach(x -> {
                 if (x.getPackageTypeCode() != null) {
