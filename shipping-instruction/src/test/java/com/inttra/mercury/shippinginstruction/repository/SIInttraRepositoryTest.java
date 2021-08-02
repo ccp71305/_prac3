@@ -63,7 +63,7 @@ public class SIInttraRepositoryTest {
     @Test
     public void getPackageType() {
         PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
-        when(inttraSIMapper.getPackageType(any())).thenReturn(Arrays.asList(packageType));
+        when(inttraSIMapper.getPackageTypeByCode("ANS")).thenReturn(packageType);
         PackageType packageTypeResponse = siInttraRepository.getPackageType("ANS");
         assertEquals("ANS",packageTypeResponse.getAnsiCode());
         assertNotNull(packageTypeResponse.getPackageTypeId());
@@ -72,10 +72,10 @@ public class SIInttraRepositoryTest {
     @Test
     public void getPackageTypeByCode() {
         PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
-        when(inttraSIMapper.getPackageType(any())).thenReturn(Arrays.asList(packageType));
+        when(inttraSIMapper.getPackageTypes(any())).thenReturn(Arrays.asList(packageType));
         Set<String> packageTypeSet = new HashSet<String>();
         packageTypeSet.add("ANS");
-        List<PackageType> packageTypeResponse = siInttraRepository.getPackageTypeByCode(packageTypeSet);
+        List<PackageType> packageTypeResponse = siInttraRepository.getPackageTypesByCodes(packageTypeSet);
         assertEquals(true,packageTypeResponse.size() > 0);
     }
 }

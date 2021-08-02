@@ -13,5 +13,9 @@ public interface InttraSIMapper {
             "collection='codes' open='(' separator=',' close=')'>  #{item}</foreach>"," OR edifact_code IN ","<foreach item='item' index='index' " +
             "collection='codes' open='(' separator=',' close='))'>  #{item}</foreach>","</script>"
             })
-    List<PackageType> getPackageType(@Param("codes") Set<String> codes);
+    List<PackageType> getPackageTypes(@Param("codes") Set<String> codes);
+
+    @Select("SELECT package_type_id as packageTypeId,description as description,ansi_code as ansiCode,edifact_code as edifactCode FROM si2.SI_PACKAGE_TYPE " +
+            "where (ansi_code IN  #{code,jdbcType=VARCHAR} OR edifact_code IN #{code,jdbcType=VARCHAR})")
+    PackageType getPackageTypeByCode(@Param("code") String code);
 }

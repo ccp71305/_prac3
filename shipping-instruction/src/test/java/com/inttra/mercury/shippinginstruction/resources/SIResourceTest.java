@@ -22,11 +22,14 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -72,8 +75,16 @@ public class SIResourceTest {
 
     @Test
     public void createDraft() {
+        Cargo cargo1 = new Cargo();
+        cargo1.setPackageTypeCode("ANS");
+        request.setCargo(Arrays.asList(cargo1));
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).build();
+        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
+        Map<String,PackageType> packageTypeMap = new HashMap<String,PackageType>();
+        packageTypeMap.put("ANS",packageType);
+        packageTypeMap.put("ED",packageType);
+        when(siInttraService.getPackageTypesByCodes(any())).thenReturn(packageTypeMap);
         Response response = siResource.saveDraft(securityContext,request);
         assertNotNull(response);
     }
