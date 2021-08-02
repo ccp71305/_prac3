@@ -108,8 +108,8 @@ public class UserDao {
         mapper.deleteUser(userId);
     }
 
-    public List<UserRole> getAllRoles() {
-        return mapperReadOnly.getAllRoles();
+    public List<UserRole> getAllRoles(boolean displayOnly) {
+        return displayOnly ? mapperReadOnly.getAllDisplayRoles() : mapperReadOnly.getAllRoles();
     }
 
     public List<UserRole> getUserRoles(int userId) {

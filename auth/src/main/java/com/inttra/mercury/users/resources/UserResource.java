@@ -75,6 +75,7 @@ public class UserResource {
     public static final String MIGRATED_USER = "Migrated";
     public static final String NETWORK_ADMIN = "NETWORK_ADMIN";
     public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
+    public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
@@ -594,7 +595,7 @@ public class UserResource {
     @GET
     @Timed
     @Path("/roles")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN", "SUPER_ADMIN"})
     public List<UserRole> listUserRoles(@Context SecurityContext securityContext, @QueryParam("inttraCompanyId") Integer userCompanyId) {
         if(userCompanyId == null || userCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -611,7 +612,9 @@ public class UserResource {
 
         final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
 
-        List<UserRole> userRoles = persistenceLayer.getAllRoles();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        boolean displayOnlyRoles = !inttraPrincipal.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
+        List<UserRole> userRoles = persistenceLayer.getAllRoles(displayOnlyRoles);
         userRoles = userRoles.stream().filter(userRole -> modulesFromEntitlements.contains(userRole.getModule())).collect(Collectors.toList());
 
         if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {

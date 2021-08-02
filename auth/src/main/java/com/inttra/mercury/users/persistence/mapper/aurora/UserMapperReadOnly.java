@@ -106,6 +106,9 @@ public interface UserMapperReadOnly {
     List<User> searchUsers(UserSearchRequest userSearchRequest);
 
     @Select("SELECT role, module, description, role as name, 'new' as type, category from Role where display = 1")
+    List<UserRole> getAllDisplayRoles();
+
+    @Select("SELECT role, module, description, role as name, 'new' as type, category from Role")
     List<UserRole> getAllRoles();
 
     @Select("select nf.functionCode from NetworkFunction nf " +
