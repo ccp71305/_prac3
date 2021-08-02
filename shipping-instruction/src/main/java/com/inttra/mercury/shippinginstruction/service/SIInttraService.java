@@ -1,0 +1,41 @@
+package com.inttra.mercury.shippinginstruction.service;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.shippinginstruction.model.PackageType;
+import com.inttra.mercury.shippinginstruction.persistence.SIInttraRepository;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@Slf4j
+public class SIInttraService {
+    private SIInttraRepository siInttraRepository;
+
+    @Inject
+    public SIInttraService(SIInttraRepository siInttraRepository) {
+       this.siInttraRepository = siInttraRepository;
+    }
+
+    public Map<String,PackageType> getPackageTypeByCode(Set<String> codes){
+        Map<String,PackageType> packageTypeCodeMap = new HashMap<String,PackageType>();
+        List<PackageType> packageTypeList = siInttraRepository.getPackageTypeByCode(codes);
+        if(packageTypeList != null){
+            packageTypeList.forEach(x->{
+                if(x.getAnsiCode() != null){
+                    packageTypeCodeMap.put(x.getAnsiCode(),x);
+                }
+                if(x.getEdifactCode() != null) {
+                    packageTypeCodeMap.put(x.getEdifactCode(), x);
+                }
+            });
+        }
+        return  packageTypeCodeMap;
+    }
+
+    public PackageType getPackageType(String packageTypeCode){
+        return siInttraRepository.getPackageType(packageTypeCode);
+    }
+}
