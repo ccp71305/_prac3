@@ -164,7 +164,7 @@ pendingProcessorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_outbound_dlq
 
 eventLoggingConfig:
-  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
+  snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event_ce
   enabled: true
 
 esConfiguration:

@@ -7,6 +7,7 @@ import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
+import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.model.dynamodb.DynamoDBSIDraft;
 import lombok.extern.slf4j.Slf4j;

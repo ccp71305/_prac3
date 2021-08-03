@@ -6,6 +6,7 @@ import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
+import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;

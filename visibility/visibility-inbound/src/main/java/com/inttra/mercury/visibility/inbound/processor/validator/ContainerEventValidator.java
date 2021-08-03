@@ -305,8 +305,19 @@ public class ContainerEventValidator {
         return recipients.stream()
                 .filter(StringUtils::isNotBlank)
                 .map(String::trim)
-                .map(recipient -> participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
-                            .orElse(participantService.getByInntraCompanyId(recipient).orElse(null)))
+                .map(recipient -> {
+                    NetworkParticipant networkParticipant;
+                    try {
+                        networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
+                                .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
+                    } catch (Exception exception) {
+                        networkParticipant = null;
+                    }
+                    if (networkParticipant == null) {
+                        log.warn("{} is not a valid Shared Alias, Alias, or INTTRA Company ID. Skipping recipient", recipient);
+                    }
+                    return networkParticipant;
+                })
                 .filter((Objects::nonNull))
                 .collect(Collectors.toSet());
     }

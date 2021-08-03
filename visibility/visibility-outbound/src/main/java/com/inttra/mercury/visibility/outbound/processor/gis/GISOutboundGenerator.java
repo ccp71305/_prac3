@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -24,7 +25,6 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -66,10 +66,9 @@ public class GISOutboundGenerator {
         int transactionCount = containerEventOutboundList.size();
         log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
         AtomicInteger fileCount = new AtomicInteger(0);
-        String s3FileName = createS3FileName(String.valueOf(ipfId));
+        String s3FileName = createS3FileName(lastTransactionCreateDate.getTime(), String.valueOf(ipfId));
         splitListPerBatchSize(containerEventOutboundList, batchSize)
                 .map(listOfContainerEventOutbound -> createBatchFileContents(listOfContainerEventOutbound, s3FileName))
-                .filter(Objects::nonNull)
                 .forEach(fileContents -> {
                     fileCount.incrementAndGet();
                     persistToS3(fileContents, s3FileName);
@@ -98,18 +97,9 @@ public class GISOutboundGenerator {
         StringBuilder sb = new StringBuilder();
         String rootWorkflowId = randomGenerator.randomUUID();
         for (ContainerEventOutbound containerEventOutbound : containerEventOutboundList) {
-            MetaData metaData = createMetaData(rootWorkflowId);
-            try {
-                String result =  generateTransaction(containerEventOutbound);
-                if (result == null) {
-                    logEvent(metaData, null, containerEventOutbound, true, null, null);
-                } else {
-                    sb.append(result).append("\n");
-                    logEvent(metaData, null, containerEventOutbound, true, null, s3FileName);
-                }
-            } catch (Exception e) {
-                log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-                logEvent(metaData, null, containerEventOutbound, false, e, null);
+            String result =  generateTransaction(containerEventOutbound, rootWorkflowId, s3FileName);
+            if (result != null) {
+                sb.append(result).append("\n");
             }
         }
         return (sb.length() > 0)
@@ -117,12 +107,29 @@ public class GISOutboundGenerator {
                 :null;
     }
 
-    private String generateTransaction(ContainerEventOutbound containerEventOutbound) {
-        if (containerEventOutbound.getGisOutboundDetails() == null) {
-            containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
+    private String generateTransaction(ContainerEventOutbound containerEventOutbound,
+                                       String rootWorkflowId,
+                                       String s3FileName) {
+        MetaData metaData = createMetaData(rootWorkflowId);
+        String gisData = null;
+        ContainerEvent containerEvent = null;
+        try {
+            if (containerEventOutbound.getGisOutboundDetails() == null) {
+                containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
+            }
+
+            containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
+            gisData = gisTransaction.build(containerEventOutbound, containerEvent);
+            if (gisData != null) {
+                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, s3FileName);
+            } else {
+                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, null);
+            }
+        } catch (Exception e) {
+            log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
+            logEvent(metaData, null, containerEventOutbound, containerEvent, false, e, null);
         }
-        ContainerEvent containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
-        return gisTransaction.build(containerEventOutbound, containerEvent);
+        return gisData;
     }
 
     private ContainerEvent getInboundContainerEvent(String inboundContainerEventId) {
@@ -134,7 +141,10 @@ public class GISOutboundGenerator {
     }
 
     private void persistToS3(String fileContents, String s3FileName) {
-        s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3FileName, fileContents);
+        if (!Strings.isNullOrEmpty(fileContents)) {
+            log.debug("Writing to S3: {}/{}", config.getOutboundS3Bucket(), s3FileName);
+            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), s3FileName, fileContents);
+        }
     }
 
     private String appendSlash(String input) {
@@ -144,14 +154,10 @@ public class GISOutboundGenerator {
     }
 
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData) {
-        String s3FileName = createS3FileName(containerEventOutbound.getIntegrationProfileFormatId());
-        String fileContent = generateTransaction(containerEventOutbound);
-        if (fileContent == null) {
-            log.warn("Preference settings prevented outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey());
-            logEvent(metaData, null, containerEventOutbound, true, null, null);
-        } else {
+        String s3FileName = createS3FileName(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0]), containerEventOutbound.getIntegrationProfileFormatId());
+        String fileContent = generateTransaction(containerEventOutbound, metaData.getRootWorkflowId(), s3FileName);
+        if (fileContent != null) {
             persistToS3(fileContent, s3FileName);
-            logEvent(metaData, null, containerEventOutbound, true, null, s3FileName);
         }
     }
 
@@ -161,7 +167,7 @@ public class GISOutboundGenerator {
         return new Date(dateInMillis);
     }
 
-    private String createS3FileName(String ipfId) {
+    private String createS3FileName(long timeInMillis, String ipfId) {
         IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(String.valueOf(ipfId));
         if (ipf == null) {
             throw new IllegalArgumentException(String.format("Could not find IntegrationProfileFormat: %s", ipfId));
@@ -169,7 +175,7 @@ public class GISOutboundGenerator {
         return s3KeyPrefix +
                 ipf.getReceiverEdiId() + "_" +
                 ipf.getFormat()  + "_" +
-                Clock.systemUTC().instant().toEpochMilli()  + "_" +
+                timeInMillis  + "_" +
                 Clock.systemUTC().instant().toEpochMilli()  + ".txt";
     }
 
@@ -187,8 +193,15 @@ public class GISOutboundGenerator {
                 .build();
     }
 
-    private void logEvent(MetaData metaData, String content, ContainerEventOutbound containerEventOutbound, boolean status, Exception failure, String s3FileName) {
+    private void logEvent(MetaData metaData,
+                          String content,
+                          ContainerEventOutbound containerEventOutbound,
+                          ContainerEvent containerEvent,
+                          boolean status,
+                          Exception failure,
+                          String s3FileName) {
         Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
+        tokens.putAll(ProcessingConstants.buildContainerEventTokens(containerEvent));
         if (status) {
             if (s3FileName == null) {
                 tokens.put(ProcessingConstants.CE_OUT_FILE, "IGNORED - no outbound generated");

@@ -110,3 +110,25 @@ cloudFormationConfig:
     DynamoDbEnvironment: inttra2_test
     TableStreamSNSTopic: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_pi_si
     BucketLoggingDestinationBucket: inttra2-logs
+
+dynamoDbTableConfig:
+  - tableName: siDraft
+    readThroughput: 5
+    writeThroughput: 5
+
+# Database settings.
+inttraDatabase:
+  # the name of the JDBC driver, oracle DB
+  driverClass: oracle.jdbc.driver.OracleDriver
+  # the username
+  user: ${awsps:/inttra2/cvt/mercuryservices/coredb/user}
+  # the password
+  password: ${awsps:/inttra2/cvt/mercuryservices/coredb/password}
+  # the JDBC URL;
+  url: jdbc:oracle:thin:@10.130.233.120:1521/cvt.nj.inttra.com
+  # Connection pool Settings
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
