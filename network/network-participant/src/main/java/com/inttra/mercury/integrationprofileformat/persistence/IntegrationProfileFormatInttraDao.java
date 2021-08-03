@@ -19,4 +19,8 @@ public class IntegrationProfileFormatInttraDao {
     public List<SubscriptionIPF> getIntegrationProfileFormatsByCompany(int inttraCompanyId, int serviceId) {
         return mapper.getIntegrationProfileFormatsByCompany(inttraCompanyId,serviceId);
     }
+
+    public List<SubscriptionIPF> getAllShippingInstructionIntegrationProfileFormats() {
+        return mapper.getAllShippingInstructionIntegrationProfileFormats();
+    }
 }
