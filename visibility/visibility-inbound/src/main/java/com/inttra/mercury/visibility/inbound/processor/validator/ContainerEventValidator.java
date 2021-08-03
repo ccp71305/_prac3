@@ -29,7 +29,6 @@ import org.apache.http.HttpStatus;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
 import java.util.Collections;
@@ -311,11 +310,11 @@ public class ContainerEventValidator {
                     try {
                         networkParticipant = participantService.resolveAliasByInttraCompanyId(carrier.getInttraCompanyId(), recipient)
                                 .orElse(participantService.getByInntraCompanyId(recipient).orElse(null));
-                    } catch (BadRequestException badRequestException) {
+                    } catch (Exception exception) {
                         networkParticipant = null;
                     }
                     if (networkParticipant == null) {
-                        log.warn("{} is not a valid Shared Alias, Alis, or INTTRA Company ID. Skipping recipient", recipient);
+                        log.warn("{} is not a valid Shared Alias, Alias, or INTTRA Company ID. Skipping recipient", recipient);
                     }
                     return networkParticipant;
                 })
