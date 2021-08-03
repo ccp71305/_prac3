@@ -21,16 +21,18 @@ public class SIInttraService {
 
     public Map<String,PackageType> getPackageTypesByCodes(Set<String> codes){
         Map<String,PackageType> packageTypeCodeMap = new HashMap<String,PackageType>();
-        List<PackageType> packageTypeList = siInttraRepository.getPackageTypesByCodes(codes);
-        if(packageTypeList != null){
-            packageTypeList.forEach(x->{
-                if(x.getAnsiCode() != null){
-                    packageTypeCodeMap.put(x.getAnsiCode(),x);
-                }
-                if(x.getEdifactCode() != null) {
-                    packageTypeCodeMap.put(x.getEdifactCode(), x);
-                }
-            });
+        if(codes != null && codes.size() >0) {
+            List<PackageType> packageTypeList = siInttraRepository.getPackageTypesByCodes(codes);
+            if (packageTypeList != null) {
+                packageTypeList.forEach(x -> {
+                    if (x.getAnsiCode() != null) {
+                        packageTypeCodeMap.put(x.getAnsiCode(), x);
+                    }
+                    if (x.getEdifactCode() != null) {
+                        packageTypeCodeMap.put(x.getEdifactCode(), x);
+                    }
+                });
+            }
         }
         return  packageTypeCodeMap;
     }
