@@ -31,4 +31,7 @@ public class SubscriptionIPFInttraService {
         return subscriptionIPFList;
     }
 
+    public List<SubscriptionIPF> getAllShippingInstructionIntegrationProfileFormats() {
+        return integrationProfileFormatInttraDao.getAllShippingInstructionIntegrationProfileFormats();
+    }
 }

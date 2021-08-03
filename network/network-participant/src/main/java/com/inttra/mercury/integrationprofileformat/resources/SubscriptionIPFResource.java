@@ -22,7 +22,6 @@ import lombok.extern.java.Log;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
@@ -136,10 +135,17 @@ public class SubscriptionIPFResource {
     public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId,
                                                                                 @QueryParam("contextCodes") String contextCodes, @QueryParam("module") String module) {
         NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
-        if(ModuleType.ShippingInstruction.getCode().equalsIgnoreCase(module) || ModuleType.ShippingInstruction.name().equalsIgnoreCase(module)){
+        if (ModuleType.ShippingInstruction.getCode().equalsIgnoreCase(module) || ModuleType.ShippingInstruction.name().equalsIgnoreCase(module)) {
             return subscriptionIPFInttraService.getIntegrationProfileFormatsByCompany(networkParticipant, 2);
-        }else {
+        } else {
             return subscriptionIPFService.getIntegrationProfileFormats(networkParticipant, contextCodes);
         }
+    }
+
+
+    @GET
+    @Path("/module/shipping-instruction/all")
+    public List<SubscriptionIPF> getAllShippingInstructionIntegrationProfileFormats() {
+        return subscriptionIPFInttraService.getAllShippingInstructionIntegrationProfileFormats();
     }
 }
