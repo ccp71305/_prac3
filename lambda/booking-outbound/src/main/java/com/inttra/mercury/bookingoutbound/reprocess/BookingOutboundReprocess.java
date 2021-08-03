@@ -35,48 +35,49 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
     @Override
     public Boolean handleRequest(SNSEvent snsEvent,Context context) {
         LambdaLogger lambdaLogger = context.getLogger();
-        lambdaLogger.log("---------Start------------------");
-        lambdaLogger.log("Parameter Received :" + snsEvent);
+        lambdaLogger.log("Received Message -> " + snsEvent);
         if(snsEvent != null && snsEvent.getRecords() != null) {
             List<SNSEvent.SNS> snsMessageList = snsEvent.getRecords().stream().filter(Objects::nonNull)
                     .map(SNSEvent.SNSRecord::getSNS).collect(Collectors.toList());
-
-            lambdaLogger.log("snsMessageList :" + snsMessageList);
             try {
                 BookingOutboundService bookingOutboundService = new BookingOutboundService(authorizer, lambdaLogger);
                 for (SNSEvent.SNS snsMessage : snsMessageList ) {
-                    lambdaLogger.log("snsMessage :" + snsMessage);
                     processSNSMessage(snsMessage, lambdaLogger, bookingOutboundService);
                 }
             } catch (Exception exception) {
                 return false;
             }
         }
-        lambdaLogger.log("---------End------------------");
         return true;
     }
 
     private void processSNSMessage(SNS snsMessage, LambdaLogger logger, BookingOutboundService bookingOutboundService) throws Exception {
+        String inttraReferenceNumber=null;
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
-                    Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
-                    logger.log("attributemap :" + attributemap);
-                    String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
-                    String workflowId = attributemap.get(WORKFLOW_ID).getValue();
-                    logger.log("Before Calling postReprocessRequest");
-                    int response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
-                            attributemap.get(SEQUENCE_NUMBER).getValue(),
-                            workflowId,
-                            attributemap.get(PARENT_WORKFLOW_ID).getValue(),
-                            attributemap.get(ROOT_WORKFLOW_ID).getValue());
-                    logger.log("After Calling postReprocessRequest");
-                    if (logger != null) {
-                        logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", inttraRefNumber, workflowId, response));
+                    String messageBody = snsMessage.getMessage();
+                    String[] lines = messageBody.split("\n");
+                    for (String line : lines) {
+                        String[] attributes = line.split(",");
+                        inttraReferenceNumber = attributes[0];
+                        String sequenceNr = attributes[1];
+                        String workflowId = attributes[2];
+                        String parentWorkflowId = attributes[3];
+                        String rootWorkflowId = attributes[4];
+
+                        int response = bookingOutboundService.postReprocessRequest(inttraReferenceNumber,
+                                sequenceNr,
+                                rootWorkflowId,
+                                parentWorkflowId,
+                                workflowId);
+                        if (logger != null) {
+                            logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", inttraReferenceNumber, workflowId, response));
+                        }
                     }
                 } catch (Exception e) {
                     if (logger != null) {
-                        logger.log("Could not reprocess booking for IR#: " + snsMessage.getMessageAttributes().get(INTTRA_REF_NUMBER).getValue() + " " + e.getMessage());
+                        logger.log(String.format("Could not reprocess booking for IR#: %s, Error: %s",  inttraReferenceNumber, e.getMessage()));
                     }
                     throw e;
                 }
