@@ -8,7 +8,6 @@ import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.inttra.mercury.authhelper.Authorizer;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.List;
@@ -34,47 +33,46 @@ public class BookingOutboundReprocess implements RequestHandler<SNSEvent, Boolea
     }
 
     @Override
-      public Boolean handleRequest(SNSEvent snsEvent,Context context) {
+    public Boolean handleRequest(SNSEvent snsEvent,Context context) {
         LambdaLogger lambdaLogger = context.getLogger();
-        lambdaLogger.log("Inside...." + snsEvent.toString());
+        lambdaLogger.log("---------Start------------------");
+        lambdaLogger.log("Parameter Received :" + snsEvent);
         if(snsEvent != null && snsEvent.getRecords() != null) {
             List<SNSEvent.SNS> snsMessageList = snsEvent.getRecords().stream().filter(Objects::nonNull)
                     .map(SNSEvent.SNSRecord::getSNS).collect(Collectors.toList());
 
+            lambdaLogger.log("snsMessageList :" + snsMessageList);
             try {
                 BookingOutboundService bookingOutboundService = new BookingOutboundService(authorizer, lambdaLogger);
                 for (SNSEvent.SNS snsMessage : snsMessageList ) {
+                    lambdaLogger.log("snsMessage :" + snsMessage);
                     processSNSMessage(snsMessage, lambdaLogger, bookingOutboundService);
                 }
             } catch (Exception exception) {
                 return false;
             }
         }
+        lambdaLogger.log("---------End------------------");
         return true;
     }
 
-      private void processSNSMessage(SNS snsMessage, LambdaLogger logger, BookingOutboundService bookingOutboundService) throws Exception {
+    private void processSNSMessage(SNS snsMessage, LambdaLogger logger, BookingOutboundService bookingOutboundService) throws Exception {
         if (!StringUtils.isNullOrEmpty(snsMessage.getMessage()) && !StringUtils.isNullOrEmpty(snsMessage.getMessageId())) {
             if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
                 try {
-                    String str = snsMessage.getMessage();
-                    String[] lines = str.split("\n");
-                    for (int i=0;i<lines.length;i++) {
-                        String line = lines[i];
-                        String[] attr = line.split(",");
-                        String inttraReferenceNumber = attr[0];
-                        String sequenceNr = attr[1];
-                        String rootWorkflowId = attr[4];
-                        String parentWorkflowId = attr[3];
-                        String workflowId = attr[2];
-                        int response = bookingOutboundService.postReprocessRequest(inttraReferenceNumber,
-                                sequenceNr,
-                                rootWorkflowId,
-                                parentWorkflowId,
-                                workflowId);
-                        if (logger != null) {
-                            logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", attr[0], attr[4], response));
-                        }
+                    Map<String, SNSEvent.MessageAttribute> attributemap = snsMessage.getMessageAttributes();
+                    logger.log("attributemap :" + attributemap);
+                    String inttraRefNumber = attributemap.get(INTTRA_REF_NUMBER).getValue();
+                    String workflowId = attributemap.get(WORKFLOW_ID).getValue();
+                    logger.log("Before Calling postReprocessRequest");
+                    int response = bookingOutboundService.postReprocessRequest(inttraRefNumber,
+                            attributemap.get(SEQUENCE_NUMBER).getValue(),
+                            workflowId,
+                            attributemap.get(PARENT_WORKFLOW_ID).getValue(),
+                            attributemap.get(ROOT_WORKFLOW_ID).getValue());
+                    logger.log("After Calling postReprocessRequest");
+                    if (logger != null) {
+                        logger.log(String.format("Booking Reprocess invoked for IR#: %s WorkflowId: %s Response %s", inttraRefNumber, workflowId, response));
                     }
                 } catch (Exception e) {
                     if (logger != null) {
