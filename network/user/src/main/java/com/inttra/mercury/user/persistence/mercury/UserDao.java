@@ -8,9 +8,11 @@ import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
@@ -18,16 +20,30 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.user.utils.Constants.MODULE_RATES;
+import static com.inttra.mercury.user.utils.Constants.MODULE_VAS;
+import static com.inttra.mercury.user.utils.Constants.ROOT_PATH_RATES;
+import static com.inttra.mercury.user.utils.Constants.ROOT_PATH_VAS;
+
 @Slf4j
 public class UserDao {
 
     private UserReadOnlyMapper userReadOnlyMapper;
     private UserMapper userMapper;
 
+    private final List<Entitlement> defaultEntitlements;
+
+
     @Inject
     public UserDao(UserReadOnlyMapper userReadOnlyMapper, UserMapper userMapper) {
         this.userReadOnlyMapper = userReadOnlyMapper;
         this.userMapper = userMapper;
+        this.defaultEntitlements = getDefaultEntitlements();
+    }
+
+    private List<Entitlement> getDefaultEntitlements() {
+        return Arrays.asList(Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
+                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build());
     }
 
     public String getInttraCompanyIdForUserLogin(String loginName) {
@@ -78,11 +94,20 @@ public class UserDao {
     }
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
-        return userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
+        List<Entitlement> entitlements = userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
+        final int networkParticipantId = (entitlements != null && entitlements.size() > 0) ? entitlements.get(0).getNetworkParticipantId() : 0 ;
+        defaultEntitlements.stream().forEach(entitlement -> {
+            if(!entitlements.stream().anyMatch(entment -> entment.getModule().equalsIgnoreCase(entitlement.getModule()))) {
+                Entitlement defEntitlement = JsonSupport.deepCopy(entitlement);
+                defEntitlement.setNetworkParticipantId(networkParticipantId);
+                entitlements.add(defEntitlement);
+            }
+        });
+        return entitlements;
     }
 
     public Set<String> getEntitlementModules(String inttraCompanyId) {
-        List<Entitlement> entitlements = userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
+        List<Entitlement> entitlements = getEntitlements(inttraCompanyId);
         if (entitlements != null && entitlements.size() > 0) {
             return entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet());
         } else {
