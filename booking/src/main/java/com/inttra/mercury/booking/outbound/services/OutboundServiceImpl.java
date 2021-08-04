@@ -115,6 +115,7 @@ public class OutboundServiceImpl implements OutboundService {
     private WebHookService webHookService;
     private BookingConfig bookingConfig;
     private EmailSenderConfig emailSenderConfig;
+    private PartyNameAddressFormatter partyNameAddressFormatter;
     private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -140,7 +141,8 @@ public class OutboundServiceImpl implements OutboundService {
         WebHookService webHookService,
         IntegrationProfileFormatService integrationProfileFormatService,
         BookingConfig bookingConfig,
-        EmailSenderConfig emailSenderConfig) {
+        EmailSenderConfig emailSenderConfig,
+        PartyNameAddressFormatter partyNameAddressFormatter) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -161,6 +163,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.bookingConfig = bookingConfig;
         this.emailSenderConfig = emailSenderConfig;
+        this.partyNameAddressFormatter = partyNameAddressFormatter;
     }
 
     @Override
@@ -319,6 +322,7 @@ public class OutboundServiceImpl implements OutboundService {
             latestCustomerContract = latestCustomerBookingDetail.getPayload();
             EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
             SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
+            partyNameAddressFormatter.formatPartyAddressGeneralComments(latestCustomerContract);
             latestCustomerContract = enrichmentService.enrich(latestCustomerContract, latestCustomerEnrichedAttributes, 0, false, false, false);
             // remove carrierScac
             latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
@@ -442,6 +446,7 @@ public class OutboundServiceImpl implements OutboundService {
             Contract contractForSupplementation = bookingDetail.getPayload();
             SupplementationUtil.supplementOutboundContract(contractForSupplementation, booking);
             Contract copyOfContract = enrichmentService.enrich(contractForSupplementation, bookingDetail.getEnrichedAttributes(), ownerNetworkParticipantId, true);
+            partyNameAddressFormatter.formatPartyAddressGeneralComments(copyOfContract);
             copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
             List<Action> emailActions = CollectionSupport.list(Action.builder().actionType(ActionType.EMAIL).refId(email).build());
 
@@ -514,7 +519,8 @@ public class OutboundServiceImpl implements OutboundService {
 
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-            SupplementationUtil.supplementOutboundContract(inputContract, booking);
+            SupplementationUtil.supplementOutboundContract(inputContract, booking);          
+            partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
 
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
@@ -975,6 +981,8 @@ public class OutboundServiceImpl implements OutboundService {
         // enrich the contract. No Alias resolution is needed.
         Contract contractForSupplementation = bookingDetail.getPayload();
         SupplementationUtil.supplementOutboundContract(contractForSupplementation, booking);
+        // Format party name address general comments
+        partyNameAddressFormatter.formatPartyAddressGeneralComments(contractForSupplementation);
         Contract contract = enrichmentService.enrich(contractForSupplementation, bookingDetail.getEnrichedAttributes(), actor.getNetworkParticipantId(), false, false, false);
         bookingDetail.setPayload(contract);
         return bookingDetail;
