@@ -42,7 +42,7 @@ public class Equipments {
     private WeightType tareWeightUOM;
     private String airFlow;
     private AirFlowType airFlowUOM;
-    private Integer temperature;
+    private Float temperature;
     private TemperatureType temperatureUOM;
     private List<String> temperatureControlInstructions = new ArrayList<String>();
     private Boolean nonActiveReefer;
