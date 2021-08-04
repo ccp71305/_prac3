@@ -37,6 +37,7 @@ public class BookingOutboundService {
                     append("\", \"workflowId\":\"").append(workflowId).
                     append("\", \"parentWorkflowId\":\"").append(parentWorkflowId).
                     append("\", \"rootWorkflowId\":\"").append(rootWorkflowId).append("\"}");
+            logger.log("Payload -> " + payload);
             Response response =  post(bookingServiceOutboundEndpoint, payload.toString(), authorizer.getToken().getAccessToken());
             return response.getStatus();
         } catch (Exception exception) {
