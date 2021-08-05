@@ -852,6 +852,14 @@ public class UserService {
         userDao.setPasswordAndActivateUser(changePasswordRequest);
     }
 
+    public void activateSSOUser(User user) {
+        if (user != null
+                && !Strings.isNullOrEmpty(user.getIdpProvider())
+                && !IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
+            userDao.activateUser(user.getLoginName());
+        }
+    }
+
     public UserCompany getCompany(Integer inttraCompanyId) {
         return userDao.getCompany(inttraCompanyId);
     }

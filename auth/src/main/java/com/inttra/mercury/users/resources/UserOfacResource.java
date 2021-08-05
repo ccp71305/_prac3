@@ -13,7 +13,13 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -72,7 +78,7 @@ public class UserOfacResource {
         persistenceLayer.updateUserOfacStatus(ofacStatus);
 
         unsuspendUser(userService.getUserById(userId));
-
+        userService.activateSSOUser(user);
         // Audit information
         user.setLastModifiedDateUtc(new Date());
         user.setLastModifiedBy(loggedInUser.getId());
@@ -108,6 +114,7 @@ public class UserOfacResource {
         user = userService.updateUser(user, user);
 
         unsuspendUser(user);
+        userService.activateSSOUser(user);
 
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
