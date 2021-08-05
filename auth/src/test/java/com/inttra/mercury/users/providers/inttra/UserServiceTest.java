@@ -242,4 +242,17 @@ public class UserServiceTest {
         when(rpsService.screenParty(any(PartnerInboundRequest.class))).thenReturn(response);
         userService.checkOFACHit(user, "123");
     }
+
+    @Test
+    public void testActivateSSOUser() {
+        User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+        userService.activateSSOUser(user);
+        verify(userDao, times(0)).activateUser("testUser@email.com");
+
+        user.setIdpProvider("GOOGLE");
+        userService.activateSSOUser(user);
+        verify(userDao, times(1)).activateUser("testUser@email.com");
+    }
 }
