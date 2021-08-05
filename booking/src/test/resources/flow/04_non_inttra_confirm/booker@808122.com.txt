@@ -511,8 +511,8 @@ Container Number:  FCIU2365543 (Actual)
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -560,8 +560,8 @@ Container Number:  MSCU6551141 (Actual)
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -609,8 +609,8 @@ Container Number:  GLDU5077109 (Actual)
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -658,8 +658,8 @@ Container Number:  TGHU3519039 (Actual)
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -707,8 +707,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -756,8 +756,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -805,8 +805,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -854,8 +854,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -903,8 +903,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -952,8 +952,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1001,8 +1001,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1050,8 +1050,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1099,8 +1099,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1148,8 +1148,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1197,8 +1197,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
@@ -1246,8 +1246,8 @@ Container Number:  Not Provided
       Company Name:  PORT OF TAURANGA LTD.
 
       COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
+         SALISBURY AVENUE MOUNT MAUNGANUI
+         POTAURANGA
 
       Postal Code:  N/A
       Country Code:  NZ
