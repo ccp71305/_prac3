@@ -31,5 +31,5 @@ public class SplitGoodsDetails {
     @Valid
     private String grossVolume;
 
-    private VolumeType grossVolumeUOM;
+    private VolumeType grossVolumeUOM = VolumeType.MTQ;
 }

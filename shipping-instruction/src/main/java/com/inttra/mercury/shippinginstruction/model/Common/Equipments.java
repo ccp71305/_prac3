@@ -33,7 +33,7 @@ public class Equipments {
     private String equipmentReference;
     private String equipmentSizeTypeCode;
     private String equipmentSizeTypeDescription;
-    private EquipmentSupplierType equipmentSupplier;
+    private EquipmentSupplierType equipmentSupplier = EquipmentSupplierType.CarrierSupplied;
     private String grossWeight;
     private WeightType grossWeightUOM;
     private String grossVolume;
