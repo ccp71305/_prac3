@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.util.UriUtils;
 
 import javax.ws.rs.client.Client;
+import javax.ws.rs.core.MediaType;
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,6 +48,7 @@ public class SecretBasicAccessTokenService extends AccessTokenService{
                     UriUtils.encodePathSegment(clientInfo.getClientId(), "UTF-8"),
                     UriUtils.encodePathSegment(clientInfo.getClientSecret(), "UTF-8"))));
             headers.put("Authorization", basicAuthValue);
+            headers.put(KEY_CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED.toLowerCase());
 
         } catch (UnsupportedEncodingException e) {
             log.error("Error while building header parameters", e);

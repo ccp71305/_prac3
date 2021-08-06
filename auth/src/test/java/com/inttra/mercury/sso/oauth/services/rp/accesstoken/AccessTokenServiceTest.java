@@ -20,7 +20,6 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -30,11 +29,7 @@ import java.util.UUID;
 import static com.inttra.mercury.sso.oauth.services.misc.Utils.getTestOAuthMetadata;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class AccessTokenServiceTest {
 
@@ -58,7 +53,7 @@ public class AccessTokenServiceTest {
        WebTarget webTarget = mock(WebTarget.class);
        invocationBuilder = mock(Invocation.Builder.class);
        when(jerseyClient.target(anyString())).thenReturn(webTarget);
-       when(webTarget.request(MediaType.APPLICATION_FORM_URLENCODED)).thenReturn(invocationBuilder);
+       when(webTarget.request()).thenReturn(invocationBuilder);
        when(invocationBuilder.header(anyString(), anyString())).thenReturn(invocationBuilder);
     }
 
@@ -78,7 +73,7 @@ public class AccessTokenServiceTest {
         TokenResponse tokenResponse = secretBasicAccessTokenService.getAccessToken(oAuthMetadata.getClientInfo(), providerMetadata.getTokenEndpointURI().toString(), authorizationCode);
         verify(jerseyClient, times(1)).target(tokeurlArgumentCapture.capture());
         verify(invocationBuilder, times(1)).post(entityArgumentCaptor.capture(), ArgumentMatchers.eq(String.class));
-        verify(invocationBuilder, times(1)).header(headerKeyArgumentCapture.capture(), headerValueArgumentCapture.capture());
+        verify(invocationBuilder, times(2)).header(headerKeyArgumentCapture.capture(), headerValueArgumentCapture.capture());
 
         Assert.assertNotNull(tokenResponse);
         Assert.assertTrue(tokenResponse.indicatesSuccess());
@@ -90,7 +85,8 @@ public class AccessTokenServiceTest {
         Assert.assertEquals(authorizationCode, params.get("code"));
         Assert.assertEquals("authorization_code", params.get("grant_type"));
         Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri"));
-        Assert.assertEquals("Authorization", headerKeyArgumentCapture.getValue());
+        Assert.assertTrue(headerKeyArgumentCapture.getAllValues().stream().anyMatch(key -> key.equalsIgnoreCase("Authorization")));
+        Assert.assertTrue(headerKeyArgumentCapture.getAllValues().stream().anyMatch(key -> key.equalsIgnoreCase("Content-Type")));
         Assert.assertFalse(Strings.isNullOrEmpty(headerValueArgumentCapture.getValue()));
         verifyNoMoreInteractions(jerseyClient, invocationBuilder);
     }
@@ -124,6 +120,7 @@ public class AccessTokenServiceTest {
         Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri"));
         Assert.assertEquals(oAuthMetadata.getClientInfo().getClientId(), params.get("client_id"));
         Assert.assertEquals(oAuthMetadata.getClientInfo().getClientSecret(), params.get("client_secret"));
+        verify(invocationBuilder, times(1)).header(anyString(), any());
         verifyNoMoreInteractions(jerseyClient, invocationBuilder);
     }
 

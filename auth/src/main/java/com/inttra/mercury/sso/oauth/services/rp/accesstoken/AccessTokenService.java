@@ -40,6 +40,7 @@ public abstract class AccessTokenService {
 
     protected static final String KEY_GRANT_TYPE = "grant_type";
     protected static final String VALUE_AUTHORIZATION_CODE = "authorization_code";
+    protected static final String KEY_CONTENT_TYPE = "Content-Type";
     protected static final String KEY_CODE = "code";
     protected static final String KEY_CLIENT_ID = "client_id";
     protected static final String KEY_CLIENT_SECRET = "client_secret";
@@ -55,7 +56,7 @@ public abstract class AccessTokenService {
             validateAuthenticationMethodType(decryptedClientInfo);
             Map<String, String> form = getTokenRequestParameters(authorizationCode, decryptedClientInfo);
             WebTarget webResource = jerseyClient.target(tokenEndpointUri);
-            Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_FORM_URLENCODED);
+            Invocation.Builder invocationBuilder = webResource.request();
 
             Map<String, String> headers = getHeaders(decryptedClientInfo);
             if(headers != null && !headers.isEmpty()) {
@@ -65,7 +66,6 @@ public abstract class AccessTokenService {
             }
             JsonNode jsonNode = JsonSupport.OBJECT_MAPPER.convertValue(form, JsonNode.class);
             String payload = JsonSupport.toJson(jsonNode);
-            log.debug(payload);
             String resultResponse = invocationBuilder.post(Entity.entity(payload, MediaType.APPLICATION_JSON), String.class);
             JSONObject resultObject = OAuthUtils.getJsonParser().parse(resultResponse, JSONObject.class);
             return OIDCTokenResponseParser.parse(resultObject);

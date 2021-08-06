@@ -6,6 +6,7 @@ import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
+import javax.ws.rs.core.MediaType;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,7 +39,9 @@ public class SecretPostAccessTokenService extends AccessTokenService {
      */
     @Override
     protected Map<String, String> getHeaders(OAuthClientInfo clientInfo) {
-        return null;
+        Map<String, String> requestHeaders = new HashMap<>();
+        requestHeaders.put(KEY_CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED.toLowerCase());
+        return requestHeaders;
     }
 
     /**
