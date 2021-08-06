@@ -27,7 +27,7 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Form;
-import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -54,9 +54,9 @@ public abstract class AccessTokenService {
     public TokenResponse getAccessToken(OAuthClientInfo decryptedClientInfo, String tokenEndpointUri, String authorizationCode) throws GeneralException, IOException, net.minidev.json.parser.ParseException {
         try {
             validateAuthenticationMethodType(decryptedClientInfo);
-            Map<String, String> requestParameters = getTokenRequestParameters(authorizationCode, decryptedClientInfo);
+            MultivaluedMap<String, String> requestParameters = getTokenRequestParameters(authorizationCode, decryptedClientInfo);
             WebTarget webResource = jerseyClient.target(tokenEndpointUri);
-            Invocation.Builder invocationBuilder = webResource.request();
+            Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE);
 
             Map<String, String> headers = getHeaders(decryptedClientInfo);
             if(headers != null && !headers.isEmpty()) {
@@ -64,10 +64,9 @@ public abstract class AccessTokenService {
                     invocationBuilder = invocationBuilder.header(entry.getKey(), entry.getValue());
                 }
             }
-            //JsonNode jsonNode = JsonSupport.OBJECT_MAPPER.convertValue(form, JsonNode.class);
-            //String payload = JsonSupport.toJson(jsonNode);
-            Entity<Form> formEntity = Entity.form(getForm(requestParameters));
-            String resultResponse = invocationBuilder.post(formEntity , String.class);
+
+            Entity<Form> formEntity = Entity.form(requestParameters);
+            String resultResponse = invocationBuilder.post(formEntity, String.class);
             JSONObject resultObject = OAuthUtils.getJsonParser().parse(resultResponse, JSONObject.class);
             return OIDCTokenResponseParser.parse(resultObject);
         }
@@ -135,12 +134,6 @@ public abstract class AccessTokenService {
      * @param clientInfo Client Info details
      * @return Token parameters
      */
-    protected abstract Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo);
+    protected abstract MultivaluedMap<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo);
 
-    private Form getForm(Map<String, String> requestParameters) {
-        MultivaluedMap<String, String> store = new MultivaluedHashMap<>();
-        requestParameters.entrySet().stream()
-            .forEach(entry -> store.add(entry.getKey(), entry.getValue()));
-        return new Form(store);
-    }
 }

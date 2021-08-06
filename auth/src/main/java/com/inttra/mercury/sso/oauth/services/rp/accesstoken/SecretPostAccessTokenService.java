@@ -6,8 +6,8 @@ import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
-import javax.ws.rs.core.MediaType;
-import java.util.HashMap;
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.Map;
 
 @Slf4j
@@ -38,11 +38,7 @@ public class SecretPostAccessTokenService extends AccessTokenService {
      * @return
      */
     @Override
-    protected Map<String, String> getHeaders(OAuthClientInfo clientInfo) {
-        Map<String, String> requestHeaders = new HashMap<>();
-        requestHeaders.put(KEY_CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED.toLowerCase());
-        return requestHeaders;
-    }
+    protected Map<String, String> getHeaders(OAuthClientInfo clientInfo) { return null; }
 
     /**
      * Build form parameters
@@ -52,13 +48,13 @@ public class SecretPostAccessTokenService extends AccessTokenService {
      * @return
      */
     @Override
-    protected Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
-        Map<String, String> requestParameters = new HashMap<>();
-        requestParameters.put(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
-        requestParameters.put(KEY_CODE, authorizationCode);
-        requestParameters.put(KEY_CLIENT_ID, clientInfo.getClientId());
-        requestParameters.put(KEY_CLIENT_SECRET, clientInfo.getClientSecret());
-        requestParameters.put(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
+    protected MultivaluedMap<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
+        MultivaluedMap<String, String> requestParameters = new MultivaluedHashMap<>();
+        requestParameters.add(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
+        requestParameters.add(KEY_CODE, authorizationCode);
+        requestParameters.add(KEY_CLIENT_ID, clientInfo.getClientId());
+        requestParameters.add(KEY_CLIENT_SECRET, clientInfo.getClientSecret());
+        requestParameters.add(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
         return requestParameters;
     }
 }

@@ -9,6 +9,8 @@ import org.springframework.web.util.UriUtils;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 import java.util.Map;
@@ -65,11 +67,11 @@ public class SecretBasicAccessTokenService extends AccessTokenService{
      * @return
      */
     @Override
-    protected Map<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
-        Map<String, String> requestParameters = new HashMap<>();
-        requestParameters.put(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
-        requestParameters.put(KEY_CODE, authorizationCode);
-        requestParameters.put(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
+    protected MultivaluedMap<String, String> getTokenRequestParameters(String authorizationCode, OAuthClientInfo clientInfo) {
+        MultivaluedMap<String, String> requestParameters = new MultivaluedHashMap<>();
+        requestParameters.add(KEY_GRANT_TYPE, VALUE_AUTHORIZATION_CODE);
+        requestParameters.add(KEY_CODE, authorizationCode);
+        requestParameters.add(KEY_REDIRECT_URI, clientInfo.getRedirectUri());
         return requestParameters;
     }
 }

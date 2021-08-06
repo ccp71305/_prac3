@@ -20,6 +20,7 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.Form;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
@@ -53,7 +54,7 @@ public class AccessTokenServiceTest {
        WebTarget webTarget = mock(WebTarget.class);
        invocationBuilder = mock(Invocation.Builder.class);
        when(jerseyClient.target(anyString())).thenReturn(webTarget);
-       when(webTarget.request()).thenReturn(invocationBuilder);
+       when(webTarget.request(MediaType.APPLICATION_JSON_TYPE)).thenReturn(invocationBuilder);
        when(invocationBuilder.header(anyString(), anyString())).thenReturn(invocationBuilder);
     }
 
@@ -119,7 +120,6 @@ public class AccessTokenServiceTest {
         Assert.assertEquals(oAuthMetadata.getClientInfo().getRedirectUri(), params.get("redirect_uri").get(0));
         Assert.assertEquals(oAuthMetadata.getClientInfo().getClientId(), params.get("client_id").get(0));
         Assert.assertEquals(oAuthMetadata.getClientInfo().getClientSecret(), params.get("client_secret").get(0));
-        verify(invocationBuilder, times(1)).header(anyString(), any());
         verifyNoMoreInteractions(jerseyClient, invocationBuilder);
     }
 
