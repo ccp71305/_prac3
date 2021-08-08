@@ -81,10 +81,6 @@ public class SIResourceTest {
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).build();
         PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
-        Map<String,PackageType> packageTypeMap = new HashMap<String,PackageType>();
-        packageTypeMap.put("ANS",packageType);
-        packageTypeMap.put("ED",packageType);
-        when(siInttraService.getPackageTypesByCodes(any())).thenReturn(packageTypeMap);
         Response response = siResource.saveDraft(securityContext,request);
         assertNotNull(response);
     }
@@ -115,8 +111,6 @@ public class SIResourceTest {
     @Test
     public void getPackageType() {
         SIService siService = mock(SIService.class);
-        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
-        when(siInttraService.getPackageType("ANS")).thenReturn(packageType);
         Response response = siResource.getPackageTypeByCode(securityContext,"ANS");
         assertNotNull(response);
     }
