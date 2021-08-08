@@ -1,21 +1,30 @@
 package com.inttra.mercury.shippinginstruction.service;
 
+import com.amazonaws.util.StringUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
+import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
+import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -24,12 +33,17 @@ public class SIService {
     private SIElasticSearchService SIElasticSearchService;
     private EDIReconcileDao ediReconcileDao;
     private SIDraftDao siDraftDao;
+    private  NetworkService networkService;
+    private SIInttraService siInttraService;
 
     @Inject
-    public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao, SIDraftDao siDraftDao) {
+    public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao, SIDraftDao siDraftDao,
+                     NetworkService networkService, SIInttraService siInttraService) {
         this.SIElasticSearchService = SIElasticSearchService;
         this.ediReconcileDao = ediReconcileDao;
         this.siDraftDao = siDraftDao;
+        this.networkService = networkService;
+        this.siInttraService = siInttraService;
     }
 
     private LocalDateTime calculateFromDateTime(int daysInRange) {
@@ -91,7 +105,9 @@ public class SIService {
     }
 
     public SIDraftResponse save(SIDraft siDraft) {
-       return siDraftDao.save(calcSIDraftId(), siDraft);
+        resolvePackageTypes(siDraft);
+        resolveCarrierScac(siDraft);
+        return siDraftDao.save(calcSIDraftId(), siDraft);
     }
 
     public SIDraftResponse getSIDraftByID(String siDraftID) {
@@ -99,4 +115,52 @@ public class SIService {
     }
 
     public SIDraftResponse updateSIID(String siDraftID,String siID){ return  siDraftDao.updateSIID(siDraftID,siID);}
+
+    private void resolveCarrierScac(SIDraft siDraft){
+        Optional<Party> carrierParty = siDraft.getParties().stream()
+                .filter(Objects::nonNull)
+                .filter(party -> party.getRole() == PartyRole.Carrier)
+                .filter(party -> ! StringUtils.isNullOrEmpty(party.getAlias()))
+                .findFirst();
+        if(carrierParty.isPresent() && carrierParty.get().getInttraCompanyId() == null) {
+            Optional<NetworkParticipant> networkParticipant = networkService.getNetworkParticipant(carrierParty.get().getAlias());
+            if(networkParticipant.isPresent() && networkParticipant.get().getInttraCompanyId() != null){
+                carrierParty.get().setInttraCompanyId(networkParticipant.get().getInttraCompanyId());
+                siDraft.getParties().stream()
+                        .filter(Objects::nonNull)
+                        .filter(party -> party.getRole() == PartyRole.Carrier)
+                        .filter(party -> ! StringUtils.isNullOrEmpty(party.getAlias()))
+                        .map(party -> carrierParty)
+                        .collect(Collectors.toList());
+            }
+        }
+    }
+
+    private void resolvePackageTypes(SIDraft siDraft) {
+        Set<String> packageTypeCodes = new HashSet<String>();
+
+        if (siDraft.getCargo() != null) {
+            siDraft.getCargo().forEach(x -> {
+                if (x.getPackageTypeCode() != null) {
+                    packageTypeCodes.add(x.getPackageTypeCode());
+                }
+            });
+        }
+        Map<String, PackageType> packageTypeMap = siInttraService.getPackageTypesByCodes(packageTypeCodes);
+        if (siDraft.getCargo() != null) {
+            siDraft.getCargo().forEach(x -> {
+                if (x.getPackageTypeCode() != null) {
+                    PackageType packageType = packageTypeMap.get(x.getPackageTypeCode());
+                    if (packageType != null) {
+                        x.setPackageTypeCode(String.valueOf(packageType.getPackageTypeId()));
+                        x.setPackageTypeDescription(packageType.getDescription());
+                    }
+                }
+            });
+        }
+    }
+
+    public PackageType getPackageType(String packageTypeCode) {
+        return siInttraService.getPackageType(packageTypeCode);
+    }
 }

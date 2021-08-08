@@ -70,7 +70,7 @@ public class SIResourceTest {
         request.setParties(Arrays.asList(party));
         request.setReferences(Arrays.asList(reference));
         request.setTransportDetail(transportDetail);
-        siResource = new SIResource(siService,siInttraService);
+        siResource = new SIResource(siService);
     }
 
     @Test

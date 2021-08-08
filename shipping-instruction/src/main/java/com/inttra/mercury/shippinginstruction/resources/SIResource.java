@@ -42,12 +42,10 @@ import java.util.Set;
 @Api(value = "Search/Summary SI API")
 public class SIResource {
     private SIService siService;
-    private SIInttraService siInttraService;
 
     @Inject
-    public SIResource(SIService siService, SIInttraService siInttraService) {
+    public SIResource(SIService siService) {
         this.siService = siService;
-        this.siInttraService = siInttraService;
     }
 
     @GET
@@ -66,7 +64,6 @@ public class SIResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response saveDraft(@Context SecurityContext sc, SIDraft siDraft) {
-        resolvePackageTypes(siDraft);
         SIDraftResponse response = siService.save(siDraft);
         return Response.ok(response).build();
     }
@@ -87,8 +84,7 @@ public class SIResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "PackageType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response getPackageTypeByCode(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("packageTypeCode") String packageTypeCode) {
-        PackageType response = siInttraService.getPackageType(packageTypeCode);
-        return Response.ok(response).build();
+        return Response.ok(siService.getPackageType(packageTypeCode)).build();
     }
 
     @PUT
@@ -103,30 +99,6 @@ public class SIResource {
             }
         } else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-    }
-
-    private void resolvePackageTypes(SIDraft siDraft) {
-        Set<String> packageTypeCodes = new HashSet<String>();
-
-        if (siDraft.getCargo() != null) {
-            siDraft.getCargo().forEach(x -> {
-                if (x.getPackageTypeCode() != null) {
-                    packageTypeCodes.add(x.getPackageTypeCode());
-                }
-            });
-        }
-        Map<String, PackageType> packageTypeMap = siInttraService.getPackageTypesByCodes(packageTypeCodes);
-        if (siDraft.getCargo() != null) {
-            siDraft.getCargo().forEach(x -> {
-                if (x.getPackageTypeCode() != null) {
-                    PackageType packageType = packageTypeMap.get(x.getPackageTypeCode());
-                    if (packageType != null) {
-                        x.setPackageTypeCode(String.valueOf(packageType.getPackageTypeId()));
-                        x.setPackageTypeDescription(packageType.getDescription());
-                    }
-                }
-            });
         }
     }
 }

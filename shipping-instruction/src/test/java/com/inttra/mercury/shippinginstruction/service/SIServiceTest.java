@@ -43,10 +43,14 @@ public class SIServiceTest {
     private SIDraft siDraft;
 
     private SIDraftResponse siDraftResponse;
+    @Mock
+    private  NetworkService networkService;
+    @Mock
+    private SIInttraService siInttraService;
 
     @Before
     public void setUp() {
-        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao);
+        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao,networkService,siInttraService);
         when(SIElasticSearchService.getSISummary(any(), any())).thenReturn(new ElasticSearchResponse(1, 1, Arrays.asList("12345")));
         when(ediReconcileDao.getEDIReconcile(any())).thenReturn(Arrays.asList(
                 new EDIReconcile("", "ACCEPTED", ""),
