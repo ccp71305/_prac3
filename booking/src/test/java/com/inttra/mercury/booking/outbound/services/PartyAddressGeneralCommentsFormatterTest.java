@@ -2,11 +2,15 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -443,6 +447,160 @@ public class PartyAddressGeneralCommentsFormatterTest {
     
         assertThat(party1.getPartyName1()).isEqualTo(EXPECTED_PARTY_NAME1);
         assertThat(party1.getPartyName2()).isEqualTo(EXPECTED_PARTY_NAME2);
+    }
+    
+    @Test
+    public void testEquipmentMultiLineComments(){
+        BookingRequestContract requestContract = new BookingRequestContract();
+        
+        List<String> equipmentCommentList1 = Arrays.asList(
+            "PLS BOOK15/02 SPLIT FROM CNB0167378",
+            "WE DON'T PREFER ODD DEPOT",
+            "TRANSIT TIME AS PER NESTLE CONTRACT 11");
+    
+        List<String> equipmentCommentList2 = Arrays.asList(
+            "This is for Haulage Equipment Comment test",
+            "All Lines but last should have a whitespace at the end",
+            "So that in outbound, they do not get joined and are readable");
+        
+        Equipment one = new Equipment();
+        one.setComments(equipmentCommentList1);
+        
+        Equipment two = new Equipment();
+        two.setComments(equipmentCommentList2);
+        
+        List<Equipment> equipmentList = new ArrayList<>();
+        equipmentList.add(one);
+        equipmentList.add(two);
+    
+        requestContract.setEquipments(equipmentList);
+    
+        PartyNameAddressFormatter formatter = new PartyNameAddressFormatter();
+        formatter.formatPartyAddressGeneralComments(requestContract);
+        
+        assertThat(requestContract.getEquipments()).hasSize(2);
+    
+        List<String> equipmentOneComments = requestContract.getEquipments().get(0).getComments();
+        // In outbound the lines should not join with previous lines
+        assertThat(equipmentOneComments)
+            .isNotEmpty()
+            .hasSize(3)
+            .containsExactly("PLS BOOK15/02 SPLIT FROM CNB0167378 ",
+                "WE DON'T PREFER ODD DEPOT ",
+                "TRANSIT TIME AS PER NESTLE CONTRACT 11");
+        
+        List<String> equipmentTwoComments = requestContract.getEquipments().get(1).getComments();
+        assertThat(equipmentTwoComments)
+            .isNotEmpty()
+            .hasSize(3)
+            .containsExactly("This is for Haulage Equipment Comment test ",
+                "All Lines but last should have a whitespace at the end ",
+                "So that in outbound, they do not get joined and are readable");
+    }
+    
+    @Test
+    public void testHaulagePartyNameAddressAndEquipmentComments(){
+        BookingRequestContract requestContract = new BookingRequestContract();
+        
+        //Create Equipment comments
+        List<String> eqComments = Arrays.asList(
+            "This is for Haulage Equipment Comment test",
+            "All Lines but last should have a whitespace at the end",
+            "So that in outbound, they do not get joined and are readable");
+        
+        // Create Address fields
+        Address hpShipFromAddress = Address.builder()
+            .unstructuredAddress01("100G PASIR PANJANG ROAD,#08-19, LOB")
+            .unstructuredAddress02("BY 2 @ INTERLOCAL CENTRE,  SINGAPOR")
+            .unstructuredAddress03("E 118523Tel: (65) 6471-7588  Fax: (")
+            .unstructuredAddress04("65) 6473-8991  Business Reg. No. 19")
+            .street01("9603700R")
+            .build();
+    
+        Address hpShipToAddress = Address.builder()
+            .unstructuredAddress01("WARD,  HAI DUONG CITY, HAI DUONG PR") // max length, word PROVINCE broken
+            .unstructuredAddress02("OVINCE,  VIET NAM  TAX ID: 08010950") // max length, tax id broken 0801095028
+            .unstructuredAddress03("28  2ND NOTIFY PARTY:  OPEC PLASTIC") // max length, word PLASTICS broken
+            .unstructuredAddress04("S JOINT STOCKCOMPANY  LOT 16, ROAD") // < max length, next field first word is its own word
+            .street01("206-ZONE A,  PHO NOI A INDUSTRIALZO") // max length, word INDUSTRIALZONE broken
+            .street02("NE,  DINH DU, VAN LAM, HUNG YEN, VI") // max length, remainder address part which did not fit is dropped off
+            .build();
+    
+        // Create Haulage Party Names
+        String partyName1 = LONG_PARTY_NAME.substring(0,35);
+        assertThat(partyName1.length()).isEqualTo(35);
+    
+        String partyName2 = LONG_PARTY_NAME.substring(35);
+        assertThat(partyName2.length()).isLessThanOrEqualTo(35);
+        
+        //Create Haulage TransaactionParty
+        TransactionParty hpShipFrom = TransactionParty.builder()
+            .partyRole(PartyRole.ShipFrom.toString())
+            .partyName1(partyName1)
+            .partyName2(partyName2)
+            .address(hpShipFromAddress).build();
+    
+        TransactionParty hpShipTo = TransactionParty.builder()
+            .partyRole(PartyRole.ShipTo.toString())
+            .partyName1(partyName1)
+            .partyName2(partyName2)
+            .address(hpShipToAddress).build();
+    
+        // Create Haulage Points
+        HaulagePoint hp1 = HaulagePoint.builder()
+            .haulageParty(hpShipFrom)
+            .build();
+            
+        HaulagePoint hp2 = HaulagePoint.builder()
+            .haulageParty(hpShipTo)
+            .build();
+        
+        // Create Equipment Haulage
+        EquipmentHaulage eqHaulage = EquipmentHaulage.builder()
+            .arrangement("Test")
+            .points(Arrays.asList(hp1, hp2))
+            .build();
+        
+        // Finally add it all to Equipment 
+        Equipment equipment = Equipment.builder()
+            .comments(eqComments)
+            .haulage(eqHaulage)
+            .build();
+    
+        requestContract.setEquipments(Arrays.asList(equipment));
+        
+        PartyNameAddressFormatter formatter = new PartyNameAddressFormatter();
+        formatter.formatPartyAddressGeneralComments(requestContract);
+    
+        // Assert for formatted comment 
+        List<String> formattedComments = requestContract.getEquipments().get(0).getComments();
+        assertThat(formattedComments)
+            .isNotEmpty()
+            .hasSize(3)
+            .containsExactly("This is for Haulage Equipment Comment test ",
+                "All Lines but last should have a whitespace at the end ",
+                "So that in outbound, they do not get joined and are readable");
+        
+        // Assert for formatted party names
+        assertThat(hpShipFrom.getPartyName1()).isEqualTo(EXPECTED_PARTY_NAME1);
+        assertThat(hpShipFrom.getPartyName2()).isEqualTo(EXPECTED_PARTY_NAME2);
+    
+        assertThat(hpShipTo.getPartyName1()).isEqualTo(EXPECTED_PARTY_NAME1);
+        assertThat(hpShipTo.getPartyName2()).isEqualTo(EXPECTED_PARTY_NAME2);
+        
+        // Assert for formatted haulage party Address
+        assertThat(hpShipFrom.getAddress().getUnstructuredAddress01()).isEqualTo("100G PASIR PANJANG ROAD,#08-19,");
+        assertThat(hpShipFrom.getAddress().getUnstructuredAddress02()).isEqualTo("LOBBY 2 @ INTERLOCAL CENTRE, ");
+        assertThat(hpShipFrom.getAddress().getUnstructuredAddress03()).isEqualTo("SINGAPORE 118523Tel: (65) 6471-7588");
+        assertThat(hpShipFrom.getAddress().getUnstructuredAddress04()).isEqualTo(" Fax: (65) 6473-8991  Business Reg.");
+        assertThat(hpShipFrom.getAddress().getStreet01()).isEqualTo("No. 199603700R");
+    
+        assertThat(hpShipTo.getAddress().getUnstructuredAddress01()).isEqualTo("WARD,  HAI DUONG CITY, HAI DUONG");
+        assertThat(hpShipTo.getAddress().getUnstructuredAddress02()).isEqualTo("PROVINCE,  VIET NAM  TAX ID:");
+        assertThat(hpShipTo.getAddress().getUnstructuredAddress03()).isEqualTo("0801095028  2ND NOTIFY PARTY:  OPEC");
+        assertThat(hpShipTo.getAddress().getUnstructuredAddress04()).isEqualTo("PLASTICS JOINT STOCKCOMPANY  LOT ");
+        assertThat(hpShipTo.getAddress().getStreet01()).isEqualTo("16, ROAD 206-ZONE A,  PHO NOI A");
+        assertThat(hpShipTo.getAddress().getStreet02()).isEqualTo("INDUSTRIALZONE,  DINH DU, VAN LAM,");
     }
     
     private void printAddressLines(Address address) {

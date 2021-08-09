@@ -5,8 +5,6 @@ import javax.validation.constraints.Size;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,14 +56,14 @@ public class Address {
     public boolean addressHasCompleteAddressLines(){
         if((allLinesComplete()) ||
             // all 1st five address lines have complete words        
-            (firstFiveAddressLinesComplete() && isAddressLine6Empty()) ||
+            (firstFiveAddressLinesComplete() && checkIfAddressLineIsEmpty(getStreet02())) ||
             // all 1st four address lines have complete words
-            (firstFourAddressLinesComplete() && isAddressLine5Empty() && isAddressLine6Empty()) ||
+            (firstFourAddressLinesComplete() && checkIfAddressLineIsEmpty(getStreet01()) && checkIfAddressLineIsEmpty(getStreet02())) ||
             // all 1st three address lines have complete words
             (firstThreeAddressLinesComplete() && lastThreeAddressLinesEmpty()) ||
             // only 1st two address lines have complete words
-            (firstTwoAddressLinesComplete() && lastFourAddressLinesEmpty())
-        ){
+            (firstTwoAddressLinesComplete() && lastFourAddressLinesEmpty()))
+        {
             return true;
         }else{
             return false;
@@ -73,96 +71,38 @@ public class Address {
     }
     
     public boolean allLinesComplete(){
-        return firstFiveAddressLinesComplete() && isAddressLine6Complete();
+        return firstFiveAddressLinesComplete() && checkIfAddressLineIsComplete(getStreet02());
     }
     
     public boolean firstFiveAddressLinesComplete(){
-        return firstFourAddressLinesComplete() && isAddressLine5Complete();
+        return firstFourAddressLinesComplete() && checkIfAddressLineIsComplete(getStreet01());
     }
     
     public boolean firstFourAddressLinesComplete(){
-        return firstThreeAddressLinesComplete() && isAddressLine4Complete();
+        return firstThreeAddressLinesComplete() && checkIfAddressLineIsComplete(getUnstructuredAddress04());
     }
     
     public boolean firstThreeAddressLinesComplete(){
-        return firstTwoAddressLinesComplete() && isAddressLine3Complete();
+        return firstTwoAddressLinesComplete() && checkIfAddressLineIsComplete(getUnstructuredAddress03());
     }
     
     public boolean firstTwoAddressLinesComplete(){
-        return isAddressLine1Complete() && isAddressLine2Complete();
+        return checkIfAddressLineIsComplete(getUnstructuredAddress01()) && checkIfAddressLineIsComplete(getUnstructuredAddress02());
     }
     
     public boolean lastThreeAddressLinesEmpty(){
-        return isAddressLine4Empty() && isAddressLine5Empty() && isAddressLine6Empty();
+        return checkIfAddressLineIsEmpty(getUnstructuredAddress04()) && checkIfAddressLineIsEmpty(getStreet01()) && checkIfAddressLineIsEmpty(getStreet02());
     }
     
     public boolean lastFourAddressLinesEmpty(){
-        return isAddressLine3Empty() && lastThreeAddressLinesEmpty();
+        return checkIfAddressLineIsEmpty(getUnstructuredAddress03()) && lastThreeAddressLinesEmpty();
     }
     
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine1Complete()
-    {
-        return StringUtils.isNotBlank(getUnstructuredAddress01()) && getUnstructuredAddress01().length() ==35;
+    public boolean checkIfAddressLineIsComplete(String addressLine){
+        return StringUtils.isNotBlank(addressLine) && addressLine.length() == 35;
     }
     
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine2Complete()
-    {
-        return StringUtils.isNotBlank(getUnstructuredAddress02()) && getUnstructuredAddress02().length() ==35;
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine3Complete()
-    {
-        return StringUtils.isNotBlank(getUnstructuredAddress03()) && getUnstructuredAddress03().length() ==35;
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine4Complete()
-    {
-        return StringUtils.isNotBlank(getUnstructuredAddress04()) && getUnstructuredAddress04().length() ==35;
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine5Complete()
-    {
-        return StringUtils.isNotBlank(getStreet01()) && getStreet01().length() ==35;
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine6Complete()
-    {
-        return StringUtils.isNotBlank(getStreet02()) && getStreet02().length() ==35;
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine3Empty(){
-        return StringUtils.isEmpty(getUnstructuredAddress03());
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine4Empty(){
-        return StringUtils.isEmpty(getUnstructuredAddress04());
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine5Empty(){
-        return StringUtils.isEmpty(getStreet01());
-    }
-    
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isAddressLine6Empty(){
-        return StringUtils.isEmpty(getStreet02());
+    public boolean checkIfAddressLineIsEmpty(String addressLine){
+        return StringUtils.isEmpty(addressLine);
     }
 }
