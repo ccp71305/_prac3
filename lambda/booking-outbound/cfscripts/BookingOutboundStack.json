@@ -90,8 +90,6 @@
       "Description": "VPC SubnetId 2",
       "Type": "String"
     }
-
-
   },
   "Resources": {
     "BookingOutboundLambda": {
