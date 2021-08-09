@@ -69,8 +69,8 @@ dynamoDbTableCreationCommandConfig:
         readThroughput: 30
         writeThroughput: 100
   - tableName: container_events_outbound
-    readThroughput: 5
-    writeThroughput: 5
+    readThroughput: 104
+    writeThroughput: 640
     globalSecondaryIndexes:
 
 logging:
@@ -147,7 +147,7 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 inboundProcessorConfig:
-  enabled: false
+  enabled: true
   threadPoolConfig:
     threads: 8
     maximumTasks: 10

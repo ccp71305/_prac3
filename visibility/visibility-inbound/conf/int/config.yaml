@@ -84,7 +84,6 @@ logging:
       level: INFO
     "com.inttra.mercury.visibility":
       level: DEBUG
-
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
