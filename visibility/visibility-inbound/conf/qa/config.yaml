@@ -69,8 +69,8 @@ dynamoDbTableCreationCommandConfig:
         readThroughput: 10
         writeThroughput: 40
   - tableName: container_events_outbound
-    readThroughput: 5
-    writeThroughput: 5
+    readThroughput: 25
+    writeThroughput: 200
     globalSecondaryIndexes:
 
 logging:
@@ -86,7 +86,6 @@ logging:
       level: ERROR
     "com.inttra.mercury.visibility":
       level: DEBUG
-
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"

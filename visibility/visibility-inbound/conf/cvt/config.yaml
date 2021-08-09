@@ -69,8 +69,8 @@ dynamoDbTableCreationCommandConfig:
         readThroughput: 8
         writeThroughput: 8
   - tableName: container_events_outbound
-    readThroughput: 5
-    writeThroughput: 5
+    readThroughput: 25
+    writeThroughput: 25
     globalSecondaryIndexes:
 
 logging:
@@ -87,7 +87,6 @@ logging:
   appenders:
     - type: console
       logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
-
 
 jerseyClient:
   minThreads: 32
@@ -114,7 +113,6 @@ metrics:
         - org.eclipse
         - p75
         - p999
-
 
 serviceDefinitions:
   - name: auth
@@ -149,7 +147,7 @@ securityResources:
   userPrincipalUri: https://api-test.inttra.com/auth/principal
 
 inboundProcessorConfig:
-  enabled: false
+  enabled: true
   threadPoolConfig:
     threads: 8
     maximumTasks: 10
