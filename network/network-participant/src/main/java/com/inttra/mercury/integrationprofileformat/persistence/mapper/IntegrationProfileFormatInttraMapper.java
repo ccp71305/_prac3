@@ -38,7 +38,9 @@ public interface IntegrationProfileFormatInttraMapper {
                 "and inttra.format.format in ('IFTMIN', 'APERAK', '304') " +
                 "and deleted = 0 " +
                 "and tp_format_status_id = 1 " +
-                "and tp_attr.tp_attr_type_id = 1")
+                "and tp_attr.tp_attr_type_id = 1 " +
+                "and inttra.format.service_id in (2,100) " +
+                "and inttra.ENVELOPE.DESCRIPTION != 'APERAKB_D99B_OUT'")
     @Results(id="SubscriptionIPFResults", value = {
             @Result(property = "refId", column = "REFID"),
             @Result(property = "ediId", column = "EDIID"),
