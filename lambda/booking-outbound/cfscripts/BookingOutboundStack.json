@@ -90,8 +90,6 @@
       "Description": "VPC SubnetId 2",
       "Type": "String"
     }
-
-
   },
   "Resources": {
     "BookingOutboundLambda": {
@@ -105,7 +103,7 @@
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${BookingOutboundLambdaRole}"
         },
-        "Timeout": 30,
+        "Timeout": 300,
         "MemorySize": 256,
         "Environment": {
           "Variables": {
