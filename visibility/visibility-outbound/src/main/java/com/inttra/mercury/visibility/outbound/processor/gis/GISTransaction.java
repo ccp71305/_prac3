@@ -424,18 +424,15 @@ public class GISTransaction {
         VesselDetail vesselDetail = transportationDetail.getVesselDetails();
         String transportId = "";
         String transportIdQualifier = "";
-        String voyageNumber = transportationDetail.getVoyageNumber();
+        String voyageNumber = Strings.isNullOrEmpty(transportationDetail.getVoyageNumber()) ? "-----" : transportationDetail.getVoyageNumber();
         if (!Strings.isNullOrEmpty(vesselDetail.getImoNumber())) {
             transportId = vesselDetail.getImoNumber();
             transportIdQualifier = "L";
         } else if (!Strings.isNullOrEmpty(vesselDetail.getMmsiNumber())) {
             transportId = vesselDetail.getMmsiNumber();
             transportIdQualifier = "C";
-        } else if (!(Strings.isNullOrEmpty(transportationDetail.getVesselDetails().getVesselName()) && Strings.isNullOrEmpty(voyageNumber))) {
+        } else {
             transportId = "NONE";
-        }
-        if (Strings.isNullOrEmpty(voyageNumber) && !DEFAULT_TRANSPORT_ID.equalsIgnoreCase(transportId)) {
-            voyageNumber = "-----";
         }
 
         return String.format(GISFileSegmentFormat.DTRANSMV315.getStringFormat()
