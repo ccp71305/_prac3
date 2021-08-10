@@ -367,7 +367,7 @@ public class GISTransaction {
           - name: DSTSDT315_FreeTxt
 */
         List<String> comments = containerEventInbound.getContainerEventSubmission().getComments();
-        return (comments != null && comments.size() > 0)
+        return (comments != null && comments.size() > 0 && !Strings.isNullOrEmpty(comments.get(0)))
                 ? String.format(GISFileSegmentFormat.DSTSTXT315.getStringFormat()
                 , GISFileSegmentFormat.DSTSTXT315.name()
                 , "AAI"
