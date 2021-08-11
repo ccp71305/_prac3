@@ -498,8 +498,7 @@ Container Number:  FCIU2365543 (Actual)
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -547,8 +546,7 @@ Container Number:  MSCU6551141 (Actual)
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -596,8 +594,7 @@ Container Number:  GLDU5077109 (Actual)
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -645,8 +642,7 @@ Container Number:  TGHU3519039 (Actual)
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -694,8 +690,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -743,8 +738,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -792,8 +786,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -841,8 +834,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -890,8 +882,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -939,8 +930,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -988,8 +978,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1037,8 +1026,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1086,8 +1074,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1135,8 +1122,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1184,8 +1170,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1233,8 +1218,7 @@ Container Number:  Not Provided
       Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
 
       COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
+         21 OAK ROADWIRI,  AUCKLAND AUCKLAND
 
       Country Code:  NZ
 
@@ -1276,8 +1260,7 @@ BOOKER
    Company Name:  OCEANBRIDGE SHIPPING LTD
 
    COMPANY ADDRESS
-      25 ANZAC STREET
-      TAKAPUNA
+      25 ANZAC STREET TAKAPUNA
 
       Postal Code:  0622
       Country Code:  NZ
@@ -1291,8 +1274,7 @@ SHIPPER
    Company Name:  OCEANBRIDGE SHIPPING LTD
 
    COMPANY ADDRESS
-      25 ANZAC STREET
-      TAKAPUNA
+      25 ANZAC STREET TAKAPUNA
 
       Postal Code:  0622
       Country Code:  NZ
@@ -1306,8 +1288,7 @@ FORWARDER
    Company Name:  OCEANBRIDGE SHIPPING LTD
 
    COMPANY ADDRESS
-      25 ANZAC STREET
-      TAKAPUNA
+      25 ANZAC STREET TAKAPUNA
 
       Postal Code:  0622
       Country Code:  NZ

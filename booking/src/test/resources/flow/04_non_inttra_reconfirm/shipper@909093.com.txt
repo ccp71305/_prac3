@@ -239,8 +239,7 @@ SHIPPER
    Company Name:  MSL UK LTD
 
    COMPANY ADDRESS
-      HORSLEY ROAD 4
-      SUITE 3, BAKER HOUSE
+      HORSLEY ROAD 4 SUITE 3, BAKER HOUSE
 
       Postal Code:  BR1 3LB
       Country Code:  GB
@@ -265,8 +264,7 @@ SHIPPER
    Company Name:  MSL UK LTD
 
    COMPANY ADDRESS
-      HORSLEY ROAD 4
-      SUITE 3, BAKER HOUSE
+      HORSLEY ROAD 4 SUITE 3, BAKER HOUSE
 
       Postal Code:  BR1 3LB
       Country Code:  GB
