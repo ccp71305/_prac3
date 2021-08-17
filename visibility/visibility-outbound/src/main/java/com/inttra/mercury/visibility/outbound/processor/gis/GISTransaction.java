@@ -29,6 +29,8 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.model.
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -563,9 +565,13 @@ public class GISTransaction {
     }
 
     private Optional<String> getLocationAlias(ContainerEventOutbound containerEventOutbound, String unloc) {
+        Instant start = Instant.now();
         Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        log.debug("getLocationAlias.getByInntraCompanyId took {} ms", Duration.between(start, Instant.now()).toMillis());
         if (customer.isPresent()) {
+            start = Instant.now();
             Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyResolutionService.getAliasByUnlocCodeAndOwner(unloc, customer.get().getId());
+            log.debug("getLocationAlias.getAliasByUnlocCodeAndOwner took {} ms", Duration.between(start, Instant.now()).toMillis());
             if (geoAlias.isPresent()) {
                 return Optional.of(geoAlias.get().getAlias());
             }

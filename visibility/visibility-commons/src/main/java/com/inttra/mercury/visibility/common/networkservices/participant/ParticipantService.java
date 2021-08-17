@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.networkservices.participant;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Singleton
 public class ParticipantService {
     private static final String INTTRA_COMPANY_ID = "1000";
     private final ParticipantAliasService participantAliasService;
