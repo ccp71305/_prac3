@@ -2,23 +2,29 @@ package com.inttra.mercury.visibility.common.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
+@Slf4j
 public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashKey<String>> {
 	public static final long DAYS_BEFORE_EXPIRING = 3*365;
+	public static final long MIN_TIMEOUT_MILLI = 200;
 
 	@Inject
 	public ContainerEventDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -33,7 +39,22 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 
 	// find using hashkey
 	public List<ContainerEvent> findById(String id) {
-		return query(id, "id = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+		ProvisionedThroughputExceededException lastException = null;
+		for (int i = 0; i < 3; i++) {
+			try {
+				return query(id, "id = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+			} catch (ProvisionedThroughputExceededException provisionedThroughputExceededException) {
+				lastException = provisionedThroughputExceededException;
+				try {
+					long timeout = ThreadLocalRandom.current().nextLong(MIN_TIMEOUT_MILLI * i, MIN_TIMEOUT_MILLI * (i+1)) + MIN_TIMEOUT_MILLI;
+					Thread.sleep(timeout);
+				} catch (InterruptedException interruptedException) {
+					log.warn("Interrupted. Returning empty list");
+					return Collections.emptyList();
+				}
+			}
+		}
+		throw lastException;
 	}
 
 	@Override
