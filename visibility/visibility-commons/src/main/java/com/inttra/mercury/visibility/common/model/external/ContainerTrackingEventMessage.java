@@ -1,5 +1,7 @@
 package com.inttra.mercury.visibility.common.model.external;
 
+
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.IndicatorTypeValues;
