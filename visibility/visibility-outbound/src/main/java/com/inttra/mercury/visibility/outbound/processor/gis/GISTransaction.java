@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -258,15 +259,23 @@ public class GISTransaction {
           - name: DSTATUSREF_RefQua
           - name: DSTATUSREF_RefNum
 */
+        Set<ReferenceType> singleReferences = new HashSet<>();
         StringBuilder sb = new StringBuilder();
         int maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
         Set<ReferenceType> includedReferences = getIncludedReferences(containerEventOutbound);
 
-        Set<ReferenceType> singleReferences = new HashSet<>();
+        // If includedReferences is empty, then only use CarrierBookingReference and BillOfLadingNumber from original inbound message
+        // If includedReferences is not empty, then include matched references
+        boolean useMatchedReferences = true;
+        if (includedReferences.isEmpty()) {
+            useMatchedReferences = false;
+            includedReferences = Set.of(ReferenceType.CarrierBookingReference, ReferenceType.BillOfLadingNumber);
+        }
+
         Iterator<Reference> references = containerEventInbound.getContainerEventSubmission().getReferences().iterator();
         maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
 
-        if ( containerEventInbound.getEnrichedProperties().getMatchedReferences() != null) {
+        if ( useMatchedReferences && containerEventInbound.getEnrichedProperties().getMatchedReferences() != null) {
             references = containerEventInbound.getEnrichedProperties().getMatchedReferences().iterator();
             maxRefCount = buildReferenceStrings(sb, singleReferences, references, maxRefCount, includedReferences);
         }
@@ -294,7 +303,7 @@ public class GISTransaction {
                 .getPreferences()
                 .get(ContainerEventPreferences.includeTransactionReferences.name());
         return (Strings.isNullOrEmpty(referenceList))
-                ? Set.of(ReferenceType.CarrierBookingReference, ReferenceType.BillOfLadingNumber)
+                ? Collections.emptySet()
                 : Arrays.stream(referenceList.split(","))
                 .map(ReferenceType::valueOf)
                 .collect(Collectors.toSet());
