@@ -31,7 +31,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -295,7 +294,7 @@ public class GISTransaction {
                 .getPreferences()
                 .get(ContainerEventPreferences.includeTransactionReferences.name());
         return (Strings.isNullOrEmpty(referenceList))
-                ? Collections.emptySet()
+                ? Set.of(ReferenceType.CarrierBookingReference, ReferenceType.BillOfLadingNumber)
                 : Arrays.stream(referenceList.split(","))
                 .map(ReferenceType::valueOf)
                 .collect(Collectors.toSet());
