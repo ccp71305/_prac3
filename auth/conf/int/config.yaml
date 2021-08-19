@@ -137,6 +137,8 @@ samlConfig:
     entityId: https://api-alpha.inttra.com/saml/idp
     privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/privatekey}
     certificate: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/certificate}
+    privateKey2: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/privatekey2}
+    certificate2: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/certificate2}
     keyStorePassword: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/keyStorePassword}
     baseUrl: https://api-alpha.inttra.com/auth
     clockSkew: 300
@@ -152,6 +154,8 @@ samlConfig:
     entityId: https://api-alpha.inttra.com/saml/sp
     privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/privatekey}
     certificate: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/certificate}
+    privateKey2: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/privatekey2}
+    certificate2: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/certificate2}
     keyStorePassword: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/keyStorePassword}
     baseUrl: https://api-alpha.inttra.com/auth
     clockSkew: 300

@@ -12,8 +12,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static com.inttra.mercury.auth.common.AuthKeyStore.*;
+import static com.inttra.mercury.auth.common.AuthKeyStore.KEY_ALIAS_SUFFIX_FORMAT;
+import static com.inttra.mercury.auth.common.AuthKeyStore.MAX_KEY_COUNT_FOR_SAME_ALIAS;
+import static com.inttra.mercury.auth.common.AuthKeyStore.SPLIT_CHAR_PIPE;
 
 public class AuthKeyManager extends JKSKeyManager {
 
@@ -32,12 +33,10 @@ public class AuthKeyManager extends JKSKeyManager {
         if(alias.contains(SPLIT_CHAR_PIPE)) {
             return super.getCertificate(alias);
         }
-        List<String> filteredAliasList = SUFFIX_LIST.stream()
-                .map(str -> String.format(KEY_ALIAS_SUFFIX_FORMAT, alias, str))
-                .filter(this::containsAlias)
-                .collect(Collectors.toList());
+
         final Date now = new Date();
-        return filteredAliasList.stream().map(tempAlias -> super.getCertificate(tempAlias))
+        return getKeyListForAlias(alias).stream()
+                .map(tempAlias -> super.getCertificate(tempAlias))
                 .filter(Objects::nonNull)
                 .filter(x509Certificate -> !now.after(x509Certificate.getNotAfter()))
                 .findFirst()
@@ -46,11 +45,8 @@ public class AuthKeyManager extends JKSKeyManager {
     }
 
     public List<X509Certificate> getAllCertificates(String alias) {
-        List<String> filteredAliasList = SUFFIX_LIST.stream()
-                .map(str -> String.format(KEY_ALIAS_SUFFIX_FORMAT, alias, str))
-                .filter(this::containsAlias)
-                .collect(Collectors.toList());
-        return filteredAliasList.stream().map(tempAlias -> super.getCertificate(tempAlias))
+        return getKeyListForAlias(alias).stream()
+                .map(tempAlias -> super.getCertificate(tempAlias))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
@@ -63,12 +59,8 @@ public class AuthKeyManager extends JKSKeyManager {
             return super.getCredential(keyName);
         }
 
-        List<String> filteredKeyList = SUFFIX_LIST.stream()
-                .map(str -> String.format(KEY_ALIAS_SUFFIX_FORMAT, keyName, str))
-                .filter(this::containsAlias)
-                .collect(Collectors.toList());
         final Date now = new Date();
-        return filteredKeyList.stream()
+        return getKeyListForAlias(keyName).stream()
                 .filter(Objects::nonNull)
                 .map(key -> super.getCredential(key))
                 .filter(Objects::nonNull)
@@ -82,12 +74,7 @@ public class AuthKeyManager extends JKSKeyManager {
     }
 
     public List<Credential> getAllCredential(String keyName) {
-        List<String> filteredKeyList = SUFFIX_LIST.stream()
-                .map(str -> String.format(KEY_ALIAS_SUFFIX_FORMAT, keyName, str))
-                .filter(this::containsAlias)
-                .collect(Collectors.toList());
-
-        return filteredKeyList.stream()
+        return getKeyListForAlias(keyName).stream()
                 .filter(Objects::nonNull)
                 .map(key -> super.getCredential(key))
                 .filter(Objects::nonNull)
@@ -97,5 +84,12 @@ public class AuthKeyManager extends JKSKeyManager {
 
     private boolean containsAlias(String aliasName) {
         return getAvailableCredentials().stream().anyMatch(key -> key.equalsIgnoreCase(aliasName));
+    }
+
+    private List<String> getKeyListForAlias(String key) {
+        return SUFFIX_LIST.stream()
+                .map(suffix -> String.format(KEY_ALIAS_SUFFIX_FORMAT, key, suffix))
+                .filter(this::containsAlias)
+                .collect(Collectors.toList());
     }
 }
