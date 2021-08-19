@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -42,7 +43,6 @@ import org.opensaml.xml.security.credential.Credential;
 import org.opensaml.xml.validation.ValidationException;
 import org.opensaml.xml.validation.ValidatorSuite;
 import org.springframework.security.saml.context.SAMLMessageContext;
-import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
 import javax.servlet.http.Cookie;
@@ -92,7 +92,7 @@ public abstract class SamlService extends CredentialService {
 
 
     @Inject
-    protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
+    protected SamlService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                           EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                           MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
                           String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService,

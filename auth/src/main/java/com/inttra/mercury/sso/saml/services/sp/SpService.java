@@ -3,6 +3,7 @@ package com.inttra.mercury.sso.saml.services.sp;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -42,7 +43,6 @@ import org.opensaml.xml.security.SecurityException;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
-import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 import org.springframework.security.saml.util.VelocityFactory;
 
@@ -88,7 +88,7 @@ public class SpService extends SamlService {
 
 
     private SamlConfig samlConfig;
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private MetadataManager metadataManager;
     private UserService userService;
     private TokenService tokenService;
@@ -96,7 +96,7 @@ public class SpService extends SamlService {
     private SamlMessageStorageService samlMessageStorageService;
 
     @Inject
-    public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
+    public SpService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageStorageService samlMessageStorageService, UserService userService,

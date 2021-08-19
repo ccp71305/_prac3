@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.saml.services.idp;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
@@ -37,7 +38,6 @@ import org.opensaml.xml.security.credential.Credential;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
-import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
 import javax.servlet.http.HttpServletRequest;
@@ -68,7 +68,7 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.sig
 @Slf4j
 public class IdpService extends SamlService {
     private SamlConfig samlConfig;
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private DecoderService decoderService;
     private EncoderService encoderService;
     private SecurityPolicyResolver securityPolicyResolver;
@@ -79,7 +79,7 @@ public class IdpService extends SamlService {
     private static final String EMAIL_ADDRESS = "EmailAddress";
 
     @Inject
-    public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
+    public IdpService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService,
                       SamlMessageStorageService samlMessageStorageService, UserService userService, HostEvaluationService hostEvaluationService) throws URISyntaxException {

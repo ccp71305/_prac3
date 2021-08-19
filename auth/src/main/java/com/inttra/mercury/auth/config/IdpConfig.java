@@ -16,9 +16,10 @@ public class IdpConfig extends SamlComponentConfig {
 
     @Builder
     public IdpConfig(@NonNull String entityId, @NonNull String privateKey, @NonNull String certificate,
+                     String privateKey2, String certificate2,
                     @NonNull String keyStorePassword, @NonNull String baseUrl, Integer clockSkew, Integer expiresAfter,
                      List<AssertionCustomization> assertionCustomizations) {
-        super(entityId, privateKey, certificate, keyStorePassword, baseUrl, clockSkew, expiresAfter);
+        super(entityId, privateKey, certificate, privateKey2, certificate2, keyStorePassword, baseUrl, clockSkew, expiresAfter);
 
         this.assertionCustomizations = assertionCustomizations;
 
