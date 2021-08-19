@@ -31,6 +31,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,6 +99,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     @ApiModelProperty("Transportation details.")
     private List<TransportationDetail> transportationDetails = new ArrayList<>();
 
+    @ApiModelProperty(value = "Transaction date.", hidden = true)
+    private Date transactionDate;
+
     public ContainerTrackingEventMessage(String carrierScac, ContainerTrackingEvent containerTrackingEvent) {
         this.carrierScac = carrierScac;
         ObjectPopulator objectPopulator = new ObjectPopulator();
@@ -120,6 +124,10 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             billOfLadingNumber = containerTrackingEvent.getBillOfLading();
 
             ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
+            ExportCoreHeaderType header = messagePayload.getHeader();
+            if (null != header) {
+                populateTransactionDate(header);
+            }
             ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
             ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
             PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();
@@ -137,6 +145,20 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 populateFullEmptyIndicatorCode(piseTransactionDetailsType);
                 populateEventDetails(piseTransactionDetailsType);
             }
+        }
+
+        private void populateTransactionDate(ExportCoreHeaderType header) {
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmm");
+            Date date = new Date();
+            date.setDateFormat(DateFormat.CCYYMMDDHHMM);
+
+            if (null == header.getDateTimeStamp()) {
+                date.setDateValue(formatter.format(new Date()));
+            } else {
+                java.util.Date javaDate = header.getDateTimeStamp().toGregorianCalendar().getTime();
+                date.setDateValue(formatter.format(javaDate));
+            }
+            transactionDate = date;
         }
 
         private void populateTransportationDetails(PISETransLocType piseTransLocType) {
