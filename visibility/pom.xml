@@ -31,5 +31,6 @@
         <module>visibility-matcher</module>
         <module>visibility-outbound</module>
         <module>visibility-pending</module>
+        <module>visibility-s3-archiver</module>
     </modules>
 </project>
