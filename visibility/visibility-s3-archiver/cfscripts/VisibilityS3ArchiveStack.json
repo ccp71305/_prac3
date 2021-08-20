@@ -191,7 +191,16 @@
               "Status":"Enabled"
             }
           ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": {
+            "Ref": "BucketLoggingDestinationBucket"
+          },
+          "LogFilePrefix": {
+            "Fn::Sub": "s3/${Account}-${Environment}-${S3ArchiveBucketSuffix}"
+          }
         }
+      }
       }
     },
     "VisibilityS3Archiver": {
