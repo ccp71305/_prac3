@@ -89,7 +89,7 @@ public class ExternalContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
+            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
                 .filter(e -> e.getMessage() != null)
                 .map(e -> {
                     String carrierScac = fetchCarrierScac(e.getCarrierId());
@@ -99,9 +99,24 @@ public class ExternalContainerTrackingService {
                 .map(this::enrichEquipmentSizeType)
                 .map(this::overrideCustomizedEventCodeDescription)
                 .sorted(Comparator.reverseOrder())
-                .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference));
+                .collect(Collectors.toList());
 
-            return groupedEvents.values().stream()
+            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
+                .collect(Collectors.groupingBy(
+                      event -> List.of(
+                              event.getEquipmentReference(),
+                              event.getEventTypeCode(),
+                              event.getEventLocation().getUnLocode(),
+                              event.getVesselName() == null ? "" : event.getVesselName(),
+                              event.getVoyageNumber() == null ? "" : event.getVoyageNumber()),
+                      Collectors.maxBy(
+                              Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate))));
+
+            List<ContainerTrackingEventMessage> listOfEvents = new ArrayList<>();
+            eventsFiltered.values().forEach(event -> event.ifPresent(listOfEvents::add));
+
+            return listOfEvents.stream()
+                    .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
                     .sorted(Comparator.reverseOrder())
