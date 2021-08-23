@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 aws cloudformation deploy --template-file ./VisibilityS3ArchiveStack.json \
---stack-name VisibilityS3ArchiveStack \
+--stack-name VisibilityS3ArchiveStack-int \
 --parameter-overrides Account=inttra \
 Environment=int \
 VisibilityS3ArchiveLambdaRole=INTTRA-LAMBDA-INT-TT-STREAM-S3 \

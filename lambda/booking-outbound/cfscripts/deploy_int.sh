@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-aws cloudformation deploy --template-file ./BookingOutboundStack.json --stack-name BookingOutboundReprocessStack \
+aws cloudformation deploy --template-file ./BookingOutboundStack.json --stack-name BookingOutboundReprocessStack-int \
 --parameter-overrides Account=inttra Environment=int \
 Application=booking-outbound \
 AuthServiceURI=https://api-alpha.inttra.com \
