@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.common.model.external;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
@@ -33,7 +34,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -102,7 +103,8 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private List<TransportationDetail> transportationDetails = new ArrayList<>();
 
     @ApiModelProperty(value = "Transaction date.", hidden = true)
-    private Date transactionDate;
+    @JsonIgnore
+    private LocalDateTime transactionDate;
 
     public ContainerTrackingEventMessage(String carrierScac, ContainerTrackingEvent containerTrackingEvent) {
         this.carrierScac = carrierScac;
@@ -127,7 +129,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
             ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
             ExportCoreHeaderType header = messagePayload.getHeader();
-            if (null != header) {
+            if (header != null) {
                 populateTransactionDate(header);
             }
             ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
@@ -150,17 +152,11 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
         }
 
         private void populateTransactionDate(ExportCoreHeaderType header) {
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmm");
-            Date date = new Date();
-            date.setDateFormat(DateFormat.CCYYMMDDHHMM);
-
-            if (null == header.getDateTimeStamp()) {
-                date.setDateValue(formatter.format(new Date()));
+            if (header.getDateTimeStamp() == null) {
+                transactionDate = LocalDateTime.now();
             } else {
-                java.util.Date javaDate = header.getDateTimeStamp().toGregorianCalendar().getTime();
-                date.setDateValue(formatter.format(javaDate));
+                transactionDate = header.getDateTimeStamp().toGregorianCalendar().toZonedDateTime().toLocalDateTime();
             }
-            transactionDate = date;
         }
 
         private void populateTransportationDetails(PISETransLocType piseTransLocType) {

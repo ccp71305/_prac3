@@ -76,10 +76,7 @@
             ]
           }
         ],
-        "transactionDate": {
-          "dateValue": "201907311801",
-          "dateFormat": "CCYYMMDDHHMM"
-        }
+        "transactionDate":"2019-07-31T18:01:16.280"
       }
     ],
     "carrierBookingReference": "QWA020181203205753000",
@@ -172,10 +169,7 @@
             ]
           }
         ],
-        "transactionDate": {
-          "dateValue": "201908061959",
-          "dateFormat": "CCYYMMDDHHMM"
-        }
+        "transactionDate":"2019-08-06T19:59:42.377"
       }
     ],
     "carrierBookingReference": "QWA020181203205753099",

@@ -89,7 +89,7 @@ public class ExternalContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            List<ContainerTrackingEventMessage> groupedEvents = events.stream()
+            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
                 .filter(e -> e.getMessage() != null)
                 .map(e -> {
                     String carrierScac = fetchCarrierScac(e.getCarrierId());
@@ -101,7 +101,7 @@ public class ExternalContainerTrackingService {
                 .sorted(Comparator.reverseOrder())
                 .collect(Collectors.toList());
 
-            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = groupedEvents.stream()
+            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
                 .collect(Collectors.groupingBy(
                       event -> List.of(
                               event.getEquipmentReference(),
