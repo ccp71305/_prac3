@@ -168,79 +168,42 @@
         }
       }
     },
-    "ArchiveBucket": {
-      "Type": "AWS::S3::Bucket",
+    "VisibilityS3Archiver": {
+      "Type": "AWS::Lambda::Function",
       "Properties": {
-        "BucketName": {
-          "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
         },
-        "AccessControl": "BucketOwnerFullControl",
-        "BucketEncryption": {
-          "ServerSideEncryptionConfiguration": [
-            {
-              "ServerSideEncryptionByDefault": {
-                "SSEAlgorithm": "AES256"
-              }
-            }
-          ]
+        "Runtime": "java11",
+        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityS3Archiver::handleRequest",
+        "Role": {
+          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
         },
-        "LifecycleConfiguration": {
-          "Rules": [
-            {
-              "ExpirationInDays": {
-                "Ref": "S3ArchiveBucketExpirationInDays"
-              },
-              "Status": "Enabled"
-            }
-          ]
+        "Timeout": 300,
+        "MemorySize": 256,
+        "Environment": {
+          "Variables": {
+            "s3ArchiveBucket": "${Account}-${Environment}-${S3ArchiveBucketSuffix}",
+            "dynamoDbEnv": "${Account}_${Environment}"
+          }
         },
-        "LoggingConfiguration": {
-          "DestinationBucketName": {
-            "Ref": "BucketLoggingDestinationBucket"
-          },
-          "LogFilePrefix": {
-            "Fn::Sub": "s3/${Account}-${Environment}-${S3ArchiveBucketSuffix}"
+        "Code": {
+          "S3Bucket": "inttra-deployment",
+          "S3Key": {
+            "Ref": "LambdaCodePath"
           }
         }
       }
-    }
-  },
-  "VisibilityS3Archiver": {
-    "Type": "AWS::Lambda::Function",
-    "DependsOn": "ArchiveBucket",
-    "Properties": {
-      "FunctionName": {
-        "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
-      },
-      "Runtime": "java11",
-      "Handler": "com.inttra.mercury.visibility.lambda.VisibilityS3Archiver::handleRequest",
-      "Role": {
-        "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
-      },
-      "Timeout": 300,
-      "MemorySize": 256,
-      "Environment": {
-        "Variables": {
-          "s3ArchiveBucket": "${Account}-${Environment}-${S3ArchiveBucketSuffix}",
-          "dynamoDbEnv": "${Account}_${Environment}"
+    },
+    "LambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${VisibilityS3Archiver}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
         }
-      },
-      "Code": {
-        "S3Bucket": "inttra-deployment",
-        "S3Key": {
-          "Ref": "LambdaCodePath"
-        }
-      }
-    }
-  },
-  "LambdaLogGroup": {
-    "Type": "AWS::Logs::LogGroup",
-    "Properties": {
-      "LogGroupName": {
-        "Fn::Sub": "/aws/lambda/${VisibilityS3Archiver}"
-      },
-      "RetentionInDays": {
-        "Ref": "LogGroupRetentionInDays"
       }
     }
   }
