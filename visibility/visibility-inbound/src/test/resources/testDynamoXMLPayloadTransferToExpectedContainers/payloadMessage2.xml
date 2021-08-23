@@ -4,6 +4,7 @@
         <SenderId>INTTRA</SenderId>
         <PayloadId>154eefcd-3f7e-4181-ab09-8f5272361199</PayloadId>
         <DateTimeStamp>2019-08-06T19:59:42.377Z</DateTimeStamp>
+        <ExportXlogId>154eefcd-3f7e-4181</ExportXlogId>
     </Header>
     <Transactions>
         <Transaction>
