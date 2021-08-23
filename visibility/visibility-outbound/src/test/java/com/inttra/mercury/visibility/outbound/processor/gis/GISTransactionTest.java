@@ -141,24 +141,12 @@ public class GISTransactionTest {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), null);
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
-        String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        int expectedLines = 22
-                - containerEvent.getContainerEventSubmission().getReferences().size()
-                - (int) containerEvent.getEnrichedProperties().getMatchedReferences()
-                .stream()
-                .filter(reference -> {
-                    return reference.getReferenceType() == ReferenceType.CarrierBookingReference ||
-                            reference.getReferenceType() == ReferenceType.ConsigneeReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.ContractPartyReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.ShipperReferenceNumber ||
-                            reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
-                            reference.getReferenceType() == ReferenceType.PurchaseOrderNumber ||
-                            reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber;
-                })
-                .count();
+        String[] result = gisTransaction.build(containerEventOutbound, containerEvent).split("\n");
+        int expectedLines = ((containerEvent.getContainerEventSubmission().getReferences().stream().anyMatch(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference)) ? 1 : 0) +
+                ((containerEvent.getContainerEventSubmission().getReferences().stream().anyMatch(reference -> reference.getReferenceType() == ReferenceType.BillOfLadingNumber)) ? 1 : 0);
 
-        List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(expectedLines, transaction.size());
+        long actualLines = Arrays.stream(result).filter(line -> line.contains("DSTSREF315 BN") || line.contains("DSTSREF315 BM")).count();
+        assertEquals(expectedLines, actualLines);
     }
 
     @Test
