@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 aws cloudformation deploy --template-file ./VisibilityS3ArchiveStack.json \
---stack-name VisibilityS3ArchiveStack \
+--stack-name VisibilityS3ArchiveStack-qa \
 --parameter-overrides Account=inttra2 \
 Environment=qa \
 AccountId=642960533737 \

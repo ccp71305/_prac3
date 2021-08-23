@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 aws cloudformation deploy --template-file ./VisibilityS3ArchiveStack.json \
---stack-name VisibilityS3ArchiveStack \
+--stack-name VisibilityS3ArchiveStack-cvt \
 --parameter-overrides Account=inttra2 \
 Environment=cv \
 AccountId=642960533737 \

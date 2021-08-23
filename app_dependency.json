@@ -202,6 +202,7 @@
     "visibility/visibility-inbound",
     "visibility/visibility-matcher",
     "visibility/visibility-outbound",
-    "visibility/visibility-pending"
+    "visibility/visibility-pending",
+    "visibility/visibility-s3-archiver"
   ]
 }

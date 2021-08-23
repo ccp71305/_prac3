@@ -57,7 +57,7 @@
       "Type": "Number",
       "Default": 14
     },
-    "VisibilityS3ArchiveLambdaRole" : {
+    "VisibilityS3ArchiveLambdaRole": {
       "Description": "Lambda Role for Visibility-S3-Archive",
       "Type": "String",
       "Default": "INTTRA-LAMBDA-INT-TT-STREAM-S3"
@@ -66,15 +66,10 @@
       "Description": "Lambda Code Path",
       "Type": "String"
     },
-    "S3ArchiveBucketExpirationInDays":{
-      "Description":"Days before S3 objects are deleted",
-      "Type":"Number",
-      "Default":2556
-    },
-    "S3ArchiveBucketSuffix":{
+    "S3ArchiveBucketSuffix": {
       "Description": "Environment variable for S3 Bucket for archiving Container Events",
       "Type": "String",
-      "Default": "ce-s3archive"
+      "Default": "s3-tt-s3archive"
     }
   },
   "Resources": {
@@ -168,44 +163,8 @@
         }
       }
     },
-    "ArchiveBucket": {
-      "Type": "AWS::S3::Bucket",
-      "Properties": {
-        "BucketName": { "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"},
-        "AccessControl": "BucketOwnerFullControl",
-        "BucketEncryption":{
-          "ServerSideEncryptionConfiguration":[
-            {
-              "ServerSideEncryptionByDefault":{
-                "SSEAlgorithm":"AES256"
-              }
-            }
-          ]
-        },
-        "LifecycleConfiguration":{
-          "Rules":[
-            {
-              "ExpirationInDays":{
-                "Ref":"S3ArchiveBucketExpirationInDays"
-              },
-              "Status":"Enabled"
-            }
-          ]
-        },
-        "LoggingConfiguration": {
-          "DestinationBucketName": {
-            "Ref": "BucketLoggingDestinationBucket"
-          },
-          "LogFilePrefix": {
-            "Fn::Sub": "s3/${Account}-${Environment}-${S3ArchiveBucketSuffix}"
-          }
-        }
-      }
-      }
-    },
     "VisibilityS3Archiver": {
       "Type": "AWS::Lambda::Function",
-      "DependsOn": "ArchiveBucket",
       "Properties": {
         "FunctionName": {
           "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
@@ -225,7 +184,9 @@
         },
         "Code": {
           "S3Bucket": "inttra-deployment",
-          "S3Key": { "Ref": "LambdaCodePath" }
+          "S3Key": {
+            "Ref": "LambdaCodePath"
+          }
         }
       }
     },
