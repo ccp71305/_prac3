@@ -57,7 +57,7 @@
       "Type": "Number",
       "Default": 14
     },
-    "VisibilityS3ArchiveLambdaRole" : {
+    "VisibilityS3ArchiveLambdaRole": {
       "Description": "Lambda Role for Visibility-S3-Archive",
       "Type": "String",
       "Default": "INTTRA-LAMBDA-INT-TT-STREAM-S3"
@@ -66,12 +66,12 @@
       "Description": "Lambda Code Path",
       "Type": "String"
     },
-    "S3ArchiveBucketExpirationInDays":{
-      "Description":"Days before S3 objects are deleted",
-      "Type":"Number",
-      "Default":2556
+    "S3ArchiveBucketExpirationInDays": {
+      "Description": "Days before S3 objects are deleted",
+      "Type": "Number",
+      "Default": 2556
     },
-    "S3ArchiveBucketSuffix":{
+    "S3ArchiveBucketSuffix": {
       "Description": "Environment variable for S3 Bucket for archiving Container Events",
       "Type": "String",
       "Default": "ce-s3archive"
@@ -171,24 +171,26 @@
     "ArchiveBucket": {
       "Type": "AWS::S3::Bucket",
       "Properties": {
-        "BucketName": { "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"},
+        "BucketName": {
+          "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
+        },
         "AccessControl": "BucketOwnerFullControl",
-        "BucketEncryption":{
-          "ServerSideEncryptionConfiguration":[
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
             {
-              "ServerSideEncryptionByDefault":{
-                "SSEAlgorithm":"AES256"
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
               }
             }
           ]
         },
-        "LifecycleConfiguration":{
-          "Rules":[
+        "LifecycleConfiguration": {
+          "Rules": [
             {
-              "ExpirationInDays":{
-                "Ref":"S3ArchiveBucketExpirationInDays"
+              "ExpirationInDays": {
+                "Ref": "S3ArchiveBucketExpirationInDays"
               },
-              "Status":"Enabled"
+              "Status": "Enabled"
             }
           ]
         },
@@ -201,43 +203,44 @@
           }
         }
       }
-      }
-    },
-    "VisibilityS3Archiver": {
-      "Type": "AWS::Lambda::Function",
-      "DependsOn": "ArchiveBucket",
-      "Properties": {
-        "FunctionName": {
-          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
-        },
-        "Runtime": "java11",
-        "Handler": "com.inttra.mercury.visibility.lambda.VisibilityS3Archiver::handleRequest",
-        "Role": {
-          "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
-        },
-        "Timeout": 300,
-        "MemorySize": 256,
-        "Environment": {
-          "Variables": {
-            "s3ArchiveBucket": "${Account}-${Environment}-${S3ArchiveBucketSuffix}",
-            "dynamoDbEnv": "${Account}_${Environment}"
-          }
-        },
-        "Code": {
-          "S3Bucket": "inttra-deployment",
-          "S3Key": { "Ref": "LambdaCodePath" }
+    }
+  },
+  "VisibilityS3Archiver": {
+    "Type": "AWS::Lambda::Function",
+    "DependsOn": "ArchiveBucket",
+    "Properties": {
+      "FunctionName": {
+        "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
+      },
+      "Runtime": "java11",
+      "Handler": "com.inttra.mercury.visibility.lambda.VisibilityS3Archiver::handleRequest",
+      "Role": {
+        "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
+      },
+      "Timeout": 300,
+      "MemorySize": 256,
+      "Environment": {
+        "Variables": {
+          "s3ArchiveBucket": "${Account}-${Environment}-${S3ArchiveBucketSuffix}",
+          "dynamoDbEnv": "${Account}_${Environment}"
+        }
+      },
+      "Code": {
+        "S3Bucket": "inttra-deployment",
+        "S3Key": {
+          "Ref": "LambdaCodePath"
         }
       }
-    },
-    "LambdaLogGroup": {
-      "Type": "AWS::Logs::LogGroup",
-      "Properties": {
-        "LogGroupName": {
-          "Fn::Sub": "/aws/lambda/${VisibilityS3Archiver}"
-        },
-        "RetentionInDays": {
-          "Ref": "LogGroupRetentionInDays"
-        }
+    }
+  },
+  "LambdaLogGroup": {
+    "Type": "AWS::Logs::LogGroup",
+    "Properties": {
+      "LogGroupName": {
+        "Fn::Sub": "/aws/lambda/${VisibilityS3Archiver}"
+      },
+      "RetentionInDays": {
+        "Ref": "LogGroupRetentionInDays"
       }
     }
   }
