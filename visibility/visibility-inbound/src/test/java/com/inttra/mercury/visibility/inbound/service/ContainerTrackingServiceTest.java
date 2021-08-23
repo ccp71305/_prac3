@@ -88,12 +88,14 @@ public class ContainerTrackingServiceTest {
         when(containerTrackingEventDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerTrackingEvents);
 
         // test call
-        List<Container> actualContainers = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        String actualContainersString = JsonSupport.toJson(actualContainersBySearch);
+        Container[] actualContainers = JsonSupport.fromJson(actualContainersString, Container[].class);
 
         // test result
         String expectedJson = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/expectedResult.json");
         Container[] expectedContainers = JsonSupport.fromJson(expectedJson, Container[].class);
-        Assert.assertEquals(Arrays.asList(expectedContainers), actualContainers);
+        Assert.assertEquals(Arrays.asList(expectedContainers), Arrays.asList(actualContainers));
 
     }
 
