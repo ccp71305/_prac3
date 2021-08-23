@@ -66,15 +66,10 @@
       "Description": "Lambda Code Path",
       "Type": "String"
     },
-    "S3ArchiveBucketExpirationInDays": {
-      "Description": "Days before S3 objects are deleted",
-      "Type": "Number",
-      "Default": 2556
-    },
     "S3ArchiveBucketSuffix": {
       "Description": "Environment variable for S3 Bucket for archiving Container Events",
       "Type": "String",
-      "Default": "ce-s3archive"
+      "Default": "s3-tt-s3archive"
     }
   },
   "Resources": {
