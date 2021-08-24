@@ -5,6 +5,6 @@ public enum ContextCode {
     confirmBooking,
     publishSchedule,
     errorReport,
-    outboundEvents,
-    inboundEvents
+    outboundContainerEvent,
+    inboundContainerEvent
 }
