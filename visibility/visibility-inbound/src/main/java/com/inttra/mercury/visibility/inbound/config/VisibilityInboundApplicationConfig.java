@@ -6,11 +6,11 @@ public class VisibilityInboundApplicationConfig extends VisibilityApplicationCon
 
     private InboundProcessorConfig inboundProcessorConfig;
     private ESTrackingConfig esTrackingConfig;
+    private EmailSenderConfig emailSenderConfig;
 
     public InboundProcessorConfig getInboundProcessorConfig() {
         return this.inboundProcessorConfig;
     }
-
     public void setInboundProcessorConfig(InboundProcessorConfig inboundProcessorConfig) {
         this.inboundProcessorConfig = inboundProcessorConfig;
     }
@@ -18,8 +18,12 @@ public class VisibilityInboundApplicationConfig extends VisibilityApplicationCon
     public ESTrackingConfig getEsTrackingConfig() {
         return esTrackingConfig;
     }
-
     public void setEsTrackingConfig(ESTrackingConfig esTrackingConfig) {
         this.esTrackingConfig = esTrackingConfig;
+    }
+
+    public EmailSenderConfig getEmailSenderConfig() {return this.emailSenderConfig;}
+    public void setEmailSenderConfig(EmailSenderConfig emailSenderConfig) {
+        this.emailSenderConfig = emailSenderConfig;
     }
 }

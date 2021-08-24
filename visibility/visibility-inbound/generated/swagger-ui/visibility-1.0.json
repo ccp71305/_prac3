@@ -7,6 +7,8 @@
   "basePath" : "/visibility",
   "tags" : [ {
     "name" : "Visibility API"
+  }, {
+    "name" : "Visibility Support API"
   } ],
   "paths" : {
     "/event" : {
@@ -35,6 +37,70 @@
             "description" : "successful operation",
             "schema" : {
               "$ref" : "#/definitions/ContainerEvent"
+            }
+          }
+        }
+      }
+    },
+    "/support/emailErrorReport/ediId/{ediId}" : {
+      "post" : {
+        "tags" : [ "Visibility Support API" ],
+        "summary" : "Send inbound error report to ediId",
+        "description" : "",
+        "operationId" : "emailEdiIdErrorReport",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "ediId",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/support/emailErrorReport/scac/{scac}" : {
+      "post" : {
+        "tags" : [ "Visibility Support API" ],
+        "summary" : "Send inbound error report to carrier",
+        "description" : "",
+        "operationId" : "emailCarrierErrorReport",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "scac",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
             }
           }
         }

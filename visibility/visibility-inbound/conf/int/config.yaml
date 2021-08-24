@@ -188,3 +188,8 @@ esTrackingConfig:
   index: txtrack-event-*
   maxResultSize: 1000
   maxResults: 100
+
+emailSenderConfig:
+  sourceEmail: no-reply@booking-alpha.inttra.com
+  internalEmails:
+    - appianway@inttra.com

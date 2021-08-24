@@ -1,5 +1,7 @@
 package com.inttra.mercury.visibility.inbound.config;
 
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
+import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
@@ -7,8 +9,8 @@ import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.inbound.processor.InboundEdiProcessor;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.EVGCarrierTransformer;
-import com.inttra.mercury.visibility.inbound.processor.customTransformer.USAIDGrossWeightTransformer;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.InboundTransformer;
+import com.inttra.mercury.visibility.inbound.processor.customTransformer.USAIDGrossWeightTransformer;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.WHLCStatusTransformer;
 import com.inttra.mercury.visibility.inbound.processor.customTransformer.WWACarrierTransformer;
 import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
@@ -50,5 +52,8 @@ public class VisibilityInboundApplicationInjector extends VisibilityApplicationI
         inboundTransformerBinder.addBinding(WWACarrierTransformer.class.getSimpleName()).to(WWACarrierTransformer.class);
         inboundTransformerBinder.addBinding(WHLCStatusTransformer.class.getSimpleName()).to(WHLCStatusTransformer.class);
         inboundTransformerBinder.addBinding(EVGCarrierTransformer.class.getSimpleName()).to(EVGCarrierTransformer.class);
+
+        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
+        bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
     }
 }
