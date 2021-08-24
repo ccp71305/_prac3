@@ -33,7 +33,7 @@ public class SupportResource {
     @Timed
     @ApiOperation(value = "Send inbound error report to carrier")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    @Path("/emailErrorReport/scac/{scac}")
+    @Path("/report/email/scac/{scac}")
     @Produces(MediaType.APPLICATION_JSON)
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("scac") String scacCode) {
@@ -44,7 +44,7 @@ public class SupportResource {
     @Timed
     @ApiOperation(value = "Send inbound error report to ediId")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    @Path("/emailErrorReport/ediId/{ediId}")
+    @Path("/report/email/ediId/{ediId}")
     @Produces(MediaType.APPLICATION_JSON)
     public Map<String, String> emailEdiIdErrorReport(@Context SecurityContext sc,
                                                      @PathParam("ediId") String ediId) {
