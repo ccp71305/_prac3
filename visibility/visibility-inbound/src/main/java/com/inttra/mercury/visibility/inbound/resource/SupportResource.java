@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -35,6 +36,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/report/email/scac/{scac}")
     @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("scac") String scacCode) {
         return supportService.sendInboundErrorReportForScac(scacCode);
@@ -46,6 +48,7 @@ public class SupportResource {
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     @Path("/report/email/ediId/{ediId}")
     @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({"NETWORK_ADMIN"})
     public Map<String, String> emailEdiIdErrorReport(@Context SecurityContext sc,
                                                      @PathParam("ediId") String ediId) {
         return supportService.sendInboundErrorReportForEdiId(ediId);
