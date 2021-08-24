@@ -3,12 +3,12 @@ package com.inttra.mercury.visibility.inbound.reporting;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.messaging.model.Annotation;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
-import com.inttra.mercury.visibility.inbound.reporting.model.ErrorReportRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.ClearScrollRequest;
 import org.elasticsearch.action.search.ClearScrollResponse;
@@ -41,17 +41,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
+@Singleton
 public class ContainerEventInboundErrorReportService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    private static final BoolQueryBuilder COMPONENT_SEARCH =
-            QueryBuilders.boolQuery()
-                    .should(QueryBuilders.matchQuery("component", "ce-"))
-                    .should(QueryBuilders.matchQuery("component", "visibility-"));
-    private static final BoolQueryBuilder NOT_SUCCESS_SEARCH =
-            QueryBuilders.boolQuery()
-                    .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success")))
-                    .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success")))
-                    .minimumShouldMatch(2);
+    private static final MatchQueryBuilder CE_COMPONENT_SEARCH = QueryBuilders.matchQuery("component", "ce-");
+    private static final MatchQueryBuilder VISIBILITY_COMPONENT_SEARCH = QueryBuilders.matchQuery("component", "visibility-");
+    private static final BoolQueryBuilder FAILED_EVENT_CONTENT_EXIST_STATUS = QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success"));
+    private static final BoolQueryBuilder FAILED_EVENT_EXIST_STATUS = QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success"));
     private static final DateTimeFormatter ES_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
     private final RestHighLevelClient restHighLevelClient;
     private final ESTrackingConfig esTrackingConfig;
@@ -63,13 +59,74 @@ public class ContainerEventInboundErrorReportService {
         esTrackingConfig = visibilityInboundApplicationConfig.getEsTrackingConfig();
     }
 
-    public List<String> getInboundErrors(ErrorReportRequest errorReportRequest) throws IOException {
+    public List<String> getInboundErrorsByScac(String scacCode, LocalDate startDate, LocalDate endDate) throws IOException {
+        MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", scacCode);
+        BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
+                .should(CE_COMPONENT_SEARCH)
+                .should(VISIBILITY_COMPONENT_SEARCH);
+        BoolQueryBuilder failedExitStatusSearch =
+                QueryBuilders.boolQuery()
+                        .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
+                        .should(FAILED_EVENT_EXIST_STATUS)
+                        .minimumShouldMatch(3);
+        BoolQueryBuilder reportQuery = createReportQuery(startDate, endDate, customerMatch, componentSearch, failedExitStatusSearch);
+
+        return getInboundErrors(reportQuery);
+    }
+
+    public List<String> getInboundErrorsByEdiId(String ediId, LocalDate startDate, LocalDate endDate) throws IOException {
+        MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("eventContent.projections.ediId", ediId);
+        BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
+                .should(CE_COMPONENT_SEARCH)
+                .should(VISIBILITY_COMPONENT_SEARCH);
+        BoolQueryBuilder failedExitStatusSearch =
+                QueryBuilders.boolQuery()
+                        .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
+                        .should(FAILED_EVENT_EXIST_STATUS)
+                        .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.existsQuery("tokens.scac")))
+                        .minimumShouldMatch(2);
+
+        BoolQueryBuilder reportQuery = createReportQuery(startDate, endDate, customerMatch, componentSearch, failedExitStatusSearch);
+
+        return getInboundErrors(reportQuery);
+    }
+
+    private BoolQueryBuilder createReportQuery(LocalDate startDate,
+                                               LocalDate endDate,
+                                               MatchQueryBuilder customerMatch,
+                                               BoolQueryBuilder componentSearch,
+                                               BoolQueryBuilder failedExitStatusSearch) {
+        LocalDateTime endDateTime = (endDate == null)
+                ? LocalDate.now(Clock.systemUTC()).atStartOfDay()
+                : endDate.atStartOfDay();
+        LocalDateTime startDateTime = (startDate == null)
+                ? endDateTime.minusDays(1)
+                : startDate.atStartOfDay();
+        RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
+                .from(startDateTime.format(ES_DATE_TIME_FORMAT), true)
+                .to(endDateTime.format(ES_DATE_TIME_FORMAT), false);
+         return QueryBuilders.boolQuery()
+                .must(startDateRange)
+                .must(customerMatch)
+                .must(componentSearch)
+                .must(failedExitStatusSearch);
+    }
+
+    private List<String> getInboundErrors(BoolQueryBuilder reportQuery) throws IOException {
+        final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
+                .query(reportQuery)
+                .size(esTrackingConfig.getMaxResultSize())
+                .sort("timestamp", SortOrder.ASC);
+
+        SearchRequest searchRequest = new SearchRequest()
+                .source(searchSourceBuilder)
+                .indices(esTrackingConfig.getIndex())
+                .scroll(scroll);
+
         List<String> errors = new ArrayList<>();
         SearchScrollRequest scrollRequest;
-        final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1L));
-        log.debug("Collecting report data for SCAC Code {}", errorReportRequest.getScacCode());
 
-        SearchRequest searchRequest = createSearchRequest(errorReportRequest, scroll);
         SearchResponse response = restHighLevelClient.search(searchRequest, RequestOptions.DEFAULT);
         SearchHit[] searchHits = response.getHits().getHits();
         String scrollId = response.getScrollId();
@@ -89,41 +146,13 @@ public class ContainerEventInboundErrorReportService {
             searchHits = response.getHits().getHits();
         }
 
-        log.debug(String.format("Found %s errors for SCAC Code %s", errors.size(), errorReportRequest.getScacCode()));
+        log.debug(String.format("Found %s errors", errors.size()));
 
         ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
         clearScrollRequest.addScrollId(scrollId);
         ClearScrollResponse clearScrollResponse = restHighLevelClient.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-        log.debug(String.format("Cleared scroll status %s for SCAC Codes %s", clearScrollResponse.isSucceeded(), errorReportRequest.getScacCode()));
+        log.debug(String.format("Cleared scroll status %s", clearScrollResponse.isSucceeded()));
         return errors;
-    }
-
-    private SearchRequest createSearchRequest(ErrorReportRequest errorReportRequest, Scroll scroll) {
-        LocalDateTime endDateTime = (errorReportRequest.getEndDate() == null)
-                ? LocalDate.now(Clock.systemUTC()).atStartOfDay()
-                : errorReportRequest.getEndDate().atStartOfDay();
-        LocalDateTime startDateTime = (errorReportRequest.getStartDate() == null)
-                ? endDateTime.minusDays(1)
-                : errorReportRequest.getStartDate().atStartOfDay();
-        RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
-                .from(startDateTime.format(ES_DATE_TIME_FORMAT), true)
-                .to(endDateTime.format(ES_DATE_TIME_FORMAT), false);
-        MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", errorReportRequest.getScacCode());
-        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery()
-                .must(startDateRange)
-                .must(customerMatch)
-                .must(COMPONENT_SEARCH)
-                .must(NOT_SUCCESS_SEARCH);
-
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder()
-                .query(boolQuery)
-                .size(esTrackingConfig.getMaxResultSize())
-                .sort("timestamp", SortOrder.ASC);
-
-        return new SearchRequest()
-                .source(searchSourceBuilder)
-                .indices(esTrackingConfig.getIndex())
-                .scroll(scroll);
     }
 
     private boolean hasAnnotations(SearchHit hit) {
