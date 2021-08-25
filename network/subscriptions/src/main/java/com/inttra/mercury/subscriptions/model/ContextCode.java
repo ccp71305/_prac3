@@ -3,5 +3,8 @@ package com.inttra.mercury.subscriptions.model;
 public enum ContextCode {
     requestBooking,
     confirmBooking,
-    publishSchedule
+    publishSchedule,
+    errorReport,
+    outboundContainerEvent,
+    inboundContainerEvent
 }
