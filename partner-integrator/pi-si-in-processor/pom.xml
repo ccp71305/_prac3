@@ -96,7 +96,6 @@
             <artifactId>jackson-dataformat-xml</artifactId>
             <version>2.12.3</version>
         </dependency>
-
     </dependencies>
     <build>
         <finalName>pi-si-in-processor-${project.version}</finalName>
