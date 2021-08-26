@@ -67,8 +67,7 @@ public class ContainerEventInboundErrorReportService {
         BoolQueryBuilder failedExitStatusSearch =
                 QueryBuilders.boolQuery()
                         .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
-                        .should(FAILED_EVENT_EXIST_STATUS)
-                        .minimumShouldMatch(3);
+                        .minimumShouldMatch(1);
         BoolQueryBuilder reportQuery = createReportQuery(startDate, endDate, customerMatch, componentSearch, failedExitStatusSearch);
 
         return getInboundErrors(reportQuery);
@@ -82,7 +81,6 @@ public class ContainerEventInboundErrorReportService {
         BoolQueryBuilder failedExitStatusSearch =
                 QueryBuilders.boolQuery()
                         .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
-                        .should(FAILED_EVENT_EXIST_STATUS)
                         .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.existsQuery("tokens.scac")))
                         .minimumShouldMatch(2);
 
@@ -119,12 +117,16 @@ public class ContainerEventInboundErrorReportService {
                 .size(esTrackingConfig.getMaxResultSize())
                 .sort("timestamp", SortOrder.ASC);
 
+        log.debug("Search request: {}", searchSourceBuilder.toString());
+
         SearchRequest searchRequest = new SearchRequest()
                 .source(searchSourceBuilder)
                 .indices(esTrackingConfig.getIndex())
                 .scroll(scroll);
-
         List<String> errors = new ArrayList<>();
+        errors.add("File Name,Received Datetime,Interchange Control Number,Sender EDI ID," +
+                "Processed Datetime,Carrier Scac,Equipment Identifier,Booking Number," +
+                "BL Number,Event Location,Event Status Code,Event Date/Time,Error");
         SearchScrollRequest scrollRequest;
 
         SearchResponse response = restHighLevelClient.search(searchRequest, RequestOptions.DEFAULT);
@@ -180,9 +182,10 @@ public class ContainerEventInboundErrorReportService {
 
         String processedDateTime = (String)source.getOrDefault("timestamp", LocalDateTime.now().format(ES_DATE_TIME_FORMAT));
 
-        String filename = projections.getOrDefault(MetaData.Projection.ORIGINAL_FILENAME, "");
+        String s3Filename = projections.getOrDefault(MetaData.Projection.INBOUND_S3_FILENAME, "");
+        String filename = s3Filename.substring(s3Filename.lastIndexOf("/") + 1);
+        String receivedDateTime = projections.getOrDefault(MetaData.Projection.S3_EVENT_CREATED_TIME, "");
         String ctrlNumber = projections.getOrDefault(MetaData.Projection.INTERCHANGE_CONTROL_REFERENCENUMBER, "");
-        String receivedDateTime = projections.getOrDefault(MetaData.Projection.INFTPFILEPICKUPTIME, "");
         String senderEdiId = projections.getOrDefault(MetaData.Projection.EDIID, "");
 
         String scac = tokens.getOrDefault(ProcessingConstants.SCAC, "");
@@ -190,7 +193,7 @@ public class ContainerEventInboundErrorReportService {
         String blRef = tokens.getOrDefault(ProcessingConstants.BILL_OF_LADING_REF, "");
         String eventLoc = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_LOCATION, "");
         String eventStatus = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_CODE, "");
-        String eventDate = tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_DATE, "");
+        String eventDate = reformatDateString(tokens.getOrDefault(ProcessingConstants.STATUS_EVENT_DATE, ""));
         String container = tokens.getOrDefault(ProcessingConstants.EQUIPMENT_IDENTIFIER, "");
 
         List<Annotation> getAnnotationList = getAnnotationList(source);
@@ -228,4 +231,17 @@ public class ContainerEventInboundErrorReportService {
         return Collections.emptyList();
     }
 
+    private String reformatDateString(String datetime) {
+        if (datetime.length() == 8) {
+            return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6);
+        } else if (datetime.length() == 12) {
+            return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6,8) + " " +
+                   datetime.substring(8,10) + ":" + datetime.substring(10) ;
+        } else if (datetime.length() == 14) {
+            return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6,8) + " " +
+                    datetime.substring(8,10) + ":" + datetime.substring(10,12) + ":" + datetime.substring(12);
+        } else {
+            return datetime;
+        }
+    }
 }

@@ -14,7 +14,9 @@ import org.apache.http.HttpStatus;
 
 import javax.ws.rs.WebApplicationException;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +24,8 @@ import java.util.Optional;
 @Slf4j
 public class SupportService {
     private static final String REPORT_CONTEXT = "errorReport";
+    private static final String EMAIL_STATUS = "emailStatus";
+    private static final String EMAIL_DATE = "emailDate";
     private final NetworkParticipantService networkParticipantService;
     private final SubscriptionService subscriptionService;
     private final EmailSender emailSender;
@@ -38,43 +42,23 @@ public class SupportService {
         this.reportService = reportService;
     }
 
-    public Map<String, String> sendInboundErrorReportForScac(String scacCode) {
+    public Map<String, String> sendInboundErrorReportByScacCode(String scacCode) {
         if (Strings.isNullOrEmpty(scacCode)) {
-            throw new WebApplicationException("Missing Scac Code", HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("Missing %s", CustomerType.scacCode), HttpStatus.SC_BAD_REQUEST);
         }
-        try {
-            String inttraCompanyId = getNetworkParticipantFromScac(scacCode);
-            Subscription subscription = getReportSubscription(subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId));
-            List<String> report = reportService.getInboundErrorsByScac(scacCode, null, null);
-            for (Action action: subscription.getErrorEmailActions()) {
-                emailSender.sendReport(action.getRefId(), "INTTRA - Container Event Daily Inbound Error Report", report);
-            }
-        } catch (Exception e) {
-            throw new WebApplicationException(String.format("Did not send email for %s", scacCode), HttpStatus.SC_INTERNAL_SERVER_ERROR);
-        }
-        return Map.of(
-                "scacCode", scacCode
-                ,"emailDeliveryDatetime", LocalDateTime.now(Clock.systemUTC()).toString()
-        );
+        String inttraCompanyId = getNetworkParticipantFromScac(scacCode);
+        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
+        Subscription subscription = getReportSubscription(subscriptions);
+        return sendReport(reportService::getInboundErrorsByScac, CustomerType.scacCode, scacCode, LocalDate.of(2021, 8, 26), LocalDate.of(2021, 8, 27), subscription);
     }
 
-    public Map<String, String> sendInboundErrorReportForEdiId(String ediId) {
+    public Map<String, String> sendInboundErrorReportByEdiId(String ediId) {
         if (Strings.isNullOrEmpty(ediId)) {
-            throw new WebApplicationException("Missing EDI ID", HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException(String.format("Missing %s", CustomerType.ediId), HttpStatus.SC_BAD_REQUEST);
         }
-        try {
-            Subscription subscription = getReportSubscription(subscriptionService.getSubscriptionsByEdiId(ediId));
-            List<String> report = reportService.getInboundErrorsByEdiId(ediId, null, null);
-            for (Action action: subscription.getErrorEmailActions()) {
-                emailSender.sendReport(action.getRefId(), "INTTRA - Container Event Daily Inbound Error Report", report);
-            }
-        } catch (Exception e) {
-            throw new WebApplicationException(String.format("Did not send email for %s", ediId), HttpStatus.SC_INTERNAL_SERVER_ERROR);
-        }
-        return Map.of(
-                "ediId", ediId
-                ,"emailDeliveryDatetime", LocalDateTime.now(Clock.systemUTC()).toString()
-        );
+        List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
+        Subscription subscription = getReportSubscription(subscriptions);
+        return sendReport(reportService::getInboundErrorsByEdiId, CustomerType.ediId, ediId, LocalDate.of(2021, 8, 26), LocalDate.of(2021, 8, 27), subscription);
     }
 
     private String getNetworkParticipantFromScac(String scacCode) {
@@ -92,5 +76,28 @@ public class SupportService {
                         && subscription.getErrorEmailActions().size() > 0)
                 .findFirst()
                 .orElseThrow(() -> new WebApplicationException("Not properly configured", HttpStatus.SC_BAD_REQUEST));
+    }
+
+    private Map<String, String> sendReport(CheckedTriFunction<String, LocalDate, LocalDate, List<String>> reportFunction,
+                                           CustomerType customerType, String customer, LocalDate startDate, LocalDate endDate,
+                                           Subscription subscription) {
+        Map<String, String> result = new HashMap<>();
+        result.put(customerType.name(), customer);
+        try {
+            List<String> report = reportFunction.apply(customer, startDate, endDate);
+            if (report != null && report.size() > 1) {
+                for (Action action : subscription.getErrorEmailActions()) {
+                    emailSender.sendReport(action.getRefId(), "INTTRA - Container Event Daily Inbound Error Report", report);
+                }
+                result.put(EMAIL_STATUS, "Successfully sent email");
+                result.put(EMAIL_DATE,  LocalDateTime.now(Clock.systemUTC()).toString());
+            } else {
+                result.put(EMAIL_STATUS, "No errors to report - did not send email");
+            }
+        } catch (Exception e) {
+            log.error("Failed to send email to {}-{}", customerType, customer, e);
+            result.put(EMAIL_STATUS, String.format("Failed to send email due to processing error - %s", e.getMessage()));
+        }
+        return result;
     }
 }
