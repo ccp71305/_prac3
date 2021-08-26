@@ -20,8 +20,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class UserDaoTest {
 
@@ -117,5 +116,19 @@ public class UserDaoTest {
         Assert.assertFalse(persistenceLayer.validateRelatedCompany(190, 119));
         Assert.assertFalse(persistenceLayer.validateRelatedCompany(119, 190));
         Assert.assertFalse(persistenceLayer.validateRelatedCompany(119, 191));
+    }
+
+
+    @Test
+    public void testGetAllRoles() {
+        List<String> adminRoles = Arrays.asList("NETWORK_ADMIN", "SSO_ADMIN");
+
+        List<UserRole> userRolesWhenDisplayOnlyTrue = persistenceLayer.getAllRoles(true);
+        Assert.assertNotNull(userRolesWhenDisplayOnlyTrue);
+        Assert.assertFalse(userRolesWhenDisplayOnlyTrue.stream().anyMatch(role -> adminRoles.contains(role.getRole())));
+
+        List<UserRole> userRolesWhenDisplayOnlyFalse = persistenceLayer.getAllRoles(false);
+        Assert.assertNotNull(userRolesWhenDisplayOnlyFalse);
+        Assert.assertTrue(adminRoles.stream().allMatch(adminRole -> userRolesWhenDisplayOnlyFalse.stream().anyMatch(role -> role.getRole().equalsIgnoreCase(adminRole))));
     }
 }
