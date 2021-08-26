@@ -52,7 +52,7 @@ inttraDatabase:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra/int/mercuryservices/reportbridgedb/booking/username}
   password: ${awsps:/inttra/int/mercuryservices/reportbridgedb/booking/password}
-  url: jdbc:oracle:thin:@10.1.37.90:1521/intrpt.nj.inttra.com
+  url: jdbc:oracle:thin:@10.1.37.61:1521/intrpt.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
