@@ -12,9 +12,13 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -138,5 +142,61 @@ public class EdiCustomizationsTest {
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
         
         Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList()));
+    }
+
+    @Test
+    public void testSendOneCutOffDate() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+
+        LocationDate date =  new LocationDate();
+        date.setType(LocationDateType.ClosingDate);
+        date.setDateFormat(DateFormat.CCYYMMDDHHMM);
+        date.setDateValue("202108241122");
+
+        Leg leg0 = Leg.builder()
+                .stage(TransportStageType.PreCarriage)
+                .mode(TransportModeType.Rail_RoadTransport)
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        Leg leg1 = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .mode(TransportModeType.MaritimeTransport)
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+        Leg leg2 = Leg.builder()
+                .stage(TransportStageType.OnCarriage)
+                .mode(TransportModeType.InLandWaterTransport)
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        Leg leg3 = Leg.builder()
+                .stage(TransportStageType.OnCarriage)
+                .mode(TransportModeType.InlandWaterTransport)
+                .endLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(leg0, leg1, leg2, leg3));
+
+        ediCustomizations.sendOneCutOffDate(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList());
+
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(), 4);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getEndLocation().getLocationDates().size(), 0);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(3).getEndLocation().getLocationDates().size(), 0);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(0).getEndLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(1).getEndLocation().getLocationDates().size(), 1);
     }
 }
