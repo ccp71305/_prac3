@@ -151,8 +151,14 @@ public interface SEFeedMapper {
             " DECODE (c.date_qualifier, " +
             " 132, 'EstimatedArrivalDate', " +
             " 133, 'EstimatedDeparturelDate', " +
-            " 139, 'EstimatedDeparturelDate', " +
-            " 140, 'ActualDepartureDate', " +
+            // 139 is estimated
+            // Place of Delivery(7) and Port of Discharge(11) => Estimated Arrival Date
+            // ELSE  Estimated Departure Date
+            " 139, DECODE(b.location_qualifier, 7, 'EstimatedArrivalDate', 11, 'EstimatedArrivalDate',  'EstimatedDeparturelDate') , " +
+            // 140 is actual
+            // Place of Receipt(88) and Port of Load(9) and Transshipment ports(13) => Actual Departure Date
+            // ELSE Actual Arrival Date
+            " 140, DECODE(b.location_qualifier, 9, 'ActualDepartureDate', 88, 'ActualDepartureDate', 13, 'ActualDepartureDate',  'ActualArrivalDate') , " +
             " 178, 'ActualArrivalDate', " +
             " 186, 'ActualDepartureDate', " +
             " c.date_qualifier " +
