@@ -39,13 +39,13 @@ import java.util.stream.Collectors;
 
 @Slf4j
 /*  KN CustomizationRules
- *   Apply the following Customization Rules if Carrier is MSCU or NCLU
- *   ==================================================================
- *   1. if Carrier is MSCU AND PO is not empty AND SI is not empty AND BN is not blank AND SR does not match BN, OB file is not generated
- *   2. if Carrier is NCLU remove PO number in OB file
- *      else Remove all existing SI's and Replace SI with PO
- *
- */
+*   Apply the following Customization Rules if Carrier is MSCU or NCLU
+*   ==================================================================
+*   1. if Carrier is MSCU AND PO is not empty AND SI is not empty AND BN is not blank AND SR does not match BN, OB file is not generated
+*   2. if Carrier is NCLU remove PO number in OB file
+*      else Remove all existing SI's and Replace SI with PO
+*
+*/
 public class EdiCustomizations {
 
     public static final String MSCU = "MSCU";
@@ -54,7 +54,7 @@ public class EdiCustomizations {
     private static final String CUSTOMIZATION_HEINEKEN_YAML = "customization/heineken.yaml";
     private HashMap<String, List<HeinekenCustomization>> heinekenCustomizationData;
 
-    EdiCustomizations() {
+    EdiCustomizations(){
         heinekenCustomizationData = loadHeinekenData();
     }
 
@@ -64,7 +64,7 @@ public class EdiCustomizations {
         ConfirmPendingMessage confirmPendingMessage = null;
         DeclineReplaceMessage declineReplaceMessage = null;
         if (contract.getBookingStateValue().equals(BookingState.CONFIRM) ||
-                contract.getBookingStateValue().equals(BookingState.PENDING)) {
+            contract.getBookingStateValue().equals(BookingState.PENDING)) {
             confirmPendingMessage = (ConfirmPendingMessage) contract;
             references = confirmPendingMessage.getReferences();
         } else if (contract.getBookingStateValue().equals(BookingState.DECLINE) ||
@@ -96,17 +96,17 @@ public class EdiCustomizations {
                     contract.getBookingStateValue().equals(BookingState.PENDING)) {
                 confirmPendingMessage.setReferences(references);
             } else if (contract.getBookingStateValue().equals(BookingState.DECLINE) ||
-                    contract.getBookingStateValue().equals(BookingState.REPLACE)) {
+                contract.getBookingStateValue().equals(BookingState.REPLACE)) {
                 declineReplaceMessage.setReferences(references);
             }
         }
-        return true;
+        return  true;
     }
 
     private boolean suppressFileForKN(List<BCReference> purchaseOrderNumbers,
                                       List<BCReference> shipperReferenceNumbers,
                                       String bookingNumber,
-                                      String carrierScac) {
+                                      String carrierScac){
         return MSCU.equalsIgnoreCase(carrierScac)
                 && !purchaseOrderNumbers.isEmpty()
                 && !shipperReferenceNumbers.isEmpty()
@@ -141,7 +141,7 @@ public class EdiCustomizations {
     public boolean diageoCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         if (contract.getBookingStateValue().isCarrierStatus()
                 && StringUtils.isNotBlank(contract.getShipmentId())
-                && contract.getShipmentId().startsWith("000")) {
+                && contract.getShipmentId().startsWith("000")){
             log.info("Matched Condition. Suppressing File for Diageo");
             return false;
         }
@@ -228,11 +228,11 @@ public class EdiCustomizations {
     private String getCarrierSentAddress(TransactionParty fullDropOff) {
         StringBuilder carrierSentAddress = new StringBuilder();
 
-        if (StringUtils.isNotBlank(fullDropOff.getPartyName1())) {
+        if(StringUtils.isNotBlank(fullDropOff.getPartyName1())) {
             carrierSentAddress.append(fullDropOff.getPartyName1());
         }
 
-        if (fullDropOff.getAddress() != null) {
+        if(fullDropOff.getAddress() != null) {
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress01());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress02());
             appendAddressLine(carrierSentAddress, fullDropOff.getAddress().getUnstructuredAddress03());
@@ -334,8 +334,8 @@ public class EdiCustomizations {
     //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
     public boolean diageoOBConfirmSuppress(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         if (contract.getBookingStateValue().isCarrierStatus() &&
-                (StringUtils.isBlank(contract.getShipmentId()) || !contract.getShipmentId().startsWith("000"))) {
-            log.info("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" + (StringUtils.isBlank(contract.getShipmentId()) ? " is blank or null" : contract.getShipmentId()));
+            (StringUtils.isBlank(contract.getShipmentId()) || !contract.getShipmentId().startsWith("000"))) {
+            log.info("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" +(StringUtils.isBlank(contract.getShipmentId())?" is blank or null":contract.getShipmentId()));
             return false;
         }
         return true;
