@@ -1,15 +1,15 @@
 package com.inttra.mercury.visibility.inbound.resource;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.resources.HttpStatus;
 import com.inttra.mercury.visibility.inbound.service.CustomerType;
 import com.inttra.mercury.visibility.inbound.service.SupportService;
+import io.dropwizard.jersey.jsr310.LocalDateParam;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
-import org.mockito.internal.verification.Only;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
@@ -17,11 +17,13 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.time.LocalDate;
 import java.util.Map;
 
 @Path("/support")
@@ -46,17 +48,23 @@ public class SupportResource {
     @Path("/report/email/{customerType}/{customerCode}")
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_ADMIN"})
-    //TODO: Add dates as query parameters (if needed)
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("customerType") CustomerType customerType,
-                                                       @PathParam("customerCode") String customerCode) {
+                                                       @PathParam("customerCode") String customerCode,
+                                                       @ApiParam(name = "startDate", value = "Start Date for collecting errors. If not provided, defaults to prior day.")
+                                                       @QueryParam("startDate") LocalDateParam startDate,
+                                                       @ApiParam(name = "endDate", value = "End Date for collecting errors. If not provided, defaults to current date.")
+                                                       @QueryParam("endDate") LocalDateParam endDate) {
+        LocalDate sd = (startDate != null) ? startDate.get() : null;
+        LocalDate ed = (endDate != null) ? endDate.get() : null;
         if (CustomerType.scacCode == customerType) {
-            return supportService.sendInboundErrorReportByScacCode(customerCode, null, null);
+            return supportService.sendInboundErrorReportByScacCode(customerCode, sd, ed);
         } else if (CustomerType.ediId == customerType) {
-            return supportService.sendInboundErrorReportByEdiId(customerCode, null, null);
+            return supportService.sendInboundErrorReportByEdiId(customerCode, sd, ed);
         } else {
             throw new WebApplicationException("Invalid customer type", Response.Status.BAD_REQUEST);
         }
     }
 
 }
+

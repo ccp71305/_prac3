@@ -52,8 +52,6 @@ public class SupportService {
         Subscription subscription = getReportSubscription(subscriptions);
         String subject = String.format("%s Container Event Errors", scacCode);
         String body = String.format("Dear %s,\n\nPlease find attached the Container Event Errors.\n", networkParticipant.getName());
-        startDate = LocalDate.of(2021, 8, 26);
-        endDate = LocalDate.of(2021, 8, 27);
         return sendReport(reportService::getInboundErrorsByScac,
                 CustomerType.scacCode, scacCode, startDate, endDate,
                 subscription, subject, body);
@@ -66,8 +64,6 @@ public class SupportService {
         ediId = ediId.toUpperCase();
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
         Subscription subscription = getReportSubscription(subscriptions);
-        startDate = LocalDate.of(2021, 8, 26);
-        endDate = LocalDate.of(2021, 8, 27);
         String subject = String.format("%s Container Event Errors", ediId);
         String body = String.format("Dear %s,\n\nPlease find attached the Container Event Errors.\n", "Customer");
         return sendReport(reportService::getInboundErrorsByEdiId,
