@@ -16,7 +16,10 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.custom.model.HeinekenCustomization;
@@ -28,6 +31,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -326,15 +330,60 @@ public class EdiCustomizations {
                 .filter(l -> stageType.equals(l.getStage()))
                 .collect(Collectors.toList());
     }
-    
+
     //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
     public boolean diageoOBConfirmSuppress(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
         if (contract.getBookingStateValue().isCarrierStatus() &&
             (StringUtils.isBlank(contract.getShipmentId()) || !contract.getShipmentId().startsWith("000"))) {
-            log.info("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" +(StringUtils.isBlank(contract.getShipmentId())?" is blank or null":contract.getShipmentId()));        
+            log.info("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" +(StringUtils.isBlank(contract.getShipmentId())?" is blank or null":contract.getShipmentId()));
             return false;
-        }        
+        }
         return true;
-    }    
+    }
 
+    public void sendOneCutOffDate(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        if (contract.getBookingStateValue().isCarrierStatus() && contract.getBookingStateValue().isActive()) {
+            ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
+            List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
+            boolean isFirstClosingDate = false;
+
+            if (transportLegs != null && transportLegs.size() > 0) {
+                for (Leg leg : transportLegs) {
+                    isFirstClosingDate = removeClosingDate(isFirstClosingDate, leg);
+                }
+            }
+        }
+    }
+
+    private boolean removeClosingDate(boolean isFirstClosingDate, Leg leg) {
+        try {
+            if (TransportModeType.MaritimeTransport.equals(leg.getMode())
+                    || TransportModeType.InLandWaterTransport.equals(leg.getMode())
+                    || TransportModeType.InlandWaterTransport.equals(leg.getMode())) {
+
+                if (leg.getEndLocation() != null) {
+                    List<LocationDate> locationDates = new ArrayList<>(leg.getEndLocation().getLocationDates());
+
+                    Iterator<LocationDate> i = locationDates.iterator();
+                    LocationDate locationdate;
+                    while (i.hasNext()) {
+                        locationdate = i.next();
+                        if (LocationDateType.ClosingDate.equals(locationdate.getType())
+                                || LocationDateType.LatestDeliveryDate.equals(locationdate.getType())) {
+
+                            if (!isFirstClosingDate) {
+                                isFirstClosingDate = true;
+                            } else {
+                                i.remove();
+                            }
+                        }
+                    }
+                    leg.getEndLocation().setLocationDates(locationDates);
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Error in removing Closing date", ex);
+        }
+        return isFirstClosingDate;
+    }
 }
