@@ -1,10 +1,9 @@
-package com.inttra.mercury.visibility.inbound.elasticsearch;
+package com.inttra.mercury.visibility.inbound.reporting;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
-import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -139,7 +138,7 @@ public class ContainerEventInboundErrorReportServiceTest {
         }};
         String expected =  String.join(",",
                 "MIN-RequiredData5-T&T.txt",
-                "2021-07-19 14:58:55.00",
+                "2021-07-19 14:58:52.37",
                 "1000001",
                 "CA2000",
                 "2021-07-19 20:20:10.59",
@@ -149,11 +148,11 @@ public class ContainerEventInboundErrorReportServiceTest {
                 "BM-SI_JULY1902",
                 "INDEL",
                 "A",
-                "202109191815",
+                "2021-09-19 18:15",
                 "Transformation failed");
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
-        Assert.assertEquals(1, result.size());
-        Assert.assertEquals(expected, result.get(0));
+        Assert.assertEquals(2, result.size());
+        Assert.assertEquals(expected, result.get(1));
     }
 
     @Test
@@ -171,13 +170,11 @@ public class ContainerEventInboundErrorReportServiceTest {
             result = sourceMap;
         }};
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
-        Assert.assertEquals(0, result.size());
+        Assert.assertEquals(1, result.size());
     }
 
     @Test
     public void noResultsErrors(@Capturing Logger logger) throws IOException {
-        Map<String, Object> sourceMap = objectMapper.readValue(sourceMapJson, new TypeReference<Map<String, Object>>(){});
-        sourceMap.remove("annotations");
         new Expectations() {{
             restHighLevelClient.search((SearchRequest) any, RequestOptions.DEFAULT);
             result = response;
@@ -187,7 +184,7 @@ public class ContainerEventInboundErrorReportServiceTest {
             result = "1";
         }};
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
-        Assert.assertEquals(0, result.size());
+        Assert.assertEquals(1, result.size());
     }
 
 }
