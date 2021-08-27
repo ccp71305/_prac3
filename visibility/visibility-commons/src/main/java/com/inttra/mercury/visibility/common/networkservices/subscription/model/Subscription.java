@@ -32,6 +32,7 @@ public class Subscription {
     private String moduleType;
     private String name;
     private String groupName;
+    private String contextCode;
     private Integer priority;
     private List<Condition> conditions;
     private ConditionOperator conditionOperator;

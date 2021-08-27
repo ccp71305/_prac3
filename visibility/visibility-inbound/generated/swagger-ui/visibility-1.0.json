@@ -7,6 +7,8 @@
   "basePath" : "/visibility",
   "tags" : [ {
     "name" : "Visibility API"
+  }, {
+    "name" : "Visibility Support API"
   } ],
   "paths" : {
     "/event" : {
@@ -35,6 +37,56 @@
             "description" : "successful operation",
             "schema" : {
               "$ref" : "#/definitions/ContainerEvent"
+            }
+          }
+        }
+      }
+    },
+    "/support/report/email/{customerType}/{customerCode}" : {
+      "post" : {
+        "tags" : [ "Visibility Support API" ],
+        "summary" : "Send inbound error report to Carrier or Trading Partner (EDI ID) ",
+        "description" : "Notes: 1. Carrier or Trading Partner (EDI ID) must have an error report subscription for Container Events. 2. When customerType is scacCode, the customer code must a valid SCAC Code with a Container Event Error Report Subscription3. When customerType is ediId, the customer code must a valid EDI ID with a Container Event Error Report Subscription",
+        "operationId" : "emailCarrierErrorReport",
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "customerType",
+          "in" : "path",
+          "required" : true,
+          "type" : "string",
+          "enum" : [ "scacCode", "ediId" ]
+        }, {
+          "name" : "customerCode",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "startDate",
+          "in" : "query",
+          "description" : "Start Date for collecting errors. If not provided, defaults to prior day.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "description" : "End Date for collecting errors. If not provided, defaults to current date.",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "Authorization",
+          "in" : "header",
+          "required" : true,
+          "type" : "string",
+          "x-example" : "Bearer <your-token-here>"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "successful operation",
+            "schema" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
             }
           }
         }

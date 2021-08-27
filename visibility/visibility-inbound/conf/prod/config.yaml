@@ -165,3 +165,8 @@ esConfiguration:
   endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
+
+emailSenderConfig:
+  sourceEmail: no-reply@container-event.inttra.com
+  internalEmails:
+    - appianway@inttra.com

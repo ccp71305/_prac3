@@ -167,3 +167,8 @@ esConfiguration:
   endpointUrl: https://search-inttra2-qa-es-bk-search-pp2qouzowny5ofoszywwqmmkkm.us-east-1.es.amazonaws.com
   region: us-east-1
   service: es
+
+emailSenderConfig:
+  sourceEmail: no-reply@container-event-beta.inttra.com
+  internalEmails:
+    - appianway@inttra.com
