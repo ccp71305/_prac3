@@ -356,29 +356,33 @@ public class EdiCustomizations {
     }
 
     private boolean removeClosingDate(boolean isFirstClosingDate, Leg leg) {
-        if (TransportModeType.MaritimeTransport.equals(leg.getMode())
-                || TransportModeType.InLandWaterTransport.equals(leg.getMode())
-                || TransportModeType.InlandWaterTransport.equals(leg.getMode())) {
+        try {
+            if (TransportModeType.MaritimeTransport.equals(leg.getMode())
+                    || TransportModeType.InLandWaterTransport.equals(leg.getMode())
+                    || TransportModeType.InlandWaterTransport.equals(leg.getMode())) {
 
-            if (leg.getEndLocation() != null) {
-                List<LocationDate> locationDates = new ArrayList<>(leg.getEndLocation().getLocationDates());
+                if (leg.getEndLocation() != null) {
+                    List<LocationDate> locationDates = new ArrayList<>(leg.getEndLocation().getLocationDates());
 
-                Iterator<LocationDate> i = locationDates.iterator();
-                LocationDate locationdate;
-                while (i.hasNext()) {
-                    locationdate = i.next();
-                    if (LocationDateType.ClosingDate.equals(locationdate.getType())
-                            || LocationDateType.LatestDeliveryDate.equals(locationdate.getType())) {
+                    Iterator<LocationDate> i = locationDates.iterator();
+                    LocationDate locationdate;
+                    while (i.hasNext()) {
+                        locationdate = i.next();
+                        if (LocationDateType.ClosingDate.equals(locationdate.getType())
+                                || LocationDateType.LatestDeliveryDate.equals(locationdate.getType())) {
 
-                        if (!isFirstClosingDate) {
-                            isFirstClosingDate = true;
-                        } else {
-                            i.remove();
+                            if (!isFirstClosingDate) {
+                                isFirstClosingDate = true;
+                            } else {
+                                i.remove();
+                            }
                         }
                     }
+                    leg.getEndLocation().setLocationDates(locationDates);
                 }
-                leg.getEndLocation().setLocationDates(locationDates);
             }
+        } catch (Exception ex) {
+            log.error("Error in removing Closing date", ex);
         }
         return isFirstClosingDate;
     }
