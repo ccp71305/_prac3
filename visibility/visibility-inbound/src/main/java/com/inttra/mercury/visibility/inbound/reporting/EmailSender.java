@@ -42,9 +42,9 @@ public class EmailSender {
         this.emailSenderConfig = visibilityInboundApplicationConfig.getEmailSenderConfig();
     }
 
-    public boolean sendReport(String to, String subject, List<String> report) {
+    public boolean sendReport(String to, String subject, String body, List<String> report) {
         try {
-            SendRawEmailRequest sendRawEmailRequest = createRawEmailRequest(emailSenderConfig.getSourceEmail(), to, subject, report);
+            SendRawEmailRequest sendRawEmailRequest = createRawEmailRequest(emailSenderConfig.getSourceEmail(), to, subject, body, report);
             SendRawEmailResult sendRawEmailResult = amazonSimpleEmailService.sendRawEmail(sendRawEmailRequest);
             log.debug("Successfully Sent Email to {} with Subject {}", to, subject);
             return true;
@@ -56,8 +56,9 @@ public class EmailSender {
     private SendRawEmailRequest createRawEmailRequest(String from,
                                                       String to,
                                                       String subject,
+                                                      String body,
                                                       List<String> report) throws IOException, MessagingException {
-        MimeMessage message = createMessageBody(from, subject, report);
+        MimeMessage message = createMessageBody(from, subject, body, report);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         message.writeTo(outputStream);
         return new SendRawEmailRequest()
@@ -68,6 +69,7 @@ public class EmailSender {
 
     private MimeMessage createMessageBody(String from,
                                           String subject,
+                                          String body,
                                           List<String> report) throws MessagingException {
         Session session = Session.getDefaultInstance(new Properties());
         MimeMessage message = new MimeMessage(session);
@@ -83,6 +85,14 @@ public class EmailSender {
         // content wrapper
         MimeBodyPart wrap = new MimeBodyPart();
         MimeMultipart messageBody = new MimeMultipart("alternative");
+
+        // body
+        if(body != null){
+            MimeBodyPart textPart = new MimeBodyPart();
+            textPart.setContent(body, "text/plain; charset=UTF-8");
+            messageBody.addBodyPart(textPart);
+        }
+
         if (report != null) {
             String attachment = String.join("\n", report);
             MimeBodyPart csvPart = new MimeBodyPart();

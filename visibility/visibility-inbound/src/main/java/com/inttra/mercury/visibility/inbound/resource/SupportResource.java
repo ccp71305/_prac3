@@ -46,13 +46,14 @@ public class SupportResource {
     @Path("/report/email/{customerType}/{customerCode}")
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed({"NETWORK_ADMIN"})
+    //TODO: Add dates as query parameters (if needed)
     public Map<String, String> emailCarrierErrorReport(@Context SecurityContext sc,
                                                        @PathParam("customerType") CustomerType customerType,
                                                        @PathParam("customerCode") String customerCode) {
         if (CustomerType.scacCode == customerType) {
-            return supportService.sendInboundErrorReportByScacCode(customerCode);
+            return supportService.sendInboundErrorReportByScacCode(customerCode, null, null);
         } else if (CustomerType.ediId == customerType) {
-            return supportService.sendInboundErrorReportByEdiId(customerCode);
+            return supportService.sendInboundErrorReportByEdiId(customerCode, null, null);
         } else {
             throw new WebApplicationException("Invalid customer type", Response.Status.BAD_REQUEST);
         }
