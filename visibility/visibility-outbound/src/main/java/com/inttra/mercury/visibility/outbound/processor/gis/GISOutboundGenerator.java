@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -32,6 +33,8 @@ import java.util.stream.Stream;
 
 @Slf4j
 public class GISOutboundGenerator {
+    private static final String IGNORED_OUTPUT_FILENAME = "IGNORED - no outbound generated";
+    private static final String FAILED_OUTPUT_FILENAME = "FAILED - no outbound generated";
     private final ContainerEventOutboundDao containerEventOutboundDao;
     private final ContainerEventDao containerEventDao;
     private final GISTransaction gisTransaction;
@@ -62,25 +65,15 @@ public class GISOutboundGenerator {
         this.randomGenerator = randomGenerator;
     }
 
+    //TODO: May need to identify individual transactions rather than using date range
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
+        String ipf = String.valueOf(ipfId);
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
         log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
-        AtomicInteger fileCount = new AtomicInteger(0);
-        String s3FileName = createS3FileName(String.valueOf(ipfId));
         splitListPerBatchSize(containerEventOutboundList, batchSize)
-                .map(listOfContainerEventOutbound -> createBatchFileContents(listOfContainerEventOutbound, s3FileName))
-                .forEach(fileContents -> {
-                    fileCount.incrementAndGet();
-                    persistToS3(fileContents, s3FileName);
-                });
-        log.debug("Generated {} files ", fileCount.get());
-        return (fileCount.get() == 0)
-                ?  OutboundTransactionResults.builder()
-                        .processedTransactionCount(0)
-                        .lastTransactionCreateTimestamp(lastTransactionCreateDate)
-                        .build()
-                : OutboundTransactionResults.builder()
+                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf));
+        return OutboundTransactionResults.builder()
                         .processedTransactionCount(transactionCount)
                         .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
                         .build();
@@ -94,18 +87,19 @@ public class GISOutboundGenerator {
                 .stream();
     }
 
-    private String createBatchFileContents(List<ContainerEventOutbound> containerEventOutboundList, String s3FileName) {
-        StringBuilder sb = new StringBuilder();
-        String rootWorkflowId = randomGenerator.randomUUID();
-        for (ContainerEventOutbound containerEventOutbound : containerEventOutboundList) {
-            String result =  generateTransaction(containerEventOutbound, rootWorkflowId, s3FileName);
-            if (result != null) {
-                sb.append(result).append("\n");
-            }
+    private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList, String ipfId) {
+        try {
+            String s3FileName = createS3FileName(ipfId);
+            String rootWorkflowId = randomGenerator.randomUUID();
+            String fileContents = containerEventOutboundList
+                    .stream()
+                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, rootWorkflowId, s3FileName))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining("\n"));
+            persistToS3(fileContents, s3FileName);
+        } catch (Exception e) {
+            log.error("Could not create batch file for IPF ID: {}", ipfId, e);
         }
-        return (sb.length() > 0)
-                ? sb.substring(0, sb.length()-1)
-                :null;
     }
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound,
@@ -124,11 +118,11 @@ public class GISOutboundGenerator {
             if (gisData != null) {
                 logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, s3FileName);
             } else {
-                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, null);
+                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, IGNORED_OUTPUT_FILENAME);
             }
         } catch (Exception e) {
             log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-            logEvent(metaData, null, containerEventOutbound, containerEvent, false, e, null);
+            logEvent(metaData, null, containerEventOutbound, containerEvent, false, e, FAILED_OUTPUT_FILENAME);
         }
         return gisData;
     }
@@ -157,9 +151,7 @@ public class GISOutboundGenerator {
     public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData) {
         String s3FileName = createS3FileName(containerEventOutbound.getIntegrationProfileFormatId());
         String fileContent = generateTransaction(containerEventOutbound, metaData.getRootWorkflowId(), s3FileName);
-        if (fileContent != null) {
-            persistToS3(fileContent, s3FileName);
-        }
+        persistToS3(fileContent, s3FileName);
     }
 
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
@@ -204,15 +196,10 @@ public class GISOutboundGenerator {
                           String s3FileName) {
         Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
         tokens.putAll(ProcessingConstants.buildContainerEventTokens(containerEvent));
-        if (status) {
-            if (s3FileName == null) {
-                tokens.put(ProcessingConstants.CE_OUT_FILE, "IGNORED - no outbound generated");
-            } else {
-                tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
-                tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
-            }
-        } else {
-            tokens.put(ProcessingConstants.CE_OUT_FILE, "FAILED - no outbound generated");
+        tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
+        // NOTE: Comparing String references, not values
+        if (status && IGNORED_OUTPUT_FILENAME != s3FileName) {
+            tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
         }
         eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
     }
