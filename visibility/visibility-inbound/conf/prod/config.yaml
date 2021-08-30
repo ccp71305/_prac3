@@ -166,6 +166,14 @@ esConfiguration:
   region: us-east-1
   service: es
 
+esTrackingConfig:
+  endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es
+  index: txtrack-event-*
+  maxResultSize: 1000
+  maxResults: 100
+
 emailSenderConfig:
   sourceEmail: no-reply@container-event.inttra.com
   internalEmails:
