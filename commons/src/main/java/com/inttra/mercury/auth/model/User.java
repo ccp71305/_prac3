@@ -183,4 +183,8 @@ public class User extends InttraPrincipal {
         }
         return allRoles;
     }
+
+    public Set<String> getRoles(){
+        return getAllRoles();
+    }
 }
