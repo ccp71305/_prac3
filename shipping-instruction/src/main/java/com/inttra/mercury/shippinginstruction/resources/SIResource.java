@@ -7,6 +7,7 @@ import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.service.SIInttraService;
 import com.inttra.mercury.shippinginstruction.service.SIService;
+import com.inttra.mercury.shippinginstruction.util.Constants;
 import io.dropwizard.validation.Validated;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -60,7 +61,8 @@ public class SIResource {
 
     @POST
     @Path("/draft")
-    @ApiOperation(value = "SI Summary - counts of the status ")
+    @ApiOperation(value = "SI Draft Create")
+    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response saveDraft(@Context SecurityContext sc, SIDraft siDraft) {
@@ -70,7 +72,8 @@ public class SIResource {
 
     @GET
     @Path("/draft/{siDraftID}")
-    @ApiOperation(value = "SI Summary - counts of the status ")
+    @ApiOperation(value = "SI Draft Get")
+    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response getSIDraft(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID) {
@@ -89,6 +92,7 @@ public class SIResource {
 
     @PUT
     @Path("/draft/{siDraftID}")
+    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, SIDraft siDraft) {
         SIDraftResponse response = siService.getSIDraftByID(siDraftID);
         if (response == null || response.getSiDraftID() != siDraftID) {
