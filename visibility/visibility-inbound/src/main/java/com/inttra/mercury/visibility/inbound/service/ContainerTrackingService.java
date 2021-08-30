@@ -90,7 +90,7 @@ public class ContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            Map<String, List<ContainerTrackingEventMessage>> groupedEvents = events.stream()
+            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
                 .filter(e -> e.getMessage() != null)
                 .map(ContainerTrackingEventMessage::new)
                 .map(this::enrichFullEmptyIndicatorDescription)
@@ -98,8 +98,24 @@ public class ContainerTrackingService {
                 .map(this::enrichContainerType)
                 .map(this::overrideCustomizedEventCodeDescription)
                 .sorted(Comparator.reverseOrder())
-                .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId));
-            return groupedEvents.values().stream()
+                .collect(Collectors.toList());
+
+            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
+                    .collect(Collectors.groupingBy(
+                            event -> List.of(
+                                    event.getEquipmentId(),
+                                    event.getEquipmentTypeId(),
+                                    event.getStatusLocationCode(),
+                                    event.getVesselName() == null ? "" : event.getVesselName(),
+                                    event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber()),
+                            Collectors.maxBy(
+                                    Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate))));
+
+            List<ContainerTrackingEventMessage> listOfEvents = new ArrayList<>();
+            eventsFiltered.values().forEach(event -> event.ifPresent(listOfEvents::add));
+
+            return listOfEvents.stream()
+                    .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)

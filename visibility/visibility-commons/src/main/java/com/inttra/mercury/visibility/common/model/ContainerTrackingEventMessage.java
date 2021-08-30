@@ -1,5 +1,7 @@
 package com.inttra.mercury.visibility.common.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.IndicatorTypeValues;
@@ -25,6 +27,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -54,7 +57,8 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private String billOfLading;
     private String bookingNumber;
 
-
+    @JsonIgnore
+    private LocalDateTime transactionDate;
 
     public ContainerTrackingEventMessage(ContainerTrackingEvent containerTrackingEvent) {
         ObjectPopulator objectPopulator = new ObjectPopulator();
@@ -78,6 +82,10 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             billOfLading = containerTrackingEvent.getBillOfLading();
 
             ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
+            ExportCoreHeaderType header = messagePayload.getHeader();
+            if (header != null) {
+                populateTransactionDate(header);
+            }
             ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
             ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
             PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();
@@ -94,6 +102,14 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 equipmentTypeId = piseTransactionDetailsType.getEquipmentSizeType().getCode().getValue();
                 populateFullEmptyIndicatorCode(piseTransactionDetailsType);
                 populateEventDetails(piseTransactionDetailsType);
+            }
+        }
+
+        private void populateTransactionDate(ExportCoreHeaderType header) {
+            if (header.getDateTimeStamp() == null) {
+                transactionDate = LocalDateTime.now();
+            } else {
+                transactionDate = header.getDateTimeStamp().toGregorianCalendar().toZonedDateTime().toLocalDateTime();
             }
         }
 
