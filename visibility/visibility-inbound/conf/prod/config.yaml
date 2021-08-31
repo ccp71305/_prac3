@@ -140,6 +140,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/statuseventcode
   - name: participants-alias
     uri: https://api.inttra.com/network/participants/aliases
+  - name: blacklist-email
+    uri: https://api.inttra.com/network/blacklist-email
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate

@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.reporting;
+package com.inttra.mercury.visibility.inbound.email;
 
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.model.RawMessage;
