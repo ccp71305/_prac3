@@ -21,12 +21,14 @@ public class BlacklistEmailServiceImpl implements BlacklistEmailService {
 
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final String validateUrl;
 
     @Inject
     public BlacklistEmailServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                  final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        this.validateUrl = serviceDefinition.getUri() + "/validate";
     }
 
     @Override
@@ -34,11 +36,10 @@ public class BlacklistEmailServiceImpl implements BlacklistEmailService {
         if(sourceEmailAddressList == null || sourceEmailAddressList.isEmpty()) {
             return new HashSet<>();
         }
-        String serviceUri = serviceDefinition.getUri() + "/validate";
         try {
             String payLoad = Json.toJsonString(sourceEmailAddressList);
             log.info("Payload: {}", payLoad);
-            return client.post(serviceUri, payLoad, new GenericType<Set<String>>(){});
+            return client.post(validateUrl, payLoad, new GenericType<Set<String>>(){});
         } catch (Exception ex) { // in case of any exceptions return the source list.
             return new HashSet<>(sourceEmailAddressList);
         }
