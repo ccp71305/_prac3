@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -150,7 +151,7 @@ public class ContainerEventInboundErrorReportServiceTest {
                 "A",
                 "2021-09-19 18:15",
                 "Transformation failed");
-        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
         Assert.assertEquals(2, result.size());
         Assert.assertEquals(expected, result.get(1));
     }
@@ -169,7 +170,7 @@ public class ContainerEventInboundErrorReportServiceTest {
             searchHit.getSourceAsMap();
             result = sourceMap;
         }};
-        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
         Assert.assertEquals(1, result.size());
     }
 
@@ -183,7 +184,7 @@ public class ContainerEventInboundErrorReportServiceTest {
             response.getScrollId();
             result = "1";
         }};
-        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", null, null);
+        List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
         Assert.assertEquals(1, result.size());
     }
 
