@@ -141,6 +141,9 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 Set<Subscription> subscriptions = getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
                 processOutbound(containerEvent, subscriptions);
 
+                log.debug("Deleting sqs message");
+                sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
+
             } else {
                 log.debug("Reprocess Inbound container Event Id: {}", containerEventId);
             }
