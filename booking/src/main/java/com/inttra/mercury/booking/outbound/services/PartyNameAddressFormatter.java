@@ -204,8 +204,8 @@ public class PartyNameAddressFormatter {
             return true;   
         }
         if(party.getPartyName1().length() == PARTY_NAME_PARTS_MAX_FIELD_LENGTH &&
-            party.getPartyName2().length() <= PARTY_NAME_PARTS_MAX_FIELD_LENGTH){
-            return false;
+            party.getPartyName2().length() == PARTY_NAME_PARTS_MAX_FIELD_LENGTH){
+            return true;
         }
         return false;
     }
@@ -257,9 +257,11 @@ public class PartyNameAddressFormatter {
             && line2.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH;
     }
     
-    private boolean preserveWhiteSpaceAtLineStart(String line){
+    private boolean preserveWhiteSpaceAtLineStart(String currLine, String prevLine){
         // to preserve the whitespace if present at start of line during tokenization
-        return StringUtils.isNotBlank(line) && Character.isWhitespace(line.charAt(0));
+        return StringUtils.isNotBlank(currLine) && StringUtils.isNotBlank(prevLine) 
+            && Character.isWhitespace(currLine.charAt(0)) 
+            && prevLine.length() < UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH;
     }
     
     private String concatenateFields(Address addr){
@@ -271,7 +273,7 @@ public class PartyNameAddressFormatter {
         if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress01(), addr.getUnstructuredAddress02())){
             bldr.append(" ");
         }
-        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress02())){
+        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress02(), addr.getUnstructuredAddress01())){
             bldr.append(" "); 
         }        
         bldr.append(addr.getUnstructuredAddress02() != null ? addr.getUnstructuredAddress02() : "");
@@ -280,7 +282,7 @@ public class PartyNameAddressFormatter {
         if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress02(), addr.getUnstructuredAddress03())){
             bldr.append(" ");
         }
-        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress03())){
+        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress03(), addr.getUnstructuredAddress02())){
             bldr.append(" "); 
         }    
         bldr.append(addr.getUnstructuredAddress03() != null ? addr.getUnstructuredAddress03() : "");
@@ -289,7 +291,7 @@ public class PartyNameAddressFormatter {
         if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress03(), addr.getUnstructuredAddress04())){
             bldr.append(" ");
         }
-        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress04())){
+        if(preserveWhiteSpaceAtLineStart(addr.getUnstructuredAddress04(), addr.getUnstructuredAddress03())){
             bldr.append(" ");
         }
         bldr.append(addr.getUnstructuredAddress04() != null ? addr.getUnstructuredAddress04() : "");
@@ -298,7 +300,7 @@ public class PartyNameAddressFormatter {
         if(addWhiteSpaceToPreventLineJoining(addr.getUnstructuredAddress04(), addr.getStreet01())){
             bldr.append(" ");
         }
-        if(preserveWhiteSpaceAtLineStart(addr.getStreet01())){
+        if(preserveWhiteSpaceAtLineStart(addr.getStreet01(), addr.getUnstructuredAddress04())){
             bldr.append(" ");
         }
         bldr.append(addr.getStreet01() != null ? addr.getStreet01() : "");
@@ -307,7 +309,7 @@ public class PartyNameAddressFormatter {
         if(addWhiteSpaceToPreventLineJoining(addr.getStreet01(), addr.getStreet02())){
             bldr.append(" ");
         }
-        if(preserveWhiteSpaceAtLineStart(addr.getStreet02())){
+        if(preserveWhiteSpaceAtLineStart(addr.getStreet02(), addr.getStreet01())){
             bldr.append(" ");
         }
         bldr.append(addr.getStreet02() != null ? addr.getStreet02() : "");
