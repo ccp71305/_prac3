@@ -7,6 +7,7 @@ import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.util.List;
 
@@ -43,5 +44,10 @@ public class RewardsDao {
 
     public List<GTAEnrollmentExport> getGTAEnrollment(Integer offset, Integer pagesize) {
         return readOnlyMapper.getGTAEnrollment(offset, pagesize);
+    }
+
+    @Transactional
+    public void loadRewards(String userName,List<Reward> rewards) {
+        mapper.insertRewards(userName,rewards);
     }
 }

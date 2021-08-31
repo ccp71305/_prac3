@@ -9,6 +9,7 @@ import java.util.function.BiFunction;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.ext.ExceptionMapper;
 
+import io.dropwizard.forms.MultiPartBundle;
 import org.eclipse.jetty.servlets.DoSFilter;
 import org.glassfish.jersey.server.filter.RolesAllowedDynamicFeature;
 
@@ -124,6 +125,7 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
         		bootstrap.addBundle(bundle);
         	}
         }
+        bootstrap.addBundle(new MultiPartBundle());
         super.initialize(bootstrap);
     }
 
