@@ -136,10 +136,8 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     private void processMessage(Message sqsMessage, MetaData metaData)  throws Exception {
         ContainerEvent containerEvent = null;
         try {
-            log.info("Processing workflowId : {}", metaData.getWorkflowId());
-
             String containerEventId = getContainerEventIdFromMetaData(metaData);
-            log.info("Processing DDB Container Event ID : {}", containerEventId);
+            log.info("Processing workflowId : {}, Container Event ID : {}", metaData.getWorkflowId(), containerEventId);
 
             containerEvent = getContainerEvent(containerEventId);
             // find matching transactions
@@ -153,7 +151,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
 
             } else {
-                log.debug("Reprocess Inbound container Event Id: {}", containerEventId);
+                log.debug("No match found. Reprocess Container Event Id: {}", containerEventId);
                 logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
             }
         } catch (Exception e) {
