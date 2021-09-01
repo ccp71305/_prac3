@@ -35,8 +35,11 @@ public interface RewardsMapper {
             "#{reward.lastCalculatedDate,jdbcType=DATE}, #{reward.currentTier,jdbcType=VARCHAR}, ",
             "#{reward.earnedRewards,jdbcType=INTEGER}, #{reward.volumeGapForNextTier,jdbcType=INTEGER}, #{reward.nextTier,jdbcType=VARCHAR}, ",
             "#{reward.recordType,jdbcType=VARCHAR}, #{userName,jdbcType=VARCHAR}, #{userName,jdbcType=VARCHAR}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP",
-            ")",
+            ") ",
             "</foreach>",
+            " ON DUPLICATE KEY UPDATE companyName = values(companyName),segmentType = values(segmentType), currentTier = values(currentTier)",
+            ", earnedRewards = values(earnedRewards), volumeGapForNextTier = values(volumeGapForNextTier), nextTier = values(nextTier)",
+            ", lastModifiedBy = values(lastModifiedBy), lastModifiedDate = values(lastModifiedDate)",
             "</script>"
     })
     void insertRewards(@Param("userName") String userName, @Param("rewards") List<Reward> rewards);

@@ -11,6 +11,7 @@ import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
 import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.validator.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -25,6 +27,7 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.sql.Timestamp;
+import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -189,50 +192,38 @@ public class RewardsService {
                 .build();
     }
 
-    public UploadResponse loadRewards(InttraPrincipal loggedInUser, FormDataContentDisposition contentDisposition, InputStream inputStream){
-        RewardType rewardType = RewardType.GlobalCompany;
-        if(contentDisposition.getFileName().endsWith(Constants.REWARDS_UPLOAD_FILENAME_ENDS_WITH)){
-            rewardType = RewardType.InttraCompany;
-        }
-        try {
-            return parseAndLoadRewards(loggedInUser.getName(), rewardType, inputStream);
-        }catch (Exception ex){
-            return UploadResponse.builder().isSuccess(false).numberOfRecordsProcessed(0).error(ex.getCause().getMessage()).recordType(rewardType).build();
-        }
+    public UploadResponse loadRewards(InttraPrincipal loggedInUser, UploadRequest uploadRequest){
+        return parseAndLoadRewards(loggedInUser.getName(),uploadRequest);
     }
 
     @Transactional
-    private UploadResponse parseAndLoadRewards(String userName, RewardType rewardType, InputStream inputStream) throws Exception {
+    private UploadResponse parseAndLoadRewards(String userName, UploadRequest uploadRequest) {
         try {
             log.info("Reward Parse and load start");
-            BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
-            br.readLine();
-            List<String> lines = br.lines().collect(Collectors.toList());
-            br.close();
-            //Slit the list into multiples of 1000 and process.
-            splitEqually(lines).forEach(subLines -> {
-                //Prepare Rewards list for insert.
-                List<Reward> rewards = subLines.stream()
-                        .map(s -> s.split(Constants.REWARDS_UPLOAD_FILE_DELIMITER)).map(val -> Reward.builder()
-                                .companyId(val[0]).companyName(val[1]).segmentType(val[2]).lastCalculatedDate(Timestamp.valueOf(val[4])).currentTier(RewardTier.valueOf(val[5]))
-                                .earnedRewards(Integer.valueOf(val[6])).volumeGapForNextTier(Integer.valueOf(val[7])).nextTier(val[8]).recordType(rewardType).build())
-                        .collect(Collectors.toList());
-                //Load Rewards.
-                rewardsDao.loadRewards(userName,rewards);
-            });
+            List<Reward> rewards = uploadRequest.getRewards().stream()
+                .map(s -> s.split(Constants.REWARDS_UPLOAD_FILE_DELIMITER)).map(v -> validateRow(v,uploadRequest.getRewardType()))
+                .collect(Collectors.toList());
+            rewardsDao.loadRewards(userName,rewards);
             log.info("Reward Parse and load end");
-            return UploadResponse.builder().isSuccess(true).numberOfRecordsProcessed(lines.size()).recordType(rewardType).build();
+            return UploadResponse.builder().isSuccess(true).batchNumber(uploadRequest.getBatchNumber()).numberOfRecordsProcessed(uploadRequest.getRewards().size())
+                    .recordType(uploadRequest.getRewardType()).build();
         } catch (Exception ex) {
             log.error("Exception during Rewards load:",ex);
-            throw ex;
+            return UploadResponse.builder().isSuccess(false).batchNumber(uploadRequest.getBatchNumber()).numberOfRecordsProcessed(0).
+                    error(ex.getMessage()).recordType(uploadRequest.getRewardType()).build();
         }
     }
 
-    private List<List<String>> splitEqually(List<String> listToSplit) {
-        List<List<String>> partitions = new ArrayList<>();
-        for (int i = 0; i < listToSplit.size(); i += BATCh_SIZE_FOR_INSERT) {
-            partitions.add(listToSplit.subList(i, Math.min(i + BATCh_SIZE_FOR_INSERT, listToSplit.size())));
+    private Reward validateRow(String[] val,RewardType rewardType){
+        if(val.length != 9){
+            throw new BadRequestException("Invalid number of fileds in the input");
         }
-        return partitions;
+        try {
+            return Reward.builder()
+                    .companyId(val[0]).companyName(val[1]).segmentType(val[2]).lastCalculatedDate(Timestamp.valueOf(val[4])).currentTier(RewardTier.valueOf(val[5]))
+                    .earnedRewards(Integer.valueOf(val[6])).volumeGapForNextTier(Integer.valueOf(val[7])).nextTier(val[8]).recordType(rewardType).build();
+        }catch (IllegalArgumentException ex){
+            throw new IllegalArgumentException("Invalid input data");
+        }
     }
 }

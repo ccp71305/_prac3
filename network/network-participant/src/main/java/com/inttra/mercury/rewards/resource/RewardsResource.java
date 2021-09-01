@@ -7,6 +7,8 @@ import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
+import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
 import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.rewards.service.RewardsService;
 import lombok.extern.slf4j.Slf4j;
@@ -83,10 +85,8 @@ public class RewardsResource {
     @POST
     @RolesAllowed({"NETWORK_ADMIN"})
     @Path("/upload")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public UploadResponse uploadRewards(@Context SecurityContext context, @FormDataParam("rewards") FormDataContentDisposition contentDisposition,
-                                        @FormDataParam("rewards") InputStream inputStream) {
+    public UploadResponse uploadRewards(@Context SecurityContext context,@Valid @NotNull UploadRequest uploadRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
-        return rewardsService.loadRewards(loggedInUser,contentDisposition,inputStream);
+        return rewardsService.loadRewards(loggedInUser,uploadRequest);
     }
 }

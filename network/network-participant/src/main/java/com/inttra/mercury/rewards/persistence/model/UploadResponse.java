@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UploadResponse {
+    private int batchNumber;
     private boolean isSuccess;
     private int numberOfRecordsProcessed;
     private RewardType recordType;
