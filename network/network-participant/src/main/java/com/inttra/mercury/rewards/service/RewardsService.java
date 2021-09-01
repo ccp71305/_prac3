@@ -205,7 +205,7 @@ public class RewardsService {
         } catch (Exception ex) {
             log.error("Exception during Rewards load:",ex);
             return UploadResponse.builder().isSuccess(false).batchNumber(uploadRequest.getBatchNumber()).numberOfRecordsProcessed(0).
-                    error(ex.getMessage()).recordType(uploadRequest.getRewardType()).build();
+                    error(ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage()).recordType(uploadRequest.getRewardType()).build();
         }
     }
 
