@@ -46,4 +46,7 @@ public class ContainerEvent implements DynamoHashKey<String> {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime lastModifiedDateUtc;
 
+    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    private OffsetDateTime createdDate;
 }
