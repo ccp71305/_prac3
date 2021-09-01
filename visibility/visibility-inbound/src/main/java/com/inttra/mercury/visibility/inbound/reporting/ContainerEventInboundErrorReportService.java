@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.inbound.reporting;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.messaging.model.Annotation;
@@ -28,8 +29,6 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 
 import java.io.IOException;
-import java.time.Clock;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -59,7 +58,14 @@ public class ContainerEventInboundErrorReportService {
         esTrackingConfig = visibilityInboundApplicationConfig.getEsTrackingConfig();
     }
 
-    public List<String> getInboundErrorsByScac(String scacCode, LocalDate startDate, LocalDate endDate) throws IOException {
+    public List<String> getInboundErrorsByScac(String scacCode, LocalDateTime startDatetime, LocalDateTime endDatetime) throws IOException {
+        if (Strings.isNullOrEmpty(scacCode)) {
+            throw new IllegalArgumentException("SCAC Code must be provided");
+        } else if (startDatetime == null) {
+            throw new IllegalArgumentException("Start datetime must be provided");
+        } else if (endDatetime == null) {
+            throw new IllegalArgumentException("End datetime must be provided");
+        }
         MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", scacCode);
         BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
                 .should(CE_COMPONENT_SEARCH)
@@ -68,12 +74,19 @@ public class ContainerEventInboundErrorReportService {
                 QueryBuilders.boolQuery()
                         .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
                         .minimumShouldMatch(1);
-        BoolQueryBuilder reportQuery = createReportQuery(startDate, endDate, customerMatch, componentSearch, failedExitStatusSearch);
+        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, failedExitStatusSearch);
 
         return getInboundErrors(reportQuery);
     }
 
-    public List<String> getInboundErrorsByEdiId(String ediId, LocalDate startDate, LocalDate endDate) throws IOException {
+    public List<String> getInboundErrorsByEdiId(String ediId, LocalDateTime startDatetime, LocalDateTime endDatetime) throws IOException {
+        if (Strings.isNullOrEmpty(ediId)) {
+            throw new IllegalArgumentException("EDI ID must be provided");
+        } else if (startDatetime == null) {
+            throw new IllegalArgumentException("Start datetime must be provided");
+        } else if (endDatetime == null) {
+            throw new IllegalArgumentException("End datetime must be provided");
+        }
         MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("eventContent.projections.ediId", ediId);
         BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
                 .should(CE_COMPONENT_SEARCH)
@@ -84,25 +97,19 @@ public class ContainerEventInboundErrorReportService {
                         .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.existsQuery("tokens.scac")))
                         .minimumShouldMatch(2);
 
-        BoolQueryBuilder reportQuery = createReportQuery(startDate, endDate, customerMatch, componentSearch, failedExitStatusSearch);
+        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, failedExitStatusSearch);
 
         return getInboundErrors(reportQuery);
     }
 
-    private BoolQueryBuilder createReportQuery(LocalDate startDate,
-                                               LocalDate endDate,
+    private BoolQueryBuilder createReportQuery(LocalDateTime startDatetime,
+                                               LocalDateTime endDatetime,
                                                MatchQueryBuilder customerMatch,
                                                BoolQueryBuilder componentSearch,
                                                BoolQueryBuilder failedExitStatusSearch) {
-        LocalDateTime endDateTime = (endDate == null)
-                ? LocalDate.now(Clock.systemUTC()).atStartOfDay()
-                : endDate.atStartOfDay();
-        LocalDateTime startDateTime = (startDate == null)
-                ? endDateTime.minusDays(1)
-                : startDate.atStartOfDay();
         RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
-                .from(startDateTime.format(ES_DATE_TIME_FORMAT), true)
-                .to(endDateTime.format(ES_DATE_TIME_FORMAT), false);
+                .from(startDatetime.format(ES_DATE_TIME_FORMAT), true)
+                .to(endDatetime.format(ES_DATE_TIME_FORMAT), false);
          return QueryBuilders.boolQuery()
                 .must(startDateRange)
                 .must(customerMatch)
