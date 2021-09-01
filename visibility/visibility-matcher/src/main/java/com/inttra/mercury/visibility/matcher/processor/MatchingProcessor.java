@@ -152,7 +152,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         Map<String, String> projections = new HashMap<>();
         projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
         projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        projections.put(ProcessingConstants.ATTEMPTS, "1");
         MetaData metaData = createMetaData(projections, true);
 
         log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());

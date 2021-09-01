@@ -26,6 +26,10 @@ import org.elasticsearch.common.Strings;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalUnit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -35,7 +39,8 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     public static final String COMPONENT = "visibility-pending";
     // Maximum number of weeks to retry matching
     private static final int MAX_WEEKS = 2;
-    // With a 12 hour visibility timeout: 2 times per day * 7 days per week * # weeks
+    private static final double HOURS_IN_MAX_WEEKS = MAX_WEEKS * 24.0;
+    // With a 12-hour visibility timeout: 2 times per day * 7 days per week * # weeks
     private static final int MAX_READ_ATTEMPTS = 2 * 7 * MAX_WEEKS;
     private final PendingProcessorConfig config;
     private final PendingSqsHandler sqsMessageHandler;
@@ -82,10 +87,16 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
-        if (canContinue(sqsMessage)) {
-            processMessage(sqsMessage);
-        } else {
-            cancelMessage(sqsMessage);
+        try {
+            MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            if (stopProcessing(sqsMessage, metaData)) {
+                cancelMessage(sqsMessage, metaData);
+            } else {
+                processMessage(sqsMessage, metaData);
+            }
+        } catch (Exception e) {
+            log.error("Failed Pending Processor", e);
+            throw new ProcessingException(e);
         }
     }
 
@@ -95,39 +106,36 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
         return COMPONENT;
     };
 
-    private boolean canContinue(Message sqsMessage)  {
-        String readCountValue = sqsMessage.getAttributes().getOrDefault(MessageSystemAttributeName.ApproximateReceiveCount, "1");
+    private boolean stopProcessing(Message sqsMessage, MetaData metaData)  {
+        String readCountValue = (sqsMessage != null && sqsMessage.getAttributes() != null)
+                ? sqsMessage.getAttributes().get(MessageSystemAttributeName.ApproximateReceiveCount)
+                : null;
         int readCount = Strings.isNullOrEmpty(readCountValue)
                 ? 1
                 : Integer.parseInt(readCountValue);
+        log.debug("Read count = {}", readCount);
 
-        String firstDateValue = sqsMessage.getAttributes().getOrDefault(MessageSystemAttributeName.ApproximateFirstReceiveTimestamp , "0");
+        String firstDateValue = (metaData != null && metaData.getProjections() != null)
+                ? metaData.getProjections().get(ProcessingConstants.PENDING_START_TIME)
+                : null;
         Instant firstDate = Strings.isNullOrEmpty(firstDateValue)
                 ? Instant.now()
-                : Instant.ofEpochMilli(Long.parseLong(firstDateValue));
+                : LocalDateTime.parse(firstDateValue).toInstant(ZoneOffset.UTC);
+        log.debug("First Pending Date = {}", firstDate);
 
-        return ( (readCount <= MAX_READ_ATTEMPTS )
-                || (Duration.between(firstDate, Instant.now()).toDays() / 7.0 <= MAX_WEEKS) );
+        return ( (readCount > MAX_READ_ATTEMPTS )
+                || (Duration.between(firstDate, Instant.now()).toHours() / HOURS_IN_MAX_WEEKS > MAX_WEEKS) );
     }
 
-    private void cancelMessage(Message sqsMessage)  {
-        try {
-            MetaData metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            String containerEventId = getContainerEventIdFromMetaData(metaData);
-            log.info("Processing workflowId : {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
-            sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
-        } catch (Exception e) {
-            log.error("Failed Pending Processor", e);
-            throw new ProcessingException(e);
-        }
+    private void cancelMessage(Message sqsMessage, MetaData metaData )  {
+        String containerEventId = getContainerEventIdFromMetaData(metaData);
+        log.info("Failed to find match. Canceling SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
+        sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
     }
 
-    private void processMessage(Message sqsMessage)  {
-        MetaData metaData = null;
-        boolean matched = false;
+    private void processMessage(Message sqsMessage, MetaData metaData)  throws Exception {
         ContainerEvent containerEvent = null;
         try {
-            metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
             log.info("Processing workflowId : {}", metaData.getWorkflowId());
 
             String containerEventId = getContainerEventIdFromMetaData(metaData);
@@ -141,21 +149,20 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 Set<Subscription> subscriptions = getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
                 processOutbound(containerEvent, subscriptions);
 
-                log.debug("Deleting sqs message");
+                log.info("Found match. Deleting SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
                 sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
 
             } else {
                 log.debug("Reprocess Inbound container Event Id: {}", containerEventId);
+                logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
             }
-            logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
         } catch (Exception e) {
-            log.error("Failed Pending Processor", e);
             try {
                 logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
             } catch (Exception logExp) {
                 log.error("Could not write event ", logExp);
             }
-            throw new ProcessingException(e);
+            throw e;
         }
     }
 
