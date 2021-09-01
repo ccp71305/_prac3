@@ -7,7 +7,6 @@
     <artifactId>network-participant</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
-    
     <parent>
         <artifactId>mercury-services</artifactId>
         <groupId>com.inttra.mercury</groupId>
