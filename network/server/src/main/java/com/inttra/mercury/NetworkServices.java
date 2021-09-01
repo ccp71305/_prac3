@@ -97,7 +97,6 @@ import com.inttra.mercury.xlog.persistence.mapper.XlogMapper;
 import com.inttra.mercury.xlog.resources.XlogServiceResource;
 import com.inttra.mercury.xlog.service.XlogService;
 import io.dropwizard.servlets.tasks.Task;
-import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import javax.ws.rs.core.Response;
