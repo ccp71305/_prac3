@@ -2,24 +2,33 @@ package com.inttra.mercury.rewards.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
+import com.inttra.mercury.rewards.persistence.model.Constants;
 import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.GTATrainingEnrollment;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
+import com.inttra.mercury.rewards.persistence.model.RewardTier;
+import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
+import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.validator.EmailValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class RewardsService {
@@ -29,6 +38,7 @@ public class RewardsService {
 
     private static final int GTA_EXPORT_PAGE_SIZE = 10000;
     private static final int GTA_EXPORT_MAX_LOOP = 10;
+    private static final int BATCh_SIZE_FOR_INSERT = 1000;
 
     @Inject
     public RewardsService(RewardsDao rewardsDao, EmailValidator emailValidator) {
@@ -175,5 +185,40 @@ public class RewardsService {
                         .enrollmentDetails(enrollmentDetails)
                         .build())
                 .build();
+    }
+
+    public UploadResponse loadRewards(InttraPrincipal loggedInUser, UploadRequest uploadRequest){
+        return parseAndLoadRewards(loggedInUser.getName(),uploadRequest);
+    }
+
+    @Transactional
+    private UploadResponse parseAndLoadRewards(String userName, UploadRequest uploadRequest) {
+        try {
+            log.info("Reward Parse and load start");
+            List<Reward> rewards = uploadRequest.getRewards().stream()
+                .map(s -> s.split(Constants.REWARDS_UPLOAD_FILE_DELIMITER)).map(v -> validateRow(v,uploadRequest.getRewardType()))
+                .collect(Collectors.toList());
+            rewardsDao.loadRewards(userName,rewards);
+            log.info("Reward Parse and load end");
+            return UploadResponse.builder().isSuccess(true).batchNumber(uploadRequest.getBatchNumber()).numberOfRecordsProcessed(uploadRequest.getRewards().size())
+                    .recordType(uploadRequest.getRewardType()).build();
+        } catch (Exception ex) {
+            log.error("Exception during Rewards load:",ex);
+            return UploadResponse.builder().isSuccess(false).batchNumber(uploadRequest.getBatchNumber()).numberOfRecordsProcessed(0).
+                    error(ex.getMessage()).recordType(uploadRequest.getRewardType()).build();
+        }
+    }
+
+    private Reward validateRow(String[] val,RewardType rewardType){
+        if(val.length != 9){
+            throw new BadRequestException("Invalid number of fileds in the input");
+        }
+        try {
+            return Reward.builder()
+                    .companyId(val[0]).companyName(val[1]).segmentType(val[2]).lastCalculatedDate(Timestamp.valueOf(val[4])).currentTier(RewardTier.valueOf(val[5]))
+                    .earnedRewards(Integer.valueOf(val[6])).volumeGapForNextTier(Integer.valueOf(val[7])).nextTier(val[8]).recordType(rewardType).build();
+        }catch (IllegalArgumentException ex){
+            throw new IllegalArgumentException("Invalid input data");
+        }
     }
 }

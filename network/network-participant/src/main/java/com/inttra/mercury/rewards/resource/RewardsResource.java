@@ -7,6 +7,8 @@ import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
+import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.rewards.service.RewardsService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -74,5 +76,13 @@ public class RewardsResource {
     @Path("/enrollment/gta/export/all")
     public List<GTAEnrollmentExport> exportGTAEnrollments() {
         return rewardsService.exportAllGTAEnrollment();
+    }
+
+    @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/upload")
+    public UploadResponse uploadRewards(@Context SecurityContext context,@Valid @NotNull UploadRequest uploadRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        return rewardsService.loadRewards(loggedInUser,uploadRequest);
     }
 }
