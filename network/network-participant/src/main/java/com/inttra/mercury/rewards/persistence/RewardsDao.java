@@ -48,6 +48,6 @@ public class RewardsDao {
 
     @Transactional
     public void loadRewards(String userName,List<Reward> rewards) {
-        mapper.insertRewards(userName,rewards);
+        mapper.upsertRewards(userName,rewards);
     }
 }

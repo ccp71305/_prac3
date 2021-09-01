@@ -42,5 +42,5 @@ public interface RewardsMapper {
             ", lastModifiedBy = values(lastModifiedBy), lastModifiedDate = values(lastModifiedDate)",
             "</script>"
     })
-    void insertRewards(@Param("userName") String userName, @Param("rewards") List<Reward> rewards);
+    void upsertRewards(@Param("userName") String userName, @Param("rewards") List<Reward> rewards);
 }
