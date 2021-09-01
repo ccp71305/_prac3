@@ -191,7 +191,7 @@ public class EdiCustomizationsTest {
 
         confirmPendingMessage.setTransportLegs(Arrays.asList(leg0, leg1, leg2, leg3));
 
-        ediCustomizations.sendOneCutOffDate(confirmPendingMessage,null, Collections.emptyList(), Collections.emptyList());
+        ediCustomizations.sendOneCutOffDate(confirmPendingMessage);
 
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(), 4);
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getEndLocation().getLocationDates().size(), 0);

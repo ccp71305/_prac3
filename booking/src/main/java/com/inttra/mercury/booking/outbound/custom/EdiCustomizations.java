@@ -139,6 +139,7 @@ public class EdiCustomizations {
 
     //Diageo Customization for IFTMBC OUT
     public boolean diageoCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        sendOneCutOffDate(contract);
         if (contract.getBookingStateValue().isCarrierStatus()
                 && StringUtils.isNotBlank(contract.getShipmentId())
                 && contract.getShipmentId().startsWith("000")){
@@ -333,6 +334,7 @@ public class EdiCustomizations {
 
     //Diageo Customization for IFTMBC OUT for EDI DIAGEOSAS
     public boolean diageoOBConfirmSuppress(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+        sendOneCutOffDate(contract);
         if (contract.getBookingStateValue().isCarrierStatus() &&
             (StringUtils.isBlank(contract.getShipmentId()) || !contract.getShipmentId().startsWith("000"))) {
             log.info("Matched 'DIAGEOSAS' Customization Condition. \nSuppressing OB Confirm file as Shipment Id =" +(StringUtils.isBlank(contract.getShipmentId())?" is blank or null":contract.getShipmentId()));
@@ -341,7 +343,7 @@ public class EdiCustomizations {
         return true;
     }
 
-    public void sendOneCutOffDate(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+    public void sendOneCutOffDate(Contract contract) {
         if (contract.getBookingStateValue().isCarrierStatus() && contract.getBookingStateValue().isActive()) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
             List<Leg> transportLegs = confirmPendingMessage.getTransportLegs();
