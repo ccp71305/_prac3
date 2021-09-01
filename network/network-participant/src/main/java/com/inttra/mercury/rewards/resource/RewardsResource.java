@@ -7,13 +7,10 @@ import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentExport;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
-import com.inttra.mercury.rewards.persistence.model.RewardType;
 import com.inttra.mercury.rewards.persistence.model.UploadRequest;
 import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.rewards.service.RewardsService;
 import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
-import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Singleton;
@@ -29,7 +26,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.io.InputStream;
 import java.util.List;
 
 @Singleton
