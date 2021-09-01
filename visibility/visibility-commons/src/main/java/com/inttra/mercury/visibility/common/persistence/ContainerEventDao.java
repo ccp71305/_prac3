@@ -62,6 +62,7 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 		if (Strings.isNullOrEmpty(containerEvent.getHashKey())) {
 			containerEvent.setHashKey(UUID.randomUUID().toString());
 		}
+		containerEvent.setCreatedDate(OffsetDateTime.now(Clock.systemUTC()));
 		containerEvent.setExpiresOn(generateExpiryDate());
 		containerEvent.setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
 		return super.save(containerEvent);
