@@ -877,6 +877,11 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
 
+        if (inputContract == null) {
+            processExternalErrorByEdiId(exception.parseErrors(), metaData);
+            return;
+        }
+
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
 
         Map<String, String> tokenAccumalator = new HashMap<>();
@@ -929,6 +934,10 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processTransformationErrors(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+        processExternalErrorByEdiId(errors, metaData);
+    }
+
+    private void processExternalErrorByEdiId(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
         Map<String, String> tokenAccumulator = new HashMap<>();
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
