@@ -921,7 +921,9 @@ public class UserService {
 
 
     public String getScope(User user) {
-        String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
+        String scope = Joiner.on(" ").join(user.getAllRoles())  // Add both cloud and legacy roles.s
+                + " " + Joiner.on(" ").join(user.getEntitlements());
+
         if(isGLVEnabled(user)) {
             scope = scope + " " + GLV_ENABLED_SCOPE_VALUE;
         }
