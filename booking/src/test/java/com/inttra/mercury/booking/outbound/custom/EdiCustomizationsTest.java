@@ -157,7 +157,7 @@ public class EdiCustomizationsTest {
         Leg leg0 = Leg.builder()
                 .stage(TransportStageType.PreCarriage)
                 .mode(TransportModeType.Rail_RoadTransport)
-                .endLocation(Location.builder()
+                .startLocation(Location.builder()
                         .locationType(LocationType.PlaceOfDelivery)
                         .locationDates(Collections.singletonList(date))
                         .build())
@@ -166,7 +166,7 @@ public class EdiCustomizationsTest {
         Leg leg1 = Leg.builder()
                 .stage(TransportStageType.MainCarriage)
                 .mode(TransportModeType.MaritimeTransport)
-                .endLocation(Location.builder()
+                .startLocation(Location.builder()
                         .locationType(LocationType.PlaceOfDelivery)
                         .locationDates(Collections.singletonList(date))
                         .build())
@@ -174,7 +174,7 @@ public class EdiCustomizationsTest {
         Leg leg2 = Leg.builder()
                 .stage(TransportStageType.OnCarriage)
                 .mode(TransportModeType.InLandWaterTransport)
-                .endLocation(Location.builder()
+                .startLocation(Location.builder()
                         .locationType(LocationType.PlaceOfDelivery)
                         .locationDates(Collections.singletonList(date))
                         .build())
@@ -183,7 +183,7 @@ public class EdiCustomizationsTest {
         Leg leg3 = Leg.builder()
                 .stage(TransportStageType.OnCarriage)
                 .mode(TransportModeType.InlandWaterTransport)
-                .endLocation(Location.builder()
+                .startLocation(Location.builder()
                         .locationType(LocationType.PlaceOfDelivery)
                         .locationDates(Collections.singletonList(date))
                         .build())
@@ -194,9 +194,9 @@ public class EdiCustomizationsTest {
         ediCustomizations.sendOneCutOffDate(confirmPendingMessage);
 
         Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(), 4);
-        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getEndLocation().getLocationDates().size(), 0);
-        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(3).getEndLocation().getLocationDates().size(), 0);
-        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(0).getEndLocation().getLocationDates().size(), 1);
-        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(1).getEndLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(0).getStartLocation().getLocationDates().size(), 0);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(1).getStartLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getStartLocation().getLocationDates().size(), 0);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(3).getStartLocation().getLocationDates().size(), 0);
     }
 }
