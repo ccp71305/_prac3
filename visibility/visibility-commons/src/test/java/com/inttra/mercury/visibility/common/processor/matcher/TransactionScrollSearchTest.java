@@ -29,6 +29,8 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class TransactionScrollSearchTest {
@@ -135,6 +137,7 @@ public class TransactionScrollSearchTest {
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedBookings().size());
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size());
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size());
+        assertNull(containerEvent.getBkInttraReferenceNumber());
     }
 
     @Test
@@ -175,5 +178,6 @@ public class TransactionScrollSearchTest {
         assertEquals(1, containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size());
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size());
         assertEquals(7, containerEvent.getEnrichedProperties().getRecipientCompanyIds().size());
+        assertNotNull(containerEvent.getBkInttraReferenceNumber());
     }
 }

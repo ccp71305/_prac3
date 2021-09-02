@@ -58,6 +58,14 @@ public class TransactionSearchService {
 
         getMatchedTransactions(containerEvent);
 
+        containerEvent.setBkInttraReferenceNumber(containerEvent.getEnrichedProperties().getMatchedBookings() != null
+                ? containerEvent.getEnrichedProperties().getMatchedBookings()
+                        .stream()
+                        .map(MatchedBooking::getBookingNumber)
+                        .findFirst()
+                        .orElse(null)
+                : null);
+
         return !((containerEvent.getEnrichedProperties().getMatchedBillOfLadings() == null
                 || containerEvent.getEnrichedProperties().getMatchedBillOfLadings().isEmpty())
                 && (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() == null
