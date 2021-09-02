@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
@@ -22,7 +23,6 @@ import org.opensaml.xml.signature.Signature;
 import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
-import org.springframework.security.saml.key.KeyManager;
 
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
@@ -40,14 +40,14 @@ import static com.inttra.mercury.sso.saml.services.metadata.MetadataHelper.getKe
  */
 public class SPMetadataProvider extends AbstractMetadataProvider {
 
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
 
     private static final String SAML_SP_BASE_PATH = "/saml/sp";
     private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s%s";
 
-    public SPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
+    public SPMetadataProvider(AuthKeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
         this.samlConfig = samlConfig;
     }
@@ -81,8 +81,8 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         String entityId = samlConfig.getSp().getEntityId();
 
         X509Certificate certificate = keyManager.getCertificate(entityId);
-        Credential credential = keyManager.getCredential(entityId);
-        Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
+        Credential signatureCredential = keyManager.getCredential(entityId);
+        Signature signature = getSignature(signatureCredential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
         nameIDFormat.setFormat(NameIDType.UNSPECIFIED);
@@ -90,7 +90,10 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         SPSSODescriptor spssoDescriptor = buildSAMLObject(SPSSODescriptor.class, SPSSODescriptor.DEFAULT_ELEMENT_NAME);
         spssoDescriptor.getNameIDFormats().add(nameIDFormat);
         spssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
-        spssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+
+        for (Credential credential : keyManager.getAllCredential(entityId)) {
+            spssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        }
         spssoDescriptor.setAuthnRequestsSigned(true);
         spssoDescriptor.getSingleLogoutServices().addAll(getSingleLogoutServiceList(samlConfig.getSp()));
         spssoDescriptor.getAssertionConsumerServices().addAll(getAssertionConsumerServiceList(samlConfig.getSp()));

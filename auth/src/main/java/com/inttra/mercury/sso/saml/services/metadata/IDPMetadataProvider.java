@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
+import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import org.joda.time.DateTime;
@@ -20,7 +21,6 @@ import org.opensaml.xml.signature.Signature;
 import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
-import org.springframework.security.saml.key.KeyManager;
 
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
@@ -34,14 +34,14 @@ import static com.inttra.mercury.sso.saml.services.metadata.MetadataHelper.getKe
 
 public class IDPMetadataProvider extends AbstractMetadataProvider {
 
-    private KeyManager keyManager;
+    private AuthKeyManager keyManager;
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
 
     private static final String SAML_IDP_BASE_PATH = "/saml/idp";
     private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s/%s";
 
-    public IDPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
+    public IDPMetadataProvider(AuthKeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
         this.samlConfig = samlConfig;
     }
@@ -75,8 +75,8 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         String entityId = samlConfig.getIdp().getEntityId();
 
         X509Certificate certificate = keyManager.getCertificate(entityId);
-        Credential credential = keyManager.getCredential(entityId);
-        Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
+        Credential signatureCredential = keyManager.getCredential(entityId);
+        Signature signature = getSignature(signatureCredential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
         nameIDFormat.setFormat(NameIDType.UNSPECIFIED);
@@ -85,7 +85,10 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         idpssoDescriptor.getNameIDFormats().add(nameIDFormat);
         idpssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
         idpssoDescriptor.getSingleSignOnServices().addAll(getSingleSignOnServiceList(samlConfig));
-        idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+
+        for (Credential credential : keyManager.getAllCredential(entityId)) {
+            idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        }
         idpssoDescriptor.getSingleLogoutServices().addAll(getSingleLogOutService(samlConfig));
         idpssoDescriptor.setWantAuthnRequestsSigned(true);
 

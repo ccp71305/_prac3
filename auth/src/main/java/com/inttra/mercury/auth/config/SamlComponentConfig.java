@@ -23,6 +23,10 @@ public class SamlComponentConfig {
     @NonNull
     private String certificate;
 
+    private String privateKey2;
+
+    private String certificate2;
+
     @NotEmpty
     @NonNull
     private String keyStorePassword;
