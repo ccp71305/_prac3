@@ -41,10 +41,7 @@ public class InternalException extends RuntimeException {
     }
 
     public MultivaluedHashMap<String, ValidationMessage> parseErrors() {
-
         MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>();
-
-
         ValidationMessage validationMessage = ValidationMessage.builder().
                 message(super.getMessage()).
                 messageType(ValidationType.ERROR.getValidationType()).
