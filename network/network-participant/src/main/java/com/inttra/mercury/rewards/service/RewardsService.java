@@ -211,7 +211,7 @@ public class RewardsService {
 
     private Reward validateRow(String[] val,RewardType rewardType){
         if(val.length != 9){
-            throw new BadRequestException("Invalid number of fileds in the input");
+            throw new BadRequestException("Invalid number of fields in the input");
         }
         try {
             return Reward.builder()
