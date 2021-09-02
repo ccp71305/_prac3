@@ -294,8 +294,8 @@ public class PartyAddressGeneralCommentsFormatterTest {
         printAddressLines(address);
         
         assertThat(address.getUnstructuredAddress01()).isEqualTo("EPIC For import and export - Hisham");
-        assertThat(address.getUnstructuredAddress02()).isEqualTo("fawzy and his partners  7 BANY TAY");
-        assertThat(address.getUnstructuredAddress03()).isEqualTo("ST, HAMMAMAT AL QUBBA -  ZAYTUN -");
+        assertThat(address.getUnstructuredAddress02()).isEqualTo(" fawzy and his partners  7 BANY TAY");
+        assertThat(address.getUnstructuredAddress03()).isEqualTo("ST, HAMMAMAT AL QUBBA -  ZAYTUN - ");
         assertThat(address.getUnstructuredAddress04()).isEqualTo("CAIRO - EGYPT Hisham Fawzi");
         assertThat(address.getStreet01()).isEqualTo("+201000473541     hisham@epic-egy.");
         assertThat(address.getStreet02()).isEqualTo("com Mohamed Ibrahim +201067539797");
@@ -326,44 +326,11 @@ public class PartyAddressGeneralCommentsFormatterTest {
         printAddressLines(address);
         
         assertThat(address.getUnstructuredAddress01()).isEqualTo("EPIC For import and export - Hisham");
-        assertThat(address.getUnstructuredAddress02()).isEqualTo("fawzy and his partners 7 BANY TAY");
+        assertThat(address.getUnstructuredAddress02()).isEqualTo(" fawzy and his partners 7 BANY TAY");
         assertThat(address.getUnstructuredAddress03()).isEqualTo("ST, HAMMAMAT AL QUBBA - ZAYTUN -");
         assertThat(address.getUnstructuredAddress04()).isEqualTo("CAIRO - EGYPT Hisham Fawzi");
         assertThat(address.getStreet01()).isEqualTo("+201000473541 hisham@epic-egy. com");
         assertThat(address.getStreet02()).isEqualTo("Mohamed Ibrahim +201067539797");
-    }
-    
-    @Test
-    public void testPartyAddrFormattingWithSomeLinesFullButStartingWithSpace(){
-        Address address = Address.builder()
-            .unstructuredAddress01("Test Addressssss 35Charrrrr111Line1")
-            .unstructuredAddress02(" Test Addressssss 35Charrrrr111Line2")
-            .unstructuredAddress03(" Test Addressssss 35Charrrrr111Line3")
-            .unstructuredAddress04(" Test Addressssss 35Charrrrr111Line4")
-            .street01(" Test Addressssss 35Charrrrr111Line5")
-            .street02(" 6th Line Address 35Charrrrr210")
-            .build();
-    
-        printAddressLines(address);
-    
-        Contract requestContract = new BookingRequestContract();
-        TransactionParty bookerParty = TransactionParty.builder()
-            .partyRole(PartyRole.Booker.toString())
-            .address(address).build();
-        requestContract.getTransactionParties().add(bookerParty);
-    
-        PartyNameAddressFormatter formatter = new PartyNameAddressFormatter();
-        formatter.formatPartyAddressGeneralComments(requestContract);
-    
-        printAddressLines(address);
-    
-        assertThat(address.getUnstructuredAddress01()).isEqualTo("Test Addressssss 35Charrrrr111Line1");
-        assertThat(address.getUnstructuredAddress02()).isEqualTo("Test Addressssss 35Charrrrr111Line2");
-        assertThat(address.getUnstructuredAddress03()).isEqualTo("Test Addressssss 35Charrrrr111Line3");
-        assertThat(address.getUnstructuredAddress04()).isEqualTo("Test Addressssss 35Charrrrr111Line4");
-        assertThat(address.getStreet01()).isEqualTo("Test Addressssss 35Charrrrr111Line5");
-        assertThat(address.getStreet02()).isEqualTo("6th Line Address 35Charrrrr210");
-        
     }
     
     @Test
