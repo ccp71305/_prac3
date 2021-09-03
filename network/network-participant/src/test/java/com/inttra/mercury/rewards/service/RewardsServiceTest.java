@@ -36,9 +36,12 @@ import org.mockito.Mock;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.Charset;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,6 +49,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -198,29 +202,67 @@ public class RewardsServiceTest {
 
     @Test
     public void loadRewards() throws Exception {
+        NetworkParticipant networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(789));
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
-                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
-                                        "5678|ABC Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+                .rewards(Arrays.asList("789|RSL|Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
+                                        "5678|ABC Logistics|Level 2|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
         UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
         assertEquals(true,uploadResponse.isSuccess());
         assertEquals(null,uploadResponse.getError());
         assertEquals(1,uploadResponse.getBatchNumber());
         assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
         assertEquals(2,uploadResponse.getNumberOfRecordsProcessed());
+        Reward companyReward = rewardsService.getRewardsForCompany("789");
+        assertEquals("Level 1",companyReward.getSegmentType());
+        assertEquals("RSL",companyReward.getCompanyName());
     }
 
     @Test
-    public void loadRewardsWithFileInput() throws Exception {
-        String rewardsData = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id.txt");
+    public void loadRewardsWithFileInputBatch() throws Exception {
+        List<List<String>> rewardsList = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id.txt");
+
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
-                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
-                        "5678|ABC Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+                .rewards(rewardsList.get(0)).build();
         UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
         assertEquals(true,uploadResponse.isSuccess());
         assertEquals(null,uploadResponse.getError());
         assertEquals(1,uploadResponse.getBatchNumber());
         assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(2,uploadResponse.getNumberOfRecordsProcessed());
+        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+
+        uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(rewardsList.get(1)).build();
+        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+
+        assertEquals(true,uploadResponse.isSuccess());
+        assertEquals(null,uploadResponse.getError());
+        assertEquals(1,uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
+        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+    }
+
+    @Test
+    public void loadRewardsWithErrorBatch() throws Exception {
+        List<List<String>> rewardsList = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id_error.txt");
+
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(rewardsList.get(0)).build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        assertEquals(true,uploadResponse.isSuccess());
+        assertEquals(null,uploadResponse.getError());
+        assertEquals(1,uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
+        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+
+        uploadRequest = UploadRequest.builder().batchNumber(2).rewardType(RewardType.InttraCompany)
+                .rewards(rewardsList.get(1)).build();
+        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+
+        assertEquals(false,uploadResponse.isSuccess());
+        assertEquals("Invalid input data",uploadResponse.getError());
+        assertEquals(2,uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
+        assertEquals(0,uploadResponse.getNumberOfRecordsProcessed());
     }
 
     private interface TestDataMapper {
@@ -286,10 +328,19 @@ public class RewardsServiceTest {
         return np;
     }
 
-    public static final String getResourceAsString(String resource) throws IOException {
-        try (InputStream inputStream = RewardsServiceTest.class.getClassLoader().getResourceAsStream(resource);
-             Scanner scanner = new Scanner(inputStream, Charset.defaultCharset().name()).useDelimiter("[|]")) {
-            return scanner.hasNext() ? scanner.next() : "";
+    public static final List<List<String>> getResourceAsString(String resource) throws IOException {
+        InputStream inputStream = RewardsServiceTest.class.getClassLoader().getResourceAsStream(resource);
+        BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
+        br.readLine();
+        List<String> lines = br.lines().collect(Collectors.toList());
+        return splitEqually(lines);
+    }
+
+    private static List<List<String>> splitEqually(List<String> listToSplit) {
+        List<List<String>> partitions = new ArrayList<>();
+        for (int i = 0; i < listToSplit.size(); i += 5) {
+            partitions.add(listToSplit.subList(i, Math.min(i + 5, listToSplit.size())));
         }
+        return partitions;
     }
 }
