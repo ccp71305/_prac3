@@ -852,6 +852,17 @@ public class OutboundServiceImpl implements OutboundService {
                     }
                 }
             }
+        } else {
+            Map<String, String> tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
+            if (tokenAccumulator != null ) {
+                if (tokenAccumulator.containsKey(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS)) {
+                    errorEmailList.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
+                }
+
+                if (tokenAccumulator.containsKey(EventGenerator.TOKEN_EMAIL_SEND_FAILURES)) {
+                    emailSendFailures.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
+                }
+            }
         }
         final String tokenBusinessErrorEmails = StringUtils.join(errorEmailList, ",");
         tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
@@ -876,10 +887,8 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processInternalError(Contract inputContract, InternalException exception, MetaData metaData) {
-
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-
-        Map<String, String> tokenAccumalator = new HashMap<>();
+        Map<String, String> tokenAccumalator = processExternalErrorByEdiId(exception.parseErrors(), metaData);
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
@@ -930,6 +939,12 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processTransformationErrors(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
+        Map<String, String> tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
+        publishErrorsToTracking(null, metaData, errors, tokenAccumulator, event, null);
+    }
+
+    private Map<String, String> processExternalErrorByEdiId(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+
         Map<String, String> tokenAccumulator = new HashMap<>();
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
 
@@ -947,6 +962,8 @@ public class OutboundServiceImpl implements OutboundService {
                         List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         recipients = filterBlackListEmails(recipients);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(null, errors, recipients, metaData, format, profile);
+                        final String tokenBusinessErrorEmails = StringUtils.join(recipients, ",");
+                        tokenAccumulator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
                             final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
                             tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
@@ -956,7 +973,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-        publishErrorsToTracking(null, metaData, errors, tokenAccumulator, event, null);
+        return tokenAccumulator;
     }
 
     @Override
