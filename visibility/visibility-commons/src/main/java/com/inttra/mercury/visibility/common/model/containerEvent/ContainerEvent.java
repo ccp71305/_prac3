@@ -30,6 +30,7 @@ import java.util.Date;
 @DynamoDBTable(tableName = "container_events")
 public class ContainerEvent implements DynamoHashKey<String> {
     public static final String CONTAINER_EVENTS_TABLE_NAME = "container_events";
+    public static final String PRIMARY_KEY_PREFIX = "ce:";
     public static final String BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX = "bkInttraReferenceNumber-equipmentIdentifier-index";
     public static final String BOOKING_NUMBER_INDEX = "bookingNumber-index";
     public static final String EQUIPMENT_IDENTIFIER_INDEX = "equipmentIdentifier-index";
