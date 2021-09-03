@@ -71,4 +71,7 @@ public class ContainerEvent implements DynamoHashKey<String> {
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     private String bkInttraReferenceNumber;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SI_REFERENCE_NUMBER_INDEX)
+    private String siInttraReferenceNumber;
 }

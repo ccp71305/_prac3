@@ -66,6 +66,13 @@ public class TransactionSearchService {
                         .orElse(null)
                 : null);
 
+        containerEvent.setBkInttraReferenceNumber(containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null
+                ? containerEvent.getEnrichedProperties().getMatchedShippingInstructions()
+                .stream()
+                .findFirst()
+                .orElse(null)
+                : null);
+
         return !((containerEvent.getEnrichedProperties().getMatchedBillOfLadings() == null
                 || containerEvent.getEnrichedProperties().getMatchedBillOfLadings().isEmpty())
                 && (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() == null
