@@ -79,7 +79,7 @@ public class RewardsResource {
     }
 
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"REWARDS_UPLOAD_ADMIN"})
     @Path("/upload")
     public UploadResponse uploadRewards(@Context SecurityContext context,@Valid @NotNull UploadRequest uploadRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
