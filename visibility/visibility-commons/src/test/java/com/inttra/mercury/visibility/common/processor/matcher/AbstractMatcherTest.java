@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.processor.matcher;
 
+import com.google.common.collect.Sets;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
@@ -12,7 +13,6 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
-import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;

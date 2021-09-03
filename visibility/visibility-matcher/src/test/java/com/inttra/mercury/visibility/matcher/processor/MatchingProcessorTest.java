@@ -1,6 +1,7 @@
 package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.ActionType;
@@ -27,7 +28,6 @@ import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscri
 import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
-import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
