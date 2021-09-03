@@ -23,6 +23,8 @@ import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
+import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.validator.EmailValidator;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -34,12 +36,16 @@ import org.mockito.Mock;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Scanner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -172,6 +178,51 @@ public class RewardsServiceTest {
         RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
     }
 
+    @Test
+    public void loadRewardsInvalidFile() throws Exception {
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold|ABC")).build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        assertEquals(false,uploadResponse.isSuccess());
+        assertEquals("Invalid number of fields in the input",uploadResponse.getError());
+    }
+
+    @Test
+    public void loadRewardsInvalidInput() throws Exception {
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|20-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        assertEquals(false,uploadResponse.isSuccess());
+        assertEquals("Invalid input data",uploadResponse.getError());
+    }
+
+    @Test
+    public void loadRewards() throws Exception {
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
+                                        "5678|ABC Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        assertEquals(true,uploadResponse.isSuccess());
+        assertEquals(null,uploadResponse.getError());
+        assertEquals(1,uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
+        assertEquals(2,uploadResponse.getNumberOfRecordsProcessed());
+    }
+
+    @Test
+    public void loadRewardsWithFileInput() throws Exception {
+        String rewardsData = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id.txt");
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
+                        "5678|ABC Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        assertEquals(true,uploadResponse.isSuccess());
+        assertEquals(null,uploadResponse.getError());
+        assertEquals(1,uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
+        assertEquals(2,uploadResponse.getNumberOfRecordsProcessed());
+    }
+
     private interface TestDataMapper {
         @Insert({"INSERT INTO Rewards (companyId, companyName, recordType,segmentType,currentTier,earnedRewards,nextTier,lastCalculatedDate,markForDelete,createdDate,createdBy,lastModifiedDate,lastModifiedBy) " +
                 "VALUES (#{reward.companyId}, #{reward.companyName}, #{reward.recordType}, #{reward.segmentType},#{reward.currentTier},#{reward.earnedRewards},#{reward.nextTier},CURRENT_TIMESTAMP,0,CURRENT_TIMESTAMP,#{user},CURRENT_TIMESTAMP,#{user})"})
@@ -233,5 +284,12 @@ public class RewardsServiceTest {
         np.setRegistered(true);
         np.setInttraCompanyId(inttraCompanyId);
         return np;
+    }
+
+    public static final String getResourceAsString(String resource) throws IOException {
+        try (InputStream inputStream = RewardsServiceTest.class.getClassLoader().getResourceAsStream(resource);
+             Scanner scanner = new Scanner(inputStream, Charset.defaultCharset().name()).useDelimiter("[|]")) {
+            return scanner.hasNext() ? scanner.next() : "";
+        }
     }
 }
