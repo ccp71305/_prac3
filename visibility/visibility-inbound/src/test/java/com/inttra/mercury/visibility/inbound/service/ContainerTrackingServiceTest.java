@@ -10,6 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Geog
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
+import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -42,11 +43,14 @@ public class ContainerTrackingServiceTest {
     @Mock
     private NetworkParticipantService networkParticipantService;
 
+    @Mock
+    private ContainerEventTableDao containerEventTableDao;
+
     private ExternalContainerTrackingService containerTrackingService;
 
     @Before
     public void setup() {
-        containerTrackingService = new ExternalContainerTrackingService(containerTrackingEventDao, containerTypeService, geographyService, networkParticipantService);
+        containerTrackingService = new ExternalContainerTrackingService(containerTrackingEventDao, containerTypeService, geographyService, networkParticipantService, containerEventTableDao);
     }
 
     @Test

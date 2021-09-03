@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
+import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,26 +34,33 @@ public class ExternalContainerTrackingService {
     private ContainerTypeService containerTypeService;
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
+    private ContainerEventTableDao containerEventTableDao;
 
     @Inject
-    public ExternalContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ContainerTypeService containerTypeService,
-        GeographyService geographyService, NetworkParticipantService networkParticipantService) {
+    public ExternalContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
+                                            ContainerTypeService containerTypeService,
+                                            GeographyService geographyService,
+                                            NetworkParticipantService networkParticipantService,
+                                            ContainerEventTableDao containerEventTableDao) {
         this.containerTrackingEventDao = containerTrackingEventDao;
         this.containerTypeService = containerTypeService;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
+        this.containerEventTableDao = containerEventTableDao;
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
         List<ContainerTrackingEvent> events = new ArrayList<>();
         events.addAll(containerTrackingEventDao.findByBkInttraReference(id));
         events.addAll(containerTrackingEventDao.findBySiInttraReference(id));
+
         List<Container> containers = enrichAndGroupingEvents(events);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
         return containers;
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id) {
+        List<Object> results = containerEventTableDao.findByEquipmentId(id);
         List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
         List<Container> containers = enrichAndGroupingEvents(events);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByEquipmentId);
