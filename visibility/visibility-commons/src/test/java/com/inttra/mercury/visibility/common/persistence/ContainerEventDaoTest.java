@@ -18,6 +18,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class ContainerEventDaoTest {
     @Mocked
@@ -44,6 +45,7 @@ public class ContainerEventDaoTest {
         assertNull(containerEvent.getLastModifiedDateUtc());
         containerEventDao.save(containerEvent);
         assertNotNull(containerEvent.getHashKey());
+        assertTrue(containerEvent.getHashKey().startsWith(ContainerEvent.PRIMARY_KEY_PREFIX));
         assertNotNull(containerEvent.getExpiresOn());
         assertNotNull(containerEvent.getLastModifiedDateUtc());
     }
@@ -61,13 +63,13 @@ public class ContainerEventDaoTest {
 
         containerEventDao.save(containerEvent);
 
-        assertEquals(key, containerEvent.getHashKey());
+        assertEquals(ContainerEvent.PRIMARY_KEY_PREFIX + key, containerEvent.getHashKey());
         assertNotSame(containerEvent.getExpiresOn(), expired);
         assertNotSame(containerEvent.getLastModifiedDateUtc(),  offsetDateTime);
     }
 
     @Test
-    public void update() {
+    public void updateWithoutPrefix() {
         String key = "id";
         OffsetDateTime offsetDateTime = OffsetDateTime.now(Clock.systemUTC());
         Date expired = Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC));
@@ -80,6 +82,26 @@ public class ContainerEventDaoTest {
         containerEventDao.update(containerEvent);
 
         assertEquals(key, containerEvent.getHashKey());
+        assertNull(containerEvent.getCreatedDate());
+        assertNotSame(containerEvent.getExpiresOn(), expired);
+        assertNotSame(containerEvent.getLastModifiedDateUtc(),  offsetDateTime);
+    }
+
+    @Test
+    public void updateWithPrefix() {
+        String key = "ce:id";
+        OffsetDateTime offsetDateTime = OffsetDateTime.now(Clock.systemUTC());
+        Date expired = Date.from(LocalDateTime.now().toInstant(ZoneOffset.UTC));
+
+        ContainerEvent containerEvent = new ContainerEvent();
+        containerEvent.setHashKey(key);
+        containerEvent.setLastModifiedDateUtc(offsetDateTime);
+        containerEvent.setExpiresOn(expired);
+
+        containerEventDao.update(containerEvent);
+
+        assertEquals(key, containerEvent.getHashKey());
+        assertEquals(containerEvent.getCreatedDate(),  offsetDateTime);
         assertNotSame(containerEvent.getExpiresOn(), expired);
         assertNotSame(containerEvent.getLastModifiedDateUtc(),  offsetDateTime);
     }
