@@ -9,9 +9,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.core.GenericType;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -25,15 +27,15 @@ public class StatusEventCodeServiceImplTest {
     @Before
     public void setup() {
         serviceDefinition = new ServiceDefinition();
-        serviceDefinition.setUri("ipf");
-        serviceDefinition.setName("ipf");
+        serviceDefinition.setUri("se");
+        serviceDefinition.setName("se");
         statusEventCodeServiceImpl = new StatusEventCodeServiceImpl(serviceDefinition, client);
     }
 
     @Test
     public void isFound() {
-        String eventCode= "123";
-        Optional<List<StatusEventCode>> statusEventCodeList =Optional.of(
+        String eventCode = "123";
+        Optional<List<StatusEventCode>> statusEventCodeList = Optional.of(
                 List.of(
                         StatusEventCode.builder().eventCode("A").build(),
                         StatusEventCode.builder().eventCode("C").build(),
@@ -50,20 +52,33 @@ public class StatusEventCodeServiceImplTest {
 
     @Test
     public void isNotFound() {
-        String eventCode= "123";
-        Optional<List<StatusEventCode>> statusEventCodeList =Optional.of(
+        String eventCode = "123";
+        new Expectations() {{
+            client.get(anyString, null, (GenericType<List<StatusEventCode>>)any);
+            result = Optional.of(Collections.emptyList());
+        }};
+        assertFalse(statusEventCodeServiceImpl.isStatusEventCodeFound(eventCode));
+    }
+
+    @Test
+    public void getStatus() {
+        String eventCode = "123";
+        StatusEventCode statusEventCode = StatusEventCode.builder()
+                .eventCode(eventCode)
+                .classifier("class")
+                .active(true)
+                .description("test")
+                .build();
+        Optional<List<StatusEventCode>> statusEventCodeList = Optional.of(
                 List.of(
-                        StatusEventCode.builder().eventCode("A").build(),
-                        StatusEventCode.builder().eventCode("C").build(),
-                        StatusEventCode.builder().eventCode("C").build()
+                        statusEventCode
                 )
         );
-
         new Expectations() {{
             client.get(anyString, null, (GenericType<List<StatusEventCode>>)any);
             result = statusEventCodeList;
         }};
-        assertFalse(statusEventCodeServiceImpl.isStatusEventCodeFound(eventCode));
+        assertEquals(statusEventCodeServiceImpl.getStatusEventCode(eventCode).get(), statusEventCode);
     }
 
 }
