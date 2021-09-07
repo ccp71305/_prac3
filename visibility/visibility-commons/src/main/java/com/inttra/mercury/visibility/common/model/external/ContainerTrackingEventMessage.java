@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.common.model.external;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
@@ -29,24 +30,29 @@ import com.inttra.mercury.visibility.common.model.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -272,28 +278,18 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 equipmentReference = containerEvent.getEquipmentIdentifier();
                 populateContainerType(containerEventEnrichedProperties.getIsoContainerType());
                 populateSealNumber(containerEventSubmission.getEquipmentDetails());
-                populateEventType(containerEvent.getContainerEventSubmission().getEquipmentDetails());
+                populateEventType(containerEventEnrichedProperties.getStatusEventCode());
+                eventDateTime = containerEventSubmission.getEventDateTime();
+                eventLocation = containerEventEnrichedProperties.getEventLocationGeography();
+                populateEquipmentStatus(containerEventSubmission.getEquipmentDetails());
 
+                com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail = containerEvent.getContainerEventSubmission().getTransportationDetails();
+                if (transportationDetail != null) {
+                    populateVesselDetails(transportationDetail);
+                    populateTransportationDetails(transportationDetail.getTransportationLocations(), containerEventEnrichedProperties.getTransportationLocationGeography());
+                }
             }
             transactionDate = containerEvent.getCreatedDate().toLocalDateTime();
-
-            com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail = containerEvent.getContainerEventSubmission().getTransportationDetails();
-            populateVesselDetails(transportationDetail);
-            populateTransportationDetails(transportationDetail, containerEvent.getEnrichedProperties());
-
-            ExportSEPartInt messagePayload = containerTrackingEvent.getMessage();
-            ExportSEPartInt.Transactions transactions = messagePayload.getTransactions();
-            ExportPISETransactionType exportPISETransactionType = transactions.getTransaction();
-            PISETransactionContentType piseTransactionContentType = exportPISETransactionType.getContent();
-            PISETransactionDetailsType piseTransactionDetailsType = piseTransactionContentType.getDetails();
-            PISETransactionPropertiesType piseTransactionPropertiesType = piseTransactionContentType.getProperties();
-
-            if (piseTransactionDetailsType != null) {
-                equipmentReference = piseTransactionDetailsType.getEquipmentIdentifier();
-                equipmentSizeTypeCode = piseTransactionDetailsType.getEquipmentSizeType().getCode().getValue();
-                populateFullEmptyIndicatorCode(piseTransactionDetailsType);
-                populateEventDetails(piseTransactionDetailsType);
-            }
         }
 
         private void populateCarrierScac(NetworkParticipant carrierNetworkParticipant) {
@@ -319,15 +315,30 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             }
         }
 
-        private void populateEventType(EquipmentDetail equipmentDetail) {
-            if (equipmentDetail != null && equipmentDetail.getSealNumbers() != null) {
-                sealNumber = equipmentDetail.getSealNumbers()
-                        .stream()
-                        .filter(Objects::nonNull)
-                        .findFirst()
-                        .orElse(null);
+        private void populateEventType(StatusEventCode statusEventCode) {
+            if (statusEventCode != null) {
+                eventTypeCode = statusEventCode.getEventCode();
+                eventTypeDescription = statusEventCode.getDescription();
+                eventClassifierCode = EnumUtils.getEnum(EventClassifierCode.class, statusEventCode.getClassifier().toUpperCase());
+                if (eventClassifierCode == null) {
+                    eventClassifierCode = EventClassifierCode.fromEventTypeCode(eventTypeCode);
+                }
             }
         }
+
+        private void populateEquipmentStatus(EquipmentDetail equipmentDetail) {
+            if (equipmentDetail != null) {
+                if (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.E;
+                } else if (EmptyIndicatorCode.Laden == equipmentDetail.getEmptyIndicatorCode()) {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.L;
+                } else {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.UNKNOWN;
+                }
+                emptyIndicatorCodeDescription = emptyIndicatorCode.getDescription();
+            }
+        }
+
         private void populateVesselDetails(com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail) {
             if (transportationDetail != null) {
                 voyageNumber = transportationDetail.getVoyageNumber();
@@ -339,25 +350,28 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             }
         }
 
-        private void populateTransportationDetails(com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail,
-                                                   ContainerEventEnrichedProperties enrichedProperties) {
-            if (transportationDetail != null &&
-                    transportationDetail.getTransportationLocations() != null &&
-                    enrichedProperties != null &&
-                    enrichedProperties.getTransportationLocationGeography() != null) {
-                transportationDetail.getTransportationLocations()
+        private void populateTransportationDetails(Set<TransportationLocation> transportationLocations,
+                                                   Map<LocationType, Geography> transportationLocationGeography) {
+            if (transportationLocations != null &&
+                    !transportationLocations.isEmpty() &&
+                    transportationLocationGeography != null &&
+                    !transportationLocationGeography.isEmpty()) {
+                transportationLocations
                         .stream()
                         .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
                         .forEach(transportationLocation -> {
                             String locationType = transportationLocation.getLocationType().name();
-                            String unLocationCode = enrichedProperties.getTransportationLocationGeography().getOrDefault(transportationLocation.getLocationType(), new Geography()).getUnLocode();
-                            List<TransportationDate> transportationDates = populateTransportationDates(transportationLocation.getTransportationDates(), enrichedProperties);
+                            Geography transportLocation = transportationLocationGeography.get(transportationLocation.getLocationType());
+                            String unLocationCode =  (transportLocation != null)
+                                    ? transportationLocationGeography.get(transportationLocation.getLocationType()).getUnLocode()
+                                    : null;
+                            List<TransportationDate> transportationDates = populateTransportationDates(transportationLocation.getTransportationDates());
                             transportationDetails.add(new TransportationDetail(locationType, unLocationCode, transportationDates));
                         });
             }
         }
 
-        private List<TransportationDate> populateTransportationDates(Set<com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate> transportationDates, ContainerEventEnrichedProperties enrichedProperties) {
+        private List<TransportationDate> populateTransportationDates(Set<com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate> transportationDates) {
             return (transportationDates == null)
                     ? Collections.emptyList()
                     : transportationDates
@@ -367,42 +381,6 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                             return new TransportationDate(transportationDate.getDateType().name(), transportationDate.getDateTime());
                         })
                         .collect(Collectors.toList());
-        }
-
-        private void populateEventDetails(PISETransactionDetailsType piseTransactionDetailsType) {
-            PIEventDetailsType piEventDetailsType = piseTransactionDetailsType.getEventDetails();
-            PIEventType piEventType = piEventDetailsType.getEventType();
-            if (piEventType != null) {
-                eventTypeCode = piEventType.getEventCode().getValue();
-                eventTypeDescription = piEventType.getDescription();
-                eventClassifierCode = EventClassifierCode.fromEventTypeCode(eventTypeCode);
-            }
-            eventLocation = new Geography();
-            eventLocation.setUnLocode(piEventDetailsType.getEventLocation().getLocationIdentifier().getValue());
-            populateEventDate(piEventDetailsType);
-        }
-
-
-        private void populateFullEmptyIndicatorCode(PISETransactionDetailsType piseTransactionDetailsType) {
-            if (piseTransactionDetailsType.getFullIndicator() != null) {
-                if (IndicatorTypeValues.TRUE == piseTransactionDetailsType.getFullIndicator()) {
-                    emptyIndicatorCode = FullEmptyIndicatorCode.L;
-                    emptyIndicatorCodeDescription = FullEmptyIndicatorCode.L.getDescription();
-                } else if (IndicatorTypeValues.FALSE == piseTransactionDetailsType.getFullIndicator()) {
-                    emptyIndicatorCode = FullEmptyIndicatorCode.E;
-                    emptyIndicatorCodeDescription = FullEmptyIndicatorCode.E.getDescription();
-                }
-            }
-        }
-
-        private void populateEventDate(PIEventDetailsType piEventDetailsType) {
-            List<PIEventDateType> piEventDateTypes = piEventDetailsType.getEventDate();
-            for (PIEventDateType piEventDateType : piEventDateTypes) {
-                if (PIEventDateTypeValues.EVENT_DATE == piEventDateType.getType()) {
-                    DateFormat dateFormat = DateFormat.valueOf(piEventDateType.getFormat().value());
-                    eventDateTime = new Date(piEventDateType.getValue(), dateFormat);
-                }
-            }
         }
     }
 }
