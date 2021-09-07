@@ -753,6 +753,7 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         if (inputContract == null) {
+            processExternalErrorByEdiId(errors, metaData);
             processAlertError(errors, metaData);
             return;
         }
