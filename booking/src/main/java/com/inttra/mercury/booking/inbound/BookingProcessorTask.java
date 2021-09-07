@@ -271,7 +271,7 @@ public class BookingProcessorTask {
         customerRequest.setChannel(Channel.EDI);
     	//throw error if State is missing
     	if(customerRequest.getBookingStateValue() == null) {
-    		throw new InternalException("Booking State is Invalid/Missing " + responseString);
+    		throw new InternalException("333333 : " + errors.stream().filter(e -> e.getKey().equals("333333")).findFirst().get().getMessage());
     	}
 
 		if(customerRequest.getBookingStateValue() == BookingState.REQUEST
