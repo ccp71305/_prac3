@@ -26,6 +26,9 @@ public class VisibilityApplicationConfig extends ApplicationConfiguration  imple
     public DynamoDbConfig getDynamoDbConfig() {
         return dynamoDbConfig;
     }
+    public void setDynamoDbConfig(DynamoDbConfig dynamoDbConfig) {
+        this.dynamoDbConfig = dynamoDbConfig;
+    }
 
     public List<DynamoDbTableCreationCommandConfig> getDynamoDbTableCreationCommandConfig() {
         return dynamoDbTableCreationCommandConfig;

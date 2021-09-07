@@ -15,6 +15,7 @@ import com.amazonaws.services.dynamodbv2.document.Table;
 import com.amazonaws.services.dynamodbv2.document.spec.QuerySpec;
 import com.amazonaws.services.dynamodbv2.document.utils.ValueMap;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
@@ -22,6 +23,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
+import com.inttra.mercury.visibility.inbound.service.ContainerEventTableQueryResults;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -35,87 +37,133 @@ import java.util.Optional;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
+/**
+ * Two different models exist in the same table:
+ *  - ContainerEvent : Used by Container Event Processing (i.e. T&T) in AWS
+ *  - ContainerTrackingEvent : Used by Container Event Processing (i.e. T&T) in Oracle
+ * Both models use the same indices. Search results will contain IDs from both models.
+ * The ContainerEvent model will start with prefix "ce:"
+ * This class will collect search results per model
+ */
 @Slf4j
 public class ContainerEventTableDao {
-    private final DynamoDBMapper dynamoDBMapper;
+    public static final String CONTAINER_EVENT_MODEL = ContainerEvent.class.getName();
+    public static final String CONTAINER_TRACKING_EVENT_MODEL = ContainerTrackingEvent.class.getName();
     private final Table table;
     private ContainerTrackingEventDao containerTrackingEventDao;
     private ContainerEventDao containerEventDao;
 
     @Inject
-    public ContainerEventTableDao(AmazonDynamoDB dynamoDbClient,
-                                  DynamoDB dynamoDB,
-                                  VisibilityInboundApplicationConfig visibilityInboundApplicationConfig) {
+    public ContainerEventTableDao(DynamoDB dynamoDB,
+                                  VisibilityInboundApplicationConfig visibilityInboundApplicationConfig,
+                                  ContainerTrackingEventDao containerTrackingEventDao,
+                                  ContainerEventDao containerEventDao) {
 
         DynamoDbConfig dynamoDbConfig = visibilityInboundApplicationConfig.getDynamoDbConfig();
-        String prefix = dynamoDbConfig.getEnvironment() + "_";
-        String tableName = prefix + "container_events";
+        String tableName = dynamoDbConfig.getEnvironment() + "_" + ContainerEvent.CONTAINER_EVENTS_TABLE_NAME;
         this.table = dynamoDB.getTable(tableName);
-
-        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
-                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(prefix))
-                .withTableNameResolver((Class<?> clazz, DynamoDBMapperConfig config) -> tableName)
-                .build();
-
-        this.dynamoDBMapper = new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
+        this.containerTrackingEventDao = containerTrackingEventDao;
+        this.containerEventDao = containerEventDao;
     }
 
-    public List<Object> findByEquipmentId(String equipmentId) {
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for inttraReference (booking ot SI)
+     * @param inttraReference - Booking or SI INTTRA Reference number
+     * @return Models found in CONTAINER_EVENT table with matching Booking and/or SI Inttra Reference Number.
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findByInttraReference(String inttraReference) {
+        ContainerEventTableQueryResults results = this.findByBkInttraReference(inttraReference);
+        ContainerEventTableQueryResults siResults = this.findBySiInttraReference(inttraReference);
+        results.getContainerEventList().addAll(siResults.getContainerEventList());
+        results.getContainerTrackingEventList().addAll(siResults.getContainerTrackingEventList());
+        return results;
+    }
+
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for Booking Inttra Reference Number
+     * @param bkInttraReference - Booking INTTRA Reference number
+     * @return Models found in CONTAINER_EVENT table with matching Booking Inttra Reference Number.
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findByBkInttraReference(String bkInttraReference) {
+        return queryIndex(ContainerEvent.BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX, bkInttraReference, "bkInttraReferenceNumber");
+    }
+
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for SI Inttra Reference Number
+     * @param siInttraReference - SI INTTRA Reference number
+     * @return Models found in CONTAINER_EVENT table with matching SI Inttra Reference Number.
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findBySiInttraReference(String siInttraReference) {
+        return queryIndex(ContainerEvent.SI_REFERENCE_NUMBER_INDEX, siInttraReference, "siInttraReferenceNumber");
+    }
+
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for Equipment (container) number
+     * @param equipmentId - Container number
+     * @return Models found in CONTAINER_EVENT table with matching container number
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findByEquipmentId(String equipmentId) {
         return queryIndex(ContainerEvent.EQUIPMENT_IDENTIFIER_INDEX, equipmentId, "equipmentIdentifier");
     }
 
-    List<Object> query(String globalSecondaryIndexName, String keyValue, String fieldName) {
-        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
-        expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(keyValue));
-        String queryExpression = fieldName + " = :hashKeyValue";
-        DynamoDBQueryExpression<HashMap> dynamoDBQueryExpression = new DynamoDBQueryExpression<HashMap>()
-                .withConsistentRead(false)
-                .withKeyConditionExpression(queryExpression)
-                .withExpressionAttributeValues(expressionAttributeValues)
-                .withIndexName(globalSecondaryIndexName);
-        PaginatedQueryList<HashMap> results = this.dynamoDBMapper.query(HashMap.class, dynamoDBQueryExpression);
-        results.loadAllResults();
-        return new ArrayList<>(results);
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for Carrier Booking Number
+     * @param bookingNumber - Carrier booking number
+     * @return Models found in CONTAINER_EVENT table with matching carrier booking number
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findByBookingNumber(String bookingNumber) {
+        return queryIndex(ContainerEvent.BOOKING_NUMBER_INDEX, bookingNumber, "bookingNumber");
     }
 
-    List<Object> queryIndex(String indexName, String keyValue, String keyName) {
+    /**
+     * Search CONTAINER_EVENT Dynamodb table for Bill of Lading Number
+     * @param blNumber - Bill of Lading Number
+     * @return Models found in CONTAINER_EVENT table with matching bill of lading number
+     *         Can contain ContainerEvent and/or ContainerTrackingEvent models
+     */
+    public ContainerEventTableQueryResults findByBillOfLadingNumber(String blNumber) {
+        return queryIndex(ContainerEvent.BL_NUMBER_INDEX, blNumber, "billOfLading");
+    }
+
+    ContainerEventTableQueryResults queryIndex(String indexName, String fieldName, String fieldValue) {
         Index index = table.getIndex(indexName);
         QuerySpec spec = new QuerySpec()
-                .withKeyConditionExpression(keyName + " = :keyValue")
+                .withKeyConditionExpression(fieldName + " = :fieldValue")
                 .withValueMap(new ValueMap()
-                        .withString(":keyValue", keyValue))
+                        .withString(":fieldValue", fieldValue))
                 .withConsistentRead(false);
 
         ItemCollection<QueryOutcome> items = index.query(spec);
         Iterator<Item> iter = items.iterator();
-        List<Object> results = new ArrayList<>();
+        List<DynamoHashKey<String>> cteHashKeys = new ArrayList<>();
+        List<DynamoHashKey<String>> ceHashKeys = new ArrayList<>();
         while (iter.hasNext()) {
-            String id = (String)iter.next().get("id");
-            results.addAll(queryTable(id));
-        }
-        return results;
-    }
-
-    List<Object> queryTable(String id) {
-        QuerySpec spec = new QuerySpec()
-                .withKeyConditionExpression("id = :id")
-                .withValueMap(new ValueMap().withString(":id", id))
-                .withConsistentRead(false);
-
-        ItemCollection<QueryOutcome> items = table.query(spec);
-        Iterator<Item> iter = items.iterator();
-        List<Object> results = new ArrayList<>();
-        while (iter.hasNext()) {
-            String json = iter.next().toJSON();
-            if (json != null) {
-                if (json.contains("\"containerEventSubmission\"")) {
-                    results.add(Json.fromJsonString(json, ContainerEvent.class));
-                } else {
-                    results.add(Json.fromJsonString(json, ContainerTrackingEvent.class));
+            Item tableItem = iter.next();
+            String id = (String)tableItem.get("id");
+            DynamoHashKey<String> hashKey = new DynamoHashKey<>() {
+                @Override
+                public String getHashKey() {
+                    return id;
                 }
+
+                @Override
+                public void setHashKey(String hashKey) {
+                }
+            };
+            if (id.startsWith(ContainerEvent.PRIMARY_KEY_PREFIX)) {
+                ceHashKeys.add(hashKey);
+            } else {
+                cteHashKeys.add(hashKey);
             }
-            System.out.println(iter.next().toJSONPretty());
         }
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.getContainerTrackingEventList().addAll(containerTrackingEventDao.findAll(cteHashKeys));
+        results.getContainerEventList().addAll(containerEventDao.findAll(ceHashKeys));
         return results;
     }
 }

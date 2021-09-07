@@ -32,9 +32,6 @@ import static org.mockito.Mockito.when;
 public class ContainerTrackingServiceTest {
 
     @Mock
-    private ContainerTrackingEventDao containerTrackingEventDao;
-
-    @Mock
     private ContainerTypeService containerTypeService;
 
     @Mock
@@ -50,7 +47,7 @@ public class ContainerTrackingServiceTest {
 
     @Before
     public void setup() {
-        containerTrackingService = new ExternalContainerTrackingService(containerTrackingEventDao, containerTypeService, geographyService, networkParticipantService, containerEventTableDao);
+        containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyService, networkParticipantService, containerEventTableDao);
     }
 
     @Test
@@ -88,8 +85,6 @@ public class ContainerTrackingServiceTest {
         containerTrackingEvents.add(containerTrackingEvent3);
         containerTrackingEvents.add(containerTrackingEvent1);
         containerTrackingEvents.add(containerTrackingEvent2);
-
-        when(containerTrackingEventDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerTrackingEvents);
 
         // test call
         List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
