@@ -16,13 +16,19 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Deprecated
 public class ContainerTrackingService {
@@ -90,37 +96,34 @@ public class ContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
-                .filter(e -> e.getMessage() != null)
-                .map(ContainerTrackingEventMessage::new)
-                .map(this::enrichFullEmptyIndicatorDescription)
-                .map(this::enrichStatusLocation)
-                .map(this::enrichContainerType)
-                .map(this::overrideCustomizedEventCodeDescription)
-                .sorted(Comparator.reverseOrder())
-                .collect(Collectors.toList());
-
-            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
+            List<ContainerTrackingEventMessage> eventMessageList = events
+                    .stream()
+                    .filter(e -> e.getMessage() != null)
+                    .map(ContainerTrackingEventMessage::new)
+                    .map(this::enrichFullEmptyIndicatorDescription)
+                    .map(this::enrichStatusLocation)
+                    .map(this::enrichContainerType)
+                    .map(this::overrideCustomizedEventCodeDescription)
+                    .sorted(Comparator.reverseOrder())
                     .collect(Collectors.groupingBy(
                             event -> List.of(
                                     event.getEquipmentId(),
-                                    event.getEquipmentTypeId(),
-                                    event.getStatusLocationCode(),
+                                    event.getStatusCode(),
+                                    event.getStatusLocationCode() == null ? "" : event.getStatusLocationCode(),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
-                                    event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber()),
-                            Collectors.maxBy(
-                                    Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate))));
+                                    event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber())))
+                    .values()
+                    .stream()
+                    .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
+                    .collect(toList());
 
-            List<ContainerTrackingEventMessage> listOfEvents = new ArrayList<>();
-            eventsFiltered.values().forEach(event -> event.ifPresent(listOfEvents::add));
-
-            return listOfEvents.stream()
+            return eventMessageList.stream()
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)
                     .sorted(Comparator.reverseOrder())
-                    .collect(Collectors.toList());
+                    .collect(toList());
         }
         logger.info("No event found.");
         return Collections.emptyList();
@@ -137,7 +140,7 @@ public class ContainerTrackingService {
                     }
                     return show;
                 })
-                .collect(Collectors.toList());
+                .collect(toList());
         }
         return eventList;
     }
