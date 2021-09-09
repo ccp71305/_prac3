@@ -16,13 +16,18 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 public class ExternalContainerTrackingService {
 
@@ -89,33 +94,30 @@ public class ExternalContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
-                .filter(e -> e.getMessage() != null)
-                .map(e -> {
-                    String carrierScac = fetchCarrierScac(e.getCarrierId());
-                    return new ContainerTrackingEventMessage(carrierScac, e);
-                })
-                .map(this::enrichStatusLocation)
-                .map(this::enrichEquipmentSizeType)
-                .map(this::overrideCustomizedEventCodeDescription)
-                .sorted(Comparator.reverseOrder())
-                .collect(Collectors.toList());
+            List<ContainerTrackingEventMessage> eventMessageList = events
+                    .stream()
+                    .filter(e -> e.getMessage() != null)
+                    .map(e -> {
+                        String carrierScac = fetchCarrierScac(e.getCarrierId());
+                        return new ContainerTrackingEventMessage(carrierScac, e);
+                    })
+                    .map(this::enrichStatusLocation)
+                    .map(this::enrichEquipmentSizeType)
+                    .map(this::overrideCustomizedEventCodeDescription)
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.groupingBy(
+                            event -> List.of(
+                                    event.getEquipmentReference(),
+                                    event.getEventTypeCode(),
+                                    event.getEventLocation() == null ? "" : Objects.toString(event.getEventLocation().getUnLocode(), ""),
+                                    event.getVesselName() == null ? "" : event.getVesselName(),
+                                    event.getVoyageNumber() == null ? "" : event.getVoyageNumber())))
+                    .values()
+                    .stream()
+                    .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
+                    .collect(toList());
 
-            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
-                .collect(Collectors.groupingBy(
-                      event -> List.of(
-                              event.getEquipmentReference(),
-                              event.getEventTypeCode(),
-                              event.getEventLocation().getUnLocode(),
-                              event.getVesselName() == null ? "" : event.getVesselName(),
-                              event.getVoyageNumber() == null ? "" : event.getVoyageNumber()),
-                      Collectors.maxBy(
-                              Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate))));
-
-            List<ContainerTrackingEventMessage> listOfEvents = new ArrayList<>();
-            eventsFiltered.values().forEach(event -> event.ifPresent(listOfEvents::add));
-
-            return listOfEvents.stream()
+            return eventMessageList.stream()
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
