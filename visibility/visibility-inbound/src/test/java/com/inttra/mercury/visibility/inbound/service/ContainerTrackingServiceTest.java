@@ -5,6 +5,7 @@ import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEventMessageConverter;
 import com.inttra.mercury.visibility.common.model.external.Container;
+import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
@@ -23,8 +24,12 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BinaryOperator;
+import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.when;
 

@@ -90,31 +90,28 @@ public class ContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
         if (events != null && !events.isEmpty()) {
-            List<ContainerTrackingEventMessage> eventMessageList = events.stream()
-                .filter(e -> e.getMessage() != null)
-                .map(ContainerTrackingEventMessage::new)
-                .map(this::enrichFullEmptyIndicatorDescription)
-                .map(this::enrichStatusLocation)
-                .map(this::enrichContainerType)
-                .map(this::overrideCustomizedEventCodeDescription)
-                .sorted(Comparator.reverseOrder())
-                .collect(Collectors.toList());
-
-            Map<Object, Optional<ContainerTrackingEventMessage>> eventsFiltered = eventMessageList.stream()
+            List<ContainerTrackingEventMessage> eventMessageList = events
+                    .stream()
+                    .filter(e -> e.getMessage() != null)
+                    .map(ContainerTrackingEventMessage::new)
+                    .map(this::enrichFullEmptyIndicatorDescription)
+                    .map(this::enrichStatusLocation)
+                    .map(this::enrichContainerType)
+                    .map(this::overrideCustomizedEventCodeDescription)
                     .collect(Collectors.groupingBy(
                             event -> List.of(
+                                    event.getStatusCode(),
                                     event.getEquipmentId(),
-                                    event.getEquipmentTypeId(),
                                     event.getStatusLocationCode(),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
-                                    event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber()),
-                            Collectors.maxBy(
-                                    Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate))));
+                                    event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber())))
+                    .values()
+                    .stream()
+                    .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.toList());
 
-            List<ContainerTrackingEventMessage> listOfEvents = new ArrayList<>();
-            eventsFiltered.values().forEach(event -> event.ifPresent(listOfEvents::add));
-
-            return listOfEvents.stream()
+            return eventMessageList.stream()
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)
