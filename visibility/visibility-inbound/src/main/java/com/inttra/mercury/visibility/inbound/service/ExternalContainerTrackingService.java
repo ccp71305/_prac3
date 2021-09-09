@@ -18,14 +18,18 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 public class ExternalContainerTrackingService {
 
@@ -131,7 +135,7 @@ public class ExternalContainerTrackingService {
                             event -> List.of(
                                     event.getEquipmentReference(),
                                     event.getEventTypeCode(),
-                                    event.getEventLocation().getUnLocode(),
+                                    event.getEventLocation() == null ? "" : Objects.toString(event.getEventLocation().getUnLocode(), ""),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
                                     event.getVoyageNumber() == null ? "" : event.getVoyageNumber())))
                     .values()

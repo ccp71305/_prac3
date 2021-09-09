@@ -1,5 +1,6 @@
 package com.inttra.mercury.rewards.resource;
 
+import com.amazonaws.services.s3.transfer.Upload;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
 import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
@@ -8,6 +9,8 @@ import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardEnrollment;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
+import com.inttra.mercury.rewards.persistence.model.UploadResponse;
 import com.inttra.mercury.rewards.service.RewardsService;
 import com.inttra.mercury.validator.EmailValidator;
 import org.junit.BeforeClass;
@@ -82,4 +85,13 @@ public class RewardsResourceTest {
         RewardEnrollment actualRewardRecord = resource.updateGTAEnrollmentForCompany(securityContext,"1234", enrollmentDetail);
         assertEquals("test@test.com",actualRewardRecord.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
     }
+
+    @Test
+    public void uploadRewards() throws Exception {
+        UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
+                    .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
+        UploadResponse uploadResponse = resource.uploadRewards(securityContext,uploadRequest);
+        assertEquals(true,uploadResponse.isSuccess());
+    }
+
 }

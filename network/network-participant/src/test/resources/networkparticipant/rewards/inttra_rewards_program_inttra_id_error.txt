@@ -1,0 +1,11 @@
+inttra_id|account_name|segment_type|vol_tier|report_date|current_tier|conf_cc|volume_gap_for_next_tier|next_tier
+1|A LOGISTICS INDIA PRIVATE LIMITED|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|12|88|Gold
+2|B ARTAMONOVA|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|8|92|Gold
+3|C EXPRESS Co., Ltd.|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|8|92|Gold
+4|D|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|1|99|Gold
+5|E Shipping Inc.|Level 1| 100-599|2021-05-01 00:00:00.000000|Gold|167|433|Platinum
+6|F VANTEGIS LIMITED|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|6|94|Gold
+7|G INTERNATIONAL (FZE)|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|6|94|Gold
+8|H Logistic|Level 1| 1-99|20-05-01 00:00:00.000000|Silver|30|70|Gold
+9|I Exports|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|12|88|Gold
+10|J LOGISTICS LLP|Level 1| 1-99|2021-05-01 00:00:00.000000|Silver|17|83|Gold

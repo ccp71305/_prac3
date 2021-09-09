@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import lombok.Getter;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 @Getter
 @JsonSerialize(using = InternalException.InternalExceptionSerializer.class)
 public class InternalException extends RuntimeException {
+    public static final String EXCEPTION = "Exception";
 
     private Throwable exception;
     private Contract contract;
@@ -37,8 +39,18 @@ public class InternalException extends RuntimeException {
         this.exception = exception;
         this.contract = contract;
     }
-    
-    
+
+    public MultivaluedHashMap<String, ValidationMessage> parseErrors() {
+        MultivaluedHashMap<String, ValidationMessage> errors = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder().
+                message(super.getMessage()).
+                messageType(ValidationType.ERROR.getValidationType()).
+                messageCode(EXCEPTION).
+                build();
+        errors.add(EXCEPTION, validationMessage);
+        return errors;
+    }
+
     public static class InternalExceptionSerializer extends StdSerializer<InternalException> {
 
         public InternalExceptionSerializer() {

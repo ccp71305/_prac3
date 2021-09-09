@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -102,7 +101,7 @@ public class ContainerTrackingService {
                             event -> List.of(
                                     event.getStatusCode(),
                                     event.getEquipmentId(),
-                                    event.getStatusLocationCode(),
+                                    event.getStatusLocationCode() == null ? "" : event.getStatusLocationCode(),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
                                     event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber())))
                     .values()
