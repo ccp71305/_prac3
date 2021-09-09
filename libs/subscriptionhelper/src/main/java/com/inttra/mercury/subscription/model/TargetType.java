@@ -21,7 +21,8 @@ public enum TargetType {
     BOOKING_ORIGINATED_CHANNEL("Booking Originated Channel", ValueType.CHANNEL),
     CARRIER("Carrier", ValueType.INTTRA_COMPANY_ID),
     REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID),
-    IDP_PROVIDER("IDP Provider", ValueType.IDP_PROVIDER);
+    IDP_PROVIDER("IDP Provider", ValueType.IDP_PROVIDER),
+    EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE);
 
     @Getter
     private String description;

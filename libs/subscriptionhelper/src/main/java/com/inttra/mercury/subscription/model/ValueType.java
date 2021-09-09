@@ -12,5 +12,6 @@ public enum ValueType {
     BOOLEAN,
     BOOKING_SOURCE,
     CHANNEL,
-    IDP_PROVIDER;
+    IDP_PROVIDER,
+    EVENT_CODE;
 }
