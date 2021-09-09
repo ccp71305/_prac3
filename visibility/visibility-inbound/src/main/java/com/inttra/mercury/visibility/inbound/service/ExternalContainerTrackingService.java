@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 
@@ -126,7 +127,7 @@ public class ExternalContainerTrackingService {
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEventMessage> containerTrackingEventMessages) {
         if (containerTrackingEventMessages != null && !containerTrackingEventMessages.isEmpty()) {
-            List<ContainerTrackingEventMessage> eventMessageList = containerTrackingEventMessages
+            return containerTrackingEventMessages
                     .stream()
                     .map(this::enrichStatusLocation)
                     .map(this::enrichEquipmentSizeType)
@@ -142,9 +143,6 @@ public class ExternalContainerTrackingService {
                     .stream()
                     .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
                     .sorted(Comparator.reverseOrder())
-                    .collect(Collectors.toList());
-
-            return eventMessageList.stream()
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference)).values().stream()
                     .map(this::extractEventsWithLastOrNullInttraReference)
                     .map(Container::new)

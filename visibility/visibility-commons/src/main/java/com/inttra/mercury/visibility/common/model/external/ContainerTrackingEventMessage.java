@@ -301,7 +301,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
         private void populateContainerType(ContainerType isoContainerType) {
             if (isoContainerType != null) {
                 equipmentSizeTypeCode = isoContainerType.getTypeCode();
-                equipmentSizeTypeDescription = isoContainerType.getDescription();
+                equipmentSizeTypeDescription = isoContainerType.getShortDescription();
             }
         }
 
