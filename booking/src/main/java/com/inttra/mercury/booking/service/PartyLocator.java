@@ -197,8 +197,10 @@ public class PartyLocator {
       return  null;
     }
     TransactionParty resolvedParty = resolveParty(party, INTTRA_ID);
-    if (resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
-      resolvedParty = resolveCarrierScac(party.getPartyAlias());
+    if ( resolvedParty == null || StringUtils.isBlank(resolvedParty.getPartyId())) {
+      if (StringUtils.isNotBlank(party.getPartyAlias())) {
+        resolvedParty = resolveCarrierScac(party.getPartyAlias());
+      }
     }
     return  resolvedParty;
   }

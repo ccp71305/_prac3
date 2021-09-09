@@ -99,6 +99,41 @@ public class ContainerTrackingServiceTest {
 
     }
 
+    @Test
+    public void testPAN5711_DisplayLatestFromRepeatedEvents() throws Exception {
+
+        // prepare test data
+        when(geographyService.getByLocationCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null)));
+        ContainerTrackingEventMessageConverter containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
+
+        String xml1 = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/duplicatePayloadMessage1.xml");
+        ExportSEPartInt message1 = containerTrackingEventMessageConverter.unconvert(xml1);
+        ContainerTrackingEvent containerTrackingEvent1 = new ContainerTrackingEvent();
+        containerTrackingEvent1.setBookingNumber("QWA020181203205753099");
+        containerTrackingEvent1.setEquipmentIdentifier("MAEUEQ11");
+        containerTrackingEvent1.setCarrierId("914334");
+        containerTrackingEvent1.setMessage(message1);
+
+        String xml2 = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/duplicatePayloadMessage2.xml");
+        ExportSEPartInt message2 = containerTrackingEventMessageConverter.unconvert(xml2);
+        ContainerTrackingEvent containerTrackingEvent2 = new ContainerTrackingEvent();
+        containerTrackingEvent2.setBookingNumber("QWA020181203205753099");
+        containerTrackingEvent2.setEquipmentIdentifier("MAEUEQ11");
+        containerTrackingEvent2.setCarrierId("914334");
+        containerTrackingEvent2.setMessage(message2);
+
+        List<ContainerTrackingEvent> containerTrackingEvents = new ArrayList<>();
+        containerTrackingEvents.add(containerTrackingEvent1);
+        containerTrackingEvents.add(containerTrackingEvent2);
+
+        when(containerTrackingEventDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerTrackingEvents);
+
+        // test call
+        List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099");
+        Assert.assertEquals(1, actualContainersBySearch.size());
+        Assert.assertEquals(actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber(), message2.getTransactions().getTransaction().getContent().getProperties().getTransport().getCarriage().getVessel().getLloydsCode());
+    }
+
     private String loadFileToString(String fileName) throws Exception {
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());

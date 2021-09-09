@@ -7,11 +7,13 @@ import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
 import com.inttra.mercury.rewards.persistence.model.RewardTier;
 import com.inttra.mercury.rewards.persistence.model.RewardType;
+import com.inttra.mercury.rewards.persistence.model.UploadRequest;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mock;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -61,5 +63,11 @@ public class RewardsDaoTest {
         when(rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name())).thenReturn(enrollmentDetailList);
         List<EnrollmentDetail> enrollmentDetails = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name());
         assertEquals("test@test.com", enrollmentDetails.get(0).getEnrolledEmailAddress());
+    }
+
+    @Test
+    public void loadRewards() throws Exception {
+        Reward reward = Reward.builder().recordType(RewardType.InttraCompany).earnedRewards(100).build();
+        rewardsDao.loadRewards("usert",Arrays.asList(reward));
     }
 }
