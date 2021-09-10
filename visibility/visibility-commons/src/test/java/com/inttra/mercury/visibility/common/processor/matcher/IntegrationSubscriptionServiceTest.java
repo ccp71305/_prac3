@@ -48,13 +48,15 @@ public class IntegrationSubscriptionServiceTest {
 
     @Test
     public void emptyCompanyIdSet() {
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Collections.emptySet());
+        Set<String> companyIds = Collections.emptySet();
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(companyIds);
         assertTrue(result.isEmpty());
     }
 
     @Test
     public void nullCompanyIdSet() {
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(null);
+        Set<String> companyIds = null;
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(companyIds);
         assertTrue(result.isEmpty());
     }
 
@@ -95,7 +97,7 @@ public class IntegrationSubscriptionServiceTest {
             result = format;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(1, result.size());
     }
 
@@ -117,7 +119,7 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -139,7 +141,7 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -160,7 +162,7 @@ public class IntegrationSubscriptionServiceTest {
             result = subscriptions;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -211,7 +213,7 @@ public class IntegrationSubscriptionServiceTest {
             result = format;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(1, result.size());
     }
 
@@ -225,7 +227,7 @@ public class IntegrationSubscriptionServiceTest {
             result = participant;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -386,7 +388,7 @@ public class IntegrationSubscriptionServiceTest {
             result = format;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
 
@@ -455,7 +457,7 @@ public class IntegrationSubscriptionServiceTest {
             result = format2;
         }};
 
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptions(Set.of("id"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(1, result.size());
         assertEquals(1, result.iterator().next().getEDIActions().size());
     }

@@ -139,12 +139,12 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             String containerEventId = getContainerEventIdFromMetaData(metaData);
             log.info("Processing workflowId : {}, Container Event ID : {}", metaData.getWorkflowId(), containerEventId);
 
-            containerEvent = getContainerEvent(containerEventId);
+            containerEvent = containerEventDao.getSingleById(containerEventId);
             // find matching transactions
-            if (updateContainerEventWithMatchedTransactions(containerEvent)) {
+            if (transactionSearchService.findMatchingTransactions(containerEvent)) {
 
                 // Get Subscriptions for Recipients from matched products
-                Set<Subscription> subscriptions = getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
+                Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
                 processOutbound(containerEvent, subscriptions);
 
                 log.info("Found match. Deleting SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);

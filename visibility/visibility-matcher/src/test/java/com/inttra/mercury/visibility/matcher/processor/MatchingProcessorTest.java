@@ -38,6 +38,7 @@ import org.slf4j.Logger;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -133,8 +134,8 @@ public class MatchingProcessorTest {
     public void noDDBRecord(@Capturing Logger logger) throws Exception {
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = Collections.emptyList();
+            containerEventDao.getSingleById(anyString);;
+            result = null;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
@@ -143,25 +144,13 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void tooManyRecords() throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"), createContainerEvent("2"));
+    public void sendToPending(@Capturing Logger logger,
+                              @Mocked ProcessingConstants processingConstants) throws Exception {
+        ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = containerEvents;
-            transactionSearchService.findMatchingTransactions(containerEvents.get(0));
-            result = false;
-        }};
-        matchingProcessor.process(message);
-    }
-
-    @Test
-    public void sendToPending(@Mocked ProcessingConstants processingConstants) throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
-        Message message = createMessage(SNS_MESSAGE_BODY);
-        new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = containerEvents;
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = false;
             ProcessingConstants.buildContainerEventTokens((ContainerEvent) any);
@@ -169,20 +158,20 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString);
+            logger.info("Did not match container event Id: {}", anyString);
         }};
     }
 
     @Test
     public void sendToOutboundWithoutSubscriptions(@Mocked ProcessingConstants processingConstants) throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = containerEvents;
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
             result = Collections.emptySet();
         }};
         matchingProcessor.process(message);
@@ -196,7 +185,7 @@ public class MatchingProcessorTest {
 
     @Test
     public void outboundWithBatchTransactions() throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        ContainerEvent containerEvent = createContainerEvent("1");
         Subscription subscription = Subscription.builder()
                 .activeFlag(true)
                 .actions(List.of(
@@ -224,11 +213,13 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = containerEvents;
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
@@ -246,7 +237,7 @@ public class MatchingProcessorTest {
 
     @Test
     public void outboundWithSingleTransaction() throws Exception {
-        List<ContainerEvent> containerEvents = List.of(createContainerEvent("1"));
+        ContainerEvent containerEvent = createContainerEvent("1");
         Subscription subscription = Subscription.builder()
                 .activeFlag(true)
                 .actions(List.of(
@@ -274,11 +265,13 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.findById(anyString);;
-            result = containerEvents;
+            containerEventDao.getSingleById(anyString);;
+            result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
-            integrationSubscriptionService.getOutboundSubscriptions((Set<String>)any);
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
