@@ -400,6 +400,21 @@ public class ContainerEventValidatorTest {
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
         assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
+        assertEquals(containerEvent.getEquipmentIdentifier(), containerEventSubmission.getEquipmentDetails().getEquipmentReference());
+        assertEquals(containerEvent.getBookingNumber(),
+                containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference)
+                        .map(Reference:: getReferenceValue)
+                        .findFirst()
+                        .orElse(null));
+        assertEquals(containerEvent.getBillOfLading(),
+                containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> reference.getReferenceType() == ReferenceType.BillOfLadingNumber)
+                        .map(Reference:: getReferenceValue)
+                        .findFirst()
+                        .orElse(null));
     }
 
     @Test

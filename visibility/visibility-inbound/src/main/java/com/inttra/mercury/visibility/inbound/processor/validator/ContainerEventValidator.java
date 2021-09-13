@@ -88,6 +88,19 @@ public class ContainerEventValidator {
         return ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
                 .enrichedProperties(containerEventEnrichedProperties)
+                .bookingNumber(containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> ReferenceType.CarrierBookingReference == reference.getReferenceType() && !reference.isIgnoreForOutbound())
+                        .map(Reference::getReferenceValue)
+                        .findFirst()
+                        .orElse(null))
+                .billOfLading(containerEventSubmission.getReferences()
+                        .stream()
+                        .filter(reference -> ReferenceType.BillOfLadingNumber == reference.getReferenceType() && !reference.isIgnoreForOutbound())
+                        .map(Reference::getReferenceValue)
+                        .findFirst()
+                        .orElse(null))
+                .equipmentIdentifier(containerEventSubmission.getEquipmentDetails().getEquipmentReference())
                 .build();
     }
 
