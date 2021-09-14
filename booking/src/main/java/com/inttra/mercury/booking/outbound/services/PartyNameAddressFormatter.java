@@ -24,10 +24,8 @@ public class PartyNameAddressFormatter {
             contract.getTransactionParties().stream()
                 .filter(Objects::nonNull)            
                 .forEach(element -> {
-                    formatLongPartyNames(element);
-                    if(element.getAddress() != null){                        
-                        formatAddressField(element.getAddress());
-                    }
+                    formatLongPartyNames(element);                                           
+                    formatAddressField(element);                    
                 });
 
 // // format haulage party names, address fields and equipment comments so they are not broken in the middle of a word 
@@ -49,10 +47,8 @@ public class PartyNameAddressFormatter {
                                 .forEach(haulagePoint -> {
                                     // haulage party names
                                     formatLongPartyNames(haulagePoint.getHaulageParty());
-                                    if(haulagePoint.getHaulageParty().getAddress() != null) {
-                                        // haulage address fields
-                                        formatAddressField(haulagePoint.getHaulageParty().getAddress());
-                                    }
+                                     // haulage address fields
+                                     formatAddressField(haulagePoint.getHaulageParty());
                                 });                            
                         }
                     }
@@ -90,62 +86,86 @@ public class PartyNameAddressFormatter {
         return comments;        
     }
     
-    private void formatAddressField(Address address){
-        try {
-            if(!bypassAddressFormatting(address)) {
-        
-                String fullAddressLine = concatenateFields(address);
-                // Split the complete address field into separate tokens to get all complete words in address 
-                List<String> addressFieldTokens = new ArrayList<>(Splitter.on(REGEX_WHITESPACE).splitToList(fullAddressLine));
-        
-                // Process and format each address field part and set them so that no words are broken in middle. 
-                // Max length is 35 for each address field part 
-                // Address#unstructuredAddress01
-                if(!addressFieldTokens.isEmpty()){
-                    address.setUnstructuredAddress01(
-                        getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
-                }
-        
-                // Address#unstructuredAddress02
-                if(!addressFieldTokens.isEmpty()){
-                    address.setUnstructuredAddress02(
-                        getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+    private boolean isPartyNameMissing(TransactionParty party){
+        return StringUtils.isBlank(party.getPartyName()); 
+    }
+    
+    private void formatAddressField(TransactionParty party){
+        Address address = party.getAddress();
+        boolean partyNameMissing = isPartyNameMissing(party);
+        if(address !=null) {
+            try {
+                if(!bypassAddressFormatting(address)) {
+            
+                    String fullAddressLine = concatenateFields(address);
+                    // Split the complete address field into separate tokens to get all complete words in address 
+                    List<String> addressFieldTokens = new ArrayList<>(Splitter.on(REGEX_WHITESPACE).splitToList(fullAddressLine));
+            
+                    // Process and format each address field part and set them so that no words are broken in middle. 
+                    // Max length is 35 for each address field part 
+                    // Address#unstructuredAddress01
+                    if(!addressFieldTokens.isEmpty()){
+                        if(partyNameMissing){
+                            party.setPartyName1(getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                            address.setUnstructuredAddress01(null);
+                        }
+                         address.setUnstructuredAddress01(
+                                getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }
+            
+                    // Address#unstructuredAddress02
+                    if(!addressFieldTokens.isEmpty()){
+                        address.setUnstructuredAddress02(
+                            getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }else{
+                        address.setUnstructuredAddress02(null);
+                    }
+            
+                    // Address#unstructuredAddress03
+                    if(!addressFieldTokens.isEmpty()){
+                        address.setUnstructuredAddress03(
+                            getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }else{
+                        address.setUnstructuredAddress03(null);
+                    }
+            
+                    // Address#unstructuredAddress04
+                    if(!addressFieldTokens.isEmpty()){
+                        address.setUnstructuredAddress04(
+                            getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }else{
+                        address.setUnstructuredAddress04(null);
+                    }
+            
+                    // Address#street01
+                    if(!addressFieldTokens.isEmpty()){
+                        address.setStreet01(getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }else{
+                        address.setStreet01(null);
+                    }
+            
+                    // Address#street02
+                    if(!addressFieldTokens.isEmpty()){
+                        address.setStreet02(getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
+                    }else{
+                        address.setStreet02(null);
+                    }
                 }else{
-                    address.setUnstructuredAddress02(null);
+                    // one or more address lines are full
+                    if(partyNameMissing){
+                        // address line 1 moves up to party name 1, address line 2 moves up to address line 1 and so on .. 
+                        party.setPartyName1(address.getUnstructuredAddress01());
+                        address.setUnstructuredAddress01(address.getUnstructuredAddress02());
+                        address.setUnstructuredAddress02(address.getUnstructuredAddress03());
+                        address.setUnstructuredAddress03(address.getUnstructuredAddress04());
+                        address.setUnstructuredAddress04(address.getStreet01());
+                        address.setStreet01(address.getStreet02());
+                        address.setStreet02(null);
+                    }
                 }
-        
-                // Address#unstructuredAddress03
-                if(!addressFieldTokens.isEmpty()){
-                    address.setUnstructuredAddress03(
-                        getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
-                }else{
-                    address.setUnstructuredAddress03(null);
-                }
-        
-                // Address#unstructuredAddress04
-                if(!addressFieldTokens.isEmpty()){
-                    address.setUnstructuredAddress04(
-                        getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
-                }else{
-                    address.setUnstructuredAddress04(null);
-                }
-        
-                // Address#street01
-                if(!addressFieldTokens.isEmpty()){
-                    address.setStreet01(getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
-                }else{
-                    address.setStreet01(null);
-                }
-        
-                // Address#street02
-                if(!addressFieldTokens.isEmpty()){
-                    address.setStreet02(getFormattedFieldComponent(addressFieldTokens, UNSTRUCTURED_ADDRESS01_MAX_FIELD_LENGTH));
-                }else{
-                    address.setStreet02(null);
-                }
+            } catch (Exception e) {
+                log.info("Exception in formatting header address fields, message = {}", e.getMessage());
             }
-        } catch (Exception e) {
-            log.info("Exception in formatting header address fields, message = {}", e.getMessage());
         }
     }
     

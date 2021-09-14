@@ -6,7 +6,6 @@ import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
-
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
