@@ -28,6 +28,7 @@ import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscri
 import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
+
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;

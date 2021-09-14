@@ -16,19 +16,12 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.function.BinaryOperator;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static java.util.stream.Collectors.toList;
 
 @Deprecated
 public class ContainerTrackingService {
@@ -104,18 +97,18 @@ public class ContainerTrackingService {
                     .map(this::enrichStatusLocation)
                     .map(this::enrichContainerType)
                     .map(this::overrideCustomizedEventCodeDescription)
-                    .sorted(Comparator.reverseOrder())
                     .collect(Collectors.groupingBy(
                             event -> List.of(
-                                    event.getEquipmentId(),
                                     event.getStatusCode(),
+                                    event.getEquipmentId(),
                                     event.getStatusLocationCode() == null ? "" : event.getStatusLocationCode(),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
                                     event.getConveyanceNumber() == null ? "" : event.getConveyanceNumber())))
                     .values()
                     .stream()
                     .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
-                    .collect(toList());
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.toList());
 
             return eventMessageList.stream()
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId)).values().stream()
@@ -123,7 +116,7 @@ public class ContainerTrackingService {
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)
                     .sorted(Comparator.reverseOrder())
-                    .collect(toList());
+                    .collect(Collectors.toList());
         }
         logger.info("No event found.");
         return Collections.emptyList();
@@ -140,7 +133,7 @@ public class ContainerTrackingService {
                     }
                     return show;
                 })
-                .collect(toList());
+                .collect(Collectors.toList());
         }
         return eventList;
     }

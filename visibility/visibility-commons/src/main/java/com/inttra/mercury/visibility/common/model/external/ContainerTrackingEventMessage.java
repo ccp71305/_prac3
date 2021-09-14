@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.common.model.external;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
@@ -26,17 +27,35 @@ import com.inttra.mercury.visibility.common.model.EventClassifierCode;
 import com.inttra.mercury.visibility.common.model.FullEmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.TransportationDate;
 import com.inttra.mercury.visibility.common.model.TransportationDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
+import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -108,8 +127,13 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     public ContainerTrackingEventMessage(String carrierScac, ContainerTrackingEvent containerTrackingEvent) {
         this.carrierScac = carrierScac;
-        ObjectPopulator objectPopulator = new ObjectPopulator();
+        ContainerTrackingEventObjectPopulator objectPopulator = new ContainerTrackingEventObjectPopulator();
         objectPopulator.populateFieldsFrom(containerTrackingEvent);
+    }
+
+    public ContainerTrackingEventMessage(ContainerEvent containerEvent) {
+        ContainerEventObjectPopulator objectPopulator = new ContainerEventObjectPopulator();
+        objectPopulator.populateFieldsFrom(containerEvent);
     }
 
     @Override
@@ -120,7 +144,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
         return eventDateTime.getDateValue().compareTo(other.eventDateTime.getDateValue());
     }
 
-    private class ObjectPopulator {
+    private class ContainerTrackingEventObjectPopulator {
 
         public void populateFieldsFrom(ContainerTrackingEvent containerTrackingEvent) {
             inttraBookingReference = containerTrackingEvent.getBkInttraReferenceNumber() != null ? containerTrackingEvent.getBkInttraReferenceNumber() : containerTrackingEvent.getSiInttraReferenceNumber();
@@ -238,6 +262,125 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                     eventDateTime = new Date(piEventDateType.getValue(), dateFormat);
                 }
             }
+        }
+    }
+
+    private class ContainerEventObjectPopulator {
+
+        public void populateFieldsFrom(ContainerEvent containerEvent) {
+            ContainerEventSubmission containerEventSubmission = containerEvent.getContainerEventSubmission();
+            ContainerEventEnrichedProperties containerEventEnrichedProperties = containerEvent.getEnrichedProperties();
+            if (containerEventSubmission != null && containerEventEnrichedProperties != null) {
+                populateCarrierScac(containerEventEnrichedProperties.getCarrierNetworkParticipant());
+                carrierBookingReference = containerEvent.getBookingNumber();
+                billOfLadingNumber = containerEvent.getBillOfLading();
+                inttraBookingReference = containerEvent.getBkInttraReferenceNumber() != null ? containerEvent.getBkInttraReferenceNumber() : containerEvent.getSiInttraReferenceNumber();
+                equipmentReference = containerEvent.getEquipmentIdentifier();
+                populateContainerType(containerEventEnrichedProperties.getIsoContainerType());
+                populateSealNumber(containerEventSubmission.getEquipmentDetails());
+                populateEventType(containerEventEnrichedProperties.getStatusEventCode());
+                eventDateTime = containerEventSubmission.getEventDateTime();
+                eventLocation = containerEventEnrichedProperties.getEventLocationGeography();
+                populateEquipmentStatus(containerEventSubmission.getEquipmentDetails());
+
+                com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail = containerEvent.getContainerEventSubmission().getTransportationDetails();
+                if (transportationDetail != null) {
+                    populateVesselDetails(transportationDetail);
+                    populateTransportationDetails(transportationDetail.getTransportationLocations(), containerEventEnrichedProperties.getTransportationLocationGeography());
+                }
+            }
+            transactionDate = containerEvent.getCreatedDate().toLocalDateTime();
+        }
+
+        private void populateCarrierScac(NetworkParticipant carrierNetworkParticipant) {
+            if (carrierNetworkParticipant != null) {
+                carrierScac = carrierNetworkParticipant.getScacCode();
+            }
+        }
+
+        private void populateContainerType(ContainerType isoContainerType) {
+            if (isoContainerType != null) {
+                equipmentSizeTypeCode = isoContainerType.getTypeCode();
+                equipmentSizeTypeDescription = isoContainerType.getShortDescription();
+            }
+        }
+
+        private void populateSealNumber(EquipmentDetail equipmentDetail) {
+            if (equipmentDetail != null && equipmentDetail.getSealNumbers() != null) {
+                sealNumber = equipmentDetail.getSealNumbers()
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .findFirst()
+                        .orElse(null);
+            }
+        }
+
+        private void populateEventType(StatusEventCode statusEventCode) {
+            if (statusEventCode != null) {
+                eventTypeCode = statusEventCode.getEventCode();
+                eventTypeDescription = statusEventCode.getDescription();
+                eventClassifierCode = EnumUtils.getEnum(EventClassifierCode.class, statusEventCode.getClassifier().toUpperCase());
+                if (eventClassifierCode == null) {
+                    eventClassifierCode = EventClassifierCode.fromEventTypeCode(eventTypeCode);
+                }
+            }
+        }
+
+        private void populateEquipmentStatus(EquipmentDetail equipmentDetail) {
+            if (equipmentDetail != null) {
+                if (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.E;
+                } else if (EmptyIndicatorCode.Laden == equipmentDetail.getEmptyIndicatorCode()) {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.L;
+                } else {
+                    emptyIndicatorCode = FullEmptyIndicatorCode.UNKNOWN;
+                }
+                emptyIndicatorCodeDescription = emptyIndicatorCode.getDescription();
+            }
+        }
+
+        private void populateVesselDetails(com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail) {
+            if (transportationDetail != null) {
+                voyageNumber = transportationDetail.getVoyageNumber();
+                VesselDetail vesselDetails = transportationDetail.getVesselDetails();
+                if (vesselDetails != null) {
+                    vesselName = vesselDetails.getVesselName();
+                    vesselIMONumber = vesselDetails.getImoNumber();
+                }
+            }
+        }
+
+        private void populateTransportationDetails(Set<TransportationLocation> transportationLocations,
+                                                   Map<LocationType, Geography> transportationLocationGeography) {
+            if (transportationLocations != null &&
+                    !transportationLocations.isEmpty() &&
+                    transportationLocationGeography != null &&
+                    !transportationLocationGeography.isEmpty()) {
+                transportationLocations
+                        .stream()
+                        .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
+                        .forEach(transportationLocation -> {
+                            String locationType = transportationLocation.getLocationType().name();
+                            Geography transportLocation = transportationLocationGeography.get(transportationLocation.getLocationType());
+                            String unLocationCode =  (transportLocation != null)
+                                    ? transportationLocationGeography.get(transportationLocation.getLocationType()).getUnLocode()
+                                    : null;
+                            List<TransportationDate> transportationDates = populateTransportationDates(transportationLocation.getTransportationDates());
+                            transportationDetails.add(new TransportationDetail(locationType, unLocationCode, transportationDates));
+                        });
+            }
+        }
+
+        private List<TransportationDate> populateTransportationDates(Set<com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate> transportationDates) {
+            return (transportationDates == null)
+                    ? Collections.emptyList()
+                    : transportationDates
+                        .stream()
+                        .filter(transportationDate -> !transportationDate.isIgnoreForOutbound())
+                        .map(transportationDate -> {
+                            return new TransportationDate(transportationDate.getDateType().name(), transportationDate.getDateTime());
+                        })
+                        .collect(Collectors.toList());
         }
     }
 }
