@@ -1,11 +1,12 @@
 package com.inttra.mercury.visibility.common.networkservices.integrationprofileformat;
 
+import com.google.common.collect.Lists;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
-import jersey.repackaged.com.google.common.collect.Lists;
+
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;

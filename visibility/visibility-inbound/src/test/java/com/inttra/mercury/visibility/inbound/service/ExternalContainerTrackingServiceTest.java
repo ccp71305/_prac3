@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.deser.std.UntypedObjectDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import com.google.common.collect.Lists;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
@@ -25,7 +26,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
 import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
-import jersey.repackaged.com.google.common.collect.Lists;
+
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Before;
