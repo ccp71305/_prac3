@@ -22,6 +22,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
@@ -72,13 +73,14 @@ public class ContainerEventValidator {
         ContainerType isoContainerType = validateContainerDetails(containerEventSubmission.getEquipmentDetails());
         Map<LocationType, Geography> transportationLocations = validateTransportationLocations(containerEventSubmission.getTransportationDetails(), carrier);
         validateEventDate(containerEventSubmission.getEventDateTime());
-        validateEventCode(containerEventSubmission.getEventTypeCode());
+        StatusEventCode statusEventCode = validateEventCode(containerEventSubmission.getEventTypeCode());
         validateReferences(containerEventSubmission.getReferences());
         Set<NetworkParticipant> recipients = validateRecipients(carrier, containerEventSubmission.getRecipients());
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties =
                 ContainerEventEnrichedProperties.builder()
                         .carrierNetworkParticipant(carrier)
+                        .statusEventCode(statusEventCode)
                         .eventLocationGeography(eventLocation)
                         .isoContainerType(isoContainerType)
                         .transportationLocationGeography(transportationLocations)
@@ -253,13 +255,12 @@ public class ContainerEventValidator {
         }
     }
 
-    private void validateEventCode(String eventTypeCode) {
+    private StatusEventCode validateEventCode(String eventTypeCode) {
         if (isEmpty(eventTypeCode)) {
             throw new WebApplicationException("Event Type Code must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
-        if (!statusEventCodeService.isStatusEventCodeFound(eventTypeCode)) {
-            throw new WebApplicationException(String.format("Event Type Code '%s' is not valid.", eventTypeCode), HttpStatus.SC_BAD_REQUEST);
-        }
+        return statusEventCodeService.getStatusEventCode(eventTypeCode)
+                .orElseThrow(() -> new WebApplicationException(String.format("Event Type Code '%s' is not valid.", eventTypeCode), HttpStatus.SC_BAD_REQUEST));
     }
 
     private void validateReferences(Set<Reference> references) {

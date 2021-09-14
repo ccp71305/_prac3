@@ -21,6 +21,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -43,6 +44,7 @@ public class ContainerEventValidatorTest {
     private static final NetworkParticipant NETWORK_PARTICIPANT = new NetworkParticipant();
     private static final Geography GEOGRAPHY = new Geography();
     private static final ContainerType CONTAINER_TYPE = new ContainerType();
+    private static final StatusEventCode STATUS_EVENT_CODE = new StatusEventCode();
     private static final String CARRIER_SCAC = "SCAC";
     private static final String UNLOC_CODE = "USNYC";
     private static final String ISO_CONTAINER_TYPE = "4500";
@@ -728,7 +730,7 @@ public class ContainerEventValidatorTest {
         return containerEventSubmission;
     }
 
-    private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean eventTypeCode) {
+    private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean validEventType) {
         new Expectations() {{
             if (validScac != null) {
                 participantService.getByScacCode(anyString);
@@ -745,9 +747,9 @@ public class ContainerEventValidatorTest {
                 result = (validContainerType) ? Optional.of(CONTAINER_TYPE) : Optional.empty();
             }
 
-            if (eventTypeCode != null) {
-                statusEventCodeService.isStatusEventCodeFound(anyString);
-                result = eventTypeCode;
+            if (validEventType != null) {
+                statusEventCodeService.getStatusEventCode(anyString);
+                result = (validEventType) ? Optional.of(STATUS_EVENT_CODE) : Optional.empty();
             }
         }};
         

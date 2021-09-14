@@ -1,15 +1,18 @@
 package com.inttra.mercury.visibility.common.networkservices.referencedata;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -33,15 +36,27 @@ public class StatusEventCodeServiceImpl implements StatusEventCodeService {
     }
 
     @Override
-    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_LIST_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
     public Set<String> getAllStatusEventCodes(){
         Optional<List<StatusEventCode>> statusEventCodeList = client.get(statusEventCodeDefinition.getUri(), null, new GenericType<List<StatusEventCode>>(){});
         return statusEventCodeList.orElse(Collections.emptyList()).stream().map(StatusEventCode::getEventCode).collect(Collectors.toSet());
     }
 
     @Override
+    @WithLocalCache(cacheName = "STATUS_EVENT_CODE_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
+    public Optional<StatusEventCode> getStatusEventCode(String eventCode){
+        if (Strings.isNullOrEmpty(eventCode)) {
+            return Optional.empty();
+        }
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        params.add("eventCode", eventCode);
+        Optional<List<StatusEventCode>> statusEventCodeList = client.get(statusEventCodeDefinition.getUri(), params, new GenericType<List<StatusEventCode>>(){});
+        return statusEventCodeList.flatMap(statusEventCode -> (statusEventCode.isEmpty() || statusEventCode.get(0) == null) ? Optional.empty() : Optional.of(statusEventCode.get(0)));
+    }
+
+    @Override
     public boolean isStatusEventCodeFound(String eventCode) {
-        return getAllStatusEventCodes().contains(eventCode);
+        return getStatusEventCode(eventCode).isPresent();
     }
 
 }
