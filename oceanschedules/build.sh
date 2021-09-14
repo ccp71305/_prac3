@@ -7,7 +7,7 @@ echo "app_dir=$app_dir; app_jar=$app_jar"
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 2>&1
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-2-jdk11 -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 2>&1
 
 bld_dir=./build_tmp
 mkdir ${bld_dir}
