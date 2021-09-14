@@ -73,12 +73,25 @@ public class TransactionSearchService {
                 .orElse(null)
                 : null);
 
-        return !((containerEvent.getEnrichedProperties().getMatchedBillOfLadings() == null
+        if ( ((containerEvent.getEnrichedProperties().getMatchedBillOfLadings() == null
                 || containerEvent.getEnrichedProperties().getMatchedBillOfLadings().isEmpty())
                 && (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() == null
                 || containerEvent.getEnrichedProperties().getMatchedShippingInstructions().isEmpty())
                 && (containerEvent.getEnrichedProperties().getMatchedBookings() == null
-                || containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()));
+                || containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty())) ) {
+            return false;
+        } else {
+            String matchedTransactions = String.join("",
+                            (containerEvent.getEnrichedProperties().getMatchedBookings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBookings().size() > 0) ? "Booking, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedShippingInstructions() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedShippingInstructions().size() > 0) ? "Shipping Instructions, " : "",
+                            (containerEvent.getEnrichedProperties().getMatchedBillOfLadings() != null &&
+                                    containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0) ? "Bill Of Lading, " : "")
+                    .replaceAll("..$", "");
+            log.info("Successfully matched container event Id {} to {}", containerEvent.getHashKey(), matchedTransactions);
+            return true;
+        }
     }
 
     private void initializeEnrichmentFields(ContainerEventEnrichedProperties enrichedProperties) {

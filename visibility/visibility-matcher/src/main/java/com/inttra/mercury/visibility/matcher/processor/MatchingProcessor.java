@@ -94,18 +94,18 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 log.debug("Ignoring SNS notification");
                 return;
             }
-            containerEvent = getContainerEvent(containerEventId);
+            containerEvent = containerEventDao.getSingleById(containerEventId);
             if (containerEvent != null) {
                 log.info("Processing DDB Container Event ID : {}", containerEventId);
                 // find matching transactions
-                boolean foundMatchedTransactions = updateContainerEventWithMatchedTransactions(containerEvent);
-
-                // Get Subscriptions for Requested Recipients and Recipients from matched products
-                Set<Subscription> subscriptions = getSubscriptionForRequestedRecipients(containerEvent.getEnrichedProperties().getRequestedRecipients());
-                subscriptions.addAll(getSubscriptionsForMatchedRecipients(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
+                boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
 
                 // Save container event before continuing
                 containerEventDao.save(containerEvent);
+
+                // Get Subscriptions for Requested Recipients and Recipients from matched products
+                Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
+                subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions);

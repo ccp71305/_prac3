@@ -55,10 +55,27 @@ public class IntegrationSubscriptionService {
      * Get active Track & Trace subscriptions configured with
      * an EDI ID Integration Profile Format ( i.e. setup for file transfer)
      * for the list of customers
+     * @param recipients List of Network Participants
+     * @return Set of Track & Trace Subscriptions associated with the list of INTTRA Company Ids
+     */
+    public Set<Subscription> getOutboundSubscriptionsByParticipant(Set<NetworkParticipant> recipients) {
+        Set<String> companyIds = (recipients != null)
+                ? recipients
+                .stream()
+                .map(NetworkParticipant::getInttraCompanyId)
+                .collect(Collectors.toSet())
+                : null;
+        return this.getOutboundSubscriptionsByCompanyId(companyIds);
+    }
+
+    /**
+     * Get active Track & Trace subscriptions configured with
+     * an EDI ID Integration Profile Format ( i.e. setup for file transfer)
+     * for the list of customers
      * @param companyIds List of INTTRA Company Ids
      * @return Set of Track & Trace Subscriptions associated with the list of INTTRA Company Ids
      */
-    public Set<Subscription> getOutboundSubscriptions(Set<String> companyIds) {
+    public Set<Subscription> getOutboundSubscriptionsByCompanyId(Set<String> companyIds) {
         if (companyIds == null || companyIds.isEmpty()) {
             return new HashSet<>();
         }

@@ -83,4 +83,17 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	private java.util.Date generateExpiryDate() {
 		return java.util.Date.from(Instant.now().plus(DAYS_BEFORE_EXPIRING, ChronoUnit.DAYS));
 	}
+
+	public ContainerEvent getSingleById(String id) {
+		if (Strings.isNullOrEmpty(id)) {
+			return null;
+		}
+		List<ContainerEvent> containerEvents = this.findById(id);
+		return (containerEvents == null
+				|| containerEvents.isEmpty()
+				|| containerEvents.get(0) == null
+				|| containerEvents.get(0).getContainerEventSubmission() == null)
+				? null
+				: containerEvents.get(0);
+	}
 }
