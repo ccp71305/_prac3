@@ -365,6 +365,17 @@ public class AuthResourceTest {
         Token token = authenticationResource.generateOneTimeTokenForUser(securityContext, 101);
     }
 
+    @Test
+    public void testTokenGeneration() {
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
+        Assert.assertNotNull(token);
+        Assert.assertTrue(!Strings.isNullOrEmpty(token.getAccessToken()));
+        Assert.assertTrue(!Strings.isNullOrEmpty(token.getScope()));
+        Assert.assertTrue(token.getScope().contains("3004")); // legacy Role
+        Assert.assertTrue(token.getScope().contains("3020")); // legacy Role
+        Assert.assertTrue(token.getScope().contains("NETWORK_USER")); // Cloud Role
+    }
+
     @AfterClass
     public static void after() {
         clientResource.deleteClient(client.getClientId());
