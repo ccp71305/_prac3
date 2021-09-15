@@ -190,6 +190,22 @@
         }
       }
     },
+    "VisibilityS3ArchiverEventSource": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 1,
+        "Enabled": true,
+        "EventSourceArn": {
+          "Fn::GetAtt": [
+            "ProcessingQueue",
+            "Arn"
+          ]
+        },
+        "FunctionName": {
+          "Ref": "VisibilityS3Archiver"
+        }
+      }
+    },
     "LambdaLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
