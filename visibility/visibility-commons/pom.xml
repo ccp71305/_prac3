@@ -54,16 +54,12 @@
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>io.dropwizard</groupId>
-                    <artifactId>dropwizard-core</artifactId>
-                </exclusion>
-                <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
                     <artifactId>jackson-databind</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-	    <dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
             <version>1.0</version>
@@ -86,8 +82,13 @@
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
-            <artifactId>dropwizard-core</artifactId>
+            <artifactId>dropwizard-client</artifactId>
             <version>${dropwizard.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>4.5.13</version>
         </dependency>
         <dependency>
             <groupId>io.dropwizard.metrics</groupId>
@@ -196,8 +197,8 @@
                             <goal>xjc</goal>
                         </goals>
                         <configuration>
-                           <packageName>com.inttra.mercury.common.schema.visibility.export.v1</packageName>
-                      </configuration>
+                            <packageName>com.inttra.mercury.common.schema.visibility.export.v1</packageName>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
