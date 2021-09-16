@@ -45,11 +45,12 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
-            log.info("sqsEvent = {}", mapper.writeValueAsString(sqsEvent));
+            log.info("sqsEvent = {}", sqsEvent);
+            log.info("sqsEvent json = {}", mapper.writeValueAsString(sqsEvent));
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
                 log.info("sqsMessage = {}", sqsMessage);
-                log.info("sqsMessage json = {}", mapper.writeValueAsString(sqsMessage));
                 log.info("sqsMessage body = {}", sqsMessage.getBody());
+                log.info("sqsMessage json = {}", mapper.writeValueAsString(sqsMessage));
 
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
                 log.info("sns = {}", mapper.writeValueAsString(sns));
