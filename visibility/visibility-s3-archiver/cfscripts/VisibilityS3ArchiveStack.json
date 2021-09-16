@@ -82,6 +82,7 @@
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
         "ReceiveMessageWaitTimeSeconds": 5,
+        "KmsMasterKeyId": "alias/aws/sqs",
         "VisibilityTimeout": {
           "Ref": "ErrorQueueVisibilityTimeout"
         },
@@ -99,6 +100,7 @@
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
         "ReceiveMessageWaitTimeSeconds": 5,
+        "KmsMasterKeyId": "alias/aws/sqs",
         "VisibilityTimeout": {
           "Ref": "ProcessingQueueVisibilityTimeout"
         },
