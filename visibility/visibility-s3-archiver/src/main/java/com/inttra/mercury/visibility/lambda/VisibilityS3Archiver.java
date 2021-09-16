@@ -9,6 +9,7 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
@@ -45,12 +46,15 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         ContainerEvent containerEvent = null;
         try {
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
+                log.info("sqsMessage = {}", mapper.writeValueAsString(sqsMessage));
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
+                log.info("sns = {}", mapper.writeValueAsString(sns));
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-
+                log.info("dynamodbStreamRecord = {}", dynamodbStreamRecord);
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-
+                log.info("keys = {}", keys);
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
+                log.info("dynamoDbId = {}", dynamoDbId);
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
