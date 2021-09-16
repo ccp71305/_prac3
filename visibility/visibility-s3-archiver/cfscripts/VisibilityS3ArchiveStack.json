@@ -35,7 +35,7 @@
     "ErrorQueueVisibilityTimeout": {
       "Description": "Max time in seconds before a message becomes available for reprocessing",
       "Type": "Number",
-      "Default": 30
+      "Default": 300
     },
     "ProcessingQueueMessageRetentionPeriod": {
       "Description": "Automatically delete unprocessed messages after this many seconds",
@@ -50,7 +50,7 @@
     "ProcessingQueueVisibilityTimeout": {
       "Description": "Max time in seconds before a message becomes available for reprocessing",
       "Type": "Number",
-      "Default": 30
+      "Default": 300
     },
     "LogGroupRetentionInDays": {
       "Description": "Retain Lambda logs for this many days",
