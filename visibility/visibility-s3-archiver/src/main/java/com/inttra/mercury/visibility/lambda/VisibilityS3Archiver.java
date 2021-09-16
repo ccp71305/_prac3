@@ -47,7 +47,10 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         try {
             log.info("sqsEvent = {}", mapper.writeValueAsString(sqsEvent));
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
-                log.info("sqsMessage = {}", mapper.writeValueAsString(sqsMessage));
+                log.info("sqsMessage = {}", sqsMessage);
+                log.info("sqsMessage json = {}", mapper.writeValueAsString(sqsMessage));
+                log.info("sqsMessage body = {}", sqsMessage.getBody());
+
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
                 log.info("sns = {}", mapper.writeValueAsString(sns));
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
