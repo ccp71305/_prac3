@@ -180,8 +180,12 @@
         "MemorySize": 256,
         "Environment": {
           "Variables": {
-            "s3ArchiveBucket": "${Account}-${Environment}-${S3ArchiveBucketSuffix}",
-            "dynamoDbEnv": "${Account}_${Environment}"
+            "s3ArchiveBucket": {
+              "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
+            },
+            "dynamoDbEnv": {
+              "Fn::Sub": "${Account}_${Environment}"
+            }
           }
         },
         "Code": {
