@@ -11,15 +11,12 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -54,21 +51,11 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
-            log.info("sqsEvent = {}", sqsEvent);
-            log.info("sqsEvent json = {}", mapper.writeValueAsString(sqsEvent));
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
-                log.info("sqsMessage = {}", sqsMessage);
-                log.info("sqsMessage body = {}", sqsMessage.getBody());
-                log.info("sqsMessage json = {}", mapper.writeValueAsString(sqsMessage));
-
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-                log.info("sns = {}", mapper.writeValueAsString(sns));
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-                log.info("dynamodbStreamRecord = {}", dynamodbStreamRecord);
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-                log.info("keys = {}", keys);
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
-                log.info("dynamoDbId = {}", dynamoDbId);
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
