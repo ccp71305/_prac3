@@ -8,7 +8,10 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.s3.AmazonS3;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
@@ -37,6 +40,10 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         this.containerEventDao = containerEventDao;
         this.s3Client = s3Client;
         this.mapper = new ObjectMapper();
+        mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        JodaModule jodaModule = new JodaModule();
+        mapper.registerModule(jodaModule);
     }
 
     @Override
@@ -47,9 +54,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
@@ -68,6 +73,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 }
             }
         } catch (Exception ex) {
+            log.error("Failed to process transaction : {}", ex.getMessage(), ex);
             throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", containerEvent), ex);
         }
         return true;
