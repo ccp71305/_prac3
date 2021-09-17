@@ -89,8 +89,8 @@ public class UserDao {
         return user;
     }
 
-    public User validateLoginName(String loginName) {
-        return userReadOnlyMapper.validateUserLoginName(loginName);
+    public User validateLoginName(String loginName, String idpProvider) {
+        return userReadOnlyMapper.validateUserLoginName(loginName, idpProvider);
     }
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {

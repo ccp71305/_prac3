@@ -199,7 +199,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (mercuryUserService.checkLoginExists(user.getLoginName())) {
+        if (mercuryUserService.checkLoginExists(user.getLoginName(), user.getIdpProvider())) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 

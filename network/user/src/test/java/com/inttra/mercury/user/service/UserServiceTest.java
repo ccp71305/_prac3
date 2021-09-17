@@ -143,7 +143,7 @@ public class UserServiceTest {
 
     verify(inttraUserService, times(1)).createUser(any(User.class));
     verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
-    verify(mercuryUserService, times(1)).checkLoginExists(anyString());
+    verify(mercuryUserService, times(1)).checkLoginExists(anyString(), anyString());
     verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
     verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
@@ -187,7 +187,7 @@ public class UserServiceTest {
 
     // User Already exists
     try {
-      when(mercuryUserService.checkLoginExists(user.getLoginName())).thenReturn(true);
+      when(mercuryUserService.checkLoginExists(user.getLoginName(), user.getIdpProvider())).thenReturn(true);
       userService.createUser(inttraPrincipal, user, token);
     } catch (WebApplicationException wae) {
       assertTrue(400 == wae.getResponse().getStatus());
@@ -353,7 +353,7 @@ public class UserServiceTest {
 
     verify(inttraUserService, times(1)).createUser(any(User.class));
     verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
-    verify(mercuryUserService, times(1)).checkLoginExists(anyString());
+    verify(mercuryUserService, times(1)).checkLoginExists(anyString(), anyString());
     verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
     verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));

@@ -34,8 +34,8 @@ public interface UserReadOnlyMapper {
   @Select(SELECT_USER + "where u.userId = #{userId}")
   User getUserById(int userId);
 
-  @Select(SELECT_USER + "where u.login = #{loginName}")
-  User validateUserLoginName(String loginName);
+  @Select(SELECT_USER + "where u.login = #{loginName} and u.idpProvider = #{idpProvider}")
+  User validateUserLoginName(@Param("loginName")String loginName, @Param("idpProvider") String idpProvider);
 
   @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
           "LEFT JOIN Module m ON m.code = e.module " +

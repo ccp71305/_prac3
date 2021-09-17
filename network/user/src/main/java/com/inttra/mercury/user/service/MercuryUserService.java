@@ -133,12 +133,12 @@ public class MercuryUserService {
     }
 
 
-    public boolean checkLoginExists(String loginName) {
-        if (Strings.isNullOrEmpty(loginName)) {
+    public boolean checkLoginExists(String loginName, String idpProvider) {
+        if (Strings.isNullOrEmpty(loginName) || Strings.isNullOrEmpty(idpProvider)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (userDao.validateLoginName(loginName) != null) {
+        if (userDao.validateLoginName(loginName, idpProvider) != null) {
             return true;
         } else {
             return false;
