@@ -19,4 +19,5 @@ import java.util.List;
 @DynamoDBDocument
 public class EnrichedAttributes {
     private List<String> transactionPartyList = new ArrayList<>();
+    private String eventCode;
 }

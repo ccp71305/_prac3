@@ -11,7 +11,6 @@ import com.inttra.mercury.common.networkservices.NetworkServicesException;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.common.vo.EnrichedAttributes;
 import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +20,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -52,6 +49,14 @@ public class CacheSubscriptionService {
             List<Subscription> subscriptions = new ArrayList<>();
             Map<String, Object> valuesMap = new HashMap<>();
             List lst = getAllTransactionPartyId(containerEvent);
+
+            String eventCode = null;
+            if(containerEvent.getEnrichedAttributes() != null )
+                eventCode = containerEvent.getEnrichedAttributes().getEventCode();
+
+            if(eventCode != null)
+                valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
+
             if (lst != null && !lst.isEmpty()) {
                 valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(containerEvent));
             }
