@@ -66,6 +66,10 @@
       "Description": "Lambda Code Path",
       "Type": "String"
     },
+    "SQSKeyId": {
+      "Description": "SQS Master Key Id",
+      "Type": "String"
+    },
     "S3ArchiveBucketSuffix": {
       "Description": "Environment variable for S3 Bucket for archiving Container Events",
       "Type": "String",
@@ -82,7 +86,9 @@
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
         "ReceiveMessageWaitTimeSeconds": 5,
-        "KmsMasterKeyId": "alias/aws/sqs",
+        "KmsMasterKeyId": {
+          "Ref": "SQSKeyId"
+        },
         "VisibilityTimeout": {
           "Ref": "ErrorQueueVisibilityTimeout"
         },
@@ -100,7 +106,9 @@
         "DelaySeconds": 0,
         "MaximumMessageSize": 262144,
         "ReceiveMessageWaitTimeSeconds": 5,
-        "KmsMasterKeyId": "alias/aws/sqs",
+        "KmsMasterKeyId": {
+          "Ref": "SQSKeyId"
+        },
         "VisibilityTimeout": {
           "Ref": "ProcessingQueueVisibilityTimeout"
         },
