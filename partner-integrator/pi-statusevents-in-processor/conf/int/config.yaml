@@ -30,9 +30,9 @@ listenerThreads: 5
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ${awsps:/inttra/int/mercuryservices/partner-integration/pise/oracleDB/user}
-  password: ${awsps:/inttra/int/mercuryservices/partner-integration/pise/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
+  user: ikvf
+  password: ikvf
+  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
@@ -51,7 +51,7 @@ dynamoDbConfig:
   sseEnabled: false
 
 sqsPickupConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_pi_statusevents_pu
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/jva001_test_count
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
 

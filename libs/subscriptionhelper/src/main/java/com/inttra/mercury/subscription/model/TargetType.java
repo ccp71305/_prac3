@@ -18,6 +18,7 @@ public enum TargetType {
     IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN),
     BOOKING_SOURCE("Booking Source", ValueType.BOOKING_SOURCE),
     TRANSACTION_PARTY("Transaction Party", ValueType.INTTRA_COMPANY_ID),
+    TRANSACTION_PARTY_WO_4F("Transaction Party WO 4F", ValueType.INTTRA_COMPANY_ID),
     BOOKING_ORIGINATED_CHANNEL("Booking Originated Channel", ValueType.CHANNEL),
     CARRIER("Carrier", ValueType.INTTRA_COMPANY_ID),
     REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID),
@@ -27,14 +28,14 @@ public enum TargetType {
     @Getter
     private String description;
     private ValueType[] supportedValueTypes;
-    
+
     private TargetType(String description, ValueType... supportedTypes) {
         this.description = description;
         this.supportedValueTypes = supportedTypes;
     }
-    
+
     public static TargetType convertEnum(String description) {
-        for(TargetType v : values()) {
+        for (TargetType v : values()) {
             if (v.getDescription().equalsIgnoreCase(description)) return v;
         }
         throw new IllegalArgumentException();

@@ -20,4 +20,5 @@ import java.util.List;
 public class EnrichedAttributes {
     private List<String> transactionPartyList = new ArrayList<>();
     private String eventCode;
+    private List<String> transactionPartyWithout4FList = new ArrayList<>();
 }

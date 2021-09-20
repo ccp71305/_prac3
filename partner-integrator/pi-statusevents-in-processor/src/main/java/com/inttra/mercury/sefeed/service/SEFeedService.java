@@ -298,7 +298,7 @@ public class SEFeedService {
             long startTime = System.currentTimeMillis();
             Optional<NetworkParticipant> networkParticipant = this.networkParticipantService
                     .getByInttraCompanyId(reportingEntity.get().getCarrierId());
-            log.info("Network service call - ReportingEntityIdentifier Carrier :{} in {}ms",reportingEntity.get().getCarrierId(), (System.currentTimeMillis() - startTime));
+            log.info("Network service call - ReportingEntityIdentifier Carrier :{} in {}ms", reportingEntity.get().getCarrierId(), (System.currentTimeMillis() - startTime));
 
             if (networkParticipant.isPresent()) {
                 contentVO.getDetails().getEventDetails().setReportingEntityIdentifier(networkParticipant.get().getScacCode());
@@ -339,7 +339,7 @@ public class SEFeedService {
                     partyVO.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
                     partyVO.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
                     partiesWithAccess.add(partyVO);
-                } catch(Exception ex){
+                } catch (Exception ex) {
                     log.debug("Ignoring unidentified parties ", ex);
                 }
             }
@@ -350,7 +350,8 @@ public class SEFeedService {
         }
 
         if (matchIndicator.isFour_f_match_ind()) {
-            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId)));
+            partiesWithAccess.addAll(buildSetForPartiesWithAccess(repository.getFFPartiesWithAccess(transactionId),
+                    PIPartyIdentifierTransactionTypeValues.FF));
         }
 
         Set<CPartiesWithAccessVO> carrier = buildSetForPartiesWithAccess(repository.getCarrierForAccess(transactionId))
@@ -365,8 +366,12 @@ public class SEFeedService {
         return partiesWithAccess.stream().collect(Collectors.toList());
     }
 
-
     private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies) throws Exception {
+        return buildSetForPartiesWithAccess(companies, null);
+    }
+
+    private Set<CPartiesWithAccessVO> buildSetForPartiesWithAccess(Optional<Set<String>> companies,
+                                                                   PIPartyIdentifierTransactionTypeValues transactionType) throws Exception {
         Set<CPartiesWithAccessVO> partiesWithAccess = null;
         if (companies.isPresent()) {
             partiesWithAccess = new HashSet<CPartiesWithAccessVO>();
@@ -378,6 +383,8 @@ public class SEFeedService {
                 if (null != companyId) {
                     party.setPartyIdentifierValue(companyId.toString());
                 }
+                if (transactionType != null)
+                    party.setTransactionType(transactionType);
                 partiesWithAccess.add(party);
             }
         }

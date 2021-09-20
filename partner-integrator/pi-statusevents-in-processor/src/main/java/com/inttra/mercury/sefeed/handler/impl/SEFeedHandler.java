@@ -10,20 +10,20 @@ import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTransactionTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.common.vo.EnrichedAttributes;
-import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sefeed.dao.StatusEventHeaderInfo;
 import com.inttra.mercury.sefeed.service.SEFeedService;
 import com.inttra.mercury.sefeed.service.SupplementationService;
 import com.inttra.mercury.sefeed.util.CContentVO;
+import com.inttra.mercury.sefeed.util.CPartiesWithAccessVO;
 import com.inttra.mercury.sefeed.util.CSEFeedHelper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,7 +54,7 @@ public class SEFeedHandler extends CFeedHandler {
             ContainerEvent se = buildContainerEvent(headerId, messageContext);
             long startTime = System.currentTimeMillis();
             service.save(se);
-            log.info("Time for Save Container Event: {}ms",(System.currentTimeMillis() - startTime));
+            log.info("Time for Save Container Event: {}ms", (System.currentTimeMillis() - startTime));
             log.info("Successfully Processed SE message with transaction id : " + headerId);
         } catch (EDataSupplementationException e) {
             log.error("Error Processing SE message - Data Error" + headerId, e);
@@ -70,24 +70,24 @@ public class SEFeedHandler extends CFeedHandler {
         long startTime = System.currentTimeMillis();
         try {
             booking = service.getBooking(statusEventHeaderInfo);
-            log.info("Time for Get Booking: {}ms",(System.currentTimeMillis() - startTime));
+            log.info("Time for Get Booking: {}ms", (System.currentTimeMillis() - startTime));
         } catch (Exception ex) {
-            log.info("Error - Time for Get Booking: {}ms",(System.currentTimeMillis() - startTime));
+            log.info("Error - Time for Get Booking: {}ms", (System.currentTimeMillis() - startTime));
             log.info("Error while reading Booking :", ex);
         }
         startTime = System.currentTimeMillis();
         final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);
-        log.info("Time to Build contentVO: {}ms",(System.currentTimeMillis() - startTime));
+        log.info("Time to Build contentVO: {}ms", (System.currentTimeMillis() - startTime));
         startTime = System.currentTimeMillis();
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
-        log.info("Time to Build ExportSEPartInt: {}ms",(System.currentTimeMillis() - startTime));
+        log.info("Time to Build ExportSEPartInt: {}ms", (System.currentTimeMillis() - startTime));
         startTime = System.currentTimeMillis();
-        supplementationService.supplementStatusEventsExport(exportData, statusEventHeaderInfo, booking);
-        log.info("Time for SupplementStatusEventsExport: {}ms",(System.currentTimeMillis() - startTime));
+        supplementationService.supplementStatusEventsExport(exportData, contentVO, statusEventHeaderInfo, booking);
+        log.info("Time for SupplementStatusEventsExport: {}ms", (System.currentTimeMillis() - startTime));
         messageContext.setPartnerObject(exportData);
         startTime = System.currentTimeMillis();
         ContainerEvent containerEvent = buildPersistObject(exportData, contentVO);
-        log.info("Time for BuildPersistObject: {}ms",(System.currentTimeMillis() - startTime));
+        log.info("Time for BuildPersistObject: {}ms", (System.currentTimeMillis() - startTime));
         return containerEvent;
     }
 
@@ -131,7 +131,7 @@ public class SEFeedHandler extends CFeedHandler {
         containerEvent.setCarrierId(contentVO.getCarrierId());
         containerEvent.setId(UUID.randomUUID().toString());
         containerEvent.setExpiresOn(calcExpiresOn());
-        setEnrichedAttributes(exportData, containerEvent);
+        setEnrichedAttributes(exportData, contentVO, containerEvent);
         return containerEvent;
     }
 
@@ -152,7 +152,7 @@ public class SEFeedHandler extends CFeedHandler {
     }
 
 
-    private void setEnrichedAttributes(ExportSEPartInt exportData, ContainerEvent containerEvent) {
+    private void setEnrichedAttributes(ExportSEPartInt exportData, CContentVO contentVO, ContainerEvent containerEvent) {
         List<String> lst = exportData.getTransactions()
                 .getTransaction().getContent()
                 .getProperties()
@@ -162,6 +162,12 @@ public class SEFeedHandler extends CFeedHandler {
                 .map(PIPartyIdentifierType::getValue)
                 .collect(toList());
 
+        List<String> lst_wo_4f = contentVO.getProperties()
+                .getParties().stream()
+                .filter(x -> x.getTransactionType() != PIPartyIdentifierTransactionTypeValues.FF)
+                .map(CPartiesWithAccessVO::getPartyIdentifierValue)
+                .collect(toList());
+
         String eventCode = exportData.getTransactions()
                 .getTransaction().getContent()
                 .getDetails()
@@ -169,7 +175,7 @@ public class SEFeedHandler extends CFeedHandler {
                 .getEventType()
                 .getEventCode()
                 .getValue();
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst, eventCode);
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes(lst, eventCode, lst_wo_4f);
         containerEvent.setEnrichedAttributes(enrichedAttributes);
     }
 }

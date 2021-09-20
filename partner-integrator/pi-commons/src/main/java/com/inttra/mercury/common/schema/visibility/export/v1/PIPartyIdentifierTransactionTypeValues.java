@@ -12,7 +12,11 @@ public enum PIPartyIdentifierTransactionTypeValues {
     @XmlEnumValue("Booking")
     Booking("Booking"),
     @XmlEnumValue("SI")
-    SI("SI");
+    SI("SI"),
+    @XmlEnumValue("BL")
+    BL("BL"),
+    @XmlEnumValue("4F")
+    FF("4F");
 
     private final String value;
 
