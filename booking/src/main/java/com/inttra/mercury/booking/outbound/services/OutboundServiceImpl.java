@@ -834,6 +834,7 @@ public class OutboundServiceImpl implements OutboundService {
                         enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                     } catch (Exception e) {
                         // eat it. sending errors on a bad contract so enrichment might fail.
+                        log.info("Exception caught after enrichmentService call when processing business errors. Message is : %s, Cause is : %s", e.getMessage(), e.getCause());
                         enrichedContract = inputContract;
                     }
                     if (actions != null && !actions.isEmpty()) {
