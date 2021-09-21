@@ -602,7 +602,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 //Send INTTRA Accepted APERAK to submitter if subscription exists
                 if (booker.isPresent() && subscription.getInttraCompanyId().equals(Integer.parseInt(booker.get().getPartyId()))) {
-                    actionsPerformed.add(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                    actionsPerformed.addAll(sendOutboundAperakEdi(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                 }
 
                 actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
@@ -829,28 +829,29 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> actions = subscription.getErrorEmailActions();
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
 
+                    Contract enrichedContract = null;
+                    try {
+                        enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                    } catch (Exception e) {
+                        // eat it. sending errors on a bad contract so enrichment might fail.
+                        log.info("Exception caught after enrichmentService call when processing business errors. Message is : %s, Cause is : %s", e.getMessage(), e.getCause());
+                        enrichedContract = inputContract;
+                    }
                     if (actions != null && !actions.isEmpty()) {
-                        Contract enrichedContract = null;
-                        try {
-                            enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
-                        } catch (Exception e) {
-                            // eat it. sending errors on a bad contract so enrichment might fail.
-                            enrichedContract = inputContract;
-                        }
                         List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         // filterout blacklisted email
                         List<String> filteredRecipients = filterBlackListEmails(emails);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                         errorEmailList.addAll(filteredRecipients);
-                        if(sendResults != null && sendResults.getFailCount() > 0) {
+                        if (sendResults != null && sendResults.getFailCount() > 0) {
                             emailSendFailures.addAll(sendResults.getFailedEmailListAsString());
-                        };
-
-                        //Send INTTRA Rejected APERAK if subscription exists
-                        if (IsPartyTheBookerForSubscription(party, subscription)) {
-                            sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
                         }
                     }
+
+                    //Send INTTRA Rejected APERAK if subscription exists
+                    if (IsPartyTheBookerForSubscription(party, subscription)) {
+                        sendOutboundAperakEdi(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                    }                      
                 }
             }
         } else {
@@ -1160,7 +1161,7 @@ public class OutboundServiceImpl implements OutboundService {
                 || action.getActionType() == ActionType.APERAK_EDI);
     }
 
-    private Action sendOutboundAperakEdi(Contract enrichedContract,
+    private List<Action> sendOutboundAperakEdi(Contract enrichedContract,
                                        MultivaluedHashMap<String, ValidationMessage> errors,
                                        Event event,
                                        Subscription subscription,
@@ -1177,10 +1178,10 @@ public class OutboundServiceImpl implements OutboundService {
 
            return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
-        return new Action();
+        return Collections.emptyList() ;
     }
 
-    private Action sendAperakMessageToTransformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
+    private List<Action> sendAperakMessageToTransformer(Event event, Subscription subscription, MetaData metaData, Map<String, String> tokenAccumalator, AperakMessage aperakMessage) {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
@@ -1191,11 +1192,10 @@ public class OutboundServiceImpl implements OutboundService {
             if (matchEdiIdMftIdForAperak(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
-                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
-                return action;
+                        metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());                
             }
         }
-       return new Action();
+       return subscription.getAperakActions();
     }
 
     /**

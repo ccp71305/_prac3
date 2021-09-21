@@ -141,6 +141,7 @@ public class OutboundServiceTest {
     String equipmentSizeCodeValue;
     String equipmentGroupCodeValue;
     List<Subscription> bookerSubscriptionList;
+    List<Subscription> bookerAperakSubcriptionList;
     Subscription bookerAperakSubscription;
     List<Subscription> carrierSubscriptionList;
     Channel channel;
@@ -314,6 +315,8 @@ public class OutboundServiceTest {
                 .inttraCompanyId(Integer.valueOf(bookerID))
                 .moduleType("Booking")
                 .build();
+        
+        bookerAperakSubcriptionList = Arrays.asList(bookerAperakSubscription);
 
         carrierSubscriptionList = Arrays.asList(Subscription.builder()
                 .actions(Arrays.asList(action, error_email, email_action))
@@ -1292,7 +1295,7 @@ public class OutboundServiceTest {
         List<Action> actionsPerformed = outboundService.processSubscription(booking, metaData, detail0, subscriptionHashKey, null);
 
         Assert.assertNotNull(actionsPerformed);
-        Assert.assertEquals(actionsPerformed.size(), 1);
+        Assert.assertEquals(actionsPerformed.size(), 2);
         Assert.assertTrue(actionsPerformed.contains(new Action(ActionType.APERAK_EDI, "371", null, null)));
 
     }
@@ -1581,5 +1584,118 @@ public class OutboundServiceTest {
                 }
         );
     }
-
+    
+    @Test
+    public void testAperakOnValidationErrorsWithAperakActions() {
+        // Subscrption has multiple APERAK actions
+        when(subscriptionProvider.getSubscriptions(Integer.valueOf(bookerID)))
+            .thenReturn(bookerAperakSubcriptionList);
+        
+        // setup IP and IP attributes 
+        IntegrationProfile profile = getIntegrationProfile("SCANSHIPPING", 121, "SCANSHIPPING", "s0637752");
+            
+        // set up IPF with the above ip
+        IntegrationProfileFormat profileFormat1 = new IntegrationProfileFormat();
+        profileFormat1.setIntegrationProfileId(profile.getIntegrationProfileId());
+    
+        IntegrationProfileFormat profileFormat2 = new IntegrationProfileFormat();
+        profileFormat2.setIntegrationProfileId(profile.getIntegrationProfileId());
+    
+        when(integrationProfileFormatService.getIntegrationProfileFormat("432")).thenReturn(profileFormat1);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("371")).thenReturn(profileFormat2);
+    
+        when(integrationProfileService.getIntegrationProfileById("121")).thenReturn(profile);
+    
+        Map<String, String> projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "SCANSHIPPING");
+        projections.put(MetaData.Projection.MFT_ID, "s0637752");
+    
+        MetaData metadata = MetaData.builder().projections(projections).build();
+        
+        Event event = mock(Event.class);
+    
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metadata), any())).thenReturn(event);
+        
+        OutboundServiceImpl outboundService =
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter);
+    
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        errorsMap.add("Code1", ValidationMessage.builder().message("Error1").messageType(ValidationType.ERROR.getValidationType()).build());
+        errorsMap.add("Code2", ValidationMessage.builder().message("Error2").messageType(ValidationType.ERROR.getValidationType()).build());
+ 
+        outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
+    
+       verify(transformerService, times(2)).sendToTransformer(any(), any(), eq(metadata), eq(event), any(Map.class),
+                    any(), eq(false), any());       
+    }
+    
+    @Test
+    public void testAperakOnValidationErrorWithNoAperakActions(){
+        // Subscription has no APERAK actions. transformer service will be not be called to send aperaks
+        when(subscriptionProvider.getSubscriptions(Integer.valueOf(bookerID)))
+            .thenReturn(bookerSubscriptionList); // only error email action no aperak actions
+    
+        // setup IP and IP attributes 
+        IntegrationProfile profile = getIntegrationProfile("SCANSHIPPING", 121, "SCANSHIPPING", "s0637752");
+    
+        // set up IPF with the above ip
+        IntegrationProfileFormat profileFormat1 = new IntegrationProfileFormat();
+        profileFormat1.setIntegrationProfileId(profile.getIntegrationProfileId());
+    
+        IntegrationProfileFormat profileFormat2 = new IntegrationProfileFormat();
+        profileFormat2.setIntegrationProfileId(profile.getIntegrationProfileId());
+    
+        when(integrationProfileFormatService.getIntegrationProfileFormat("432")).thenReturn(profileFormat1);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("371")).thenReturn(profileFormat2);
+    
+        when(integrationProfileService.getIntegrationProfileById("121")).thenReturn(profile);
+    
+        Map<String, String> projections = new HashMap();
+        projections.put(MetaData.Projection.EDIID, "SCANSHIPPING");
+        projections.put(MetaData.Projection.MFT_ID, "s0637752");
+    
+        MetaData metadata = MetaData.builder().projections(projections).build();
+    
+        Event event = mock(Event.class);
+    
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(eq(metadata), any())).thenReturn(event);
+    
+        OutboundServiceImpl outboundService =
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter);
+    
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        errorsMap.add("Code1", ValidationMessage.builder().message("Error1").messageType(ValidationType.ERROR.getValidationType()).build());
+        errorsMap.add("Code2", ValidationMessage.builder().message("Error2").messageType(ValidationType.ERROR.getValidationType()).build());
+    
+        ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
+    
+        outboundService.processBusinessErrors(bookingRequestContract, enrichedAttributes, errorsMap, metadata);
+    
+        verify(transformerService, times(0)).sendToTransformer(any(), any(), eq(metadata), eq(event), any(Map.class),
+            any(), eq(false), any());        
+    }
+    
+    private IntegrationProfile getIntegrationProfile(String name, int profileId, String ediId, String mftId){
+        IntegrationProfile profile = IntegrationProfile.builder().name(name).integrationProfileId(profileId).build();
+    
+        List<IntegrationProfileAttribute> attributeList = new ArrayList<>();
+        IntegrationProfileAttribute attribute1 = new IntegrationProfileAttribute();
+        attribute1.setCode(MetaData.Projection.EDIID);
+        attribute1.setValue(ediId);
+        IntegrationProfileAttribute attribute2 = new IntegrationProfileAttribute();
+        attribute2.setCode(MetaData.Projection.MFT_ID);
+        attribute2.setValue(mftId);
+        attributeList.add(attribute1);
+        attributeList.add(attribute2);
+        profile.setIntegrationProfileAttributes(attributeList);        
+        return profile;        
+    }
 }
