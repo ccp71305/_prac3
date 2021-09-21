@@ -30,6 +30,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -60,6 +61,7 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Customer Booking API")
+@Slf4j
 public class CustomerBookingResource {
 
     private static final MessageSupport messages = new MessageSupport("BookingResource");
@@ -209,7 +211,8 @@ public class CustomerBookingResource {
                 party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
             }else{
                 // booker party given in API is different from principal. Alliance Partner use case 
-                party.setPartyINTTRACompanyId(participant.getInttraCompanyId());        
+                party.setPartyINTTRACompanyId(participant.getInttraCompanyId());  
+                log.info("Company id of Booker in API request is %s and Company Id of Principal is %s", participant.getInttraCompanyId(), principal.getCompanyId());
             }
         }
         
