@@ -9,3 +9,11 @@ VALUES(1234567, '1000', 3004, '', CURRENT_TIMESTAMP, '', CURRENT_TIMESTAMP);
 INSERT INTO Network.Legacy_UserRole
 (userId, inttraCompanyId, role_id, createdBy, createdDate, lastModifiedBy, lastModifiedDate)
 VALUES(1234567, '1000', 3020, '', CURRENT_TIMESTAMP, '', CURRENT_TIMESTAMP);
+
+INSERT INTO Network.Legacy_UserRole
+(userId, inttraCompanyId, role_id, createdBy, createdDate, lastModifiedBy, lastModifiedDate)
+VALUES(123123, '1000', 3004, '', CURRENT_TIMESTAMP, '', CURRENT_TIMESTAMP);
+
+INSERT INTO Network.Legacy_UserRole
+(userId, inttraCompanyId, role_id, createdBy, createdDate, lastModifiedBy, lastModifiedDate)
+VALUES(123123, '1000', 3020, '', CURRENT_TIMESTAMP, '', CURRENT_TIMESTAMP);
