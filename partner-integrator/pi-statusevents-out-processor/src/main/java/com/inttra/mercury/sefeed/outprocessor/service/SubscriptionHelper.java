@@ -17,7 +17,7 @@ public class SubscriptionHelper {
     public List<Subscription> filterSubscriptions(ContainerEvent containerEvent, List<Subscription> listSubscriptions) {
         List<Subscription> subscriptions = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();
-        List transParties = getAllTransactionPartyId(containerEvent);
+        List<String> transParties = getAllTransactionPartyId(containerEvent);
 
         String eventCode = null;
         if (containerEvent.getEnrichedAttributes() != null)
@@ -27,22 +27,23 @@ public class SubscriptionHelper {
             valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
 
         if (transParties != null && !transParties.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(containerEvent));
+            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, transParties);
         }
 
-        List partiesWO4F = getAllTransactionPartyIdWO4F(containerEvent);
+        List<String> partiesWO4F = getAllTransactionPartyIdWO4F(containerEvent);
         if (partiesWO4F != null && !partiesWO4F.isEmpty()) {
             valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_WO4F_INTTRACOMPANYID, partiesWO4F);
         }
 
-        for (Subscription subscription : listSubscriptions) {
-            if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
-                    ConditionOperator.AND,
-                    valuesMap
-            )) {
-                subscriptions.add(subscription);
+        if (listSubscriptions != null)
+            for (Subscription subscription : listSubscriptions) {
+                        if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
+                                ConditionOperator.AND,
+                                valuesMap
+                        )) {
+                            subscriptions.add(subscription);
+                }
             }
-        }
         return subscriptions;
     }
 
