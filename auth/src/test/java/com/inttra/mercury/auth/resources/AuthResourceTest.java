@@ -374,6 +374,15 @@ public class AuthResourceTest {
         Assert.assertTrue(token.getScope().contains("3004")); // legacy Role
         Assert.assertTrue(token.getScope().contains("3020")); // legacy Role
         Assert.assertTrue(token.getScope().contains("NETWORK_USER")); // Cloud Role
+
+        // Legacy User
+        Token tokenLegacyUser = authenticationResource.authenticate(AuthRequest.builder().username("CU200001").password("password").grantType("password").build(), null);
+        Assert.assertNotNull(tokenLegacyUser);
+        Assert.assertTrue(!Strings.isNullOrEmpty(tokenLegacyUser.getAccessToken()));
+        Assert.assertTrue(!Strings.isNullOrEmpty(tokenLegacyUser.getScope()));
+        Assert.assertTrue(tokenLegacyUser.getScope().contains("3004")); // legacy Role
+        Assert.assertTrue(tokenLegacyUser.getScope().contains("3020")); // legacy Role
+        Assert.assertTrue(tokenLegacyUser.getScope().contains("NETWORK_USER")); // Cloud Role
     }
 
     @AfterClass
