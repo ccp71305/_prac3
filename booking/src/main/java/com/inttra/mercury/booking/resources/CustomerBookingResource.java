@@ -204,7 +204,15 @@ public class CustomerBookingResource {
                     .orElseThrow(() -> new IllegalArgumentException("Network Participant not found for User: " + principal.getId() + " with ParticipantId: " + principal.getNetworkParticipantId()));
         }
         
-        party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
+        if(StringUtils.isNotBlank(participant.getInttraCompanyId())){
+            if(participant.getInttraCompanyId().equalsIgnoreCase(principal.getCompanyId().toString())){
+                party.setPartyINTTRACompanyId(principal.getCompanyId().toString());
+            }else{
+                // booker party given in API is different from principal. Alliance Partner use case 
+                party.setPartyINTTRACompanyId(participant.getInttraCompanyId());        
+            }
+        }
+        
         party.setPartyName1(participant.getName1());
         party.setPartyName2(participant.getName2());
 
