@@ -90,4 +90,8 @@ public interface IntegrationProfileFormatMapper {
 
     @Select("SELECT archiveFormatType FROM Network.Format where Id = #{id}")
     String getArchiveFormatType();
+
+    @Update("UPDATE Network.IntegrationProfileFormat SET active= #{status}, lastModifiedDate=CURRENT_TIMESTAMP, " +
+            "lastModifiedBy = #{lastModifiedBy} WHERE Id = #{id}")
+    int updateIntegrationProfileFormatStatus(@Param("id") int id, @Param("status") boolean status, @Param("lastModifiedBy") String lastModifiedBy);
 }

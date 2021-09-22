@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
@@ -20,8 +21,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
@@ -111,6 +114,17 @@ public class IntegrationProfileFormatResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteIntegrationProfileFormat(@PathParam("id") int id) {
         persistenceLayer.deleteIntegrationProfileFormat(id);
+    }
+
+    @POST
+    @Timed
+    @Path("/updatestatus/{id}/{status}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public IntegrationProfileFormat updateIntegrationProfileStatus(@Context SecurityContext context,
+                                                                   @PathParam("id") int id,
+                                                                   @PathParam("status") boolean status) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) context.getUserPrincipal();
+        return persistenceLayer.updateIntegrationProfileFormatStatus(loggedInUser, id, status);
     }
 
     private static IntegrationProfileFormat buildIntegrationProfileFormat(int integrationProfileId,
