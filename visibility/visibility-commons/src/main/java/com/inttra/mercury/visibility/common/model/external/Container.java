@@ -29,6 +29,7 @@ public class Container implements Comparable<Container> {
     private String equipmentSizeTypeCode;
     private String equipmentSizeTypeDescription;
     private String sealNumber;
+    //todo: Remove once verified
     private String latestEventLocationCode;
     private Geography latestEventLocation;
     private Date latestEventDateTime;
