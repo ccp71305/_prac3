@@ -4,12 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
-import com.inttra.mercury.auth.model.AuthRequest;
-import com.inttra.mercury.auth.model.Client;
-import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.auth.model.TokenWrapper;
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.*;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
@@ -54,11 +49,7 @@ import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import com.inttra.mercury.xlog.service.XlogService;
 import org.assertj.core.util.Strings;
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.*;
 import org.junit.experimental.categories.Category;
 
 import javax.servlet.http.HttpServletRequest;
@@ -70,15 +61,9 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  *
@@ -384,6 +369,145 @@ public class AuthResourceTest {
         Assert.assertTrue(tokenLegacyUser.getScope().contains("3020")); // legacy Role
         Assert.assertTrue(tokenLegacyUser.getScope().contains("NETWORK_USER")); // Cloud Role
     }
+
+    @Test(expected = WebApplicationException.class)
+    public void testSwitchContext1() {
+        /*
+            Scenario
+            1. LoggedIn User -> devtest@inttra.com with Network_user.
+            2. Switch User -> devuser@inttra.com with 'Network_User' role.
+
+            Expected result : SwitchContext is not allowed
+            Throws WebApplication Exception with 403 (forbidden) error.
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devuser@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+    }
+
+    @Test
+    public void testSwitchContext2() {
+        /*
+            Scenario
+            1. LoggedIn User -> devsudoadmin@inttra.com with 'SUDO_ADMIN'
+            2. Switch User -> devtest@inttra.com with 'Network_User' role.
+
+            Expected result : SwitchContext is allowed
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsudoadmin@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devtest@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+        Assert.assertNotNull(switchContextToken);
+        Assert.assertFalse(Strings.isNullOrEmpty(switchContextToken.getAccessToken()));
+        Assert.assertEquals(1000, switchContextToken.getSwitchCompanyId().intValue());
+        Assert.assertEquals(1234567, switchContextToken.getSwitchUserId().intValue());
+        Assert.assertEquals("devtest@inttra.com", switchContextToken.getSwitchLoginName());
+        Assert.assertEquals("AdminUserSwitch", switchContextToken.getContextSwitchType());
+    }
+
+    @Test
+    public void testSwitchContext3() {
+        /*
+            Scenario
+            1. LoggedIn User -> devsuperadmin@inttra.com with 'SUDO_ADMIN' & 'SUPER_ADMIN'
+            2. Switch User -> devtest@inttra.com with 'Network_User' role.
+
+            Expected result : SwitchContext is allowed
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsuperadmin@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devtest@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+        Assert.assertNotNull(switchContextToken);
+        Assert.assertFalse(Strings.isNullOrEmpty(switchContextToken.getAccessToken()));
+        Assert.assertEquals(1000, switchContextToken.getSwitchCompanyId().intValue());
+        Assert.assertEquals(1234567, switchContextToken.getSwitchUserId().intValue());
+        Assert.assertEquals("devtest@inttra.com", switchContextToken.getSwitchLoginName());
+        Assert.assertEquals("AdminUserSwitch", switchContextToken.getContextSwitchType());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testSwitchContext4() {
+        /*
+            Scenario
+            1. LoggedIn User -> devsudoadmin@inttra.com with 'SUDO_ADMIN'
+            2. Switch User -> devsuperadmin@inttra.com with 'SUPER_ADMIN' role.
+
+            Expected result : SwitchContext is not allowed
+            Throws WebApplication Exception with 403 (forbidden) error.
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsudoadmin@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devsuperadmin@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+    }
+
+    @Test
+    public void testSwitchContext5() {
+        /*
+            Scenario
+            1. LoggedIn User -> devsuperadmin@inttra.com with 'SUPER_ADMIN' &  'SUDO_ADMIN'
+            2. Switch User -> devsudoadmin@inttra.com with 'SUDO_ADMIN' role.
+
+            Expected result : SwitchContext is allowed
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsuperadmin@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devsudoadmin@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+        Assert.assertNotNull(switchContextToken);
+        Assert.assertFalse(Strings.isNullOrEmpty(switchContextToken.getAccessToken()));
+        Assert.assertEquals(1000, switchContextToken.getSwitchCompanyId().intValue());
+        Assert.assertEquals("devsudoadmin@inttra.com", switchContextToken.getSwitchLoginName());
+        Assert.assertEquals("AdminUserSwitch", switchContextToken.getContextSwitchType());
+    }
+
+    @Test
+    public void testSwitchContext6() {
+        /*
+            Scenario
+            1. LoggedIn User -> devsuperadmin@inttra.com with 'SUPER_ADMIN' &  'SUDO_ADMIN'
+            2. Switch User -> devsuperadmin2@inttra.com with 'SUPER_ADMIN' &  'SUDO_ADMIN'
+
+            Expected result : SwitchContext is allowed
+         */
+        Token token = authenticationResource.authenticate(AuthRequest.builder().username("devsuperadmin@inttra.com").password("Password-1").grantType("password").build(), null);
+        ContextSwitchRequest contextSwitchRequest = ContextSwitchRequest.builder()
+                .contextSwitchType(ContextSwitchType.AdminUserSwitch)
+                .switchCompanyId(1000)
+                .switchLoginName("devsuperadmin2@inttra.com")
+                .build();
+
+        Token switchContextToken = authenticationResource.switchContext(mock(SecurityContext.class), token.getAccessToken(), contextSwitchRequest);
+        Assert.assertNotNull(switchContextToken);
+        Assert.assertFalse(Strings.isNullOrEmpty(switchContextToken.getAccessToken()));
+        Assert.assertEquals(1000, switchContextToken.getSwitchCompanyId().intValue());
+        Assert.assertEquals("devsuperadmin2@inttra.com", switchContextToken.getSwitchLoginName());
+        Assert.assertEquals("AdminUserSwitch", switchContextToken.getContextSwitchType());
+    }
+
 
     @AfterClass
     public static void after() {

@@ -428,8 +428,25 @@ public class AuthResource {
         if (loggedInUser.isLegacyUser()) {
             throw new WebApplicationException(Response.Status.NOT_IMPLEMENTED);
         }
+
+        /**
+         * Validation for Context Switch when users have SUPER_ADMIN ROLE.
+         *
+         * 1. LoggedIn user has Super Admin role -> Allowed
+         * 2. Switch user is not Super Admin -> Allowed
+         * 2. LoggedIn user does not have Super Admin, but Switch User has Super Admin role -> Not Allowed
+         * 3. When both users have super admin role -> Allowed
+         *
+         */
+
+        User switchContextUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
+        if (!(userService.isUserSuperAdmin(loggedInUser) || !userService.isUserSuperAdmin(switchContextUser))) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
         return loggedInUser;
     }
+
 
     private Token switchToken(String authorization,
                               ContextSwitchRequest contextSwitchRequest,

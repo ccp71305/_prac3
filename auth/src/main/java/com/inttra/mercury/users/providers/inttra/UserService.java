@@ -25,14 +25,7 @@ import com.inttra.mercury.rps.model.PartnerTypeType;
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.GLVParticipantModule;
-import com.inttra.mercury.users.model.InttraCurrentUser;
-import com.inttra.mercury.users.model.OfacStatusType;
-import com.inttra.mercury.users.model.UserCompany;
-import com.inttra.mercury.users.model.UserOfacStatus;
-import com.inttra.mercury.users.model.UserRole;
-import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.model.*;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -87,6 +80,7 @@ public class UserService {
     public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
     public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
+    public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
 
     public static final String BOOKING_CPD_ROLE = "BOOKING_CPD";
     public static final String BOOKING_RAC_ROLE = "BOOKING_RAC";
@@ -959,5 +953,9 @@ public class UserService {
     public Token generateToken(User user, String grantType) {
         String scope = getScope(user);
         return tokenService.generateToken(user, grantType, JsonHelper.toJson(user), scope);
+    }
+
+    public boolean isUserSuperAdmin(User user) {
+        return user.getRoles() != null && user.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
     }
 }
