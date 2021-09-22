@@ -4,6 +4,7 @@ import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
@@ -223,6 +224,20 @@ public class ContainerEventValidatorTest {
         } catch (WebApplicationException e) {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
             assertEquals("Container Type must be provided.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void missingEquipmentIndicator() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, null, null);
+        containerEventSubmission.getEquipmentDetails().setEmptyIndicatorCode(null);
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Container Full/Empty Indicator must be provided.", e.getMessage());
         }
     }
 
@@ -706,6 +721,7 @@ public class ContainerEventValidatorTest {
         EquipmentDetail equipmentDetail = new EquipmentDetail();
         equipmentDetail.setEquipmentReference("ABCD123456");
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
+        equipmentDetail.setEmptyIndicatorCode(EmptyIndicatorCode.Empty);
         containerEventSubmission.setEquipmentDetails(equipmentDetail);
 
         TransportationDetail transportationDetail = new TransportationDetail();

@@ -24,7 +24,7 @@ public class EquipmentDetail {
     @ApiModelProperty(value = "ISO Size Type Code associated with the equipment.", required = true)
     private String equipmentSizeTypeCode;
 
-    @ApiModelProperty(value = "Code to denote whether the equipment is empty or laden.")
+    @ApiModelProperty(value = "Code to denote whether the equipment is empty or laden.", required = true)
     private EmptyIndicatorCode emptyIndicatorCode;
 
     @StringCollectionPattern(max = 35, message="One or more Seal Numbers exceed max size")
