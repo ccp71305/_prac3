@@ -124,6 +124,8 @@ public class ContainerEventValidator {
             throw new WebApplicationException("Container Number must be provided.", HttpStatus.SC_BAD_REQUEST);
         } else if (isEmpty(containerDetails.getEquipmentSizeTypeCode())) {
             throw new WebApplicationException("Container Type must be provided.", HttpStatus.SC_BAD_REQUEST);
+        } else if (containerDetails.getEmptyIndicatorCode() == null) {
+            throw new WebApplicationException("Container Full/Empty Indicator must be provided.", HttpStatus.SC_BAD_REQUEST);
         }
         if (containerDetails.getSealNumbers() != null) {
             containerDetails.setSealNumbers(

@@ -382,7 +382,7 @@
     },
     "EquipmentDetail" : {
       "type" : "object",
-      "required" : [ "equipmentReference", "equipmentSizeTypeCode" ],
+      "required" : [ "emptyIndicatorCode", "equipmentReference", "equipmentSizeTypeCode" ],
       "properties" : {
         "equipmentReference" : {
           "type" : "string",
