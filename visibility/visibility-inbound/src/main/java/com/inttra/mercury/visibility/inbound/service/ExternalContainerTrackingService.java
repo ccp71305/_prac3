@@ -11,36 +11,29 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
-import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
 import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import static java.util.stream.Collectors.toList;
 
 public class ExternalContainerTrackingService {
 
     private static final Logger logger = LoggerFactory.getLogger(ExternalContainerTrackingService.class);
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
-    private ContainerTypeService containerTypeService;
-    private GeographyService geographyService;
-    private NetworkParticipantService networkParticipantService;
-    private ContainerEventTableDao containerEventTableDao;
+    private final ContainerTypeService containerTypeService;
+    private final GeographyService geographyService;
+    private final NetworkParticipantService networkParticipantService;
+    private final ContainerEventTableDao containerEventTableDao;
 
     @Inject
     public ExternalContainerTrackingService(ContainerTypeService containerTypeService,
