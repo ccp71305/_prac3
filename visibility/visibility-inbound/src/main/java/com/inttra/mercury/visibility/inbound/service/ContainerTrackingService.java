@@ -4,13 +4,14 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.common.model.Container;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
-import com.inttra.mercury.visibility.common.persistence.ContainerTrackingEventDao;
+import com.inttra.mercury.visibility.inbound.dynamodb.ContainerEventTableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,45 +31,46 @@ public class ContainerTrackingService {
     private static final ResourceBundle fullEmptyIndicatorCodeDescription = ResourceBundle.getBundle("i18n/FullEmptyIndicatorCode");
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
 
-    private ContainerTrackingEventDao containerTrackingEventDao;
-    private ContainerTypeService containerTypeService;
-    private GeographyService geographyService;
-    private NetworkParticipantService networkParticipantService;
+    private final ContainerEventTableDao containerEventTableDao;;
+    private final ContainerTypeService containerTypeService;
+    private final GeographyService geographyService;
+    private final NetworkParticipantService networkParticipantService;
 
     @Inject
-    public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao, ContainerTypeService containerTypeService, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
-        this.containerTrackingEventDao = containerTrackingEventDao;
+    public ContainerTrackingService(ContainerEventTableDao containerEventTableDao,
+                                    ContainerTypeService containerTypeService,
+                                    GeographyService geographyService,
+                                    NetworkParticipantService networkParticipantService) {
+        this.containerEventTableDao = containerEventTableDao;
         this.containerTypeService = containerTypeService;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id) {
-        List<ContainerTrackingEvent> events = new ArrayList<>();
-        events.addAll(containerTrackingEventDao.findByBkInttraReference(id));
-        events.addAll(containerTrackingEventDao.findBySiInttraReference(id));
-        List<Container> containers = enrichAndGroupingEvents(events);
+        ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByInttraReference(id);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
         return containers;
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByEquipmentId(id);
-        List<Container> containers = enrichAndGroupingEvents(events);
+        ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByEquipmentId(id);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByEquipmentId);
         return containers;
     }
 
     public List<Container> searchContainerEventsByBookingNumber(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBookingNumber(id);
-        List<Container> containers = enrichAndGroupingEvents(events);
+        ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBookingNumber(id);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByCarrierBookingReference);
         return containers;
     }
 
     public List<Container> searchContainerEventsByBillOfLading(String id) {
-        List<ContainerTrackingEvent> events = containerTrackingEventDao.findByBillOfLading(id);
-        List<Container> containers = enrichAndGroupingEvents(events);
+        ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBillOfLadingNumber(id);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByBillOfLading);
         return containers;
     }
@@ -87,12 +89,37 @@ public class ContainerTrackingService {
         return containers;
     }
 
-    private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEvent> events) {
+    private List<Container> mapContainerEventTableItemsToContainer(ContainerEventTableQueryResults containerEventItems) {
+        List<ContainerTrackingEventMessage> containerTrackingEventMessages = new ArrayList<>();
+        if (containerEventItems != null) {
+            containerTrackingEventMessages.addAll( mapContainerTrackingEvent( containerEventItems.getContainerTrackingEventList() ));
+            containerTrackingEventMessages.addAll( mapContainerEvent( containerEventItems.getContainerEventList() ));
+        }
+        return enrichAndGroupingEvents(containerTrackingEventMessages);
+    }
+
+    private List<ContainerTrackingEventMessage> mapContainerTrackingEvent(List<ContainerTrackingEvent> events) {
+        return (events != null)
+                ? events.stream()
+                .filter(e -> e.getMessage() != null)
+                .map(ContainerTrackingEventMessage::new)
+                .collect(Collectors.toList())
+                : Collections.emptyList();
+    }
+
+    private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events) {
+        return (events != null)
+                ? events.stream()
+                .filter(e -> e.getContainerEventSubmission() != null && e.getEnrichedProperties() != null)
+                .map(ContainerTrackingEventMessage::new)
+                .collect(Collectors.toList())
+                : Collections.emptyList();
+    }
+
+    private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEventMessage> events) {
         if (events != null && !events.isEmpty()) {
             List<ContainerTrackingEventMessage> eventMessageList = events
                     .stream()
-                    .filter(e -> e.getMessage() != null)
-                    .map(ContainerTrackingEventMessage::new)
                     .map(this::enrichFullEmptyIndicatorDescription)
                     .map(this::enrichStatusLocation)
                     .map(this::enrichContainerType)
@@ -139,14 +166,16 @@ public class ContainerTrackingService {
     }
 
     private ContainerTrackingEventMessage enrichFullEmptyIndicatorDescription(ContainerTrackingEventMessage containerTrackingEventMessage) {
-        String description = fullEmptyIndicatorCodeDescription.getString(containerTrackingEventMessage.getFullEmptyIndicatorCode());
-        containerTrackingEventMessage.setFullEmptyIndicatorDescription(description);
+        if (containerTrackingEventMessage.getFullEmptyIndicatorDescription() == null && containerTrackingEventMessage.getFullEmptyIndicatorCode() != null) {
+            String description = fullEmptyIndicatorCodeDescription.getString(containerTrackingEventMessage.getFullEmptyIndicatorCode());
+            containerTrackingEventMessage.setFullEmptyIndicatorDescription(description);
+        }
         return containerTrackingEventMessage;
     }
 
     private ContainerTrackingEventMessage enrichContainerType(ContainerTrackingEventMessage containerTrackingEventMessage) {
         String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
-        if (equipmentTypeId != null) {
+        if (equipmentTypeId != null && containerTrackingEventMessage.getEquipmentType() == null) {
             Optional<ContainerType> containerType = containerTypeService.getContainerGroupType(equipmentTypeId);
             containerType.ifPresent(containerTrackingEventMessage::setEquipmentType);
         }
@@ -155,7 +184,7 @@ public class ContainerTrackingService {
 
     private ContainerTrackingEventMessage enrichStatusLocation(ContainerTrackingEventMessage containerTrackingEventMessage) {
         String statusLocationCode = containerTrackingEventMessage.getStatusLocationCode();
-        if (statusLocationCode != null) {
+        if (statusLocationCode != null && containerTrackingEventMessage.getStatusLocation() == null) {
             Optional<Geography> statusLocation = geographyService.getByLocationCode(statusLocationCode);
             statusLocation.ifPresent(containerTrackingEventMessage::setStatusLocation);
         }

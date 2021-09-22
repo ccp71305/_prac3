@@ -19,13 +19,22 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionProp
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransactionIdentifierTypeValues;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
+import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
+import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -63,6 +72,11 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     public ContainerTrackingEventMessage(ContainerTrackingEvent containerTrackingEvent) {
         ObjectPopulator objectPopulator = new ObjectPopulator();
         objectPopulator.populateFieldsFrom(containerTrackingEvent);
+    }
+
+    public ContainerTrackingEventMessage(ContainerEvent containerEvent) {
+        ContainerEventObjectPopulator objectPopulator = new ContainerEventObjectPopulator();
+        objectPopulator.populateFieldsFrom(containerEvent);
     }
 
     @Override
@@ -172,4 +186,77 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             }
         }
     }
+
+    private class ContainerEventObjectPopulator {
+
+        public void populateFieldsFrom(ContainerEvent containerEvent) {
+            ContainerEventSubmission containerEventSubmission = containerEvent.getContainerEventSubmission();
+            ContainerEventEnrichedProperties containerEventEnrichedProperties = containerEvent.getEnrichedProperties();
+            if (containerEventSubmission != null && containerEventEnrichedProperties != null) {
+                populateCarrierId(containerEventEnrichedProperties.getCarrierNetworkParticipant());
+                transactionDate = containerEvent.getCreatedDate().toLocalDateTime();
+                bookingNumber = containerEvent.getBookingNumber();
+                billOfLading = containerEvent.getBillOfLading();
+                inttraReferenceNumber = containerEvent.getBkInttraReferenceNumber() != null ? containerEvent.getBkInttraReferenceNumber() : containerEvent.getSiInttraReferenceNumber();
+                carrierReferenceNumber = containerEvent.getBookingNumber();
+                equipmentId = containerEvent.getEquipmentIdentifier();
+                statusDate = containerEventSubmission.getEventDateTime();
+                populateContainerType(containerEventEnrichedProperties.getIsoContainerType());
+                populateEquipmentStatus(containerEventSubmission.getEquipmentDetails());
+                populateEventType(containerEventEnrichedProperties.getStatusEventCode());
+                populateEventLocation(containerEventEnrichedProperties.getEventLocationGeography());
+                populateVesselDetails(containerEventSubmission.getTransportationDetails());
+            }
+        }
+
+        private void populateCarrierId(NetworkParticipant carrierNetworkParticipant) {
+            if (carrierNetworkParticipant != null) {
+                carrierId = carrierNetworkParticipant.getInttraCompanyId();
+            }
+        }
+
+        private void populateVesselDetails(com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail transportationDetail) {
+            if (transportationDetail != null) {
+                conveyanceNumber = transportationDetail.getVoyageNumber();
+                VesselDetail vesselDetails = transportationDetail.getVesselDetails();
+                if (vesselDetails != null) {
+                    vesselName = vesselDetails.getVesselName();
+                }
+            }
+        }
+
+        private void populateContainerType(ContainerType isoContainerType) {
+            if (isoContainerType != null) {
+                equipmentTypeId = isoContainerType.getTypeCode();
+                equipmentType = isoContainerType;
+            }
+        }
+
+        private void populateEquipmentStatus(EquipmentDetail equipmentDetail) {
+            if (equipmentDetail != null) {
+                if (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) {
+                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.E.name();
+                    fullEmptyIndicatorDescription = FullEmptyIndicatorCode.E.getDescription();
+                } else if (EmptyIndicatorCode.Laden == equipmentDetail.getEmptyIndicatorCode()) {
+                    fullEmptyIndicatorCode = FullEmptyIndicatorCode.L.name();
+                    fullEmptyIndicatorDescription = FullEmptyIndicatorCode.L.getDescription();
+                }
+            }
+        }
+
+        private void populateEventType(StatusEventCode statusEventCode) {
+            if (statusEventCode != null) {
+                statusCode = statusEventCode.getEventCode();
+                statusDescription = statusEventCode.getDescription();
+            }
+        }
+
+        private void populateEventLocation(Geography eventLocation) {
+            if (eventLocation != null) {
+                statusLocation = eventLocation;
+                statusLocationCode = eventLocation.getUnLocode();
+            }
+        }
+    }
+
 }
