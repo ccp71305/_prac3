@@ -2,12 +2,14 @@ package com.inttra.mercury.integrationprofileformat.persistence;
 
 
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.NotFoundException;
 import java.util.Date;
 import java.util.List;
 
@@ -73,5 +75,14 @@ public class IntegrationProfileFormatDao {
     public void deleteIntegrationProfileFormat(int id) {
         mapper.deleteIntegrationProfileFormatAttribute(id);
         mapper.delete(id);
+    }
+
+    public IntegrationProfileFormat updateIntegrationProfileFormatStatus(InttraPrincipal loggedInUser, int id, boolean status) {
+        IntegrationProfileFormat integrationProfileFormat =  mapper.selectById(id);
+        if(integrationProfileFormat == null) {
+            throw new NotFoundException("Integration Profile format not found.");
+        }
+        mapper.updateIntegrationProfileFormatStatus(id, status, loggedInUser.getName());
+        return mapper.selectById(id);
     }
 }
