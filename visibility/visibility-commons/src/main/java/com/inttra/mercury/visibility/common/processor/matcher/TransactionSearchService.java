@@ -161,13 +161,15 @@ public class TransactionSearchService {
     private Search buildReferenceQuery(ContainerEvent containerEvent) {
         ReferenceQueryBuilder query = new ReferenceQueryBuilder();
         containerEvent.getContainerEventSubmission().getReferences().forEach(reference -> {
-            ReferenceType referenceType = reference.getReferenceType();
-            if (ReferenceType.CarrierBookingReference == referenceType) {
-                query.addCarrierRef(reference.getReferenceValue());
-            } else if (ReferenceType.BillOfLadingNumber == referenceType) {
-                query.addBillOfLadingRef(reference.getReferenceValue());
-            } else {
-                log.warn("Unknown reference type {}", referenceType);
+            if (!reference.isIgnoreForOutbound()) {
+                ReferenceType referenceType = reference.getReferenceType();
+                if (ReferenceType.CarrierBookingReference == referenceType) {
+                    query.addCarrierRef(reference.getReferenceValue());
+                } else if (ReferenceType.BillOfLadingNumber == referenceType) {
+                    query.addBillOfLadingRef(reference.getReferenceValue());
+                } else {
+                    log.warn("Unknown reference type {}", referenceType);
+                }
             }
         });
         if (!query.hasReferences()) {

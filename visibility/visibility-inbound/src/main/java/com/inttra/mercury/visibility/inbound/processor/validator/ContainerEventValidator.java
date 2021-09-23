@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
@@ -92,17 +93,19 @@ public class ContainerEventValidator {
                 .enrichedProperties(containerEventEnrichedProperties)
                 .bookingNumber(containerEventSubmission.getReferences()
                         .stream()
-                        .filter(reference -> ReferenceType.CarrierBookingReference == reference.getReferenceType() && !reference.isIgnoreForOutbound())
-                        .map(Reference::getReferenceValue)
+                        .filter(reference -> ReferenceType.CarrierBookingReference == reference.getReferenceType()
+                                && !reference.isIgnoreForOutbound())
+                        .map(reference -> reference.getReferenceValue().toUpperCase())
                         .findFirst()
                         .orElse(null))
                 .billOfLading(containerEventSubmission.getReferences()
                         .stream()
-                        .filter(reference -> ReferenceType.BillOfLadingNumber == reference.getReferenceType() && !reference.isIgnoreForOutbound())
-                        .map(Reference::getReferenceValue)
+                        .filter(reference -> ReferenceType.BillOfLadingNumber == reference.getReferenceType() &&
+                                !reference.isIgnoreForOutbound())
+                        .map(reference -> reference.getReferenceValue().toUpperCase())
                         .findFirst()
                         .orElse(null))
-                .equipmentIdentifier(containerEventSubmission.getEquipmentDetails().getEquipmentReference())
+                .equipmentIdentifier(containerEventSubmission.getEquipmentDetails().getEquipmentReference().toUpperCase())
                 .build();
     }
 
@@ -268,11 +271,16 @@ public class ContainerEventValidator {
     private void validateReferences(Set<Reference> references) {
         Reference validReference = null;
         if (references != null) {
+            // flag invalid references.
+            references.forEach(reference -> {
+                reference.setIgnoreForOutbound(isEmpty(reference.getReferenceValue()));
+            });
             validReference = references
                     .stream()
                     .filter(reference -> {
-                        return ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
-                                ReferenceType.BillOfLadingNumber == reference.getReferenceType();
+                        return (!reference.isIgnoreForOutbound()) &&
+                                (ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
+                                ReferenceType.BillOfLadingNumber == reference.getReferenceType());
                     })
                     .findFirst()
                     .orElse(null);
@@ -280,10 +288,6 @@ public class ContainerEventValidator {
         if (validReference == null) {
             throw new WebApplicationException("Either Carrier Booking Number or Bill of Lading Number must be provided. ", HttpStatus.SC_BAD_REQUEST);
         }
-        // Remove empty or null references.
-        references.forEach(reference -> {
-            reference.setIgnoreForOutbound(isEmpty(reference.getReferenceValue()));
-        });
     }
 
     @Deprecated

@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -49,6 +50,9 @@ public class ContainerEventValidatorTest {
     private static final String CARRIER_SCAC = "SCAC";
     private static final String UNLOC_CODE = "USNYC";
     private static final String ISO_CONTAINER_TYPE = "4500";
+    private static final String EVENT_TYPE_CODE = "AB";
+    private static final String BK_REF = "BkRefNum";
+    private static final String CONTAINER_NUMBER = "ABCD123456";
 
     @Mocked
     private GeographyResolutionService geographyResolutionService;
@@ -75,6 +79,19 @@ public class ContainerEventValidatorTest {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
             assertEquals("Container Event Request must be provided", e.getMessage());
         }
+    }
+
+    @Test
+    public void uppercaseTest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        containerEventSubmission.setCarrierScac(CARRIER_SCAC.toLowerCase());
+        containerEventSubmission.getEquipmentDetails().setEquipmentReference(CONTAINER_NUMBER.toLowerCase());
+
+        createExpectations(true, true, true, true);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(CARRIER_SCAC.toLowerCase(), containerEvent.getContainerEventSubmission().getCarrierScac());
+        assertEquals(BK_REF.toUpperCase(), containerEvent.getBookingNumber());
+        assertEquals(CONTAINER_NUMBER.toUpperCase(), containerEvent.getEquipmentIdentifier());
     }
 
     @Test
@@ -418,20 +435,8 @@ public class ContainerEventValidatorTest {
         assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
         assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
         assertEquals(containerEvent.getEquipmentIdentifier(), containerEventSubmission.getEquipmentDetails().getEquipmentReference());
-        assertEquals(containerEvent.getBookingNumber(),
-                containerEventSubmission.getReferences()
-                        .stream()
-                        .filter(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference)
-                        .map(Reference:: getReferenceValue)
-                        .findFirst()
-                        .orElse(null));
-        assertEquals(containerEvent.getBillOfLading(),
-                containerEventSubmission.getReferences()
-                        .stream()
-                        .filter(reference -> reference.getReferenceType() == ReferenceType.BillOfLadingNumber)
-                        .map(Reference:: getReferenceValue)
-                        .findFirst()
-                        .orElse(null));
+        assertEquals(BK_REF.toUpperCase(), containerEvent.getBookingNumber());
+        assertNull(containerEvent.getBillOfLading());
     }
 
     @Test
@@ -505,6 +510,21 @@ public class ContainerEventValidatorTest {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, true, true);
         containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.INTTRAReferenceNumber, "other", false)));
+
+        try {
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("Either Carrier Booking Number or Bill of Lading Number must be provided. ", e.getMessage());
+        }
+    }
+
+    @Test
+    public void noReferenceValue() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, true);
+        containerEventSubmission.setReferences(Set.of(new Reference(ReferenceType.CarrierBookingReference, "", false)));
 
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -614,13 +634,17 @@ public class ContainerEventValidatorTest {
     public void emptyReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
         createExpectations(true, true, true, true);
-        containerEventSubmission.setReferences(Set.of(
-                new Reference(ReferenceType.CarrierBookingReference, " ", false)
-        ));
+        containerEventSubmission.getReferences().add(
+                new Reference(ReferenceType.BillOfLadingNumber, " ", false)
+        );
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         containerEvent.getContainerEventSubmission().getReferences()
                 .forEach(reference -> {
-                    assertTrue(reference.isIgnoreForOutbound());
+                    if (reference.getReferenceType() == ReferenceType.BillOfLadingNumber) {
+                        assertTrue(reference.isIgnoreForOutbound());
+                    } else {
+                        assertFalse(reference.isIgnoreForOutbound());
+                    }
                 });
     }
 
@@ -719,7 +743,7 @@ public class ContainerEventValidatorTest {
         containerEventSubmission.setEventLocation(eventLocation);
 
         EquipmentDetail equipmentDetail = new EquipmentDetail();
-        equipmentDetail.setEquipmentReference("ABCD123456");
+        equipmentDetail.setEquipmentReference(CONTAINER_NUMBER);
         equipmentDetail.setEquipmentSizeTypeCode(ISO_CONTAINER_TYPE);
         equipmentDetail.setEmptyIndicatorCode(EmptyIndicatorCode.Empty);
         containerEventSubmission.setEquipmentDetails(equipmentDetail);
@@ -738,10 +762,10 @@ public class ContainerEventValidatorTest {
         transportationDetail.setTransportationLocations(Set.of(transportationLocation));
         containerEventSubmission.setTransportationDetails(transportationDetail);
         containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
-        containerEventSubmission.setEventTypeCode("AB");
+        containerEventSubmission.setEventTypeCode(EVENT_TYPE_CODE);
 
-        Reference reference = new Reference(ReferenceType.CarrierBookingReference, "bkNum", false);
-        containerEventSubmission.setReferences(Set.of(reference));
+        Reference reference = new Reference(ReferenceType.CarrierBookingReference, BK_REF, false);
+        containerEventSubmission.setReferences(new HashSet<>(Set.of(reference)));
 
         return containerEventSubmission;
     }

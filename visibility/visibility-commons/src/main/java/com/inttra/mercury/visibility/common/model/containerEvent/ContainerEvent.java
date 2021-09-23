@@ -62,13 +62,34 @@ public class ContainerEvent implements DynamoHashKey<String> {
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_INDEX)
     private String bookingNumber;
+    public void setBookingNumber(String bookingNumber) {
+        if (bookingNumber != null) {
+            this.bookingNumber = bookingNumber.toUpperCase();
+        } else {
+            this.bookingNumber = null;
+        }
+    }
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BL_NUMBER_INDEX, attributeName = "blNumber")
     private String billOfLading;
+    public void setBillOfLading(String billOfLading) {
+        if (billOfLading != null) {
+            this.billOfLading = billOfLading.toUpperCase();
+        } else {
+            this.billOfLading = null;
+        }
+    }
 
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     @DynamoDBIndexHashKey(globalSecondaryIndexName = EQUIPMENT_IDENTIFIER_INDEX)
     private String equipmentIdentifier;
+    public void setEquipmentIdentifier(String equipmentIdentifier) {
+        if (equipmentIdentifier != null) {
+            this.equipmentIdentifier = equipmentIdentifier.toUpperCase();
+        } else {
+            this.equipmentIdentifier = null;
+        }
+    }
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BK_REFERENCE_NUMBER_EQUIPMENT_IDENTIFIER_INDEX)
     private String bkInttraReferenceNumber;
