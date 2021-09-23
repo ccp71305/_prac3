@@ -14,8 +14,12 @@ import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class HeaderLocationValidationsTest {
 
@@ -222,5 +226,124 @@ public class HeaderLocationValidationsTest {
         Assert.assertNotNull(errors);
         errors2 = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
         Assert.assertEquals(errors2.size(), 0);
+    }
+    
+    @Test
+    public void invalidHeaderLocationsTest() throws Exception{
+        bookingRequestContract.setTransactionLocations(buildAndGetLocations(LocationTypeCategory.LEG));
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+        validationContext = bookingServiceTest.getContext(
+            BookingState.REQUEST, LocationType.PlaceOfReceipt, null, null, null, null);
+        List<ValidationError> errors = validations.executeHeaderLocationRules(bookingRequestContract, validationContext);
+        assertThat(errors).isNotNull();
+        errors = errors.stream().filter(x -> x.getCode().equals(HeaderLocationValidations.ERROR_333333)).collect(Collectors.toList());
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).size().isEqualTo(2);
+        errors.forEach(x -> x.calcMessage(bookingRequestContract, validationContext));
+        assertThat(errors.get(0)).toString().contains("Invalid LocationType");
+    }
+    
+    @Test
+    public void validHeaderLocationsTest() throws Exception{
+        bookingRequestContract.setTransactionLocations(buildAndGetLocations(LocationTypeCategory.HEADER));
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+        validationContext = bookingServiceTest.getContext(
+            BookingState.REQUEST, LocationType.PlaceOfReceipt, null, null, null, null);
+        List<ValidationError> errors = validations.executeHeaderLocationRules(bookingRequestContract, validationContext);
+        errors = errors.stream().filter(x -> x.getCode().equals(HeaderLocationValidations.ERROR_333333)).collect(Collectors.toList());
+        assertThat(errors).isEmpty();
+    }
+    
+    private List<Location> buildAndGetLocations(LocationTypeCategory category){
+        Map<Enum<LocationTypeCategory>, List<Location>> locationMap = new HashMap<>();
+        List<Location> headerLocations = new ArrayList<>();
+        List<Location> legLocations = new ArrayList<>();
+        List<Location> chargeLocations = new ArrayList<>();
+        List<Location> amsLocations = new ArrayList<>();
+        
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.PlaceOfReceipt)
+            .identifierType(LocationIdentifierType.UNLOC)
+            
+            .identifierValue("USNYC").build());
+        
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.PlaceOfDelivery)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("CNSGH").build());
+    
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.ProhibitedTransshipmentLocation)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USMIA").build());
+    
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.RequestedTransshipmentLocation)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USHOU").build());
+    
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.BookingOffice)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USLOU").build());
+    
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.BLReleaseOffice)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USLOU").build());
+    
+        headerLocations.add(Location.builder()
+            .locationType(LocationType.GoodsOrigin)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USLOU").build());
+        
+        locationMap.put(LocationTypeCategory.HEADER, headerLocations);
+        
+        legLocations.add(Location.builder()
+            .locationType(LocationType.PlaceOfLoad)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USZ2E").build());
+        
+        legLocations.add(Location.builder()
+            .locationType(LocationType.PlaceOfDischarge)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("CNSHA").build());
+    
+        locationMap.put(LocationTypeCategory.LEG, legLocations);
+        
+        chargeLocations.add(Location.builder()
+            .locationType(LocationType.PlaceOfPayment)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USPAY").build());
+    
+        locationMap.put(LocationTypeCategory.CHARGE, chargeLocations);
+        
+        amsLocations.add(Location.builder()
+            .locationType(LocationType.FinalPortForAMSDocumentation)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USMAI").build());
+    
+        amsLocations.add(Location.builder()
+            .locationType(LocationType.FirstForeignPortOfAcceptance)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USFLO").build());
+    
+        amsLocations.add(Location.builder()
+            .locationType(LocationType.LastNonUSPort)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USSDG").build());
+    
+        amsLocations.add(Location.builder()
+            .locationType(LocationType.FirstUSPort)
+            .identifierType(LocationIdentifierType.UNLOC)
+            .identifierValue("USSFO").build());
+        
+        locationMap.put(LocationTypeCategory.AMS, amsLocations);
+        
+        return locationMap.get(category);
+    }
+    
+    enum LocationTypeCategory{
+        HEADER, LEG, CHARGE, AMS
     }
 }
