@@ -286,17 +286,7 @@ public class HeaderLocationValidationsTest {
             .locationType(LocationType.BookingOffice)
             .identifierType(LocationIdentifierType.UNLOC)
             .identifierValue("USLOU").build());
-    
-        headerLocations.add(Location.builder()
-            .locationType(LocationType.BLReleaseOffice)
-            .identifierType(LocationIdentifierType.UNLOC)
-            .identifierValue("USLOU").build());
-    
-        headerLocations.add(Location.builder()
-            .locationType(LocationType.GoodsOrigin)
-            .identifierType(LocationIdentifierType.UNLOC)
-            .identifierValue("USLOU").build());
-        
+
         locationMap.put(LocationTypeCategory.HEADER, headerLocations);
         
         legLocations.add(Location.builder()

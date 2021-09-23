@@ -9,9 +9,9 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
 
 public enum LocationType {
-    BLReleaseOffice(true, false, false, false, 73),
+    BLReleaseOffice(false, false, false, false, 73),
     PlaceOfPayment(false, false, true, false, 57),
-    GoodsOrigin(true, false, false, false, 198),
+    GoodsOrigin(false, false, false, false, 198),
     PlaceOfReceipt(true, false, false, false, 88),
     PlaceOfDelivery(true, false, false, false,7),
     ProhibitedTransshipmentLocation(true, false, false, false, 74),
