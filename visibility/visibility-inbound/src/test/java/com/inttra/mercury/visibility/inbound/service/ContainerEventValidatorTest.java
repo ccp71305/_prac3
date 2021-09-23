@@ -49,6 +49,7 @@ public class ContainerEventValidatorTest {
     private static final String CARRIER_SCAC = "SCAC";
     private static final String UNLOC_CODE = "USNYC";
     private static final String ISO_CONTAINER_TYPE = "4500";
+    private static final String EVENT_TYPE_CODE = "AB";
 
     @Mocked
     private GeographyResolutionService geographyResolutionService;
@@ -75,6 +76,20 @@ public class ContainerEventValidatorTest {
             assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
             assertEquals("Container Event Request must be provided", e.getMessage());
         }
+    }
+
+    @Test
+    public void uppercaseTest() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        containerEventSubmission.setCarrierScac(CARRIER_SCAC.toLowerCase());
+        containerEventSubmission.setEventTypeCode(EVENT_TYPE_CODE.toLowerCase());
+        containerEventSubmission.getEventLocation().setIdentifierValue(UNLOC_CODE.toLowerCase());
+
+        createExpectations(true, true, true, true);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(CARRIER_SCAC.toUpperCase(), containerEvent.getContainerEventSubmission().getCarrierScac());
+        assertEquals(EVENT_TYPE_CODE.toUpperCase(), containerEvent.getContainerEventSubmission().getEventTypeCode());
+        assertEquals(UNLOC_CODE.toUpperCase(), containerEvent.getContainerEventSubmission().getEventLocation().getIdentifierValue());
     }
 
     @Test
@@ -738,7 +753,7 @@ public class ContainerEventValidatorTest {
         transportationDetail.setTransportationLocations(Set.of(transportationLocation));
         containerEventSubmission.setTransportationDetails(transportationDetail);
         containerEventSubmission.setEventDateTime(new Date("20200101", DateFormat.CCYYMMDD));
-        containerEventSubmission.setEventTypeCode("AB");
+        containerEventSubmission.setEventTypeCode(EVENT_TYPE_CODE);
 
         Reference reference = new Reference(ReferenceType.CarrierBookingReference, "bkNum", false);
         containerEventSubmission.setReferences(Set.of(reference));
