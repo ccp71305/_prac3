@@ -68,7 +68,6 @@ public class ContainerEventValidator {
         if (containerEventSubmission == null) {
             throw new WebApplicationException("Container Event Request must be provided", HttpStatus.SC_BAD_REQUEST);
         }
-
         validateConstraints(containerEventSubmission);
         NetworkParticipant carrier = validateCarrier(containerEventSubmission.getCarrierScac());
         Geography eventLocation = validateEventLocation(containerEventSubmission.getEventLocation(), carrier);

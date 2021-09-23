@@ -12,9 +12,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @JsonIgnoreProperties(ignoreUnknown=true)
 @Data
@@ -55,5 +53,4 @@ public class ContainerEventSubmission {
     @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
     @ApiModelProperty(value = "Comments.")
     private List<String> comments;
-
 }
