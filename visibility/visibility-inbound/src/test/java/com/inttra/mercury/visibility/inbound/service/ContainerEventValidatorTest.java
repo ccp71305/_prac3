@@ -24,7 +24,6 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Status
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
-import jersey.repackaged.com.google.common.collect.Sets;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.apache.http.HttpStatus;
@@ -766,7 +765,7 @@ public class ContainerEventValidatorTest {
         containerEventSubmission.setEventTypeCode(EVENT_TYPE_CODE);
 
         Reference reference = new Reference(ReferenceType.CarrierBookingReference, BK_REF, false);
-        containerEventSubmission.setReferences(Sets.newHashSet(reference));
+        containerEventSubmission.setReferences(new HashSet<>(Set.of(reference)));
 
         return containerEventSubmission;
     }
