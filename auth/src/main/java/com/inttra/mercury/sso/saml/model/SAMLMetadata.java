@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -32,6 +33,8 @@ import java.util.List;
 @DynamoDBTable(tableName = "SAMLMetadata")
 public class SAMLMetadata implements DynamoHashKey<String> {
 
+    public static final String IDENTITY_PROVIDER_NAME_INDEX = "IDENTITY_PROVIDER_NAME_INDEX";
+
     @DynamoDBHashKey(attributeName = "entityId")
     @NotNull
     private String entityId;
@@ -43,6 +46,9 @@ public class SAMLMetadata implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     private List<String> referrerHostList;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = IDENTITY_PROVIDER_NAME_INDEX)
+    private String idpProviderName;
 
 
     @DynamoDBTypeConverted(converter = EntityDescriptorConverter.class)

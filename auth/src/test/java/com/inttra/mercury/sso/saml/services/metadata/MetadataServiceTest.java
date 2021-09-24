@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
 import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
+import com.inttra.mercury.sso.saml.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.saml.model.ReferrerRequest;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import com.inttra.mercury.util.ResourceHelper;
@@ -19,6 +20,7 @@ import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
 
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
@@ -27,6 +29,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -270,19 +273,122 @@ public class MetadataServiceTest {
     SAMLMetadata result = metadataService.addReferrer(loggedInUser, referrerRequest, false);
   }
 
-
-  private SAMLMetadata getTestSAMLMetadata() throws IOException, UnmarshallingException {
-    String metadataXml = ResourceHelper.getResourceAsString("sso/saml/idp/Inttra.Idp.Metadata.xml");
-    EntityDescriptor entityDescriptor = MetadataHelper.unmarshallMetdata(metadataXml);
-    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-    return SAMLMetadata.builder()
-            .entityId(entityDescriptor.getEntityID())
-            .activeFlag(true)
-            .referrerHostList(null)
-            .audit(new Audit(loggedInUser))
-            .entityDescriptor(metadataXml)
-            .entityDescriptorType(EntityDescriptorType.IDP)
+  @Test
+  public void addIDPProviderName() throws IOException, UnmarshallingException {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .entityId(samlMetadata.getEntityId())
+            .providerName("E2OPEN")
             .build();
+    executeAddIDPProviderNameFunc(Optional.of(samlMetadata), Optional.empty(), providerUpdateRequest);
+  }
 
+  @Test(expected = IllegalArgumentException.class)
+  public void addIDPProviderNameEx1() {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .entityId(samlMetadata.getEntityId())
+            .build();
+    executeAddIDPProviderNameFunc(Optional.of(samlMetadata),Optional.empty() , providerUpdateRequest);
+  }
+
+  @Test(expected = NotFoundException.class)
+  public void addIDPProviderNameEx2() {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .entityId(samlMetadata.getEntityId())
+            .providerName("E2OPEN")
+            .build();
+    executeAddIDPProviderNameFunc(Optional.empty(), Optional.empty(), providerUpdateRequest);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void addIDPProviderNameEx3() {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .providerName("E2OPEN")
+            .build();
+    executeAddIDPProviderNameFunc(Optional.empty(), Optional.empty(), providerUpdateRequest);
+  }
+
+  @Test(expected = BadRequestException.class)
+  public void addIDPProviderNameEx4() throws IOException, UnmarshallingException {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .entityId(samlMetadata.getEntityId())
+            .providerName("E2OPEN")
+            .build();
+    executeAddIDPProviderNameFunc(Optional.empty(), Optional.of(samlMetadata), providerUpdateRequest);
+  }
+
+  @Test(expected = ForbiddenException.class)
+  public void addIDPProviderNameEx5() {
+    SAMLMetadata samlMetadata = getTestSAMLMetadata();
+    samlMetadata.setEntityDescriptorType(EntityDescriptorType.SP);
+    ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+            .entityId(samlMetadata.getEntityId())
+            .providerName("E2OPEN")
+            .build();
+    executeAddIDPProviderNameFunc(Optional.of(samlMetadata),Optional.empty() , providerUpdateRequest);
+  }
+
+
+  private void executeAddIDPProviderNameFunc(Optional<SAMLMetadata> samlMetadataById, Optional<SAMLMetadata> samlMetadataByProviderName,  ProviderUpdateRequest providerUpdateRequest) {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(metadataDao.findOne(anyString())).thenReturn(samlMetadataById);
+    when(metadataDao.findByIDPProviderName(anyString())).thenReturn(samlMetadataByProviderName);
+    when(metadataDao.update(any(SAMLMetadata.class))).thenAnswer(new Answer<SAMLMetadata>() {
+      @Override
+      public SAMLMetadata answer(InvocationOnMock invocation) throws Throwable {
+        SAMLMetadata metadataToUpdate = invocation.getArgument(0);
+        Assert.assertFalse(Strings.isNullOrEmpty(metadataToUpdate.getIdpProviderName()));
+        Assert.assertEquals("E2OPEN", metadataToUpdate.getIdpProviderName());
+        Assert.assertNotNull(metadataToUpdate.getAudit());
+        Assert.assertEquals(loggedInUser.getId(), metadataToUpdate.getAudit().getLastModifiedById());
+        return metadataToUpdate;
+      }
+    });
+    SAMLMetadata samlMetadataUpdated = metadataService.addOrUpdateProviderName(loggedInUser, providerUpdateRequest);
+    Assert.assertNotNull(samlMetadataUpdated);
+    verify(metadataDao, times(1)).update(any(SAMLMetadata.class));
+    verify(metadataDao, times(2)).findOne(anyString());
+    verify(metadataDao, times(1)).findByIDPProviderName(anyString());
+    verifyNoMoreInteractions(metadataDao);
+  }
+
+  @Test
+  public void fetchAllIDPProviderName() throws IOException, UnmarshallingException {
+    SAMLMetadata samlMetadata1 = getTestSAMLMetadata();
+    samlMetadata1.setEntityId(UUID.randomUUID().toString());
+    samlMetadata1.setIdpProviderName("E2OPEN");
+
+    SAMLMetadata samlMetadata2 = getTestSAMLMetadata();
+    samlMetadata2.setEntityId(UUID.randomUUID().toString());
+    samlMetadata2.setIdpProviderName("GOOGLE");
+
+    when(metadataDao.findAll()).thenReturn(Arrays.asList(samlMetadata1, samlMetadata2));
+    List<String> result = metadataService.fetchAllExternalIDPProviderNames();
+    Assert.assertEquals(Arrays.asList("E2OPEN", "GOOGLE"), result);
+    verify(metadataDao, times(1)).findAll();
+    verifyNoMoreInteractions(metadataDao);
+  }
+
+  private SAMLMetadata getTestSAMLMetadata() {
+    try {
+      String metadataXml = ResourceHelper.getResourceAsString("sso/saml/idp/Inttra.Idp.Metadata.xml");
+      EntityDescriptor entityDescriptor = MetadataHelper.unmarshallMetdata(metadataXml);
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      return SAMLMetadata.builder()
+              .entityId(entityDescriptor.getEntityID())
+              .activeFlag(true)
+              .referrerHostList(null)
+              .audit(new Audit(loggedInUser))
+              .entityDescriptor(metadataXml)
+              .entityDescriptorType(EntityDescriptorType.IDP)
+              .build();
+    }
+    catch (Exception ex) {
+      throw new RuntimeException(ex);
+    }
   }
 }
