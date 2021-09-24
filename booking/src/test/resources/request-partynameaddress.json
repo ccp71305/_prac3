@@ -54,23 +54,6 @@
     }
   ],
   "transactionLocations": [{
-    "locationType": "BLReleaseOffice",
-    "locationDates": [{
-      "type": "BLReleaseDate",
-      "dateValue": "20190104",
-      "dateFormat": "CCYYMMDD"
-    }],
-    "identifierType": "UNLOC",
-    "identifierValue": "AEARZ",
-    "city": "CITY_of6thvl",
-    "subdivision": "SUBDIVISION_weETahC",
-    "country": {
-      "countryCodeType": "ISO",
-      "countryCodeValue": "AE",
-      "countryName": "TEST_CNTRY_NAME"
-    },
-    "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_cq5j4Drm"
-  }, {
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
       "type": "LatestDeliveryDate",

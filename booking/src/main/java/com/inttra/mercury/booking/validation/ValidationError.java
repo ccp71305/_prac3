@@ -93,6 +93,9 @@ public class ValidationError<T> implements CodedException {
 
 	@JsonIgnore
 	private String locationDateType;
+	
+	@JsonIgnore
+	private int locationFunctionCode;
 
 	@JsonIgnore
 	private String datevalue;
@@ -304,6 +307,8 @@ public class ValidationError<T> implements CodedException {
 								identifierValue,
 								"locationType",
 								locationType,
+								"locationFunctionCode",
+								locationFunctionCode,
 								"name",
 								name,
 								"partyRole",

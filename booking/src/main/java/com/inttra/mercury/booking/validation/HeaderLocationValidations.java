@@ -29,6 +29,7 @@ public class HeaderLocationValidations {
 	static final String ERROR_215020 = "215020";
 	static final String ERROR_221023 = "221023";
 	static final String ERROR_215023 = "215023";
+	static final String ERROR_333333 = "333333";
 	private static final MessageSupport messages = new MessageSupport("LocationValidations");
 
     public List<ValidationError> executeHeaderLocationRules(BookingRequestContract contract, ValidationContext context) {
@@ -44,6 +45,7 @@ public class HeaderLocationValidations {
         comparePlaceOfReceiptPlaceOfDelivery(context, errors);
         checkLocationTypeCount(contract, errors);
         validateResolvedLocationIdentifiers(contract, errors, context);
+        checkForValidHeaderLocations(contract, errors);
         return errors;
     }
 
@@ -163,5 +165,21 @@ public class HeaderLocationValidations {
             }
         }
 
+    }
+    
+    
+    private void checkForValidHeaderLocations(Contract contract, List<ValidationError> errors){
+        List<Location> transactionLocations = contract.getTransactionLocations();
+        if(transactionLocations != null & !transactionLocations.isEmpty()){
+            for(Location location : transactionLocations){
+                LocationType type = location.getLocationType();
+                int lfc = type.getLocationFunctionCode();
+                if(!LocationType.VALID_HEADER_LOCATIONS.contains(type)){
+                    errors.add(ValidationError.builder(messages,ERROR_333333)                        
+                        .locationFunctionCode(type.getLocationFunctionCode())
+                        .build());
+                }
+            }
+        }
     }
 }

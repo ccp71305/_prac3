@@ -43,25 +43,7 @@
   },
   "generalComments" : [ "_2VpgLla", "_0ep3PAte0" ],
   "customerChangeSummary" : [ ],
-  "transactionLocations" : [ {
-    "locationType" : "BLReleaseOffice",
-    "identifierType" : "UNLOC",
-    "identifierValue" : "AEARZ",
-    "city" : "CITY_of6thvl",
-    "subdivision" : "SUBDIVISION_weETahC",
-    "country" : {
-      "countryCodeType" : "ISO",
-      "countryCodeValue" : "AE",
-      "countryName" : "TEST_CNTRY_NAME"
-    },
-    "locationSystemLiteral" : "LOCATIONSYSTEMLITERAL_cq5j4Drm",
-    "locationDates" : [ {
-      "dateValue" : "20190104",
-      "dateFormat" : "CCYYMMDD",
-      "type" : "BLReleaseDate"
-    } ],
-    "locationResolvedAlias" : null
-  }, {
+  "transactionLocations" : [{
     "locationType" : "PlaceOfDelivery",
     "identifierType" : "UNLOC",
     "identifierValue" : "ADSJL",
