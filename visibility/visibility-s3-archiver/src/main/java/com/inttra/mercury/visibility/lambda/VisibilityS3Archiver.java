@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.lambda;
 
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
-import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
@@ -48,9 +47,6 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
-        log.info("Here-2");
-        LambdaLogger logger = context.getLogger();
-        logger.log("test -105");
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
@@ -62,7 +58,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
-                    logger.log("Key Id -> " + dynamoDbId);
+                    log.info("Key Id -> {}", dynamoDbId);
                     List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
                     if (!(containerEvents == null
                             || containerEvents.isEmpty()
@@ -71,21 +67,21 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                         containerEvent = containerEvents.get(0);
                         String containerEventJson = mapper.writeValueAsString(containerEvent);
                         String key = HandlerSupport.createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
-                        writeToS3(s3ArchiveBucket, key, containerEventJson, logger);
+                        writeToS3(s3ArchiveBucket, key, containerEventJson);
                     }
                 }
             }
         } catch (Exception ex) {
-            logger.log(String.format("Failed to process transaction : %s\n%s", ex.getMessage(), List.of(ex.getStackTrace())));
+            log.error("Failed to process transaction : {}\n", ex.getMessage(), ex);
             throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", containerEvent), ex);
         }
         return true;
     }
 
-    private void writeToS3(String s3ArchiveBucketName, String key, String content, LambdaLogger logger) {
+    private void writeToS3(String s3ArchiveBucketName, String key, String content) {
         s3Client.putObject(s3ArchiveBucketName, key, content);
         String s3Path = String.format("s3://%s/%s", s3ArchiveBucketName, key);
-        logger.log("Wrote content to location: " + s3Path);
+        log.info("Wrote content to location: {}", s3Path);
     }
 
 }
