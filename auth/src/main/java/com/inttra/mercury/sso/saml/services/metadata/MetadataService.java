@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
 import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
+import com.inttra.mercury.sso.saml.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.saml.model.ReferrerRequest;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import org.opensaml.saml2.metadata.RoleDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
 
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
@@ -160,6 +162,50 @@ public class MetadataService {
         return get(referrerRequest.getEntityId());
     }
 
+    public SAMLMetadata addOrUpdateProviderName(InttraPrincipal loggedInUser, ProviderUpdateRequest providerUpdateRequest) {
+        if(providerUpdateRequest == null || Strings.isNullOrEmpty(providerUpdateRequest.getProviderName())) {
+            throw new IllegalArgumentException("Provider Name cannot be empty");
+        }
+
+        // Validate if IDP provider name already exists.
+        Optional<SAMLMetadata> samlMetadataByIdpProviderName = metadataDao.findByIDPProviderName(providerUpdateRequest.getProviderName());
+        if(samlMetadataByIdpProviderName.isPresent()) {
+            throw new BadRequestException(String.format("Provider Name %s is already user with entityId %s.",
+                    providerUpdateRequest.getProviderName(),
+                    samlMetadataByIdpProviderName.get().getEntityId()));
+        }
+
+        /*
+         Fetch metadata from DB and update values
+         */
+        SAMLMetadata samlMetadata = get(providerUpdateRequest.getEntityId());
+        if(!EntityDescriptorType.IDP.equals(samlMetadata.getEntityDescriptorType())) {
+            throw new ForbiddenException("Provide name update is only allowed for IDP metadata.");
+        }
+
+        Audit audit = samlMetadata.getAudit();
+        if(audit != null) {
+            audit.updateLastModified(loggedInUser);
+        }
+
+        metadataDao.update(SAMLMetadata.builder()
+                        .entityId(samlMetadata.getEntityId())
+                        .idpProviderName(providerUpdateRequest.getProviderName())
+                        .audit(audit)
+                        .build());
+
+        return get(providerUpdateRequest.getEntityId());
+    }
+
+    public List<String> fetchAllExternalIDPProviderNames() {
+        return metadataDao.findAll().stream()
+                .filter(metadata -> EntityDescriptorType.IDP.equals(metadata.getEntityDescriptorType()))
+                .filter(Objects::nonNull)
+                .map(SAMLMetadata::getIdpProviderName)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+    }
 
     public boolean isSamlHost(String hostUrl) {
         return hostEvaluationService.isSAMLHost(hostUrl);
