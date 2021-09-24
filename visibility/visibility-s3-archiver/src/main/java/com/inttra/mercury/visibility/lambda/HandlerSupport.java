@@ -15,6 +15,7 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
@@ -59,8 +60,9 @@ public class HandlerSupport {
         return new ContainerEventDao(dynamoDBMapper, dbMapperConfig);
     }
 
-    public static AmazonS3 newS3Client(Logger log) {
+    public static AmazonS3 newS3Client() {
         RetryPolicy retryPolicy = new RetryPolicy(new RetryPolicy.RetryCondition() {
+            private final Logger log = LoggerFactory.getLogger(RetryPolicy.RetryCondition.class);
             @Override
             public boolean shouldRetry(AmazonWebServiceRequest amazonWebServiceRequest, AmazonClientException e, int i) {
                 log.error(String.format("Failed calling %s, attempt #%s", amazonWebServiceRequest, i), e.getMessage());
