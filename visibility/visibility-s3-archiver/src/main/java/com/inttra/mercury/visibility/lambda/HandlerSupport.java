@@ -14,14 +14,14 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
 import java.util.Optional;
 import java.util.function.Function;
 
-@Slf4j
 public class HandlerSupport {
     public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
@@ -58,9 +58,10 @@ public class HandlerSupport {
 
     public static AmazonS3 newS3Client() {
         RetryPolicy retryPolicy = new RetryPolicy(new RetryPolicy.RetryCondition() {
+            private final Logger logger = LoggerFactory.getLogger(RetryPolicy.RetryCondition.class);
             @Override
             public boolean shouldRetry(AmazonWebServiceRequest amazonWebServiceRequest, AmazonClientException e, int i) {
-                log.error(String.format("Failed calling %s, attempt #%s", amazonWebServiceRequest, i), e.getMessage());
+                logger.error(String.format("Failed calling %s, attempt #%s", amazonWebServiceRequest, i), e.getMessage());
                 return true;
             }},
                 new PredefinedBackoffStrategies.ExponentialBackoffStrategy(500, 5000),
