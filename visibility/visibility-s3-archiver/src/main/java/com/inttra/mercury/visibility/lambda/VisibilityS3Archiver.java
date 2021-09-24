@@ -15,11 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
+    private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private final String s3ArchiveBucket;
     private final ContainerEventDao containerEventDao;
@@ -45,6 +48,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
+        log.info("Here");
         LambdaLogger logger = context.getLogger();
         logger.log("test -104");
         String dynamoDbId = null;
