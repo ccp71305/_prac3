@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.lambda;
 
-import com.amazonaws.retry.RetryPolicy;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
@@ -16,14 +15,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
-    private static final Logger log = LoggerFactory.getLogger(RetryPolicy.RetryCondition.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private final String s3ArchiveBucket;
     private final ContainerEventDao containerEventDao;
@@ -49,8 +45,8 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
-        log.info("Version 100");
         LambdaLogger logger = context.getLogger();
+        logger.log("test -100");
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
