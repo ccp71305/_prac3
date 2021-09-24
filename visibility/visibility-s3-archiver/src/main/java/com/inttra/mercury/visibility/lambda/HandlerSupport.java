@@ -25,6 +25,7 @@ public class HandlerSupport {
     public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
     public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnv";
+    public static final String LOG_LEVEL_ENVIRONMENT_PROPERTY = "logLevel";
     public static final String DYNAMODB_TABLE_PRIMARY_KEY = "id";
 
     public static String getS3ArchiveBucket() {
@@ -32,6 +33,9 @@ public class HandlerSupport {
     }
     public static String getDynamodbEnvironment() {
         return getenv(DYNAMODB_ENVIRONMENT_PROPERTY, x -> x);
+    }
+    public static String getLogLevelEnvironment() {
+        return getenv(LOG_LEVEL_ENVIRONMENT_PROPERTY, x -> x);
     }
 
     public static ContainerEventDao getContainerEventDao() {

@@ -14,6 +14,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.config.Configuration;
+import org.apache.logging.log4j.core.config.Configurator;
+import org.apache.logging.log4j.core.config.LoggerConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,6 +42,29 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
+        try {
+            Configurator.setRootLevel(Level.ERROR);
+            Configurator.setLevel("com.inttra.mercury", Level.INFO);
+        } catch (Exception e) {
+            log.warn("Could not set log level using Configurator", e);
+        }
+
+        try {
+            LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
+            Configuration config = ctx.getConfiguration();
+            LoggerConfig rootConfig = config.getLoggerConfig(LogManager.ROOT_LOGGER_NAME);
+            rootConfig.setLevel(Level.ERROR);
+            LoggerConfig classConfig = config.getLoggerConfig(VisibilityS3Archiver.class.getName());
+            try {
+                classConfig.setLevel(Level.getLevel(HandlerSupport.getLogLevelEnvironment().toUpperCase()));
+            } catch (Exception e) {
+                classConfig.setLevel(Level.INFO);
+            }
+            ctx.updateLoggers();
+        } catch (Exception e) {
+            log.warn("Could not set log level using LoggerContext", e);
+        }
+
         this.s3ArchiveBucket = s3ArchiveBucket;
         this.containerEventDao = containerEventDao;
         this.s3Client = s3Client;
