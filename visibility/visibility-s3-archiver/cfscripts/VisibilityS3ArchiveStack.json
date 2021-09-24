@@ -22,6 +22,16 @@
       "Type": "String",
       "Default": "081020446316"
     },
+    "Region": {
+      "Description": "AWS account region",
+      "Type": "String",
+      "Default": "us-east-1"
+    },
+    "LogLevel": {
+      "Description": "Logging level",
+      "Type": "String",
+      "Default": "INFO"
+    },
     "TableStreamSNSTopic": {
       "Description": "ARN of the topic that publishes streaming events",
       "Type": "String",
@@ -136,9 +146,24 @@
           "Version": "2012-10-17",
           "Statement": [
             {
+              "Sid": "GeneralSQSAccess",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:aws:iam::${AccountId}:root"
+                }
+              },
+              "Action": "SQS:*",
+              "Resource": {
+                "Fn::Sub": "arn:aws:sqs:${Region}:${AccountId}:${Account}_${Environment}_sqs_ce_to_s3"
+              }
+            },
+            {
               "Sid": "Allow-SendMessage",
               "Effect": "Allow",
-              "Principal": "*",
+              "Principal": {
+                "AWS": "*"
+              },
               "Action": "SQS:SendMessage",
               "Resource": "*",
               "Condition": {
@@ -188,6 +213,9 @@
         "MemorySize": 256,
         "Environment": {
           "Variables": {
+            "logLevel": {
+              "Fn::Sub": "${LogLevel}"
+            },
             "s3ArchiveBucket": {
               "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
             },
