@@ -15,10 +15,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
 

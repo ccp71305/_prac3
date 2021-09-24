@@ -14,19 +14,18 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
 import java.util.Optional;
 import java.util.function.Function;
 
+@Slf4j
 public class HandlerSupport {
     public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
     public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnv";
-    public static final String LOG_LEVEL_ENVIRONMENT_PROPERTY = "logLevel";
     public static final String DYNAMODB_TABLE_PRIMARY_KEY = "id";
 
     public static String getS3ArchiveBucket() {
@@ -34,9 +33,6 @@ public class HandlerSupport {
     }
     public static String getDynamodbEnvironment() {
         return getenv(DYNAMODB_ENVIRONMENT_PROPERTY, x -> x);
-    }
-    public static String getLogLevelEnvironment() {
-        return getenv(LOG_LEVEL_ENVIRONMENT_PROPERTY, x -> x);
     }
 
     public static ContainerEventDao getContainerEventDao() {
@@ -62,7 +58,6 @@ public class HandlerSupport {
 
     public static AmazonS3 newS3Client() {
         RetryPolicy retryPolicy = new RetryPolicy(new RetryPolicy.RetryCondition() {
-            private final Logger log = LoggerFactory.getLogger(RetryPolicy.RetryCondition.class);
             @Override
             public boolean shouldRetry(AmazonWebServiceRequest amazonWebServiceRequest, AmazonClientException e, int i) {
                 log.error(String.format("Failed calling %s, attempt #%s", amazonWebServiceRequest, i), e.getMessage());
