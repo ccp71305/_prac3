@@ -1,0 +1,20 @@
+Configuration:
+  status: warn
+
+  appenders:
+    Console:
+      name: LogToConsole
+      PatternLayout:
+      Pattern: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %c: %msg%n"
+
+  Loggers:
+    logger:
+      - name: com.inttra.mercury
+        level: ${env:logLevel}
+        AppenderRef:
+          - ref: LogToConsole
+
+    Root:
+      level: error
+      AppenderRef:
+        ref: LogToConsole
