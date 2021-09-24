@@ -9,6 +9,7 @@ import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadataType;
+import com.inttra.mercury.sso.oauth.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
 import com.inttra.mercury.util.JsonSupport;
@@ -16,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.ParseException;
 
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,6 +175,49 @@ public class OAuthMetadataService {
                 .build();
         return update(loggedInUser, oAuthMetadataToUpdate);
 
+    }
+
+    public OAuthMetadata addOrUpdateAuthenticationProviderName(InttraPrincipal loggedInUser, ProviderUpdateRequest providerUpdateRequest) {
+
+        if(providerUpdateRequest == null || Strings.isNullOrEmpty(providerUpdateRequest.getProviderName())) {
+            throw new IllegalArgumentException("Provider Name cannot be empty");
+        }
+
+        if(providerUpdateRequest == null || providerUpdateRequest.getMetadataType() == null) {
+            throw new IllegalArgumentException("MetaDataType cannot be null");
+        }
+
+        // Validate if Authentication provider name already exists.
+        Optional<OAuthMetadata> oAuthMetadataByProviderName = oAuthMetadataDao.findByAuthenticationProviderName(providerUpdateRequest.getProviderName());
+        if(oAuthMetadataByProviderName.isPresent()) {
+            throw new BadRequestException(String.format("Provider Name %s is already user with Id %s.",
+                    providerUpdateRequest.getProviderName(),
+                    oAuthMetadataByProviderName.get().getId()));
+        }
+
+        /*
+         Fetch metadata from DB and update values
+         */
+        OAuthMetadata oAuthMetadata = get(OAuthMetadata.builder().id(providerUpdateRequest.getId())
+                .metadataType(providerUpdateRequest.getMetadataType()).build());
+        if(!OAuthMetadataType.PROVIDER.name().equalsIgnoreCase(oAuthMetadata.getMetadataType())) {
+            throw new ForbiddenException("Provide name update is only allowed for Provider metadata.");
+        }
+
+        return update(loggedInUser, OAuthMetadata.builder()
+                .id(providerUpdateRequest.getId())
+                .metadataType(providerUpdateRequest.getMetadataType())
+                .authenticationProviderName(providerUpdateRequest.getProviderName())
+                .build());
+    }
+
+    public List<String> fetchAllAuthenticationProviderNames() {
+        return oAuthMetadataDao.findAll().stream()
+                .filter(Objects::nonNull)
+                .map(OAuthMetadata::getAuthenticationProviderName)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     public OAuthMetadata addClientInfo(InttraPrincipal loggedInUser, OAuthClientInfo clientInfo, String id, String metadataType) {

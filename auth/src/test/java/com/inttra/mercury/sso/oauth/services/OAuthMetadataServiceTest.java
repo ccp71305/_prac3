@@ -9,6 +9,7 @@ import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadataType;
+import com.inttra.mercury.sso.oauth.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
 import com.inttra.mercury.util.ResourceHelper;
@@ -19,6 +20,8 @@ import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
@@ -28,6 +31,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -201,6 +205,97 @@ public class OAuthMetadataServiceTest {
       verify(metadataDao, times(3)).findOne(any(OAuthMetadata.class));
       verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao);
+    }
+
+    @Test
+    public void addAuthenticationProviderName() throws Exception {
+        String id = "https://accounts.provider.com";
+        OAuthMetadata oAuthMetadata = getTestOAuthMetadata();
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .id(id)
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .providerName("E2OPEN")
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.of(oAuthMetadata), Optional.empty(), providerUpdateRequest);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addAuthenticationProviderNameEx1() throws Exception {
+        String id = "https://accounts.provider.com";
+        OAuthMetadata oAuthMetadata = getTestOAuthMetadata();
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .id(id)
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.of(oAuthMetadata),Optional.empty() , providerUpdateRequest);
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void addAuthenticationProviderNameEx2() {
+        String id = "https://accounts.provider.com";
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .id(id)
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .providerName("E2OPEN")
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.empty(), Optional.empty(), providerUpdateRequest);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addAuthenticationProviderNameEx3() {
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .providerName("E2OPEN")
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.empty(), Optional.empty(), providerUpdateRequest);
+    }
+
+    @Test(expected = BadRequestException.class)
+    public void addAuthenticationProviderNameEx4() throws Exception {
+        String id = "https://accounts.provider.com";
+        OAuthMetadata oAuthMetadata = getTestOAuthMetadata();
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .id(id)
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .providerName("E2OPEN")
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.empty(), Optional.of(oAuthMetadata), providerUpdateRequest);
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void addAuthenticationProviderNameEx5() throws Exception {
+        String id = "https://accounts.provider.com";
+        OAuthMetadata oAuthMetadata = getTestOAuthMetadata();
+        oAuthMetadata.setMetadataType(OAuthMetadataType.CLIENT.name());
+        ProviderUpdateRequest providerUpdateRequest = ProviderUpdateRequest.builder()
+                .id(id)
+                .metadataType(OAuthMetadataType.PROVIDER)
+                .providerName("E2OPEN")
+                .build();
+        executeAddAuthenticationProviderFunc(Optional.of(oAuthMetadata),Optional.empty() , providerUpdateRequest);
+    }
+
+    private void executeAddAuthenticationProviderFunc(Optional<OAuthMetadata> oAuthMetadataByIdType, Optional<OAuthMetadata> oAuthMetadataByProviderName, ProviderUpdateRequest providerUpdateRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(metadataDao.findOne(any(OAuthMetadata.class))).thenReturn(oAuthMetadataByIdType);
+        when(metadataDao.findByAuthenticationProviderName(anyString())).thenReturn(oAuthMetadataByProviderName);
+        when(metadataDao.update(any(OAuthMetadata.class))).thenAnswer(new Answer<OAuthMetadata>() {
+            @Override
+            public OAuthMetadata answer(InvocationOnMock invocation) throws Throwable {
+                OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+                Assert.assertNotNull(oAuthMetadata);
+                Assert.assertFalse(Strings.isNullOrEmpty(oAuthMetadata.getAuthenticationProviderName()));
+                Assert.assertEquals(providerUpdateRequest.getProviderName(), oAuthMetadata.getAuthenticationProviderName());
+                Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedDateUtc());
+                Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedById());
+                return oAuthMetadata;
+            }
+        });
+        OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.addOrUpdateAuthenticationProviderName(loggedInUser, providerUpdateRequest);
+        Assert.assertNotNull(oAuthMetadataResponse);
+        verify(metadataDao, times(3)).findOne(any(OAuthMetadata.class));
+        verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
+        verify(metadataDao, times(1)).findByAuthenticationProviderName(providerUpdateRequest.getProviderName());
+        verifyNoMoreInteractions(metadataDao);
     }
 
     @Test

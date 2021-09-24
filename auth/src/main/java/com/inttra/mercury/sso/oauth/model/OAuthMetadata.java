@@ -21,12 +21,17 @@ import java.util.List;
 @DynamoDBTable(tableName = "OAuthMetadata")
 public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
 
+    public static final String AUTHENTICATION_PROVIDER_NAME_INDEX = "AUTHENTICATION_PROVIDER_NAME_INDEX";
+
     @DynamoDBHashKey(attributeName = "id")
     @NotBlank
     private String id;
 
     @DynamoDBAttribute
     private List<String> referrerHostList;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = AUTHENTICATION_PROVIDER_NAME_INDEX)
+    private String authenticationProviderName;
 
     @NotNull
     @DynamoDBRangeKey(attributeName = "metadataType")
@@ -83,6 +88,7 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
         private OAuthClientInfo clientInfo;
         private Audit audit;
         private Boolean activeFlag;
+        private String authenticationProviderName;
 
         OAuthMetadataBuilder() {
         }
@@ -132,12 +138,25 @@ public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
             return this;
         }
 
+        public OAuthMetadataBuilder authenticationProviderName(String authenticationProviderName) {
+            this.authenticationProviderName = authenticationProviderName;
+            return this;
+        }
+
         public OAuthMetadata build() {
-            return new OAuthMetadata(id, referrerHostList, metadataType, isDynamic, oidcMetadata, clientInfo, audit, activeFlag);
+            return new OAuthMetadata(id,
+                    referrerHostList,
+                    authenticationProviderName,
+                    metadataType,
+                    isDynamic,
+                    oidcMetadata,
+                    clientInfo,
+                    audit,
+                    activeFlag);
         }
 
         public String toString() {
-            return "OAuthMetadata.OAuthMetadataBuilder(id=" + this.id + ", referrerHostList=" + this.referrerHostList + ", metadataType=" + this.metadataType + ", isDynamic=" + this.isDynamic + ", oidcMetadata=" + this.oidcMetadata + ", clientInfo=" + this.clientInfo + ", audit=" + this.audit + ", activeFlag=" + this.activeFlag + ")";
+            return "OAuthMetadata.OAuthMetadataBuilder(id=" + this.id + ", referrerHostList=" + this.referrerHostList + ", authenticationProviderName=" + this.authenticationProviderName + ", metadataType=" + this.metadataType + ", isDynamic=" + this.isDynamic + ", oidcMetadata=" + this.oidcMetadata + ", clientInfo=" + this.clientInfo + ", audit=" + this.audit + ", activeFlag=" + this.activeFlag + ")";
         }
     }
 }
