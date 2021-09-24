@@ -48,9 +48,9 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
-        log.info("Here");
+        log.info("Here-2");
         LambdaLogger logger = context.getLogger();
-        logger.log("test -104");
+        logger.log("test -105");
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
