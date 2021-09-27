@@ -140,6 +140,7 @@ public class MercuryUserServiceTest {
     Assert.assertEquals(1001, linkedUser.getId());
     verify(userDao, times(1)).addLinkedUser(any(LinkedUser.class));
     verify(userDao, times(2)).getUserById(anyInt());
+    verify(userDao, times(1)).getLinkedUser(anyInt(), anyInt());
     verifyNoMoreInteractions(userDao);
   }
 
@@ -148,7 +149,7 @@ public class MercuryUserServiceTest {
     InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
     when(userDao.getUserById(10001)).thenReturn(User.builder().userId(10001).build());
     when(userDao.getUserById(10003)).thenReturn(User.builder().userId(10003).build());
-    when(userDao.getLinkedUser(1001)).thenReturn(getTestLinkedUser());
+    when(userDao.getLinkedUserById(1001)).thenReturn(getTestLinkedUser());
     when(userDao.updateLinkedUser(any(LinkedUser.class))).thenAnswer(new Answer<LinkedUser>() {
       @Override
       public LinkedUser answer(InvocationOnMock invocation) throws Throwable {
@@ -164,7 +165,8 @@ public class MercuryUserServiceTest {
     Assert.assertFalse(updatedLinkedUser.isActive());
     verify(userDao, times(1)).updateLinkedUser(any(LinkedUser.class));
     verify(userDao, times(2)).getUserById(anyInt());
-    verify(userDao, times(1)).getLinkedUser(1001);
+    verify(userDao, times(1)).getLinkedUserById(1001);
+    verify(userDao, times(1)).getLinkedUser(anyInt(), anyInt());
     verifyNoMoreInteractions(userDao);
   }
 

@@ -87,7 +87,7 @@ public interface UserMapper {
     int insertLinkedUser(@Param("linkedUser") LinkedUser linkedUser);
 
     @Update("UPDATE Network.LinkedUsers" +
-            " SET linkedUserId = #{linkedUser.linkedUserId},  active = #{linkedUser.active}, lastModifiedDate=CURRENT_TIMESTAMP, #{linkedUser.lastModifiedBy}" +
+            " SET linkedUserId = #{linkedUser.linkedUserId},  active = #{linkedUser.active}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{linkedUser.lastModifiedBy}" +
             " WHERE id = #{linkedUser.id}")
     void updateLinkedUser(@Param("linkedUser") LinkedUser linkedUser);
 

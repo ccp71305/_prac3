@@ -109,10 +109,10 @@ public class UserResource {
         userService.deleteLinkedUser(id);
     }
 
-    @DELETE
+    @GET
     @Timed
     @Path("/linkeduser")
-    public LinkedUser getLinkedUser(int id) {
-        return userService.getLinkedUser(id);
+    public LinkedUser getLinkedUserById(int id) {
+        return userService.getLinkedUserById(id);
     }
 }

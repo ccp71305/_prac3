@@ -17,6 +17,7 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -319,6 +320,11 @@ public class MercuryUserService {
     public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {
         validateUserById(userId);
         validateUserById(linkedUserId);
+
+        if(userDao.getLinkedUser(userId, linkedUserId) != null) {
+            throw new BadRequestException("UserId link already exists");
+        }
+
         LinkedUser linkedUser = LinkedUser.builder()
                 .userId(userId)
                 .linkedUserId(linkedUserId)
@@ -335,8 +341,12 @@ public class MercuryUserService {
             throw new IllegalArgumentException("LinkedUser.id has invalid value");
         }
 
-        if(userDao.getLinkedUser(linkedUser.getId()) == null) {
+        if(userDao.getLinkedUserById(linkedUser.getId()) == null) {
             throw new NotFoundException("No linked user found for id: " + linkedUser.getId());
+        }
+
+        if(userDao.getLinkedUser(linkedUser.getUserId(), linkedUser.getLinkedUserId()) != null) {
+            throw new BadRequestException("UserId link already exists");
         }
 
         validateUserById(linkedUser.getUserId());
@@ -350,15 +360,15 @@ public class MercuryUserService {
             throw new IllegalArgumentException("LinkedUser.id has invalid value");
         }
 
-        if(userDao.getLinkedUser(id) == null) {
+        if(userDao.getLinkedUserById(id) == null) {
             throw new NotFoundException("No linked user found for id: " + id);
         }
 
         userDao.deleteLinkedUser(id);
     }
 
-    public LinkedUser getLinkedUser(int id) {
-        return userDao.getLinkedUser(id);
+    public LinkedUser getLinkedUserById(int id) {
+        return userDao.getLinkedUserById(id);
     }
 
 

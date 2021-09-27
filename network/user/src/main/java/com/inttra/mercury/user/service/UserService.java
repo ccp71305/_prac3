@@ -359,8 +359,8 @@ public class UserService {
         mercuryUserService.deleteLinkedUser(id);
     }
 
-    public LinkedUser getLinkedUser(int id) {
-        return mercuryUserService.getLinkedUser(id);
+    public LinkedUser getLinkedUserById(int id) {
+        return mercuryUserService.getLinkedUserById(id);
     }
 
 }

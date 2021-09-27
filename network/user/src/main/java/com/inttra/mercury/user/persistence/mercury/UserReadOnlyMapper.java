@@ -117,6 +117,10 @@ public interface UserReadOnlyMapper {
 
   @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           " FROM Network.LinkedUsers where id = #{id}")
-  LinkedUser getLinkedUser(@Param("id") int id);
+  LinkedUser getLinkedUserById(@Param("id") int id);
+
+  @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+          " FROM Network.LinkedUsers where userId = #{userId} and linkedUserId = #{linkedUserId}")
+  LinkedUser getLinkedUser(@Param("userId") int userId, @Param("linkedUserId") int linkedUserId );
 
 }

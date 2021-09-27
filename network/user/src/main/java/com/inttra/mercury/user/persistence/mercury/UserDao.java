@@ -197,8 +197,12 @@ public class UserDao {
         userMapper.deleteLinkedUser(id);
     }
 
-    public LinkedUser getLinkedUser(int id) {
-        return userReadOnlyMapper.getLinkedUser(id);
+    public LinkedUser getLinkedUserById(int id) {
+        return userReadOnlyMapper.getLinkedUserById(id);
+    }
+
+    public LinkedUser getLinkedUser(int userId, int linkedUserId) {
+        return userReadOnlyMapper.getLinkedUser(userId, linkedUserId);
     }
 
 }
