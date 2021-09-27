@@ -16,11 +16,32 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIShortLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocLocationTypeValues;
 import com.inttra.mercury.sefeed.dao.StatusEventHeaderInfo;
 import com.inttra.mercury.sefeed.elasticsearch.BLESSearch;
+import com.inttra.mercury.sefeed.util.CContentVO;
+import com.inttra.mercury.sefeed.util.CPartiesWithAccessVO;
+import com.inttra.mercury.sefeed.util.CVisibilityConstants;
 import lombok.extern.slf4j.Slf4j;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -37,7 +58,8 @@ public class SupplementationService {
         this.blESSearch = blESSearch;
     }
 
-    public void supplementStatusEventsExport(ExportSEPartInt exportSEPartInt, StatusEventHeaderInfo statusEventHeaderInfo,
+    public void supplementStatusEventsExport(ExportSEPartInt exportSEPartInt, CContentVO contentVO,
+                                             StatusEventHeaderInfo statusEventHeaderInfo,
                                              Booking booking) {
         try {
             if (exportSEPartInt != null) {
@@ -91,6 +113,17 @@ public class SupplementationService {
                             partyIdentifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                             partyIdentifierType.setValue(company);
                             list.add(partyIdentifierType);
+
+
+                            final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
+                            party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+
+                            final BigDecimal companyId = new BigDecimal(company);
+                            if (null != companyId) {
+                                party.setPartyIdentifierValue(companyId.toString());
+                            }
+                            contentVO.getProperties().getParties().add(party);
+
                         }
                     }
 

@@ -1,0 +1,38 @@
+{
+  "hashKey": "ffee635c-e9e8-49b6-ad19-ba97449c262a",
+  "inttraCompanyId": -100,
+  "ediId": null,
+  "moduleType": "ContainerEvent",
+  "name": null,
+  "groupName": null,
+  "priority": 9999,
+  "contextCode": null,
+  "conditions": [
+    {
+      "targetType": "TRANSACTION_PARTY_WO_4F",
+      "operator": "IN",
+      "valueType": "INTTRA_COMPANY_ID",
+      "values": [
+        "802441"
+      ]
+    }
+  ],
+  "conditionOperator": "AND",
+  "actions": [
+    {
+      "actionType": "EDI",
+      "refId": "122"
+    }
+  ],
+  "preferences": null,
+  "audit": {
+    "createdById": "NetworkAdmin",
+    "createdBy": "Network Admin",
+    "createdDateUtc": "2019-11-19T10:57:38.892Z",
+    "lastModifiedById": "NetworkAdmin",
+    "lastModifiedBy": "Network Admin",
+    "lastModifiedDateUtc": "2019-11-19T22:23:52.976914Z"
+  },
+  "activeFlag": true,
+  "customizations": null
+}

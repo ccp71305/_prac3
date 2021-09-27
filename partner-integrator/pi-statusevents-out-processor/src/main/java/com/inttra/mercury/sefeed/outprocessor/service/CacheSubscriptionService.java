@@ -9,17 +9,10 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.networkservices.NetworkServicesException;
 import com.inttra.mercury.common.vo.ContainerEvent;
-import com.inttra.mercury.common.vo.EnrichedAttributes;
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
@@ -45,43 +38,11 @@ public class CacheSubscriptionService {
     public List<Subscription> getSubscriptions(ContainerEvent containerEvent) {
         try {
             List<Subscription> listSubscriptions = subscriptionCache.get(-100);
-
-            List<Subscription> subscriptions = new ArrayList<>();
-            Map<String, Object> valuesMap = new HashMap<>();
-            List lst = getAllTransactionPartyId(containerEvent);
-
-            String eventCode = null;
-            if(containerEvent.getEnrichedAttributes() != null )
-                eventCode = containerEvent.getEnrichedAttributes().getEventCode();
-
-            if(eventCode != null)
-                valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
-
-            if (lst != null && !lst.isEmpty()) {
-                valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(containerEvent));
-            }
-            for (Subscription subscription : listSubscriptions) {
-                if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
-                        ConditionOperator.AND,
-                        valuesMap
-                )) {
-                    subscriptions.add(subscription);
-                }
-            }
-            return subscriptions;
+            return new SubscriptionHelper().filterSubscriptions(containerEvent, listSubscriptions);
         } catch (ExecutionException | UncheckedExecutionException e) {
             if (e.getCause() instanceof RecoverableException)
                 throw new RecoverableException(e.getCause());
             throw new NetworkServicesException(e);
         }
-    }
-
-    private List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {
-        EnrichedAttributes enrichedAttributes = containerEvent.getEnrichedAttributes();
-
-        if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
-            return enrichedAttributes.getTransactionPartyList();
-        }
-        return Collections.emptyList();
     }
 }
