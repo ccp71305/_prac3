@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
+import com.inttra.mercury.sso.oauth.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import lombok.extern.slf4j.Slf4j;
@@ -145,5 +146,21 @@ public class OAuthMetadataResource {
     @Path("/isOAuthhost")
     public boolean isSamlHost(@Valid @NotNull @QueryParam("hosturl") String hostUrl) {
         return oAuthMetadataService.isOAuthHost(hostUrl);
+    }
+
+    @POST
+    @Timed
+    @RolesAllowed({"SSO_ADMIN"})
+    @Path("/add/provider")
+    public OAuthMetadata addOrUpdateAuthenticationProviderName(@Context SecurityContext securityContext, @Valid @NotNull ProviderUpdateRequest providerUpdateRequest) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return oAuthMetadataService.addOrUpdateAuthenticationProviderName(loggedInUser, providerUpdateRequest);
+    }
+
+    @GET
+    @Timed
+    @Path("/authprovidernames")
+    public List<String> fetchAllAuthenticationProviderNames() {
+        return oAuthMetadataService.fetchAllAuthenticationProviderNames();
     }
 }
