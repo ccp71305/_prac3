@@ -1,6 +1,7 @@
 package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
@@ -78,4 +79,22 @@ public interface UserMapper {
 
     @Update("Update Network.`User` set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
     void activateUser(int userId);
+
+    @Insert("INSERT INTO Network.LinkedUsers" +
+            "(userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy) " +
+            "VALUES(#{linkedUser.userId}, #{linkedUser.linkedUserId}, #{linkedUser.active}, CURRENT_TIMESTAMP, #{linkedUser.createdBy}, CURRENT_TIMESTAMP, #{linkedUser.lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertLinkedUser(@Param("linkedUser") LinkedUser linkedUser);
+
+    @Update("UPDATE Network.LinkedUsers" +
+            " SET linkedUserId = #{linkedUser.linkedUserId},  active = #{linkedUser.active}, lastModifiedDate=CURRENT_TIMESTAMP, #{linkedUser.lastModifiedBy}" +
+            " WHERE id = #{linkedUser.id}")
+    void updateLinkedUser(@Param("linkedUser") LinkedUser linkedUser);
+
+    @Delete("DELETE FROM Network.LinkedUsers WHERE id = #{id}")
+    void deleteLinkedUser(@Param("id") int id);
+
+    @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.LinkedUsers where id = #{id}")
+    LinkedUser getLinkedUser(@Param("id") int id);
 }

@@ -3,6 +3,7 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
@@ -113,5 +114,9 @@ public interface UserReadOnlyMapper {
           @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
   })
   List<UserRole> getUserRoles(UserCompany userCompany);
+
+  @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+          " FROM Network.LinkedUsers where id = #{id}")
+  LinkedUser getLinkedUser(@Param("id") int id);
 
 }

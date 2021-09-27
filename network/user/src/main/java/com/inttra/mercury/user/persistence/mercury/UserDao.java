@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
@@ -180,6 +181,24 @@ public class UserDao {
 
     public void activateUser(int userId) {
         userMapper.activateUser(userId);
+    }
+
+    public LinkedUser addLinkedUser(LinkedUser linkedUser) {
+        userMapper.insertLinkedUser(linkedUser);
+        return userMapper.getLinkedUser(linkedUser.getId());
+    }
+
+    public LinkedUser updateLinkedUser(LinkedUser linkedUser) {
+        userMapper.updateLinkedUser(linkedUser);
+        return userMapper.getLinkedUser(linkedUser.getId());
+    }
+
+    public void deleteLinkedUser(int id) {
+        userMapper.deleteLinkedUser(id);
+    }
+
+    public LinkedUser getLinkedUser(int id) {
+        return userReadOnlyMapper.getLinkedUser(id);
     }
 
 }
