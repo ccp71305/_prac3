@@ -67,9 +67,11 @@ public class DynamoTableCommand extends AbstractDynamoCommand<AuthServiceConfig>
                     updateTimeToLiveIfNotExists(SamlMessageDetail.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, SAMLMetadata.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());
+                    addGsiIfNotExists(SAMLMetadata.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     // Add table for SSO - OAuth Metadata configuration
                     createTableAndWaitUntilActive(client, dynamoDBMapper, OAuthMetadata.class, 10L, 10L, config.getDynamoDbConfig().isSseEnabled());
+                    addGsiIfNotExists(OAuthMetadata.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     // Add new Table SSOMessageDetail , also enable TTL
                     createTableAndWaitUntilActive(client, dynamoDBMapper, SSOMessageDetail.class, 25L, 25L, config.getDynamoDbConfig().isSseEnabled());

@@ -2,15 +2,20 @@ package com.inttra.mercury.sso.common.services;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.common.OAuthSessionService;
 import com.inttra.mercury.sso.saml.services.common.SamlSessionService;
+import com.inttra.mercury.sso.saml.services.metadata.MetadataService;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.WebApplicationException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class SSOService {
@@ -18,6 +23,8 @@ public class SSOService {
     private SamlSessionService samlSessionService;
     private EnvironmentConfig environmentConfig;
     private OAuthSessionService oAuthSessionService;
+    private OAuthMetadataService oAuthMetadataService;
+    private MetadataService samlMetadataService;
 
     private static final String LOGIN_URL_FORMAT = "%s?redirect_url=%s";
 
@@ -25,11 +32,15 @@ public class SSOService {
     public SSOService(SamlSessionService samlSessionService,
                       UrlMappingService urlMappingService,
                       OAuthSessionService oAuthSessionService,
+                      OAuthMetadataService oAuthMetadataService,
+                      MetadataService samlMetadataService,
                       @NonNull EnvironmentConfig environmentConfig) {
         this.samlSessionService = samlSessionService;
         this.urlMappingService = urlMappingService;
         this.environmentConfig = environmentConfig;
         this.oAuthSessionService = oAuthSessionService;
+        this.oAuthMetadataService = oAuthMetadataService;
+        this.samlMetadataService = samlMetadataService;
     }
 
     public String getMappedUrl(String urlParamsBase64Encoded) {
@@ -59,5 +70,12 @@ public class SSOService {
             log.error("Error while getting user session. ", ex );
             throw new WebApplicationException(ex);
         }
+    }
+
+    public List<String> getAuthProviderNames() {
+        List<String> providerList = new ArrayList<>();
+        providerList.addAll(samlMetadataService.fetchAllExternalIDPProviderNames());
+        providerList.addAll(oAuthMetadataService.fetchAllAuthenticationProviderNames());
+        return providerList.stream().distinct().collect(Collectors.toList());
     }
 }
