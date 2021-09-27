@@ -231,6 +231,11 @@ public class HeaderLocationValidationsTest {
     @Test
     public void invalidHeaderLocationsTest() throws Exception{
         bookingRequestContract.setTransactionLocations(buildAndGetLocations(LocationTypeCategory.LEG));
+
+        assertThat(bookingRequestContract.getTransactionLocations().size()).isEqualTo(2);
+        LocationType one = bookingRequestContract.getTransactionLocations().get(0).getLocationType();
+        LocationType two = bookingRequestContract.getTransactionLocations().get(1).getLocationType();
+
         bookingRequestContract.setBookingState(BookingState.REQUEST);
         validationContext = bookingServiceTest.getContext(
             BookingState.REQUEST, LocationType.PlaceOfReceipt, null, null, null, null);
@@ -240,7 +245,8 @@ public class HeaderLocationValidationsTest {
         assertThat(errors).isNotEmpty();
         assertThat(errors).size().isEqualTo(2);
         errors.forEach(x -> x.calcMessage(bookingRequestContract, validationContext));
-        assertThat(errors.get(0)).toString().contains("Invalid LocationType");
+        assertThat(errors.get(0)).toString().contains("Invalid LocationType '" +one.name() +"'");
+        assertThat(errors.get(1)).toString().contains("Invalid LocationType '" +two.name() +"'");
     }
     
     @Test
