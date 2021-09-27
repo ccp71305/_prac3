@@ -159,7 +159,7 @@ public class OAuthMetadataResource {
 
     @GET
     @Timed
-    @Path("/authenticationprovidernames")
+    @Path("/authprovidernames")
     public List<String> fetchAllAuthenticationProviderNames() {
         return oAuthMetadataService.fetchAllAuthenticationProviderNames();
     }
