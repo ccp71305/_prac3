@@ -1,8 +1,10 @@
 package com.inttra.mercury.sso.common.services;
 
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.common.OAuthSessionService;
 import com.inttra.mercury.sso.saml.services.common.SamlSessionService;
+import com.inttra.mercury.sso.saml.services.metadata.MetadataService;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -12,6 +14,8 @@ import org.mockito.stubbing.Answer;
 import javax.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
@@ -28,17 +32,23 @@ public class SSOServiceTest {
     private EnvironmentConfig environmentConfig;
     private SamlSessionService samlSessionService;
     private OAuthSessionService oAuthSessionService;
+    private OAuthMetadataService oAuthMetadataService;
+    private MetadataService samlMetadataService;
 
     @Before
     public void setUp() throws Exception {
         urlMappingService = mock(UrlMappingService.class);
         samlSessionService = mock(SamlSessionService.class);
         oAuthSessionService = mock(OAuthSessionService.class);
+        oAuthMetadataService = mock(OAuthMetadataService.class);
+        samlMetadataService = mock(MetadataService.class);
+
         environmentConfig = EnvironmentConfig.builder()
                 .loginPortalUrl("https://login.inttra.com")
                 .build();
         when(urlMappingService.getMappedUrl(anyString())).thenReturn("https://my.inttra.com/dashboard");
-        ssoService = new SSOService(samlSessionService, urlMappingService, oAuthSessionService, environmentConfig);
+        ssoService = new SSOService(samlSessionService, urlMappingService, oAuthSessionService
+                , oAuthMetadataService, samlMetadataService, environmentConfig);
     }
 
     @Test
@@ -82,6 +92,19 @@ public class SSOServiceTest {
         verifyNoMoreInteractions(samlSessionService, urlMappingService);
     }
 
+    @Test
+    public void getAuthProviderNamesTest() {
+        when(oAuthMetadataService.fetchAllAuthenticationProviderNames()).thenReturn(Collections.singletonList("GOOGLE"));
+        when(samlMetadataService.fetchAllExternalIDPProviderNames()).thenReturn(Collections.singletonList("E2OPEN"));
+        List<String> authProviderNameList = ssoService.getAuthProviderNames();
+        Assert.assertNotNull(authProviderNameList);
+        Assert.assertEquals(2, authProviderNameList.size());
+        Assert.assertTrue(authProviderNameList.contains("GOOGLE"));
+        Assert.assertTrue(authProviderNameList.contains("E2OPEN"));
+        verify(oAuthMetadataService, times(1)).fetchAllAuthenticationProviderNames();
+        verify(samlMetadataService, times(1)).fetchAllExternalIDPProviderNames();
+        verifyNoMoreInteractions(oAuthMetadataService, samlMetadataService);
+    }
 
     private String getEncodedString(String param) {
         return Base64.getEncoder().encodeToString(param.getBytes(StandardCharsets.UTF_8));
@@ -89,5 +112,4 @@ public class SSOServiceTest {
     private String getUrlEncodedString(String param) {
         return Base64.getUrlEncoder().encodeToString(param.getBytes(StandardCharsets.UTF_8));
     }
-
 }

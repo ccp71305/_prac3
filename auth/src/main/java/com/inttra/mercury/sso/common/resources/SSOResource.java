@@ -97,4 +97,11 @@ public class SSOResource {
     public void deleteUrlMapping(@PathParam("id") Integer id) {
         urlMappingMaintenanceService.deleteUrlMapping(id);
     }
+
+    @GET
+    @Timed
+    @Path("/authproviders")
+    public List<String> getAuthProviderName() {
+        return ssoService.getAuthProviderNames();
+    }
 }

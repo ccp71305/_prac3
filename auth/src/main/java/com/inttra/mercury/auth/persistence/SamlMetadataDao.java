@@ -3,7 +3,6 @@ package com.inttra.mercury.auth.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -31,7 +30,7 @@ public class SamlMetadataDao extends DynamoDBCrudRepository<SAMLMetadata, Dynamo
 
     public Optional<SAMLMetadata> findByIDPProviderName(String idpProviderName) {
         List<SAMLMetadata> samlMetadataList =  query(IDENTITY_PROVIDER_NAME_INDEX, idpProviderName, null,
-                "idpProviderName = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+                "idpProviderName = :hashKeyValue");
         return (samlMetadataList != null && !samlMetadataList.isEmpty()) ?
                 samlMetadataList.stream().findFirst() : Optional.empty();
     }
