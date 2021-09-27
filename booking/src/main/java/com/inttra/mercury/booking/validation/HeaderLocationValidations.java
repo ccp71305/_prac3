@@ -176,7 +176,7 @@ public class HeaderLocationValidations {
                 int lfc = type.getLocationFunctionCode();
                 if(!LocationType.VALID_HEADER_LOCATIONS.contains(type)){
                     errors.add(ValidationError.builder(messages,ERROR_333333)                        
-                        .locationFunctionCode(type.getLocationFunctionCode())
+                        .locationType(type.name())
                         .build());
                 }
             }
