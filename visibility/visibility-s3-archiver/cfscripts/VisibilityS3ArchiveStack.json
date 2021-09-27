@@ -27,11 +27,6 @@
       "Type": "String",
       "Default": "us-east-1"
     },
-    "LogLevel": {
-      "Description": "Logging level",
-      "Type": "String",
-      "Default": "INFO"
-    },
     "TableStreamSNSTopic": {
       "Description": "ARN of the topic that publishes streaming events",
       "Type": "String",
@@ -213,9 +208,6 @@
         "MemorySize": 256,
         "Environment": {
           "Variables": {
-            "logLevel": {
-              "Fn::Sub": "${LogLevel}"
-            },
             "s3ArchiveBucket": {
               "Fn::Sub": "${Account}-${Environment}-${S3ArchiveBucketSuffix}"
             },

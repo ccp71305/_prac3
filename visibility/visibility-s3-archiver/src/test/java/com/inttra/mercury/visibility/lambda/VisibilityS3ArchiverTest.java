@@ -45,6 +45,9 @@ public class VisibilityS3ArchiverTest {
     @Mocked
     private AmazonS3 s3Client;
 
+    @Mocked
+    private LambdaLogger logger;
+
     private VisibilityS3Archiver visibilityS3Archiver;
 
     @Before
@@ -174,7 +177,7 @@ public class VisibilityS3ArchiverTest {
 
             @Override
             public LambdaLogger getLogger() {
-                return null;
+                return logger;
             }
         };
     }

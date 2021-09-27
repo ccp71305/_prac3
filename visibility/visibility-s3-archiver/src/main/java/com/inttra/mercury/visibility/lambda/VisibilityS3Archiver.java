@@ -23,7 +23,6 @@ import java.util.Map;
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
-
     private final String s3ArchiveBucket;
     private final ContainerEventDao containerEventDao;
     private final AmazonS3 s3Client;
@@ -32,7 +31,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     public VisibilityS3Archiver() {
         this(HandlerSupport.getS3ArchiveBucket(),
                 HandlerSupport.getContainerEventDao(),
-                HandlerSupport.newS3Client(log));
+                HandlerSupport.newS3Client());
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
@@ -73,7 +72,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 }
             }
         } catch (Exception ex) {
-            log.error("Failed to process transaction : {}", ex.getMessage(), ex);
+            log.error("Failed to process transaction : {}\n", ex.getMessage(), ex);
             throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", containerEvent), ex);
         }
         return true;
