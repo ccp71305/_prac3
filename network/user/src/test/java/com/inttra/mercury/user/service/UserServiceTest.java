@@ -342,6 +342,7 @@ public class UserServiceTest {
         return createdUser;
       }
     });
+    when(authClient.getAuthProviderNames(anyString())).thenReturn(Collections.singletonList("TESTIDPPROVIDER"));
     when(userComplianceService.doCompliance(any(User.class))).thenReturn(true);
     userService.createSSOUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
     ArgumentCaptor<User> userArgumentCaptor = ArgumentCaptor.forClass(User.class);
@@ -358,6 +359,7 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
     verify(mercuryUserService, times(1)).getUserById(1002);
+    verify(authClient, times(1)).getAuthProviderNames(anyString());
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
 }

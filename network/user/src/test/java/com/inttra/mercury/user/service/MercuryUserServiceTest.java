@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
@@ -16,6 +17,7 @@ import org.mockito.stubbing.Answer;
 import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -118,5 +120,62 @@ public class MercuryUserServiceTest {
   public void deleteUserCompany() {
     mercuryUserService.deleteUserCompany(101, 102);
     verify(userDao, times(1)).deleteUserCompany(101, 102);
+  }
+
+  @Test
+  public void addLinkedUser() {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(userDao.addLinkedUser(any(LinkedUser.class))).thenAnswer(new Answer<LinkedUser>() {
+      @Override
+      public LinkedUser answer(InvocationOnMock invocation) throws Throwable {
+        LinkedUser linkedUser = invocation.getArgument(0);
+        linkedUser.setId(1001);
+        return linkedUser;
+      }
+    });
+    when(userDao.getUserById(10001)).thenReturn(User.builder().userId(10001).build());
+    when(userDao.getUserById(10002)).thenReturn(User.builder().userId(10002).build());
+    LinkedUser linkedUser = mercuryUserService.addLinkedUser(loggedInUser, 10001, 10002);
+    Assert.assertNotNull(linkedUser);
+    Assert.assertEquals(1001, linkedUser.getId());
+    verify(userDao, times(1)).addLinkedUser(any(LinkedUser.class));
+    verify(userDao, times(2)).getUserById(anyInt());
+    verifyNoMoreInteractions(userDao);
+  }
+
+  @Test
+  public void updateLinkedUser() {
+    InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(userDao.getUserById(10001)).thenReturn(User.builder().userId(10001).build());
+    when(userDao.getUserById(10003)).thenReturn(User.builder().userId(10003).build());
+    when(userDao.getLinkedUser(1001)).thenReturn(getTestLinkedUser());
+    when(userDao.updateLinkedUser(any(LinkedUser.class))).thenAnswer(new Answer<LinkedUser>() {
+      @Override
+      public LinkedUser answer(InvocationOnMock invocation) throws Throwable {
+        return invocation.getArgument(0);
+      }
+    });
+    LinkedUser linkedUserToUpdate =  getTestLinkedUser();
+    linkedUserToUpdate.setLinkedUserId(10003);
+    linkedUserToUpdate.setActive(false);
+    LinkedUser updatedLinkedUser = mercuryUserService.updateLinkedUser(loggedInUser, linkedUserToUpdate);
+    Assert.assertNotNull(updatedLinkedUser);
+    Assert.assertEquals(10003, updatedLinkedUser.getLinkedUserId());
+    Assert.assertFalse(updatedLinkedUser.isActive());
+    verify(userDao, times(1)).updateLinkedUser(any(LinkedUser.class));
+    verify(userDao, times(2)).getUserById(anyInt());
+    verify(userDao, times(1)).getLinkedUser(1001);
+    verifyNoMoreInteractions(userDao);
+  }
+
+  private LinkedUser getTestLinkedUser() {
+    return LinkedUser.builder()
+            .id(1001)
+            .userId(10001)
+            .linkedUserId(10002)
+            .active(true)
+            .createdDate(new Date())
+            .lastModifiedDate(new Date())
+            .build();
   }
 }
