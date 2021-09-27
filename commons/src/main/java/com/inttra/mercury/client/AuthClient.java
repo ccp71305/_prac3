@@ -11,6 +11,8 @@ import javax.inject.Singleton;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.GenericType;
+import java.util.List;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
@@ -21,6 +23,7 @@ public class AuthClient {
     private final String SERVICE_KEY = "auth";
     private static final String AUTHORIZATION_STR = "Authorization";
     private static final String OTT_URI_FORMAT = "ott/%s";
+    private static final String SSO_AUTH_PROVIDERS = "sso/authproviders";
 
     private final ServiceDefinition definition;
     private final Client client;
@@ -61,6 +64,14 @@ public class AuthClient {
         final WebTarget webTarget = client.target(uri);
         final Invocation.Builder invocation = prepareAuthenticatedRequest(webTarget, token);
         return invocation.get(Token.class);
+    }
+
+    public List<String> getAuthProviderNames(String token) {
+        String uri = definition.getUri();
+        uri = uri.endsWith("/") ? uri + SSO_AUTH_PROVIDERS : uri + "/" + SSO_AUTH_PROVIDERS;
+        final WebTarget webTarget = client.target(uri);
+        final Invocation.Builder invocation = prepareAuthenticatedRequest(webTarget, token);
+        return invocation.get(new GenericType<List<String>>(){});
     }
 
     /*
