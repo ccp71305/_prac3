@@ -6,12 +6,15 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.model.ValidateResponse;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
@@ -69,7 +72,7 @@ public class UserResource {
 
     @POST
     @Path("/sso/create")
-    @RolesAllowed({"SSO_ADMIN", })
+    @RolesAllowed({"SSO_ADMIN"})
     public User createSSOUser(@Context SecurityContext securityContext, @NotNull User newUser, @NotNull @HeaderParam("Authorization") String authorization) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return userService.createSSOUser(loggedInUser, newUser, authorization);
@@ -78,8 +81,38 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}")
+    @RolesAllowed({"SSO_ADMIN"})
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return userService.getUser(loggedInUser, userId);
+    }
+
+    @POST
+    @Timed
+    @Path("/linkeduser")
+    @RolesAllowed({"SSO_ADMIN"})
+    public LinkedUser addLinkedUser(@Context SecurityContext securityContext, @Valid @NotNull LinkedUser linkedUser) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        if(linkedUser.getId() > 0) { // Update flow
+            return userService.updateLinkedUser(loggedInUser, linkedUser);
+        }
+        else {
+            return userService.addLinkedUser(loggedInUser, linkedUser.getUserId(), linkedUser.getLinkedUserId());
+        }
+    }
+
+    @DELETE
+    @Timed
+    @Path("/linkeduser")
+    @RolesAllowed({"SSO_ADMIN"})
+    public void deleteLinkedUser(int id) {
+        userService.deleteLinkedUser(id);
+    }
+
+    @GET
+    @Timed
+    @Path("/linkeduser")
+    public LinkedUser getLinkedUserById(int id) {
+        return userService.getLinkedUserById(id);
     }
 }

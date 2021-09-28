@@ -3,6 +3,7 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
@@ -34,8 +35,8 @@ public interface UserReadOnlyMapper {
   @Select(SELECT_USER + "where u.userId = #{userId}")
   User getUserById(int userId);
 
-  @Select(SELECT_USER + "where u.login = #{loginName}")
-  User validateUserLoginName(String loginName);
+  @Select(SELECT_USER + "where u.login = #{loginName} and u.idpProvider = #{idpProvider}")
+  User validateUserLoginName(@Param("loginName")String loginName, @Param("idpProvider") String idpProvider);
 
   @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
           "LEFT JOIN Module m ON m.code = e.module " +
@@ -113,5 +114,13 @@ public interface UserReadOnlyMapper {
           @Result(column = "lastModifiedDt", property = "lastModifiedDateUtc")
   })
   List<UserRole> getUserRoles(UserCompany userCompany);
+
+  @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+          " FROM Network.LinkedUsers where id = #{id}")
+  LinkedUser getLinkedUserById(@Param("id") int id);
+
+  @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+          " FROM Network.LinkedUsers where userId = #{userId} and linkedUserId = #{linkedUserId}")
+  LinkedUser getLinkedUser(@Param("userId") int userId, @Param("linkedUserId") int linkedUserId );
 
 }

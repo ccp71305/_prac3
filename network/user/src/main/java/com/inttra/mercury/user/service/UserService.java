@@ -8,8 +8,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
-import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
@@ -99,6 +100,12 @@ public class UserService {
         if (Strings.isNullOrEmpty(user.getIdpProvider()) || IDP_PROVIDER_INTTRA.equalsIgnoreCase(user.getIdpProvider())) {
             throw new IllegalArgumentException("Invalid or empty IDPProvider ID.");
         }
+
+        List<String> configuredSSOAuthProviders =  authClient.getAuthProviderNames(token);
+        if(!configuredSSOAuthProviders.stream().anyMatch(provider -> provider.equalsIgnoreCase(user.getIdpProvider()))) {
+            throw new IllegalArgumentException("Invalid Auth Provider ID.");
+        }
+
         user.setUserType(NEW_USER);
         user.setCreatedBy(inttraPrincipal.getId());
         validateUserBeforeAdd(user);
@@ -199,7 +206,7 @@ public class UserService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (mercuryUserService.checkLoginExists(user.getLoginName())) {
+        if (mercuryUserService.checkLoginExists(user.getLoginName(), user.getIdpProvider())) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
 
@@ -338,6 +345,22 @@ public class UserService {
             }
         }
         throw new WebApplicationException(Response.Status.FORBIDDEN);
+    }
+
+    public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {
+        return mercuryUserService.addLinkedUser(loggedInUser,userId, linkedUserId);
+    }
+
+    public LinkedUser updateLinkedUser(InttraPrincipal loggedInUser, LinkedUser linkedUser) {
+        return mercuryUserService.updateLinkedUser(loggedInUser, linkedUser);
+    }
+
+    public void deleteLinkedUser(int id) {
+        mercuryUserService.deleteLinkedUser(id);
+    }
+
+    public LinkedUser getLinkedUserById(int id) {
+        return mercuryUserService.getLinkedUserById(id);
     }
 
 }

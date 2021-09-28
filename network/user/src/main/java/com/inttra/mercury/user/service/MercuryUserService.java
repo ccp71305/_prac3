@@ -9,6 +9,7 @@ import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
@@ -16,6 +17,8 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.ws.rs.BadRequestException;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -133,12 +136,12 @@ public class MercuryUserService {
     }
 
 
-    public boolean checkLoginExists(String loginName) {
-        if (Strings.isNullOrEmpty(loginName)) {
+    public boolean checkLoginExists(String loginName, String idpProvider) {
+        if (Strings.isNullOrEmpty(loginName) || Strings.isNullOrEmpty(idpProvider)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        if (userDao.validateLoginName(loginName) != null) {
+        if (userDao.validateLoginName(loginName, idpProvider) != null) {
             return true;
         } else {
             return false;
@@ -313,6 +316,69 @@ public class MercuryUserService {
             userDao.activateUser(user.getUserId());
         }
     }
+
+    public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {
+        validateUserById(userId);
+        validateUserById(linkedUserId);
+
+        if(userDao.getLinkedUser(userId, linkedUserId) != null) {
+            throw new BadRequestException("UserId link already exists");
+        }
+
+        LinkedUser linkedUser = LinkedUser.builder()
+                .userId(userId)
+                .linkedUserId(linkedUserId)
+                .active(true)
+                .createdBy(loggedInUser.getName())
+                .lastModifiedBy(loggedInUser.getName())
+                .build();
+        return userDao.addLinkedUser(linkedUser);
+    }
+
+    public LinkedUser updateLinkedUser(InttraPrincipal loggedInUser, LinkedUser linkedUser) {
+
+        if(linkedUser == null || linkedUser.getId() == 0) {
+            throw new IllegalArgumentException("LinkedUser.id has invalid value");
+        }
+
+        if(userDao.getLinkedUserById(linkedUser.getId()) == null) {
+            throw new NotFoundException("No linked user found for id: " + linkedUser.getId());
+        }
+
+        if(userDao.getLinkedUser(linkedUser.getUserId(), linkedUser.getLinkedUserId()) != null) {
+            throw new BadRequestException("UserId link already exists");
+        }
+
+        validateUserById(linkedUser.getUserId());
+        validateUserById(linkedUser.getLinkedUserId());
+        linkedUser.setLastModifiedBy(loggedInUser.getName());
+        return userDao.updateLinkedUser(linkedUser);
+    }
+
+    public void deleteLinkedUser(int id) {
+        if(id == 0) {
+            throw new IllegalArgumentException("LinkedUser.id has invalid value");
+        }
+
+        if(userDao.getLinkedUserById(id) == null) {
+            throw new NotFoundException("No linked user found for id: " + id);
+        }
+
+        userDao.deleteLinkedUser(id);
+    }
+
+    public LinkedUser getLinkedUserById(int id) {
+        return userDao.getLinkedUserById(id);
+    }
+
+
+    private void validateUserById(int userId) {
+        if(userDao.getUserById(userId) == null) {
+            throw new NotFoundException("No user found for id: " + userId);
+        }
+    }
+
+
 
     private Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
 

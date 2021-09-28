@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
+import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
@@ -89,8 +90,8 @@ public class UserDao {
         return user;
     }
 
-    public User validateLoginName(String loginName) {
-        return userReadOnlyMapper.validateUserLoginName(loginName);
+    public User validateLoginName(String loginName, String idpProvider) {
+        return userReadOnlyMapper.validateUserLoginName(loginName, idpProvider);
     }
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
@@ -180,6 +181,28 @@ public class UserDao {
 
     public void activateUser(int userId) {
         userMapper.activateUser(userId);
+    }
+
+    public LinkedUser addLinkedUser(LinkedUser linkedUser) {
+        userMapper.insertLinkedUser(linkedUser);
+        return userMapper.getLinkedUser(linkedUser.getId());
+    }
+
+    public LinkedUser updateLinkedUser(LinkedUser linkedUser) {
+        userMapper.updateLinkedUser(linkedUser);
+        return userMapper.getLinkedUser(linkedUser.getId());
+    }
+
+    public void deleteLinkedUser(int id) {
+        userMapper.deleteLinkedUser(id);
+    }
+
+    public LinkedUser getLinkedUserById(int id) {
+        return userReadOnlyMapper.getLinkedUserById(id);
+    }
+
+    public LinkedUser getLinkedUser(int userId, int linkedUserId) {
+        return userReadOnlyMapper.getLinkedUser(userId, linkedUserId);
     }
 
 }
