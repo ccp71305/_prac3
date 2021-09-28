@@ -255,8 +255,11 @@ public class MercuryUserService {
         return userDao.getLatestUserOfacStatusForUserId(userId);
     }
 
-
     public User getUserById(int userId) {
+        return getUserById(userId, false);
+    }
+
+    public User getUserById(int userId, boolean writeConsistent) {
         User user;
         LegacyUserDetails legacyUserDetails = legacyUserDao.getUserDetails(userId);
         if(legacyUserDetails != null) {
@@ -265,7 +268,7 @@ public class MercuryUserService {
             user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
             return user;
         } else {
-            user = userDao.getUserById(userId);
+            user = userDao.getUserById(userId, writeConsistent);
             if (user == null) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
@@ -373,7 +376,7 @@ public class MercuryUserService {
 
 
     private void validateUserById(int userId) {
-        if(userDao.getUserById(userId) == null) {
+        if(userDao.getUserById(userId, true) == null) {
             throw new NotFoundException("No user found for id: " + userId);
         }
     }

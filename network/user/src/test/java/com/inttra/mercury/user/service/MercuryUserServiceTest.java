@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -133,13 +134,13 @@ public class MercuryUserServiceTest {
         return linkedUser;
       }
     });
-    when(userDao.getUserById(10001)).thenReturn(User.builder().userId(10001).build());
-    when(userDao.getUserById(10002)).thenReturn(User.builder().userId(10002).build());
+    when(userDao.getUserById(10001, true)).thenReturn(User.builder().userId(10001).build());
+    when(userDao.getUserById(10002, true)).thenReturn(User.builder().userId(10002).build());
     LinkedUser linkedUser = mercuryUserService.addLinkedUser(loggedInUser, 10001, 10002);
     Assert.assertNotNull(linkedUser);
     Assert.assertEquals(1001, linkedUser.getId());
     verify(userDao, times(1)).addLinkedUser(any(LinkedUser.class));
-    verify(userDao, times(2)).getUserById(anyInt());
+    verify(userDao, times(2)).getUserById(anyInt(), anyBoolean());
     verify(userDao, times(1)).getLinkedUser(anyInt(), anyInt());
     verifyNoMoreInteractions(userDao);
   }
@@ -147,8 +148,8 @@ public class MercuryUserServiceTest {
   @Test
   public void updateLinkedUser() {
     InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-    when(userDao.getUserById(10001)).thenReturn(User.builder().userId(10001).build());
-    when(userDao.getUserById(10003)).thenReturn(User.builder().userId(10003).build());
+    when(userDao.getUserById(10001, true)).thenReturn(User.builder().userId(10001).build());
+    when(userDao.getUserById(10003, true)).thenReturn(User.builder().userId(10003).build());
     when(userDao.getLinkedUserById(1001)).thenReturn(getTestLinkedUser());
     when(userDao.updateLinkedUser(any(LinkedUser.class))).thenAnswer(new Answer<LinkedUser>() {
       @Override
@@ -164,7 +165,7 @@ public class MercuryUserServiceTest {
     Assert.assertEquals(10003, updatedLinkedUser.getLinkedUserId());
     Assert.assertFalse(updatedLinkedUser.isActive());
     verify(userDao, times(1)).updateLinkedUser(any(LinkedUser.class));
-    verify(userDao, times(2)).getUserById(anyInt());
+    verify(userDao, times(2)).getUserById(anyInt(), anyBoolean());
     verify(userDao, times(1)).getLinkedUserById(1001);
     verify(userDao, times(1)).getLinkedUser(anyInt(), anyInt());
     verifyNoMoreInteractions(userDao);

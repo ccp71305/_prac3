@@ -114,7 +114,7 @@ public class UserService {
             mercuryUserService.activateUser(newUser);
         }
         CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
-        return getUser(inttraPrincipal, user.getUserId());
+        return mercuryUserService.getUserById(newUser.getUserId(), true);
     }
 
     private boolean complianceCheckPassed(InttraPrincipal loggedInUser, User user) {
