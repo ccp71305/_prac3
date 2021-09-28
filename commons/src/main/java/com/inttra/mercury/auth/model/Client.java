@@ -102,4 +102,9 @@ public class Client extends InttraPrincipal {
     public String getName() {
         return this.clientName;
     }
+
+    @JsonIgnore
+    public Set<String> getAllRoles() {
+        return this.roles;
+    }
 }
