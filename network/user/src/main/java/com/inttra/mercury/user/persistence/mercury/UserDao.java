@@ -158,8 +158,8 @@ public class UserDao {
         userMapper.updateOfacStatusForUser(userOfacStatus);
     }
 
-    public User getUserById(int userId) {
-        User user = userReadOnlyMapper.getUserById(userId);
+    public User getUserById(int userId, boolean writeConsistent) {
+        User user = writeConsistent ? userMapper.getUserById(userId) : userReadOnlyMapper.getUserById(userId);
         if (user != null && user.getNetworkParticipantId() != null) {
             Address address = userReadOnlyMapper.getAddressByNetworkParticipantId(user.getNetworkParticipantId());
             user.setAddress(address);
