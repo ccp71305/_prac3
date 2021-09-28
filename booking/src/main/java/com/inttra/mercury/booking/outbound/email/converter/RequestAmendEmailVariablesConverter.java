@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
@@ -18,6 +19,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -31,6 +34,21 @@ public class RequestAmendEmailVariablesConverter {
         this.emailSenderConfig = emailSenderConfig;
         this.clock = clock;
     }
+    
+    private boolean getComplianceDetails(BookingRequestContract contract){
+        List<ManifestFiler> complianceDetails = contract.getComplianceDetails();
+        Optional<String> filerId;
+        if(complianceDetails != null && !complianceDetails.isEmpty()){
+            // There can be only 2 segments with 'CCI' Text Subject Code Qualifer, either 'AMS' or 'NVO' 
+            // as Free Text Value Code. Of this the filer Id will have value only when the Free Text Value code is 'NVO' 
+            // and will correspond to SCAC code of the NVO. 
+            
+            filerId = complianceDetails.stream().map(mf -> mf.getFilerID()).filter(Objects::nonNull).findFirst();
+            return filerId.isPresent();
+        }else{
+            return false;
+        }
+    }
 
     public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<TranslatedDiff>  diff) {
         Map<String, Object> vars = new HashMap<>();
@@ -39,10 +57,8 @@ public class RequestAmendEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("transactionContact", contract.getTransactionContact());
-        vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag()
-            || (contract.getComplianceDetails() != null && StringUtils.isNotEmpty(contract.getComplianceDetails().getFilerID()))
-        );
+        vars.put("transactionContact", contract.getTransactionContact());        
+        vars.put("ShowCustomerPreference", contract.isPerContainerReleaseFlag() || getComplianceDetails(contract));
 
 
         vars.put("Version", version);

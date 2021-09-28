@@ -37,10 +37,10 @@
   "cargoOutofGaugeIndicator" : true,
   "moveType" : "DoorToPort",
   "serviceType" : "FCLLCL",
-  "complianceDetails" : {
+  "complianceDetails" : [{
     "filer" : "Carrier",
     "filerID" : "FILE"
-  },
+  }],
   "generalComments" : [ "_2VpgLla", "_0ep3PAte0" ],
   "customerChangeSummary" : [ ],
   "transactionLocations" : [{
