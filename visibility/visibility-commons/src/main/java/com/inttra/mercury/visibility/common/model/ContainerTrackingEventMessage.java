@@ -34,9 +34,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Data
@@ -81,10 +81,10 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     @Override
     public int compareTo(ContainerTrackingEventMessage other) {
-        if (statusDate == null || other == null || other.statusDate == null) {
-            throw new IllegalStateException("Missing required fields for comparison: " + statusDate + " " + other + " " + other.statusDate);
+        if (transactionDate == null || other == null || other.transactionDate == null) {
+            throw new IllegalStateException("Missing required fields for comparison: " + transactionDate + " " + other);
         }
-        return statusDate.getDateValue().compareTo(other.statusDate.getDateValue());
+        return transactionDate.compareTo(other.getTransactionDate());
     }
 
     private class ObjectPopulator {
@@ -194,7 +194,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             ContainerEventEnrichedProperties containerEventEnrichedProperties = containerEvent.getEnrichedProperties();
             if (containerEventSubmission != null && containerEventEnrichedProperties != null) {
                 populateCarrierId(containerEventEnrichedProperties.getCarrierNetworkParticipant());
-                transactionDate = containerEvent.getCreatedDate().toLocalDateTime();
+                transactionDate = containerEvent.getCreatedDate().atZoneSameInstant(ZoneId.of("UTC")).toLocalDateTime();
                 bookingNumber = containerEvent.getBookingNumber();
                 billOfLading = containerEvent.getBillOfLading();
                 inttraReferenceNumber = containerEvent.getBkInttraReferenceNumber() != null ? containerEvent.getBkInttraReferenceNumber() : containerEvent.getSiInttraReferenceNumber();
