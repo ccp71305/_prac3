@@ -40,7 +40,8 @@ public interface LocationAliasReadOnlyMapper {
             " WHERE " +
             "ownerType = #{ownerType} AND " +
             "ownerId  = #{ownerId} AND " +
-            "refId = #{refId} ",
+            "refId = #{refId} AND " +
+            "active = true " +
             "ORDER BY prime DESC LIMIT 1"})
     LocationAlias findByReferencedId(@Param("ownerType") OwnerEntityType ownerType, @Param("ownerId") int ownerId, @Param("refId") int refId);
 
