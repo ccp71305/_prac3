@@ -301,6 +301,17 @@ public class UserService {
         }
     }
 
+    public User getSSOUserByLogin(String loginName, String idpProvider) {
+        if (Strings.isNullOrEmpty(loginName) || Strings.isNullOrEmpty(idpProvider)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+        User user = userDao.getUserbyLogin(loginName, idpProvider);
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        return prepareUser(user);
+    }
+
     public User getUserById(int userId) throws WebApplicationException {
         PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
 

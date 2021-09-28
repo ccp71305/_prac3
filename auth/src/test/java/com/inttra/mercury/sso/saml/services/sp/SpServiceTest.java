@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
@@ -47,6 +48,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_ENTITY_ID;
@@ -84,6 +86,7 @@ public class SpServiceTest {
     private UserService userService = mock(UserService.class);
     private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
     private HostEvaluationService hostEvaluationService =  mock(HostEvaluationService.class);
+    private ServiceCache<String, String> entityAuthProviderMappingCache = mock(ServiceCache.class);
 
     @Before
     public void setUp() throws Exception {
@@ -99,13 +102,15 @@ public class SpServiceTest {
 
         User user = User.builder().emailAddress("test@test.com").userStatus("ACTIVE").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
         User ofacFaileduser = User.builder().emailAddress("ofacFailedUser@test.com").userOfacStatus("USER_REJECTED").roles(Collections.emptySet()).entitlements(Collections.emptySet()).build();
-        when(userService.getUserByLogin("test@test.com")).thenReturn(user);
-        when(userService.getUserByLogin("ofacFailedUser@test.com")).thenReturn(ofacFaileduser);
+        when(userService.getSSOUserByLogin("test@test.com", "E2OPEN")).thenReturn(user);
+        when(userService.getSSOUserByLogin("ofacFailedUser@test.com", "E2OPEN")).thenReturn(ofacFaileduser);
         when(userService.getScope(Mockito.any())).thenReturn("SCOPES");
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
+        when(entityAuthProviderMappingCache.getValue(anyString())).thenReturn(Optional.of("E2OPEN"));
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService, hostEvaluationService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
+                hostEvaluationService, entityAuthProviderMappingCache);
     }
 
     @Test

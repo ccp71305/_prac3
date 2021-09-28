@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.saml.services.idp;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
@@ -10,6 +11,7 @@ import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
@@ -57,6 +59,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.sso.cache.SSOCacheModule.ENTITY_ID_AUTH_PROVIDER_CACHE;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildAssertion;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
@@ -82,10 +85,13 @@ public class IdpService extends SamlService {
     public IdpService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService,
-                      SamlMessageStorageService samlMessageStorageService, UserService userService, HostEvaluationService hostEvaluationService) throws URISyntaxException {
+                      SamlMessageStorageService samlMessageStorageService, UserService userService,
+                      HostEvaluationService hostEvaluationService,
+                      @Named(ENTITY_ID_AUTH_PROVIDER_CACHE) ServiceCache<String, String> entityIdAuthProviderNamesCache) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getIdp().getEntityId(), samlMessageStorageService, userService, hostEvaluationService);
+                samlConfig.getIdp().getEntityId(), samlMessageStorageService, userService,
+                hostEvaluationService, entityIdAuthProviderNamesCache);
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;

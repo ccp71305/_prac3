@@ -3,11 +3,13 @@ package com.inttra.mercury.sso.saml.services.sp;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
@@ -64,6 +66,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import static com.inttra.mercury.sso.cache.SSOCacheModule.ENTITY_ID_AUTH_PROVIDER_CACHE;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
@@ -100,10 +103,12 @@ public class SpService extends SamlService {
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageStorageService samlMessageStorageService, UserService userService,
-                     HostEvaluationService hostEvaluationService) {
+                     HostEvaluationService hostEvaluationService,
+                     @Named(ENTITY_ID_AUTH_PROVIDER_CACHE) ServiceCache<String, String> entityIdAuthProviderNamesCache) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
-                samlConfig.getSp().getEntityId(), samlMessageStorageService, userService, hostEvaluationService);
+                samlConfig.getSp().getEntityId(), samlMessageStorageService, userService,
+                hostEvaluationService, entityIdAuthProviderNamesCache);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
@@ -188,7 +193,12 @@ public class SpService extends SamlService {
         if (StringUtils.isEmpty(userId)) {
             throw new ValidationException("UserId is missing in nameId element");
         }
-        User samlUser = userService.getUserByLogin(userId);
+
+        String idpProviderName = getAuthenticationProviderNameFromEntityId(samlResponse.getIssuer().getValue()).orElse(null);
+        if(Strings.isNullOrEmpty(idpProviderName)) {
+            throw new ValidationException("Authentication Provider Name is not configured for: " + samlResponse.getIssuer().getValue());
+        }
+        User samlUser = userService.getSSOUserByLogin(userId, idpProviderName);
         if (!isValidUser(samlUser)) {
             throw new SecurityException("User not found or not active for the given userId: " + userId);
         }

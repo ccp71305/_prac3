@@ -46,6 +46,15 @@ public class UserDao {
         return user;
     }
 
+    public User getUserbyLogin(String loginName, String idpProvider) {
+        User user = mapperReadOnly.getUserByLoginAndProvider(loginName, idpProvider);
+        if (user != null) {
+            Address address = mapperReadOnly.getAddress(user.getNetworkParticipantId());
+            user.setAddress(address);
+        }
+        return user;
+    }
+
     public User validateLoginName(String loginName) {
         return mapperReadOnly.validateUserLoginName(loginName);
     }
