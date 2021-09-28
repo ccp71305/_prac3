@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
@@ -92,6 +93,7 @@ public class IdpServiceTest {
     private SamlMessageStorageService samlMessageStorageService = mock(SamlMessageStorageService.class);
     private UserService userService = mock(UserService.class);
     private HostEvaluationService hostEvaluationService =  mock(HostEvaluationService.class);
+    private ServiceCache<String, String> entityAuthProviderMappingCache = mock(ServiceCache.class);
 
     public static final String IDP_TESTFILES_PATH_FORMAT = "sso/saml/idp/testfiles/%s";
 
@@ -104,7 +106,8 @@ public class IdpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService, hostEvaluationService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
+                hostEvaluationService, entityAuthProviderMappingCache);
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(INTTRA_IDP_METADATA_FILE));
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(E2OPEN_IDP_ENTITY_ID))).thenReturn(getIdpMetadata(E2OPEN_IDP_METADATA_FILE));
         when(mockMetadataManager.getEntityDescriptor(Mockito.eq(INTTRA_SP_ENTITY_ID))).thenReturn(getSpMetadata(INTTRA_SP_METADATA_FILE));
@@ -254,7 +257,8 @@ public class IdpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig(SamlTestHelper.getIdpConfigWithCustomization(), SamlTestHelper.getSpConfig());
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService, hostEvaluationService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
+                hostEvaluationService, entityAuthProviderMappingCache);
 
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);

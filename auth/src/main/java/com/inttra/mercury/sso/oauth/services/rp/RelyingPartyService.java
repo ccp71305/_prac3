@@ -184,7 +184,11 @@ public class RelyingPartyService {
             String userId = getUserId(oAuthMetadata.getClientInfo(), idTokenClaimsSet);
             log.info(String.format("StateId: %s - User: %s", state, userId));
 
-            User oauthUser = userService.getUserByLogin(userId);
+            if(Strings.isNullOrEmpty(oAuthMetadata.getAuthenticationProviderName())) {
+                throw new IllegalStateException("Authentication provider name cannot be empty for : " + oAuthMetadata.getId());
+            }
+
+            User oauthUser = userService.getSSOUserByLogin(userId, oAuthMetadata.getAuthenticationProviderName());
             if(!isValidUser(oauthUser)) {
                 throw new OIDAuthenticationException("Invalid user id " + userId);
             }

@@ -26,6 +26,7 @@ public class Utils {
                 .build();
         return OAuthMetadata.builder()
                 .id(OAuthUtils.parseOIDCProviderMetadata(metadata).getIssuer().getValue())
+                .authenticationProviderName("GOOGLE")
                 .metadataType(OAuthMetadataType.PROVIDER)
                 .activeFlag(true)
                 .audit(new Audit(inttraPrincipal))

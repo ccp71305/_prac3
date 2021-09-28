@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.sso.SSOHelper;
@@ -56,6 +57,7 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
@@ -90,13 +92,15 @@ public abstract class SamlService extends CredentialService {
     private SamlMessageStorageService samlMessageStorageService;
     private HostEvaluationService hostEvaluationService;
 
+    private ServiceCache<String, String> entityIdAuthProviderNamesCache;
 
     @Inject
     protected SamlService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                           EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                           MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
                           String hostEntityId, SamlMessageStorageService samlMessageStorageService, UserService userService,
-                          HostEvaluationService hostEvaluationService) {
+                          HostEvaluationService hostEvaluationService,
+                          ServiceCache<String, String> entityIdAuthProviderNamesCache) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -113,6 +117,7 @@ public abstract class SamlService extends CredentialService {
         this.hostEvaluationService = hostEvaluationService;
         this.samlMessageStorageService = samlMessageStorageService;
         this.userService = userService;
+        this.entityIdAuthProviderNamesCache = entityIdAuthProviderNamesCache;
     }
 
     public String getHostEntityId() {
@@ -350,5 +355,9 @@ public abstract class SamlService extends CredentialService {
             log.error("User Info Parse Exception", ioe);
         }
         return null;
+    }
+
+    protected Optional<String> getAuthenticationProviderNameFromEntityId(String entityId) {
+        return entityIdAuthProviderNamesCache.getValue(entityId);
     }
 }

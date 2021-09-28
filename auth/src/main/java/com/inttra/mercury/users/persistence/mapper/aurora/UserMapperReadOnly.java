@@ -8,6 +8,7 @@ import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
@@ -23,10 +24,13 @@ public interface UserMapperReadOnly {
     @Select(SELECT_USER + "where u.userId = #{userId}")
     User getUserById(int userId);
 
-    @Select(SELECT_USER + "where u.login = #{loginName} and userStatus <> 'DELETED'")
+    @Select(SELECT_USER + "where u.login = #{loginName} and userStatus <> 'DELETED' limit 1")  // temp workaround for TL
     User getUserByLogin(String loginName);
 
-    @Select(SELECT_USER + "where u.login = #{loginName}")
+    @Select(SELECT_USER + "where u.login = #{loginName} and userStatus <> 'DELETED' and u.idpProvider = #{idpProvider}")
+    User getUserByLoginAndProvider(@Param("loginName") String loginName, @Param("idpProvider") String idpProvider);
+
+    @Select(SELECT_USER + "where u.login = #{loginName} limit 1") // temp workaround for TL
     User validateUserLoginName(String loginName);
 
     @Select("SELECT u.userId, LU.USER_ID as legacyUserId, u.networkParticipantId, np.inttraCompanyId as companyId, u.login as loginName, u.password, u.userStatus, u.loginFailure, " +
@@ -35,7 +39,7 @@ public interface UserMapperReadOnly {
             "JOIN UserCompany uc on u.userId = uc.userId and uc.preferred = 1 " +
             "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId " +
-            "where u.login = #{loginName}")
+            "where u.login = #{loginName} limit 1") // temp workaround for TL
     User getUserForLogin(String loginName);
 
     @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
