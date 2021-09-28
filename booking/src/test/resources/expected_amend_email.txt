@@ -56,10 +56,8 @@ BOOKER
 --------------------------------------------------
 Move Type:  Door To Port
 Customer Transaction Assembled Date:  2019-01-08
-NVOCC Filing US Customs AMS:  FILE
 
 CUSTOMER PREFERENCES
-   Customer to Perform AMS Filing
 
 CUSTOMER COMMENTS
    _2VpgLla

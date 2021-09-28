@@ -26,10 +26,10 @@
     }
   ],
   "cargoOutofGaugeIndicator": null,
-  "complianceDetails": {
+  "complianceDetails": [{
     "filer": "Carrier",
     "filerID": null
-  },
+  }],
   "contractVersion": null,
   "creationDate": {
     "dateFormat": "CCYYMMDDHHMM",

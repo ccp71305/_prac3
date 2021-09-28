@@ -154,7 +154,7 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     @Valid
     @ApiModelProperty(value = "Indicates who files the manifest; Use ManifestFiler model CUSTOMER or Carrier_NVO - If carrier, ID is SCAC (required)- CUSTOMER no ID required")
-    private ManifestFiler complianceDetails;
+    private List<ManifestFiler> complianceDetails;
 
     @JsonProperty
     @Valid
