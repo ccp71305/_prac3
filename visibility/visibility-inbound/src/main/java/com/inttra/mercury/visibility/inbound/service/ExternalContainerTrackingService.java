@@ -135,9 +135,9 @@ public class ExternalContainerTrackingService {
                     .values()
                     .stream()
                     .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
-                    .sorted(Comparator.reverseOrder())
+                    .sorted(Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate).reversed())
                     .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentReference)).values().stream()
-                    .map(this::extractEventsWithLastOrNullInttraReference)
+                    .map(this::extractEventsWithLastBookingOrBillOfLadingReference)
                     .map(Container::new)
                     .sorted(Comparator.reverseOrder())
                     .collect(Collectors.toList());
@@ -146,11 +146,23 @@ public class ExternalContainerTrackingService {
         return Collections.emptyList();
     }
 
-    private List<ContainerTrackingEventMessage> extractEventsWithLastOrNullInttraReference(List<ContainerTrackingEventMessage> eventList) {
+    private List<ContainerTrackingEventMessage> extractEventsWithLastBookingOrBillOfLadingReference(List<ContainerTrackingEventMessage> eventList) {
         if (!eventList.isEmpty()) {
-            String lastInttraBookingReference = CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getInttraBookingReference);
+            boolean useBooking = CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getCarrierBookingReference) != null;
+            String lastReference = useBooking
+                    ? CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getCarrierBookingReference)
+                    : CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getBillOfLadingNumber);
             return eventList.stream()
-                .filter(e -> e.getInttraBookingReference() == null || e.getInttraBookingReference().equals(lastInttraBookingReference))
+                .filter(e -> {
+                    String eventReference = useBooking
+                            ? e.getCarrierBookingReference()
+                            : e.getBillOfLadingNumber();
+                    boolean show = lastReference.equalsIgnoreCase(eventReference);
+                    if (!show) {
+                        logger.info("Container {} on {} at {} with status {} and Reference {} is filtered out", e.getEquipmentReference(), e.getEventDateTime().getDateValue(), e.getEventLocation().getUnLocode(), e.getEventTypeCode(), eventReference);
+                    }
+                    return show;
+                })
                 .collect(Collectors.toList());
         }
         return eventList;
