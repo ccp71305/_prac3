@@ -81,10 +81,10 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
 
     @Override
     public int compareTo(ContainerTrackingEventMessage other) {
-        if (transactionDate == null || other == null || other.transactionDate == null) {
-            throw new IllegalStateException("Missing required fields for comparison: " + transactionDate + " " + other);
+        if (statusDate == null || other == null || other.statusDate == null) {
+            throw new IllegalStateException("Missing required fields for comparison: " + statusDate + " " + other);
         }
-        return transactionDate.compareTo(other.getTransactionDate());
+        return statusDate.getDateValue().compareTo(other.statusDate.getDateValue());
     }
 
     private class ObjectPopulator {
