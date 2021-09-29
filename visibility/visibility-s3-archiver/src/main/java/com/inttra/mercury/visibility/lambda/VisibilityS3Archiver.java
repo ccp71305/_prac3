@@ -22,6 +22,9 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +51,11 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                     JoranConfigurator configurator = new JoranConfigurator();
                     configurator.setContext(context);
                     context.reset();
-                    configurator.doConfigure(getClass().getResourceAsStream("logback.xml"));
+                    InputStream logbackStream = getClass().getResourceAsStream("logback.xml");
+                    if (logbackStream == null) {
+                        logbackStream = Files.newInputStream(Paths.get("logback.xml"));
+                    }
+                    configurator.doConfigure(logbackStream);
                 }
             } catch (JoranException je) {
                 // StatusPrinter will handle this
