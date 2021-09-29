@@ -1,10 +1,5 @@
 package com.inttra.mercury.visibility.lambda;
 
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.LoggerContext;
-import ch.qos.logback.classic.joran.JoranConfigurator;
-import ch.qos.logback.core.joran.spi.JoranException;
-import ch.qos.logback.core.util.StatusPrinter;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -22,9 +17,6 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
@@ -44,25 +36,6 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
         try {
-            // load logback setup manually - AWS lambda not reading XML file from resource
-            LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
-            try {
-                if (Level.ERROR != context.getLogger("ROOT").getLevel()) {
-                    JoranConfigurator configurator = new JoranConfigurator();
-                    configurator.setContext(context);
-                    context.reset();
-                    InputStream logbackStream = getClass().getResourceAsStream("logback.xml");
-                    if (logbackStream == null) {
-                        logbackStream = Files.newInputStream(Paths.get("logback.xml"));
-                    }
-                    configurator.doConfigure(logbackStream);
-                }
-            } catch (JoranException je) {
-                // StatusPrinter will handle this
-            }
-            StatusPrinter.printInCaseOfErrorsOrWarnings(context);
-
-            log.info("Init Constructor");
             this.s3ArchiveBucket = s3ArchiveBucket;
             this.containerEventDao = containerEventDao;
             this.s3Client = s3Client;
@@ -74,7 +47,6 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         } catch (Exception e) {
             log.error("Failed to initialize", e);
         }
-
     }
 
     @Override
