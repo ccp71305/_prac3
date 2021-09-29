@@ -10,6 +10,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
+import com.inttra.mercury.txtracking.report.ReportService;
 import com.inttra.mercury.txtracking.service.ReprocessException;
 import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
@@ -28,7 +29,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+import java.util.List;
 import java.util.Map;
+import  com.inttra.mercury.txtracking.report.ReportScheduler;
 
 @Singleton
 @Path("/utility/tx-tracking")
@@ -38,11 +41,16 @@ import java.util.Map;
 public class TxTrackingResource {
     private final TxTrackingService service;
     private final ReprocessService reprocessService;
+    private final ReportService reportService;
+    private final ReportScheduler scheduler;
 
     @Inject
-    public TxTrackingResource(TxTrackingService service, ReprocessService reprocessService) {
+    public TxTrackingResource(TxTrackingService service, ReprocessService reprocessService, ReportService reportService,
+                              ReportScheduler scheduler) {
         this.service = service;
         this.reprocessService = reprocessService;
+        this.reportService = reportService;
+        this.scheduler = scheduler;
     }
 
     @GET
@@ -141,5 +149,25 @@ public class TxTrackingResource {
             return Response.serverError().entity(ex.getReprocessResponse()).build();
         }
         return Response.ok(reprocessResponse).build();
+    }
+
+    @POST
+    @Timed
+    @Path("/report")
+    public Response processReport(@Context UriInfo uriInfo) {
+        MultivaluedMap<String, String> queryParams = uriInfo.getQueryParameters();
+        String reportName = getParamValue(queryParams, "report_name");
+        String index = getParamValue(queryParams, "index");
+        String type = getParamValue(queryParams, "type");
+        String response = reportService.executeReport(reportName, index, type, queryParams, true);
+        return Response.ok(response).build();
+    }
+
+    private String getParamValue(MultivaluedMap<String, String> queryParams, String paramName) {
+        List<String> list = queryParams.get(paramName);
+        if(list != null && list.size() > 0) {
+            return list.get(0);
+        }
+        return null;
     }
 }
