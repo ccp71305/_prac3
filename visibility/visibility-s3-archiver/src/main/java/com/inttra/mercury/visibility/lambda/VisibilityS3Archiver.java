@@ -1,5 +1,10 @@
 package com.inttra.mercury.visibility.lambda;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.classic.joran.JoranConfigurator;
+import ch.qos.logback.core.joran.spi.JoranException;
+import ch.qos.logback.core.util.StatusPrinter;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -36,6 +41,20 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
         try {
+            // load logback setup manually - AWS lambda not reading XML file from resource
+            LoggerContext context = (LoggerContext) LoggerFactory.getILoggerFactory();
+            try {
+                if (Level.ERROR != context.getLogger("ROOT").getLevel()) {
+                    JoranConfigurator configurator = new JoranConfigurator();
+                    configurator.setContext(context);
+                    context.reset();
+                    configurator.doConfigure(getClass().getResourceAsStream("logback.xml"));
+                }
+            } catch (JoranException je) {
+                // StatusPrinter will handle this
+            }
+            StatusPrinter.printInCaseOfErrorsOrWarnings(context);
+
             log.info("Init Constructor");
             this.s3ArchiveBucket = s3ArchiveBucket;
             this.containerEventDao = containerEventDao;
