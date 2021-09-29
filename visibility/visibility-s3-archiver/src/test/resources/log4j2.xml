@@ -1,0 +1,15 @@
+<Configuration status="WARN">
+    <Appenders>
+        <Lambda name="Lambda">
+            <PatternLayout>
+                <pattern>%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %c: %m%n</pattern>
+            </PatternLayout>
+        </Lambda>
+    </Appenders>
+    <Loggers>
+        <Root level="ERROR">
+            <AppenderRef ref="Lambda"/>
+        </Root>
+        <Logger name="com.inttra.mercury" level="INFO" />
+    </Loggers>
+</Configuration>
