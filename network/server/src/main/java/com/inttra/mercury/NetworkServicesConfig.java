@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.config.TxReportConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
@@ -44,6 +45,20 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     private TxTrackingESConfiguration txTrackingElasticSearch;
     @JsonProperty("reprocessConfig")
     private ReprocessConfig reprocessConfig;
+
+    @JsonProperty("txReportConfig")
+    private TxReportConfig txReportConfig;
+
+    @JsonProperty("txReportConfig")
+    public TxReportConfig getTxReportConfig() {
+        return txReportConfig;
+    }
+
+    @JsonProperty("txReportConfig")
+    public void setTxReportConfig(TxReportConfig config) {
+        this.txReportConfig = config;
+    }
+
     private DynamoDbConfig dynamoDbConfig;
 
     @JsonProperty("subscriptionConfig")
