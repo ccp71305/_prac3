@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.user.utils.Constants.MODULE_CONTAINER_EVENT;
 import static com.inttra.mercury.user.utils.Constants.MODULE_RATES;
 import static com.inttra.mercury.user.utils.Constants.MODULE_VAS;
 import static com.inttra.mercury.user.utils.Constants.ROOT_PATH_RATES;
@@ -43,8 +44,10 @@ public class UserDao {
     }
 
     private List<Entitlement> getDefaultEntitlements() {
-        return Arrays.asList(Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
-                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build());
+    return Arrays.asList(
+        Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
+        Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build(),
+        Entitlement.builder().module(MODULE_CONTAINER_EVENT).build());  // ContainerEvents does not have root path (as of now)
     }
 
     public String getInttraCompanyIdForUserLogin(String loginName) {

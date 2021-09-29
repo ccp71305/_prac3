@@ -30,7 +30,7 @@ public class EntitlementsServiceTest {
         .thenReturn(Arrays.asList(Entitlement.builder().module("Booking").build()));
     List<Entitlement> entitlementList = entitlementsService.getEntitlements("1000");
     Assert.assertNotNull(entitlementList);
-    Assert.assertEquals(3, entitlementList.size());
+    Assert.assertEquals(4, entitlementList.size());
   }
 
   @Test
@@ -38,14 +38,14 @@ public class EntitlementsServiceTest {
     when(entitlementsDao.getEntitlements(100)).thenReturn(Arrays.asList(Entitlement.builder().module("Booking").build()));
     List<Entitlement> entitlementList = entitlementsService.getEntitlements(100);
     Assert.assertNotNull(entitlementList);
-    Assert.assertEquals(3, entitlementList.size());
+    Assert.assertEquals(4, entitlementList.size());
   }
 
   @Test
   public void getEntitlementsForDefault() {
     List<Entitlement> entitlementList = entitlementsService.getEntitlements(100);
     Assert.assertNotNull(entitlementList);
-    Assert.assertEquals(2, entitlementList.size());
+    Assert.assertEquals(3, entitlementList.size());
   }
 
 
