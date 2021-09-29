@@ -151,18 +151,20 @@ public class ContainerTrackingService {
             String lastReference = useBooking
                     ? CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getBookingNumber)
                     : CollectionSupport.firstOrNull(eventList, ContainerTrackingEventMessage::getBillOfLading);
-            return eventList.stream()
-                .filter(e -> {
-                    String eventReference = useBooking
-                            ? e.getBookingNumber()
-                            : e.getBillOfLading();
-                    boolean show = lastReference.equalsIgnoreCase(eventReference);
-                    if (!show) {
-                        logger.info("Container {} on {} at {} with status {} and Reference {} is filtered out", e.getEquipmentId(), e.getStatusDate().getDateValue(), e.getStatusLocation().getUnLocode(), e.getStatusCode(), eventReference);
-                    }
-                    return show;
-                })
-                .collect(Collectors.toList());
+            return eventList
+                    .stream()
+                    .filter(e -> {
+                        String eventReference = useBooking
+                                ? e.getBookingNumber()
+                                : e.getBillOfLading();
+                        boolean show = lastReference.equalsIgnoreCase(eventReference);
+                        if (!show) {
+                            logger.info("Container {} on {} at {} with status {} and Reference {} is filtered out", e.getEquipmentId(), e.getStatusDate().getDateValue(), e.getStatusLocation().getUnLocode(), e.getStatusCode(), eventReference);
+                        }
+                        return show;
+                    })
+                    .sorted(Comparator.reverseOrder())
+                    .collect(Collectors.toList());
         }
         return eventList;
     }

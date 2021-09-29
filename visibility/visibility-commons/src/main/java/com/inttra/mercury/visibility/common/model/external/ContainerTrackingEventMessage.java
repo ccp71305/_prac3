@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.common.model.external;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.google.common.base.Strings;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
@@ -35,7 +34,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
-import com.inttra.mercury.visibility.common.model.containerEvent.converters.ContainerEventEnrichedPropertiesConverter;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
@@ -139,7 +137,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     @Override
     public int compareTo(ContainerTrackingEventMessage other) {
         if (eventDateTime == null || other == null || other.eventDateTime == null) {
-            throw new IllegalStateException("Missing required fields for comparison: " + eventDateTime + " " + other + " " + other.eventDateTime);
+            throw new IllegalStateException("Missing required fields for comparison: " + eventDateTime + " " + other);
         }
         return eventDateTime.getDateValue().compareTo(other.eventDateTime.getDateValue());
     }
