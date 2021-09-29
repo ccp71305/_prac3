@@ -17,6 +17,8 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -47,13 +49,19 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
+        log.info("Start process - {}", Instant.now(Clock.systemUTC()));
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
+            log.info("Received SQS event: {}", sqsEvent);
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
+                log.info("Processing SQS message: {}", sqsMessage);
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
+                log.info("Mapped to SNS message: {}", sns);
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+                log.info("Mapped to DDB Record: {}", dynamodbStreamRecord);
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+                log.info("DDB Record has keys: {}", keys);
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
