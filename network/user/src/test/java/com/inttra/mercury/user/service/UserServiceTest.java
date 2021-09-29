@@ -358,7 +358,7 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
     verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
-    verify(mercuryUserService, times(1)).getUserById(1002);
+    verify(mercuryUserService, times(1)).getUserById(1002, true);
     verify(authClient, times(1)).getAuthProviderNames(anyString());
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }

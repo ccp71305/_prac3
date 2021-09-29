@@ -17,4 +17,5 @@ public class Constants {
     public static final String MODULE_RATES = "Rates";
     public static final String ROOT_PATH_VAS = "vas";
     public static final String ROOT_PATH_RATES = "rates";
+    public static final String MODULE_CONTAINER_EVENT = "ContainerEvent";
 }
