@@ -9,6 +9,7 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -38,7 +39,9 @@ public class IntegrationProfileFormatDaoTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(IntegrationProfileFormatMapper.class, IntegrationProfileMapper.class),
+            Arrays.asList(IntegrationProfileFormatMapper.class,
+                    IntegrationProfileFormatReadOnlyMapper.class,
+                    IntegrationProfileMapper.class),
             Collections.emptyList(),
             ServiceName.INTEGRATION_PROFILE
     );

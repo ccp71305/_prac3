@@ -56,6 +56,7 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.IntegrationProfileFormatInttraMapper;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
 import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
@@ -124,7 +125,7 @@ public class NetworkServices {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 IntegrationProfileMapper.class,
-                IntegrationProfileFormatMapper.class,
+                IntegrationProfileFormatReadOnlyMapper.class,
                 CountryMapper.class,
                 SubdivisionMapper.class,
                 LocationMapper.class,
@@ -159,7 +160,8 @@ public class NetworkServices {
                 LegacyUserMapper.class,
                 LegacyUserReadOnlyMapper.class,
                 RewardsMapper.class,
-                UserMapper.class);
+                UserMapper.class,
+                IntegrationProfileFormatMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
