@@ -9,6 +9,7 @@ import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,6 +26,7 @@ public class EntitlementsService {
     private static final String MODULE_RATES = "Rates";
     private static final String ROOT_PATH_VAS = "vas";
     private static final String ROOT_PATH_RATES = "rates";
+    private static final String MODULE_CONTAINER_EVENT = "ContainerEvent";
 
     private final EntitlementsDao entitlementsDao;
     private List<Entitlement> masterEntitlements;
@@ -67,6 +69,7 @@ public class EntitlementsService {
             List<String> allowedRootPaths = masterEntitlements.stream()
                     .filter(entitlement -> principalEntitlements.contains(entitlement.getModule()))
                     .map(Entitlement::getRootPath)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.toList());
 
             if (!allowedRootPaths.contains(rootPath)) {
@@ -100,7 +103,8 @@ public class EntitlementsService {
 
     private List<Entitlement> getDefaultEntitlements() {
         return Arrays.asList(Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
-                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build());
+                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build(),
+                Entitlement.builder().module(MODULE_CONTAINER_EVENT).build());  // containerevent module does not have any path
     }
 
     private List<Entitlement> addDefaultEntitlement(List<Entitlement> entitlementList) {
