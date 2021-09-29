@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.lambda;
 
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
+import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
@@ -49,6 +50,8 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
+        LambdaLogger logger = context.getLogger();
+        logger.log("Start process - " + Instant.now(Clock.systemUTC()));
         log.info("Start process - {}", Instant.now(Clock.systemUTC()));
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
