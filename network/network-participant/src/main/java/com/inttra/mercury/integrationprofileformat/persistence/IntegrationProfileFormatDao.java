@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
+import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatReadOnlyMapper;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -19,20 +20,25 @@ import java.util.List;
 @Log
 public class IntegrationProfileFormatDao {
 
-    @Inject
     private IntegrationProfileFormatMapper mapper;
+    private IntegrationProfileFormatReadOnlyMapper readOnlyMapper;
+
+    @Inject
+    public IntegrationProfileFormatDao(IntegrationProfileFormatMapper mapper, IntegrationProfileFormatReadOnlyMapper readOnlyMapper) {
+        this.mapper = mapper;
+        this.readOnlyMapper = readOnlyMapper;
+    }
 
     public IntegrationProfileFormat getIntegrationProfileFormatById(int id) {
-        return mapper.selectById(id);
+        return readOnlyMapper.selectById(id);
     }
 
     public List<IntegrationProfileFormat> getAllIntegrationProfileFormats() {
-        List<IntegrationProfileFormat> integrationProfileFormats = null;
-        return mapper.selectAll();
+        return readOnlyMapper.selectAll();
     }
 
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormat integrationProfileFormat) {
-        return mapper.select(integrationProfileFormat);
+        return readOnlyMapper.select(integrationProfileFormat);
     }
 
     @Transactional

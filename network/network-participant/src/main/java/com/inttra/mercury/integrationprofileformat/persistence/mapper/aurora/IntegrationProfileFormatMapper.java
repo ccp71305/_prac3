@@ -30,16 +30,6 @@ public interface IntegrationProfileFormatMapper {
     })
     IntegrationProfileFormat selectById(int id);
 
-    @Select("SELECT Id, integrationProfileId, formatId, transformerName, active, " +
-          "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
-          "FROM IntegrationProfileFormat")
-    @ResultMap("IntegrationProfileFormatResult")
-    List<IntegrationProfileFormat> selectAll();
-
-    @SelectProvider(type = IntegrationProfileFormatSQLBuilder.class, method = "buildIntegrationProfileFormatSearchQuery")
-    @ResultMap("IntegrationProfileFormatResult")
-    List<IntegrationProfileFormat> select(IntegrationProfileFormat integrationProfileFormat);
-
     @Select("SELECT Id, integrationProfileFormatId, integrationProfileFormatAttrTypeCode, value, " +
           "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           "FROM IntegrationProfileFormatAttribute WHERE integrationProfileFormatId = #{id}")
