@@ -133,6 +133,10 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/auth/users
   - name: auth
     uri: https://api-alpha.inttra.com/auth
+    clientId: 1000-85165
+    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription
 
 subscriptionConfig:
   saltKey: /inttra/int/subscriptions/salt
@@ -153,3 +157,7 @@ rpsServiceDefinition:
 companyCreationConfig:
   approverUserId: 956321
 
+txReportConfig:
+  scheduledTime: 1:00:00
+  sender: no-reply@developer-alpha.inttra.com
+  reportBucket: inttra-int-tx-tracking-report
