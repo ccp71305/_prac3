@@ -17,18 +17,16 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     private static final Logger log = LoggerFactory.getLogger(VisibilityS3Archiver.class);
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
-    private final String s3ArchiveBucket;
-    private final ContainerEventDao containerEventDao;
-    private final AmazonS3 s3Client;
-    private final ObjectMapper mapper;
+    private String s3ArchiveBucket;
+    private ContainerEventDao containerEventDao;
+    private AmazonS3 s3Client;
+    private ObjectMapper mapper;
 
     public VisibilityS3Archiver() {
         this(HandlerSupport.getS3ArchiveBucket(),
@@ -37,36 +35,34 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
     }
 
     public VisibilityS3Archiver(String s3ArchiveBucket, ContainerEventDao containerEventDao, AmazonS3 s3Client) {
-        this.s3ArchiveBucket = s3ArchiveBucket;
-        this.containerEventDao = containerEventDao;
-        this.s3Client = s3Client;
-        this.mapper = new ObjectMapper();
-        mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        JodaModule jodaModule = new JodaModule();
-        mapper.registerModule(jodaModule);
+        try {
+            this.s3ArchiveBucket = s3ArchiveBucket;
+            this.containerEventDao = containerEventDao;
+            this.s3Client = s3Client;
+            this.mapper = new ObjectMapper();
+            mapper.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JodaModule jodaModule = new JodaModule();
+            mapper.registerModule(jodaModule);
+        } catch (Exception e) {
+            log.error("Failed to initialize", e);
+        }
     }
 
     @Override
     public Boolean handleRequest(SQSEvent sqsEvent, Context context) {
-        log.info("Start process - {}", Instant.now(Clock.systemUTC()));
         String dynamoDbId = null;
         ContainerEvent containerEvent = null;
         try {
-            log.info("Received SQS event: {}", sqsEvent);
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
-                log.info("Processing SQS message: {}", sqsMessage);
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-                log.info("Mapped to SNS message: {}", sns);
                 DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = mapper.readValue(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
-                log.info("Mapped to DDB Record: {}", dynamodbStreamRecord);
                 Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-                log.info("DDB Record has keys: {}", keys);
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
                         OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
-                    log.info("Key Id -> {}", dynamoDbId);
+                    log.info("DDB Id -> {}", dynamoDbId);
                     List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
                     if (!(containerEvents == null
                             || containerEvents.isEmpty()
