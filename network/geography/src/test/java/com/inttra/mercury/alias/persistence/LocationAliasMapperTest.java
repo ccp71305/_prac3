@@ -1,4 +1,4 @@
-package com.inttra.mercury.alias.service;
+package com.inttra.mercury.alias.persistence;
 
 import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
