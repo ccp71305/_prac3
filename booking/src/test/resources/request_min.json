@@ -34,9 +34,9 @@
     "cargoOutofGaugeIndicator": null,
     "moveType": "PortToPort",
     "serviceType": null,
-    "complianceDetails": [{
+    "complianceDetails": {
         "filer": "Carrier"
-    }],
+    },
     "generalComments": [],
     "transactionLocations": [
         {
