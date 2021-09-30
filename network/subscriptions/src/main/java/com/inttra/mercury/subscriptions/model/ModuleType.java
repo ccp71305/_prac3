@@ -14,7 +14,8 @@ public enum ModuleType {
     ShippingInstruction("shipping-instruction"),
     Network("network"),
     Pipeline("pipeline"),
-    Rates("rates");
+    Rates("rates"),
+    TxReport("tx-report");
 
     @Getter
     private String code;

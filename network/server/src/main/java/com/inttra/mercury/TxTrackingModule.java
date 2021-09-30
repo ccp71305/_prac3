@@ -1,11 +1,20 @@
 package com.inttra.mercury;
 
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.config.TxReportConfig;
+import com.inttra.mercury.txtracking.report.TokenResolver;
+import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
+import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
 
 import java.time.Clock;
+import java.util.List;
 
 public class TxTrackingModule extends AbstractModule {
 
@@ -18,7 +27,18 @@ public class TxTrackingModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(ReprocessConfig.class).toInstance(networkServicesConfig.getReprocessConfig());
+        bind(TxReportConfig.class).toInstance(networkServicesConfig.getTxReportConfig());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
         bind(Clock.class).toInstance(Clock.systemUTC());
+        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().build());
+    }
+
+    @Provides
+    public List<TokenResolver> tokenResolvers(final PreviousDayStartDateTimeTokenResolver yesterdayStartDateTimeTokenResolver,
+                                              final PreviousDayEndDateTimeTokenResolver yesterdayEndDateTimeTokenResolver) {
+        return ImmutableList.<TokenResolver>builder()
+                .add(yesterdayStartDateTimeTokenResolver)
+                .add(yesterdayEndDateTimeTokenResolver)
+                .build();
     }
 }
