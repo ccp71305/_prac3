@@ -15,7 +15,8 @@ public enum ValueType {
     BOOLEAN("Boolean"),
     BOOKING_SOURCE("Booking Source"),
     CHANNEL("CHANNEL"),
-    IDP_PROVIDER("IDP Provider");
+    IDP_PROVIDER("IDP Provider"),
+    EVENT_CODE("Event Code");
 
     @Getter
     private String description;
