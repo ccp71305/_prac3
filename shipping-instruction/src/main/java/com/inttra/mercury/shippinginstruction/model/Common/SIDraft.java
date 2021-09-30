@@ -43,5 +43,6 @@ public class SIDraft {
     private TransportDetail transportDetail;
     private List<Cargo> cargo;
     private List<Equipments> equipments;
+    private ShipmentSummary shipmentSummary;
     private String siId;
 }

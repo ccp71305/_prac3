@@ -6,8 +6,11 @@ import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcile;
 import com.inttra.mercury.shippinginstruction.dao.EDIReconcileDao;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
+import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.shippinginstruction.model.Common.Cargo;
 import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
+import com.inttra.mercury.shippinginstruction.model.Common.ShipmentSummary;
 import com.inttra.mercury.shippinginstruction.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
@@ -107,6 +110,7 @@ public class SIService {
     public SIDraftResponse save(SIDraft siDraft) {
         resolvePackageTypes(siDraft);
         resolveCarrierScac(siDraft);
+        calculateSummary(siDraft);
         return siDraftDao.save(calcSIDraftId(), siDraft);
     }
 
@@ -134,6 +138,36 @@ public class SIService {
                         .collect(Collectors.toList());
             }
         }
+    }
+
+    private void calculateSummary(SIDraft siDraft){
+        int packageCount = 0;
+        Double totalVolume = 0.0;
+        Double totalWeight = 0.0;
+        int containerCount = 0;
+        if(siDraft.getEquipments() != null){
+            containerCount = siDraft.getEquipments().size();
+        }
+        if(siDraft.getCargo() != null) {
+            for (Cargo cargo : siDraft.getCargo()) {
+                if(cargo.getSplitGoodsDetails() != null) {
+                    for (SplitGoodsDetails splitGoodsDetails : cargo.getSplitGoodsDetails()) {
+                        if (splitGoodsDetails.getPackageCount() != null) {
+                            packageCount = packageCount + splitGoodsDetails.getPackageCount();
+                        }
+                        if (splitGoodsDetails.getGrossVolume() != null) {
+                            totalVolume = totalVolume + Double.valueOf(splitGoodsDetails.getGrossVolume());
+                        }
+                        if (splitGoodsDetails.getGrossWeight() != null) {
+                            totalWeight = totalWeight + Double.valueOf(splitGoodsDetails.getGrossWeight());
+                        }
+                    }
+                }
+            }
+        }
+        ShipmentSummary shipmentSummary = ShipmentSummary.builder().totalContainerCount(containerCount)
+                .totalPackageCount(packageCount).totalVolume(totalVolume).totalWeight(totalWeight).build();
+        siDraft.setShipmentSummary(shipmentSummary);
     }
 
     private void resolvePackageTypes(SIDraft siDraft) {
