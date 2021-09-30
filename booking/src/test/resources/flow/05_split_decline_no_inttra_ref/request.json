@@ -27,10 +27,10 @@
   ],
   "cargoOutofGaugeIndicator": null,
   "carrierReferenceNumber": "93BOOKER2061QA",
-  "complianceDetails": [{
+  "complianceDetails": {
     "filer": "Carrier",
     "filerID": null
-  }],
+  },
   "contractVersion": null,
   "creationDate": {
     "dateFormat": "CCYYMMDDHHMM",
