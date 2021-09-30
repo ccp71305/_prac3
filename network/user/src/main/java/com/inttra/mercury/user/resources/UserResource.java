@@ -81,7 +81,6 @@ public class UserResource {
     @GET
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"SSO_ADMIN"})
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return userService.getUser(loggedInUser, userId);
