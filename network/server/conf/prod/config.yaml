@@ -158,6 +158,10 @@ serviceDefinitions:
     uri: https://api.inttra.com/auth/users
   - name: auth
     uri: https://api.inttra.com/auth
+    clientId: 1000-85259
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/partner-integration/authclientsecret}
+  - name: subscription
+    uri: https://api.inttra.com/network/subscription
 
 subscriptionConfig:
   saltKey: /inttra2/prod/subscriptions/salt
