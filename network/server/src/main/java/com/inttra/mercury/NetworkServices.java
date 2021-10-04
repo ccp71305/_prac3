@@ -279,7 +279,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
-                .moduleGenerator((c, e) -> new TxTrackingModule(c))
+                .moduleGenerator((c, e) -> new TxTrackingModule(c, e))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .exceptionMappers(getExceptionMappers())

@@ -10,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +28,7 @@ public class ReportService {
     private final TxReportConfig config;
     private final static String REPORTS_DATA_FOLDER = "reports/data/";
     private final static String REPORTS_QUERY_FOLDER = "reports/query/";
+    private final static String REPORTS_FILE_COLUMNS_SUFFIX = "_columns.txt";
     private final TokensProcessor tokenProcessor;
     private final TxElasticSearchService txElasticSearchService;
 
@@ -143,5 +147,24 @@ public class ReportService {
             }
         }
         return query;
+    }
+
+    public void createOrUpdateQuery(String reportName, InputStream queryInputStream, InputStream columnsInputStream) throws IOException {
+        try {
+            if (queryInputStream != null) {
+                String query = new String(queryInputStream.readAllBytes(), StandardCharsets.UTF_8);
+                s3QueryService.writeReport(config.getReportBucket(), REPORTS_QUERY_FOLDER + reportName + ".txt", query);
+            }
+            if (columnsInputStream != null) {
+                String columns = new String(columnsInputStream.readAllBytes(), StandardCharsets.UTF_8);
+                s3QueryService.writeReport(config.getReportBucket(), REPORTS_QUERY_FOLDER + reportName +
+                        REPORTS_FILE_COLUMNS_SUFFIX, columns);
+            }
+        } finally {
+            if (queryInputStream != null)
+                queryInputStream.close();
+            if (columnsInputStream != null)
+                columnsInputStream.close();
+        }
     }
 }

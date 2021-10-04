@@ -10,11 +10,13 @@ import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
+import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
 import com.inttra.mercury.txtracking.service.ReprocessException;
 import com.inttra.mercury.txtracking.service.ReprocessService;
 import com.inttra.mercury.txtracking.service.TxTrackingService;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataParam;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
@@ -29,9 +31,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriInfo;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
-import  com.inttra.mercury.txtracking.report.ReportScheduler;
 
 @Singleton
 @Path("/utility/tx-tracking")
@@ -163,9 +165,24 @@ public class TxTrackingResource {
         return Response.ok(response).build();
     }
 
+    @POST
+    @Path("/report/{id}")
+    @Consumes({MediaType.MULTIPART_FORM_DATA})
+    public Response createReport(@PathParam("id") String reportName,
+                                 @FormDataParam("queryFile") InputStream queryFileInputStream,
+                                 @FormDataParam("columnsFile") InputStream columnsFileInputStream
+    ) {
+        try {
+            reportService.createOrUpdateQuery(reportName, queryFileInputStream, columnsFileInputStream);
+        } catch (Exception ex) {
+            return Response.serverError().entity(ex.getMessage()).build();
+        }
+        return Response.ok("Query uploaded successfully !").build();
+    }
+
     private String getParamValue(MultivaluedMap<String, String> queryParams, String paramName) {
         List<String> list = queryParams.get(paramName);
-        if(list != null && list.size() > 0) {
+        if (list != null && list.size() > 0) {
             return list.get(0);
         }
         return null;
