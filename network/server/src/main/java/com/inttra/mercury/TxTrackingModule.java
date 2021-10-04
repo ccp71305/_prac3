@@ -12,6 +12,8 @@ import com.inttra.mercury.txtracking.config.TxReportConfig;
 import com.inttra.mercury.txtracking.report.TokenResolver;
 import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
+import io.dropwizard.setup.Environment;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import java.time.Clock;
 import java.util.List;
@@ -19,9 +21,11 @@ import java.util.List;
 public class TxTrackingModule extends AbstractModule {
 
     private final NetworkServicesConfig networkServicesConfig;
+    private final Environment environment;
 
-    public TxTrackingModule(NetworkServicesConfig networkServicesConfig) {
+    public TxTrackingModule(NetworkServicesConfig networkServicesConfig, Environment environment) {
         this.networkServicesConfig = networkServicesConfig;
+        this.environment = environment;
     }
 
     @Override
@@ -31,6 +35,7 @@ public class TxTrackingModule extends AbstractModule {
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
         bind(Clock.class).toInstance(Clock.systemUTC());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().build());
+        environment.jersey().register(MultiPartFeature.class);
     }
 
     @Provides
