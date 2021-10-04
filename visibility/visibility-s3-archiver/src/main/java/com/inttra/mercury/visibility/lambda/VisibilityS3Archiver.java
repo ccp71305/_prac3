@@ -17,6 +17,8 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.Map;
 
@@ -61,7 +63,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 dynamoDbId = keys.getOrDefault(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY, EMPTY_ATTRIBUTE).getS();
                 if (dynamoDbId != null &&
                         dynamoDbId.trim().length() > 0 &&
-                        OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+                        OperationType.REMOVE != OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     log.info("DDB Id -> {}", dynamoDbId);
                     List<ContainerEvent> containerEvents = containerEventDao.findById(dynamoDbId);
                     if (!(containerEvents == null
@@ -70,7 +72,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                             || containerEvents.get(0).getContainerEventSubmission() == null)) {
                         containerEvent = containerEvents.get(0);
                         String containerEventJson = mapper.writeValueAsString(containerEvent);
-                        String key = HandlerSupport.createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
+                        String key = createS3Key(containerEvent.getLastModifiedDateUtc(), containerEvent.getHashKey());
                         writeToS3(s3ArchiveBucket, key, containerEventJson);
                     }
                 }
@@ -86,6 +88,15 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         s3Client.putObject(s3ArchiveBucketName, key, content);
         String s3Path = String.format("s3://%s/%s", s3ArchiveBucketName, key);
         log.info("Wrote content to location: {}", s3Path);
+    }
+
+    private String createS3Key(OffsetDateTime lastModifiedDateTime, String id) {
+        return String.format("%d/%02d/%02d/%02d/%s",
+                lastModifiedDateTime.get(ChronoField.YEAR),
+                lastModifiedDateTime.get(ChronoField.MONTH_OF_YEAR),
+                lastModifiedDateTime.get(ChronoField.DAY_OF_MONTH),
+                lastModifiedDateTime.get(ChronoField.HOUR_OF_DAY),
+                id);
     }
 
 }

@@ -77,7 +77,23 @@ public class VisibilityS3ArchiverTest {
         containerEvent.setHashKey(containerEventId);
         containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
         containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        new Expectations() {{
+            containerEventDao.findById(containerEventId);
+            result = Lists.newArrayList(containerEvent);
+
+            s3Client.putObject(anyString, anyString, anyString);
+            result = new PutObjectResult();
+        }};
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY), newContext()));
+    }
+
+    @Test
+    public void removedItemTest() {
+        ContainerEvent containerEvent = new ContainerEvent();
+        containerEvent.setHashKey(containerEventId);
+        containerEvent.setLastModifiedDateUtc(lastModifyDateTime);
+        containerEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE), newContext()));
         new Verifications() {{
             containerEventDao.findById(containerEventId); times = 0;
             s3Client.putObject(anyString, anyString, anyString); times = 0;
