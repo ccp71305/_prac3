@@ -62,7 +62,6 @@ public class SIResource {
     @POST
     @Path("/draft")
     @ApiOperation(value = "SI Draft Create")
-    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response saveDraft(@Context SecurityContext sc, SIDraft siDraft) {
@@ -73,7 +72,6 @@ public class SIResource {
     @GET
     @Path("/draft/{siDraftID}")
     @ApiOperation(value = "SI Draft Get")
-    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "ShipmentType", example = "FCL", required = true, dataType = "string", paramType = "header")})
     public Response getSIDraft(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID) {
@@ -92,7 +90,6 @@ public class SIResource {
 
     @PUT
     @Path("/draft/{siDraftID}")
-    @RolesAllowed({Constants.SHIPPING_INSTRUCTIONS_USER_ROLE})
     public Response updateSIID(@Context SecurityContext sc, @NotNull @NotEmpty @PathParam("siDraftID") String siDraftID, SIDraft siDraft) {
         SIDraftResponse response = siService.getSIDraftByID(siDraftID);
         if (response == null || response.getSiDraftID() != siDraftID) {
