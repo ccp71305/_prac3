@@ -164,7 +164,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void sendToOutboundWithoutSubscriptions(@Mocked ProcessingConstants processingConstants) throws Exception {
+    public void sendToOutboundWithoutSubscriptions() throws Exception {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
@@ -172,6 +172,8 @@ public class MatchingProcessorTest {
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
             result = Collections.emptySet();
         }};
@@ -197,7 +199,8 @@ public class MatchingProcessorTest {
                 ))
                 .hashKey("sub-1")
                 .build();
-        Set<Subscription> subscriptions = Sets.newHashSet(subscription);
+        Set<Subscription> subscriptions = new HashSet<>();
+        subscriptions.add(subscription);
         IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
         batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
         batchSizeAttribute.setValue("10");
@@ -218,6 +221,8 @@ public class MatchingProcessorTest {
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
             integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
             result = new HashSet<>();
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
@@ -270,6 +275,8 @@ public class MatchingProcessorTest {
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
+            containerEventDao.save((ContainerEvent)any);
+            result = containerEvent;
             integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
             result = new HashSet<>();
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
@@ -280,6 +287,8 @@ public class MatchingProcessorTest {
                     (Subscription) any,
                     anyString,
                     (GISOutboundDetails) any);
+            result = containerEventOutbound;
+            containerEventOutboundDao.save((ContainerEventOutbound)any);
             result = containerEventOutbound;
         }};
         matchingProcessor.process(message);
@@ -307,7 +316,9 @@ public class MatchingProcessorTest {
         containerEvent.setContainerEventSubmission(containerEventSubmission);
 
         ContainerEventEnrichedProperties containerEventEnrichedProperties = new ContainerEventEnrichedProperties();
-        containerEventEnrichedProperties.setRecipientCompanyIds(Set.of("100"));
+        Set<String> ids = new HashSet<>();
+        ids.add("100");
+        containerEventEnrichedProperties.setRecipientCompanyIds(ids);
         containerEvent.setEnrichedProperties(containerEventEnrichedProperties);
 
         containerEvent.setHashKey(id);

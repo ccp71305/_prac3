@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
+import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -71,8 +73,24 @@ public class GISOutboundGenerator {
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
         log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
+        String rootWorkflowId = randomGenerator.randomUUID();
+        Map<String, String> projections = new HashMap<>();
+        projections.put(ProcessingConstants.OUTBOUND_TRANSACTION_COUNT, String.valueOf(transactionCount));
+        projections.put(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID, ipf);
+        MetaData batchMetaData = new MetaData.Builder(
+                rootWorkflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                null,
+                null,
+                OutboundSqsProcessor.COMPONENT,
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
+
         splitListPerBatchSize(containerEventOutboundList, batchSize)
-                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf));
+                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf, batchMetaData));
         return OutboundTransactionResults.builder()
                         .processedTransactionCount(transactionCount)
                         .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
@@ -87,13 +105,12 @@ public class GISOutboundGenerator {
                 .stream();
     }
 
-    private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList, String ipfId) {
+    private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList, String ipfId, MetaData batchMetaData) {
         try {
             String s3FileName = createS3FileName(ipfId);
-            String rootWorkflowId = randomGenerator.randomUUID();
             String fileContents = containerEventOutboundList
                     .stream()
-                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, rootWorkflowId, s3FileName))
+                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, batchMetaData, s3FileName, null))
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("\n"));
             persistToS3(fileContents, s3FileName);
@@ -103,9 +120,10 @@ public class GISOutboundGenerator {
     }
 
     private String generateTransaction(ContainerEventOutbound containerEventOutbound,
-                                       String rootWorkflowId,
-                                       String s3FileName) {
-        MetaData metaData = createMetaData(rootWorkflowId);
+                                       MetaData metaData,
+                                       String s3FileName,
+                                       String eventLogContent) {
+        MetaData gisMetaData = createMetaData(metaData);
         String gisData = null;
         ContainerEvent containerEvent = null;
         try {
@@ -116,13 +134,13 @@ public class GISOutboundGenerator {
             containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
             gisData = gisTransaction.build(containerEventOutbound, containerEvent);
             if (gisData != null) {
-                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, s3FileName);
+                logEvent(gisMetaData, eventLogContent, containerEventOutbound, containerEvent, true, null, s3FileName);
             } else {
-                logEvent(metaData, null, containerEventOutbound, containerEvent, true, null, IGNORED_OUTPUT_FILENAME);
+                logEvent(gisMetaData, eventLogContent, containerEventOutbound, containerEvent, true, null, IGNORED_OUTPUT_FILENAME);
             }
         } catch (Exception e) {
             log.error("Failed to generate outbound message for Outbound DDB - IPF ID: {}, Sort Key {}", containerEventOutbound.getIntegrationProfileFormatId(), containerEventOutbound.getSortKey(), e);
-            logEvent(metaData, null, containerEventOutbound, containerEvent, false, e, FAILED_OUTPUT_FILENAME);
+            logEvent(gisMetaData, eventLogContent, containerEventOutbound, containerEvent, false, e, FAILED_OUTPUT_FILENAME);
         }
         return gisData;
     }
@@ -148,9 +166,9 @@ public class GISOutboundGenerator {
                 : input + "/";
     }
 
-    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData) {
+    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData, Message sqsMessage) {
         String s3FileName = createS3FileName(containerEventOutbound.getIntegrationProfileFormatId());
-        String fileContent = generateTransaction(containerEventOutbound, metaData.getRootWorkflowId(), s3FileName);
+        String fileContent = generateTransaction(containerEventOutbound, metaData, s3FileName, sqsMessage.getBody());
         persistToS3(fileContent, s3FileName);
     }
 
@@ -173,17 +191,17 @@ public class GISOutboundGenerator {
                 Math.abs(uuid.getLeastSignificantBits()) + ".txt";
     }
 
-    private MetaData createMetaData(String rootWorkflowId) {
-        String workflowId = randomGenerator.randomUUID();
+    private MetaData createMetaData(MetaData metaData) {
         return new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                workflowId,
-                null,
-                null,
+                randomGenerator.randomUUID(),
+                metaData.getParentWorkflowId(),
+                metaData.getRootWorkflowId(),
+                metaData.getBucket(),
+                metaData.getFileName(),
                 OutboundSqsProcessor.COMPONENT,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(metaData.getProjections())
                 .build();
     }
 
@@ -197,8 +215,7 @@ public class GISOutboundGenerator {
         Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
         tokens.putAll(ProcessingConstants.buildContainerEventTokens(containerEvent));
         tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
-        // NOTE: Comparing String references, not values
-        if (status && IGNORED_OUTPUT_FILENAME != s3FileName) {
+        if (status && !IGNORED_OUTPUT_FILENAME.equals(s3FileName)) {
             tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
         }
         eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
