@@ -57,6 +57,7 @@ public class MenuResourceTest {
                 .osPortalURL("https://os.inttra.com")
                 .authApiURL("https://api.inttra.com")
                 .visibilityPortalUrl("https://visibility.inttra.com")
+                .paycargoUrl("https://paycargo.com")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
@@ -83,7 +84,7 @@ public class MenuResourceTest {
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
         Assert.assertNotNull(menuList);
-        Assert.assertEquals(4, menuList.size());
+        Assert.assertEquals(5, menuList.size());
         Assert.assertNotNull(trackMenu);
         Assert.assertEquals(1, trackMenu.getChildItems().size());
         Assert.assertEquals(1, trackMenu.getChildItems().get(0).getChildItems().size());
@@ -107,7 +108,7 @@ public class MenuResourceTest {
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
         Assert.assertNotNull(menuList);
-        Assert.assertEquals(4, menuList.size());
+        Assert.assertEquals(5, menuList.size());
         Assert.assertNotNull(trackMenu);
         Assert.assertEquals(1, trackMenu.getChildItems().size());
         Assert.assertEquals(2, trackMenu.getChildItems().get(0).getChildItems().size());
@@ -117,9 +118,20 @@ public class MenuResourceTest {
     }
 
     @Test
+    public void shouldMatchPaymentMenus() {
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Menu paymentMenu = menuList.get(4);
+        List<Menu> subMenuList = paymentMenu.getChildItems();
+        Assert.assertEquals("Pay Now", subMenuList.get(0).getItemLabel() );
+        Assert.assertEquals("https://paycargo.com", subMenuList.get(0).getItemLinkUrl() );
+        Assert.assertEquals("Ship & Pay", subMenuList.get(1).getItemLabel() );
+        Assert.assertEquals("https://paycargo.com", subMenuList.get(1).getItemLinkUrl() );
+    }
+
+    @Test
     public void getMenuItemsWithPTUIServiceFailure() {
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
-        Assert.assertEquals(4, menuList.size());
+        Assert.assertEquals(5, menuList.size());
     }
 
     
@@ -149,6 +161,6 @@ public class MenuResourceTest {
         menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
         List<Menu> menuList = menuResource.getMenuItems(securityContext, String.valueOf(languageId), null);
         Assert.assertNotNull(menuList);
-        Assert.assertEquals(4, menuList.size());
+        Assert.assertEquals(5, menuList.size());
     }
 }

@@ -16,6 +16,7 @@ import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
+import com.inttra.mercury.sso.saml.services.idp.customization.ExtendedAttributeCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -330,9 +331,10 @@ public class IdpService extends SamlService {
         switch (customization.getCustomizationType()) {
             case AppendIDPNameAsSuffix:
                 return new AppendIdpNameCustomizationHandler(customization);
-
-                default:
-                    throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
+            case ExtendedAttributes:
+                return new ExtendedAttributeCustomizationHandler(customization);
+            default:
+                throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
         }
     }
 }
