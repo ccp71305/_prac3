@@ -113,6 +113,7 @@ environmentConfig:
   visibilityPortalUrl: https://visibility-alpha.inttra.com
   loginPortalUrl: https://login-alpha.inttra.com
   ssoErrorUrl: https://my-alpha.inttra.com/error
+  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create
@@ -152,6 +153,10 @@ samlConfig:
             parameters:
               - name: suffix
                 value: inttradev
+      - spEntityId: https://paycargo.com/
+        customizations:
+          - customizationType: ExtendedAttributes
+
   sp:
     entityId: https://api-alpha.inttra.com/saml/sp
     privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/privatekey}
@@ -166,6 +171,9 @@ samlConfig:
   consumerServiceConfigs:
     - serviceName: intransitvisibility
       serviceUrl: https://logisticssolution.staging.e2open.com/ITVDEMO_sc/e2sc/home.do
+      entityId: https://logisticssolution.staging.e2open.com
+    - serviceName: paycargopayment
+      serviceUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
       entityId: https://logisticssolution.staging.e2open.com
   referEntityIds:
     - staging.e2open.com|staging-idp.staging.e2open.com
