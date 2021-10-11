@@ -15,8 +15,6 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 
-import java.time.OffsetDateTime;
-import java.time.temporal.ChronoField;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -88,15 +86,6 @@ public class HandlerSupport {
         } else {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
         }
-    }
-
-    public static String createS3Key(OffsetDateTime lastModifiedDateTime, String id) {
-        return String.format("%d/%02d/%02d/%02d/%s",
-                lastModifiedDateTime.get(ChronoField.YEAR),
-                lastModifiedDateTime.get(ChronoField.MONTH_OF_YEAR),
-                lastModifiedDateTime.get(ChronoField.DAY_OF_MONTH),
-                lastModifiedDateTime.get(ChronoField.HOUR_OF_DAY),
-                id);
     }
 
 }
