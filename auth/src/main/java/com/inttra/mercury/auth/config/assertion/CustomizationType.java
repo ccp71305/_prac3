@@ -1,5 +1,6 @@
 package com.inttra.mercury.auth.config.assertion;
 
 public enum CustomizationType {
-    AppendIDPNameAsSuffix
+    AppendIDPNameAsSuffix,
+    ExtendedAttributes;
 }

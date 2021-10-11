@@ -147,7 +147,7 @@ public class SAMLMessageBuilder {
         return attributeStatement;
     }
 
-    private static Attribute buildAttribute(String name, String nameFormat ,List<String> values) {
+    public static Attribute buildAttribute(String name, String nameFormat ,List<String> values) {
         XSStringBuilder xsStringBuilder = (XSStringBuilder) Configuration.getBuilderFactory().getBuilder(XSString.TYPE_NAME);
         Attribute attribute = buildSAMLObject(Attribute.class, Attribute.DEFAULT_ELEMENT_NAME);
         attribute.setName(name);

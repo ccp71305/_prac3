@@ -28,4 +28,6 @@ public class EnvironmentConfig {
     private String loginPortalUrl;
 
     private String ssoErrorUrl;
+
+    private String paycargoUrl;
 }

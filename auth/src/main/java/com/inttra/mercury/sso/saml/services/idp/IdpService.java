@@ -18,6 +18,7 @@ import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
+import com.inttra.mercury.sso.saml.services.idp.customization.ExtendedAttributeCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -213,7 +214,7 @@ public class IdpService extends SamlService {
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig.getEntityId(),
                 assertionConsumerService.getLocation(), null);
-        customizeAssertion(assertion, consumerServiceConfig.getEntityId());
+        customizeAssertion(assertion, consumerServiceConfig.getEntityId(), loggedInUser);
 
         // Sign Assertion only if requested.
         if (spssoDescriptor.getWantAssertionsSigned()) {
@@ -261,7 +262,7 @@ public class IdpService extends SamlService {
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId,
                 assertionConsumerService.getLocation(), authnRequest.getID());
-        customizeAssertion(assertion, recipientEntityId);
+        customizeAssertion(assertion, recipientEntityId, loggedInUser);
 
         // Sign Assertion only if requested.
         if (spssoDescriptor.getWantAssertionsSigned()) {
@@ -321,12 +322,12 @@ public class IdpService extends SamlService {
         return customizationList;
     }
 
-    private void customizeAssertion(Assertion assertion, String recipientEntityId) {
+    private void customizeAssertion(Assertion assertion, String recipientEntityId, InttraPrincipal loggedInUser) {
         List<Customization> customizationList = getCustomizationsForEntityId(recipientEntityId);
         if (customizationList != null && !customizationList.isEmpty()) {
             for (Customization customization : customizationList) {
                 CustomizationHandler customizationHandler =  getCustomizationHandler(customization);
-                customizationHandler.customizeAssertion(assertion);
+                customizationHandler.customizeAssertion(loggedInUser, assertion);
             }
         }
     }
@@ -336,9 +337,10 @@ public class IdpService extends SamlService {
         switch (customization.getCustomizationType()) {
             case AppendIDPNameAsSuffix:
                 return new AppendIdpNameCustomizationHandler(customization);
-
-                default:
-                    throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
+            case ExtendedAttributes:
+                return new ExtendedAttributeCustomizationHandler(customization);
+            default:
+                throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
         }
     }
 }

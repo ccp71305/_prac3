@@ -111,6 +111,7 @@ environmentConfig:
   visibilityPortalUrl: https://visibility.inttra.com
   loginPortalUrl: https://login.inttra.com
   ssoErrorUrl: https://my.inttra.com/error
+  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
 
 accuityConfig:
   accuityURL: https://www.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -173,6 +174,9 @@ samlConfig:
             parameters:
               - name: suffix
                 value: inttra
+      - spEntityId: https://paycargo.com/
+        customizations:
+          - customizationType: ExtendedAttributes
   sp:
     entityId: https://api.inttra.com/saml/sp
     privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}

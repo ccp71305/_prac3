@@ -166,3 +166,12 @@
             itemLabel: ${langBundle['header.label.templates.reports']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/reports/workspace#/workspace/myTemplates/{ts}
 </#if>
+  - itemName: payment
+    itemLabel: ${langBundle['header.label.payment']}
+    childItems:
+      - itemName: paymentNow
+        itemLabel: ${langBundle['header.label.payment.paymentNow']}
+        itemLinkUrl: ${environmentConfig.paycargoUrl}
+      - itemName: shipAndPay
+        itemLabel: ${langBundle['header.label.payment.shipAndPay']}
+        itemLinkUrl: ${environmentConfig.paycargoUrl}

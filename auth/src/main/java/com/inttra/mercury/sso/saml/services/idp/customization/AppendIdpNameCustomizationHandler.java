@@ -3,6 +3,7 @@ package com.inttra.mercury.sso.saml.services.idp.customization;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.config.assertion.CustomizationType;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.NameID;
 
@@ -24,7 +25,7 @@ public class AppendIdpNameCustomizationHandler implements CustomizationHandler {
     }
 
     @Override
-    public void customizeAssertion(Assertion assertion) {
+    public void customizeAssertion(InttraPrincipal inttraPrincipal, Assertion assertion) {
         if(assertion != null) {
             String suffix = this.customization.getCustomizationNamedParameterValue(APPEND_IDP_NAME_AS_SUFFIX_PARAMETER_NAME);
             if( assertion.getSubject() != null && assertion.getSubject().getNameID() != null && !Strings.isNullOrEmpty(suffix)) {
