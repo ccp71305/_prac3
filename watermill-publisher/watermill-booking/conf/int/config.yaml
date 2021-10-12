@@ -1,0 +1,55 @@
+server:
+  type: default
+  rootPath: /watermill-booking
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8090
+  adminConnectors:
+    - type: http
+      port: 8091
+
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    clientId: 1000-85165
+    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
+
+listenerThreads: 2
+
+s3WorkspaceConfig:
+  bucket: inttra-int-workspace
+
+sqsPickupConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_bk
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 3
