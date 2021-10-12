@@ -23,5 +23,6 @@
 
     <modules>
         <module>watermill-commons</module>
+        <module>watermill-booking</module>
     </modules>
 </project>
