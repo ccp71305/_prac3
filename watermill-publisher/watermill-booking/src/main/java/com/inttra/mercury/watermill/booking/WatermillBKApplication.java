@@ -6,12 +6,10 @@ import com.inttra.mercury.watermill.booking.config.WatermillBKApplicationConfig;
 import com.inttra.mercury.watermill.booking.config.WatermillBKApplicationInjector;
 import com.inttra.mercury.watermill.commons.sqs.ListenerManager;
 import io.dropwizard.setup.Environment;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class WatermillBKApplication {
-
-    private static final Logger logger = LoggerFactory.getLogger(WatermillBKApplication.class);
 
     public static InttraServer<WatermillBKApplicationConfig> newServer() {
         return InttraServer.<WatermillBKApplicationConfig>builder()
@@ -22,7 +20,7 @@ public class WatermillBKApplication {
     }
 
     public static void main(final String[] args) throws Exception {
-        logger.info("Starting Watermill Publisher for Booking...");
+        log.info("Starting Watermill Publisher for Booking...");
         InttraServer<WatermillBKApplicationConfig> server = newServer();
         server.run(args);
     }
