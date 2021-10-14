@@ -57,7 +57,8 @@ public class MenuResourceTest {
                 .osPortalURL("https://os.inttra.com")
                 .authApiURL("https://api.inttra.com")
                 .visibilityPortalUrl("https://visibility.inttra.com")
-                .paycargoUrl("https://paycargo.com")
+                .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
+                .paycargoPayNowUrl("https://paycargo.com/payNow")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
@@ -123,9 +124,9 @@ public class MenuResourceTest {
         Menu paymentMenu = menuList.get(4);
         List<Menu> subMenuList = paymentMenu.getChildItems();
         Assert.assertEquals("Pay Now", subMenuList.get(0).getItemLabel() );
-        Assert.assertEquals("https://paycargo.com", subMenuList.get(0).getItemLinkUrl() );
+        Assert.assertEquals("https://paycargo.com/payNow", subMenuList.get(0).getItemLinkUrl() );
         Assert.assertEquals("Ship & Pay", subMenuList.get(1).getItemLabel() );
-        Assert.assertEquals("https://paycargo.com", subMenuList.get(1).getItemLinkUrl() );
+        Assert.assertEquals("https://paycargo.com/shipAndPay", subMenuList.get(1).getItemLinkUrl() );
     }
 
     @Test
