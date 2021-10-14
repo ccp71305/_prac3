@@ -113,7 +113,8 @@ environmentConfig:
   visibilityPortalUrl: https://visibility-alpha.inttra.com
   loginPortalUrl: https://login-alpha.inttra.com
   ssoErrorUrl: https://my-alpha.inttra.com/error
-  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create
