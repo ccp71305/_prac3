@@ -29,5 +29,7 @@ public class EnvironmentConfig {
 
     private String ssoErrorUrl;
 
-    private String paycargoUrl;
+    private String paycargoShipAndPayUrl;
+
+    private String paycargoPayNowUrl;
 }

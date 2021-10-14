@@ -171,7 +171,7 @@
     childItems:
       - itemName: paymentNow
         itemLabel: ${langBundle['header.label.payment.paymentNow']}
-        itemLinkUrl: ${environmentConfig.paycargoUrl}
+        itemLinkUrl: ${environmentConfig.paycargoPayNowUrl}
       - itemName: shipAndPay
         itemLabel: ${langBundle['header.label.payment.shipAndPay']}
-        itemLinkUrl: ${environmentConfig.paycargoUrl}
+        itemLinkUrl: ${environmentConfig.paycargoShipAndPayUrl}
