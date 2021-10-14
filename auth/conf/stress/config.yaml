@@ -112,7 +112,8 @@ environmentConfig:
   myAccountPortalURL: https://myaccount-gamma.inttra.com
   authApiURL: https://api-gamma.inttra.com/auth
   visibilityPortalUrl: https://visibility-gamma.inttra.com
-  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService

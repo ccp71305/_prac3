@@ -111,7 +111,8 @@ environmentConfig:
   visibilityPortalUrl: https://visibility.inttra.com
   loginPortalUrl: https://login.inttra.com
   ssoErrorUrl: https://my.inttra.com/error
-  paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
 
 accuityConfig:
   accuityURL: https://www.compliance-link.com/ComplianceLinkWS/services/FilterService
