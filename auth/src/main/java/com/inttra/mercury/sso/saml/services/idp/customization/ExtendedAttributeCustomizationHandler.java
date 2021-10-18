@@ -11,8 +11,10 @@ import org.opensaml.saml2.core.AttributeStatement;
 
 import java.util.Collections;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 public class ExtendedAttributeCustomizationHandler implements CustomizationHandler {
+    public static final String ATTRIBUTE_SUFFIX_STR = "Suffix";
     public static final String ATTRIBUTE_FIRST_NAME_STR = "FirstName";
     public static final String ATTRIBUTE_SUR_NAME_STR = "LastName";
     public static final String ATTRIBUTE_PHONE_STR = "Phone";
@@ -22,12 +24,16 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
     public static final String ATTRIBUTE_CITY_STR = "City";
     public static final String ATTRIBUTE_COUNTRY_STR = "Country";
     public static final String ATTRIBUTE_POSTAL_CODE_STR = "PostalCode";
+    private static final String SUFFIX_PARAMETER_NAME = "suffix";
+
+    private Customization customization;
 
     public ExtendedAttributeCustomizationHandler(Customization customization) {
         if (customization == null) {
             throw new IllegalArgumentException("Customization cannot be null ");
         }
 
+        this.customization = customization;
         if (!CustomizationType.ExtendedAttributes.equals(customization.getCustomizationType())) {
             throw new IllegalArgumentException("Invalid customization type: " + customization.getCustomizationType());
         }
@@ -39,6 +45,14 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
 
         if (assertion != null) {
             User user = (User) inttraPrincipal;
+
+            if (inttraPrincipal.getName() != null && !isEmailAddress(inttraPrincipal.getName())) {
+                String suffix = this.customization.getCustomizationNamedParameterValue(SUFFIX_PARAMETER_NAME);
+                Attribute suffixAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_SUFFIX_STR, Attribute.BASIC,
+                        Collections.singletonList(suffix));
+                attributeStatement.getAttributes().add(suffixAtt);
+            }
+
             Attribute firstNameAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_FIRST_NAME_STR, Attribute.BASIC,
                     Collections.singletonList(user.getFirstName()));
             attributeStatement.getAttributes().add(firstNameAtt);
@@ -70,7 +84,7 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
                     streetAddress.add(user.getAddress().getStreet3());
                 }
 
-                if(streetAddress.toString().length() > 0) {
+                if (streetAddress.toString().length() > 0) {
                     Attribute streetAddressAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_STREET_ADDRESS_STR, Attribute.BASIC,
                             Collections.singletonList(streetAddress.toString()));
                     attributeStatement.getAttributes().add(streetAddressAtt);
@@ -101,5 +115,12 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
                 }
             }
         }
+    }
+
+    private boolean isEmailAddress(String emailAddress) {
+        String regexPattern = "^(.+)@(\\S+)$";
+        return Pattern.compile(regexPattern)
+                .matcher(emailAddress)
+                .matches();
     }
 }
