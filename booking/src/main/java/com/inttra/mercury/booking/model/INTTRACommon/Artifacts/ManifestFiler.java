@@ -15,12 +15,7 @@ import javax.validation.constraints.Size;
 public class ManifestFiler {
     public static final String ERROR_999990 = "999990";
 
-    @ApiModelProperty(value =
-            "Carrier - Not Used\n" +
-            "NotCarrier - Not Used\n" +
-            "Customer\n" +
-            "Carrier_NVO"
-    )
+    @ApiModelProperty(value = "NotCarrier")
     private ManifestFilerType filer;
 
     @Size(max = 4, message = ERROR_999990)
