@@ -178,6 +178,9 @@ samlConfig:
       - spEntityId: https://paycargo.com/
         customizations:
           - customizationType: ExtendedAttributes
+            parameters:
+              - name: suffix
+                value: inttra
   sp:
     entityId: https://api.inttra.com/saml/sp
     privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}
