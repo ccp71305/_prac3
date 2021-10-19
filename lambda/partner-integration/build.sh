@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+set -o pipefail
+
+tar -czf ./out/cfscripts.tar.gz -C ${app_dir}/cfscripts .
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
+mv ${app_dir}/target/partner-integration-1.0.0-deployment_package.zip ./out/${RELEASE_NAME}.zip
+

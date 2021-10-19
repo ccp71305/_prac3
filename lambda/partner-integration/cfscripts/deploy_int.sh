@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
+aws cloudformation deploy --template-file ./PartnerIntegrationStack.json --stack-name BookingPartnerLambdaStack-dev \
 --parameter-overrides Account=inttra Environment=int \
 Application=partner-integration \
 AuthServiceURI=https://api-alpha.inttra.com \

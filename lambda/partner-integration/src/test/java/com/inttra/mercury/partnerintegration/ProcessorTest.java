@@ -6,25 +6,25 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.authhelper.Authorizer;
-import com.inttra.mercury.authhelper.model.Token;
 import com.inttra.mercury.partnerintegration.booking.OutboundService;
-import org.junit.Before;
-import org.junit.Test;
+
+import org.junit.*;
+
 import org.junit.runner.RunWith;
+
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import java.io.IOException;
 import java.util.Collections;
-import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({Processor.class, Utils.class})
+@RunWith(MockitoJUnitRunner.class)
 public class ProcessorTest {
 
     private Processor processor;
@@ -36,51 +36,50 @@ public class ProcessorTest {
     private static final String SERVICE_URI = "http://localhost";
 
     private Authorizer authorizer;
-    private Token token;
-    private OutboundService outboundService;
 
     @Before
     public void testProcessorSetUp() throws  Exception{
+
         lambdaLogger = Mockito.mock(LambdaLogger.class);
-        context = Mockito.mock(Context.class);
-        authorizer = Mockito.mock(Authorizer.class);
-        token = new Token();
-        token.setAccessToken(UUID.randomUUID().toString());
-        token.setTokenType("client_credentials");
-
-
-        Mockito.doAnswer((Answer) invocation ->{
-            Object objOne = invocation.getArgument(0);
-            System.out.println(objOne);
+        Mockito.doAnswer((Answer<Void>) invocation ->{
+            Object arg1 = invocation.getArgument(0);
+            System.out.println(arg1);
             return null;
         }).when(lambdaLogger).log(Mockito.anyString());
 
-        Mockito.when(context.getLogger()).thenReturn(lambdaLogger);
-        PowerMockito.mockStatic(Utils.class);
-        Mockito.when(authorizer.getToken()).thenReturn(token);
-        PowerMockito.when(Utils.getEnv(Mockito.eq("partnerintegrationcompanyid"))).thenReturn("-100");
-        PowerMockito.when(Utils.newObjectMapper()).thenCallRealMethod();
-        PowerMockito.when(Utils.toJson(any(), any())).thenCallRealMethod();
-        PowerMockito.when(Utils.fromJson(any(), Mockito.anyString(), any())).thenCallRealMethod();
-        PowerMockito.when(Utils.getClientId()).thenReturn(CLIENTID);
-        PowerMockito.when(Utils.getClientSecret()).thenReturn(CLIENT_SECRET);
-        PowerMockito.when(Utils.getAuthServiceUri()).thenReturn(SERVICE_URI);
+        context = Mockito.mock(Context.class);
+        when(context.getLogger()).thenReturn(lambdaLogger);
 
-        outboundService = Mockito.mock(OutboundService.class);
-        PowerMockito.whenNew(OutboundService.class).withArguments(authorizer, lambdaLogger).thenReturn(outboundService);
-        processor = new Processor(authorizer);
-
+        authorizer = Mockito.mock(Authorizer.class);
     }
 
     @Test
     public void handleRequest() throws Exception {
-        SQSEvent sqsEvent = getSqsEvent();
-        ObjectMapper objectMapper = new ObjectMapper();
-        System.out.println(objectMapper.writeValueAsString(sqsEvent));
-        Mockito.when(outboundService.postPartnerIntegrationSubscriptionRequest(any(), any(), any())).thenReturn(true);
-        processor.handleRequest(sqsEvent, context);
-        Mockito.verify(outboundService).postPartnerIntegrationSubscriptionRequest(any(), any(), any());
 
+        // Mockito 3.5 above support mocking static, constructor with auto close outside scope
+        // Mockito.whenNew(OutboundService.class).withArguments(authorizer, lambdaLogger).thenReturn(outboundService);
+        try(MockedConstruction<OutboundService> outBoundConstruct= Mockito.mockConstruction(OutboundService.class,
+                (mock, context) -> {// all new OutboundService() mocked
+            when(mock.postPartnerIntegrationSubscriptionRequest(any(), any(), any())).thenReturn(true);})) {
+
+
+            MockedStatic<Utils> utilsMock= Mockito.mockStatic(Utils.class);
+            // mock static method with argument
+            utilsMock.when(() -> Utils.getEnv(Mockito.eq("partnerintegrationcompanyid"))).thenReturn("-100");
+            utilsMock.when(() -> Utils.newObjectMapper()).thenCallRealMethod();
+            utilsMock.when(() -> Utils.toJson(any(), any())).thenCallRealMethod();
+            utilsMock.when(() -> Utils.fromJson(any(), Mockito.anyString(), any())).thenCallRealMethod();
+            utilsMock.when(() -> Utils.getClientId()).thenReturn(CLIENTID);
+            utilsMock.when(() -> Utils.getClientSecret()).thenReturn(CLIENT_SECRET);
+            utilsMock.when(() -> Utils.getAuthServiceUri()).thenReturn(SERVICE_URI);
+
+            Assert.assertEquals(Utils.getClientId(), CLIENTID);
+            processor = new Processor(authorizer);
+            SQSEvent sqsEvent = getSqsEvent();
+            System.out.println(new ObjectMapper().writeValueAsString(sqsEvent));
+
+            processor.handleRequest(sqsEvent, context);
+        }
     }
 
     private SQSEvent getSqsEvent() throws IOException {

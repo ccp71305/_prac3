@@ -14,7 +14,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
-import com.google.common.base.Strings;
 import com.inttra.mercury.authhelper.Authorizer;
 
 import java.io.IOException;
@@ -29,11 +28,11 @@ public class Utils {
 
 
     public static String getEnv(String keyName) {
-        String value = System.getenv(keyName);
-        if(Strings.isNullOrEmpty(value)) {
+        String val = System.getenv(keyName);
+        if(val== null || val.isEmpty()) {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", keyName));
         }
-        return value;
+        return val;
     }
 
     public static String ssmParameterlookup(String parameterName) {
