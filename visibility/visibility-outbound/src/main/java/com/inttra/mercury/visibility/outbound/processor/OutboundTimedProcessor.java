@@ -67,9 +67,9 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
                 .filter(threshold-> {
                     boolean canContinue = this.canContinue(threshold);
                     if (canContinue) {
-                        log.debug("Processing {}", threshold);
+                        log.info("Processing {}", threshold);
                     } else {
-                        log.debug("Skipping {}", threshold);
+                        log.info("Skipping {}", threshold);
                     }
                     return canContinue;
                 })
@@ -82,11 +82,11 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     private boolean canContinue(OutboundThreshold threshold) {
         return (threshold.isNotLocked()  && threshold.getTransactionCount() > 0) ||
                 ((getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime()) >= MAX_MINUTES_BETWEEN_EXECUTIONS) &&
-                    containerEventOutboundThresholdDao.unlockThreshold(
-                            threshold.getIntegrationProfileFormatId(),
-                            0,
-                            Instant.now().toEpochMilli(),
-                            threshold.getLastTransactionCreationDatetime()));
+                        containerEventOutboundThresholdDao.unlockThreshold(
+                                threshold.getIntegrationProfileFormatId(),
+                                0,
+                                Instant.now().toEpochMilli(),
+                                threshold.getLastTransactionCreationDatetime()));
     }
 
     private void lockAndGenerateOutput(OutboundThreshold threshold) {
@@ -99,10 +99,12 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
         try {
             int minutesSinceLastProcessed = getMinutesSinceLastProcessed(threshold.getLastExecutionDatetime());
             Date lastCreationDate = new Date(threshold.getLastTransactionCreationDatetime());
-            log.debug("timeThresholdInMinutes <= minutesSinceLastProcessed -> {} <= {} -> {}", timeThresholdInMinutes, minutesSinceLastProcessed, (timeThresholdInMinutes <= minutesSinceLastProcessed));
-            log.debug("transactionsPerFile <= transactionCount -> {} <= {} -> {}", transactionsPerFile, threshold.getTransactionCount() , (transactionsPerFile <= threshold.getTransactionCount()));
+            boolean crossedTimeThreshold = (minutesSinceLastProcessed >= timeThresholdInMinutes);
+            boolean crossedTransactionThreshold = (threshold.getTransactionCount() >= transactionsPerFile);
+            log.debug("For IPF ID {}, minutesSinceLastProcessed ({}) >= timeThresholdInMinutes ({}) -> {}", threshold.getIntegrationProfileFormatId(), minutesSinceLastProcessed, timeThresholdInMinutes, crossedTimeThreshold);
+            log.debug("For IPF ID {}, transactionCount ({}) >= transactionsPerFile ({}) -> {}", threshold.getIntegrationProfileFormatId(), threshold.getTransactionCount(), transactionsPerFile, crossedTransactionThreshold);
             if (threshold.getTransactionCount() > 0 &&
-                    (transactionsPerFile <= threshold.getTransactionCount() || timeThresholdInMinutes <= minutesSinceLastProcessed)) {
+                    (crossedTimeThreshold || crossedTransactionThreshold)) {
                 if (containerEventOutboundThresholdDao.lockThreshold(ipfId)) {
                     locked = true;
                     results = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, transactionsPerFile, lastCreationDate);
@@ -132,7 +134,6 @@ public class OutboundTimedProcessor implements StatusEventProcessor<LocalDateTim
     private Integer getMinutesSinceLastProcessed(Long lastExecutionTimeMillis) {
         Instant lastExecutionTime = Instant.ofEpochMilli(lastExecutionTimeMillis);
         double minutes = Duration.between(lastExecutionTime, Instant.now()).toSeconds() / 60.0;
-        log.debug("Last execution time = {}, minutes since last run {}, rounded = {}", lastExecutionTime, minutes, (int)Math.ceil(minutes));
         return (int)Math.ceil(minutes);
     }
 }

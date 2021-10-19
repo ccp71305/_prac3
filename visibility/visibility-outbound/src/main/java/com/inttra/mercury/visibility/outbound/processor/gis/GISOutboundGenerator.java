@@ -70,13 +70,18 @@ public class GISOutboundGenerator {
         String ipf = String.valueOf(ipfId);
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
-        log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
-        splitListPerBatchSize(containerEventOutboundList, batchSize)
-                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf));
-        return OutboundTransactionResults.builder()
-                        .processedTransactionCount(transactionCount)
-                        .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
-                        .build();
+        log.info("Searching for IPF ID {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
+        if (transactionCount > 0) {
+            splitListPerBatchSize(containerEventOutboundList, batchSize)
+                    .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf));
+            return OutboundTransactionResults.builder()
+                    .processedTransactionCount(transactionCount)
+                    .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount - 1)))
+                    .build();
+        } else {
+            log.warn("Did not find any transactions for IPF ID {}", ipfId);
+            return null;
+        }
     }
 
     private <T> Stream<List<T>> splitListPerBatchSize(List<T> inputList, int batchSize) {
@@ -197,8 +202,7 @@ public class GISOutboundGenerator {
         Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
         tokens.putAll(ProcessingConstants.buildContainerEventTokens(containerEvent));
         tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
-        // NOTE: Comparing String references, not values
-        if (status && IGNORED_OUTPUT_FILENAME != s3FileName) {
+        if (status && !IGNORED_OUTPUT_FILENAME.equals(s3FileName)) {
             tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
         }
         eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
