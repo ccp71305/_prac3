@@ -5,7 +5,8 @@
     "partner-integrator/pi-statusevents-out-processor", 
     "partner-integrator/pi-si-out-processor", 
     "cargo-screening/cs-booking",
-    "report/reportbridge"
+    "report/reportbridge",
+    "watermill-publisher/watermill-booking"
   ], 
   "cargo-screening/cs-common": [
     "cargo-screening/cs-booking"
@@ -43,7 +44,8 @@
     "network/user-service",
     "libs/messaging-helper",
     "network/user",
-    "registration"
+    "registration",
+    "watermill-publisher/watermill-commons"
   ], 
   "db-migration": [
     "libs/integration-test-commons"
@@ -204,5 +206,8 @@
     "visibility/visibility-outbound",
     "visibility/visibility-pending",
     "visibility/visibility-s3-archiver"
+  ],
+  "watermill-publisher/watermill-commons": [
+    "watermill-publisher/watermill-booking"
   ]
 }
