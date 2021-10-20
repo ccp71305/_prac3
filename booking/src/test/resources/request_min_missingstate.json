@@ -35,7 +35,7 @@
     "moveType": "PortToPort",
     "serviceType": null,
     "complianceDetails": {
-        "filer": "Carrier"
+        "filer": "NotCarrier"
     },
     "generalComments": [],
     "transactionLocations": [
