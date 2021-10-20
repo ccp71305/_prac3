@@ -12,10 +12,6 @@ bld_dir=./build_tmp
 mkdir ${bld_dir}
 cp ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
 
-# add deploy:deploy for jfrog publish - allow failure
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dmaven.test.skip=true -DskipTests package -P dw-2-jdk11 -P \!dw-1.3.9-jdk11 deploy:deploy -pl ${app_dir} --also-make \
- -DbuildName=inttra-mercury-${app_dir} -DbuildNumber=${RELEASE} -DbuildUrl=${buildUrl} -Djfrog_inttra_user=${jfrog_inttra_user} -Djfrog_inttra_pass=${jfrog_inttra_pass} || true
-
 # move swagger json to out folder
 mv ${app_dir}/generated/swagger-ui/booking-2.0.json /build/src/out/booking-2.0.json
 mv ${app_dir}/generated/swagger-ui/booking-customer-2.0.json /build/src/out/booking-customer-2.0.json

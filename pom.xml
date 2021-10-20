@@ -324,5 +324,6 @@
         <module>registration</module>
         <module>lambda/registration-archive</module>
         <module>lambda/booking-outbound</module>
+        <module>watermill-publisher</module>
     </modules>
 </project>

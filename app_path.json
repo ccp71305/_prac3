@@ -74,5 +74,8 @@
   "visibility/visibility-matcher/": "visibility/visibility-matcher", 
   "visibility/visibility-outbound/": "visibility/visibility-outbound", 
   "visibility/visibility-pending/": "visibility/visibility-pending",
-  "visibility/visibility-s3-archiver/": "visibility/visibility-s3-archiver"
+  "visibility/visibility-s3-archiver/": "visibility/visibility-s3-archiver",
+  "watermill-publisher/": "watermill-publisher",
+  "watermill-publisher/watermill-booking/": "watermill-publisher/watermill-booking",
+  "watermill-publisher/watermill-commons/": "watermill-publisher/watermill-commons"
 }
