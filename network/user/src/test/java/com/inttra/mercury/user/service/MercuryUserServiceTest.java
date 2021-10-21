@@ -2,15 +2,18 @@ package com.inttra.mercury.user.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.utils.Constants;
 import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -180,5 +183,17 @@ public class MercuryUserServiceTest {
             .createdDate(new Date())
             .lastModifiedDate(new Date())
             .build();
+  }
+
+  @Test
+  public void shouldMatchPaycargoAttributeCodeValue() {
+    User user = User.builder().userId(100).legacyUser(false).legacyUserId(200).build();
+    boolean result = mercuryUserService.updatePayCargoLegal(user, true);
+    ArgumentCaptor<UserAttribute> userArgumentCaptor = ArgumentCaptor.forClass(UserAttribute.class);
+    verify(userDao, times(1)).insertOrUpdateUserAttribute(userArgumentCaptor.capture());
+    UserAttribute userAttribute = userArgumentCaptor.getValue();
+    Assert.assertEquals(userAttribute.getAttributeTypeCode(), Constants.PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE);
+    Assert.assertEquals(userAttribute.getValue(), "true");
+    Assert.assertEquals(true, result);
   }
 }
