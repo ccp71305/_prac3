@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
@@ -44,35 +45,35 @@ public class UserDao {
     }
 
     private List<Entitlement> getDefaultEntitlements() {
-    return Arrays.asList(
-        Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
-        Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build(),
-        Entitlement.builder().module(MODULE_CONTAINER_EVENT).build());  // ContainerEvents does not have root path (as of now)
+        return Arrays.asList(
+                Entitlement.builder().module(MODULE_VAS).rootPath(ROOT_PATH_VAS).build(),
+                Entitlement.builder().module(MODULE_RATES).rootPath(ROOT_PATH_RATES).build(),
+                Entitlement.builder().module(MODULE_CONTAINER_EVENT).build());  // ContainerEvents does not have root path (as of now)
     }
 
     public String getInttraCompanyIdForUserLogin(String loginName) {
         return userReadOnlyMapper.getInttraCompanyIdForUserLogin(loginName);
     }
 
-    public User getUserByLoginName(String loginName){
+    public User getUserByLoginName(String loginName) {
         return userReadOnlyMapper.getUserByLoginName(loginName);
     }
 
     @Transactional
-    public User addUser(InttraPrincipal inttraPrincipal,  User user) {
+    public User addUser(InttraPrincipal inttraPrincipal, User user) {
         userMapper.addUser(user);
         userMapper.addUserCompany(UserCompany.builder().userId(user.getUserId()).inttraCompanyId(user.getCompanyId()).preferred(true).build());
 
-        if(user.getRoles() != null && !user.getRoles().isEmpty()) {
+        if (user.getRoles() != null && !user.getRoles().isEmpty()) {
             List<UserRole> userRoles = user.getRoles().stream()
                     .map(role -> UserRole.builder()
-                                .userId(user.getUserId())
-                                .inttraCompanyId(user.getCompanyId())
-                                .role(role)
-                                .effectiveStartDateUtc(new Date())
-                                .lastModifiedDateUtc(new Date())
-                                .lastModifiedBy(inttraPrincipal.calcFullName())
-                                .build())
+                            .userId(user.getUserId())
+                            .inttraCompanyId(user.getCompanyId())
+                            .role(role)
+                            .effectiveStartDateUtc(new Date())
+                            .lastModifiedDateUtc(new Date())
+                            .lastModifiedBy(inttraPrincipal.calcFullName())
+                            .build())
                     .collect(Collectors.toList());
             userMapper.addUserRoles(userRoles);
         }
@@ -82,7 +83,7 @@ public class UserDao {
 
     public User prepUserForUpsert(User user) {
         Address address = null;
-        if(user.getNetworkParticipantId() != null) {
+        if (user.getNetworkParticipantId() != null) {
             address = userReadOnlyMapper.getAddressByNetworkParticipantId(user.getNetworkParticipantId());
         } else if (user.getCompanyId() != null && user.getCompanyId() > 0) {
             address = userReadOnlyMapper.getAddressByInttraCompanyId(user.getCompanyId().toString());
@@ -99,9 +100,9 @@ public class UserDao {
 
     public List<Entitlement> getEntitlements(String inttraCompanyId) {
         List<Entitlement> entitlements = userReadOnlyMapper.getEntitlementsForCompany(inttraCompanyId);
-        final int networkParticipantId = (entitlements != null && entitlements.size() > 0) ? entitlements.get(0).getNetworkParticipantId() : 0 ;
+        final int networkParticipantId = (entitlements != null && entitlements.size() > 0) ? entitlements.get(0).getNetworkParticipantId() : 0;
         defaultEntitlements.stream().forEach(entitlement -> {
-            if(!entitlements.stream().anyMatch(entment -> entment.getModule().equalsIgnoreCase(entitlement.getModule()))) {
+            if (!entitlements.stream().anyMatch(entment -> entment.getModule().equalsIgnoreCase(entitlement.getModule()))) {
                 Entitlement defEntitlement = JsonSupport.deepCopy(entitlement);
                 defEntitlement.setNetworkParticipantId(networkParticipantId);
                 entitlements.add(defEntitlement);
@@ -170,7 +171,7 @@ public class UserDao {
         return user;
     }
 
-    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId) {
         return userReadOnlyMapper.getUserCompanyFunctions(inttraCompanyId);
     }
 
@@ -208,4 +209,16 @@ public class UserDao {
         return userReadOnlyMapper.getLinkedUser(userId, linkedUserId);
     }
 
+    public void insertOrUpdateUserAttribute(UserAttribute userAttribute) {
+        List<UserAttribute> userAttributes = userMapper.getUserAttribute(userAttribute.getUserId(),
+                userAttribute.isLegacyUser() ? 1 : 0,
+                userAttribute.getAttributeTypeCode());
+        if (userAttributes != null && userAttributes.size() > 0) {
+            UserAttribute userAttr = userAttributes.get(0);
+            userAttribute.setId(userAttr.getId());
+            userMapper.updateUserAttribute(userAttribute);
+        } else {
+            userMapper.insertUserAttribute(userAttribute);
+        }
+    }
 }
