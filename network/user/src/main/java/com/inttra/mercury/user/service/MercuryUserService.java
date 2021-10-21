@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
@@ -42,6 +43,7 @@ import static com.inttra.mercury.user.utils.Constants.NETWORK_ADMIN_ROLE;
 import static com.inttra.mercury.user.utils.Constants.NETWORK_USER_ROLE;
 import static com.inttra.mercury.user.utils.Constants.OCEANSCHEDULE_USER_ROLE;
 import static com.inttra.mercury.user.utils.Constants.SUDO_ADMIN_ROLE;
+import static com.inttra.mercury.user.utils.Constants.PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE;
 
 @Slf4j
 public class MercuryUserService {
@@ -422,5 +424,24 @@ public class MercuryUserService {
 
     private List<String> getMigratedModulesForCompany(Integer inttraCompanyId) {
         return userDao.getMigratedModulesForCompany(inttraCompanyId);
+    }
+
+    public boolean updatePayCargoLegal(User user, boolean accepted) {
+        Integer userId;
+        if (user.isLegacyUser()) {
+            userId = user.getLegacyUserId();
+        } else {
+            userId = user.getUserId();
+        }
+
+        UserAttribute userAttribute = UserAttribute.builder().userId(userId)
+                .legacyUser(user.isLegacyUser())
+                .attributeTypeCode(PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE)
+                .value(String.valueOf(accepted))
+                .createdBy(String.valueOf(userId))
+                .lastModifiedBy(String.valueOf(userId))
+                .build();
+        userDao.insertOrUpdateUserAttribute(userAttribute);
+        return true;
     }
 }
