@@ -7,7 +7,7 @@
   "carrierReferenceNumber": null,
   "channel": "WEB",
   "complianceDetails": {
-    "filer": "Carrier",
+    "filer": "NotCarrier",
     "filerID": null
   },
   "contractVersion": null,
