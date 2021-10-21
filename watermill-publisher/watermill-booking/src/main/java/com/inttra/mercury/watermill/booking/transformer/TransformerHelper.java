@@ -80,9 +80,9 @@ public class TransformerHelper {
                         .setDay(date.getDayOfMonth())
                         .setMonth(date.getMonthValue())
                         .setYear(date.getYear())
-                        .setHours(date.getHour())
-                        .setMinutes(date.getMinute())
-                        .setSeconds(date.getSecond())
+                        .setHour(date.getHour())
+                        .setMinute(date.getMinute())
+                        .setSecond(date.getSecond())
                         .build();
     }
 }
