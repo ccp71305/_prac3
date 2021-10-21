@@ -157,7 +157,7 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -177,7 +177,7 @@ OUTER PACK 2 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -197,7 +197,7 @@ OUTER PACK 3 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -217,7 +217,7 @@ OUTER PACK 4 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -237,7 +237,7 @@ OUTER PACK 5 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -257,7 +257,7 @@ OUTER PACK 6 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -277,7 +277,7 @@ OUTER PACK 7 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -297,7 +297,7 @@ OUTER PACK 8 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -317,7 +317,7 @@ OUTER PACK 9 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -337,7 +337,7 @@ OUTER PACK 10 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -357,7 +357,7 @@ OUTER PACK 11 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -377,7 +377,7 @@ OUTER PACK 12 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -397,7 +397,7 @@ OUTER PACK 13 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -417,7 +417,7 @@ OUTER PACK 14 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -437,7 +437,7 @@ OUTER PACK 15 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 
@@ -457,7 +457,7 @@ OUTER PACK 16 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  20000.000 Kilograms
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
    Not Provided
 
 

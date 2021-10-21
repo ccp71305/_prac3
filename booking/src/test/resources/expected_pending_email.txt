@@ -195,7 +195,7 @@ OUTER PACK 1 DETAILS:
    Vehicle Identification Number(s):  VALUE_MzCte4p
    Unique Consignment Number:  VALUE_phwxt1jrw
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
       Cargo Length:  407.81579390505 Meter
       Cargo Width:  702.3248847225 Meter
       Cargo Height:  392.16500750027 Meter
@@ -230,7 +230,7 @@ OUTER PACK 2 DETAILS:
    Gross Volume:  368.3454 Cubic Feet
    Unique Consignment Number:  VALUE_EhEWDrH, VALUE_Gzndnui
 
-   OUT OF GAUGE CARGO DIMENSIONS
+   LCL CARGO DIMENSIONS
       Cargo Length:  264.52645051055 Feet
       Cargo Width:  521.4986682994 Feet
       Cargo Height:  229.27648271054 Meter
