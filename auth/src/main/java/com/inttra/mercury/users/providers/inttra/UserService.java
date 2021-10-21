@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -314,19 +315,26 @@ public class UserService {
 
     public User getUserById(int userId) throws WebApplicationException {
         PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-
+        User user;
         if (ptuiUserDetails == null) {
-            User user = userDao.getUserById(userId);
+            user = userDao.getUserById(userId);
             if (user == null) {
                 throw new WebApplicationException(Response.Status.NOT_FOUND);
             }
-            return prepareUser(user);
+            user = prepareUser(user);
         } else {
-            User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
+            user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
             user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
             user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
-            return user;
         }
+
+        List<UserAttribute> userAttributes = userDao.getUserAttributes(
+                user.isLegacyUser() ? user.getLegacyUserId() : user.getUserId(),
+                user.isLegacyUser()? 1:0);
+        if(userAttributes != null && userAttributes.size() > 0) {
+            user.setUserAttributes(userAttributes);
+        }
+        return user;
     }
 
     // Only used for Email Based Users.

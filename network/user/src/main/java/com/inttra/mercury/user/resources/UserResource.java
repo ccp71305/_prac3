@@ -19,6 +19,7 @@ import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -113,5 +114,13 @@ public class UserResource {
     @Path("/linkeduser")
     public LinkedUser getLinkedUserById(int id) {
         return userService.getLinkedUserById(id);
+    }
+
+    @PUT
+    @Timed
+    @Path("/paycargolegal/{status}")
+    public boolean updatePayCargoLegal(@Context SecurityContext securityContext, @PathParam("status") LegalAgreementStatus status) {
+        User user = (User) securityContext.getUserPrincipal();
+        return userService.updatePayCargoLegal(user, status==LegalAgreementStatus.accepted);
     }
 }
