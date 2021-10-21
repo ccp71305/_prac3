@@ -1,0 +1,88 @@
+package com.inttra.mercury.watermill.booking.transformer;
+
+import com.e2open.watermill.proto.logistics.Country;
+import com.e2open.watermill.proto.logistics.DateTime;
+import com.e2open.watermill.proto.logistics.PartyDetails;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+
+import java.time.LocalDateTime;
+
+public class TransformerHelper {
+    public static PartyDetails buildPartyDetails(TransactionParty party) {
+        PartyDetails.Builder builder = PartyDetails.newBuilder();
+        if (party.getPartyId() != null) {
+            builder.setPartyCompanyId(party.getPartyId());
+        }
+
+        if (party.getPartyName() != null) {
+            builder.setPartyName(party.getPartyName());
+        }
+
+        if (party.getPartyName1() != null) {
+            builder.setPartyName1(party.getPartyName1());
+        }
+
+        if (party.getPartyName2() != null) {
+            builder.setPartyName2(party.getPartyName2());
+        }
+
+        if (party.getPartyScac() != null) {
+            builder.setPartyScac(party.getPartyScac());
+        }
+
+        if (party.getPassThroughCode() != null) {
+            builder.setPassThroughCode(party.getPassThroughCode());
+        }
+
+        if (party.getAddress() != null) {
+            Address address = party.getAddress();
+            PartyDetails.Address.Builder addressBuilder = com.e2open.watermill.proto.logistics.PartyDetails.Address.newBuilder();
+            if (address.getUnstructuredAddress01() != null) {
+                addressBuilder.setUnstructuredAddress01(address.getUnstructuredAddress01());
+            }
+            if (address.getUnstructuredAddress02() != null) {
+                addressBuilder.setUnstructuredAddress02(address.getUnstructuredAddress02());
+            }
+            if (address.getUnstructuredAddress03() != null) {
+                addressBuilder.setUnstructuredAddress03(address.getUnstructuredAddress03());
+            }
+            if (address.getUnstructuredAddress04() != null) {
+                addressBuilder.setUnstructuredAddress04(address.getUnstructuredAddress04());
+            }
+            if (address.getStreet01() != null) {
+                addressBuilder.setStreet01(address.getStreet01());
+            }
+            if (address.getStreet02() != null) {
+                addressBuilder.setStreet02(address.getStreet02());
+            }
+            if (address.getCity() != null) {
+                addressBuilder.setCity(address.getCity());
+            }
+            if (address.getCountry() != null) {
+                addressBuilder.setCountry(Country.newBuilder().setCodeValue(address.getCountry().getCountryCodeValue())
+                        .setCountryName(address.getCountry().getCountryName()).build());
+            }
+            if (address.getPostalCode() != null) {
+                addressBuilder.setPostalCode(address.getPostalCode());
+            }
+            if (address.getState() != null) {
+                addressBuilder.setState(address.getState());
+            }
+            builder.setAddress(addressBuilder.build());
+        }
+        return builder.build();
+    }
+
+    public static DateTime buildDateTime(LocalDateTime date) {
+        return
+                DateTime.newBuilder()
+                        .setDay(date.getDayOfMonth())
+                        .setMonth(date.getMonthValue())
+                        .setYear(date.getYear())
+                        .setHours(date.getHour())
+                        .setMinutes(date.getMinute())
+                        .setSeconds(date.getSecond())
+                        .build();
+    }
+}

@@ -1,0 +1,242 @@
+package com.inttra.mercury.watermill.booking.transformer;
+
+import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
+import com.e2open.watermill.proto.logistics.CargoLine;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.watermill.booking.type.AcidConcentrationTypeMap;
+import com.inttra.mercury.watermill.booking.type.DimentionTypeMap;
+import com.inttra.mercury.watermill.booking.type.GoodsReferenceTypeMap;
+import com.inttra.mercury.watermill.booking.type.HazmatSubstanceTypeMap;
+import com.inttra.mercury.watermill.booking.type.MarinePollutantTypeMap;
+import com.inttra.mercury.watermill.booking.type.PackageDangerTypeMap;
+import com.inttra.mercury.watermill.booking.type.RadioactivityMeasureTypeMap;
+import com.inttra.mercury.watermill.booking.type.TemperatureTypeMap;
+import com.inttra.mercury.watermill.booking.type.VolumeTypeMap;
+import com.inttra.mercury.watermill.booking.type.WeightTypeMap;
+
+import java.util.List;
+
+import static com.inttra.mercury.watermill.booking.transformer.TransformerHelper.buildDateTime;
+
+public class CargoTransformer {
+    public void transform(BookingConfirmationTransaction.Builder confirmBuilder,
+                          List<PackageDetails> packageDetails) {
+        CargoLine.Builder cargoLineBuilder = null;
+        CargoLine.OuterPackage.Builder outerPackageBuilder = null;
+        CargoLine.OuterPackage.InnerPackage.Builder innerPackageBuilder = null;
+
+        for (PackageDetails packageDetail : packageDetails) {
+            if (packageDetail.getPackageType() == PackageType.OUTER || packageDetail.getPackageType() == PackageType.SINGLELINE) {
+                if (innerPackageBuilder != null) {
+                    outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+                }
+                if (cargoLineBuilder != null) {
+                    cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
+                    confirmBuilder.addCargo(cargoLineBuilder.build());
+                    innerPackageBuilder = null;
+                }
+                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+                        packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
+
+                cargoLineBuilder = CargoLine.newBuilder().setLineNumber(packageDetail.getLineNumber());
+                outerPackageBuilder = CargoLine.OuterPackage.newBuilder();
+                outerPackageBuilder.setPackageDetails(packageDetailsPB);
+
+            } else if (packageDetail.getPackageType() == PackageType.INNER) {
+                if (innerPackageBuilder != null) {
+                    outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+
+                }
+                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+                        packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
+
+                innerPackageBuilder = CargoLine.OuterPackage.InnerPackage.newBuilder();
+                innerPackageBuilder.setPackageDetails(packageDetailsPB);
+            } else if (packageDetail.getPackageType() == PackageType.INNERINNER) {
+                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+                        packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
+                CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
+                        CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageDetailsPB).build();
+                innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
+            }
+        }
+        if (innerPackageBuilder != null) {
+            outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+        }
+        if (cargoLineBuilder != null) {
+            cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
+            confirmBuilder.addCargo(cargoLineBuilder.build());
+        }
+    }
+
+    private static com.e2open.watermill.proto.logistics.PackageDetails buildPackageDetail(PackageDetails packageDetail, int count, String typeCode,
+                                                                                          String typeDescription) {
+        com.e2open.watermill.proto.logistics.PackageDetails.Builder packageDetailBuilder =
+                com.e2open.watermill.proto.logistics.PackageDetails.newBuilder();
+        packageDetailBuilder.setPackageCount(count);
+        packageDetailBuilder.setPackageTypeCode(typeCode);
+        packageDetailBuilder.setPackageTypeDescription(typeDescription);
+        if (packageDetail.getGoodsDescription() != null)
+            packageDetailBuilder.setGoodsDescription(packageDetail.getGoodsDescription());
+
+        GoodsClassificationType gct = packageDetail.getGoodsClassificationType();
+        if (gct == GoodsClassificationType.WCO) {
+            com.e2open.watermill.proto.logistics.PackageDetails.GoodsClassification goodsClassification =
+                    com.e2open.watermill.proto.logistics.PackageDetails.GoodsClassification.newBuilder()
+                            .setGoodsClassificationType(com.e2open.watermill.proto.logistics.GoodsClassificationType.GOODS_CLASSIFICATION_TYPE_WCO)
+                            .setGoodsClassificationValue(packageDetail.getGoodsClassificationValue())
+                            .build();
+            packageDetailBuilder.addGoodsClassification(goodsClassification);
+        } else if (gct == GoodsClassificationType.SchedB) {
+            com.e2open.watermill.proto.logistics.PackageDetails.GoodsClassification goodsClassification =
+                    com.e2open.watermill.proto.logistics.PackageDetails.GoodsClassification.newBuilder()
+                            .setGoodsClassificationType(com.e2open.watermill.proto.logistics.GoodsClassificationType.GOODS_CLASSIFICATION_TYPE_SCHEDB)
+                            .setGoodsClassificationValue(packageDetail.getGoodsClassificationValue())
+                            .build();
+            packageDetailBuilder.addGoodsClassification(goodsClassification);
+        }
+        Weight weight = packageDetail.getGoodsGrossWeight();
+        if (weight != null) {
+            packageDetailBuilder
+                    .setGoodsGrossWeight(com.e2open.watermill.proto.logistics.Weight.newBuilder()
+                            .setType(WeightTypeMap.resolve(weight.getWeightType())).setValue(Double.parseDouble(weight.getWeightValue())).build());
+        }
+
+        Volume volume = packageDetail.getGoodsGrossVolume();
+        if (volume != null) {
+            packageDetailBuilder
+                    .setGoodsGrossVolume(com.e2open.watermill.proto.logistics.Volume.newBuilder()
+                            .setType(VolumeTypeMap.resolve(volume.getVolumeType())).setValue(Double.parseDouble(volume.getVolumeValue())).build());
+        }
+        List<GoodsReference> goodsReferences = packageDetail.getGoodsReferences();
+        for (GoodsReference goodsReference : goodsReferences) {
+            com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.Builder goodsBuilder =
+                    com.e2open.watermill.proto.logistics.PackageDetails.GoodsReference.newBuilder()
+                            .setReferenceType(GoodsReferenceTypeMap.resolve(goodsReference.getType()))
+                            .setReferenceValue(goodsReference.getValue());
+            if (goodsReference.getIssueDateLocalDateTime() != null)
+                goodsBuilder.setIssueDate(buildDateTime(goodsReference.getIssueDateLocalDateTime()));
+            if (goodsReference.getExpiryDateLocalDateTime() != null)
+                goodsBuilder.setExpiryDate(buildDateTime(goodsReference.getExpiryDateLocalDateTime()));
+
+            packageDetailBuilder.addGoodsReferences(goodsBuilder.build());
+
+        }
+        OutOfGaugeDetails outOfGaugeDetails = packageDetail.getOutOfGaugeDetails();
+        if (outOfGaugeDetails != null) {
+            com.e2open.watermill.proto.logistics.OutOfGaugeDetails.Builder outofGuageDetailBuilder =
+                    com.e2open.watermill.proto.logistics.OutOfGaugeDetails.newBuilder();
+            outofGuageDetailBuilder.setHeight(com.e2open.watermill.proto.logistics.Dimension.newBuilder()
+                    .setType(DimentionTypeMap.resolve(outOfGaugeDetails.getHeight().getType()))
+                    .setValue(outOfGaugeDetails.getHeight().getValue()));
+            outofGuageDetailBuilder.setLength(com.e2open.watermill.proto.logistics.Dimension.newBuilder()
+                    .setType(DimentionTypeMap.resolve(outOfGaugeDetails.getLength().getType()))
+                    .setValue(outOfGaugeDetails.getLength().getValue()));
+            outofGuageDetailBuilder.setWidth(com.e2open.watermill.proto.logistics.Dimension.newBuilder()
+                    .setType(DimentionTypeMap.resolve(outOfGaugeDetails.getWidth().getType()))
+                    .setValue(outOfGaugeDetails.getWidth().getValue()));
+            packageDetailBuilder.setOutOfGaugeDetails(outofGuageDetailBuilder.build());
+        }
+
+        List<DangerousGoods> dangerousGoods = packageDetail.getDangerousGoods();
+        for (DangerousGoods dangerousGood : dangerousGoods) {
+            com.e2open.watermill.proto.logistics.DangerousGoods.Builder dangerousBuilder =
+                    com.e2open.watermill.proto.logistics.DangerousGoods.newBuilder();
+            if (dangerousGood.getCode() != null)
+                dangerousBuilder.setImoClassCode(dangerousGood.getCode());
+            if (dangerousGood.getImoCode1() != null)
+                dangerousBuilder.setImoCode2(dangerousGood.getImoCode1());
+            if (dangerousGood.getImoCode2() != null)
+                dangerousBuilder.setImoCode3(dangerousGood.getImoCode2());
+            if (dangerousGood.getVersionNumber() != null)
+                dangerousBuilder.setIMDGVersionNumber(dangerousGood.getVersionNumber());
+            if (dangerousGood.getUndgNumber() != null)
+                dangerousBuilder.setUNDGNumber(dangerousGood.getUndgNumber());
+            if (dangerousGood.getEmsNumber() != null)
+                dangerousBuilder.setEmsNumber(dangerousGood.getEmsNumber());
+            if (dangerousGood.getPackageDangerType() != null) {
+                dangerousBuilder.setPackageDangerType(PackageDangerTypeMap.resolve(dangerousGood.getPackageDangerType()));
+            }
+            if (dangerousGood.getTermCardNumber() != null)
+                dangerousBuilder.setTremCardNumber(dangerousGood.getTermCardNumber());
+            if (dangerousGood.getShippingName() != null)
+                dangerousBuilder.setShippingName(dangerousGood.getShippingName());
+
+            if (dangerousGood.getShipmentFlashpoint() != null) {
+                dangerousBuilder.setFlashPointTemperature(com.e2open.watermill.proto.logistics.Temperature.newBuilder()
+                        .setType(TemperatureTypeMap.resolve(dangerousGood.getShipmentFlashPointType()))
+                        .setValue(Double.parseDouble(dangerousGood.getShipmentFlashpoint())));
+            }
+
+            if (dangerousGood.getMarinePollutant() != null) {
+                dangerousBuilder.setMarinePollutant(MarinePollutantTypeMap.resolve(dangerousGood.getMarinePollutant()));
+            }
+
+            if (dangerousGood.getSubstanceType() != null) {
+                dangerousBuilder.setSubstanceType(HazmatSubstanceTypeMap.resolve(dangerousGood.getSubstanceType()));
+            }
+            dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
+            dangerousBuilder.setInhalantHazardIndicator(dangerousGood.isInhalantHazard());
+            dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
+
+            if (dangerousGood.getTechnicalName() != null)
+                dangerousBuilder.setTechnicalName(dangerousGood.getTechnicalName());
+
+            if (dangerousGood.getNetNetWeight() != null)
+                dangerousBuilder.setNetWeight(com.e2open.watermill.proto.logistics.Weight.newBuilder()
+                        .setType(WeightTypeMap.resolve(dangerousGood.getNetNetWeight().getWeightType()))
+                        .setValue(Double.parseDouble(dangerousGood.getNetNetWeight().getWeightValue()))
+                        .build());
+
+            if (dangerousGood.getNetVolume() != null)
+                dangerousBuilder.setNetVolume(com.e2open.watermill.proto.logistics.Volume.newBuilder()
+                        .setType(VolumeTypeMap.resolve(dangerousGood.getNetVolume().getVolumeType()))
+                        .setValue(Double.parseDouble(dangerousGood.getNetVolume().getVolumeValue()))
+                        .build());
+
+            if (dangerousGood.getHazardInformation() != null)
+                dangerousBuilder.setHazardousGoodsComments(dangerousGood.getHazardInformation());
+
+            if (dangerousGood.getRadioActiveAdditionalInformation() != null)
+                dangerousBuilder.setRadioactiveGoodsInformation(dangerousGood.getRadioActiveAdditionalInformation());
+
+            if (dangerousGood.getRegulatoryInformation() != null)
+                dangerousBuilder.setRegulatoryInformation(dangerousGood.getRegulatoryInformation());
+
+            if (dangerousGood.getPackagingInformation() != null)
+                dangerousBuilder.setPackagingInformation(dangerousGood.getPackagingInformation());
+
+            if (dangerousGood.getAcidConcentration() != null)
+                dangerousBuilder.setAcidConcentration(com.e2open.watermill.proto.logistics.DangerousGoods.AcidConcentration.newBuilder()
+                        .setType(AcidConcentrationTypeMap.resolve(dangerousGood.getAcidConcentration().getType()))
+                        .setValue(dangerousGood.getAcidConcentration().getValue()));
+
+            if (dangerousGood.getRadioactivity() != null)
+                dangerousBuilder.setRadioactivity(com.e2open.watermill.proto.logistics.DangerousGoods.RadioactivityMeasure.newBuilder()
+                        .setType(RadioactivityMeasureTypeMap.resolve(dangerousGood.getRadioactivity().getType()))
+                        .setValue(dangerousGood.getRadioactivity().getValue()));
+
+            List<com.inttra.mercury.booking.model.Common.Artifacts.Contact> contacts = dangerousGood.getContacts();
+            for (com.inttra.mercury.booking.model.Common.Artifacts.Contact dangContact : contacts) {
+                com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.Builder builder =
+                        com.e2open.watermill.proto.logistics.DangerousGoods.HazardousGoodsContact.newBuilder().setName(dangContact.getName());
+                if (dangContact.getEmails() != null)
+                    builder.addAllEmails(dangContact.getEmails());
+                if (dangContact.getFaxes() != null)
+                    builder.addAllFaxes(dangContact.getFaxes());
+                if (dangContact.getPhones() != null)
+                    builder.addAllPhones(dangContact.getPhones());
+                dangerousBuilder.addContacts(builder.build());
+            }
+            packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
+        }
+        return packageDetailBuilder.build();
+    }
+}
