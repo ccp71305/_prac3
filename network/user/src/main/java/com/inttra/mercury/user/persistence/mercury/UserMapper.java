@@ -1,6 +1,7 @@
 package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
@@ -97,4 +98,22 @@ public interface UserMapper {
     @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             " FROM Network.LinkedUsers where id = #{id}")
     LinkedUser getLinkedUser(@Param("id") int id);
+
+    @Insert("INSERT INTO Network.UserAttribute " +
+            "(Id, userId, legacyUser, attributeTypeCode, value, createdBy, lastModifiedBy) " +
+            "VALUES (null, #{userId}, #{legacyUser},  #{attributeTypeCode} , #{value}, #{createdBy}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertUserAttribute(UserAttribute userAttribute);
+
+    @Update("UPDATE Network.UserAttribute " +
+            "SET " +
+            "`value` = #{value}, `lastModifiedDate` = NOW(), `lastModifiedBy` = #{lastModifiedBy}  " +
+            "WHERE `Id` = #{id}")
+    int updateUserAttribute(UserAttribute userAttribute);
+
+    @Select("select Id, userId, legacyUser, attributeTypeCode, value, " +
+            "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} and attributeTypeCode = #{code}")
+    List<UserAttribute> getUserAttribute(@Param("userId") int userId,
+                                         @Param("legacyUser") int legacyUser, @Param("code") String code);
 }

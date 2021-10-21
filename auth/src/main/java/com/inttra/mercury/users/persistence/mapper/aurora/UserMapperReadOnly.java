@@ -2,6 +2,7 @@ package com.inttra.mercury.users.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserCompany;
@@ -141,4 +142,8 @@ public interface UserMapperReadOnly {
     @Select("select entityId from Network.IdentityProvider where providerName = #{idpProvider} LIMIT 1" )
     String getEntityIdForProvider(String idpProvider);
 
+    @Select("select Id, userId, legacyUser, attributeTypeCode, value, " +
+            "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} ")
+    List<UserAttribute> getUserAttribute(@Param("userId") int userId, @Param("legacyUser") int legacyUser);
 }
