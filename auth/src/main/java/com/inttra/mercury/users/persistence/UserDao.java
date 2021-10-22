@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
@@ -35,6 +36,10 @@ public class UserDao {
             user.setAddress(address);
         }
         return user;
+    }
+
+    public List<UserAttribute> getUserAttributes(int userId, boolean isLegacyUser) {
+        return mapperReadOnly.getUserAttribute(userId, isLegacyUser);
     }
 
     public User getUserbyLogin(String loginName) {
@@ -143,11 +148,11 @@ public class UserDao {
     }
 
     public List<String> getPasswordSequences(String password) {
-        return mapperReadOnly.getPasswordSequenceMatches("%"+password+"%");
+        return mapperReadOnly.getPasswordSequenceMatches("%" + password + "%");
     }
 
     public List<UserCompany> getUserCompanies(int userId) {
-        List<UserCompany> userCompanies =  mapperReadOnly.getUserCompanies(userId);
+        List<UserCompany> userCompanies = mapperReadOnly.getUserCompanies(userId);
         if (userCompanies != null && userCompanies.size() > 0) {
             userCompanies.forEach(userCompany -> {
                 if (userCompany.getNetworkParticipantId() != null && userCompany.getNetworkParticipantId() != 0) {
@@ -175,7 +180,7 @@ public class UserDao {
         return mapperReadOnly.getMigratedModulesForCompany(inttraCompanyId);
     }
 
-    public List<String> getUserCompanyFunctions(Integer inttraCompanyId){
+    public List<String> getUserCompanyFunctions(Integer inttraCompanyId) {
         return mapperReadOnly.getUserCompanyFunctions(inttraCompanyId);
     }
 
@@ -271,6 +276,7 @@ public class UserDao {
 
     /**
      * Get GLV participants
+     *
      * @param inttraCompanyId
      * @return GLVParticipantModule
      */
@@ -280,7 +286,8 @@ public class UserDao {
 
 
     /**
-     *  Get the EnitityId for Login
+     * Get the EnitityId for Login
+     *
      * @param loginName User login emailaddress
      * @return IDP provider's entityId
      */

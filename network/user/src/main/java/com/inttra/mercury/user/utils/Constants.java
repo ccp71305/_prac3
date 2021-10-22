@@ -18,4 +18,7 @@ public class Constants {
     public static final String ROOT_PATH_VAS = "vas";
     public static final String ROOT_PATH_RATES = "rates";
     public static final String MODULE_CONTAINER_EVENT = "ContainerEvent";
+
+    public static final String PAYCARGO_PAYNOW_LEGAL_AGREEMENT_ATTR_CODE = "PayCargoPayNowLegalAgreementAccepted";
+
 }

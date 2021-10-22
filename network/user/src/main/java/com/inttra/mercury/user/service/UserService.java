@@ -363,4 +363,8 @@ public class UserService {
         return mercuryUserService.getLinkedUserById(id);
     }
 
+    public boolean updatePayCargoLegal (User user, boolean accepted) {
+        return mercuryUserService.updatePayCargoLegal(user, accepted);
+    }
+
 }
