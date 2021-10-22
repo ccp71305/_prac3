@@ -3,10 +3,11 @@ package com.inttra.mercury.watermill.booking.type;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 
 public enum ManifestFilerTypeMap {
-    CARRIER(ManifestFilerType.Carrier, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CARRIER),
+    //TODO
+    //CARRIER(ManifestFilerType.Carrier, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CARRIER),
     NOT_CARRIER(ManifestFilerType.NotCarrier, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_NOT_CARRIER),
-    CUSTOMER(ManifestFilerType.Customer, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CUSTOMER),
-    CARRIER_NVO(ManifestFilerType.Carrier_NVO, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CARRIER_NVO),
+    //CUSTOMER(ManifestFilerType.Customer, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CUSTOMER),
+    //CARRIER_NVO(ManifestFilerType.Carrier_NVO, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_CARRIER_NVO),
     DEFAULT(null, com.e2open.watermill.proto.logistics.ManifestFilerType.MANIFEST_FILTER_TYPE_UNSPECIFIED);
 
     private final ManifestFilerType value;
