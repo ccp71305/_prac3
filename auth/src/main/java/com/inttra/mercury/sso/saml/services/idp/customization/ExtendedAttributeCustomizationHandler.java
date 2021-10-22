@@ -71,7 +71,7 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
             attributeStatement.getAttributes().add(EmailAddressAtt);
 
             if (user.getAddress() != null) {
-                StringJoiner streetAddress = new StringJoiner(",");
+                StringJoiner streetAddress = new StringJoiner(", ");
                 if (user.getAddress().getStreet1() != null) {
                     streetAddress.add(user.getAddress().getStreet1());
                 }
