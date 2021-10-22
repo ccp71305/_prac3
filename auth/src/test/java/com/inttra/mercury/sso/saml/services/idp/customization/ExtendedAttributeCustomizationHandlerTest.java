@@ -105,7 +105,7 @@ public class ExtendedAttributeCustomizationHandlerTest {
         Assert.assertEquals(SUR_NAME_VAL, surName);
         Assert.assertEquals(PHONE_VAL, phone);
         Assert.assertEquals(EMAIL_VAL, email);
-        Assert.assertEquals(STREET_1_VAL + "," + STREET_2_VAL, street);
+        Assert.assertEquals(STREET_1_VAL + ", " + STREET_2_VAL, street);
         Assert.assertEquals(STATE_VAL, state);
         Assert.assertEquals(CITY_VAL, city);
         Assert.assertEquals(COUNTRY_VAL, country);
