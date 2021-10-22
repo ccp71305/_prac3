@@ -89,7 +89,12 @@ public class TransformerService {
             String metadataStr = Json.toJsonString(metaData);
             log.debug("Send metadata to SQS.");
             log.debug("metadata:" + metadataStr);
-            sqsClient.sendMessage(sqsUrl, metadataStr);
+            if(subscriptionAction.getActionType() == ActionType.SQS ){
+                sqsClient.sendMessage(subscriptionAction.getRefId(), metadataStr);
+            } else {
+                sqsClient.sendMessage(sqsUrl, metadataStr);
+            }
+
         } catch (Exception ex) {
             throw ex;
         }
