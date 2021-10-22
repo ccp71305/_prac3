@@ -12,7 +12,7 @@ import javax.validation.constraints.NotNull;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class WatermillBKApplicationConfig extends ApplicationConfiguration {
+public class WatermillBookingConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private boolean usePassThrough;
@@ -30,5 +30,9 @@ public class WatermillBKApplicationConfig extends ApplicationConfiguration {
     @NotNull
     @Valid
     private S3Config s3WorkspaceConfig;
+
+    @JsonProperty
+    @NotNull
+    private WatermillServiceConfig watermillServiceConfig;
 }
 
