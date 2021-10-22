@@ -330,7 +330,7 @@ public class UserService {
 
         List<UserAttribute> userAttributes = userDao.getUserAttributes(
                 user.isLegacyUser() ? user.getLegacyUserId() : user.getUserId(),
-                user.isLegacyUser()? 1:0);
+                user.isLegacyUser());
         if(userAttributes != null && userAttributes.size() > 0) {
             user.setUserAttributes(userAttributes);
         }

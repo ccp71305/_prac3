@@ -115,5 +115,5 @@ public interface UserMapper {
             "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} and attributeTypeCode = #{code}")
     List<UserAttribute> getUserAttribute(@Param("userId") int userId,
-                                         @Param("legacyUser") int legacyUser, @Param("code") String code);
+                                         @Param("legacyUser") boolean legacyUser, @Param("code") String code);
 }

@@ -13,6 +13,5 @@ CREATE TABLE `UserAttribute` (
   PRIMARY KEY (`Id`),
   KEY `userId` (`userId`),
   UNIQUE KEY `UNQ_UserId_LegUser_AttrCode` (`userId`,`legacyUser`,`attributeTypeCode`),
-  CONSTRAINT `UserId_fk_1` FOREIGN KEY (`userId`) REFERENCES `User` (`userId`),
   CONSTRAINT `AttributeTypeCode_fk_1` FOREIGN KEY (`attributeTypeCode`) REFERENCES `UserAttributeType` (`code`)
 ) ENGINE=InnoDB;

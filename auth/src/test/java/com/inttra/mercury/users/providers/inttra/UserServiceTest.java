@@ -169,7 +169,7 @@ public class UserServiceTest {
         verify(entitlementsService).getEntitlements(123);
         verify(userDao).getUserRoles(userId);
         verifyNoMoreInteractions(ptuiUserService, entitlementsService);
-        verify(userDao).getUserAttributes(1000, 0);
+        verify(userDao).getUserAttributes(1000, false);
     }
 
     @Test

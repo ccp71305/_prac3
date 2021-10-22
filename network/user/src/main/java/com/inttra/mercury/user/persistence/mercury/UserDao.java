@@ -211,7 +211,7 @@ public class UserDao {
 
     public void insertOrUpdateUserAttribute(UserAttribute userAttribute) {
         List<UserAttribute> userAttributes = userMapper.getUserAttribute(userAttribute.getUserId(),
-                userAttribute.isLegacyUser() ? 1 : 0,
+                userAttribute.isLegacyUser(),
                 userAttribute.getAttributeTypeCode());
         if (userAttributes != null && userAttributes.size() > 0) {
             UserAttribute userAttr = userAttributes.get(0);

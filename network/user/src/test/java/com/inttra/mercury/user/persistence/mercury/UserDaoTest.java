@@ -29,14 +29,14 @@ public class UserDaoTest {
                 .attributeTypeCode("Code")
                 .build();
         userDao.insertOrUpdateUserAttribute(userAttribute);
-        verify(userMapper, times(1)).getUserAttribute(100, 0, "Code");
+        verify(userMapper, times(1)).getUserAttribute(100, false, "Code");
         verify(userMapper, times(1)).insertUserAttribute(any());
         verify(userMapper, times(0)).updateUserAttribute(any());
     }
 
     @Test
     public void shouldInvokeUpdateUserAttributes() {
-        when(userMapper.getUserAttribute(100, 0, "Code")).thenReturn(
+        when(userMapper.getUserAttribute(100, false, "Code")).thenReturn(
                 Arrays.asList(UserAttribute.builder().userId(100)
                         .legacyUser(false)
                         .attributeTypeCode("Code")
@@ -49,7 +49,7 @@ public class UserDaoTest {
                 .value("true")
                 .build();
         userDao.insertOrUpdateUserAttribute(userAttribute);
-        verify(userMapper, times(1)).getUserAttribute(100, 0, "Code");
+        verify(userMapper, times(1)).getUserAttribute(100, false, "Code");
         verify(userMapper, times(0)).insertUserAttribute(any());
         verify(userMapper, times(1)).updateUserAttribute(any());
     }

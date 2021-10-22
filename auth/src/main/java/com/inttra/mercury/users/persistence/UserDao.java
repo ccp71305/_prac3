@@ -38,8 +38,8 @@ public class UserDao {
         return user;
     }
 
-    public List<UserAttribute> getUserAttributes(int userId, int legacyUser) {
-        return mapperReadOnly.getUserAttribute(userId, legacyUser);
+    public List<UserAttribute> getUserAttributes(int userId, boolean isLegacyUser) {
+        return mapperReadOnly.getUserAttribute(userId, isLegacyUser);
     }
 
     public User getUserbyLogin(String loginName) {
