@@ -22,6 +22,7 @@ import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
 import org.opensaml.DefaultBootstrap;
@@ -62,12 +63,16 @@ import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_METADATA_FILE
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getIdpMetadata;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getSpMetadata;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class SpServiceTest {
@@ -180,6 +185,12 @@ public class SpServiceTest {
         when(response.getOutputStream()).thenReturn(testServletStream);
         spService.processResponseMessage(request, response);
 
+        ArgumentCaptor<Cookie> cookieArgumentCaptor = ArgumentCaptor.forClass(Cookie.class);
+        verify(response, times(2)).addCookie(cookieArgumentCaptor.capture());
+        Assert.assertNotNull(cookieArgumentCaptor.getAllValues());
+        Assert.assertEquals(2, cookieArgumentCaptor.getAllValues().size());
+        Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getAllValues().get(0).getName());
+        Assert.assertEquals(COOKIE_NAME_SCOPE, cookieArgumentCaptor.getAllValues().get(1).getName());
     }
 
     @Test(expected = SecurityException.class)

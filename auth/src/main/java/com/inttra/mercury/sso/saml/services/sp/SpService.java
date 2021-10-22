@@ -18,6 +18,7 @@ import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
+import com.inttra.mercury.utils.sso.SSOHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.velocity.VelocityContext;
@@ -48,7 +49,6 @@ import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 import org.springframework.security.saml.util.VelocityFactory;
 
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.Context;
@@ -78,10 +78,6 @@ public class SpService extends SamlService {
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
     private static final String GRANT_TYPE = "password";
-    private static final String COOKIE_NAME_TOKEN = "TOKEN";
-    private static final int COOKIE_EXPIRY_IN_SECONDS = 6 * 60 * 60; // 6 hrs
-    private static final String COOKIE_DOMAIN = ".inttra.com";
-    private static final String COOKIE_PATH = "/";
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
     private static final String REDIRECT_TEMPLATE_PATH = "/sso/saml/templates/redirect.vm";
     private static final String CONTENT_TYPE_HTML = "text/html";
@@ -203,7 +199,9 @@ public class SpService extends SamlService {
             throw new SecurityException("User not found or not active for the given userId: " + userId);
         }
         Token userToken = getToken(samlUser);
-        redirectWithCookie(userToken.getAccessToken(), messageContext.getRelayState(), httpResponse);
+        httpResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken()));
+        httpResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope()));
+        redirectWithCookie(messageContext.getRelayState(), httpResponse);
     }
 
     private boolean isValidUser(User user) {
@@ -219,14 +217,6 @@ public class SpService extends SamlService {
         } catch (Exception e) {
             throw new RuntimeException("Error while processing logout request. ", e);
         }
-    }
-
-    private Cookie createCookie(String authToken) {
-        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, authToken);
-        cookie.setDomain(COOKIE_DOMAIN);
-        cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        return cookie;
     }
 
     private AuthnRequest getAuthNRequest(SingleSignOnService destinationSingleSignOnService,
@@ -252,10 +242,7 @@ public class SpService extends SamlService {
         return tokenService.generateToken(user, GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
     }
 
-    private void redirectWithCookie(String authToken, String redirectUrl, HttpServletResponse response) {
-        // Add cookie to response.
-        response.addCookie(createCookie(authToken));
-
+    private void redirectWithCookie(String redirectUrl, HttpServletResponse response) {
         try {
             // redirect to destination page.
             VelocityEngine velocityEngine = VelocityFactory.getEngine();

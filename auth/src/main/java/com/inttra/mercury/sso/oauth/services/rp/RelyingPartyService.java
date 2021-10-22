@@ -196,8 +196,11 @@ public class RelyingPartyService {
 
             Token userToken = userService.generateToken(oauthUser, AUTHORIZATION_CODE);
             log.info(String.format("StateId: %s - Token Generated", state));
+
             // set cookie and redirect
-            httpServletResponse.addCookie(OAuthUtils.getTokenCookie(userToken.getAccessToken()));
+            httpServletResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken()));
+            httpServletResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope()));
+
             httpServletResponse.sendRedirect(ssoMessageDetail.getDestinationUrl());
 
         } else {

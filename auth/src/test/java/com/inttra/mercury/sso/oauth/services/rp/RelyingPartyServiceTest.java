@@ -42,8 +42,9 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.inttra.mercury.sso.oauth.common.Constants.COOKIE_NAME_TOKEN;
 import static com.inttra.mercury.sso.oauth.services.misc.Utils.getTestOAuthMetadata;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -180,14 +181,17 @@ public class RelyingPartyServiceTest {
         verify(userService, times(1)).generateToken(any(User.class), eq("authorization_code"));
 
         ArgumentCaptor<Cookie> cookieArgumentCaptor = ArgumentCaptor.forClass(Cookie.class);
-        verify(httpServletResponse, times(1)).addCookie(cookieArgumentCaptor.capture());
+        verify(httpServletResponse, times(2)).addCookie(cookieArgumentCaptor.capture());
 
         ArgumentCaptor<String> urlStringArgumentCaptor = ArgumentCaptor.forClass(String.class);
         verify(httpServletResponse, times(1)).sendRedirect(urlStringArgumentCaptor.capture());
 
-        Assert.assertNotNull(cookieArgumentCaptor.getValue());
-        Assert.assertEquals(tokenValue, cookieArgumentCaptor.getValue().getValue());
-        Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getValue().getName());
+        Assert.assertNotNull(cookieArgumentCaptor.getAllValues());
+        Assert.assertEquals(2, cookieArgumentCaptor.getAllValues().size());
+        Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getAllValues().get(0).getName());
+        Assert.assertEquals(tokenValue, cookieArgumentCaptor.getAllValues().get(0).getValue());
+        Assert.assertEquals(COOKIE_NAME_SCOPE, cookieArgumentCaptor.getAllValues().get(1).getName());
+
 
         Assert.assertFalse(Strings.isNullOrEmpty(urlStringArgumentCaptor.getValue()));
         Assert.assertTrue(messageDetail.getDestinationUrl().equalsIgnoreCase(urlStringArgumentCaptor.getValue()));
