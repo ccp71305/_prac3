@@ -3,6 +3,7 @@ package com.inttra.mercury.utils.sso;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -12,6 +13,11 @@ import java.net.URL;
 import static com.inttra.mercury.sso.common.model.Constants.HOST_WWW;
 import static com.inttra.mercury.sso.common.model.Constants.HTTP;
 import static com.inttra.mercury.sso.common.model.Constants.HTTPS;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_DOMAIN;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_EXPIRY_IN_SECONDS;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
 
 @Slf4j
 public class SSOHelper {
@@ -48,4 +54,19 @@ public class SSOHelper {
         }
     }
 
+    public static Cookie getTokenCookie(String tokenString) {
+        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, tokenString);
+        cookie.setDomain(COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        return cookie;
+    }
+
+    public static Cookie getScopeCookie(String scope) {
+        Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, scope);
+        cookie.setDomain(COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        return cookie;
+    }
 }
