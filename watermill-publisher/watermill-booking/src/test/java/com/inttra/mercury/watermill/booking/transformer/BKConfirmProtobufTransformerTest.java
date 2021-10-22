@@ -1,5 +1,6 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
+import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
 import com.e2open.watermill.proto.logistics.BookingState;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -21,8 +22,8 @@ public class BKConfirmProtobufTransformerTest {
         CargoTransformer cargoTransformer = new CargoTransformer();
         BKConfirmProtobufTransformer bkConfirmProtobufTransformer = new BKConfirmProtobufTransformer(cargoTransformer,
                 equipmentTransformer, locationTransformer, transportLegTransformer);
-        BookingConfirmationTransaction transaction = bkConfirmProtobufTransformer.transform(confirm);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm);
 
-        Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getBookingState());
+        Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 }

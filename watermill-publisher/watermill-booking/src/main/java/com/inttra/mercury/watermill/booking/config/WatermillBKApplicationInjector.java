@@ -4,19 +4,24 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.e2open.watermill.proto.api.PublisherGrpc;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
-import com.inttra.mercury.watermill.booking.listener.WatermillBKTask;
+import com.inttra.mercury.watermill.booking.task.WatermillBKTask;
 import com.inttra.mercury.watermill.commons.config.SQSConfig;
+import com.inttra.mercury.watermill.commons.s3.S3WorkspaceService;
+import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
 import com.inttra.mercury.watermill.commons.sqs.DeadLetterService;
 import com.inttra.mercury.watermill.commons.sqs.ListenerManager;
 import com.inttra.mercury.watermill.commons.sqs.SQSListener;
 import com.inttra.mercury.watermill.commons.sqs.SQSListenerClient;
 import com.inttra.mercury.watermill.commons.threaddispatcher.AsyncDispatcher;
 import io.dropwizard.setup.Environment;
+import io.grpc.ManagedChannel;
+import io.grpc.netty.shaded.io.grpc.netty.NettyChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -26,15 +31,15 @@ import java.util.stream.IntStream;
 
 @Slf4j
 public class WatermillBKApplicationInjector extends AbstractModule {
-    private final WatermillBKApplicationConfig config;
+    private final WatermillBookingConfig config;
     private final Environment environment;
 
-    WatermillBKApplicationInjector(WatermillBKApplicationConfig config, Environment environment) {
+    WatermillBKApplicationInjector(WatermillBookingConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
     }
 
-    public static WatermillBKApplicationInjector generator(WatermillBKApplicationConfig bc, Environment environment) {
+    public static WatermillBKApplicationInjector generator(WatermillBookingConfig bc, Environment environment) {
         return new WatermillBKApplicationInjector(bc, environment);
     }
 
@@ -71,5 +76,30 @@ public class WatermillBKApplicationInjector extends AbstractModule {
                 .toInstance(AmazonSQSClientBuilder.standard().build());
         bind(AmazonS3.class)
                 .toInstance(AmazonS3ClientBuilder.standard().build());
+        bind(WorkspaceService.class).to(S3WorkspaceService.class);
+        bind(WatermillServiceConfig.class).toInstance(config.getWatermillServiceConfig());
+    }
+
+    @Provides
+    @Singleton
+    ManagedChannel getChannel(final WatermillBookingConfig configuration) {
+        return NettyChannelBuilder.forAddress(configuration.getWatermillServiceConfig().getHost(),
+                configuration.getWatermillServiceConfig().getPort())
+                //.keepAliveTime(30, TimeUnit.SECONDS)
+                //.keepAliveTimeout(30, TimeUnit.SECONDS)
+                //.usePlaintext()
+                .build();
+    }
+
+    @Provides
+    @Singleton
+    PublisherGrpc.PublisherStub getAsyncStub(final ManagedChannel channel) {
+        return PublisherGrpc.newStub(channel);
+    }
+
+    @Provides
+    @Singleton
+    PublisherGrpc.PublisherBlockingStub getBlockingStub(final ManagedChannel channel) {
+        return PublisherGrpc.newBlockingStub(channel);
     }
 }

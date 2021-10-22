@@ -1,9 +1,12 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
+import com.e2open.watermill.proto.logistics.BookingConfirmation;
+import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
 import com.e2open.watermill.proto.logistics.BookingParties;
 import com.e2open.watermill.proto.logistics.Contact;
 import com.e2open.watermill.proto.logistics.PartyDetails;
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
@@ -31,6 +34,7 @@ import com.inttra.mercury.watermill.booking.type.ServiceTypeMap;
 import com.inttra.mercury.watermill.booking.type.SplitReasonTypeMap;
 
 import java.util.List;
+import java.util.UUID;
 
 public class BKConfirmProtobufTransformer {
 
@@ -39,6 +43,7 @@ public class BKConfirmProtobufTransformer {
     private final LocationTransformer locationTransformer;
     private final TransportLegTransformer transportLegTransformer;
 
+    @Inject
     public BKConfirmProtobufTransformer(CargoTransformer cargoTransformer, EquipmentTransformer equipmentTransformer,
                                         LocationTransformer locationTransformer, TransportLegTransformer transportLegTransformer) {
         this.cargoTransformer = cargoTransformer;
@@ -47,7 +52,25 @@ public class BKConfirmProtobufTransformer {
         this.transportLegTransformer = transportLegTransformer;
     }
 
-    public BookingConfirmationTransaction transform(ConfirmPendingMessage confirm) {
+    public BookingConfirmationChangeEvent transform(ConfirmPendingMessage confirm) {
+        String payloadId = UUID.randomUUID().toString();
+        BookingConfirmationTransaction bookingConfirmationTransaction = buildBookingConfirmationTransaction(confirm);
+        String primaryKey = buildPrimaryKey(confirm);
+        BookingConfirmation.Builder bookingConfirmationBuilder = BookingConfirmation.newBuilder()
+                .setTransaction(bookingConfirmationTransaction)
+                .setVersion(payloadId);
+        bookingConfirmationBuilder = bookingConfirmationBuilder.setPrimaryKey(primaryKey);
+        BookingConfirmation bookingConfirmation = bookingConfirmationBuilder.build();
+        return BookingConfirmationChangeEvent.newBuilder()
+                .setMessageId(payloadId)
+                .addUpserts(bookingConfirmation).build();
+    }
+
+    private String buildPrimaryKey(ConfirmPendingMessage confirm) {
+        return confirm.getInttraReference();
+    }
+
+    public BookingConfirmationTransaction buildBookingConfirmationTransaction(ConfirmPendingMessage confirm) {
         BookingConfirmationTransaction.Builder confirmBuilder = BookingConfirmationTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(confirm.getBookingState()))
                 .setInttraReferenceNumber(confirm.getInttraReference())
@@ -179,7 +202,6 @@ public class BKConfirmProtobufTransformer {
             confirmBuilder.setComplianceDetails(builder.build());
         }
 
-        System.out.println(confirmBuilder.build());
         return confirmBuilder.build();
     }
 

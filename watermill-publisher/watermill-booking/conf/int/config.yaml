@@ -46,6 +46,13 @@ serviceDefinitions:
 
 listenerThreads: 2
 
+watermillServiceConfig:
+  userIdKey: /inttra/int/appianway/watermill-grpc/se/username
+  passwordKey: /inttra/int/appianway/watermill-grpc/se/password
+  tenant: INTTRA
+  host: watermill.staging.e2open.com
+  port: 443
+
 s3WorkspaceConfig:
   bucket: inttra-int-workspace
 

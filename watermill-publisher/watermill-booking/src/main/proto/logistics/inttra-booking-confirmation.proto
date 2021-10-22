@@ -7,6 +7,7 @@ option java_multiple_files = true;
 
 import "audit.proto";
 import "google/protobuf/timestamp.proto";
+import "logistics/inttra-common.proto";
 
 message BookingConfirmationChangeEvent {
   string start_time = 1;
@@ -57,6 +58,7 @@ message BookingConfirmationTransaction {
   repeated string carrier_terms_and_conditions = 15;
   repeated string carrier_reason_for_change = 16;
 
+  BookingParties parties_with_access = 32;
   //Key : HeaderPartyType
   map<int32, Party> parties = 17;
   //Transport details
@@ -136,7 +138,7 @@ message Leg {
   string sequence_number = 1;
   TransportStageType transport_stage = 2;
   string carrier_scac = 3;
-  TransportModeType mode = 4;
+  TransportMode mode = 4;
   TransportMeansType means = 5;
   string vessel_name = 7;
   string lloyds_code = 8;
@@ -429,6 +431,21 @@ message Volume {
   double value = 2;
 }
 
+message BookingParties {
+  string booker = 1;
+  string carrier = 2;
+  string shipper = 3;
+  string consignee = 4;
+  string message_recipient = 5;
+  string main_notify_party = 6;
+  string freight_payer = 7;
+  string booking_office = 8;
+  string contract_party = 9;
+  string forwarder = 10;
+  string first_additional_notify_party = 11;
+  string second_additional_notify_party = 12;
+}
+
 enum Channel {
   // Default
   CHANNEL_UNSPECIFIED = 0;
@@ -535,16 +552,6 @@ enum ReeferPartyType {
   REEFER_SUBCONTRACTOR = 1;
 }
 
-/*
-enum HaulageType {
-  // Default
-  HAULAGE_TYPE_UNSPECIFIED = 0;
-  HAULAGE_TYPE_CARRIER_CARRIER = 1;
-  HAULAGE_TYPE_CARRIER_MERCHANT = 2;
-  HAULAGE_TYPE_MERCHANT_CARRIER = 3;
-  HAULAGE_TYPE_MERCHANT_MERCHANT = 4;
-}
-*/
 enum StowageValue {
   // Default
   STOWAGE_VALUE_UNSPECIFIED = 0;
@@ -557,18 +564,6 @@ enum VentSettings {
   VENT_SETTINGS_UNSPECIFIED = 0;
   VENT_SETTINGS_CLOSED = 1;
   VENT_SETTINGS_OPEN = 2;
-}
-
-enum TransportModeType {
-  // Default
-  TRANSPORT_MODE_TYPE_UNSPECIFIED = 0;
-  TRANSPORT_MODE_TYPE_MARITIME_TRANSPORT = 1;
-  TRANSPORT_MODE_TYPE_RAIL_TRANSPORT = 2;
-  TRANSPORT_MODE_TYPE_ROAD_TRANSPORT = 3;
-  TRANSPORT_MODE_TYPE_INLAND_WATER_TRANSPORT = 4;
-  TRANSPORT_MODE_TYPE_RAIL_WATER_TRANSPORT = 5;
-  TRANSPORT_MODE_TYPE_RAIL_ROAD_TRANSPORT = 6;
-  TRANSPORT_MODE_TYPE_ROAD_WATER_TRANSPORT = 7;
 }
 
 enum TransportMeansType {
@@ -834,20 +829,4 @@ enum LocationIdentifierType {
   LOCATION_IDENTIFIER_TYPE_UNSPECIFIED = 0;
   LOCATION_IDENTIFIER_TYPE_UNLOC = 1;
   LOCATION_IDENTIFIER_TYPE_PARTNER_ALIAS = 2;
-}
-
-message Date {
-  int32 year = 1;
-  int32 month = 2;
-  int32 day = 3;
-}
-
-message DateTime {
-  int32 year = 1;
-  int32 month = 2;
-  int32 day = 3;
-  int32 hours = 4;
-  int32 minutes = 5;
-  int32 seconds = 6;
-  int32 nanos = 7;
 }

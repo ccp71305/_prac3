@@ -1,6 +1,7 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
@@ -15,6 +16,7 @@ import java.util.List;
 public class TransportLegTransformer {
     private final LocationTransformer locationTransformer;
 
+    @Inject
     public TransportLegTransformer(LocationTransformer locationTransformer) {
         this.locationTransformer = locationTransformer;
     }
