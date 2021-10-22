@@ -22,7 +22,7 @@ public class AuthCredentials extends CallCredentials {
 
     @Inject
     public AuthCredentials(WatermillServiceConfig watermillServiceConfig) {
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup(); //TODO
+        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
         this.userName = parameterStoreLookup.lookup(watermillServiceConfig.getUserIdKey());
         this.password = parameterStoreLookup.lookup(watermillServiceConfig.getPasswordKey());
         this.tenant = watermillServiceConfig.getTenant();
