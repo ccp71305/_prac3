@@ -85,14 +85,7 @@ public class BKConfirmProtobufTransformer {
         if (confirm.getSiDueDate() != null) {
             confirmBuilder.setSiDueDate(TransformerHelper.buildDateTime(confirm.getSiDueDate().getLocalDateTime()));
         }
-        com.inttra.mercury.booking.model.Common.Artifacts.Contact contact = confirm.getTransactionContact();
-        Contact protoContact = Contact.newBuilder().setName(contact.getName())
-                .setContactType(ContactTypeMap.resolve(contact.getContactType()))
-                .addAllEmails(contact.getEmails())
-                .addAllFaxes(contact.getFaxes())
-                .addAllPhones(contact.getPhones())
-                .build();
-        confirmBuilder.setTransactionContact(protoContact);
+        setTransactionContact(confirmBuilder, confirm.getTransactionContact());
 
         if (confirm.getGeneralComments() != null)
             confirmBuilder.addAllGeneralComments(confirm.getGeneralComments());
@@ -132,17 +125,19 @@ public class BKConfirmProtobufTransformer {
         confirmBuilder.setServiceType(ServiceTypeMap.resolve(confirm.getServiceType()));
 
         List<BCReference> references = confirm.getReferences();
-        for (BCReference reference : references) {
-            BookingConfirmationTransaction.Reference.Builder refBuilder = BookingConfirmationTransaction.Reference.newBuilder()
-                    .setReferenceType(ReferenceTypeMap.resolve(reference.getReferenceType()))
-                    .setReferenceValue(reference.getReferenceValue());
-            if (reference.getIssueDateLocalDateTime() != null) {
-                refBuilder.setIssueDate(TransformerHelper.buildDateTime(reference.getIssueDateLocalDateTime()));
+        if(references != null) {
+            for (BCReference reference : references) {
+                BookingConfirmationTransaction.Reference.Builder refBuilder = BookingConfirmationTransaction.Reference.newBuilder()
+                        .setReferenceType(ReferenceTypeMap.resolve(reference.getReferenceType()))
+                        .setReferenceValue(reference.getReferenceValue());
+                if (reference.getIssueDateLocalDateTime() != null) {
+                    refBuilder.setIssueDate(TransformerHelper.buildDateTime(reference.getIssueDateLocalDateTime()));
+                }
+                if (reference.getExpiryDateLocalDateTime() != null) {
+                    refBuilder.setExpiryDate(TransformerHelper.buildDateTime(reference.getExpiryDateLocalDateTime()));
+                }
+                confirmBuilder.addReferences(refBuilder.build());
             }
-            if (reference.getExpiryDateLocalDateTime() != null) {
-                refBuilder.setExpiryDate(TransformerHelper.buildDateTime(reference.getExpiryDateLocalDateTime()));
-            }
-            confirmBuilder.addReferences(refBuilder.build());
         }
 
         List<PackageDetails> packageDetails = confirm.getPackageDetails();
@@ -151,16 +146,18 @@ public class BKConfirmProtobufTransformer {
         equipmentTransformer.transform(confirmBuilder, equipments);
 
         List<BCCharge> acknowledgedCharges = confirm.getAcknowledgedCharges();
-        for (BCCharge charge : acknowledgedCharges) {
-            BookingConfirmationTransaction.AcknowledgedCharge.Builder acknowledgedChargeBuilder =
-                    BookingConfirmationTransaction.AcknowledgedCharge.newBuilder();
-            if (charge.getChargeType() != null) {
-                acknowledgedChargeBuilder.setChargeType(ChargeTypeMap.resolve(charge.getChargeType()));
+        if(acknowledgedCharges != null) {
+            for (BCCharge charge : acknowledgedCharges) {
+                BookingConfirmationTransaction.AcknowledgedCharge.Builder acknowledgedChargeBuilder =
+                        BookingConfirmationTransaction.AcknowledgedCharge.newBuilder();
+                if (charge.getChargeType() != null) {
+                    acknowledgedChargeBuilder.setChargeType(ChargeTypeMap.resolve(charge.getChargeType()));
+                }
+                if (charge.getChargeNote() != null) {
+                    acknowledgedChargeBuilder.setChargeNote(charge.getChargeNote());
+                }
+                confirmBuilder.addAcknowledgedCharges(acknowledgedChargeBuilder.build());
             }
-            if (charge.getChargeNote() != null) {
-                acknowledgedChargeBuilder.setChargeNote(charge.getChargeNote());
-            }
-            confirmBuilder.addAcknowledgedCharges(acknowledgedChargeBuilder.build());
         }
 
         if (confirm.getPendingReason() != null) {
@@ -237,5 +234,23 @@ public class BKConfirmProtobufTransformer {
             }
         }
         return partiesWithAccessBuilder.build();
+    }
+
+    private void setTransactionContact(BookingConfirmationTransaction.Builder confirmBuilder,
+                                       com.inttra.mercury.booking.model.Common.Artifacts.Contact contact) {
+        if(contact != null) {
+            Contact.Builder protoContactBuilder = Contact.newBuilder();
+            if(contact.getName() != null)
+                protoContactBuilder.setName(contact.getName());
+            if(contact.getContactType() != null)
+                protoContactBuilder.setContactType(ContactTypeMap.resolve(contact.getContactType()));
+            if(contact.getEmails() != null)
+                protoContactBuilder.addAllEmails(contact.getEmails());
+            if(contact.getFaxes() != null)
+                protoContactBuilder.addAllEmails(contact.getFaxes());
+            if(contact.getPhones() != null)
+                protoContactBuilder.addAllEmails(contact.getPhones());
+            confirmBuilder.setTransactionContact(protoContactBuilder.build());
+        }
     }
 }
