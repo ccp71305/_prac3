@@ -89,7 +89,19 @@
       "netVolume":null,
       "netWeight":null,
       "nonActiveReefer":false,
-      "reeferHandling":null,
+      "reeferHandling": {
+        "comments":null,
+        "equipmentControlledAtmosphere":true,
+        "genSetRequired":false,
+        "humidity":true,
+        "inTransitColdSterilization":false,
+        "numberOfTemperatureProbesRequested":null,
+        "numberOfUSDProbesForIctService":null,
+        "superFreezerService":false,
+        "temperatureVariance":null,
+        "ventClosed":true,
+        "ventOpened":false
+      },
       "references":[
         {
           "equipmentReferenceType":"ContainerReleaseNumber",
@@ -130,9 +142,51 @@
         "weightType":"KGM",
         "weightValue":"486.5"
       },
-      "goodsReferences":[
-
+      "goodsReferences": [
+        {
+          "type": "UniqueConsignmentNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_phwxt1jrw",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        },
+        {
+          "type": "VehicleIdentificationNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4p",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        },
+        {
+          "type": "ExportLicenseNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4e",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        },
+        {
+          "type": "PurchaseOrderNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4i",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        },
+        {
+          "type": "StockKeepingUnit",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4h",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        },
+        {
+          "type": "CanadianCargoControlNumber",
+          "dateFormat": "CCYYMMDD",
+          "value": "VALUE_MzCte4g",
+          "issueDate": "20190504",
+          "expiryDate": "20191004"
+        }
       ],
+
       "inCount":null,
       "inInCount":null,
       "inInTypeCode":null,
@@ -571,7 +625,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"2222222",
+      "partyINTTRACompanyId":"106",
       "partyName":"LOGISTICS SERVICES",
       "partyName1":"LOGISTICS SERVICES",
       "partyName2":null,
@@ -590,7 +644,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"333333",
+      "partyINTTRACompanyId":"105",
       "partyName":"SAME AS CONSIGNEE",
       "partyName1":"SAME AS CONSIGNEE",
       "partyName2":null,
@@ -620,7 +674,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"999999",
+      "partyINTTRACompanyId":"100",
       "partyName":"LOGISTICS SERVICES",
       "partyName1":"LOGISTICS SERVICES",
       "partyName2":null,
@@ -650,7 +704,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"55555",
+      "partyINTTRACompanyId":"101",
       "partyName":"HAPAG - LLOYD",
       "partyName1":"HAPAG - LLOYD",
       "partyName2":null,
@@ -680,7 +734,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"555555",
+      "partyINTTRACompanyId":"102",
       "partyName":"LOGISTICS SERVICES (USA),",
       "partyName1":"LOGISTICS SERVICES (USA),",
       "partyName2":null,
@@ -710,7 +764,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"777777",
+      "partyINTTRACompanyId":"103",
       "partyName":"LOGISTICS SERVICES (AUST)",
       "partyName1":"LOGISTICS SERVICES (AUST)",
       "partyName2":null,
@@ -740,7 +794,7 @@
       "contacts":null,
       "dunsNumber":null,
       "partyAlias":null,
-      "partyINTTRACompanyId":"444444",
+      "partyINTTRACompanyId":"104",
       "partyName":"HAPAG-LLOYD",
       "partyName1":"HAPAG-LLOYD",
       "partyName2":null,
