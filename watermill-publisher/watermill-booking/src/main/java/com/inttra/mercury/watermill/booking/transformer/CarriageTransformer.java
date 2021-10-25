@@ -5,25 +5,25 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
-import com.inttra.mercury.watermill.booking.type.LegDateTypeMap;
-import com.inttra.mercury.watermill.booking.type.TransportLegLocationTypeMap;
+import com.inttra.mercury.watermill.booking.type.CarriageDateTypeMap;
+import com.inttra.mercury.watermill.booking.type.CarriageLocationTypeMap;
 import com.inttra.mercury.watermill.booking.type.TransportMeansTypeMap;
 import com.inttra.mercury.watermill.booking.type.TransportModeTypeMap;
 import com.inttra.mercury.watermill.booking.type.TransportStageTypeMap;
 
 import java.util.List;
 
-public class TransportLegTransformer {
+public class CarriageTransformer {
     private final LocationTransformer locationTransformer;
 
     @Inject
-    public TransportLegTransformer(LocationTransformer locationTransformer) {
+    public CarriageTransformer(LocationTransformer locationTransformer) {
         this.locationTransformer = locationTransformer;
     }
 
     public void transform(List<Leg> legs, BookingConfirmationTransaction.Builder confirmBuilder) {
         for (Leg leg : legs) {
-            com.e2open.watermill.proto.logistics.Leg.Builder builder = com.e2open.watermill.proto.logistics.Leg.newBuilder();
+            com.e2open.watermill.proto.logistics.Carriage.Builder builder = com.e2open.watermill.proto.logistics.Carriage.newBuilder();
             if (leg.getCarrierScac() != null) {
                 builder.setCarrierScac(leg.getCarrierScac());
             }
@@ -56,34 +56,33 @@ public class TransportLegTransformer {
                         .setCodeValue(leg.getVesselFlagCountry().getCountryCodeValue())
                         .build());
             }
-
             if (leg.getStartLocation() != null) {
-                com.e2open.watermill.proto.logistics.Leg.LegLocation location = buildLegLocation(leg.getStartLocation());
+                com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getStartLocation());
                 builder.setStartLocation(location);
             }
             if (leg.getEndLocation() != null) {
-                com.e2open.watermill.proto.logistics.Leg.LegLocation location = buildLegLocation(leg.getEndLocation());
+                com.e2open.watermill.proto.logistics.Carriage.CarriageLocation location = buildLegLocation(leg.getEndLocation());
                 builder.setEndLocation(location);
             }
-            confirmBuilder.addTransportLegs(builder.build());
+            confirmBuilder.addCarriage(builder.build());
         }
     }
 
-    private com.e2open.watermill.proto.logistics.Leg.LegLocation buildLegLocation(Location location) {
+    private com.e2open.watermill.proto.logistics.Carriage.CarriageLocation buildLegLocation(Location location) {
         com.e2open.watermill.proto.logistics.LocationDetails locationDetails = locationTransformer.transform(location);
-        com.e2open.watermill.proto.logistics.Leg.LegLocation.Builder legLocationBuilder =
-                com.e2open.watermill.proto.logistics.Leg.LegLocation.newBuilder();
+        com.e2open.watermill.proto.logistics.Carriage.CarriageLocation.Builder legLocationBuilder =
+                com.e2open.watermill.proto.logistics.Carriage.CarriageLocation.newBuilder();
         legLocationBuilder.setLocation(locationDetails)
-                .setLocationType(TransportLegLocationTypeMap.resolve(location.getLocationType()));
+                .setLocationType(CarriageLocationTypeMap.resolve(location.getLocationType()));
         if (location.getLocationDates() != null) {
             for (LocationDate locationDate : location.getLocationDates()) {
-                com.e2open.watermill.proto.logistics.Leg.LegDate.Builder legDateBuilder =
-                        com.e2open.watermill.proto.logistics.Leg.LegDate.newBuilder();
+                com.e2open.watermill.proto.logistics.Carriage.CarriageDate.Builder legDateBuilder =
+                        com.e2open.watermill.proto.logistics.Carriage.CarriageDate.newBuilder();
                 if (locationDate.getLocalDateTime() != null) {
                     legDateBuilder.setDate(TransformerHelper.buildDateTime(locationDate.getLocalDateTime()));
                 }
                 if (locationDate.getType() != null) {
-                    legDateBuilder.setDateType(LegDateTypeMap.resolve(locationDate.getType()));
+                    legDateBuilder.setDateType(CarriageDateTypeMap.resolve(locationDate.getType()));
                 }
                 legLocationBuilder.addLocationDate(legDateBuilder.build());
             }

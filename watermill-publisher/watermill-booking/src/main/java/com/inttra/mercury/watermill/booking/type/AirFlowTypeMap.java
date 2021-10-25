@@ -4,7 +4,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 
 public enum AirFlowTypeMap {
     CBM(AirFlowType.CBM, com.e2open.watermill.proto.logistics.AirFlowType.AIR_FLOW_TYPE_CBM),
-    CFT(AirFlowType.CFT, com.e2open.watermill.proto.logistics.AirFlowType.AIR_FLOW_TYPE_CFT),
+    CBF(AirFlowType.CFT, com.e2open.watermill.proto.logistics.AirFlowType.AIR_FLOW_TYPE_CBF),
     DEFAULT(null, com.e2open.watermill.proto.logistics.AirFlowType.AIR_FLOW_TYPE_UNSPECIFIED);
 
     private final AirFlowType value;

@@ -27,7 +27,7 @@ public class LocationTransformer {
                     BookingConfirmationTransaction.Location.LocationDate.Builder locationDateBuilder =
                             BookingConfirmationTransaction.Location.LocationDate
                                     .newBuilder();
-                    locationDateBuilder.setDateType(LocationDateTypeMap.resolve(locDate.getType())); //LocationDateType
+                    locationDateBuilder.setDateType(LocationDateTypeMap.resolve(locDate.getType()));
 
                     locationDateBuilder.setDate(TransformerHelper.buildDateTime(locDate.getLocalDateTime()));
                     locBuilder.addLocationDates(locationDateBuilder.build());

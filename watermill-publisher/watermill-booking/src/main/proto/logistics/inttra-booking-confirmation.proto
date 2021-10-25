@@ -6,6 +6,7 @@ option java_package = "com.e2open.watermill.proto.logistics";
 option java_multiple_files = true;
 
 import "audit.proto";
+import "generic.proto";
 import "google/protobuf/timestamp.proto";
 import "logistics/inttra-common.proto";
 
@@ -36,12 +37,12 @@ message BookingConfirmationTransaction {
   BookingResponseType booking_response_type = 5;
 
   //Carrier Response date
-  DateTime message_date = 6;
-  DateTime creation_date = 7;
+  LocalDateTime message_date = 6;
+  LocalDateTime creation_date = 7;
   //Container VGM cut-off date
-  DateTime vgm_due_date = 8;
+  LocalDateTime vgm_due_date = 8;
   //Date by which SI for the booking should be received by the carrier
-  DateTime si_due_date = 9;
+  LocalDateTime si_due_date = 9;
 
   //The primary carrier contact for this booking transaction.
   Contact transaction_contact = 10;
@@ -62,7 +63,7 @@ message BookingConfirmationTransaction {
   //Key : HeaderPartyType
   map<int32, Party> parties = 17;
   //Transport details
-  repeated Leg transport_legs = 18;
+  repeated Carriage carriage = 18;
   repeated Location transaction_locations = 19;
 
   MoveType move_type = 20;
@@ -87,8 +88,8 @@ message BookingConfirmationTransaction {
   message Reference {
     ReferenceType reference_type = 1;
     string reference_value = 2;
-    DateTime issue_date = 4;
-    DateTime expiry_date = 5;
+    LocalDateTime issue_date = 4;
+    LocalDateTime expiry_date = 5;
   }
 
   message AcknowledgedCharge {
@@ -119,7 +120,7 @@ message BookingConfirmationTransaction {
     repeated LocationDate location_dates = 3;
 
     message LocationDate {
-      DateTime date = 1;
+      LocalDateTime date = 1;
       LocationDateType date_type = 2;
     }
   }
@@ -134,7 +135,7 @@ message LocationDetails {
   string location_system_literal = 6;
 }
 
-message Leg {
+message Carriage {
   string sequence_number = 1;
   TransportStageType transport_stage = 2;
   string carrier_scac = 3;
@@ -145,17 +146,17 @@ message Leg {
   Country vessel_flag_country = 9;
   string service_name = 10;
   string conveyance_number = 11;
-  LegLocation start_location = 12;
-  LegLocation end_location = 13;
+  CarriageLocation start_location = 12;
+  CarriageLocation end_location = 13;
 
-  message LegLocation {
-    TransportLegLocationType locationType = 1;
+  message CarriageLocation {
+    CarriageLocationType locationType = 1;
     LocationDetails location = 2;
-    repeated LegDate location_date = 3;
+    repeated CarriageDate location_date = 3;
   }
-  message LegDate {
-    DateTime date = 1;
-    LegDateType date_type = 2;
+  message CarriageDate {
+    LocalDateTime date = 1;
+    CarriageDateType date_type = 2;
   }
 }
 
@@ -165,8 +166,7 @@ message CargoLine {
 
   message OuterPackage {
     PackageDetails package_details = 1;
-    ReeferHandling reefer_handling = 2;
-    repeated InnerPackage inner_package = 3;
+    repeated InnerPackage inner_package = 2;
 
     message InnerPackage {
       PackageDetails package_details = 1;
@@ -194,8 +194,8 @@ message PackageDetails {
   message GoodsReference {
     GoodsReferenceType reference_type = 1;
     string reference_value = 2;
-    DateTime issue_date = 4;
-    DateTime expiry_date = 5;
+    LocalDateTime issue_date = 4;
+    LocalDateTime expiry_date = 5;
   }
 
   message GoodsClassification {
@@ -335,7 +335,7 @@ message Equipment {
       }
 
       message HaulageDate {
-        DateTime date = 1;
+        LocalDateTime date = 1;
         HaulageDateType date_type = 2;
       }
     }
@@ -504,12 +504,12 @@ enum HaulageDateType {
   STOPOFF_POSITIONING_DATE = 7;
 }
 
-enum LegDateType {
+enum CarriageDateType {
   // Default
-  LEG_DATE_TYPE_UNSPECIFIED = 0;
-  LEG_DATE_TYPE_ESTIMATED_ARRIVAL_DATE = 1;
-  LEG_DATE_TYPE_ESTIMATED_DEPARTURE_DATE = 2;
-  LEG_DATE_TYPE_CLOSING_DATE = 3;
+  CARRIAGE_DATE_TYPE_UNSPECIFIED = 0;
+  CARRIAGE_DATE_TYPE_ESTIMATED_ARRIVAL_DATE = 1;
+  CARRIAGE_DATE_TYPE_ESTIMATED_DEPARTURE_DATE = 2;
+  CARRIAGE_DATE_TYPE_CLOSING_DATE = 3;
 }
 
 enum LocationDateType {
@@ -614,8 +614,6 @@ enum ManifestFilerType {
   MANIFEST_FILTER_TYPE_UNSPECIFIED = 0;
   MANIFEST_FILTER_TYPE_CARRIER = 1;
   MANIFEST_FILTER_TYPE_NOT_CARRIER = 2;
-  MANIFEST_FILTER_TYPE_CUSTOMER = 3;
-  MANIFEST_FILTER_TYPE_CARRIER_NVO = 4;
 }
 
 enum ReferenceType {
@@ -766,7 +764,7 @@ enum AirFlowType {
   // Default
   AIR_FLOW_TYPE_UNSPECIFIED = 0;
   AIR_FLOW_TYPE_CBM = 1;
-  AIR_FLOW_TYPE_CFT = 2;
+  AIR_FLOW_TYPE_CBF = 2;
 }
 
 enum VolumeType {
@@ -815,9 +813,9 @@ enum BCHdrLocationType {
   BC_LOCATION_TYPE_FINAL_PORT_FOR_AMS_DOCUMENTATION = 12;
 }
 
-enum TransportLegLocationType {
+enum CarriageLocationType {
   // Default
-  TRANSPORT_LEG_UNSPECIFIED = 0;
+  CARRIAGE_UNSPECIFIED = 0;
   PLACE_OF_RECEIPT = 1;
   PLACE_OF_DELIVERY = 2;
   PLACE_OF_LOAD = 3;

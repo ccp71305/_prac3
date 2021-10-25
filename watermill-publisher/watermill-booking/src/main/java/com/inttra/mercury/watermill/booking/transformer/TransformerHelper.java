@@ -1,7 +1,6 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
 import com.e2open.watermill.proto.logistics.Country;
-import com.e2open.watermill.proto.logistics.DateTime;
 import com.e2open.watermill.proto.logistics.PartyDetails;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -60,8 +59,13 @@ public class TransformerHelper {
                 addressBuilder.setCity(address.getCity());
             }
             if (address.getCountry() != null) {
-                addressBuilder.setCountry(Country.newBuilder().setCodeValue(address.getCountry().getCountryCodeValue())
-                        .setCountryName(address.getCountry().getCountryName()).build());
+                Country.Builder countryBuilder = Country.newBuilder();
+                if (address.getCountry().getCountryCodeValue() != null)
+                    countryBuilder.setCodeValue(address.getCountry().getCountryCodeValue());
+                if (address.getCountry().getCountryName() != null)
+                    countryBuilder.setCountryName(address.getCountry().getCountryName());
+
+                addressBuilder.setCountry(countryBuilder.build());
             }
             if (address.getPostalCode() != null) {
                 addressBuilder.setPostalCode(address.getPostalCode());
@@ -74,9 +78,9 @@ public class TransformerHelper {
         return builder.build();
     }
 
-    public static DateTime buildDateTime(LocalDateTime date) {
+    public static com.e2open.watermill.proto.common.LocalDateTime buildDateTime(LocalDateTime date) {
         return
-                DateTime.newBuilder()
+                com.e2open.watermill.proto.common.LocalDateTime.newBuilder()
                         .setDay(date.getDayOfMonth())
                         .setMonth(date.getMonthValue())
                         .setYear(date.getYear())
