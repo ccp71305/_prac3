@@ -42,7 +42,7 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     clientId: 1000-85165
-    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
+    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret/FROM_INT_FILE}
 
 listenerThreads: 2
 
