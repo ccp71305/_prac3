@@ -571,7 +571,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
 
-                List<Action> ediAndEdiWebHookActions = subscription.getEDIAndEDIWebHookActions();
+                List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
                 List<Action> emailActions = subscription.getEmailActions();
                 List<Action> webHookActions = subscription.getWebHookActions();
 
