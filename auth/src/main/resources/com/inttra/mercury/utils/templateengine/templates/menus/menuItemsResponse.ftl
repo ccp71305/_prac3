@@ -169,9 +169,12 @@
   - itemName: payment
     itemLabel: ${langBundle['header.label.payment']}
     childItems:
-      - itemName: paymentNow
-        itemLabel: ${langBundle['header.label.payment.paymentNow']}
-        itemLinkUrl: ${environmentConfig.paycargoPayNowUrl}
-      - itemName: shipAndPay
-        itemLabel: ${langBundle['header.label.payment.shipAndPay']}
-        itemLinkUrl: ${environmentConfig.paycargoShipAndPayUrl}
+      - itemName: freightPayments
+        itemLabel: ${langBundle['header.label.freightPayments']}
+        childItems:
+          - itemName: paymentNow
+            itemLabel: ${langBundle['header.label.payment.paymentNow']}
+            itemLinkUrl: ${environmentConfig.paycargoPayNowUrl}
+          - itemName: shipAndPay
+            itemLabel: ${langBundle['header.label.payment.shipAndPay']}
+            itemLinkUrl: ${environmentConfig.paycargoShipAndPayUrl}
