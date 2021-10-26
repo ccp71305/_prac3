@@ -33,7 +33,7 @@ public class MenuResourceTest {
     private static PTUIUserMgmtService ptuiUserMgmtService;
     private static AuthServiceConfig applicationConfiguration;
     private static UserService userService;
-    
+
     private static int inttraCompanyId = 1000;
     private static int userId = 100000;
 
@@ -123,10 +123,10 @@ public class MenuResourceTest {
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu paymentMenu = menuList.get(4);
         List<Menu> subMenuList = paymentMenu.getChildItems();
-        Assert.assertEquals("Pay Now", subMenuList.get(0).getItemLabel() );
-        Assert.assertEquals("https://paycargo.com/payNow", subMenuList.get(0).getItemLinkUrl() );
-        Assert.assertEquals("Ship & Pay", subMenuList.get(1).getItemLabel() );
-        Assert.assertEquals("https://paycargo.com/shipAndPay", subMenuList.get(1).getItemLinkUrl() );
+        Assert.assertEquals("Pay Now", subMenuList.get(0).getChildItems().get(0).getItemLabel() );
+        Assert.assertEquals("https://paycargo.com/payNow", subMenuList.get(0).getChildItems().get(0).getItemLinkUrl() );
+        Assert.assertEquals("Ship & Pay", subMenuList.get(0).getChildItems().get(1).getItemLabel() );
+        Assert.assertEquals("https://paycargo.com/shipAndPay", subMenuList.get(0).getChildItems().get(1).getItemLinkUrl() );
     }
 
     @Test
@@ -135,7 +135,7 @@ public class MenuResourceTest {
         Assert.assertEquals(5, menuList.size());
     }
 
-    
+
     @Test
     public void getHeaderItems() {
         Assert.assertEquals(3, menuResource.getHeaderItems(securityContext, "1", "en").size());
