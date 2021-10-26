@@ -24,7 +24,9 @@ public class ProcessingConstants {
     public static final String CE_OUT_SORT = "containerEventOutboundSortKey";
     public static final String CE_OUT_CREATE_DATE_UTC = "containerEventOutboundCreateDate";
     public static final String CE_OUT_OUTBOUND_CUSTOMER = "containerEventOutboundCustomer";
+    public static final String CE_OUT_OUTBOUND_EDI_ID = "containerEventOutboundEdiId";
     public static final String CE_OUT_DELIVERY = "containerEventOutboundDelivery";
+    public static final String MATCH_RESULT = "foundMatchingTransactions";
     public static final String PENDING_START_TIME = "pendingStartTime";
     public static final String ATTEMPTS = "attempts";
     public static final String CONTAINER_EVENT_OUTBOUND_OBJECT = "ceOutboundObject";
@@ -34,11 +36,9 @@ public class ProcessingConstants {
     public static final String SUBSCRIPTION_KEY = "subscriptionHashKey";
     public static final String CE_OUT_FILE = "containerEventOutboundS3FileName";
     public static final String CE_OUT_BUCKET = "containerEventOutboundS3Bucket";
+    public static final String OUTBOUND_TRANSACTION_COUNT = "outboundTransactionCount";
     public static final String TRANSACTIONS_PER_FILE = "transactionsPerFile";
     public static final String TIME_LIMIT_IN_MINUTES = "timeLimitInMinutes";
-
-    // Receive EDI ID Code
-    public static final String RECEIVER_EDI_ID = "receiverEDIId";
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
         Map<String, String> tokens = new HashMap<>();
@@ -101,7 +101,11 @@ public class ProcessingConstants {
             tokens.put(CE_OUT_CREATE_DATE_UTC, Instant.ofEpochMilli(Long.parseLong(containerEventOutbound.getSortKey().split("_")[0])).toString());
             tokens.put(CE_DYNAMO_ID, containerEventOutbound.getInboundContainerEventId());
             if (containerEventOutbound.getSubscription() != null) {
+                tokens.put(SUBSCRIPTION_KEY, String.valueOf(containerEventOutbound.getSubscription().getHashKey()));
                 tokens.put(CE_OUT_OUTBOUND_CUSTOMER, String.valueOf(containerEventOutbound.getSubscription().getInttraCompanyId()));
+            }
+            if (containerEventOutbound.getGisOutboundDetails() != null) {
+                tokens.put(CE_OUT_OUTBOUND_EDI_ID, containerEventOutbound.getGisOutboundDetails().getReceiverEDIId());
             }
         }
         return tokens;
