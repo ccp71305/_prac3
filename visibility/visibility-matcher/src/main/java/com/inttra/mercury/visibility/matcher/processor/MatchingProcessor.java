@@ -7,6 +7,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
@@ -88,6 +89,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
         ContainerEvent containerEvent = null;
+        MetaData metaData = null;
+        Map<String, String> tokens = null;
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
             if (Strings.isNullOrEmpty(containerEventId)) {
@@ -101,18 +104,21 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
 
                 // Save container event before continuing
-                containerEventDao.save(containerEvent);
+                containerEvent = containerEventDao.save(containerEvent);
+                metaData = createMetaData(true);
+                tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                tokens.put(ProcessingConstants.MATCH_RESULT, String.valueOf(foundMatchedTransactions));
 
                 // Get Subscriptions for Requested Recipients and Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
 
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
-                processOutbound(containerEvent, subscriptions);
+                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage);
 
                 // If not matched, then send to pending SQS to be retried
                 if (!foundMatchedTransactions) {
-                    processPending(containerEvent);
+                    processPending(containerEvent, metaData, tokens, sqsMessage);
                 }
             } else {
                 log.debug("Ignoring DDB ID: {}", containerEventId);
@@ -120,8 +126,13 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         } catch (Exception e) {
             log.error("Failed Matching Processor", e);
             try {
-                MetaData metaData = createMetaData(null, false);
-                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), getMetadataComponentName(),false, ProcessingConstants.buildContainerEventTokens(containerEvent), e);
+                if (metaData == null) {
+                    metaData = createMetaData(false);
+                }
+                if (tokens == null) {
+                    tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                }
+                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
             } catch (Exception logExp) {
                 log.error("Could not write event ", logExp);
             }
@@ -144,22 +155,34 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 : null;
     }
 
-    protected void processPending(ContainerEvent containerEvent) throws IOException {
+    protected void processPending(ContainerEvent containerEvent,
+                                  MetaData metaData,
+                                  Map<String, String> tokens,
+                                  Message sqsMessage) throws IOException {
         log.info("Did not match container event Id: {}", containerEvent.getHashKey());
-        Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, this.config.getPendingSqsConfig().getUrl());
+        tokens.put(Event.Token.DROP_OFF_QUEUE, this.config.getPendingSqsConfig().getUrl());
 
         Map<String, String> projections = new HashMap<>();
         projections.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
         projections.put(ProcessingConstants.PENDING_START_TIME, LocalDateTime.now(Clock.systemUTC()).toString());
-        MetaData metaData = createMetaData(projections, true);
+        MetaData pendingMetaData =   new MetaData.Builder(
+                randomGenerator.randomUUID(),
+                metaData.getParentWorkflowId(),
+                metaData.getRootWorkflowId(),
+                metaData.getBucket(),
+                metaData.getFileName(),
+                getMetadataComponentName(),
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
 
         log.debug("Sending workflow id {} to pending SQS {}", metaData.getWorkflowId(), this.config.getPendingSqsConfig().getUrl());
-        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(metaData));
-        eventLogHandler.logEvent(metaData, Json.toJsonString(metaData), getMetadataComponentName(),true, tokens, null);
+        this.sqsClient.sendMessage(this.config.getPendingSqsConfig().getUrl(), Json.toJsonString(pendingMetaData));
+        eventLogHandler.logEvent(pendingMetaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
     }
 
-    private MetaData createMetaData(Map<String, String> projections, boolean exitStatus) {
+    private MetaData createMetaData(boolean exitStatus) {
         String rootWorkflowId = randomGenerator.randomUUID();
         return new MetaData.Builder(
                 rootWorkflowId,
@@ -167,10 +190,10 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 rootWorkflowId,
                 null,
                 null,
-                getMetadataComponentName(),
+                COMPONENT,
                 LocalDateTime.now(Clock.systemUTC()))
                 .setExitStatus(exitStatus ? MetaData.EXIT_STATUS_SUCCESS : MetaData.EXIT_STATUS_FAILURE)
-                .setProjections(projections)
+                .setProjections(new HashMap<>())
                 .build();
     }
 

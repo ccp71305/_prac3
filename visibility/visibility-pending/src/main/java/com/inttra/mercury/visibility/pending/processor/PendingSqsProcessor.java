@@ -28,20 +28,19 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
 @Slf4j
 public class PendingSqsProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-pending";
+    private static final int VISIBILITY_TIMEOUT_IN_HOURS = 12;
     // Maximum number of weeks to retry matching
-    private static final int MAX_WEEKS = 2;
-    private static final double HOURS_IN_MAX_WEEKS = MAX_WEEKS * 24.0;
+    private static final int MAX_WEEKS = 1;
+    // Number of hours in MAX_WEEKS
+    private static final double HOURS_IN_MAX_WEEKS = MAX_WEEKS * 7 * 24.0;
     // With a 12-hour visibility timeout: 2 times per day * 7 days per week * # weeks
-    private static final int MAX_READ_ATTEMPTS = 2 * 7 * MAX_WEEKS;
+    private static final double MAX_READ_ATTEMPTS = HOURS_IN_MAX_WEEKS / VISIBILITY_TIMEOUT_IN_HOURS;
     private final PendingProcessorConfig config;
     private final PendingSqsHandler sqsMessageHandler;
 
@@ -107,24 +106,24 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     };
 
     private boolean stopProcessing(Message sqsMessage, MetaData metaData)  {
-        String readCountValue = (sqsMessage != null && sqsMessage.getAttributes() != null)
-                ? sqsMessage.getAttributes().get(MessageSystemAttributeName.ApproximateReceiveCount)
-                : null;
-        int readCount = Strings.isNullOrEmpty(readCountValue)
-                ? 1
-                : Integer.parseInt(readCountValue);
-        log.debug("Read count = {}", readCount);
-
         String firstDateValue = (metaData != null && metaData.getProjections() != null)
-                ? metaData.getProjections().get(ProcessingConstants.PENDING_START_TIME)
+                ? metaData.getProjections().getOrDefault(ProcessingConstants.PENDING_START_TIME, null)
                 : null;
         Instant firstDate = Strings.isNullOrEmpty(firstDateValue)
                 ? Instant.now()
                 : LocalDateTime.parse(firstDateValue).toInstant(ZoneOffset.UTC);
         log.debug("First Pending Date = {}", firstDate);
+        double durationInHours = Math.ceil(Duration.between(firstDate, Instant.now()).toMinutes() / 60.0);
 
-        return ( (readCount > MAX_READ_ATTEMPTS )
-                || (Duration.between(firstDate, Instant.now()).toHours() / HOURS_IN_MAX_WEEKS > MAX_WEEKS) );
+        String readCountValue = (sqsMessage != null && sqsMessage.getAttributes() != null)
+                ? sqsMessage.getAttributes().getOrDefault(MessageSystemAttributeName.ApproximateReceiveCount.toString(), null)
+                : null;
+        double readCount = Strings.isNullOrEmpty(readCountValue)
+                ? durationInHours / VISIBILITY_TIMEOUT_IN_HOURS
+                : Integer.parseInt(readCountValue);
+        log.debug("Read count = {}", readCount);
+
+        return ( (readCount > MAX_READ_ATTEMPTS ) || (durationInHours > HOURS_IN_MAX_WEEKS) );
     }
 
     private void cancelMessage(Message sqsMessage, MetaData metaData )  {
@@ -135,6 +134,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
 
     private void processMessage(Message sqsMessage, MetaData metaData)  throws Exception {
         ContainerEvent containerEvent = null;
+        Map<String, String> tokens = null;
         try {
             String containerEventId = getContainerEventIdFromMetaData(metaData);
             log.info("Processing workflowId : {}, Container Event ID : {}", metaData.getWorkflowId(), containerEventId);
@@ -142,21 +142,29 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             containerEvent = containerEventDao.getSingleById(containerEventId);
             // find matching transactions
             if (transactionSearchService.findMatchingTransactions(containerEvent)) {
+                // Save container event before continuing
+                containerEvent = containerEventDao.save(containerEvent);
+                tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                tokens.put(ProcessingConstants.MATCH_RESULT, String.valueOf(true));
 
                 // Get Subscriptions for Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds());
-                processOutbound(containerEvent, subscriptions);
+                processOutbound(containerEvent, subscriptions, metaData, tokens, sqsMessage);
 
                 log.info("Found match. Deleting SQS workflowId {} with Container Event DDB ID {}", metaData.getWorkflowId(), containerEventId);
                 sqsClient.deleteMessage(config.getInboundSqsConfig().getUrl(), sqsMessage.getReceiptHandle());
 
             } else {
                 log.debug("No match found. Reprocess Container Event Id: {}", containerEventId);
-                logEvent(metaData, sqsMessage.getBody(), containerEvent, true, null);
+                tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT, true, tokens, null);
             }
         } catch (Exception e) {
             try {
-                logEvent(metaData, sqsMessage.getBody(), containerEvent, false, e);
+                if (tokens == null) {
+                    tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
+                }
+                eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT, false, tokens, e);
             } catch (Exception logExp) {
                 log.error("Could not write event ", logExp);
             }
@@ -175,14 +183,5 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
         }
         return  containerEventId;
     }
-
-    private void logEvent(MetaData metaData, String content, ContainerEvent containerEvent, boolean status, Exception failure) {
-        Map<String, String> tokens =  new HashMap<>();
-        if (containerEvent != null) {
-            tokens.put(ProcessingConstants.CE_DYNAMO_ID, containerEvent.getHashKey());
-        }
-        eventLogHandler.logEvent(metaData, content, getMetadataComponentName(), status, tokens, failure);
-    }
-
 }
 
