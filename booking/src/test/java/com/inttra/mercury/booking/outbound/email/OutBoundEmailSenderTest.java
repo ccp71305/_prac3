@@ -763,7 +763,93 @@ public class OutBoundEmailSenderTest {
         log.debug("index: " + StringUtils.difference(actualEmail.getContentText(), expectedEmailContent));
         Assert.assertEquals(actualEmail.getContentText(), expectedEmailContent);
     }
-
+    
+    @Test
+    public void test_filterInvalidAddress_with_valid_email_list(){        
+        List<String> inputEmails = Arrays.asList("person1@e2open.com", "person2@e2open.com", "person3@e2open.com");
+        List<String> filteredEmails = ((HandlebarsTemplateEmailSender)templateEmailSender).filterInvalidAddress(inputEmails);
+        assertThat(filteredEmails.size()).isEqualTo(3);
+    }
+    
+    @Test
+    public void test_filterInvalidAddress_with_invalid_email_list(){
+        // comma separated list of emails will get ignored in <code>filterInvalidAddress</code> 
+        // as it will fail email address validation and throw <code>javax.mail.AddressException</code> 
+        List<String> inputEmails = Arrays.asList("person1@e2open.com, person2@e2open.com, person3@e2open.com");
+        List<String> filteredEmails = ((HandlebarsTemplateEmailSender)templateEmailSender).filterInvalidAddress(inputEmails);
+        assertThat(filteredEmails).isEmpty();
+    }
+    
+    @Test
+    public void test_sendTemplateEmail_with_valid_email_list(){
+        List<String> inputEmails = Arrays.asList("person1@e2open.com", "person2@e2open.com", "person3@e2open.com");
+        
+        EmailSendResult emailSendResult = EmailSendResult.builder().messageId("success").build();
+        
+        when(rawEmailSender.sendEmail(any(EmailContent.class), eq(null)))
+            .thenReturn(emailSendResult);
+    
+        EmailResultCollector<EmailSendResult> results = templateEmailSender.sendTemplateEmail("RequestAmendTemplate", inputEmails, null);
+        
+        verify(rawEmailSender, times(1)).sendEmail(any(EmailContent.class),eq(null));
+        assertThat(results).isNotNull();
+        assertThat(results.size()).isEqualTo(1);
+        assertThat(results.getFailCount()).isEqualTo(0);
+    
+    }
+    
+    @Test
+    public void test_sendTemplateEmail_with_invalid_email_list(){
+        // input emails are wrongly entered as one single string.
+        List<String> inputEmails = Arrays.asList("person1@e2open.com, person2@e2open.com, person3@e2open.com");
+        
+        EmailSendResult emailSendResult = EmailSendResult.builder().messageId("success").build();
+        
+        when(rawEmailSender.sendEmail(any(EmailContent.class), eq(null)))
+            .thenReturn(emailSendResult);
+        
+        EmailResultCollector<EmailSendResult> results = templateEmailSender.sendTemplateEmail("RequestAmendTemplate", inputEmails, null);
+        
+        verify(rawEmailSender, times(1)).sendEmail(any(EmailContent.class),eq(null));
+        assertThat(results).isNotNull();
+        assertThat(results.size()).isEqualTo(1);
+        assertThat(results.getFailCount()).isEqualTo(0);
+    }
+    
+    @Test
+    public void test_sendTemplateEmail_with_both_valid_invalid_email_list(){   
+        // contains multiple comma separated email list as well as valid individual emails
+        List<String> inputEmails = Arrays.asList("person1@e2open.com, person2@e2open.com, person3@e2open.com",
+            "person4@e2open.com", 
+            "person5@e2open.com", 
+            "person6@e2open.com , person7@e2open.com");
+        
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("source", "support@inttra.com");
+        
+        EmailSendResult emailSendResult = EmailSendResult.builder().messageId("success").build();
+        
+        ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
+        
+        when(rawEmailSender.sendEmail(any(EmailContent.class), any(Map.class)))
+            .thenReturn(emailSendResult);
+        
+        EmailResultCollector<EmailSendResult> results = templateEmailSender.sendTemplateEmail("RequestAmendTemplate", inputEmails, vars);
+        
+        verify(rawEmailSender).sendEmail(emailContent.capture(), ArgumentCaptor.forClass(Map.class).capture());
+    
+        EmailContent actualEmailContent = emailContent.getValue();
+        assertThat(actualEmailContent).isNotNull();
+        
+        // after splitting the emails from input, we have 7 individual valid email addresses
+        assertThat(actualEmailContent.getToEmail().length).isEqualTo(7);
+        
+        verify(rawEmailSender, times(1)).sendEmail(any(EmailContent.class),any(Map.class));
+        assertThat(results).isNotNull();
+        assertThat(results.size()).isEqualTo(1);
+        assertThat(results.getFailCount()).isEqualTo(0);
+    }
+    
     private String loadExpectedEmailContent(String fileName) throws Exception {
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
