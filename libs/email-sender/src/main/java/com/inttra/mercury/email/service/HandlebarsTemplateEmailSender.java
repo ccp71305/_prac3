@@ -15,10 +15,13 @@ import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Singleton
@@ -69,7 +72,14 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                                                                    List<String> toEmails,
                                                                    Map<String, Object> vars) {
         HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
-        toEmails = filterInvalidAddress(toEmails);
+        if(!toEmails.isEmpty()){
+            Optional<String> commaSepEmails = toEmails.stream().filter(str -> str.contains(",")).findAny();
+            if(commaSepEmails.isPresent()) {
+                toEmails = filterInvalidAddress(splitEmailsIfJoined(toEmails));
+            }else{
+                toEmails = filterInvalidAddress(toEmails);
+            }
+        }
         String source = evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null);
         String subject = evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null);
         String contentHtml = evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null);
@@ -124,5 +134,14 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
             partitions.add(toEmails.subList(i, Math.min(i + MAX_RECIPIENTS_SIZE, toEmails.size())));
         }
         return partitions;
+    }
+    
+    // Splits a comma separated list of emails to a list of individual emails 
+    private List<String> splitEmailsIfJoined(List<String> toEmails){        
+        return Stream.of(toEmails)// Stream of List<String>
+            .flatMap(Collection::stream) // Stream of String
+            .flatMap(str -> Arrays.stream(str.split(","))) 
+            .map(String::trim) // trim any leading/trailing white spaces
+            .collect(Collectors.toList());
     }
 }
