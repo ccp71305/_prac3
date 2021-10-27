@@ -74,7 +74,7 @@ public class BookerValidations {
         List<ValidationError> errors = new ArrayList<ValidationError>();
         String carrierBookingNumberReference = contract.calcTransactionReferences().stream()
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equals(reference.calcReferenceType()))
-            .map(reference -> reference.getReferenceValue()).findFirst().orElse("");
+            .map(reference -> reference.getReferenceValue()).filter(ref-> ref != null).findFirst().orElse("");
         if (!Strings.isNullOrEmpty(carrierBookingNumberReference)) {
             List<Booking> bookings = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(),
                 carrierBookingNumberReference);
