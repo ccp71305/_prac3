@@ -89,7 +89,7 @@ public class CarrierValidations {
     public List<ValidationError> doesCarrierAllowSMBN(BookingRequestContract contract, ValidationContext context) {
         String bookingNumberReference = contract.calcTransactionReferences().stream()
                 .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
-                .map(TransactionReference::getReferenceValue).findFirst().orElse("");
+                .map(TransactionReference::getReferenceValue).filter(ref -> ref != null).findFirst().orElse("");
         if (!Strings.isNullOrEmpty(bookingNumberReference)) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
