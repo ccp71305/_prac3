@@ -135,7 +135,7 @@ public class MenuResource {
     }
 
     private boolean isPaycargoLinkEnabled(User loggedInUser){
-        return environmentConfig.getPaycargoLinkEnabled() != null && environmentConfig.getPaycargoLinkEnabled() &&
+        return environmentConfig.getPaycargoLinkEnabled() != null && Boolean.parseBoolean(environmentConfig.getPaycargoLinkEnabled()) &&
                 loggedInUser.getAddress() != null &&
                 loggedInUser.getAddress().getCountry() != null &&
                 environmentConfig.getPaycargoEnabledCountries().stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
