@@ -188,6 +188,7 @@ public class ValidationPlanFactory {
 			rules.add(bookerValidations::carrierReferenceNumberMustMatch);
 			rules.add(carrierValidations::matchCarrierOnRecord);
 			rules.add(bookerValidations::rejectIfNonInttra);
+			rules.add(bookerValidations::checkForBookerParty);
 		}
 		addOVRules(context, rules);
 		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);

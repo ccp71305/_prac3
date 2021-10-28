@@ -661,7 +661,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = { "integration" })
     public void testChildRequestParentAmend() throws Exception {
 
-    	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
+    	User booker = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getBookingContractFromResource("request_child.json", BookingRequestContract.class);
 
@@ -752,11 +752,12 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
-        User bookerParent = TestSupport.genRandomUser(999993, "BOOKING_RAC");
+        User bookerParent = TestSupport.genRandomUser(999997, "BOOKING_RAC");
 
         BookingRequestContract amend = TestSupport.getBookingContractFromResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         amend.setChannel(Channel.WEB);
+        
         bookingService.amend(bookerParent, amend, null);
 
     }

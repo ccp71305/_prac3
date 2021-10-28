@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -88,7 +89,8 @@ public class BookerValidations {
     public List<ValidationError> checkForBookerParty(Contract contract, ValidationContext context) {
         List<ValidationError> errorList = new ArrayList<>();
 
-        if(contract.getBookingStateValue().isCarrierStatus() && context.getBooking() != null) {
+        if((contract.getBookingStateValue().isCarrierStatus() || 
+            contract.getBookingStateValue() == BookingState.AMEND) && context.getBooking() != null) {
             BookingDetail latestCustomerBookingDetail = context.getBooking().getLatestCustomerBookingDetail();
             if(latestCustomerBookingDetail != null && context.getBooker() != null) {
                 if(!context.getBooker().getPartyId().equals(latestCustomerBookingDetail.getBookerId())) {

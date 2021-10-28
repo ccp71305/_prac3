@@ -178,6 +178,42 @@ public class BookerValidationsTest {
     }
     
     @Test
+    public void testBookerParty_Amend(){
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);    
+        BookerValidations validations = new BookerValidations(bookingLocator);
+        
+        // no errors when booker party matches 
+        TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId("808242")
+            .partyRole(PartyRole.Booker.toString()).partyName1("John Galt").build();
+    
+        String customerVersionBookerPartyID = "808242";
+    
+        BookingDetail bookingDetail = new BookingDetail();
+        bookingDetail.setBookerId(customerVersionBookerPartyID);        
+        
+        Booking booking = Mockito.mock(Booking.class);
+        Mockito.when(booking.getLatestCustomerBookingDetail()).thenReturn(bookingDetail);
+        
+        ValidationContext context = Mockito.mock(ValidationContext.class);    
+        Mockito.when(context.getBooking()).thenReturn(booking);
+        Mockito.when(context.getBooker()).thenReturn(bookerParty);
+        
+        BookingRequestContract amendMessage = new BookingRequestContract();
+        amendMessage.setBookingState(BookingState.AMEND);
+    
+        List<ValidationError> errorList = validations.checkForBookerParty(amendMessage, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 0);
+        
+        // Validation error when booker party changes after submission
+        bookerParty.setPartyINTTRACompanyId("999999");
+        errorList = validations.checkForBookerParty(amendMessage, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals(errorList.get(0).getKey(), "206809");
+    }
+    
+    @Test
     public void testRejectAmendIfNonInttra() {
 
     	Booking booking = Mockito.mock(Booking.class);
