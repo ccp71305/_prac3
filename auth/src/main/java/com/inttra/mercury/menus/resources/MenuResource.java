@@ -114,7 +114,7 @@ public class MenuResource {
                                                         .findFirst()
                                                         .orElse(null)
                                                 : null;
-            
+
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
                     .roles(Joiner.on(" ").join(loggedInUser.getAllRoles()))
@@ -122,6 +122,7 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
+                    .showPaycargoPaymentLink(isPaycargoLinkEnabled(loggedInUser))
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .build());
@@ -131,6 +132,13 @@ public class MenuResource {
             log.error("Menu template Processing Failure", e);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private boolean isPaycargoLinkEnabled(User loggedInUser){
+        return environmentConfig.getPaycargoLinkEnabled() != null && environmentConfig.getPaycargoLinkEnabled() &&
+                loggedInUser.getAddress() != null &&
+                loggedInUser.getAddress().getCountry() != null &&
+                environmentConfig.getPaycargoEnabledCountries().stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
     }
 
     @GET

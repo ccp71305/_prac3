@@ -4,6 +4,7 @@ import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
@@ -59,6 +60,8 @@ public class MenuResourceTest {
                 .visibilityPortalUrl("https://visibility.inttra.com")
                 .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
                 .paycargoPayNowUrl("https://paycargo.com/payNow")
+                .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
+                .paycargoLinkEnabled(true)
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
@@ -68,8 +71,10 @@ public class MenuResourceTest {
         menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService());
 
         securityContext = mock(SecurityContext.class);
+        Address address = new Address();
+        address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
-                .companyId(1000).companyName("Inttra").firstName("Test").surName("User")
+                .companyId(1000).companyName("Inttra").firstName("Test").surName("User").address(address)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -98,8 +103,10 @@ public class MenuResourceTest {
         when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        Address address = new Address();
+        address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
-                .companyId(10000).companyName("Inttra").firstName("Test").surName("User")
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -116,6 +123,27 @@ public class MenuResourceTest {
         Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
         Assert.assertEquals("https://linktoitv", trackMenu.getChildItems().get(0).getChildItems().get(1).getItemLinkUrl());
 
+    }
+
+
+    @Test
+    public void shouldNotDiplayPaymentMenu() {
+        UserService userService = mock(UserService.class);
+        SecurityContext securityContext = mock(SecurityContext.class);
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        Address address = new Address();
+        address.setCountry("Canada");
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
+
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Assert.assertEquals(4, menuList.size());
     }
 
     @Test

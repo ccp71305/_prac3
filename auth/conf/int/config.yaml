@@ -115,6 +115,8 @@ environmentConfig:
   ssoErrorUrl: https://my-alpha.inttra.com/error
   paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
+  paycargoLinkEnabled: ${awsps:/inttra/int/mercuryservices/payment/paycargolink/enable}
+  paycargoEnabledCountries: [UNITED STATES]
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create
