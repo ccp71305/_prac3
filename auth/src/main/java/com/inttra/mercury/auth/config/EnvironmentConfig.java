@@ -14,7 +14,7 @@ import java.util.List;
 public class EnvironmentConfig {
 
     private String shipmentPortalURL;
-    
+
     private String osPortalURL;
 
     private String bookingPortalURL;
@@ -35,7 +35,7 @@ public class EnvironmentConfig {
 
     private String paycargoPayNowUrl;
 
-    private Boolean paycargoLinkEnabled;
+    private String paycargoLinkEnabled;
 
     private List<String> paycargoEnabledCountries;
 }

@@ -61,7 +61,7 @@ public class MenuResourceTest {
                 .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
                 .paycargoPayNowUrl("https://paycargo.com/payNow")
                 .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
-                .paycargoLinkEnabled(true)
+                .paycargoLinkEnabled("true")
                 .build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
