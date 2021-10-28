@@ -115,6 +115,8 @@ environmentConfig:
   loginPortalUrl: https://login-test.inttra.com
   ssoErrorUrl: https://my-test.inttra.com/error
   paycargoUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
+  paycargoLinkEnabled: ${awsps:/inttra2/cvt/mercuryservices/payment/paycargolink/enable}
+  paycargoEnabledCountries: [UNITED STATES]
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
