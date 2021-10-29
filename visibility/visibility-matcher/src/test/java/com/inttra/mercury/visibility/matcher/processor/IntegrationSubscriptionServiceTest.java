@@ -1,4 +1,5 @@
-package com.inttra.mercury.visibility.common.processor.matcher;
+package com.inttra.mercury.visibility.matcher.processor;
+
 
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
@@ -409,7 +410,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .refId("2")
                                         .actionType(ActionType.EDI)
                                         .build())
-                                )
+                        )
                         .build());
         IntegrationProfileFormat ipf1 = new IntegrationProfileFormat();
         ipf1.setIntegrationProfileId(1);

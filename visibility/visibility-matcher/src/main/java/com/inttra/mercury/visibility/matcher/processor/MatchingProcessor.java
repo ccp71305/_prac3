@@ -22,11 +22,9 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundTh
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.common.processor.matcher.AbstractMatcher;
-import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscriptionService;
-import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
+import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.common.Strings;
 

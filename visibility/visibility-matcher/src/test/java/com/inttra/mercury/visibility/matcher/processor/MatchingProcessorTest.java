@@ -24,11 +24,9 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
-import com.inttra.mercury.visibility.common.processor.matcher.IntegrationSubscriptionService;
-import com.inttra.mercury.visibility.common.processor.matcher.TransactionSearchService;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
-
+import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
