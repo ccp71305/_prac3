@@ -1,4 +1,5 @@
-package com.inttra.mercury.visibility.common.processor.matcher;
+package com.inttra.mercury.visibility.matcher.processor;
+
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
@@ -21,6 +22,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
+import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -29,8 +31,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
 
 @Slf4j
 public abstract class AbstractMatcher {
@@ -120,10 +120,10 @@ public abstract class AbstractMatcher {
                                                                   ContainerEvent containerEvent) {
         GISOutboundDetails gisOutboundDetails = createGisOutboundDetails(integrationProfileFormat);
         return containerEventOutboundDao.createContainerEventOutbound(
-                        String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId())
-                        , subscription
-                        , containerEvent.getHashKey()
-                        , gisOutboundDetails);
+                String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId())
+                , subscription
+                , containerEvent.getHashKey()
+                , gisOutboundDetails);
     }
 
     protected GISOutboundDetails createGisOutboundDetails(IntegrationProfileFormat integrationProfileFormat) {
@@ -191,21 +191,4 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    protected MetaData getMetaData(ContainerEventOutbound containerEventOutbound) {
-        String rootWorkflowId = randomGenerator.randomUUID();
-        Map<String, String> projections = new HashMap<>();
-        projections.put(CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
-        return new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                getMetadataComponentName(),
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(projections)
-                .build();
-    }
 }
-

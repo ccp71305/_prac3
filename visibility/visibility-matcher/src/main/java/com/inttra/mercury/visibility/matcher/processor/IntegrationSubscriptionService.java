@@ -1,4 +1,5 @@
-package com.inttra.mercury.visibility.common.processor.matcher;
+package com.inttra.mercury.visibility.matcher.processor;
+
 
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
@@ -85,11 +86,11 @@ public class IntegrationSubscriptionService {
     }
 
     /* Get Container Event Outbound Subscriptions for any level of a Company
-    * Start with company on a transaction, then move up the company hierarchy (by Global Company Id)
-    * Ignore invalid configurations:
-    *  - Invalid IPF ID
-    *  - Format is not for Outbound Container Event
-    */
+     * Start with company on a transaction, then move up the company hierarchy (by Global Company Id)
+     * Ignore invalid configurations:
+     *  - Invalid IPF ID
+     *  - Format is not for Outbound Container Event
+     */
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_BY_COMPANY_OR_GLOBAL_ID_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 5, enableMetrics = true)
     private List<Subscription> getOutboundSubscriptionsByCompany(String inttraCompanyId) {
         return getSubscriptionsByInttraCompanyId(inttraCompanyId)
@@ -194,7 +195,7 @@ public class IntegrationSubscriptionService {
         return subscriptions;
     }
 
-    private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>>request) {
+    private NetworkParticipant getParticipant(String searchId, Function<String, Optional<NetworkParticipant>> request) {
         try {
             Optional<NetworkParticipant> networkParticipant = request.apply(searchId);
             return networkParticipant.orElse(null);
@@ -231,3 +232,4 @@ public class IntegrationSubscriptionService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 }
+

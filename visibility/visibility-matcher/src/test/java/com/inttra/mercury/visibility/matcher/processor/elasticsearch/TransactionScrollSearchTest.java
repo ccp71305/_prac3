@@ -1,15 +1,14 @@
-package com.inttra.mercury.visibility.common.processor.matcher;
+package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import io.searchbox.action.Action;
+import com.inttra.mercury.visibility.matcher.processor.TestUtil;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
@@ -33,16 +32,21 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+
 public class TransactionScrollSearchTest {
 
     @Mocked
     private JestClient jestClient;
 
+    @Mocked
+    private Search search;
+
+    private TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
     private TransactionSearchService transactionSearchService;
 
     @Before
     public void setup() {
-        transactionSearchService = new TransactionSearchService(jestClient);
+        transactionSearchService = new TransactionSearchService(jestClient, transactionQueryUtil);
     }
 
     @Test
@@ -102,10 +106,10 @@ public class TransactionScrollSearchTest {
     public void nullReference(@Capturing final Logger logger) throws IOException {
         ContainerEvent containerEvent = new ContainerEvent();
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        containerEvent.setContainerEventSubmission(containerEventSubmission);
         containerEventSubmission.setReferences(Set.of(new Reference()));
+        containerEvent.setContainerEventSubmission(containerEventSubmission);
         ContainerEventEnrichedProperties enrichedProperties = new ContainerEventEnrichedProperties();
-        enrichedProperties.setCarrierNetworkParticipant(NetworkParticipant.builder().inttraCompanyId("1").build());
+        enrichedProperties.setCarrierNetworkParticipant(NetworkParticipant.builder().inttraCompanyId("101").build());
         containerEvent.setEnrichedProperties(enrichedProperties);
         assertFalse(transactionSearchService.findMatchingTransactions(containerEvent));
         new Verifications() {{
@@ -114,7 +118,7 @@ public class TransactionScrollSearchTest {
     }
 
     @Test
-    public void noResults(@Mocked JestResult jestResult) throws Exception {
+    public void noResults(@Capturing final Logger logger, @Mocked JestResult jestResult) throws Exception {
         ContainerEvent containerEvent = new ContainerEvent();
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEvent.setContainerEventSubmission(containerEventSubmission);
@@ -153,18 +157,17 @@ public class TransactionScrollSearchTest {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("_scroll_id", "101");
         JsonElement jsonElement = new JsonObject();
+        int response = 200;
         new Expectations() {{
-            jestClient.execute((Action<?>)any);
-            returns(jestResult, null);
+            jestClient.execute((Search)any);
+            result = jestResult;
 
             jestResult.getResponseCode();
-            result = 200;
+            result = response;
 
             jestResult.getSourceAsStringList();
-            result = List.of("has data");
-
-            jestResult.getSourceAsStringList().size();
-            result = 1;
+            returns(List.of("has data"), List.of("has data tow"));
+            result = null;
 
             jestResult.getJsonString();
             result = jsonPayload;

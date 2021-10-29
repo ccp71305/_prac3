@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.common.processor.matcher;
+package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Joiner;
