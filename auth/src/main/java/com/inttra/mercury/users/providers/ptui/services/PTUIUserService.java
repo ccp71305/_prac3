@@ -42,6 +42,7 @@ public class PTUIUserService {
     public static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
     public static final String USER_STATUS_DELETED = "DELETED";
+    public static final String INTTRA_IDPPROVIDER = "INTTRA";
 
     public static final Set<String> DEFAULT_LEGACY_ENTITLEMENTSET = new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking"));
 
@@ -153,6 +154,7 @@ public class PTUIUserService {
                 .userOfacStatus(ptuiUserDetails.getUserOfacStatus())
                 .legacyAdmin(ptuiUserDetails.isAdmin())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
+                .idpProvider(INTTRA_IDPPROVIDER)
                 .build();
         return prepareUser(inttraUser);
     }
@@ -172,6 +174,7 @@ public class PTUIUserService {
                 .preferredLanguage(ptuiUserDetails.getPreferredLanguage())
                 .forceSecurityUpgrade(ptuiUserDetails.isForceMigration())
                 .migrated(ptuiUserDetails.getMigrated())
+                .idpProvider(INTTRA_IDPPROVIDER)
                 .build();
         return prepareUser(inttraUser);
     }
