@@ -28,13 +28,13 @@ import java.util.Set;
 public class TransactionSearchService {
     private final static String SCROLL_TIMEOUT = "1m";
     private final JestClient jestClient;
-    private final TransactionSearchUtil transactionSearchUtil;
+    private final TransactionQueryUtil transactionQueryUtil;
 
     @Inject
     public TransactionSearchService(JestClient jestClient,
-                                    TransactionSearchUtil transactionSearchUtil) {
+                                    TransactionQueryUtil transactionQueryUtil) {
         this.jestClient = jestClient;
-        this.transactionSearchUtil = transactionSearchUtil;
+        this.transactionQueryUtil = transactionQueryUtil;
     }
 
     public boolean findMatchingTransactions(ContainerEvent containerEvent) throws IOException {
@@ -110,7 +110,7 @@ public class TransactionSearchService {
     }
 
     private String getMatchedTransactions(ContainerEvent containerEvent) throws IOException {
-        Search referenceSearch = transactionSearchUtil.buildSearch(containerEvent);
+        Search referenceSearch = transactionQueryUtil.buildSearch(containerEvent);
         if (referenceSearch == null) {
             log.warn("No references were found. Did not build search query");
             return null;
@@ -189,7 +189,7 @@ public class TransactionSearchService {
     }
 
     private void addReference(String type, Map<String, Object> source, ReferenceType referenceType, Set<Reference> references) {
-        String referenceAttribute = transactionSearchUtil.getAttributeNameByReferenceType(type, referenceType);
+        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, referenceType);
         Object referenceValue;
         if ( referenceAttribute != null && ( (referenceValue = source.get(referenceAttribute)) != null)) {
             if (referenceValue instanceof String) {
@@ -204,18 +204,18 @@ public class TransactionSearchService {
     }
 
     private void addInttraReference(String type, Map<String, Object> source, ContainerEventEnrichedProperties enrichedProperties) {
-        String referenceAttribute = transactionSearchUtil.getAttributeNameByReferenceType(type, ReferenceType.INTTRAReferenceNumber);
+        String referenceAttribute = transactionQueryUtil.getAttributeNameByReferenceType(type, ReferenceType.INTTRAReferenceNumber);
         Object value;
         if ( referenceAttribute != null && ( (value = source.get(referenceAttribute)) != null)) {
-            if (transactionSearchUtil.isBookingType(type)) {
+            if (transactionQueryUtil.isBookingType(type)) {
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
                         .nonInttraBooking((Boolean)source.getOrDefault("nonInttraBooking", Boolean.FALSE))
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);
-            } else if (transactionSearchUtil.isShippingInstructions(type)) {
+            } else if (transactionQueryUtil.isShippingInstructions(type)) {
                 enrichedProperties.getMatchedShippingInstructions().add((String) value);
-            } else if (transactionSearchUtil.isBillOfLading(type)) {
+            } else if (transactionQueryUtil.isBillOfLading(type)) {
                 enrichedProperties.getMatchedBillOfLadings().add((String) value);
             } else {
                 log.warn("Did not add INTTRA Reference {}, UNKNOWN INDEX {}", value, type);
@@ -224,7 +224,7 @@ public class TransactionSearchService {
     }
 
     private void addCompanyId(String type, Map<String, Object> source, Set<String> companyIds) {
-        String companyIdListAttribute = transactionSearchUtil.getAttributeName(type, IndexAttributes.COMPANY_ID_LIST_ATTRIBUTE_KEY);
+        String companyIdListAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.COMPANY_ID_LIST_ATTRIBUTE_KEY);
         List<String> value;
         if (companyIdListAttribute != null && (value = (List<String>)source.get(companyIdListAttribute)) != null) {
             companyIds.addAll( value );

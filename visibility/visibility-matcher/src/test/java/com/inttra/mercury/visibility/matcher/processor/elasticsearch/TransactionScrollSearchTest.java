@@ -41,12 +41,12 @@ public class TransactionScrollSearchTest {
     @Mocked
     private Search search;
 
-    private TransactionSearchUtil transactionSearchUtil = new TransactionSearchUtil();
+    private TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
     private TransactionSearchService transactionSearchService;
 
     @Before
     public void setup() {
-        transactionSearchService = new TransactionSearchService(jestClient, transactionSearchUtil);
+        transactionSearchService = new TransactionSearchService(jestClient, transactionQueryUtil);
     }
 
     @Test

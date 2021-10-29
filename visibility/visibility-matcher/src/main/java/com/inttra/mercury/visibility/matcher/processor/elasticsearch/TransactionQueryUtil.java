@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
-public class TransactionSearchUtil {
+public class TransactionQueryUtil {
     public static final String CARRIER_ID_PARAMETER = "<<carrierId>>";
     public static final String CARRIER_BOOKING_REF_PARAMETER = "<<carrierBkNumList>>";
     public static final String BILL_OF_LADING_REF_PARAMETER = "<<blReferenceList>>";
@@ -33,7 +33,7 @@ public class TransactionSearchUtil {
     private final Map<String, IndexAttributes> indexAttributesMap;
 
     @Inject
-    public TransactionSearchUtil() {
+    public TransactionQueryUtil() {
         this.indexAttributesMap = createIndexAttributes();
         this.allSourceFields = collectAllSourceFields();
         this.combinedTemplateQuery = buildCombinedQueryTemplate();
