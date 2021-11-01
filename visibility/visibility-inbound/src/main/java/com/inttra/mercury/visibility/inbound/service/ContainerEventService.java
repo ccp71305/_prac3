@@ -38,8 +38,10 @@ public class ContainerEventService {
     }
 
     public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission) {
-        ContainerEvent containerEvent = createContainerEvent(containerEventSubmission);
-        return saveContainerEvent(containerEvent);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        containerEvent = containerEventDao.save(containerEvent);
+        log.info("Created Container Event {}, Create Timestamp: {}", containerEvent.getHashKey(), containerEvent.getCreatedDate());
+        return containerEvent;
     }
 
     public List<ContainerEvent> getById(String id) {
@@ -76,13 +78,4 @@ public class ContainerEventService {
                 .setProjections(projections)
                 .build();
     }
-
-    public ContainerEvent createContainerEvent(ContainerEventSubmission containerEventSubmission) {
-        return containerEventValidator.validate(containerEventSubmission);
-    }
-
-    public ContainerEvent saveContainerEvent(ContainerEvent containerEvent) {
-        return containerEventDao.save(containerEvent);
-    }
-
 }

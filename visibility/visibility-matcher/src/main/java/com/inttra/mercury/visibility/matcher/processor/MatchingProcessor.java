@@ -92,14 +92,14 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
             if (Strings.isNullOrEmpty(containerEventId)) {
-                log.debug("Ignoring SNS notification");
+                log.debug("Ignoring message body {}", sqsMessage.getBody());
                 return;
             }
             containerEvent = containerEventDao.getSingleById(containerEventId);
             if (containerEvent != null) {
-                log.info("Processing DDB Container Event ID : {}", containerEventId);
                 // find matching transactions
                 boolean foundMatchedTransactions = transactionSearchService.findMatchingTransactions(containerEvent);
+                log.info("Container Event: {} - match result: {}", containerEventId, foundMatchedTransactions);
 
                 // Save container event before continuing
                 containerEvent = containerEventDao.save(containerEvent);
@@ -119,10 +119,13 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                     processPending(containerEvent, metaData, tokens, sqsMessage);
                 }
             } else {
-                log.debug("Ignoring DDB ID: {}", containerEventId);
+                log.debug("Ignoring Container Event Id: {}", containerEventId);
             }
         } catch (Exception e) {
-            log.error("Failed Matching Processor", e);
+            String ceId =  (containerEvent != null)
+                    ? "Container Event Id: " + containerEvent.getHashKey()
+                    : "Did not resolve Container Event Id";
+            log.error("{} - Failed Matching Processor", ceId, e);
             try {
                 if (metaData == null) {
                     metaData = createMetaData(false);
@@ -132,7 +135,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 }
                 eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,false, tokens, e);
             } catch (Exception logExp) {
-                log.error("Could not write event ", logExp);
+                log.error("{} - Could not write event ", ceId, logExp);
             }
             throw new ProcessingException(e);
         }
@@ -157,7 +160,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                                   MetaData metaData,
                                   Map<String, String> tokens,
                                   Message sqsMessage) throws IOException {
-        log.info("Did not match container event Id: {}", containerEvent.getHashKey());
+        log.info("Send Container Event Id: {} to pending SQS", containerEvent.getHashKey());
         tokens.put(Event.Token.DROP_OFF_QUEUE, this.config.getPendingSqsConfig().getUrl());
 
         Map<String, String> projections = new HashMap<>();

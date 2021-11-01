@@ -107,7 +107,6 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             // create container event (validate and create)
             containerEvent = containerEventService.validateAndPersist(containerEventSubmission);
 
-            log.info("Successfully persisted container event. Id: {}", containerEvent.getHashKey());
             logEvent(metaData, sqsMessage.getBody(), createTokens(containerEvent, null), true, null);
         } catch (Exception e) {
             log.error("Failed inbound EDI processing", e);
