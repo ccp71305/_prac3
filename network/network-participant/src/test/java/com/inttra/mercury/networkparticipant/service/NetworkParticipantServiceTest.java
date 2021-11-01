@@ -2,9 +2,12 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
 import com.inttra.mercury.model.Identifier;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import org.junit.Assert;
@@ -39,6 +42,9 @@ public class NetworkParticipantServiceTest {
 
     @Mock
     private GLVParticipantDao glvParticipantDao;
+
+    @Mock
+    private EntitlementsDao entitlementsDao;
 
     @InjectMocks
     private NetworkParticipantService networkParticipantService;
@@ -108,5 +114,15 @@ public class NetworkParticipantServiceTest {
     public void deleteGLV() {
         given(glvParticipantDao.getGLVParticipant(anyString())).willReturn(Optional.empty());
         networkParticipantService.deleteGLVParticipant("8000");
+    }
+
+    @Test
+    public void getEntitlements() {
+        List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.Booking).build(),
+                Entitlement.builder().module(ModuleType.OceanSchedule).build());
+        given(entitlementsDao.getEntitlements(200)).willReturn(entitlementsfromDB);
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
+        Assert.assertNotNull(entitlementList);
+        Assert.assertEquals(5, entitlementList.size());
     }
 }

@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -20,9 +21,11 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
@@ -33,7 +36,6 @@ public class NetworkParticipantService {
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
-
 
     @Inject
     public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
@@ -149,7 +151,10 @@ public class NetworkParticipantService {
     }
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
-        return entitlementsDao.getEntitlements(networkParticipantId);
+        List<Entitlement> entitlements = new ArrayList<>();
+        entitlements.addAll(getDefaultEntitlements());
+        entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
+        return entitlements.stream().distinct().collect(Collectors.toList());
     }
 
     public void addEntitlement(Entitlement entitlement) {
@@ -162,6 +167,12 @@ public class NetworkParticipantService {
         }
 
         entitlementsDao.addEntitlement(entitlement);
+    }
+
+    private List<Entitlement> getDefaultEntitlements() {
+        return Arrays.asList(Entitlement.builder().module(ModuleType.VAS).build(),
+                Entitlement.builder().module(ModuleType.Rates).build(),
+                Entitlement.builder().module(ModuleType.ContainerEvent).build());
     }
 
     public void migrateModule(ParticipantModule participantModule) {
