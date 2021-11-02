@@ -3,7 +3,6 @@ package com.inttra.mercury.watermill.booking.transformer;
 import com.e2open.watermill.proto.logistics.BookingConfirmation;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
-import com.e2open.watermill.proto.logistics.Contact;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -21,7 +20,6 @@ import com.inttra.mercury.watermill.booking.type.BookingResponseTypeMap;
 import com.inttra.mercury.watermill.booking.type.BookingStateMap;
 import com.inttra.mercury.watermill.booking.type.ChannelTypeMap;
 import com.inttra.mercury.watermill.booking.type.ChargeTypeMap;
-import com.inttra.mercury.watermill.booking.type.ContactTypeMap;
 import com.inttra.mercury.watermill.booking.type.ManifestFilerTypeMap;
 import com.inttra.mercury.watermill.booking.type.MoveTypeMap;
 import com.inttra.mercury.watermill.booking.type.PendingReasonTypeMap;
@@ -182,18 +180,7 @@ public class BKConfirmProtobufTransformer {
 
     private void setTransactionContact(BookingConfirmationTransaction.Builder confirmBuilder,
                                        com.inttra.mercury.booking.model.Common.Artifacts.Contact contact) {
-        Contact.Builder protoContactBuilder = Contact.newBuilder();
-        if (contact.getName() != null)
-            protoContactBuilder.setName(contact.getName());
-        if (contact.getContactType() != null)
-            protoContactBuilder.setContactType(ContactTypeMap.resolve(contact.getContactType()));
-        if (contact.getEmails() != null)
-            protoContactBuilder.addAllEmails(contact.getEmails());
-        if (contact.getFaxes() != null)
-            protoContactBuilder.addAllEmails(contact.getFaxes());
-        if (contact.getPhones() != null)
-            protoContactBuilder.addAllEmails(contact.getPhones());
-        confirmBuilder.setTransactionContact(protoContactBuilder.build());
+        confirmBuilder.setTransactionContact(TransformerHelper.buildContactBuilder(contact));
     }
 
     private void transformReferences(BookingConfirmationTransaction.Builder confirmBuilder, List<BCReference> references) {

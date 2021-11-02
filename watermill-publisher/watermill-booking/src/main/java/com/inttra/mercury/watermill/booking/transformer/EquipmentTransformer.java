@@ -246,13 +246,13 @@ public class EquipmentTransformer {
         }
         if (outOfGaugeDetails.getLength() != null) {
             com.inttra.mercury.booking.model.Common.Artifacts.Dimension length = outOfGaugeDetails.getLength();
-            outOfGaugeDetailsBuilder.setHeight(Dimension.newBuilder()
+            outOfGaugeDetailsBuilder.setLength(Dimension.newBuilder()
                     .setType(DimentionTypeMap.resolve(length.getType()))
                     .setValue(length.getValue()).build());
         }
         if (outOfGaugeDetails.getWidth() != null) {
             com.inttra.mercury.booking.model.Common.Artifacts.Dimension width = outOfGaugeDetails.getWidth();
-            outOfGaugeDetailsBuilder.setHeight(Dimension.newBuilder()
+            outOfGaugeDetailsBuilder.setWidth(Dimension.newBuilder()
                     .setType(DimentionTypeMap.resolve(width.getType()))
                     .setValue(width.getValue()).build());
         }

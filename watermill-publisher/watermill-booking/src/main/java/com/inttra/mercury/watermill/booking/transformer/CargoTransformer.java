@@ -28,61 +28,94 @@ import static com.inttra.mercury.watermill.booking.transformer.TransformerHelper
 public class CargoTransformer {
     public void transform(BookingConfirmationTransaction.Builder confirmBuilder,
                           List<PackageDetails> packageDetails) {
-        CargoLine.Builder cargoLineBuilder = null;
-        CargoLine.OuterPackage.Builder outerPackageBuilder = null;
-        CargoLine.OuterPackage.InnerPackage.Builder innerPackageBuilder = null;
 
         for (PackageDetails packageDetail : packageDetails) {
-            if (packageDetail.getPackageType() == PackageType.OUTER || packageDetail.getPackageType() == PackageType.SINGLELINE) {
-                //Set to previous outer package & cargoline
-                addAndResetInnerPackage(outerPackageBuilder, innerPackageBuilder);
-                addAndResetOuterPackage(confirmBuilder, cargoLineBuilder, outerPackageBuilder);
+            CargoLine.Builder cargoLineBuilder = CargoLine.newBuilder().setLineNumber(packageDetail.getLineNumber());
+            CargoLine.OuterPackage.Builder outerPackageBuilder = CargoLine.OuterPackage.newBuilder();
+            CargoLine.OuterPackage.InnerPackage.Builder innerPackageBuilder = CargoLine.OuterPackage.InnerPackage.newBuilder();
+            com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB;
 
-                //Start a new cargoLineBuilder & outerPackageBuilder
-                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+            if (packageDetail.getPackageType() == PackageType.OUTER || packageDetail.getPackageType() == PackageType.SINGLELINE) {
+                packageDetailsPB = buildPackageDetail(packageDetail,
                         packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
-                cargoLineBuilder = CargoLine.newBuilder().setLineNumber(packageDetail.getLineNumber());
-                outerPackageBuilder = CargoLine.OuterPackage.newBuilder();
                 outerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-            } else if (packageDetail.getPackageType() == PackageType.INNER) {
-                //Set to previous inner package
-                addAndResetInnerPackage(outerPackageBuilder, innerPackageBuilder);
+                if (packageDetail.getInTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
+                    innerPackageBuilder.setPackageDetails(packageMinDetails);
+                }
+                if (packageDetail.getInInTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
+                    CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
+                            CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageMinDetails).build();
 
-                //Start a new innerPackageBuilder
-                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+                    innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
+                }
+
+                if (packageDetail.getInTypeCode() != null || packageDetail.getInInTypeCode() != null) {
+                    outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+                }
+                cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
+            }
+            if (packageDetail.getPackageType() == PackageType.INNER) {
+                packageDetailsPB = buildPackageDetail(packageDetail,
                         packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
-                innerPackageBuilder = CargoLine.OuterPackage.InnerPackage.newBuilder();
                 innerPackageBuilder.setPackageDetails(packageDetailsPB);
 
-            } else if (packageDetail.getPackageType() == PackageType.INNERINNER) {
-                //Create and set innerInnerPackage
-                com.e2open.watermill.proto.logistics.PackageDetails packageDetailsPB = buildPackageDetail(packageDetail,
+                if (packageDetail.getTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
+                    outerPackageBuilder.setPackageDetails(packageMinDetails);
+                }
+                if (packageDetail.getInInTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
+                    CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
+                            CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageMinDetails).build();
+                    innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
+                }
+                outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+                cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
+            }
+            if (packageDetail.getPackageType() == PackageType.INNERINNER) {
+                packageDetailsPB = buildPackageDetail(packageDetail,
                         packageDetail.getInInCount(), packageDetail.getInInTypeValue(), packageDetail.getInInTypeDescription());
                 CargoLine.OuterPackage.InnerPackage.InnerInnerPackage innerInnerPackage =
                         CargoLine.OuterPackage.InnerPackage.InnerInnerPackage.newBuilder().setPackageDetails(packageDetailsPB).build();
                 innerPackageBuilder.addInnerInnerPackage(innerInnerPackage);
+
+                if (packageDetail.getTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getCount(), packageDetail.getTypeValue(), packageDetail.getTypeDescription());
+                    outerPackageBuilder.setPackageDetails(packageMinDetails);
+
+                }
+                if (packageDetail.getInTypeCode() != null) {
+                    com.e2open.watermill.proto.logistics.PackageDetails packageMinDetails = buildPackageDetail(
+                            packageDetail.getInCount(), packageDetail.getInTypeValue(), packageDetail.getInTypeDescription());
+                    innerPackageBuilder.setPackageDetails(packageMinDetails);
+                }
+                outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
+                cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
             }
-        }
-        addAndResetInnerPackage(outerPackageBuilder, innerPackageBuilder);
-        addAndResetOuterPackage(confirmBuilder, cargoLineBuilder, outerPackageBuilder);
-    }
-
-    private void addAndResetInnerPackage(CargoLine.OuterPackage.Builder outerPackageBuilder,
-                                         CargoLine.OuterPackage.InnerPackage.Builder innerPackageBuilder) {
-        if (innerPackageBuilder != null) {
-            outerPackageBuilder.addInnerPackage(innerPackageBuilder.build());
-            innerPackageBuilder = null;
-        }
-    }
-
-    private void addAndResetOuterPackage(BookingConfirmationTransaction.Builder confirmBuilder,
-                                         CargoLine.Builder cargoLineBuilder,
-                                         CargoLine.OuterPackage.Builder outerPackageBuilder) {
-        if (cargoLineBuilder != null) {
-            cargoLineBuilder.setOuterPackage(outerPackageBuilder.build());
             confirmBuilder.addCargo(cargoLineBuilder.build());
         }
+    }
+
+    private com.e2open.watermill.proto.logistics.PackageDetails buildPackageDetail(int count, String typeCode,
+                                                                                   String typeDescription) {
+        com.e2open.watermill.proto.logistics.PackageDetails.Builder packageDetailBuilder =
+                com.e2open.watermill.proto.logistics.PackageDetails.newBuilder();
+        packageDetailBuilder.setPackageCount(count);
+        if (typeCode != null) {
+            packageDetailBuilder.setPackageTypeCode(typeCode);
+        }
+        if (typeDescription != null) {
+            packageDetailBuilder.setPackageTypeDescription(typeDescription);
+        }
+        return packageDetailBuilder.build();
     }
 
     private com.e2open.watermill.proto.logistics.PackageDetails buildPackageDetail(PackageDetails packageDetail, int count, String typeCode,

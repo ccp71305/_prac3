@@ -3,7 +3,9 @@ package com.inttra.mercury.watermill.booking.transformer;
 import com.e2open.watermill.proto.logistics.Country;
 import com.e2open.watermill.proto.logistics.PartyDetails;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.watermill.booking.type.ContactTypeMap;
 
 import java.time.LocalDateTime;
 
@@ -75,7 +77,28 @@ public class TransformerHelper {
             }
             builder.setAddress(addressBuilder.build());
         }
+
+        if (party.getContacts() != null) {
+            for (Contact contact : party.getContacts()) {
+                builder.addContacts(TransformerHelper.buildContactBuilder(contact));
+            }
+        }
         return builder.build();
+    }
+
+    public static com.e2open.watermill.proto.logistics.Contact buildContactBuilder(com.inttra.mercury.booking.model.Common.Artifacts.Contact contact) {
+        com.e2open.watermill.proto.logistics.Contact.Builder protoContactBuilder = com.e2open.watermill.proto.logistics.Contact.newBuilder();
+        if (contact.getName() != null)
+            protoContactBuilder.setName(contact.getName());
+        if (contact.getContactType() != null)
+            protoContactBuilder.setContactType(ContactTypeMap.resolve(contact.getContactType()));
+        if (contact.getEmails() != null)
+            protoContactBuilder.addAllEmails(contact.getEmails());
+        if (contact.getFaxes() != null)
+            protoContactBuilder.addAllFaxes(contact.getFaxes());
+        if (contact.getPhones() != null)
+            protoContactBuilder.addAllPhones(contact.getPhones());
+        return protoContactBuilder.build();
     }
 
     public static com.e2open.watermill.proto.common.LocalDateTime buildDateTime(LocalDateTime date) {
