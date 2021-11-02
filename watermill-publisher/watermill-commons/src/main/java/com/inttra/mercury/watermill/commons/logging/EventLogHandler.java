@@ -35,7 +35,7 @@ public class EventLogHandler {
                          Exception exception) {
         Annotations annotations = exception == null ? null : ErrorHelper.createAnnotations(exception, componentName);
         MetaData updatedMetaData = new MetaData.Builder(
-                randomGenerator.randomUUID(),
+                metaData.getWorkflowId(),
                 metaData.getParentWorkflowId(),
                 metaData.getRootWorkflowId(),
                 metaData.getBucket(),
