@@ -116,7 +116,7 @@ public class MatchingProcessorTest {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id", "\"id_"));
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring SNS notification");
+            logger.debug("Ignoring message body {}", anyString);
         }};
     }
 
@@ -125,7 +125,7 @@ public class MatchingProcessorTest {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring SNS notification");
+            logger.debug("Ignoring message body {}", anyString);
         }};
     }
 
@@ -138,7 +138,7 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring DDB ID: {}", anyString);
+            logger.debug("Ignoring Container Event Id: {}", anyString);
         }};
     }
 
@@ -157,7 +157,7 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.info("Did not match container event Id: {}", anyString);
+            logger.info("Send Container Event Id: {} to pending SQS", anyString);
         }};
     }
 

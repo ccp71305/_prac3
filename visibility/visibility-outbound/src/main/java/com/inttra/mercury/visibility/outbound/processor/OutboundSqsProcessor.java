@@ -7,6 +7,7 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
@@ -17,8 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
-import static com.inttra.mercury.visibility.common.processor.ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT;
-
 @Slf4j
 public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
     public static final String COMPONENT = "visibility-outbound";
@@ -26,16 +25,19 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
     private final SqsMessageHandler sqsMessageHandler;
     private final GISOutboundGenerator gisOutboundGenerator;
     private final EventLogHandler eventLogger;
+    private final ContainerEventOutboundDao containerEventOutboundDao;
 
     @Inject
     public OutboundSqsProcessor(SQSClient sqsClient,
                                 OutboundProcessorConfig config,
                                 GISOutboundGenerator gisOutboundGenerator,
-                                EventLogHandler eventLogger) {
+                                EventLogHandler eventLogger,
+                                ContainerEventOutboundDao containerEventOutboundDao) {
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getSqsThreadPoolConfig(), this::process);
         this.gisOutboundGenerator = gisOutboundGenerator;
         this.eventLogger = eventLogger;
+        this.containerEventOutboundDao= containerEventOutboundDao;
     }
 
     @Override
@@ -59,10 +61,10 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
         MetaData metaData = null;
         try {
             metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
-            log.info("Processing workflowId : {}", metaData.getWorkflowId());
+            log.info("Processing workflowId: {}", metaData.getWorkflowId());
             containerEventOutbound = getContainerEventOutboundFromMetaData(metaData);
 
-            log.info("Processing Outbound DDB : {}-{}", containerEventOutbound.getHashKey(), containerEventOutbound.getSortKey());
+            log.info("Processing CE Outbound Id: {}-{}", containerEventOutbound.getHashKey(), containerEventOutbound.getSortKey());
             gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutbound, metaData, sqsMessage);
         } catch (Exception e) {
             log.error("Failed Outbound SQS Processor", e);
@@ -72,13 +74,17 @@ public class OutboundSqsProcessor implements StatusEventProcessor<Message> {
     }
 
     private ContainerEventOutbound getContainerEventOutboundFromMetaData(MetaData metaData) {
+        ContainerEventOutbound containerEventOutbound = null;
         Map<String, String> projections = metaData.getProjections();
-        String ceOutboundJson = (projections != null)
-                ? projections.getOrDefault(CONTAINER_EVENT_OUTBOUND_OBJECT, null)
-                : null;
-        ContainerEventOutbound containerEventOutbound = Json.fromJsonString(ceOutboundJson, ContainerEventOutbound.class);
+        if (projections != null) {
+            ContainerEventOutbound searchContainerEventOutbound = ContainerEventOutbound.builder()
+                    .integrationProfileFormatId(projections.get(ProcessingConstants.CE_OUT_IPF))
+                    .sequenceNumber(projections.get(ProcessingConstants.CE_OUT_SORT))
+                    .build();
+            containerEventOutbound = containerEventOutboundDao.findOne(searchContainerEventOutbound).orElse(null);
+        }
         if (containerEventOutbound == null) {
-            throw new IllegalArgumentException("MetaData is missing Container Event Outbound in projections");
+            throw new IllegalArgumentException(String.format("Could not find Container Event Outbound with Projections - %s", projections));
         }
         return containerEventOutbound;
     }

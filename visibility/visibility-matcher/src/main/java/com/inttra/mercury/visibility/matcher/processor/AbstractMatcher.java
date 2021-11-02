@@ -3,7 +3,6 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
-import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
@@ -93,7 +92,6 @@ public abstract class AbstractMatcher {
                     try {
                         containerEventOutbound = createContainerEventOutbound(integrationProfileFormat, subscription, containerEvent);
                         LocalDateTime beforeSave = LocalDateTime.now(Clock.systemUTC());
-                        log.debug("Saving Container Event Outbound to DDB for Integration Profile Format Id {}, with Inbound DDB ID {}", integrationProfileFormat.getIntegrationProfileFormatId(), containerEventOutbound.getInboundContainerEventId());
                         containerEventOutbound = containerEventOutboundDao.save(containerEventOutbound);
                         long delayInMills = ChronoUnit.MILLIS.between(beforeSave, LocalDateTime.now(Clock.systemUTC()));
                         if (delayInMills/1000.0 > 30.0) {
@@ -101,12 +99,16 @@ public abstract class AbstractMatcher {
                         }
                         tokens.putAll(ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound));
                         if (integrationProfileFormat.getTransactionsPerFile() > 1) {
-                            outboundMetaData = sendToOutboundTable(tokens, integrationProfileFormat, metaData);
+                            outboundMetaData = sendToOutboundTable(tokens, metaData, containerEventOutbound, integrationProfileFormat);
                         } else {
                             outboundMetaData = sendToOutboundSqs(tokens, metaData, containerEventOutbound);
                         }
                         eventLogHandler.logEvent(outboundMetaData, sqsMessage.getBody(), getMetadataComponentName(), true, tokens, null);
                     } catch (Exception e) {
+                        String ceOutId = (containerEventOutbound != null)
+                            ? "CE Outbound -> " + containerEventOutbound.getHashKey() + "," + containerEventOutbound.getSortKey()
+                            : "Container Event Outbound not created";
+                        log.error("CE Inbound {} -> {} File to create outbound message", containerEvent.getHashKey(),ceOutId, e);
                         if (outboundMetaData == null) {
                             outboundMetaData = metaData;
                         }
@@ -143,7 +145,7 @@ public abstract class AbstractMatcher {
                     .inboundFormat(StatusEventFormat.getByFormat(format.getFormat()))
                     .build();
         } catch (Exception e) {
-            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}", integrationProfileFormat.getIntegrationProfileFormatId());
+            log.warn("Failed to create GIS Details from Integration Profile Format Id: {}, due to {}", integrationProfileFormat.getIntegrationProfileFormatId(), e.getMessage());
             return null;
         }
     }
@@ -151,12 +153,14 @@ public abstract class AbstractMatcher {
     protected MetaData sendToOutboundSqs(Map<String, String> tokens,
                                          MetaData metaData,
                                          ContainerEventOutbound containerEventOutbound) {
-        log.info("Sending outbound event IPF ID: {} Sort Key: {} to outbound SQS {}",
-                containerEventOutbound.getIntegrationProfileFormatId(),
+        log.info("CE Inbound {} -> CE Outbound -> {},{} sent to SQS {}",
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
         Map<String, String> projections = new HashMap<>();
-        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        projections.put(ProcessingConstants.CE_OUT_IPF, containerEventOutbound.getHashKey());
+        projections.put(ProcessingConstants.CE_OUT_SORT, containerEventOutbound.getSortKey());
         MetaData sqsMetaData =   new MetaData.Builder(
                 randomGenerator.randomUUID(),
                 metaData.getParentWorkflowId(),
@@ -170,13 +174,20 @@ public abstract class AbstractMatcher {
                 .build();
 
         this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(sqsMetaData));
-        tokens.put(Event.Token.DROP_OFF_QUEUE, outboundSQS.getUrl());
+        tokens.put(ProcessingConstants.CE_OUT_DELIVERY, outboundSQS.getUrl());
         return sqsMetaData;
     }
 
-    protected MetaData sendToOutboundTable(Map<String, String> tokens, IntegrationProfileFormat integrationProfileFormat, MetaData metaData) {
+    protected MetaData sendToOutboundTable(Map<String, String> tokens,
+                                           MetaData metaData,
+                                           ContainerEventOutbound containerEventOutbound,
+                                           IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
-        log.info("Incremented transaction count for IPF {} to {}", integrationProfileFormat.getIntegrationProfileFormatId(), incrementResult) ;
+        log.info("CE Inbound {} -> CE Outbound Table -> {},{}, with increment status: {}",
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getHashKey(),
+                containerEventOutbound.getSortKey(),
+                incrementResult);
         tokens.put(ProcessingConstants.CE_OUT_DELIVERY, "containerEventOutboundDynamoDB");
         return new MetaData.Builder(
                 randomGenerator.randomUUID(),
