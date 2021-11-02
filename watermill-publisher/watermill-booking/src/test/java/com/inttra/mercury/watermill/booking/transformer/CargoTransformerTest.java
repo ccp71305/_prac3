@@ -24,17 +24,16 @@ public class CargoTransformerTest {
     }
 
     @Test
-    public void shouldMatchCargoCount()  {
+    public void shouldMatchCargoCount() {
         BookingConfirmationTransaction.Builder confirmBuilder = BookingConfirmationTransaction.newBuilder();
         CargoTransformer cargoTransformer = new CargoTransformer();
         cargoTransformer.transform(confirmBuilder, confirm.getPackageDetails());
         BookingConfirmationTransaction confirmationTransaction = confirmBuilder.build();
-        CargoLine cargoLine = confirmationTransaction.getCargoList().get(0);
+        CargoLine cargoLine = confirmationTransaction.getCargoList().get(2);
 
-        Assert.assertEquals(5, confirmationTransaction.getCargoList().size());
-        Assert.assertEquals(2, cargoLine.getOuterPackage().getInnerPackageCount());
+        Assert.assertEquals(9, confirmationTransaction.getCargoList().size());
+        Assert.assertEquals(1, cargoLine.getOuterPackage().getInnerPackageCount());
         Assert.assertEquals(1, cargoLine.getOuterPackage().getInnerPackage(0).getInnerInnerPackageCount());
-        Assert.assertEquals(5, confirmBuilder.build().getCargoCount());
     }
 
     @Test
@@ -43,7 +42,7 @@ public class CargoTransformerTest {
         CargoTransformer cargoTransformer = new CargoTransformer();
         cargoTransformer.transform(confirmBuilder, confirm.getPackageDetails());
         BookingConfirmationTransaction confirmationTransaction = confirmBuilder.build();
-        CargoLine cargoLine = confirmationTransaction.getCargoList().get(0);
+        CargoLine cargoLine = confirmationTransaction.getCargoList().get(2);
         PackageDetails packageDetails = cargoLine.getOuterPackage().getInnerPackage(0).getInnerInnerPackage(0).getPackageDetails();
 
         Assert.assertEquals(8, packageDetails.getPackageCount());
@@ -61,7 +60,7 @@ public class CargoTransformerTest {
         PackageDetails packageDetails = cargoLine.getOuterPackage().getPackageDetails();
 
         Assert.assertEquals(GoodsReferenceType.GOODS_REFERENCE_TYPE_UNIQUE_CONSIGNMENT_NUMBER, packageDetails.getGoodsReferences(0).getReferenceType());
-        Assert.assertEquals( "VALUE_phwxt1jrw", packageDetails.getGoodsReferences(0).getReferenceValue());
+        Assert.assertEquals("VALUE_phwxt1jrw", packageDetails.getGoodsReferences(0).getReferenceValue());
     }
 
     @Test
@@ -70,7 +69,7 @@ public class CargoTransformerTest {
         CargoTransformer cargoTransformer = new CargoTransformer();
         cargoTransformer.transform(confirmBuilder, confirm.getPackageDetails());
         BookingConfirmationTransaction confirmationTransaction = confirmBuilder.build();
-        CargoLine cargoLine = confirmationTransaction.getCargoList().get(0);
+        CargoLine cargoLine = confirmationTransaction.getCargoList().get(2);
         DangerousGoods dangerousGoods = cargoLine.getOuterPackage().getInnerPackage(0).getInnerInnerPackage(0).getPackageDetails().getDangerousGoods(0);
 
         Assert.assertEquals("8", dangerousGoods.getImoClassCode());
