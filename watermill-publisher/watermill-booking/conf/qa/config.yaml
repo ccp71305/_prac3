@@ -60,3 +60,5 @@ sqsPickupConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_bk
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
+
+snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
