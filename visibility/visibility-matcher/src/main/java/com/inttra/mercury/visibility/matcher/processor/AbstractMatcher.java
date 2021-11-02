@@ -159,7 +159,8 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
         Map<String, String> projections = new HashMap<>();
-        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        projections.put(ProcessingConstants.CE_OUT_IPF, containerEventOutbound.getHashKey());
+        projections.put(ProcessingConstants.CE_OUT_SORT, containerEventOutbound.getSortKey());
         MetaData sqsMetaData =   new MetaData.Builder(
                 randomGenerator.randomUUID(),
                 metaData.getParentWorkflowId(),
@@ -182,7 +183,7 @@ public abstract class AbstractMatcher {
                                            ContainerEventOutbound containerEventOutbound,
                                            IntegrationProfileFormat integrationProfileFormat) {
         boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(integrationProfileFormat.getIntegrationProfileFormatId(), integrationProfileFormat.getTransactionsPerFile(), integrationProfileFormat.getTimeLimitInMinutes());
-        log.info("CE Inbound {} -> CE Outbound Table -> {},{}, with increment status: {}}",
+        log.info("CE Inbound {} -> CE Outbound Table -> {},{}, with increment status: {}",
                 containerEventOutbound.getInboundContainerEventId(),
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),

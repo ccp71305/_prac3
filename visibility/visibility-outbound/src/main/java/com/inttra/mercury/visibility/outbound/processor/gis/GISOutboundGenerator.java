@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -11,7 +12,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -29,9 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 public class GISOutboundGenerator {
@@ -67,55 +66,38 @@ public class GISOutboundGenerator {
         this.randomGenerator = randomGenerator;
     }
 
-    //TODO: May need to identify individual transactions rather than using date range
+    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData, Message sqsMessage) {
+        createAndSendBatchTransactions(List.of(containerEventOutbound), metaData, sqsMessage.getBody());
+    }
+
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
-        String ipf = String.valueOf(ipfId);
         List<ContainerEventOutbound> containerEventOutboundList = containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
         int transactionCount = containerEventOutboundList.size();
         log.debug("Searching for {} with date {}, found {} transactions to be sent in outbound", ipfId, lastTransactionCreateDate, transactionCount);
-        String rootWorkflowId = randomGenerator.randomUUID();
-        Map<String, String> projections = new HashMap<>();
-        projections.put(ProcessingConstants.OUTBOUND_TRANSACTION_COUNT, String.valueOf(transactionCount));
-        projections.put(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID, ipf);
-        MetaData batchMetaData = new MetaData.Builder(
-                rootWorkflowId,
-                rootWorkflowId,
-                rootWorkflowId,
-                null,
-                null,
-                OutboundSqsProcessor.COMPONENT,
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(projections)
-                .build();
-
-        splitListPerBatchSize(containerEventOutboundList, batchSize)
-                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, ipf, batchMetaData));
+        MetaData batchMetaData = createRootMetaData(transactionCount, String.valueOf(ipfId));
+        List<List<ContainerEventOutbound>> containerEventOutboundBatches = Lists.partition(containerEventOutboundList, batchSize);
+        containerEventOutboundBatches
+                .forEach(listOfContainerEventOutbound -> createAndSendBatchTransactions(listOfContainerEventOutbound, batchMetaData, null));
         return OutboundTransactionResults.builder()
                         .processedTransactionCount(transactionCount)
                         .lastTransactionCreateTimestamp(getDateFromContainerEventOutboundSequence(containerEventOutboundList.get(transactionCount-1)))
                         .build();
     }
 
-    private <T> Stream<List<T>> splitListPerBatchSize(List<T> inputList, int batchSize) {
-        AtomicInteger counter = new AtomicInteger();
-        return inputList.stream()
-                .collect(Collectors.groupingBy(it -> counter.getAndIncrement() / batchSize))
-                .values()
-                .stream();
-    }
-
-    private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList, String ipfId, MetaData batchMetaData) {
+    private void createAndSendBatchTransactions(List<ContainerEventOutbound> containerEventOutboundList,
+                                                MetaData batchMetaData,
+                                                String eventLogContent) {
+        AtomicReference<String> s3FileName = new AtomicReference<>();
         try {
-            String s3FileName = createS3FileName(ipfId);
+            s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getGisOutboundDetails()));
             String fileContents = containerEventOutboundList
                     .stream()
-                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, batchMetaData, s3FileName, null))
+                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, batchMetaData, s3FileName.get(), eventLogContent))
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("\n"));
-            persistToS3(fileContents, s3FileName);
+            persistToS3(fileContents, s3FileName.get());
         } catch (Exception e) {
-            log.error("Could not create batch file for IPF ID: {}", ipfId, e);
+            log.error("Failed to create contents for S3 file {}", s3FileName.get(), e);
         }
     }
 
@@ -127,10 +109,6 @@ public class GISOutboundGenerator {
         String gisData = null;
         ContainerEvent containerEvent = null;
         try {
-            if (containerEventOutbound.getGisOutboundDetails() == null) {
-                containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
-            }
-
             containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
             gisData = gisTransaction.build(containerEventOutbound, containerEvent);
             if (gisData != null) {
@@ -166,29 +144,37 @@ public class GISOutboundGenerator {
                 : input + "/";
     }
 
-    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, MetaData metaData, Message sqsMessage) {
-        String s3FileName = createS3FileName(containerEventOutbound.getIntegrationProfileFormatId());
-        String fileContent = generateTransaction(containerEventOutbound, metaData, s3FileName, sqsMessage.getBody());
-        persistToS3(fileContent, s3FileName);
-    }
-
     private Date getDateFromContainerEventOutboundSequence(ContainerEventOutbound containerEventOutbound) {
         String timeInMs = containerEventOutbound.getSequenceNumber().split("_")[0];
         long dateInMillis = Long.parseLong(timeInMs);
         return new Date(dateInMillis);
     }
 
-    private String createS3FileName(String ipfId) {
-        IntegrationProfileFormat ipf = integrationProfileFormatService.getIntegrationProfileFormat(String.valueOf(ipfId));
-        if (ipf == null) {
-            throw new IllegalArgumentException(String.format("Could not find IntegrationProfileFormat: %s", ipfId));
-        }
+    private String createS3FileName(GISOutboundDetails gisOutboundDetails) {
         UUID uuid = UUID.randomUUID();
         return s3KeyPrefix +
-                ipf.getReceiverEdiId() + "_" +
-                ipf.getFormat()  + "_" +
+                gisOutboundDetails.getReceiverEDIId() + "_" +
+                gisOutboundDetails.getOutboundFormat().getFormat()  + "_" +
                 Math.abs(uuid.getMostSignificantBits()) + "_" +
                 Math.abs(uuid.getLeastSignificantBits()) + ".txt";
+    }
+
+    private MetaData createRootMetaData(int transactionCount, String ipfId) {
+        String rootWorkflowId = randomGenerator.randomUUID();
+        Map<String, String> projections = new HashMap<>();
+        projections.put(ProcessingConstants.OUTBOUND_TRANSACTION_COUNT, String.valueOf(transactionCount));
+        projections.put(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID, ipfId);
+        return new MetaData.Builder(
+                rootWorkflowId,
+                rootWorkflowId,
+                rootWorkflowId,
+                null,
+                null,
+                OutboundSqsProcessor.COMPONENT,
+                LocalDateTime.now(Clock.systemUTC()))
+                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
+                .setProjections(projections)
+                .build();
     }
 
     private MetaData createMetaData(MetaData metaData) {
@@ -218,6 +204,12 @@ public class GISOutboundGenerator {
         if (status && !IGNORED_OUTPUT_FILENAME.equals(s3FileName)) {
             tokens.put(ProcessingConstants.CE_OUT_BUCKET, config.getOutboundS3Bucket());
         }
+        log.info("CE In: {} -> CE Out {}-{} sent output to {}, with status {}",
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getHashKey(),
+                containerEventOutbound.getSortKey(),
+                s3FileName,
+                status);
         eventLogger.logEvent(metaData, content, OutboundSqsProcessor.COMPONENT, status, tokens, failure);
     }
 
