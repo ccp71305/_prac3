@@ -22,18 +22,19 @@ public class LocationTransformer {
             locBuilder.setLocation(locDetails);
 
             List<LocationDate> locDates = location.getLocationDates();
-            for (LocationDate locDate : locDates) {
-                if (locDate != null) {
-                    BookingConfirmationTransaction.Location.LocationDate.Builder locationDateBuilder =
-                            BookingConfirmationTransaction.Location.LocationDate
-                                    .newBuilder();
-                    locationDateBuilder.setDateType(LocationDateTypeMap.resolve(locDate.getType()));
+            if (locDates != null) {
+                for (LocationDate locDate : locDates) {
+                    if (locDate != null) {
+                        BookingConfirmationTransaction.Location.LocationDate.Builder locationDateBuilder =
+                                BookingConfirmationTransaction.Location.LocationDate
+                                        .newBuilder();
+                        locationDateBuilder.setDateType(LocationDateTypeMap.resolve(locDate.getType()));
 
-                    locationDateBuilder.setDate(TransformerHelper.buildDateTime(locDate.getLocalDateTime()));
-                    locBuilder.addLocationDates(locationDateBuilder.build());
+                        locationDateBuilder.setDate(TransformerHelper.buildDateTime(locDate.getLocalDateTime()));
+                        locBuilder.addLocationDates(locationDateBuilder.build());
+                    }
                 }
             }
-
             confirmBuilder.addTransactionLocations(locBuilder.build());
         }
     }
@@ -41,8 +42,10 @@ public class LocationTransformer {
     public com.e2open.watermill.proto.logistics.LocationDetails transform(Location location) {
         com.e2open.watermill.proto.logistics.LocationDetails.Builder locationDetailsBuilder =
                 com.e2open.watermill.proto.logistics.LocationDetails.newBuilder();
-        locationDetailsBuilder.setIdentifierValue(location.getIdentifierValue());
-        locationDetailsBuilder.setIdentifierType(LocationIdentifierType.LOCATION_IDENTIFIER_TYPE_UNLOC);
+        if (location.getIdentifierValue() != null) {
+            locationDetailsBuilder.setIdentifierValue(location.getIdentifierValue());
+            locationDetailsBuilder.setIdentifierType(LocationIdentifierType.LOCATION_IDENTIFIER_TYPE_UNLOC);
+        }
         if (location.getCity() != null) {
             locationDetailsBuilder.setCity(location.getCity());
         }

@@ -2,6 +2,8 @@ package com.inttra.mercury.watermill.booking.config;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.e2open.watermill.proto.api.PublisherGrpc;
@@ -10,6 +12,9 @@ import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
+import com.inttra.mercury.messaging.logging.EventPublisher;
+import com.inttra.mercury.messaging.logging.SNSEventPublisher;
+import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.watermill.booking.task.WatermillBKTask;
 import com.inttra.mercury.watermill.commons.config.SQSConfig;
 import com.inttra.mercury.watermill.commons.s3.S3WorkspaceService;
@@ -76,6 +81,7 @@ public class WatermillBKApplicationInjector extends AbstractModule {
                 .toInstance(AmazonSQSClientBuilder.standard().build());
         bind(AmazonS3.class)
                 .toInstance(AmazonS3ClientBuilder.standard().build());
+        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().build());
         bind(WorkspaceService.class).to(S3WorkspaceService.class);
         bind(WatermillServiceConfig.class).toInstance(config.getWatermillServiceConfig());
     }
@@ -101,5 +107,11 @@ public class WatermillBKApplicationInjector extends AbstractModule {
     @Singleton
     PublisherGrpc.PublisherBlockingStub getBlockingStub(final ManagedChannel channel) {
         return PublisherGrpc.newBlockingStub(channel);
+    }
+
+    @Provides
+    @Singleton
+    protected EventPublisher createEventPublisher(WatermillBookingConfig config, final SNSClient snsClient) {
+        return  new SNSEventPublisher(config.getSnsEventTopicArn(), snsClient);
     }
 }

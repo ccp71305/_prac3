@@ -4,13 +4,13 @@ import com.amazonaws.services.sqs.model.Message;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.grpc.BookingConfirmGrpcClient;
 import com.inttra.mercury.watermill.booking.transformer.BKConfirmProtobufTransformer;
 import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.support.Json;
-import com.inttra.mercury.watermill.commons.task.MetaData;
 import com.inttra.mercury.watermill.commons.task.Task;
 import lombok.extern.slf4j.Slf4j;
 
@@ -58,7 +58,7 @@ public class WatermillBKTask implements Task {
                 }
 
                 if (bkConfirmStatusChangeEvent != null)
-                    grpcClient.invoke(bkConfirmStatusChangeEvent,
+                    grpcClient.invoke(bkConfirmStatusChangeEvent, metaData,
                             message.getReceiptHandle());
 
             } catch (Exception e) {

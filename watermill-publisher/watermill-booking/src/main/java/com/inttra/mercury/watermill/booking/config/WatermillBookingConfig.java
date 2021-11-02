@@ -33,6 +33,11 @@ public class WatermillBookingConfig extends ApplicationConfiguration {
 
     @JsonProperty
     @NotNull
+    @Valid
+    private String snsEventTopicArn;
+
+    @JsonProperty
+    @NotNull
     private WatermillServiceConfig watermillServiceConfig;
 }
 
