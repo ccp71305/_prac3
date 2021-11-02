@@ -1,13 +1,16 @@
 package com.inttra.mercury.watermill.booking.grpc;
 
 import com.e2open.watermill.proto.api.PublisherAck;
+import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
+import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,14 +22,17 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
     private volatile Map<String, MessageKeys> messageKeys = new ConcurrentHashMap<>();
     private double expiryInMillis = 60000;
     private BookingConfirmGrpcClient bkConfirmEventGrpcClient;
+    private EventLogHandler eventLogHandler;
 
     @Inject
     public ResponseObserver(SQSClient sqsClient, WatermillBookingConfig configuration,
-                            BookingConfirmGrpcClient bkConfirmEventGrpcClient) {
+                            BookingConfirmGrpcClient bkConfirmEventGrpcClient,
+                            EventLogHandler eventLogHandler) {
         this.sqsClient = sqsClient;
         this.queueName = configuration.getSqsPickupConfig().getQueueUrl();
         expiryInMillis = sqsClient.getVisibilityTimeout(queueName) * 1000;
         this.bkConfirmEventGrpcClient = bkConfirmEventGrpcClient;
+        this.eventLogHandler = eventLogHandler;
         startCleanupThread();
     }
 
@@ -38,6 +44,9 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
                     response.getCorrelationId(), (System.currentTimeMillis() - keys.getRequestSentTime())));
             sqsClient.deleteMessage(queueName, keys.getSqsRecipientId());
             messageKeys.remove(response.getCorrelationId());
+            eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
+                    "watermill-publisher-booking", true,
+                    new HashMap<>(), null);
         } else {
             log.error("correlationId not found -" + response.getCorrelationId());
         }

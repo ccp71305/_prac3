@@ -6,8 +6,10 @@ import com.e2open.watermill.proto.api.PublisherGrpc;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.google.inject.Inject;
 import com.googlecode.protobuf.format.JsonFormat;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.transformer.BKConfirmProtobufTransformer;
+import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ public class BookingConfirmGrpcClient {
     private final SQSClient sqsClient;
     private boolean resetStream;
     private final JsonFormat jsonFormat;
+    private final EventLogHandler eventLogHandler;
 
     @Inject
     public BookingConfirmGrpcClient(final BKConfirmProtobufTransformer bkConfirmProtobufTransformer,
@@ -31,7 +34,8 @@ public class BookingConfirmGrpcClient {
                                     final PublisherGrpc.PublisherStub asyncStub,
                                     final PublisherGrpc.PublisherBlockingStub blockingStub,
                                     final SQSClient sqsClient,
-                                    final WatermillBookingConfig configuration) {
+                                    final WatermillBookingConfig configuration,
+                                    final EventLogHandler eventLogHandler) {
 
         this.bkConfirmProtobufTransformer = bkConfirmProtobufTransformer;
         this.asyncStub = asyncStub;
@@ -41,14 +45,16 @@ public class BookingConfirmGrpcClient {
         createObservers(authCredentials, sqsClient, configuration);
         this.blockingStub = blockingStub;
         this.jsonFormat = new JsonFormat();
+        this.eventLogHandler = eventLogHandler;
     }
 
     public void invoke(BookingConfirmationChangeEvent bkConfirmationChangeEvent,
+                       MetaData metaData,
                        String sqsReceiptHandle) {
         responseObserver.addMessageKeys(bkConfirmationChangeEvent.getMessageId(),
                 new MessageKeys(bkConfirmationChangeEvent.getMessageId(),
                         sqsReceiptHandle,
-                        System.currentTimeMillis()));
+                        System.currentTimeMillis(), metaData));
         log.info("Sending message " + bkConfirmationChangeEvent.getMessageId());
         log.info("Message :" + jsonFormat.printToString(bkConfirmationChangeEvent).replace("\n", "").replace("\r", ""));
         requestObserver.onNext(bkConfirmationChangeEvent);
@@ -87,7 +93,7 @@ public class BookingConfirmGrpcClient {
 
     private void createObservers(AuthCredentials authCredentials, SQSClient sqsClient,
                                  WatermillBookingConfig configuration) {
-        this.responseObserver = new ResponseObserver(sqsClient, configuration, this);
+        this.responseObserver = new ResponseObserver(sqsClient, configuration, this, eventLogHandler);
         this.requestObserver = asyncStub.withCallCredentials(authCredentials)
                 //.withDeadline(Deadline.after(60, TimeUnit.SECONDS))
                 //.withExecutor(Executors.newFixedThreadPool(10))
