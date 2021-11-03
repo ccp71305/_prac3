@@ -88,11 +88,11 @@ public interface UserMapper {
     @Update("Update Network.User set loginFailure = 0 where userId = #{userId}")
     void resetLoginFailCounter(Integer userId);
 
-    @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where login = #{loginName}")
-    void activateUser(String loginName);
+    @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
+    void activateUser(int userId);
 
-    @Update("Update Network.User set userStatus = 'SUSPENDED' where login = #{loginName}")
-    void suspendUser(String loginName);
+    @Update("Update Network.User set userStatus = 'SUSPENDED' where userId = #{userId}")
+    void suspendUser(int userId);
 
     @Update("Update Network.User set userStatus = 'LOCKED_OUT' where userId = #{userId} and loginFailure >= 10")
     void lockUser(Integer userId);

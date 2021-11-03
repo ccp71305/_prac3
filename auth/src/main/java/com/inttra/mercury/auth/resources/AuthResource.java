@@ -439,8 +439,8 @@ public class AuthResource {
          *
          */
 
-        if(!Strings.isNullOrEmpty(contextSwitchRequest.getSwitchLoginName())) {
-            User switchContextUser = userService.getUserByLogin(contextSwitchRequest.getSwitchLoginName());
+        if(contextSwitchRequest.getSwitchUserId() != null) {
+            User switchContextUser = userService.getUserById(contextSwitchRequest.getSwitchUserId());
             if (!(userService.isUserSuperAdmin(loggedInUser) || !userService.isUserSuperAdmin(switchContextUser))) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }

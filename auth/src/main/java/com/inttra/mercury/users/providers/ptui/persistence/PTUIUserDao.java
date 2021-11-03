@@ -86,12 +86,12 @@ public class PTUIUserDao {
         mapper.resetLoginFailCounter(userId);
     }
 
-    public void suspendUser(String loginName) {
-        mapper.suspendUser(loginName);
+    public void suspendUser(int userId) {
+        mapper.suspendUser(userId);
     }
 
-    public void unsuspendUser(String loginName) {
-        mapper.activateUser(loginName);
+    public void unsuspendUser(int userId) {
+        mapper.activateUser(userId);
     }
 
     public void unlockUser(String loginName) {
