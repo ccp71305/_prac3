@@ -467,13 +467,12 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(@Context SecurityContext securityContext, User user){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        //User targetUser = userService.getUserByLogin(user.getLoginName());
         User targetUser = userService.getUserById(user.getUserId());
 
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.suspendUser(user.getUserId());
+            ptuiUserService.suspendUser(user.getLegacyUserId());
         } else {
             userService.suspendUser(user.getUserId());
         }
@@ -489,7 +488,7 @@ public class UserResource {
         verifyUserCompany(loggedInUser, targetUser);
 
         if (targetUser.isLegacyUser()) {
-            ptuiUserService.unsuspend(user.getUserId());
+            ptuiUserService.unsuspend(user.getLegacyUserId());
         } else {
             userService.unsuspendUser(user.getUserId());
         }

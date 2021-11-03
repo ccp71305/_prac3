@@ -163,7 +163,7 @@ public class UserOfacResource {
     private void unsuspendUser(User user) {
         if (user.getUserStatus().equals(USER_STATUS_SUSPENDED)) {
             if (user.isLegacyUser()) {
-                ptuiUserService.unsuspend(user.getUserId());
+                ptuiUserService.unsuspend(user.getLegacyUserId());
             } else {
                 userService.unsuspendUser(user.getUserId());
             }
