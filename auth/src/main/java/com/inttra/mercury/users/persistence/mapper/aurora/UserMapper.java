@@ -92,7 +92,7 @@ public interface UserMapper {
     void activateUser(String loginName);
 
     @Update("Update Network.User set userStatus = 'ACTIVE', loginFailure = 0 where userId = #{userId}")
-    void activateUser(int userId);
+    void activateUserById(int userId);
 
     @Update("Update Network.User set userStatus = 'SUSPENDED' where userId = #{userId}")
     void suspendUser(int userId);

@@ -227,7 +227,7 @@ public class UserDao {
     }
 
     public void unsuspendUser(int userId) {
-        mapper.activateUser(userId);
+        mapper.activateUserById(userId);
     }
 
     public void activateUser(String loginName) {

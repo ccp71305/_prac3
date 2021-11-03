@@ -91,7 +91,7 @@ public class PTUIUserDao {
     }
 
     public void unsuspendUser(int userId) {
-        mapper.activateUser(userId);
+        mapper.activateUserById(userId);
     }
 
     public void unlockUser(String loginName) {

@@ -42,7 +42,7 @@ public interface PTUIUserMapper {
     void activateUser(String loginName);
 
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'ACT', LOGIN_FAILURE = 0 where USER_ID = #{userId}")
-    void activateUser(int userId);
+    void activateUserById(int userId);
 
     @Update("Update Network.LEGACY_USERS set USER_ACCOUNT_STATUS = 'SUS' where USER_ID = #{userId}")
     void suspendUser(int userId);
